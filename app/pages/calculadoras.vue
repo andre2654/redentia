@@ -271,6 +271,12 @@ usePageSeo({
         </div>
       </div>
     </section>
+
+    <NuVejaTambem :links="[
+      { href: '/calculadora/preco-teto', label: 'Calculadora de preço teto' },
+      { href: '/calculadora/preco-teto/fii', label: 'Preço-teto de FII' },
+      { href: '/planilha/preco-teto', label: 'Planilha de preço-teto' },
+    ]" />
   </div>
 </template>
 

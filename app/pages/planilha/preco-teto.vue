@@ -1,0 +1,237 @@
+<script setup lang="ts">
+// /planilha/preco-teto — download estático. Fórmulas e um exemplo hipotético.
+// Sem ticker, sem cadastro e sem envio do que a pessoa digitar na planilha.
+import {
+  FONTE_BAZIN,
+  FONTE_GRAHAM,
+  PLANILHA_CSV_PATH,
+  PLANILHA_PRECO_TETO_ATUALIZADO,
+  PLANILHA_PRECO_TETO_DESCRIPTION,
+  PLANILHA_PRECO_TETO_FAQ,
+  PLANILHA_PRECO_TETO_H1,
+  PLANILHA_PRECO_TETO_PATH,
+  PLANILHA_PRECO_TETO_TITLE,
+  PLANILHA_XLSX_PATH,
+} from '~/content/seo/planilha-preco-teto'
+import { YIELD_EXEMPLO_PERCENTUAL, dataCurtaPt, precoTetoBazin, precoTetoGraham, precoTetoProjetivo } from '~/utils/preco-teto-fii'
+
+const trilha = [
+  { name: 'Início', path: '/' },
+  { name: 'Calculadoras', path: '/calculadoras' },
+  { name: 'Planilha de preço-teto', path: PLANILHA_PRECO_TETO_PATH },
+]
+
+const vejaTambem = [
+  { href: '/calculadora/preco-teto', label: 'Calculadora de preço teto' },
+  { href: '/calculadora/preco-teto/fii', label: 'Preço-teto de FII' },
+  { href: '/calculadora/preco-teto/bazin', label: 'Preço teto de Bazin' },
+  { href: '/calculadora/preco-teto/graham', label: 'Fórmula de Graham' },
+  { href: '/calculadora/preco-teto/projetivo', label: 'Preço teto projetivo' },
+  { href: '/glossario/preco-teto-bazin', label: 'Verbete de Bazin' },
+  { href: '/glossario/graham', label: 'Verbete de Graham' },
+]
+
+usePageSeo({
+  title: PLANILHA_PRECO_TETO_TITLE,
+  description: PLANILHA_PRECO_TETO_DESCRIPTION,
+  path: PLANILHA_PRECO_TETO_PATH,
+  dateModified: PLANILHA_PRECO_TETO_ATUALIZADO,
+  breadcrumbs: trilha,
+})
+
+const dinheiro = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+const exemploBazin = precoTetoBazin(1.2, YIELD_EXEMPLO_PERCENTUAL)
+const exemploGraham = precoTetoGraham(3.5, 18)
+const exemploProjetivo = precoTetoProjetivo(3.3, YIELD_EXEMPLO_PERCENTUAL)
+</script>
+
+<template>
+  <div class="ppt">
+    <NuPageHero
+      eyebrow="Planilha"
+      subtitle="Três contas de preço-teto, em CSV e em .xlsx, para preencher com as suas premissas. O arquivo não traz ticker."
+    >
+      <template #trilha><NuTrilha :crumbs="trilha" /></template>
+      <template #title>{{ PLANILHA_PRECO_TETO_H1 }}</template>
+      <div class="ppt__atalhos">
+        <NuLinkSeta to="/calculadora/preco-teto">Calculadora de preço teto</NuLinkSeta>
+        <NuLinkSeta to="/calculadora/preco-teto/fii">Preço-teto de FII</NuLinkSeta>
+        <NuLinkSeta to="/glossario/preco-teto-bazin">Verbete de Bazin</NuLinkSeta>
+      </div>
+    </NuPageHero>
+
+    <CalcBand tone="white" title="Baixar a planilha.">
+      <template #dek>
+        <p>
+          O download é o arquivo estático publicado com esta página. Não há cadastro. A Aportou não recebe os números que você digitar na planilha.
+        </p>
+      </template>
+      <div class="ppt__baixar">
+        <a class="ppt__arquivo" :href="PLANILHA_XLSX_PATH" download>
+          <span class="ppt__arquivo-nome">preco-teto.xlsx</span>
+          <span class="ppt__arquivo-nota">Fórmulas ativas. Células de entrada vazias e uma coluna de exemplo hipotético.</span>
+        </a>
+        <a class="ppt__arquivo" :href="PLANILHA_CSV_PATH" download>
+          <span class="ppt__arquivo-nome">preco-teto.csv</span>
+          <span class="ppt__arquivo-nota">A mesma tabela. Se o Excel em português não calcular o CSV, use o .xlsx.</span>
+        </a>
+      </div>
+      <div class="ppt__prosa">
+        <p>
+          As duas colunas de número se chamam Você preenche e Exemplo hipotético. A primeira começa vazia. A segunda traz R$ 1,20, 6% (0,06), LPA de R$ 3,50 e VPA de R$ 18,00, rotulados como exemplo. Não são rendimentos, lucro nem cotação de nenhum ativo.
+        </p>
+        <p>Texto desta página: {{ dataCurtaPt(PLANILHA_PRECO_TETO_ATUALIZADO) }}.</p>
+      </div>
+    </CalcBand>
+
+    <CalcBand tone="cream" title="Bazin.">
+      <CalcFormulaCard
+        tone="white"
+        :terms="[
+          { sym: 'Rendimentos', desc: 'Rendimentos dos últimos 12 meses por ação ou por cota. Em FII, a amortização fica de fora, como em /dividendos.' },
+          { sym: 'Yield', desc: 'Yield desejado, em decimal. Parâmetro seu. O 6% do exemplo não é recomendação.' },
+        ]"
+      >
+        preço-teto = rendimentos de 12 meses ÷ yield desejado
+      </CalcFormulaCard>
+      <div class="ppt__prosa">
+        <p>
+          A célula de preço-teto divide a célula de rendimentos pela célula de yield.
+          Exemplo hipotético: R$ 1,20 ÷ 0,06 = {{ exemploBazin != null ? dinheiro.format(exemploBazin) : '' }}.
+          O 0,06 é o piso de {{ FONTE_BAZIN }}, usado só nessa coluna. A coluna que você preenche aceita outro yield.
+        </p>
+        <p>
+          A conta interativa, com ticker opcional e a base de /fiis e /dividendos, está na
+          <NuxtLink to="/calculadora/preco-teto/fii">calculadora de preço-teto de FII</NuxtLink>.
+          O 6% fixo da régua clássica está na
+          <NuxtLink to="/calculadora/preco-teto/bazin">página do método Bazin</NuxtLink>
+          e no <NuxtLink to="/glossario/preco-teto-bazin">verbete de Bazin</NuxtLink>.
+        </p>
+        <p>O resultado é um parâmetro de estudo. Depende das premissas da linha. Não é recomendação.</p>
+      </div>
+    </CalcBand>
+
+    <CalcBand tone="white" title="Graham.">
+      <CalcFormulaCard
+        :terms="[
+          { sym: 'LPA', desc: 'Lucro por ação. A fórmula não roda com lucro negativo.' },
+          { sym: 'VPA', desc: 'Valor patrimonial por ação.' },
+          { sym: '22,5', desc: '15 × 1,5. Limites de P/L e de P/VP do investidor defensivo no livro de Graham.' },
+        ]"
+      >
+        preço-teto = √(22,5 × LPA × VPA)
+      </CalcFormulaCard>
+      <div class="ppt__prosa">
+        <p>
+          A célula tira a raiz de 22,5 vezes o LPA vezes o VPA.
+          Exemplo hipotético, o mesmo da página da fórmula: LPA de R$ 3,50 e VPA de R$ 18,00 dão {{ exemploGraham != null ? dinheiro.format(exemploGraham) : '' }}.
+          Fonte do 22,5: {{ FONTE_GRAHAM }}. Não é cotação de nenhum papel.
+        </p>
+        <p>
+          O passo a passo está na <NuxtLink to="/calculadora/preco-teto/graham">página da fórmula de Graham</NuxtLink>
+          e no <NuxtLink to="/glossario/graham">verbete de Graham</NuxtLink>.
+          A <NuxtLink to="/calculadora/preco-teto">calculadora de preço teto</NuxtLink> mostra essa conta junto das outras, com os números que você informar.
+        </p>
+      </div>
+    </CalcBand>
+
+    <CalcBand tone="cream" title="Projetivo.">
+      <CalcFormulaCard
+        tone="white"
+        :terms="[
+          { sym: 'DPA', desc: 'Dividendo, ou rendimento, projetado para o próximo ciclo. É premissa de quem preenche, não um fato publicado.' },
+          { sym: 'Yield', desc: 'Yield desejado, em decimal. Parâmetro seu, não é recomendação.' },
+        ]"
+      >
+        preço-teto = DPA projetado ÷ yield desejado
+      </CalcFormulaCard>
+      <div class="ppt__prosa">
+        <p>
+          A célula divide o DPA projetado pelo yield desejado.
+          Na <NuxtLink to="/calculadora/preco-teto/projetivo">calculadora do método projetivo</NuxtLink>,
+          o DPA projetado entra como o dividendo dos últimos 12 meses multiplicado por (1 + crescimento). Com crescimento zero, a conta repete o Bazin.
+        </p>
+        <p>
+          Exemplo hipotético dessa página: um DPA projetado de R$ 3,30 com yield de {{ YIELD_EXEMPLO_PERCENTUAL }}% dá {{ exemploProjetivo != null ? dinheiro.format(exemploProjetivo) : '' }}.
+          O 3,30 não é provento de nenhum ativo. É o número redondo do exemplo já publicado na calculadora: R$ 3,00 vezes 1,10.
+        </p>
+        <p>Um erro na premissa de dividendo futuro muda o teto. É um cenário, não é recomendação e não é promessa de rendimento.</p>
+      </div>
+    </CalcBand>
+
+    <CalcBand tone="white" title="Perguntas frequentes.">
+      <div class="ppt__faq">
+        <NuFaqAccordion :items="PLANILHA_PRECO_TETO_FAQ" />
+      </div>
+    </CalcBand>
+
+    <NuVejaTambem :links="vejaTambem" />
+  </div>
+</template>
+
+<style scoped>
+.ppt { background: var(--nu-page); overflow-wrap: anywhere; overflow-x: clip; max-width: 100%; min-width: 0; }
+.ppt :deep(.cfc),
+.ppt :deep(.cfc__formula),
+.ppt :deep(.cfc__desc) { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.ppt :deep(.nph__title),
+.ppt :deep(.nph__sub) { overflow-wrap: anywhere; max-width: 100%; }
+.ppt__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; max-width: 720px; }
+.ppt__atalhos :deep(.nls) { margin: 0; max-width: 100%; }
+.ppt__baixar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 980px;
+  margin: clamp(24px, 3vw, 32px) auto 0;
+  min-width: 0;
+}
+.ppt__arquivo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--nu-card);
+  border-radius: var(--nu-r-panel);
+  padding: 20px;
+  box-shadow: var(--nu-shadow-quente);
+  color: var(--nu-ink);
+  text-decoration: none;
+}
+.ppt__arquivo-nome {
+  color: var(--nu-blue-text);
+  font-size: clamp(18px, 1.5vw, 21px);
+  font-weight: var(--nu-w-forte);
+  letter-spacing: var(--nu-ls-titulo);
+  overflow-wrap: anywhere;
+}
+.ppt__arquivo-nota {
+  color: var(--nu-gray-3);
+  font-size: var(--nu-fs-md);
+  font-weight: var(--nu-w-texto);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.ppt__prosa {
+  max-width: 72ch;
+  margin: clamp(24px, 3vw, 32px) auto 0;
+  color: var(--nu-gray-3);
+  font-size: var(--nu-fs-md);
+  font-weight: var(--nu-w-texto);
+  line-height: 1.55;
+}
+.ppt__prosa p { margin: 0 0 16px; }
+.ppt__prosa p:last-child { margin-bottom: 0; }
+.ppt__prosa a {
+  color: var(--nu-blue-text);
+  font-weight: var(--nu-w-forte);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  overflow-wrap: anywhere;
+}
+.ppt__faq { max-width: 760px; margin: clamp(24px, 3vw, 32px) auto 0; min-width: 0; }
+@media (min-width: 800px) {
+  .ppt__baixar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>

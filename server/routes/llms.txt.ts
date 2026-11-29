@@ -199,6 +199,8 @@ Proventos dos últimos 12 meses aplicados a um valor, em /quanto-rende/{TICKER},
 ### Métodos de preço teto (uma página por método)
 
 - [Preço Teto de Bazin](${o}/calculadora/preco-teto/bazin): dividendos por ação dos últimos 12 meses ÷ yield mínimo (clássico 6%). Estimativa educacional, não é recomendação
+- [Preço-teto de FII](${o}/calculadora/preco-teto/fii): rendimentos de 12 meses por cota ÷ yield que a pessoa escolhe. O 6% é exemplo do parâmetro clássico de Bazin, não é recomendação. Com ticker, a página preenche rendimentos e cotação da mesma base de /dividendos e /fiis, com data e fonte
+- [Planilha de preço-teto](${o}/planilha/preco-teto): download gratuito de CSV e xlsx com Bazin, Graham (raiz de 22,5 × LPA × VPA) e projetivo (DPA projetado ÷ yield desejado). Células de entrada vazias e um exemplo hipotético. Sem cadastro. Não é recomendação
 - [Fórmula de Graham](${o}/calculadora/preco-teto/graham): √(22,5 × LPA × VPA)
 - [Preço teto por P/L setorial](${o}/calculadora/preco-teto/pl-setorial)
 - [Preço teto pelo valor patrimonial](${o}/calculadora/preco-teto/valor-patrimonial): VPA × 1,5
