@@ -61,6 +61,16 @@ import {
   TESOURO_RESERVA_PATH,
   TESOURO_RESERVA_TITLE,
 } from '../../app/content/seo/tesouro-reserva'
+import {
+  PLANILHA_PRECO_TETO_DESCRIPTION,
+  PLANILHA_PRECO_TETO_PATH,
+  PLANILHA_PRECO_TETO_TITLE,
+} from '../../app/content/seo/planilha-preco-teto'
+import {
+  PRECO_TETO_FII_DESCRIPTION,
+  PRECO_TETO_FII_PATH,
+  PRECO_TETO_FII_TITLE,
+} from '../../app/content/seo/preco-teto-fii'
 import { paginasSitemapSetoresLista } from '../../app/utils/setoresLista'
 import { GUIDE_DOCS } from '../../app/content/guias'
 import { allTerms as glossaryTerms } from '../../app/content/glossario'
@@ -176,6 +186,8 @@ const INSTITUCIONAL_PAGES: SitePage[] = [
 const CALCULADORA_PAGES: SitePage[] = [
   { path: '/calculadora/juros-compostos', title: 'Calculadora de Juros Compostos', description: 'Simulador com aportes mensais. Fórmula M = C×(1+i)^n aplicada com gráfico e tabela.', lastmod: '2026-05-01' },
   { path: '/calculadora/preco-teto', title: 'Calculadora de Preço Teto', description: 'Graham, Bazin, P/L Setorial e VPA aplicados na hora a qualquer ação da B3.', lastmod: '2026-10-26' },
+  { path: PRECO_TETO_FII_PATH, title: PRECO_TETO_FII_TITLE, description: PRECO_TETO_FII_DESCRIPTION, lastmod: '2026-11-29' },
+  { path: PLANILHA_PRECO_TETO_PATH, title: PLANILHA_PRECO_TETO_TITLE, description: PLANILHA_PRECO_TETO_DESCRIPTION, lastmod: '2026-11-29' },
   { path: '/calculadora/dividend-yield', title: 'Calculadora de Dividend Yield', description: 'DY atual, projetado e on cost. Fórmula DY = (Dividendos Anuais / Preço) × 100.', lastmod: '2026-10-20' },
   { path: '/calculadora/imposto-renda', title: 'Calculadora de IR sobre Ações', description: '15% swing trade, 20% day trade, isenção de até R$ 20 mil/mês (DARF 6015 nos dois casos).', lastmod: '2026-10-15' },
   { path: '/calculadora/ir-dividendos-jcp', title: 'Calculadora de IR sobre dividendos e JCP', description: 'Líquido de dividendos (10% sobre o total acima de R$ 50 mil no mês) e de JCP (17,5% desde 1º de janeiro de 2026).', lastmod: '2026-11-24' },

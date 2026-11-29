@@ -991,6 +991,14 @@ usePageSeo({
           <h3 class="pt__card-link-title">Juros compostos</h3>
           <p class="pt__card-p">Aporte, taxa e prazo na mesma conta</p>
         </NuxtLink>
+        <NuxtLink to="/calculadora/preco-teto/fii" class="pt__card-link">
+          <h3 class="pt__card-link-title">Preço-teto de FII</h3>
+          <p class="pt__card-p">Rendimentos de 12 meses por cota divididos pelo yield que você escolhe. Não é recomendação.</p>
+        </NuxtLink>
+        <NuxtLink to="/planilha/preco-teto" class="pt__card-link">
+          <h3 class="pt__card-link-title">Planilha de preço-teto</h3>
+          <p class="pt__card-p">Bazin, Graham e projetivo, para baixar. Sem cadastro.</p>
+        </NuxtLink>
       </div>
 
       <div class="pt__cta">
