@@ -1,8 +1,15 @@
+import { corpoDoEventoDoQuiz, novaSessaoDoQuiz, type Respostas } from '~/utils/quizAssinatura'
+
 /**
  * Quem abre e fecha o quiz do "Conectar carteira" (31/10/2026). Um só no site
  * (o AssinaturaQuiz vive no layout desde 02/11/2026: abre de qualquer página,
  * do /assinar, do paywall e do chat), e
  * os eventos do funil vão para o GA4 só com o passo, nunca com as respostas.
+ *
+ * Desde 30/11/2026 cada evento também vai para o backend (POST /quiz/eventos),
+ * com a conta quando ela existe e com as respostas dadas até ali: o GA4 não
+ * dizia quem abriu, quem terminou, nem o que respondeu quem assinou. A
+ * `sessao` junta os passos de uma mesma abertura.
  */
 export function useQuizAssinatura() {
   const aberto = useState('quiz:aberto', () => false)
@@ -12,12 +19,23 @@ export function useQuizAssinatura() {
   /** o quiz está montado nesta página (o /assinar e o paywall); fora dele, o botão manda ao /assinar */
   const montado = useState('quiz:montado', () => false)
 
-  function evento(nome: string, params: Record<string, unknown> = {}) {
+  const sessao = useState<string>('quiz:sessao', () => '')
+  const { token } = useAuthState()
+
+  function evento(nome: string, params: Record<string, unknown> = {}, respostas?: Respostas) {
     if (import.meta.server) return
     ;(window as any).gtag?.('event', nome, { origem: origem.value, ...params })
+    if (!sessao.value) sessao.value = novaSessaoDoQuiz()
+    // o registro nunca atrapalha o quiz: rede fora ou backend antigo, segue sem ele
+    $fetch('/api/backend/quiz/eventos', {
+      method: 'POST',
+      headers: { Accept: 'application/json', ...(token.value ? { Authorization: `Bearer ${token.value}` } : {}) },
+      body: corpoDoEventoDoQuiz(sessao.value, nome, origem.value, params, respostas),
+    }).catch(() => {})
   }
 
   function abrir(de: string) {
+    sessao.value = novaSessaoDoQuiz()
     origem.value = de
     direto.value = null
     aberto.value = true
@@ -26,6 +44,7 @@ export function useQuizAssinatura() {
   /** Falta o CPF para o pagamento: o quiz abre no passo dos dados (ou o /assinar abre, se o quiz não está aqui). */
   function abrirNosDados(de: string) {
     if (!montado.value) return navigateTo('/assinar?dados=1')
+    sessao.value = novaSessaoDoQuiz()
     origem.value = de
     direto.value = 'dados'
     aberto.value = true

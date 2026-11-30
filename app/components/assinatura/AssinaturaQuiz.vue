@@ -164,9 +164,9 @@ function avancar() {
   indo.value = 'frente'
   indice.value++
   const p = passo.value
-  evento('quiz_passo', { passo: indice.value, nome: p.tipo === 'pergunta' ? p.pergunta.id : p.tipo === 'respiro' ? p.id : p.tipo })
+  evento('quiz_passo', { passo: indice.value, nome: p.tipo === 'pergunta' ? p.pergunta.id : p.tipo === 'respiro' ? p.id : p.tipo }, respostas.value)
   if (p.tipo === 'resultado') {
-    evento('quiz_resultado')
+    evento('quiz_resultado', {}, respostas.value)
     // a carteira vazia começa pelos bancos que a pessoa contou aqui
     guardarBancosDoQuiz(respostas.value.bancos)
   }

@@ -12,8 +12,9 @@
  *    cenários, os proventos, a IA). Tudo o que o resultado promete existe;
  *  - o preço é "de lançamento", sem prazo nem contador (decisão do dono,
  *    31/10: escassez que não é real é propaganda enganosa, CDC art. 37);
- *  - as respostas ficam no navegador: viram só o resultado da tela e os
- *    eventos do quiz (sem as respostas em si).
+ *  - as respostas viram o resultado da tela e, desde 30/11/2026 (pedido do
+ *    dono), sobem para o backend junto de cada passo (POST /quiz/eventos),
+ *    ligadas à conta quando ela existe. O GA4 segue sem as respostas.
  */
 
 export type IdPergunta = 'investe' | 'bancos' | 'frequencia' | 'preocupa' | 'queda' | 'quer'
@@ -129,6 +130,32 @@ export const PERGUNTAS: Pergunta[] = [
 ]
 
 export type Respostas = Partial<Record<IdPergunta, string[]>>
+
+/** O uuid que junta os passos de uma abertura do quiz. */
+export function novaSessaoDoQuiz(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+  // navegador sem randomUUID (contexto inseguro, WebView antigo): uuid v4 na mão
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = Math.floor(Math.random() * 16)
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16)
+  })
+}
+
+/**
+ * O que o backend recebe de um evento do quiz: o passo e o nome quando o
+ * evento os traz, e só as respostas já dadas (pergunta sem marca não vai).
+ */
+export function corpoDoEventoDoQuiz(sessao: string, evento: string, origem: string, params: Record<string, unknown> = {}, respostas?: Respostas) {
+  const dadas = Object.fromEntries(Object.entries(respostas ?? {}).filter(([, v]) => Array.isArray(v) && v.length > 0))
+  return {
+    sessao,
+    evento,
+    origem: origem ? origem.slice(0, 60) : null,
+    passo: typeof params.passo === 'number' ? params.passo : null,
+    nome: typeof params.nome === 'string' ? params.nome.slice(0, 40) : null,
+    respostas: Object.keys(dadas).length ? dadas : null,
+  }
+}
 
 /** Os passos do quiz, na ordem: as perguntas com os dois respiros no meio. */
 export type Passo =

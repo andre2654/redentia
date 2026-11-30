@@ -87,3 +87,20 @@ test('nenhuma frase do quiz recomenda comprar ou vender', () => {
   const textos = JSON.stringify([PERGUNTAS, resultadoDoQuiz({ bancos: ['nubank'], preocupa: ['queda', 'indo', 'proventos'], queda: ['nao'], quer: ['renda'] }, nome)])
   assert.doesNotMatch(textos, /\b(compre|venda|comprar|vender|recomend)/i)
 })
+
+test('o evento que sobe ao backend leva só as respostas dadas, o passo e o nome', async () => {
+  const { corpoDoEventoDoQuiz, novaSessaoDoQuiz } = await import('../app/utils/quizAssinatura.ts')
+  const sessao = novaSessaoDoQuiz()
+  assert.match(sessao, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+  assert.notEqual(sessao, novaSessaoDoQuiz())
+
+  assert.deepEqual(
+    corpoDoEventoDoQuiz(sessao, 'quiz_passo', 'assinar', { passo: 2, nome: 'bancos' }, { investe: ['anos'], bancos: ['xp', 'btg'], preocupa: [] }),
+    { sessao, evento: 'quiz_passo', origem: 'assinar', passo: 2, nome: 'bancos', respostas: { investe: ['anos'], bancos: ['xp', 'btg'] } },
+  )
+  // sem respostas, sem passo e sem origem: os campos vão nulos, nunca vazios
+  assert.deepEqual(
+    corpoDoEventoDoQuiz(sessao, 'quiz_aberto', '', { nova: true }),
+    { sessao, evento: 'quiz_aberto', origem: null, passo: null, nome: null, respostas: null },
+  )
+})
