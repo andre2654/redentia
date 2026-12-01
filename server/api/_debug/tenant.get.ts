@@ -22,10 +22,17 @@
 //   curl "https://www.redentia.com.br/api/_debug/tenant?brand=holder"
 //   curl -H "Host: www.saraivainvest.com.br" "https://..../api/_debug/tenant"
 //
-// Safe to leave in production — no secrets, no writes, no PII.
+// Disponível só em dev local e nos previews da Vercel; em produção
+// responde 404 (expõe host, commit e ambiente, que não precisam ser públicos).
 // ============================================================
 
 export default defineEventHandler((event) => {
+  // Rota só de diagnóstico: responde 404 em produção. Continua
+  // disponível em dev local e nos previews da Vercel (VERCEL_ENV=preview).
+  if (!import.meta.dev && process.env.VERCEL_ENV !== 'preview') {
+    throw createError({ statusCode: 404, statusMessage: 'Not Found' })
+  }
+
   const url = getRequestURL(event)
   const host = getRequestHeader(event, 'host') || ''
   const queryBrand = url.searchParams.get('brand')
