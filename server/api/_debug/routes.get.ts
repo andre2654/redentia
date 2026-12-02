@@ -14,11 +14,11 @@ export default defineEventHandler(() => {
   }
 
   const config = useRuntimeConfig()
-  const routeRules = (config.nitro?.routeRules || {}) as Record<string, any>
+  const routeRules = (config.nitro?.routeRules || {}) as Record<string, unknown>
 
   // Pick the branded-relevant routes only so the output is readable
   const branded = ['/', '/guias', '/calculadora', '/institucional/**', '/glossario', '/download']
-  const picked: Record<string, any> = {}
+  const picked: Record<string, unknown> = {}
   for (const route of branded) {
     if (routeRules[route]) picked[route] = routeRules[route]
   }
