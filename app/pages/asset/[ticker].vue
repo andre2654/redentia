@@ -1729,6 +1729,8 @@ async function startBackfill() {
       '/api/commentaries/backfill-ticker',
       {
         method: 'POST',
+        // A rota exige sessão: sem login ela gastaria Claude pra qualquer script.
+        headers: { Authorization: `Bearer ${authStore.token}` },
         body: { ticker: tickerUpper.value },
       }
     ).catch(() => null)
@@ -1787,6 +1789,9 @@ onMounted(() => {
   // shows market commentaries. Saves AI costs on tenants that disabled it.
   if (brand.features?.showMarketCommentaries === false) return
   if (brand.assetPage.showMarketCommentaries === false) return
+  // O backfill gera análises com Claude e só roda pra quem está logado.
+  // Visitante anônimo continua vendo as análises que já existem.
+  if (!authStore.token) return
   startBackfill()
 })
 

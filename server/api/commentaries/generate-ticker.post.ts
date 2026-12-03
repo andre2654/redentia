@@ -1,5 +1,28 @@
 import { generateCommentary, type CommentaryCandidate } from '../../utils/marketCommentary'
 import { resolveValidSiblings } from '../../utils/tickerSiblings'
+import { requireInternalCaller } from '../../utils/commentaryAuth'
+
+interface TickerPrice {
+  price_at?: string
+  change_percent?: number | string
+  open?: number | string
+  high?: number | string
+  low?: number | string
+  market_price?: number | string
+  volume?: number | string
+  market_cap?: number | string
+}
+
+interface TickerProfile {
+  name?: string
+  full_name?: string
+  price?: TickerPrice
+  company_profile?: { sector?: string; industry_category?: string }
+}
+
+interface SavedCommentary {
+  [key: string]: unknown
+}
 
 /**
  * On-demand ticker commentary generation.
@@ -11,10 +34,18 @@ import { resolveValidSiblings } from '../../utils/tickerSiblings'
  * The result is cached per (ticker, date) in the backend, so subsequent
  * calls return immediately with { created: false }.
  *
- * No auth: public endpoint (rate-limited by Laravel API throttle).
+ * Auth: só chamadas internas (header `x-internal-key` = NUXT_INTERNAL_API_KEY),
+ * como /api/cron/generate-commentaries. Nenhuma página chama esta rota hoje;
+ * deixá-la anônima permitia que qualquer script gastasse Claude na conta da
+ * Redentia. Se uma página precisar dela de novo, use
+ * requireSessionOrInternalCaller (como backfill-ticker), nunca acesso anônimo.
  * Cost control: each call generates at most 1 commentary per ticker per day.
  */
 export default defineEventHandler(async (event) => {
+  const config = useRuntimeConfig()
+  const internalKey = config.internalApiKey as string | undefined
+  requireInternalCaller(event, internalKey)
+
   const body = await readBody(event).catch(() => ({}))
   const rawTicker = (body?.ticker || '').toString().toUpperCase().trim()
 
@@ -22,17 +53,15 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, message: 'ticker inválido' })
   }
 
-  const config = useRuntimeConfig()
   const apiBase = config.public.apiBaseUrl as string
-  const internalKey = (config as any).internalApiKey
-  const model = (config as any).anthropicCommentaryModel || 'claude-sonnet-4-5'
+  const model = (config.anthropicCommentaryModel as string | undefined) || 'claude-sonnet-4-5'
 
   if (!internalKey) {
     throw createError({ statusCode: 500, message: 'internal key not configured' })
   }
 
   // 1. Fetch current ticker profile (includes latest price + company data)
-  const tickerRes = await $fetch<{ data: any }>(
+  const tickerRes = await $fetch<{ data: TickerProfile }>(
     `${apiBase}/tickers/${rawTicker}`
   ).catch(() => null)
 
@@ -40,7 +69,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, message: 'ticker não encontrado' })
   }
 
-  const data: any = tickerRes.data
+  const data = tickerRes.data
   // The shape is { ticker, name, logo, type, price: {...}, company_profile: {...} }
   const price = data.price || {}
   const profile = data.company_profile || {}
@@ -49,7 +78,7 @@ export default defineEventHandler(async (event) => {
   const date = priceAt.slice(0, 10)
 
   // 2. Check if commentary already exists (avoid duplicate generation)
-  const existingRes = await $fetch<{ data: any[] }>(
+  const existingRes = await $fetch<{ data: SavedCommentary[] }>(
     `${apiBase}/market-commentaries`,
     {
       query: { scope: 'ticker', identifier: rawTicker, from: date, to: date, limit: 1 },
@@ -92,7 +121,7 @@ export default defineEventHandler(async (event) => {
 
   // 5. Save to backend
   try {
-    const saveRes = await $fetch<{ data: any }>(
+    const saveRes = await $fetch<{ data: SavedCommentary }>(
       `${apiBase}/market-commentaries`,
       {
         method: 'POST',
@@ -117,7 +146,7 @@ export default defineEventHandler(async (event) => {
       await Promise.all(
         siblings.map(async (sibling) => {
           // Fetch sibling profile for its specific price.change_percent today
-          const siblingRes = await $fetch<{ data: any }>(
+          const siblingRes = await $fetch<{ data: TickerProfile }>(
             `${apiBase}/tickers/${sibling.ticker}`
           ).catch(() => null)
           if (!siblingRes?.data) return
@@ -169,10 +198,11 @@ export default defineEventHandler(async (event) => {
     }
 
     return { commentary: saveRes.data, created: true }
-  } catch (error: any) {
+  } catch (error) {
+    const e = error as { data?: unknown; message?: string }
     console.error(
       `[commentaries] Failed to save ticker commentary for ${rawTicker}:`,
-      error?.data || error?.message
+      e?.data || e?.message
     )
     throw createError({
       statusCode: 500,
