@@ -25,3 +25,15 @@ test('os dois caminhos do site abrem pelo widget do agregador e registram com o 
   assert.match(ler('app/composables/usePluggyWidget.ts'), /registerConnection\(item\.id, provider\)/)
   assert.match(ler('app/composables/usePluggyConnect.ts'), /pluggyRegisterConnection\(base, authHeaders\(\), item\.id, provider\)/)
 })
+
+test('o agregador recusou abrir: a frase é do backend, não a da internet da pessoa', async () => {
+  const { mensagemDaFalhaAoAbrir, codigoDoErro, FRASE_SEM_CONEXAO } = await import('../app/utils/widget-open-finance.ts')
+  const recusa = { data: { code: 'open_finance_indisponivel', message: 'A conexão com os bancos está com problema do nosso lado.' } }
+  assert.equal(codigoDoErro(recusa), 'open_finance_indisponivel')
+  assert.equal(mensagemDaFalhaAoAbrir(recusa), 'A conexão com os bancos está com problema do nosso lado.')
+  assert.match(mensagemDaFalhaAoAbrir({ data: { code: 'open_finance_indisponivel' } }), /do nosso lado/)
+  assert.equal(mensagemDaFalhaAoAbrir(new Error('fetch failed')), FRASE_SEM_CONEXAO)
+  assert.equal(codigoDoErro(null), null)
+  // a tela da carteira busca a falha guardada para oferecer o WhatsApp
+  assert.match(ler('app/composables/usePluggyConnect.ts'), /=== 'open_finance_indisponivel'\) void conferirFalha\(\)/)
+})
