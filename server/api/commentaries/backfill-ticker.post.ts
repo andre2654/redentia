@@ -6,6 +6,7 @@ import {
   type SiblingInfo,
   type SiblingPriceRow,
 } from '../../utils/tickerSiblings'
+import { requireSessionOrInternalCaller } from '../../utils/commentaryAuth'
 
 /**
  * Historical backfill for a specific ticker.
@@ -18,6 +19,9 @@ import {
  * own OHLCV.
  *
  * Guards:
+ *  - Auth: usuário logado (`Authorization: Bearer`, conferido em /auth/me no
+ *    backend) ou chamada interna (`x-internal-key`). Antes era anônima e
+ *    qualquer script gastava Claude na conta da Redentia.
  *  - Rate limited: once per ticker per 24h (Nitro storage cooldown)
  *  - Max 10 generations per request (hard cost cap)
  *  - Sequential with 500ms delay to avoid rate limits
@@ -27,8 +31,25 @@ import {
 const RATE_LIMIT_MS = 24 * 60 * 60 * 1000 // 24h
 const MAX_GENERATIONS = 10
 const MIN_CHANGE_PERCENT = 2.0
-const HISTORY_MODE = '3mo' // ~90 dias
+const HISTORY_MODE = '3mo' as const // ~90 dias
 const DELAY_BETWEEN_GENS_MS = 500
+
+interface PriceRow {
+  price_at: string
+  change_percent?: number | string
+  open?: number | string
+  high?: number | string
+  low?: number | string
+  market_price?: number | string
+  volume?: number | string
+}
+
+interface TickerProfile {
+  name?: string
+  full_name?: string
+  sector?: string
+  company_profile?: { sector?: string }
+}
 
 interface BackfillStatus {
   running: boolean
@@ -41,17 +62,19 @@ interface BackfillStatus {
 }
 
 export default defineEventHandler(async (event) => {
+  const config = useRuntimeConfig()
+  const apiBase = config.public.apiBaseUrl as string
+  const internalKey = config.internalApiKey as string | undefined
+  const model = (config.anthropicCommentaryModel as string | undefined) || 'claude-sonnet-4-5'
+
+  await requireSessionOrInternalCaller(event, { apiBase, internalKey })
+
   const body = await readBody(event).catch(() => ({}))
   const rawTicker = (body?.ticker || '').toString().toUpperCase().trim()
 
   if (!rawTicker || !/^[A-Z]{4}[0-9]{1,2}$/.test(rawTicker)) {
     throw createError({ statusCode: 400, message: 'ticker inválido' })
   }
-
-  const config = useRuntimeConfig()
-  const apiBase = config.public.apiBaseUrl as string
-  const internalKey = (config as any).internalApiKey
-  const model = (config as any).anthropicCommentaryModel || 'claude-sonnet-4-5'
 
   if (!internalKey) {
     throw createError({ statusCode: 500, message: 'internal key not configured' })
@@ -84,13 +107,13 @@ export default defineEventHandler(async (event) => {
   }
 
   // 1. Fetch historical prices (last 3 months) with change_percent
-  let prices: any[] = []
+  let prices: PriceRow[] = []
   try {
-    const pricesRes = await $fetch<{ data: any[] }>(
+    const pricesRes = await $fetch<{ data: PriceRow[] }>(
       `${apiBase}/tickers/${rawTicker}/prices?mode=${HISTORY_MODE}`
     )
     prices = pricesRes?.data || []
-  } catch (err) {
+  } catch {
     throw createError({
       statusCode: 502,
       message: `Falha ao buscar histórico de ${rawTicker}`,
@@ -103,7 +126,7 @@ export default defineEventHandler(async (event) => {
 
   // 2a. Build an index of the primary ticker's price history by date, so we
   // can look up OHLCV for days where only a sibling cleared the threshold.
-  const primaryByDate = new Map<string, any>()
+  const primaryByDate = new Map<string, PriceRow>()
   for (const p of prices) {
     primaryByDate.set(String(p.price_at).slice(0, 10), p)
   }
@@ -123,7 +146,7 @@ export default defineEventHandler(async (event) => {
           const series = await fetchSiblingPriceSeries(
             s.ticker,
             apiBase,
-            HISTORY_MODE as any
+            HISTORY_MODE
           )
           siblingSeries.set(s.ticker, series)
         })
@@ -157,7 +180,7 @@ export default defineEventHandler(async (event) => {
   // fill that gap on the next run.
   const volatileDays = Array.from(volatileDateSet)
     .map((dateStr) => primaryByDate.get(dateStr))
-    .filter((p): p is any => !!p)
+    .filter((p): p is PriceRow => !!p)
     .sort((a, b) => (a.price_at < b.price_at ? 1 : -1)) // DESC (newest first)
 
   if (volatileDays.length === 0) {
@@ -175,7 +198,7 @@ export default defineEventHandler(async (event) => {
   const fromDate = volatileDays[volatileDays.length - 1].price_at
   const toDate = volatileDays[0].price_at
   try {
-    const existingRes = await $fetch<{ data: any[] }>(
+    const existingRes = await $fetch<{ data: Array<{ date: string }> }>(
       `${apiBase}/market-commentaries`,
       {
         query: {
@@ -232,7 +255,7 @@ export default defineEventHandler(async (event) => {
   let tickerName = rawTicker
   let tickerSector: string | null = null
   try {
-    const profileRes = await $fetch<{ data: any }>(
+    const profileRes = await $fetch<{ data: TickerProfile }>(
       `${apiBase}/tickers/${rawTicker}`
     )
     tickerName = profileRes?.data?.name || profileRes?.data?.full_name || rawTicker
@@ -240,7 +263,9 @@ export default defineEventHandler(async (event) => {
       profileRes?.data?.company_profile?.sector ||
       profileRes?.data?.sector ||
       null
-  } catch {}
+  } catch {
+    // Perfil é só contexto (nome/setor): segue com o ticker cru.
+  }
 
   // 6. Initialize status
   const initialStatus: BackfillStatus = {
@@ -362,9 +387,12 @@ export default defineEventHandler(async (event) => {
         } else {
           failed++
         }
-      } catch (err: any) {
+      } catch (err) {
         failed++
-        console.error(`[backfill:${rawTicker}] gen error:`, err?.message || err)
+        console.error(
+          `[backfill:${rawTicker}] gen error:`,
+          (err as { message?: string })?.message || err
+        )
       }
 
       // Update status
