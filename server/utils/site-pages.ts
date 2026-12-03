@@ -9,9 +9,10 @@
  *  - Teses, ativos, tesouro, cripto e dividendos: fetch do backend real com
  *    try/catch — se o backend falhar, a seção é omitida (sitemap parcial >
  *    sitemap 500).
- *  - Ativos /asset/{TICKER}: o mesmo universo que a página responde 200 —
- *    STOCK, REIT, BDR e ETF do /tickers-full, símbolo B3 válido, sem alias.
- *    Alias 301, símbolo inválido 404 e deslistado 410 ficam de fora. A poda
+ *  - Ativos /asset/{TICKER}: STOCK, REIT e ETF do /tickers-full, símbolo B3
+ *    válido, sem alias. Alias 301, símbolo inválido 404 e deslistado 410 ficam
+ *    de fora. Desde 03/12/2026 saem também BDR e ativo sem pregão há mais de
+ *    15 dias (tickerDoSitemapDeAtivos); a página continua 200. A poda
  *    INDEXABLE_ASSETS (03/08 e 20/10/2026) saiu do sitemap em 26/10/2026:
  *    ela escondia páginas 200 com demanda (BBDC3, SANB4, ITUB3, …). A lista
  *    continua valendo só para os pares do setor (app/utils/paresDoSetor.ts).
@@ -88,7 +89,7 @@ import {
   type TesouroSitemapRow,
 } from './quanto-rende-sitemap'
 import { spISODate } from '../../app/utils/format'
-import { tickerDePaginaAtivo } from '../../app/utils/tickerSitemap'
+import { pregaoMaisRecente, tickerDoSitemapDeAtivos } from '../../app/utils/tickerSitemap'
 import { PRECO_TETO_METODOS } from '../../app/content/calculadoras/preco-teto-metodos'
 import { GRAFICOS_PAGINA } from '../../app/utils/graficos'
 import { paginasPrecoTetoIndexaveis } from './preco-teto-sitemap'
@@ -314,7 +315,8 @@ const fetchThesisPages = defineCachedFunction(
 
 /**
  * Ativos /asset/{TICKER} (payload ~1.1MB — por isso o cache de 1h importa).
- * STOCK, REIT, BDR e ETF (a página de ativo suporta os quatro).
+ * STOCK, REIT e ETF. A página de ativo também serve BDR, mas o sitemap não o
+ * anuncia, nem ativo sem pregão há mais de 15 dias (app/utils/tickerSitemap.ts).
  */
 const fetchAssetPages = defineCachedFunction(
   async (): Promise<SitePage[]> => {
@@ -324,12 +326,16 @@ const fetchAssetPages = defineCachedFunction(
         timeout: 20_000,
       })
       const items = Array.isArray(res?.data) ? res.data : []
+      // O pregão de referência sai da própria lista (não do relógio): backend
+      // atrasado um dia não apaga a seção inteira.
+      const pregaoRef = pregaoMaisRecente(items)
       return items
         .flatMap((t) => {
-          // Mesma régua da página: 200 estável. Alias, símbolo inválido e tipo
-          // fora de STOCK/REIT/BDR/ETF (US, UNKNOWN) não entram — 301, 404 ou
-          // outro universo. Deslistado não vem no /tickers-full.
-          const ticker = tickerDePaginaAtivo(t)
+          // Página 200 estável (alias, símbolo inválido e tipo fora de
+          // STOCK/REIT/BDR/ETF não entram: 301, 404 ou outro universo;
+          // deslistado não vem no /tickers-full), menos BDR e ativo sem pregão
+          // há mais de 15 dias. Esses respondem 200 mas não trazem busca.
+          const ticker = tickerDoSitemapDeAtivos(t, pregaoRef)
           return ticker ? [{ ...t, ticker }] : []
         })
         // Ordem alfabética de propósito: o market_cap do /tickers-full vem em
@@ -351,7 +357,8 @@ const fetchAssetPages = defineCachedFunction(
     }
   },
   {
-    name: 'site-pages-assets-v3',
+    // v4 (03/12/2026): sem BDR e sem ativo parado; a v3 guardada tinha os dois.
+    name: 'site-pages-assets-v4',
     maxAge: 3600,
     swr: true,
     getKey: () => 'all',
