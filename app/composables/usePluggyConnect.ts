@@ -21,7 +21,7 @@
  * Pluggy (client_id/secret) vivem SÓ no Laravel. Erro em qualquer etapa →
  * `error` legível pro CarteiraConnect degradar com instrução (nunca botão morto).
  */
-import { abrirWidgetOpenFinance } from '~/utils/widget-open-finance'
+import { abrirWidgetOpenFinance, codigoDoErro, mensagemDaFalhaAoAbrir } from '~/utils/widget-open-finance'
 
 interface PluggyItem { id: string; status: string }
 
@@ -121,8 +121,11 @@ export function usePluggyConnect() {
           void conferirFalha([1500, 4000, 8000])
         },
       })
-    } catch {
-      error.value = 'Não conseguimos abrir a conexão segura agora. Verifique sua internet e tente de novo em instantes.'
+    } catch (e: unknown) {
+      error.value = mensagemDaFalhaAoAbrir(e)
+      // O agregador recusou o token (créditos, fora do ar): o backend guardou a falha, e com ela a
+      // tela oferece a ajuda pelo WhatsApp.
+      if (codigoDoErro(e) === 'open_finance_indisponivel') void conferirFalha()
     } finally {
       opening.value = false
     }
