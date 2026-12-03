@@ -256,6 +256,8 @@ export interface EstadoDoControle {
   erro: Caixa<string | null>
   abrindoPortal: Caixa<boolean>
   erroPortal: Caixa<string | null>
+  /** o código da última recusa do checkout (cpf_invalido, http_500, rede…), para o funil do quiz; sem dado da pessoa */
+  codigoErro?: Caixa<string | null>
 }
 
 export interface DepsDoControle {
@@ -336,6 +338,19 @@ export const EVENTO_CHECKOUT = {
   items: [{ item_id: 'redentia-mensal', item_name: 'Redentia', price: 19.99, quantity: 1 }],
 } as const
 
+/**
+ * O código curto de uma recusa do checkout, para o registro do funil (03/12/2026):
+ * o `code` do Backend quando vem, senão `http_<status>`, senão `rede`. Só letras,
+ * números e `_`, até 40 (o `nome` do POST /quiz/eventos). Nunca leva CPF, e-mail
+ * ou celular: o code é um rótulo fixo do Backend.
+ */
+export function codigoDoErroDoCheckout(err: unknown): string {
+  const code = (corpoDoErro(err) as { code?: unknown } | null)?.code
+  if (typeof code === 'string' && /^[a-z0-9_]{1,40}$/i.test(code)) return code
+  const status = statusHttpDoErro(err)
+  return typeof status === 'number' ? `http_${status}` : 'rede'
+}
+
 /** Para onde o /login devolve quem clicou em "Começar 3 dias grátis" deslogado. */
 export const DESTINO_DEPOIS_DO_LOGIN = '/assinar?continuar=1'
 
@@ -367,6 +382,7 @@ export function criarControleAssinatura(d: DepsDoControle) {
   async function comecar(dados?: DadosDoTitular): Promise<'dados' | void> {
     if (estado.abrindo.value) return
     estado.erro.value = null
+    if (estado.codigoErro) estado.codigoErro.value = null
     if (!d.logado()) {
       await d.navegar(`/login?redirect=${encodeURIComponent(DESTINO_DEPOIS_DO_LOGIN)}`)
       return
@@ -384,7 +400,7 @@ export function criarControleAssinatura(d: DepsDoControle) {
     try {
       const r = await d.postCheckout(dados)
       const url = urlSegura(r?.checkout_url)
-      if (!url) throw new Error('checkout_url')
+      if (!url) throw Object.assign(new Error('checkout_url'), { data: { code: 'sem_checkout_url' } })
       d.medir?.('begin_checkout', { ...EVENTO_CHECKOUT, teste: estado.ent.value?.trial_disponivel !== false })
       d.irPara(url)
       // fica "abrindo" até a página sair: o botão não volta a ficar clicável
@@ -393,6 +409,7 @@ export function criarControleAssinatura(d: DepsDoControle) {
       const status = statusHttpDoErro(err)
       const code = (corpoDoErro(err) as { code?: unknown } | null)?.code
       estado.abrindo.value = false
+      if (estado.codigoErro) estado.codigoErro.value = codigoDoErroDoCheckout(err)
       if (status === 401) {
         await d.navegar(`/login?redirect=${encodeURIComponent(DESTINO_DEPOIS_DO_LOGIN)}`)
         return
