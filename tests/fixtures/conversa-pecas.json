@@ -1,0 +1,94 @@
+{
+  "_origem": "docs/aportou/brief-motores-de-conversa-2026-12-05.md, apêndice (conversas 7 a 17), no formato do contrato do chat-service (src/conversa/blocos.ts). Números fictícios do brief.",
+  "cartao_de_indicador": {
+    "tipo": "cartao_de_indicador", "titulo": "Sua carteira · 05/12 14h40", "valor": 184320, "unidade": "brl",
+    "variacoes": [{ "rotulo": "hoje", "valor": 0.8, "unidade": "pct" }, { "rotulo": "no mês", "valor": 2.1, "unidade": "pct" }],
+    "segmentos": [{ "rotulo": "Ações", "pct": 42 }, { "rotulo": "FIIs", "pct": 28 }, { "rotulo": "Renda fixa", "pct": 20 }, { "rotulo": "ETFs", "pct": 10 }],
+    "linhas": [{ "rotulo": "HGLG11", "valor": 1.9 }, { "rotulo": "ITSA4", "valor": 0.6 }, { "rotulo": "VALE3", "valor": -1.4 }],
+    "legenda": "Quem puxou o mês foi HGLG11. VALE3 é a única no vermelho.",
+    "fonte": "B3 · 05/12 14h32"
+  },
+  "comparativo": {
+    "tipo": "comparativo", "titulo": "PETR4 e PRIO3", "a": "PETR4", "b": "PRIO3",
+    "linhas": [
+      { "rotulo": "Preço", "a": 38.4, "b": 41.15, "unidade": "brl" },
+      { "rotulo": "No ano", "a": 12.4, "b": -3.1, "unidade": "pct" },
+      { "rotulo": "Proventos 12m", "a": 5.9, "b": 0, "unidade": "brl" },
+      { "rotulo": "Na sua carteira", "a": "6,2%", "b": "não tem" }
+    ],
+    "legenda": "A diferença grande é provento: uma distribui muito, a outra reinveste tudo.",
+    "fonte": "B3 · 05/12 14h32"
+  },
+  "calendario_de_proventos": {
+    "tipo": "calendario_de_proventos", "titulo": "Proventos · dezembro", "total": 1148.6,
+    "itens": [
+      { "data": "05", "ativo": "ITSA4", "valor": 212.4, "pago": true },
+      { "data": "12", "ativo": "HGLG11", "valor": 330 },
+      { "data": "15", "ativo": "KNRI11", "valor": 186.2 },
+      { "data": "20", "ativo": "BBAS3", "valor": 420 }
+    ],
+    "legenda": "Quatro pagamentos. O de hoje já caiu."
+  },
+  "mapa_de_calor": {
+    "tipo": "mapa_de_calor", "titulo": "Seus ativos hoje",
+    "itens": [
+      { "rotulo": "HGLG11", "pct": 1.9 }, { "rotulo": "ITSA4", "pct": 0.6 }, { "rotulo": "BBAS3", "pct": 0.4 }, { "rotulo": "KNRI11", "pct": 0.2 },
+      { "rotulo": "BOVA11", "pct": -0.1 }, { "rotulo": "IVVB11", "pct": -0.3 }, { "rotulo": "PETR4", "pct": -1.2 }, { "rotulo": "VALE3", "pct": -1.4 }
+    ],
+    "legenda": "Dia morno: +0,8% no total. Verde nos FIIs e bancos, vermelho em commodities."
+  },
+  "grafico_de_linha": {
+    "tipo": "grafico_de_linha", "titulo": "Patrimônio · 12 meses", "unidade": "brl",
+    "pontos": [
+      { "x": "jan", "y": 142000 }, { "x": "fev", "y": 145000 }, { "x": "mar", "y": 144000 }, { "x": "abr", "y": 150000 },
+      { "x": "mai", "y": 153000 }, { "x": "jun", "y": 151000 }, { "x": "jul", "y": 158000 }, { "x": "ago", "y": 163000 },
+      { "x": "set", "y": 161000 }, { "x": "out", "y": 170000 }, { "x": "nov", "y": 178000 }, { "x": "dez", "y": 184000 }
+    ],
+    "resumo": "R$ 142 mil → R$ 184 mil",
+    "legenda": "Dos R$ 42 mil a mais, R$ 30 mil foram aportes seus e R$ 12 mil foram rendimento."
+  },
+  "ranking": {
+    "tipo": "ranking", "titulo": "Rendimento mensal por cota", "unidade": "pct",
+    "itens": [{ "rotulo": "HGLG11", "valor": 0.92 }, { "rotulo": "KNRI11", "valor": 0.81 }, { "rotulo": "XPML11", "valor": 0.78 }, { "rotulo": "MXRF11", "valor": 0.74 }],
+    "legenda": "HGLG11 lidera, 0,92% ao mês sobre o preço atual."
+  },
+  "linha_do_tempo": {
+    "tipo": "linha_do_tempo", "titulo": "VALE3 · -6,1% na semana",
+    "itens": [
+      { "quando": "Seg", "texto": "Minério cai 4% na China" },
+      { "quando": "Qua", "texto": "Dado de construção chinês abaixo do esperado" },
+      { "quando": "Qui", "texto": "Banco corta preço-alvo" },
+      { "quando": "Sex", "texto": "Mercado inteiro em queda, -2,6%" }
+    ]
+  },
+  "cartao_de_noticia": {
+    "tipo": "cartao_de_noticia", "titulo": "Analistas revisam projeções para mineradoras", "veiculo": "Fonte ilustrativa", "quando": "qui 16h10",
+    "url": "https://example.com/noticia"
+  },
+  "faixa_de_cenario": {
+    "tipo": "faixa_de_cenario", "titulo": "Carteira em 12 meses · dólar a R$ 7,00", "unidade": "brl",
+    "pessimista": 171000, "central": 189000, "otimista": 204000, "horizonte": "12 meses",
+    "legenda": "Na maioria dos caminhos você fica perto de onde está. IVVB11 e VALE3 ganham, varejo e FIIs perdem."
+  },
+  "retrospectiva": {
+    "tipo": "retrospectiva", "titulo": "Seu novembro", "destaque": 2.4, "unidade": "pct",
+    "subtitulo": "R$ 4.310 a mais que em outubro",
+    "fichas": ["4 aportes", "R$ 1.022 em proventos", "Melhor: HGLG11", "Pior: VALE3"],
+    "recado": "seu melhor mês desde julho!",
+    "legenda": "Fechou novembro no azul."
+  },
+  "barra_de_meta": {
+    "tipo": "barra_de_meta", "titulo": "Meta: R$ 100 mil em ações", "atual": 77400, "alvo": 100000, "unidade": "brl",
+    "legenda": "Faltam R$ 22.600. No ritmo dos seus últimos seis aportes, chega em agosto."
+  },
+  "tabela_curta": {
+    "tipo": "tabela_curta", "titulo": "Custos estimados · 12 meses",
+    "linhas": [
+      { "rotulo": "BOVA11 (0,10% a.a.)", "valor": 18, "unidade": "brl" },
+      { "rotulo": "IVVB11 (0,23% a.a.)", "valor": 21, "unidade": "brl" },
+      { "rotulo": "FIIs (taxa de gestão)", "valor": 410, "unidade": "brl" },
+      { "rotulo": "Total", "valor": 449, "unidade": "brl", "total": true }
+    ],
+    "legenda": "Quase tudo vem dos FIIs, que cobram dentro da cota. Você não vê no extrato."
+  }
+}

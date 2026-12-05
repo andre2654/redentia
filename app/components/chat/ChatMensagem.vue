@@ -10,7 +10,16 @@
 // Robustez (11/11/2026): a mensagem chega com nu-fade em --nu-dur-lenta; o erro
 // é a frase em vermelho com o ícone e um fio vermelho no balão (fio, não uma
 // caixa dentro do balão); fontes e continuações com hover, apertado e foco.
+// A forma nova (05/12/2026, motor novo da conversa): o texto vem em bolhas
+// curtas separadas por linha em branco, cada uma o seu balão (o avatar só na
+// primeira), com as peças (ChatPeca) no ponto do fio em que chegaram; botões e
+// lista embaixo da última (ChatEscolhas); a reação da IA é o selo no canto da
+// bolha da pessoa. Só o motor novo corta em bolhas (msg.motor, de session.start
+// ou de meta.motor/meta.forma no histórico); o motor atual fica num balão só,
+// ocupando a linha, como sempre foi, ao vivo e ao reabrir.
 import type { NuChatCitation, NuChatMsg } from '~/composables/useNuChat'
+import type { ItemDaResposta } from '~/utils/chat-forma'
+import { emBolhas } from '~/types/chat-pecas'
 import { agendarPalavras, contarPalavras, cortarPalavraIncompleta, envolverPalavras } from '~/utils/revelar-palavras'
 import { marcasDeFonte, rotulosDoAtivo } from '~/utils/chat-ativos'
 
@@ -22,25 +31,53 @@ const props = defineProps<{
   mostrarFollowups: boolean
   /** volta do login quando a sessão expira */
   loginHref: string
+  /** botões e lista aceitam toque (só na última resposta, fora do streaming) */
+  escolhasAtivas?: boolean
 }>()
-const emit = defineEmits<{ (e: 'followup', t: string): void }>()
+const emit = defineEmits<{ (e: 'followup', t: string): void; (e: 'escolher', t: string): void }>()
 
 // Só anima a resposta que nasceu no painel: conversa reaberta do histórico
 // entra inteira. Decidido uma vez, no setup.
 const calmo = import.meta.client && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const animar = props.msg.role === 'assistant' && !props.msg.done && !calmo
 
-const html = computed(() => {
-  const terminou = !props.aoVivo || !!props.msg.done || !!props.msg.error
-  const base = marcasDeFonte(chatMarkdown(animar ? cortarPalavraIncompleta(props.msg.content, terminou) : props.msg.content))
+/** o HTML de uma bolha, com as palavras surgindo (cada bolha tem a sua agenda) */
+function htmlDaBolha(texto: string, n: number): string {
+  const base = marcasDeFonte(chatMarkdown(texto))
   if (!animar || import.meta.server) return base
+  const chave = `${props.msg.id}:${n}`
   const agora = performance.now()
-  const agenda = agendarPalavras(agendaDe(props.msg.id), contarPalavras(base), agora)
-  agendas.set(props.msg.id, agenda)
+  const agenda = agendarPalavras(agendaDe(chave), contarPalavras(base), agora)
+  agendas.set(chave, agenda)
   return envolverPalavras(base, agenda, agora)
+}
+
+type Linha = (ItemDaResposta & { chave: string; html?: string; ultima?: boolean })
+/** a resposta em linhas: as bolhas e as peças na ordem do fio; a última bolha leva ativos, erro e fontes */
+const linhas = computed<Linha[]>(() => {
+  const terminou = !props.aoVivo || !!props.msg.done || !!props.msg.error
+  const m = props.msg
+  // a resposta só de botões ou lista: o texto do evento faz as vezes da bolha
+  const texto = m.content || (!m.pecas?.length ? m.botoes?.texto ?? m.lista?.texto ?? '' : '')
+  const visivel = animar ? cortarPalavraIncompleta(texto, terminou) : texto
+  const itens: Linha[] = itensDaResposta(visivel, m.pecas ?? [], emBolhas(m)).map((it) =>
+    it.k === 'bolha' ? { ...it, chave: `b${it.n}`, html: htmlDaBolha(it.texto, it.n) } : { ...it, chave: `p${it.peca.id}` })
+  let ultima = -1
+  for (let i = itens.length - 1; i >= 0; i--) if (itens[i]!.k === 'bolha') { ultima = i; break }
+  // o que mora no balão (ativos, erro, fontes) sem bolha de texto: um balão só para eles
+  const precisa = !!m.error || !!m.citations.length || !!m.ativos?.length
+  if (ultima === -1 && (precisa || !itens.length)) {
+    itens.push({ k: 'bolha', texto: '', n: -1, chave: 'b-fim', html: '' })
+    ultima = itens.length - 1
+  }
+  if (ultima >= 0) itens[ultima] = { ...itens[ultima]!, ultima: true }
+  return itens
 })
 
 function chipFonte(c: NuChatCitation): string {
+  // com a data de publicação, o selo do quadro Assistente-IA: "Money Times · 02/10"
+  const dia = diaMesDaFonte(c.publishedAt)
+  if (dia) return [c.publisher || c.title, dia].filter(Boolean).join(' · ')
   return [c.publisher, c.title].filter(Boolean).join(' · ')
 }
 const LIMITE_FONTES = 4
@@ -62,43 +99,53 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
         <ChatIconeContexto :tipo="c.tipo" />{{ c.rotulo }}
       </span>
     </div>
-    <div class="cms__bolha">{{ msg.content }}</div>
+    <!-- uma linha só: a bolha é pre-wrap, espaço do template viraria texto -->
+    <div class="cms__bolha" :class="{ 'cms__bolha--reagida': !!msg.reacao }">{{ msg.content }}<span v-if="msg.reacao" class="cms__reacao" role="img" :aria-label="`A Aportou reagiu com ${msg.reacao}`">{{ msg.reacao }}</span></div>
   </div>
 
-  <div v-else class="cms cms--ia">
-    <div class="cms__linha">
-      <span class="cms__avatar" aria-hidden="true"><MarcaCorte :largura="16" cor="var(--nu-blue-on-dark)" /></span>
-      <div class="cms__balao" :class="{ 'cms__balao--erro': !!msg.error && !msg.content }">
+  <div v-else class="cms cms--ia" :class="{ 'cms--bolhas': emBolhas(msg) }">
+    <div v-for="(it, k) in linhas" :key="it.chave" class="cms__linha" :class="{ 'cms__linha--segue': k > 0 }">
+      <span v-if="k === 0" class="cms__avatar" aria-hidden="true"><MarcaCorte :largura="16" cor="var(--nu-blue-on-dark)" /></span>
+      <span v-else class="cms__vao" aria-hidden="true" />
+      <ChatPeca v-if="it.k === 'peca'" :peca="it.peca.peca" class="cms__peca" />
+      <div v-else class="cms__balao" :class="{ 'cms__balao--erro': !!msg.error && !msg.content && it.ultima }">
         <!-- eslint-disable-next-line vue/no-v-html — chatMarkdown escapa tudo antes -->
-        <div v-if="msg.content" class="cms__corpo" v-html="html" />
+        <div v-if="it.html" class="cms__corpo" v-html="it.html" />
+        <template v-if="it.ultima">
+          <div v-if="msg.ativos?.length && (msg.done || !aoVivo)" class="cms__ativos" aria-label="Ativos citados">
+            <NuxtLink v-for="a in msg.ativos" :key="a.ticker" :to="`/asset/${a.ticker}`" class="cms__ativo" :title="a.nome">
+              <span class="cms__ativo-tk">{{ a.ticker }}</span>
+              <span v-if="rotulosDoAtivo(a).preco" class="cms__ativo-preco">{{ rotulosDoAtivo(a).preco }}</span>
+              <span
+                v-if="rotulosDoAtivo(a).variacao"
+                class="cms__ativo-var"
+                :class="{ 'cms__ativo-var--sobe': rotulosDoAtivo(a).sobe === true, 'cms__ativo-var--cai': rotulosDoAtivo(a).sobe === false }"
+              >{{ rotulosDoAtivo(a).variacao }}</span>
+            </NuxtLink>
+          </div>
 
-        <div v-if="msg.ativos?.length && (msg.done || !aoVivo)" class="cms__ativos" aria-label="Ativos citados">
-          <NuxtLink v-for="a in msg.ativos" :key="a.ticker" :to="`/asset/${a.ticker}`" class="cms__ativo" :title="a.nome">
-            <span class="cms__ativo-tk">{{ a.ticker }}</span>
-            <span v-if="rotulosDoAtivo(a).preco" class="cms__ativo-preco">{{ rotulosDoAtivo(a).preco }}</span>
-            <span
-              v-if="rotulosDoAtivo(a).variacao"
-              class="cms__ativo-var"
-              :class="{ 'cms__ativo-var--sobe': rotulosDoAtivo(a).sobe === true, 'cms__ativo-var--cai': rotulosDoAtivo(a).sobe === false }"
-            >{{ rotulosDoAtivo(a).variacao }}</span>
-          </NuxtLink>
-        </div>
+          <div v-if="msg.error" class="cms__erro" role="alert">
+            <svg class="cms__erro-icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg>
+            <span class="cms__erro-txt">{{ msg.error }}</span>
+            <NuxtLink v-if="msg.authExpired" :to="loginHref" class="cms__entrar">Entrar de novo</NuxtLink>
+          </div>
 
-        <div v-if="msg.error" class="cms__erro" role="alert">
-          <svg class="cms__erro-icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg>
-          <span class="cms__erro-txt">{{ msg.error }}</span>
-          <NuxtLink v-if="msg.authExpired" :to="loginHref" class="cms__entrar">Entrar de novo</NuxtLink>
-        </div>
-
-        <div v-if="msg.citations.length && (msg.done || !aoVivo)" class="cms__fontes" aria-label="Fontes">
-          <template v-for="c in fontesVisiveis" :key="c.url || c.title">
-            <a v-if="c.url" :href="c.url" target="_blank" rel="noopener noreferrer nofollow" class="cms__fonte cms__fonte--link">{{ chipFonte(c) }}</a>
-            <span v-else class="cms__fonte">{{ chipFonte(c) }}</span>
-          </template>
-          <button v-if="fontesEscondidas > 0" type="button" class="cms__fonte cms__fonte--mais" @click="fontesAbertas = true">+{{ fontesEscondidas }} fontes</button>
-        </div>
+          <div v-if="msg.citations.length && (msg.done || !aoVivo)" class="cms__fontes" aria-label="Fontes">
+            <template v-for="c in fontesVisiveis" :key="c.url || c.title">
+              <a v-if="c.url" :href="c.url" target="_blank" rel="noopener noreferrer nofollow" class="cms__fonte cms__fonte--link" :title="c.publishedAt ? c.title : undefined">{{ chipFonte(c) }}</a>
+              <span v-else class="cms__fonte">{{ chipFonte(c) }}</span>
+            </template>
+            <button v-if="fontesEscondidas > 0" type="button" class="cms__fonte cms__fonte--mais" @click="fontesAbertas = true">+{{ fontesEscondidas }} fontes</button>
+          </div>
+        </template>
       </div>
     </div>
+
+    <ChatEscolhas
+      v-if="(msg.botoes || msg.lista) && (msg.done || !aoVivo)"
+      :botoes="msg.botoes" :lista="msg.lista" :escolha="msg.escolha" :ativo="!!escolhasAtivas"
+      @escolher="emit('escolher', $event)"
+    />
 
     <div v-if="mostrarFollowups && msg.followups.length" class="cms__segue">
       <button v-for="(f, k) in msg.followups" :key="f" type="button" class="cms__chip" :style="{ '--k': k }" @click="emit('followup', f)">{{ f }}</button>
@@ -146,6 +193,21 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
 
 .cms--ia { margin: 0 0 16px; }
 .cms__linha { display: flex; align-items: flex-start; gap: 10px; }
+/* as bolhas e as peças seguintes: sem avatar, alinhadas à primeira */
+.cms__linha--segue { margin-top: 6px; animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; }
+.cms__vao { flex: none; width: 30px; }
+.cms__peca { flex: 1; min-width: 0; }
+/* em bolhas (a voz nova, curta) o balão abraça o texto em vez de esticar até a borda */
+.cms--bolhas .cms__balao { flex: 0 1 auto; }
+/* a reação da IA: o selo pequeno no canto da bolha da pessoa */
+.cms__bolha--reagida { position: relative; margin-bottom: 8px; }
+.cms__reacao {
+  position: absolute; left: -12px; bottom: -12px; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--nu-white); box-shadow: var(--nu-shadow-branco), 0 0 0 2px var(--nu-page);
+  font-size: 15px; line-height: 1; white-space: normal;
+  animation: cms-reagir var(--nu-dur-lenta) var(--nu-ease-saida) both;
+}
+@keyframes cms-reagir { from { opacity: 0; transform: scale(.4) translateY(6px); } }
 /* o avatar da IA: o corte do "t" no círculo carvão */
 .cms__avatar {
   flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--nu-ink);
@@ -231,6 +293,7 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
 @media (max-width: 760px) {
   .cms__linha { gap: 8px; }
   .cms__avatar { width: 26px; height: 26px; }
+  .cms__vao { width: 26px; }
   .cms__balao { padding: 12px 14px; }
   .cms__segue { padding-left: 34px; }
 }
