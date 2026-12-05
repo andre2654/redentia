@@ -30,6 +30,8 @@
 // anel do campo).
 import { acaoDoPedido, esquecerPerguntaDoGate, lerPerguntaDoGate, MAX_CONTEXTOS, pedidoDaQuery, podeRetomarPerguntaAqui, querySemPedido, sugestoesDaRota, tickerDaRota } from '~/utils/chat-painel'
 import { CHAVE_POS_LOGIN, type ContextoDoChat } from '~/composables/useChatPainel'
+import type { NuChatMsg } from '~/composables/useNuChat'
+import { temFormaParaDesenhar } from '~/types/chat-pecas'
 
 
 const route = useRoute()
@@ -52,14 +54,15 @@ let focoAntes: HTMLElement | null = null
 
 const sugestoes = computed(() => sugestoesDaRota(route.path).slice(0, 3))
 const vazio = computed(() => messages.value.length === 0 && !streaming.value && !loadingSessionId.value)
-const visiveis = computed(() => messages.value.filter((m) => m.role === 'user' || m.content !== '' || m.error))
+// a resposta só de reação (sem texto, sem peça) não desenha balão: a reação aparece na bolha da pessoa
+const visiveis = computed(() => messages.value.filter((m) => m.role === 'user' || m.content !== '' || m.error || temFormaParaDesenhar(m)))
 const ultimaIaId = computed(() => {
   for (let i = messages.value.length - 1; i >= 0; i--) if (messages.value[i]!.role === 'assistant') return messages.value[i]!.id
   return null
 })
 const ultima = computed(() => messages.value[messages.value.length - 1])
 /** pensando sem texto ainda: o esqueleto do parágrafo que vem */
-const pensandoVazio = computed(() => thinking.value && !!ultima.value && ultima.value.role === 'assistant' && ultima.value.content === '')
+const pensandoVazio = computed(() => thinking.value && !!ultima.value && ultima.value.role === 'assistant' && ultima.value.content === '' && !temFormaParaDesenhar(ultima.value))
 /** uma ferramenta rodando no meio da resposta: uma linha de esqueleto embaixo */
 const pensandoMeio = computed(() => thinking.value && !pensandoVazio.value)
 const loginHref = computed(() => `/login?redirect=${encodeURIComponent(route.fullPath)}`)
@@ -105,10 +108,11 @@ watch(() => assinatura.gate.value, (g) => {
   quiz.abrir('chat')
 })
 
-async function enviar(pergunta: string, junto: ContextoDoChat[]) {
+/** Devolve se a pergunta saiu agora (false: barrada no gate, à espera da conta ou com outra resposta chegando). */
+async function enviar(pergunta: string, junto: ContextoDoChat[]): Promise<boolean> {
   const q = pergunta.trim()
-  if (!q || streaming.value) return
-  if (!isAuthenticated.value) { painel.pedirConta(q, junto); return }
+  if (!q || streaming.value) return false
+  if (!isAuthenticated.value) { painel.pedirConta(q, junto); return false }
   historico.value = false
   const ok = await chat.send(q, { contextos: junto, rota: route.path })
   // não saiu (gate da assinatura): a pergunta e os chips voltam ao campo
@@ -116,6 +120,7 @@ async function enviar(pergunta: string, junto: ContextoDoChat[]) {
     if (!texto.value) texto.value = q
     for (const c of junto) painel.anexar(c)
   }
+  return ok
 }
 
 function enviarDoCampo() {
@@ -132,6 +137,17 @@ function onFollowup(t: string) {
   const junto = [...contextos.value]
   contextos.value = []
   void enviar(t, junto)
+}
+
+/* os botões e a lista da resposta (o motor novo): tocar manda o texto como
+   mensagem da pessoa, pelo mesmo caminho do campo, e marca o escolhido (o que
+   desliga o conjunto). Se a pergunta não saiu, o conjunto volta a aceitar toque. */
+async function onEscolha(m: NuChatMsg, t: string) {
+  if (streaming.value || m.escolha) return
+  m.escolha = t
+  const junto = [...contextos.value]
+  contextos.value = []
+  if (!(await enviar(t, junto))) m.escolha = undefined
 }
 
 // a pergunta que chegou pela barra (ou por abrir(q) de qualquer tela)
@@ -207,7 +223,7 @@ function pertoDoFim(): boolean {
   return !el || el.scrollTop + el.clientHeight >= el.scrollHeight - 160
 }
 watch(() => messages.value.length, () => rolarAoFim(true))
-watch(() => ultima.value?.content.length ?? 0, () => { if (pertoDoFim()) rolarAoFim(false) })
+watch(() => (ultima.value?.content.length ?? 0) + (ultima.value?.pecas?.length ?? 0), () => { if (pertoDoFim()) rolarAoFim(false) })
 
 /* ——— o chip que acabou de entrar ganha o "pop" ——— */
 watch(() => contextos.value.length, (n, antes) => {
@@ -351,8 +367,10 @@ onBeforeUnmount(() => {
               v-for="m in visiveis" :key="m.id" :msg="m"
               :ao-vivo="streaming && m.id === ultimaIaId"
               :mostrar-followups="m.id === ultimaIaId && !streaming"
+              :escolhas-ativas="m.id === ultimaIaId && !streaming"
               :login-href="loginHref"
               @followup="onFollowup"
+              @escolher="onEscolha(m, $event)"
             />
             <!-- respondendo: a pílula carvão com o anel e os três pontos -->
             <div

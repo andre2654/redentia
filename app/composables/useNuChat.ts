@@ -23,6 +23,7 @@
 import { type AtivoDoChat, ativoDoCartao, juntarAtivo } from '~/utils/chat-ativos'
 import type { ContextoDoChat } from '~/composables/useChatPainel'
 import { anexosDoTurno, guardarPerguntaDoGate, MAX_CONTEXTOS, routeContextDaRota } from '~/utils/chat-painel'
+import { aplicarEventoDeForma, desenhoDaForma, formaDoBloco, motorDoBloco, motorDoEvento, temFormaParaDesenhar, type MensagemComForma } from '~/types/chat-pecas'
 
 export interface NuChatCitation {
   id?: number
@@ -30,9 +31,15 @@ export interface NuChatCitation {
   publisher: string
   url?: string
   type?: string
+  /** data de publicação (citation.add traz source.publishedAt): o selo "Money Times · 02/10" */
+  publishedAt?: string
 }
 
-export interface NuChatMsg {
+/**
+ * Uma mensagem do painel. A forma da resposta (types/chat-pecas.ts): `pecas`,
+ * `botoes`, `lista` e `escolha` na do assistente; `reacao` na da pessoa.
+ */
+export interface NuChatMsg extends MensagemComForma {
   id: string
   role: 'user' | 'assistant'
   content: string
@@ -115,7 +122,7 @@ export function useNuChat() {
     if (!streaming.value) return false
     if (toolsActive.value > 0) return true
     const last = messages.value[messages.value.length - 1]
-    return !!last && last.role === 'assistant' && last.content === '' && !last.error
+    return !!last && last.role === 'assistant' && last.content === '' && !last.error && !temFormaParaDesenhar(last)
   })
 
   /** só exibe URL http(s) — citation vem de LLM/tool, nunca confiar no esquema. */
@@ -137,11 +144,22 @@ export function useNuChat() {
     return h
   }
 
+  /** a mensagem da pessoa que abriu o turno de `a` (recebe a reação) */
+  function perguntaDe(a: NuChatMsg): NuChatMsg | undefined {
+    const i = messages.value.indexOf(a)
+    const antes = i > 0 ? messages.value[i - 1] : undefined
+    return antes?.role === 'user' ? antes : undefined
+  }
+
   function onEvent(a: NuChatMsg, name: string, data: any) {
+    // peca / reacao / botoes / lista: a forma da resposta (types/chat-pecas.ts)
+    if (aplicarEventoDeForma(a, perguntaDe(a), name, data)) return
     switch (name) {
       case 'session.start':
         // Fixa a sessão do 1º turno; tier/tierLabel/model NUNCA vão pra UI.
         if (!sessionId.value) sessionId.value = data.sessionId ?? null
+        // o motor do turno: só o 'novo' corta a resposta em bolhas (ausente = 'atual')
+        a.motor = motorDoEvento(data)
         break
       case 'text.delta':
         a.content += data.content ?? ''
@@ -159,6 +177,7 @@ export function useNuChat() {
           publisher: src?.publisher || hostOf(src?.url) || '',
           url: safeUrl(src?.url),
           type: src?.type,
+          ...(typeof src?.publishedAt === 'string' && src.publishedAt ? { publishedAt: src.publishedAt } : {}),
         })
         break
       }
@@ -242,7 +261,7 @@ export function useNuChat() {
       id: uid(), role: 'user', content: msg, citations: [], followups: [],
       ...(contextos.length ? { contextos: contextos.map((c) => ({ rotulo: c.rotulo, tipo: c.tipo })) } : {}),
     })
-    const a: NuChatMsg = { id: uid(), role: 'assistant', content: '', citations: [], followups: [], error: null }
+    const a: NuChatMsg = { id: uid(), role: 'assistant', content: '', citations: [], followups: [], error: null, motor: 'atual' }
     messages.value.push(a)
     // referência REATIVA (o push envolve o objeto em proxy — mutar `a` cru não renderiza)
     const live = messages.value[messages.value.length - 1]!
@@ -314,7 +333,7 @@ export function useNuChat() {
     } catch (e: any) {
       if (e?.name === 'AbortError') {
         // abort = conclusão silenciosa; resposta vazia não vira linha morta
-        if (!live.content && !live.error) {
+        if (!live.content && !live.error && !temFormaParaDesenhar(live)) {
           const i = messages.value.indexOf(live)
           if (i !== -1) messages.value.splice(i, 1)
         }
@@ -394,6 +413,11 @@ export function useNuChat() {
           }
         } else {
           const withText = block.filter((m) => (m.content ?? '').trim().length > 0)
+          // a forma do turno (meta.forma): a reação vai na bolha da pessoa que abriu o turno
+          const forma = formaDoBloco(block.map((m) => m.meta))
+          const pergunta = out[out.length - 1]
+          if (forma?.reacao && pergunta?.role === 'user') pergunta.reacao = forma.reacao
+          const desenho = { ...desenhoDaForma(forma), motor: motorDoBloco(block.map((m) => m.meta)) }
           if (withText.length) {
             const chosen = withText.reduce((p, q) => ((q.content ?? '').length > (p.content ?? '').length ? q : p))
             const citations: NuChatCitation[] = Array.isArray(chosen.citations)
@@ -405,10 +429,14 @@ export function useNuChat() {
                     publisher: s?.publisher || hostOf(s?.url) || '',
                     url: safeUrl(s?.url),
                     type: s?.type,
+                    ...(typeof s?.publishedAt === 'string' && s.publishedAt ? { publishedAt: s.publishedAt } : {}),
                   }
                 })
               : []
-            out.push({ id: chosen.id || uid(), role: 'assistant', content: chosen.content ?? '', citations, followups: [], done: true })
+            out.push({ id: chosen.id || uid(), role: 'assistant', content: chosen.content ?? '', citations, followups: [], done: true, ...desenho })
+          } else if (temFormaParaDesenhar(desenho)) {
+            // a resposta só de peça (sem texto) também volta
+            out.push({ id: block[block.length - 1]!.id || uid(), role: 'assistant', content: '', citations: [], followups: [], done: true, ...desenho })
           }
         }
         i = j

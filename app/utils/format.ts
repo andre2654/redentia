@@ -158,3 +158,57 @@ export function briefingHtml(s: string): string {
     .replace(/\{mark\}([\s\S]*?)\{\/mark\}/g, '<strong>$1</strong>')
     .replace(/\{\/?mark\}/g, '')
 }
+
+/* ——— A forma das respostas da IA (05/12/2026, types/chat-pecas.ts) ———
+   A peça leva o número cru e a `unidade`; quem escreve em pt-BR é o site. */
+
+/** O jeito de escrever um número de peça: em reais, em %, em pontos de índice ou cru. */
+export type UnidadeDoValor = 'brl' | 'pct' | 'pontos' | 'numero'
+
+const nfInteiro = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
+const nfCentavos = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const nfAte2 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })
+const nfAte1 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })
+
+export interface OpcoesDoValor {
+  /** '+' na alta e '-' na queda. Padrão: só em 'pct'. */
+  sinal?: boolean
+  /** a forma curta dos eixos e resumos: "R$ 142 mil", "R$ 1,2 mi" */
+  curto?: boolean
+}
+
+/**
+ * Um número de peça escrito na unidade dela: 'brl' "R$ 184.320" (inteiro sem
+ * centavos) e "R$ 1.148,60"; 'pct' pelo pctFmt, com sinal ("+0,80%"; inteiro
+ * sem casas, "+2%");
+ * 'pontos' "128.450 pts"; 'numero' com até duas casas.
+ */
+export function valorDaPeca(v: number, unidade: UnidadeDoValor = 'numero', opcoes: OpcoesDoValor = {}): string {
+  if (!Number.isFinite(v)) return ''
+  const sinal = opcoes.sinal ?? unidade === 'pct'
+  if (unidade === 'pct') {
+    // inteiro sai sem casas ("42%" na barra de alocação); o resto, pelo pctFmt ("+0,80%")
+    const s = Number.isInteger(v) ? `${v > 0 ? '+' : v < 0 ? '-' : ''}${nfInteiro.format(Math.abs(v))}%` : pctFmt(v)
+    return sinal ? s : s.replace(/^[+-]/, '')
+  }
+  const pre = sinal && v > 0 ? '+' : v < 0 ? '-' : ''
+  const a = Math.abs(v)
+  let corpo: string
+  if (unidade === 'brl') {
+    if (opcoes.curto && a >= 1e6) corpo = `R$ ${nfAte1.format(a / 1e6)} mi`
+    else if (opcoes.curto && a >= 1e3) corpo = `R$ ${nfInteiro.format(a / 1e3)} mil`
+    else corpo = `R$ ${Number.isInteger(a) ? nfInteiro.format(a) : nfCentavos.format(a)}`
+  } else if (unidade === 'pontos') {
+    corpo = `${nfInteiro.format(a)} pts`
+  } else {
+    corpo = opcoes.curto && a >= 1e6 ? `${nfAte1.format(a / 1e6)} mi` : opcoes.curto && a >= 1e3 ? `${nfInteiro.format(a / 1e3)} mil` : nfAte2.format(a)
+  }
+  return pre + corpo
+}
+
+/** '02/10' no fuso de SP: a data curta do selo de fonte ("Money Times · 02/10"); '' se não for data. */
+export function diaMesDaFonte(iso: string | null | undefined): string {
+  if (!iso) return ''
+  const d = new Date(iso)
+  return Number.isNaN(d.getTime()) ? '' : spParts(d).dm
+}
