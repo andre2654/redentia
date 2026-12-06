@@ -512,10 +512,24 @@ const trilha = [
 ]
 const veja = linksVejaTambem({ pagina: 'preco-teto' })
 
+// o botão do teste embaixo do resultado: o rótulo segue a regra do AssinaturaBotao
+// (os dias grátis só na primeira assinatura) e some para quem já assina
+// (situação conhecida: 'desconhecido', o anônimo, vê o botão)
+const { situacao, primeiraAssinatura } = useAssinatura()
+const jaAssina = computed(() => ['teste', 'ativa', 'atrasada'].includes(situacao.value))
+const rotuloTeste = computed(() => (primeiraAssinatura.value
+  ? `Teste a ${MARCA.nome} ${DIAS_GRATIS} dias grátis`
+  : `Assinar a ${MARCA.nome}`))
+
 usePageSeo({
   title: 'Calculadora de Preço Teto 2026 - Grátis',
+  // Description (06/12/2026, GSC): na busca "preço teto" a página fica em ~4,6
+  // e o snippet não dizia o que a pessoa ganha. Agora promete o que a página
+  // entrega: resultado em segundos, grátis e sem cadastro (a conta roda no
+  // navegador com o /tickers-full e os fundamentos públicos; só o alerta pede
+  // conta). 137 caracteres, dentro do teto de 155 (utils/serp.ts).
   description:
-    'Calcule o preço teto de uma ação da B3 por Graham, Bazin, P/L e VPA. A conta mostra a distância até a régua de cada método. Grátis.',
+    'Calcule o preço teto de uma ação da B3 por Graham, Bazin, P/L e VPA. Resultado em segundos, grátis e sem cadastro: é só digitar o ticker.',
   path: '/calculadora/preco-teto',
   breadcrumbs: trilha,
   structuredData: [
@@ -596,6 +610,15 @@ usePageSeo({
             <span><i class="pt__ponto" aria-hidden="true" />Margem de segurança <b class="pt__legenda-azul">{{ pct(results.consensus.averageMargin) }}</b></span>
           </p>
         </CalcNumero>
+        <!-- O teste da assinatura logo abaixo do número (06/12/2026, GSC: a
+             busca "calculadora de preço teto de ações" tem CTR de 27%, e quem
+             chega calcula e sai). Mesmo destino dos outros CTAs da página (o
+             quiz do /assinar, que termina no Checkout com os dias grátis); o
+             de= separa este botão do banner do fim. Quem já assina não vê; quem
+             já usou o teste lê o convite sem a promessa dos dias grátis. -->
+        <div v-if="!jaAssina" class="pt__teste">
+          <NuBotaoSeta to="/assinar?quiz=1&de=preco-teto-resultado" variante="azul" tamanho="m">{{ rotuloTeste }}</NuBotaoSeta>
+        </div>
       </template>
 
       <!-- o desenho: cada método contra o preço atual -->
@@ -1192,6 +1215,11 @@ usePageSeo({
   margin-top: 30px; transition: background .2s;
 }
 .pt__pill:hover { background: var(--nu-blue-hover); color: var(--nu-white); }
+/* o teste da assinatura, logo abaixo do número do resultado */
+.pt__teste { margin-top: 18px; }
+@media (max-width: 759px) {
+  .pt__teste :deep(.nbs) { display: flex; width: 100%; }
+}
 .pt__cta {
   background: var(--nu-blue); border-radius: var(--nu-r-card-lg);
   padding: clamp(34px, 5vw, 60px); text-align: center; margin-top: clamp(44px, 6vw, 72px);

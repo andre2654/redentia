@@ -371,6 +371,9 @@ export const RANKINGS: Record<string, RankingMeta> = {
     types: TODOS,
     classe: ['acoes', 'fiis', 'bdrs'],
     tema: 'Momentum e mercado',
+    // 06/12/2026 (GSC: posição média 8,3): quem vê as quedas quer saber até
+    // quanto vale pagar; o link leva à calculadora, que aceita ação e FII.
+    linkDaLista: { texto: 'Veja o preço teto dessas ações', to: '/calculadora/preco-teto' },
   },
 
   'maiores-altas-12-meses': {
