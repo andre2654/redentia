@@ -217,6 +217,12 @@ function tentarDeNovo() { void refreshNuxtData(`ranking-${slug}`) }
         />
       </Transition>
 
+      <!-- a ferramenta que continua a lista (só nos rankings que declaram
+           linkDaLista; ex.: maiores baixas → calculadora de preço teto) -->
+      <p v-if="meta.linkDaLista" class="rks__seguir">
+        <NuLinkSeta :to="meta.linkDaLista.to">{{ meta.linkDaLista.texto }}</NuLinkSeta>
+      </p>
+
       <!-- ============ Answer-first (abaixo da tabela, centralizado) ============ -->
       <p v-if="copy.answerFirst" v-revelar class="rks__answer">{{ copy.answerFirst }}</p>
     </section>
@@ -321,6 +327,7 @@ function tentarDeNovo() { void refreshNuxtData(`ranking-${slug}`) }
 .rks__topo-texto { min-width: 0; animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both; }
 .rks__topo-palco { min-width: 0; animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) 60ms both; }
 .rks__eyebrow { margin: 0; }
+.rks__seguir { margin: 0; font-size: clamp(16px, 1.4vw, 18px); }
 .rks__volta {
   display: inline-block; padding: 14px 0; margin: -14px 0; color: inherit;
   text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; text-decoration-color: var(--nu-line);

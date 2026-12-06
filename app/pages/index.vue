@@ -26,9 +26,13 @@ const siteOrigin = useSiteOrigin()
 // O @id da Organization nasce de public.siteUrl (app.vue). Em produção
 // useSiteOrigin() devolve o mesmo valor; o publisher aponta pra esse @id.
 const entidade = String(useRuntimeConfig().public.siteUrl)
+// A marca na FRENTE do título (06/12/2026, GSC): na busca "aportou" a home
+// fica em média na posição 3,6, abaixo de páginas internas. O título começa
+// com o nome e não leva o sufixo " · Aportou" do titleTemplate (opt-out
+// abaixo, igual /login e /institucional/about), senão o nome sairia duas vezes.
 usePageSeo({
-  title: 'Sua carteira testada em 2.000 cenários, com IA',
-  // só a marca mudou (11/11/2026): o nome vem de MARCA, e o titleTemplate põe " · Aportou" no título
+  title: `${MARCA.nome}: sua carteira testada em 2.000 cenários, com IA`,
+  // só a marca mudou (11/11/2026): o nome vem de MARCA
   description: `A ${MARCA.ia} junta a carteira de qualquer banco, testa em 2.000 cenários e vigia todo dia. Mercado, calculadoras e guias grátis.`,
   path: '/',
   structuredData: [websiteInicio(siteOrigin, entidade)],
@@ -40,6 +44,7 @@ usePageSeo({
   // sobre números parados. O <lastmod> do sitemap usa o pregão real mais
   // recente (site-pages.ts).
 })
+useHead({ titleTemplate: null })
 </script>
 
 <template>
