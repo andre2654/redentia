@@ -2,8 +2,7 @@
   "redirects": [
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "redentia.com.br" }],
-      "destination": "https://www.redentia.com.br/:path*",
+      "destination": "https://aportou.com.br/:path*",
       "permanent": true
     }
   ],
