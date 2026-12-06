@@ -10,6 +10,17 @@
  * a carteira de quem está vendo.
  */
 
+/** O WhatsApp da Aportou (o número que o dono passou em 06/12/2026): só dígitos, com o 55. */
+export const WHATSAPP_DA_APORTOU = '5511940804337'
+
+/**
+ * A janela abre SOZINHA para quem entra? Desligado: a conversa que ela mostra
+ * (a reação, as imagens, o carrossel) ainda só responde assim em contas de
+ * teste. No dia em que o motor novo abrir para todos, é trocar para `true`.
+ * Desligado, `?converse=1` continua abrindo, para conferir.
+ */
+export const CONVERSE_ABRE_SOZINHO: boolean = false
+
 export type PassoDaConversa =
   | { tipo: 'eu', texto: string, hora: string }
   /** o emoji que a Aportou põe na mensagem da pessoa, antes de digitar */
@@ -116,7 +127,7 @@ export function numeroDoWhatsapp(bruto: string | null | undefined): string {
 }
 
 /** O link que abre a conversa com a primeira mensagem pronta; null sem número configurado. */
-export function linkDoWhatsapp(bruto: string | null | undefined, mensagem = 'oi'): string | null {
+export function linkDoWhatsapp(bruto: string | null | undefined = WHATSAPP_DA_APORTOU, mensagem = 'oi'): string | null {
   const n = numeroDoWhatsapp(bruto)
   return n ? `https://wa.me/${n}?text=${encodeURIComponent(mensagem)}` : null
 }
@@ -133,8 +144,8 @@ export function rotaDoConverse(caminho: string): boolean {
 export interface SituacaoDoConverse {
   /** `?converse=1`: abre sempre, para conferir em produção */
   forcado: boolean
-  /** o número do WhatsApp da Aportou está configurado (a chave que liga a janela) */
-  temNumero: boolean
+  /** CONVERSE_ABRE_SOZINHO: a chave que liga a abertura automática */
+  ligado: boolean
   logado: boolean
   caminho: string
   jaViu: boolean
@@ -145,5 +156,5 @@ export interface SituacaoDoConverse {
 /** A janela abre sozinha uma vez, para quem entrou, com a chave ligada e sem outro diálogo por cima. */
 export function podeAbrirConverse(s: SituacaoDoConverse): boolean {
   if (s.forcado) return true
-  return s.temNumero && s.logado && rotaDoConverse(s.caminho) && !s.jaViu && !s.outroDialogo
+  return s.ligado && s.logado && rotaDoConverse(s.caminho) && !s.jaViu && !s.outroDialogo
 }

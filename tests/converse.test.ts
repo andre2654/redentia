@@ -7,15 +7,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import {
-  CENAS_DO_CONVERSE, RESPIRO_DO_CONVERSE, duracaoDaCena, linkDoWhatsapp, numeroDoWhatsapp, pausaDoPasso, pedacosDoTexto,
+  CENAS_DO_CONVERSE, CONVERSE_ABRE_SOZINHO, RESPIRO_DO_CONVERSE, WHATSAPP_DA_APORTOU, duracaoDaCena, linkDoWhatsapp, numeroDoWhatsapp, pausaDoPasso, pedacosDoTexto,
   podeAbrirConverse, rotaDoConverse,
 } from '../app/utils/converse.ts'
 
-const base = { forcado: false, temNumero: true, logado: true, caminho: '/', jaViu: false, outroDialogo: false }
+const base = { forcado: false, ligado: true, logado: true, caminho: '/', jaViu: false, outroDialogo: false }
 
 test('abre sozinha só com a chave, para quem entrou, uma vez, sem outro diálogo', () => {
   assert.equal(podeAbrirConverse(base), true)
-  assert.equal(podeAbrirConverse({ ...base, temNumero: false }), false, 'sem o número configurado, não abre para ninguém')
+  assert.equal(podeAbrirConverse({ ...base, ligado: false }), false, 'com a chave desligada, não abre para ninguém')
   assert.equal(podeAbrirConverse({ ...base, logado: false }), false)
   assert.equal(podeAbrirConverse({ ...base, jaViu: true }), false)
   assert.equal(podeAbrirConverse({ ...base, outroDialogo: true }), false)
@@ -23,7 +23,7 @@ test('abre sozinha só com a chave, para quem entrou, uma vez, sem outro diálog
 })
 
 test('?converse=1 abre sempre, para conferir em produção', () => {
-  assert.equal(podeAbrirConverse({ forcado: true, temNumero: false, logado: false, caminho: '/guias/x', jaViu: true, outroDialogo: true }), true)
+  assert.equal(podeAbrirConverse({ forcado: true, ligado: false, logado: false, caminho: '/guias/x', jaViu: true, outroDialogo: true }), true)
 })
 
 test('só as telas do produto: nada de entrada, assinatura, calculadora ou guia', () => {
@@ -42,6 +42,8 @@ test('o link abre a conversa com a mensagem pronta; sem número, não há link',
   assert.equal(linkDoWhatsapp('11912345678'), 'https://wa.me/5511912345678?text=oi')
   assert.equal(linkDoWhatsapp('11912345678', 'quanto cai de provento?'), 'https://wa.me/5511912345678?text=quanto%20cai%20de%20provento%3F')
   assert.equal(linkDoWhatsapp(''), null)
+  assert.equal(linkDoWhatsapp(), 'https://wa.me/5511940804337?text=oi', 'sem argumento, o número da Aportou')
+  assert.equal(numeroDoWhatsapp(WHATSAPP_DA_APORTOU), WHATSAPP_DA_APORTOU)
 })
 
 test('o negrito vira pedaço, sem HTML', () => {
@@ -92,7 +94,7 @@ test('a duração da cena é a soma dos passos mais os respiros, e cabe em 12 s'
   }
 })
 
-test('a janela está no layout e a chave nasce vazia', () => {
+test('a janela está no layout e nasce sem abrir sozinha', () => {
   assert.match(readFileSync(new URL('../app/layouts/default.vue', import.meta.url), 'utf8'), /<NuConverse \/>/)
-  assert.match(readFileSync(new URL('../nuxt.config.ts', import.meta.url), 'utf8'), /whatsappNumero: process\.env\.NUXT_PUBLIC_WHATSAPP_NUMERO \|\| ''/)
+  assert.equal(CONVERSE_ABRE_SOZINHO, false, 'ligar é decisão do dono, junto com abrir o motor novo para todos')
 })

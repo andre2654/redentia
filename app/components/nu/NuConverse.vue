@@ -4,8 +4,8 @@
 // apresenta a Aportou no WhatsApp: o texto de um lado, do outro um celular
 // tocando três conversas de exemplo, na ordem do motor da conversa (a mensagem,
 // a reação, o digitando, a resposta com a peça).
-//  - A CHAVE é o número: sem NUXT_PUBLIC_WHATSAPP_NUMERO a janela não abre
-//    sozinha para ninguém. `?converse=1` abre sempre, para conferir.
+//  - A CHAVE é CONVERSE_ABRE_SOZINHO (utils/converse.ts): desligada, a janela
+//    não abre sozinha para ninguém. `?converse=1` abre sempre, para conferir.
 //  - Abre uma vez por pessoa, só para quem entrou, só nas telas do produto e
 //    nunca por cima de outro diálogo (a regra está em utils/converse.ts).
 //  - O layout diz para não remontar anúncio por cima da página sem decisão do
@@ -14,7 +14,7 @@
 // Fechada, não desenha nada no servidor nem no cliente (Teleport + v-if): não
 // há o que hidratar. As imagens (public/converse/) só são pedidas ao abrir.
 import {
-  CENAS_DO_CONVERSE, RESPIRO_DO_CONVERSE, duracaoDaCena, linkDoWhatsapp, pausaDoPasso, pedacosDoTexto, podeAbrirConverse,
+  CENAS_DO_CONVERSE, CONVERSE_ABRE_SOZINHO, RESPIRO_DO_CONVERSE, duracaoDaCena, linkDoWhatsapp, pausaDoPasso, pedacosDoTexto, podeAbrirConverse,
   type PassoDaConversa,
 } from '~/utils/converse'
 
@@ -30,8 +30,7 @@ type Item =
 
 const { isAuthenticated } = useAuthState()
 const route = useRoute()
-const numero = useRuntimeConfig().public.whatsappNumero as string
-const link = computed(() => linkDoWhatsapp(numero))
+const link = linkDoWhatsapp()!
 
 const aberto = ref(false)
 const cena = ref(0)
@@ -148,7 +147,7 @@ onMounted(() => {
   const forcado = route.query.converse === '1'
   const pode = podeAbrirConverse({
     forcado,
-    temNumero: !!link.value,
+    ligado: CONVERSE_ABRE_SOZINHO,
     logado: isAuthenticated.value,
     caminho: route.path,
     jaViu: !!ler(),
@@ -193,14 +192,10 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="ncv__acoes">
-            <a v-if="link" :href="link" target="_blank" rel="noopener" class="ncv__pilula" @click="chamar">
+            <a :href="link" target="_blank" rel="noopener" class="ncv__pilula" @click="chamar">
               Chamar no WhatsApp
               <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg></span>
             </a>
-            <NuxtLink v-else to="/avisos" class="ncv__pilula" @click="chamar">
-              Ligar o WhatsApp
-              <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg></span>
-            </NuxtLink>
             <button type="button" class="ncv__depois" @click="fechar('agora-nao')">Agora não</button>
           </div>
           <p class="ncv__nota">As conversas ao lado são um exemplo, com números de amostra.</p>
