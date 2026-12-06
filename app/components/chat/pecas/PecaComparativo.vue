@@ -3,6 +3,8 @@
 // (nenhuma coluna ganha destaque). Branco sobre creme. Conversa 8 do brief.
 // No painel estreito (320px) o critério fica em cima e os dois valores embaixo,
 // alinhados às colunas do cabeçalho; nada rola de lado.
+// O ícone do ativo (06/12/2026) encabeça a coluna, em cima do ticker, os dois
+// alinhados à direita como os valores. Lado que não é ativo fica só com o nome.
 import type { Comparativo } from '~/types/chat-pecas'
 
 const props = defineProps<{ peca: Comparativo }>()
@@ -10,6 +12,9 @@ const props = defineProps<{ peca: Comparativo }>()
 type Linha = Comparativo['linhas'][number]
 const texto = (v: number | string, l: Linha) => (typeof v === 'number' ? valorDaPeca(v, l.unidade ?? 'numero') : v)
 const sentido = (v: number | string, l: Linha) => (typeof v === 'number' && l.unidade === 'pct' ? (v > 0 ? 'sobe' : v < 0 ? 'cai' : '') : '')
+
+const tickerA = computed(() => pareceTicker(props.peca.a))
+const tickerB = computed(() => pareceTicker(props.peca.b))
 
 const rotulo = computed(() => {
   const p = props.peca
@@ -20,8 +25,14 @@ const rotulo = computed(() => {
 <template>
   <PecaMoldura :titulo="peca.titulo" :fonte="peca.fonte" :rotulo="rotulo">
     <div class="pcp__cab" aria-hidden="true">
-      <span class="pcp__ativo">{{ peca.a }}</span>
-      <span class="pcp__ativo">{{ peca.b }}</span>
+      <span class="pcp__col">
+        <ChatLogoDoAtivo v-if="tickerA" :ticker="tickerA" :tamanho="44" :raio="13" :indice="0" />
+        <span class="pcp__ativo">{{ peca.a }}</span>
+      </span>
+      <span class="pcp__col">
+        <ChatLogoDoAtivo v-if="tickerB" :ticker="tickerB" :tamanho="44" :raio="13" :indice="1" />
+        <span class="pcp__ativo">{{ peca.b }}</span>
+      </span>
     </div>
     <dl class="pcp__linhas">
       <div v-for="(l, k) in peca.linhas" :key="`${k}-${l.rotulo}`" class="pcp__linha" :style="{ '--k': k }">
@@ -36,10 +47,11 @@ const rotulo = computed(() => {
 <style scoped>
 /* três colunas: o critério e os dois valores; os valores alinham sob os tickers */
 .pcp__cab, .pcp__linha { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: baseline; }
-.pcp__cab { padding-bottom: 8px; }
+.pcp__cab { padding-bottom: 8px; align-items: end; }
+.pcp__col { min-width: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .pcp__cab::before { content: ''; }
 .pcp__ativo {
-  justify-self: end; max-width: 100%; padding: 2px 9px; border-radius: var(--nu-r-tag);
+  max-width: 100%; padding: 2px 9px; border-radius: var(--nu-r-tag);
   background: var(--nu-cream); color: var(--nu-ink); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-forte); letter-spacing: 0.04em;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }

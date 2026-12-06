@@ -17,15 +17,31 @@ const props = withDefaults(defineProps<{
 }>(), { alt: undefined, base: '/figurinhas', tamanho: 160 })
 
 /** o que cada uma mostra, para quem não vê a imagem */
+// (leva 3, 06/12/2026: a bandeirinha ganhou rosto e um repertório de reações de meme)
 const DESCRICAO: Record<Figurinha, string> = {
-  caiu_na_conta: 'Figurinha: moedas caindo na carteira, com a bandeirinha da Aportou. "caiu na conta"',
-  chuva_de_dinheiro: 'Figurinha: chuva de moedas e notas em volta da bandeirinha. "que mês!"',
-  bandeira_no_topo: 'Figurinha: a bandeirinha fincada no topo da montanha. "no topo!"',
-  quase_la: 'Figurinha: a bandeirinha quase na linha de chegada. "quase lá!"',
-  aportou: 'Figurinha: um barquinho com a bandeirinha de vela chegando ao cais. "aportou!"',
+  rindo: 'Figurinha: a bandeirinha da Aportou chorando de rir. "kkkk"',
+  chorando: 'Figurinha: a bandeirinha num choro de brincadeira, com cachoeiras de lágrimas',
+  chocado: 'Figurinha: a bandeirinha de olhos arregalados e boca aberta, em choque',
+  apaixonado: 'Figurinha: a bandeirinha com olhos de coração, flutuando',
+  pensando: 'Figurinha: a bandeirinha pensando, com a mão no queixo e reticências',
+  piscadinha: 'Figurinha: a bandeirinha dando uma piscadinha com sorriso de canto',
+  comemorando: 'Figurinha: a bandeirinha pulando no meio do confete. "eba!"',
+  rico: 'Figurinha: a bandeirinha de óculos escuros com notas voando, pose de rica',
+  pobre: 'Figurinha: a bandeirinha murcha, de bolsos vazios e uma mosca rodando. "tô liso"',
+  nervoso: 'Figurinha: a bandeirinha suando e de dentes cerrados, olhando um gráfico tremer',
+  dormindo: 'Figurinha: a bandeirinha cochilando, com uma bolha de sono e "z"',
+  joinha: 'Figurinha: a bandeirinha sorrindo e fazendo joinha',
+  vergonha: 'Figurinha: a bandeirinha corada, de sorriso amarelo e uma gota de suor',
+  de_olho: 'Figurinha: a bandeirinha espiando por cima do muro, desconfiada',
+  oi: 'Figurinha: a bandeirinha acenando. "oi!"',
+  caiu_na_conta: 'Figurinha: moedas caindo na carteira e a bandeirinha rindo. "caiu na conta"',
+  chuva_de_dinheiro: 'Figurinha: chuva de moedas e notas em volta da bandeirinha apaixonada. "que mês!"',
+  bandeira_no_topo: 'Figurinha: a bandeirinha feliz no topo da montanha. "no topo!"',
+  quase_la: 'Figurinha: a bandeirinha decidida, quase na linha de chegada. "quase lá!"',
+  aportou: 'Figurinha: um barquinho com a bandeirinha sorridente de vela chegando ao cais. "aportou!"',
   sequencia: 'Figurinha: degraus subindo, uma bandeirinha em cada. "mais um mês!"',
   bom_descanso: 'Figurinha: a bandeirinha cochilando no pôr do sol. "bom descanso"',
-  ops: 'Figurinha: a bandeirinha entorta e volta ao lugar. "ops"',
+  ops: 'Figurinha: a bandeirinha tropeça, se assusta e volta ao lugar sem graça. "ops"',
 }
 
 const raiz = computed(() => props.base.replace(/\/+$/, ''))

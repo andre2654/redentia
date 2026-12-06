@@ -3,6 +3,11 @@
 // O primeiro leva a bandeirinha no lugar do número; a barra mede cada um
 // contra o maior. Queda (valor negativo) na cor de queda. Branco sobre creme.
 // Conversas 12 e 18 do brief.
+// O ícone do ativo (06/12/2026) vem antes do rótulo. Quando a lista tem ativo,
+// toda linha reserva a casa do ícone (a que não é ativo, "CDBs e caixinhas",
+// fica com a casa vazia), para o rótulo e a barra começarem na mesma coluna.
+// Com ícone no primeiro, a bandeirinha sai da casa do número e fica fincada
+// no canto do ícone, como quem chegou no topo; a casa do número mostra o 1.
 import type { Ranking } from '~/types/chat-pecas'
 
 const props = defineProps<{ peca: Ranking }>()
@@ -16,7 +21,11 @@ const itens = computed(() => props.peca.itens.map((i) => ({
   texto: valorDaPeca(i.valor, unidade.value, { sinal: comSinal.value }),
   largura: barraDoRanking(i.valor, maior.value) * 100,
   cai: i.valor < 0,
+  ticker: pareceTicker(i.rotulo),
 })))
+const comIcone = computed(() => itens.value.some((i) => i.ticker))
+/** a bandeira vai fincada no ícone do primeiro; sem ícone, fica na casa do número como antes */
+const fincada = computed(() => !!itens.value[0]?.ticker)
 
 const rotulo = computed(() => `${props.peca.titulo}: ${itens.value.map((i, k) => `${k + 1}º ${i.rotulo}, ${i.texto}`).join('; ')}`)
 </script>
@@ -24,10 +33,16 @@ const rotulo = computed(() => `${props.peca.titulo}: ${itens.value.map((i, k) =>
 <template>
   <PecaMoldura :titulo="peca.titulo" :fonte="peca.fonte" :rotulo="rotulo">
     <ol class="prk">
-      <li v-for="(i, k) in itens" :key="`${k}-${i.rotulo}`" class="prk__item" :class="{ 'prk__item--primeiro': k === 0 }" :style="{ '--k': k }">
+      <li v-for="(i, k) in itens" :key="`${k}-${i.rotulo}`" class="prk__item" :class="{ 'prk__item--primeiro': k === 0, 'prk__item--fincada': k === 0 && fincada }" :style="{ '--k': k }">
         <span class="prk__pos" aria-hidden="true">
-          <ChatBandeira v-if="k === 0" :largura="16" :cor="i.cai ? 'var(--nu-red)' : 'var(--nu-blue)'" />
+          <ChatBandeira v-if="k === 0 && !fincada" :largura="16" :cor="i.cai ? 'var(--nu-red)' : 'var(--nu-blue)'" />
           <template v-else>{{ k + 1 }}</template>
+        </span>
+        <span v-if="comIcone" class="prk__icone">
+          <ChatLogoDoAtivo v-if="i.ticker" :ticker="i.ticker" :tamanho="44" :raio="13" :indice="k" />
+          <span v-if="k === 0 && fincada" class="prk__bandeira" aria-hidden="true">
+            <ChatBandeira haste :largura="14" :cor="i.cai ? 'var(--nu-red)' : 'var(--nu-blue)'" />
+          </span>
         </span>
         <span class="prk__meio">
           <span class="prk__linha">
@@ -48,7 +63,12 @@ const rotulo = computed(() => `${props.peca.titulo}: ${itens.value.map((i, k) =>
   flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
   background: var(--nu-cream); color: var(--nu-gray-3); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-forte);
 }
-.prk__item--primeiro .prk__pos { background: var(--nu-blue-tint); }
+.prk__item--primeiro .prk__pos { background: var(--nu-blue-tint); color: var(--nu-blue-text); }
+/* a casa do ícone: a mesma largura em toda linha, com ou sem ícone */
+.prk__icone { position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
+/* a haste nasce no canto de cima à direita do ícone; o primeiro ganha folga em cima para o pano não encostar no título */
+.prk__bandeira { position: absolute; left: calc(100% - 7px); bottom: calc(100% - 9px); pointer-events: none; }
+.prk__item--fincada { padding-top: 12px; }
 .prk__meio { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .prk__linha { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .prk__rot { min-width: 0; color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

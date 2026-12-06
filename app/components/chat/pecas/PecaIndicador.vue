@@ -2,6 +2,9 @@
 // Cartão de indicador (o cartão da carteira): o valor grande, as variações em
 // selos, a barra de alocação com a legenda e até cinco destaques. Branco
 // sobre o creme do painel (brief 5.4). Conversa 7 do apêndice do brief.
+// O ícone do ativo (06/12/2026) nas linhas de destaque que são ativo
+// ("HGLG11 +1,9%"). Se alguma linha tem ícone, a que não tem reserva a casa
+// vazia, para os rótulos começarem na mesma coluna.
 import type { CartaoDeIndicador, LinhaComValor } from '~/types/chat-pecas'
 
 const props = defineProps<{ peca: CartaoDeIndicador }>()
@@ -13,6 +16,9 @@ const valor = computed(() => valorDaPeca(props.peca.valor, props.peca.unidade ??
 const linhaFmt = (l: LinhaComValor) => valorDaPeca(l.valor, l.unidade ?? 'pct')
 /** a cor da alta e da queda só no que é variação (%); um valor em reais fica na tinta */
 const sentido = (l: LinhaComValor) => ((l.unidade ?? 'pct') !== 'pct' ? '' : l.valor > 0 ? 'sobe' : l.valor < 0 ? 'cai' : '')
+
+const linhas = computed(() => (props.peca.linhas ?? []).map((l) => ({ ...l, ticker: pareceTicker(l.rotulo) })))
+const comIcone = computed(() => linhas.value.some((l) => l.ticker))
 
 const segmentos = computed(() => {
   const s = (props.peca.segmentos ?? []).filter((x) => x.pct > 0)
@@ -52,8 +58,11 @@ const rotulo = computed(() => {
       </ul>
     </div>
 
-    <ul v-if="peca.linhas?.length" class="pin__linhas">
-      <li v-for="l in peca.linhas" :key="l.rotulo" class="pin__linha">
+    <ul v-if="linhas.length" class="pin__linhas">
+      <li v-for="(l, k) in linhas" :key="l.rotulo" class="pin__linha" :class="{ 'pin__linha--icone': comIcone }">
+        <span v-if="comIcone" class="pin__icone">
+          <ChatLogoDoAtivo v-if="l.ticker" :ticker="l.ticker" :tamanho="40" :raio="12" :indice="k" />
+        </span>
         <span class="pin__linha-rot">{{ l.rotulo }}</span>
         <span class="pin__linha-val" :class="sentido(l) && `pin__linha-val--${sentido(l)}`">{{ linhaFmt(l) }}</span>
       </li>
@@ -90,6 +99,9 @@ const rotulo = computed(() => {
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 0;
   border-top: 1px solid var(--nu-line-2); font-size: var(--nu-fs-sm); line-height: 1.4;
 }
+.pin__linha--icone { align-items: center; padding: 7px 0; }
+.pin__icone { flex: none; width: 40px; height: 40px; display: grid; place-items: center; }
+.pin__linha--icone .pin__linha-rot { flex: 1; }
 .pin__linha-rot { min-width: 0; color: var(--nu-ink); font-weight: var(--nu-w-medio); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pin__linha-val { flex: none; color: var(--nu-ink); font-weight: var(--nu-w-forte); }
 .pin__linha-val--sobe { color: var(--nu-green-text); }

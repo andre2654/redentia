@@ -2,15 +2,18 @@
 // Linha do tempo: a explicação de um movimento, em ordem. Cada passo marcado
 // pela bandeirinha cobalto num trilho vertical (o marcador de lista do brief
 // 5.4). Branco sobre creme. Conversa 13 do brief.
+// Quando o título cita um ticker ("VALE3 · -6,1% na semana"), o ícone dele
+// vai ao lado do título (06/12/2026); título sem ticker fica como era.
 import type { LinhaDoTempo } from '~/types/chat-pecas'
 
 const props = defineProps<{ peca: LinhaDoTempo }>()
 
+const ticker = computed(() => tickerNoTexto(props.peca.titulo) ?? undefined)
 const rotulo = computed(() => `${props.peca.titulo}: ${props.peca.itens.map((i) => `${i.quando}, ${i.texto}`).join('; ')}`)
 </script>
 
 <template>
-  <PecaMoldura :titulo="peca.titulo" :fonte="peca.fonte" :rotulo="rotulo">
+  <PecaMoldura :titulo="peca.titulo" :fonte="peca.fonte" :rotulo="rotulo" :ticker="ticker">
     <ol class="ptp">
       <li v-for="(i, k) in peca.itens" :key="`${k}-${i.quando}`" class="ptp__item" :style="{ '--k': k }">
         <span class="ptp__marca" aria-hidden="true"><ChatBandeira :largura="13" /></span>
