@@ -6,12 +6,8 @@
  */
 import type {
   BriefingApi,
-  CryptoApi,
   MarketSnapshotApi,
   MarketTodayApi,
-  NewsApi,
-  NewsTakeApi,
-  TesouroApi,
   ThesisCardApi,
   TickerApi,
 } from '~/types/market'
@@ -35,29 +31,9 @@ export function marketFetchMovers(kind: 'stocks' | 'reits' | 'bdrs', side: 'top'
   return $fetch<{ data: TickerApi[] }>(`${base}/top-${kind}?side=${side}`, json)
 }
 
-/** GET /crypto — lista com change_24h_pct (movers de cripto derivados no front). */
-export function marketFetchCrypto(limit = 200) {
-  return $fetch<{ data: CryptoApi[] }>(`${base}/crypto?limit=${limit}`, json)
-}
-
 /** GET /briefing/today — briefing editorial do loop atlas-daily-briefing. */
 export function marketFetchBriefingToday() {
   return $fetch<{ data: BriefingApi | null }>(`${base}/briefing/today`, json)
-}
-
-/** GET /tesouro?indexer= — títulos públicos do dia. */
-export function marketFetchTesouro(indexer: 'IPCA' | 'SELIC' | 'PREFIXADO') {
-  return $fetch<{ data: TesouroApi[]; meta?: { count?: number } }>(`${base}/tesouro?indexer=${indexer}`, json)
-}
-
-/** GET /research/news — news_takes com leitura do Atlas (fonte primária). */
-export function marketFetchResearchNews(limit = 8) {
-  return $fetch<{ data: NewsTakeApi[] }>(`${base}/research/news?limit=${limit}`, json)
-}
-
-/** GET /news/latest — fallback quando research/news vier vazio. */
-export function marketFetchLatestNews(limit = 8) {
-  return $fetch<{ data: NewsApi[] }>(`${base}/news/latest?limit=${limit}`, json)
 }
 
 /** GET /market/snapshot — IBOV/IFIX + macro (mesma fonte do NuMarketTicker). */

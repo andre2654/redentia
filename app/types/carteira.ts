@@ -65,16 +65,6 @@ export interface UpcomingDividendsApi {
   total: number
 }
 
-/** GET /pluggy/connections → { data[] } (shape do PluggyController). */
-export interface PluggyConnectionApi {
-  id: number
-  item_id: string
-  institution_name: string
-  institution_logo: string | null
-  status: string // UPDATED | OUTDATED | LOGIN_ERROR | UPDATING | …
-  last_synced_at: string | null
-}
-
 /* ————— view-models por seção ————— */
 
 /** Hero: 'patrimonio' (tem carteira) | 'connect' (a página vira conexão). */
