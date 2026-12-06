@@ -109,6 +109,10 @@ export default defineNuxtConfig({
       //    do texto, e o "sim" ficaria registrado com o texto errado (assinatura.ts, TEXTO_ACEITE_WHATSAPP).
       // Na troca (passo 4), desligar.
       preLancamento: false,
+      // "Converse com o seu dinheiro" (06/12/2026): o número do WhatsApp da Aportou, só dígitos, com DDD
+      // (NUXT_PUBLIC_WHATSAPP_NUMERO). É a chave da janela NuConverse: vazio, ela não abre sozinha para
+      // ninguém (só com ?converse=1, para conferir). Com o número, abre uma vez para quem entrou.
+      whatsappNumero: process.env.NUXT_PUBLIC_WHATSAPP_NUMERO || '',
     },
   },
 
