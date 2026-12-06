@@ -51,7 +51,7 @@ test('X é (cotação − preço teto) ÷ preço teto, em pt-BR, com 1 casa e si
 test('o hub pinta os selos da régua e o título indexável fica', () => {
   const pagina = ler('app/pages/calculadora/preco-teto/index.vue')
   assert.match(pagina, /title: 'Calculadora de Preço Teto 2026 - Grátis'/)
-  assert.match(pagina, /A conta mostra a distância até a régua de cada método/)
+  assert.match(pagina, /Resultado em segundos, grátis e sem cadastro: é só digitar o ticker\./)
   assert.equal(pagina.includes('robots'), false)
   assert.match(pagina, /if \(ratio <= 0\.8\) return 'Abaixo da régua'/)
   assert.match(pagina, /if \(ratio <= 1\.0\) return 'Na régua'/)

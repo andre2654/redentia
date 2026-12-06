@@ -87,6 +87,12 @@ export interface RankingMeta {
   classe: RankingClasse[]
   /** Tema de agrupamento no hub. */
   tema: string
+  /**
+   * Link logo abaixo da tabela, para a ferramenta que continua a lista (ex.:
+   * das maiores baixas para a calculadora de preço teto). Opcional: sem ele,
+   * nada aparece entre a tabela e o answer-first.
+   */
+  linkDaLista?: { texto: string; to: string }
 }
 
 /**
