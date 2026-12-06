@@ -10,10 +10,11 @@
 //  - conectado o banco, a Pluggy ainda leva de 1 a 3 minutos para ler as
 //    posições. Em vez de voltar ao "Conecte seu banco", a tela fica lendo:
 //    esqueleto da carteira e o GET /pluggy/connections a cada 4 s, até a
-//    conexão ficar UPDATED (aí o pai recarrega a carteira) ou dar erro.
+//    leitura terminar (aí o pai recarrega a carteira) ou dar erro. Desde
+//    05/12/2026 a leitura também retoma ao abrir a tela (ver abaixo).
 import { INSTITUICOES } from '~/content/instituicoes'
 import { bancosDoQuiz } from '~/utils/quizAssinatura'
-import type { PluggyConnection } from '~/types/pluggy'
+import { estadoDaLeitura, type EstadoDaLeitura } from '~/utils/leituraDaConexao'
 
 const emit = defineEmits<{ (e: 'connected'): void }>()
 
@@ -49,29 +50,52 @@ const passos = [
 ]
 
 /* ——— depois de conectar: lendo as posições ——— */
+// A regra de "pronto" mora em utils/leituraDaConexao (05/12/2026): UPDATED só
+// conta com o last_synced_at, que o backend grava depois das posições. Três
+// cuidados novos:
+//  - ao abrir a tela, a leitura em curso RETOMA (quem recarregou ou saiu, como
+//    a própria tela sugere, não cai de volta no "Conecte seu banco");
+//  - leitura terminada sem nenhuma posição vira uma frase honesta com o
+//    caminho (conectar outra instituição), em vez do esqueleto eterno;
+//  - pronta com posições e a carteira não veio: depois de alguns segundos a
+//    tela oferece "Ver de novo" em vez de ficar lendo sem conferir.
 const { listConnections } = usePluggy()
 const lendo = ref(false)
 const banco = ref('')
-const situacao = ref<'lendo' | 'demorando' | 'erro'>('lendo')
+const situacao = ref<'lendo' | 'demorando' | 'erro' | 'semInvestimentos'>('lendo')
 let relogio: ReturnType<typeof setTimeout> | null = null
 let tentativas = 0
 const INTERVALO = 4000
 const LIMITE = 45 // 3 minutos
+const ESPERA_DA_CARTEIRA = 10000
 
-const PRONTO: PluggyConnection['status'][] = ['UPDATED']
-const ERRO: PluggyConnection['status'][] = ['LOGIN_ERROR', 'WAITING_USER_INPUT', 'ERROR', 'ITEM_NOT_FOUND']
+function parar() {
+  if (relogio) clearTimeout(relogio)
+  relogio = null
+}
+
+function medir(evento: string) {
+  ;(window as any).gtag?.('event', evento, { banco: banco.value || null })
+}
 
 async function conferir() {
   tentativas++
   try {
-    const conexoes = await listConnections()
-    const ultima = [...conexoes].sort((a, b) => b.id - a.id)[0]
-    if (ultima?.institution_name) banco.value = ultima.institution_name
-    if (ultima && PRONTO.includes(ultima.status)) {
+    const estado = estadoDaLeitura(await listConnections())
+    if (estado.banco) banco.value = estado.banco
+    if (estado.fase === 'pronta') {
+      if (!estado.comInvestimentos) {
+        situacao.value = 'semInvestimentos'
+        medir('conexao_sem_investimentos')
+        return
+      }
+      // o pai recarrega a carteira e, vindo o patrimônio, esta tela sai;
+      // se seguir aqui depois da espera, a pessoa ganha o "Ver de novo"
       emit('connected')
+      relogio = setTimeout(() => { situacao.value = 'demorando' }, ESPERA_DA_CARTEIRA)
       return
     }
-    if (ultima && ERRO.includes(ultima.status)) {
+    if (estado.fase === 'erro') {
       situacao.value = 'erro'
       return
     }
@@ -88,19 +112,53 @@ function conectou() {
   lendo.value = true
   situacao.value = 'lendo'
   tentativas = 0
-  if (relogio) clearTimeout(relogio)
+  parar()
   relogio = setTimeout(conferir, 1500)
 }
 
 function verDeNovo() {
+  parar()
   situacao.value = 'lendo'
   tentativas = 0
   void conferir()
 }
 
-onBeforeUnmount(() => { if (relogio) clearTimeout(relogio) })
+// Ao abrir: há leitura em curso, uma tentativa que falhou ou uma leitura que
+// terminou sem investimento? Sem conexão (ou com a leitura pronta e cheia, que
+// o pai já resolve), fica o convite de sempre.
+async function retomar() {
+  let estado: EstadoDaLeitura
+  try { estado = estadoDaLeitura(await listConnections()) }
+  catch { return }
+  if (lendo.value) return // a pessoa já clicou em conectar enquanto isto voltava
+  if (estado.banco) banco.value = estado.banco
+  if (estado.fase === 'lendo') {
+    lendo.value = true
+    situacao.value = 'lendo'
+    tentativas = 0
+    relogio = setTimeout(conferir, INTERVALO)
+    medir('conexao_leitura_retomada')
+  }
+  else if (estado.fase === 'erro') {
+    lendo.value = true
+    situacao.value = 'erro'
+  }
+  else if (estado.fase === 'pronta' && !estado.comInvestimentos) {
+    lendo.value = true
+    situacao.value = 'semInvestimentos'
+    medir('conexao_sem_investimentos')
+  }
+}
 
-const tituloLendo = computed(() => (banco.value ? `Lendo o seu ${banco.value}.` : 'Lendo a sua carteira.'))
+onMounted(() => { void retomar() })
+onBeforeUnmount(parar)
+
+const tituloLendo = computed(() => {
+  const nome = banco.value
+  if (situacao.value === 'semInvestimentos') return 'Nenhum investimento chegou.'
+  if (situacao.value === 'erro') return nome ? `A conexão com ${nome} não terminou.` : 'A conexão não terminou.'
+  return nome ? `Lendo o seu ${nome}.` : 'Lendo a sua carteira.'
+})
 </script>
 
 <template>
@@ -117,13 +175,19 @@ const tituloLendo = computed(() => (banco.value ? `Lendo o seu ${banco.value}.` 
           Está levando mais que o normal. Pode sair desta tela: quando a leitura
           terminar, a carteira aparece aqui.
         </p>
+        <p v-else-if="situacao === 'semInvestimentos'" class="cvz__linha" aria-live="polite">
+          {{ banco ? `A conexão com ${banco} está feita` : 'A conexão está feita' }} e a leitura terminou, mas não veio nenhuma aplicação.
+          Isso acontece quando os investimentos estão em outra instituição ou quando
+          o banco ainda não compartilha esse tipo de aplicação pelo Open Finance.
+          Conecte a corretora ou o banco onde eles estão.
+        </p>
         <p v-else class="cvz__linha" aria-live="polite">
           O banco pediu uma confirmação ou recusou a leitura. Conecte de novo e
           autorize no app dele.
         </p>
 
         <!-- a carteira chegando: o esqueleto com a forma dela -->
-        <div v-if="situacao !== 'erro'" class="cvz__esqueleto" aria-hidden="true">
+        <div v-if="situacao === 'lendo' || situacao === 'demorando'" class="cvz__esqueleto" aria-hidden="true">
           <span class="cvz__osso cvz__osso--eyebrow" />
           <span class="cvz__osso cvz__osso--total" />
           <span class="cvz__osso cvz__osso--barra" />
@@ -132,7 +196,7 @@ const tituloLendo = computed(() => (banco.value ? `Lendo o seu ${banco.value}.` 
 
         <div class="cvz__acao">
           <NuBotaoSeta v-if="situacao === 'demorando'" tamanho="m" @click="verDeNovo">Ver de novo</NuBotaoSeta>
-          <CarteiraConnect v-else-if="situacao === 'erro'" @connected="conectou" />
+          <CarteiraConnect v-else-if="situacao === 'erro' || situacao === 'semInvestimentos'" @connected="conectou" />
         </div>
       </template>
 
