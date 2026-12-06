@@ -30,8 +30,8 @@
 // os 2k cenários"). A chamada segue sem a linha dos aparelhos (HomeChamada
 // sem-apps).
 //
-// As imagens dos aparelhos (public/img/home) ficam no repositório: o /assinar
-// ainda usa.
+// As imagens dos aparelhos (public/img/home) saíram na limpa de 12/2026:
+// nada mais as usava.
 //
 // Robustez (11/11/2026, docs/aportou/robustez.md): a chamada é a única coisa
 // cheia do herói. Pesos, tracking, espaços (8 px) e a entrada vêm dos tokens

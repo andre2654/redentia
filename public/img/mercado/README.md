@@ -4,7 +4,7 @@ Solte os arquivos aqui com EXATAMENTE estes nomes (formato **WebP**). Enquanto
 não existirem, cada seção mostra um placeholder on-brand (nada quebra); ao
 adicionar o arquivo, a imagem aparece sozinha (é só dar deploy/refresh).
 
-A home nova (31/10/2026) não usa mais foto: os aparelhos ficam em `public/img/home/`. O `cta-pessoas.webp` segue no CTA final de /tesouro, /setor e /rankings (NuCtaPhoto).
+A home nova (31/10/2026) não usa mais foto (as imagens dos aparelhos, em `public/img/home/`, saíram na limpa de 12/2026). O `cta-pessoas.webp` segue no CTA final de /tesouro, /setor e /rankings (NuCtaPhoto).
 
 | Arquivo (nome exato) | Onde aparece | Formato ideal |
 |---|---|---|

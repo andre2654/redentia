@@ -42,17 +42,6 @@ export interface TickerApi {
   change_percent: number | null
 }
 
-/** GET /api/crypto → data[]. */
-export interface CryptoApi {
-  id: string
-  symbol: string
-  name: string
-  price_brl: number | null
-  /** Campo real do backend hoje; change_24h é legado e vem null. */
-  change_24h_pct: number | null
-  change_24h?: number | null
-}
-
 /**
  * Bloco estruturado do briefing (contrato PR-B, auditoria 2026-07-13).
  * `paragraph` pode carregar {mark}…{/mark} → passa por briefingHtml no front.

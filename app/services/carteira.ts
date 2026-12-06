@@ -9,7 +9,7 @@
  * Os endpoints já cobertos pelo PR7 (portfolio/today/equity-curve/income/
  * macro) REUSAM os fetchers do services/home.ts — zero duplicação.
  */
-import type { PluggyConnectionApi, TradesApi, UpcomingDividendsApi } from '~/types/carteira'
+import type { TradesApi, UpcomingDividendsApi } from '~/types/carteira'
 
 type AuthHeaders = Record<string, string>
 const json = { headers: { Accept: 'application/json' } }
@@ -28,11 +28,6 @@ export function carteiraFetchTrades(base: string, headers: AuthHeaders, period: 
  */
 export function carteiraFetchUpcomingDividends(base: string, days = 180) {
   return $fetch<UpcomingDividendsApi>(`${base}/dividends/upcoming?days=${days}&limit=500`, json)
-}
-
-/** GET /pluggy/connections — conexões Open Finance do user. */
-export function carteiraFetchConnections(base: string, headers: AuthHeaders) {
-  return $fetch<{ data: PluggyConnectionApi[] }>(`${base}/pluggy/connections`, { headers })
 }
 
 /* ————— fluxo de conexão Pluggy (client-side, usados pelo usePluggyConnect) ————— */
@@ -75,13 +70,5 @@ export function pluggyRegisterConnection(base: string, headers: AuthHeaders, ite
     method: 'POST',
     headers,
     body: { item_id: itemId, ...(provider ? { provider } : {}) },
-  })
-}
-
-/** POST /pluggy/connections/{id}/sync — dispara sync (backend enfileira). */
-export function pluggySyncConnection(base: string, headers: AuthHeaders, id: number) {
-  return $fetch<{ data: { status: string; message?: string } }>(`${base}/pluggy/connections/${id}/sync`, {
-    method: 'POST',
-    headers,
   })
 }
