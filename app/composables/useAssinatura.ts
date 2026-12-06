@@ -59,6 +59,7 @@ export function useAssinatura() {
     erro: useState<string | null>('assinatura:erro', () => null),
     abrindoPortal: useState<boolean>('assinatura:abrindo-portal', () => false),
     erroPortal: useState<string | null>('assinatura:erro-portal', () => null),
+    codigoErro: useState<string | null>('assinatura:codigo-erro', () => null),
   }
 
   const base = '/api/backend'
@@ -102,6 +103,7 @@ export function useAssinatura() {
     erro: estado.erro,
     abrindoPortal: estado.abrindoPortal,
     erroPortal: estado.erroPortal,
+    codigoErro: estado.codigoErro,
     situacao,
     assinante,
     primeiraAssinatura,

@@ -70,6 +70,15 @@ const subDosDados = computed(() => {
   if (falta.value.cpf) return 'O CPF confirma que o teste grátis é seu. O WhatsApp é por onde a Aportou te avisa.'
   return 'Só confirmar como falamos com você.'
 })
+/**
+ * O checkout recusou (03/12/2026): o código curto vai para o funil do quiz
+ * (quiz_checkout_recusado, `nome` = cpf_invalido, celular_em_uso, http_500…),
+ * para a leitura do funil separar quem desistiu de quem bateu num erro.
+ */
+function registrarRecusa() {
+  const codigo = assinatura.codigoErro.value
+  if (codigo) evento('quiz_checkout_recusado', { nome: codigo })
+}
 async function irParaPagamento() {
   evento('quiz_oferta')
   erroDados.value = null
@@ -78,7 +87,9 @@ async function irParaPagamento() {
     evento('quiz_dados_aberto')
     return
   }
-  if ((await assinatura.comecar()) === 'dados') pedirDados.value = true
+  const r = await assinatura.comecar()
+  registrarRecusa()
+  if (r === 'dados') pedirDados.value = true
 }
 async function enviarDados() {
   erroDados.value = null
@@ -100,6 +111,8 @@ async function enviarDados() {
   if (!semAceiteWhatsapp && !aceiteWhatsapp.value) {
     erroAceite.value = 'Marque para receber a Aportou no WhatsApp.'
     caixaAceite.value?.focus()
+    // quantos param na caixa do WhatsApp (03/12/2026): o funil mostra se ela é a parede
+    evento('quiz_dados_sem_aceite')
     return
   }
   evento('quiz_dados_enviados', { whatsapp: aceiteWhatsapp.value, email: falta.value.email, celular: falta.value.celular })
@@ -109,6 +122,7 @@ async function enviarDados() {
     ...(cel ? { celular: cel } : {}),
     whatsapp_opt_in: !semAceiteWhatsapp && aceiteWhatsapp.value,
   })
+  registrarRecusa()
 }
 onMounted(() => { montado.value = true })
 onBeforeUnmount(() => { montado.value = false })
@@ -194,10 +208,20 @@ async function pedirCodigo() {
     evento('quiz_conta_codigo')
   }
 }
+/**
+ * A conta acabou de abrir no quiz (03/12/2026): o snapshot da assinatura foi
+ * lido deslogado (ent null), então o passo dos dados pedia o CPF a quem já tem
+ * e prometia 3 dias grátis a quem já usou. Relê agora, durante a montagem do
+ * plano; se não voltar a tempo, segue como antes (o checkout confere).
+ */
+function releAssinatura() {
+  void assinatura.carregar(true)
+}
 async function confirmarCodigo() {
   const feito = await cad.confirmar(codigo.value)
   if (!feito) return
   evento('quiz_conta_feita', { nova: feito.novaConta })
+  releAssinatura()
   avancar()
 }
 const socialNoQuiz = !!(useGoogleAuth().clientId || useAppleAuth().clientId)
@@ -207,6 +231,7 @@ async function entrarSocial(provedor: 'google' | 'apple', credencial: string | A
   const feito = await cad.entrarSocial(provedor, credencial)
   if (!feito) return
   evento('quiz_conta_feita', { nova: feito.novaConta, via: provedor })
+  releAssinatura()
   avancar()
 }
 

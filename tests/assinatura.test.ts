@@ -18,6 +18,7 @@ import {
   cancelouNoCheckout,
   cobrancaDesligada,
   criarControleAssinatura,
+  codigoDoErroDoCheckout,
   dataDaPrimeiraCobranca,
   dataPorExtenso,
   ehAssinaturaNecessaria,
@@ -396,7 +397,7 @@ test('o aceite do WhatsApp é obrigatório, colado ao celular, com a frase ao la
   assert.ok(iCel > 0 && iCaixa > iCel, 'a caixa do aceite fica depois do celular')
   assert.ok(!quiz.slice(iCel, iCaixa).includes('<input id='), 'nenhum campo entre o celular e o aceite')
   // desmarcada: segura o passo, mostra a frase e leva o foco à caixa
-  assert.match(quiz, /if \(!semAceiteWhatsapp && !aceiteWhatsapp\.value\) \{\n\s+erroAceite\.value = 'Marque para receber a Aportou no WhatsApp\.'\n\s+caixaAceite\.value\?\.focus\(\)\n\s+return\n\s+\}/)
+  assert.match(quiz, /if \(!semAceiteWhatsapp && !aceiteWhatsapp\.value\) \{\n\s+erroAceite\.value = 'Marque para receber a Aportou no WhatsApp\.'\n\s+caixaAceite\.value\?\.focus\(\)\n(?:\s+\/\/[^\n]*\n\s+evento\('quiz_dados_sem_aceite'\)\n)?\s+return\n\s+\}/)
   // a checagem vem antes do envio
   assert.ok(quiz.indexOf("erroAceite.value = 'Marque") < quiz.indexOf('await assinatura.comecar({'))
   // a frase fica junto da caixa, não no pé do formulário
@@ -435,3 +436,51 @@ for (const [code, volta] of [['email_necessario', 'dados'], ['email_invalido', '
     assert.ok(estado.erro.value && estado.erro.value.length > 10)
   })
 }
+
+/* ————— o funil do checkout (03/12/2026) ————— */
+
+test('o código da recusa do checkout: o code do Backend, senão http_<status>, senão rede', () => {
+  assert.equal(codigoDoErroDoCheckout(Object.assign(new Error('x'), { statusCode: 422, data: { code: 'celular_em_uso' } })), 'celular_em_uso')
+  assert.equal(codigoDoErroDoCheckout(Object.assign(new Error('x'), { statusCode: 500, data: { message: 'Failed' } })), 'http_500')
+  assert.equal(codigoDoErroDoCheckout(new Error('fetch failed')), 'rede')
+  // code fora do formato (ou longo demais) não vira rótulo
+  assert.equal(codigoDoErroDoCheckout(Object.assign(new Error('x'), { statusCode: 422, data: { code: '<b>123.456.789-09</b>' } })), 'http_422')
+  assert.equal(codigoDoErroDoCheckout(Object.assign(new Error('x'), { statusCode: 422, data: { code: 'a'.repeat(41) } })), 'http_422')
+})
+
+test('o controle guarda o código da recusa e limpa no clique seguinte', async () => {
+  let falhar = true
+  const caixa = <T>(value: T) => ({ value })
+  const estado = { ...montar().estado, codigoErro: caixa<string | null>(null) }
+  const controle = criarControleAssinatura({
+    estado,
+    logado: () => true,
+    buscarEntitlements: async () => ent(false, null),
+    postCheckout: async () => { if (falhar) throw Object.assign(new Error('x'), { statusCode: 422, data: { code: 'cpf_invalido' } }); return { checkout_url: 'https://checkout.stripe.com/c/pay/cs_test_1' } },
+    postPortal: async () => ({ portal_url: 'https://billing.stripe.com/p/session/test_1' }),
+    irPara: () => {},
+    navegar: () => {},
+    esperar: async () => {},
+  })
+  assert.equal(await controle.comecar({ cpf: '52998224725' }), 'dados')
+  assert.equal(estado.codigoErro.value, 'cpf_invalido')
+  falhar = false
+  await controle.comecar({ cpf: '52998224725' })
+  assert.equal(estado.codigoErro.value, null)
+  // sem a caixa (os outros usos do controle), segue como antes
+  const sem = montar({ postCheckout: async () => { throw Object.assign(new Error('x'), { statusCode: 500 }) } })
+  await sem.controle.comecar()
+  assert.equal(sem.estado.erro.value, ERRO_CHECKOUT)
+})
+
+test('o quiz registra a recusa do checkout, a parada na caixa do WhatsApp e relê a assinatura depois da conta', () => {
+  const quiz = readFileSync(new URL('../app/components/assinatura/AssinaturaQuiz.vue', import.meta.url), 'utf8')
+  assert.match(quiz, /evento\('quiz_checkout_recusado', \{ nome: codigo \}\)/)
+  // as duas chamadas ao checkout registram a recusa
+  assert.equal(quiz.match(/registrarRecusa\(\)\n/g)?.length, 2)
+  assert.match(quiz, /caixaAceite\.value\?\.focus\(\)\n\s+\/\/[^\n]*\n\s+evento\('quiz_dados_sem_aceite'\)\n\s+return/)
+  // e-mail com código e Apple/Google: os dois caminhos da conta releem o snapshot
+  assert.equal(quiz.match(/releAssinatura\(\)\n\s+avancar\(\)/g)?.length, 2)
+  // o nome do evento passa no regex do Backend (quiz_[a-z_]+, até 48)
+  for (const nome of ['quiz_checkout_recusado', 'quiz_dados_sem_aceite']) assert.match(nome, /^quiz_[a-z_]{1,43}$/)
+})

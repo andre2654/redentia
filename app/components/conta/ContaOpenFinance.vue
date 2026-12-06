@@ -14,6 +14,7 @@
 // pronta; a lista carrega vazia (empty state) e o connect mostra erro até a
 // assinatura voltar. Design do Nu, sem Nuxt UI; feedback inline (sem toast).
 import type { PluggyConnection } from '~/types/pluggy'
+import { codigoDoErro, mensagemDaFalhaAoAbrir } from '~/utils/widget-open-finance'
 
 const pluggy = usePluggy()
 const { openWidget, isLoading: widgetLoading } = usePluggyWidget()
@@ -74,7 +75,10 @@ async function openConnectFlow() {
   }
   await openWidget({
     onSuccess: async () => { notify('success', 'Conta conectada. A sincronização inicial já começou.'); await loadAll() },
-    onError: (err) => notify('error', (err as { message?: string })?.message || 'Não foi possível abrir o conector.'),
+    // o agregador recusou abrir (03/12/2026): a frase do backend, não o "[GET] … 503" do $fetch
+    onError: (err) => notify('error', codigoDoErro(err) === 'open_finance_indisponivel'
+      ? mensagemDaFalhaAoAbrir(err)
+      : (err as { message?: string })?.message || 'Não foi possível abrir o conector.'),
   })
 }
 

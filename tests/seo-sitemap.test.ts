@@ -14,7 +14,11 @@ import {
   tituloQueCabe,
   tituloSetor,
 } from '../app/utils/serp.ts'
-import { tickerDePaginaAtivo } from '../app/utils/tickerSitemap.ts'
+import {
+  pregaoMaisRecente,
+  tickerDePaginaAtivo,
+  tickerDoSitemapDeAtivos,
+} from '../app/utils/tickerSitemap.ts'
 import { semPrecoTetoPorTicker } from '../server/utils/sitemap-cache.ts'
 import { tipoDoSitemap } from '../server/utils/sitemap-xml.ts'
 
@@ -46,6 +50,47 @@ test('ticker de página 200 entra; alias, símbolo inválido e tipo de fora fica
   assert.equal(tickerDePaginaAtivo({ ticker: 'AAPL', type: 'US_STOCK' }), null)
   assert.equal(tickerDePaginaAtivo({ ticker: 'EMBR3', type: 'STOCK', alias_of: 'EMBJ3' }), null)
   assert.equal(tickerDePaginaAtivo({ ticker: 'XYZ', type: 'UNKNOWN' }), null)
+})
+
+test('sitemap de ativos deixa BDR de fora, pelo tipo ou pelo código', () => {
+  assert.equal(tickerDoSitemapDeAtivos({ ticker: 'AAPL34', type: 'BDR' }), null)
+  assert.equal(tickerDoSitemapDeAtivos({ ticker: 'XPBR31', type: 'STOCK' }), null)
+  assert.equal(tickerDoSitemapDeAtivos({ ticker: 'AURA33', type: 'STOCK' }), null)
+  assert.equal(tickerDoSitemapDeAtivos({ ticker: 'BAAX39', type: 'ETF' }), null)
+  assert.equal(tickerDoSitemapDeAtivos({ ticker: 'A1AP34', type: 'BDR' }), null)
+  assert.equal(tickerDoSitemapDeAtivos({ ticker: 'PETR4', type: 'STOCK' }), 'PETR4')
+  assert.equal(tickerDoSitemapDeAtivos({ ticker: 'HGLG11', type: 'REIT' }), 'HGLG11')
+  assert.equal(tickerDoSitemapDeAtivos({ ticker: 'BOVA11', type: 'ETF' }), 'BOVA11')
+  assert.equal(tickerDoSitemapDeAtivos({ ticker: 'EMBR3', type: 'STOCK', alias_of: 'EMBJ3' }), null)
+})
+
+test('sitemap de ativos tira quem está sem pregão há mais de 15 dias', () => {
+  const linhas = [
+    { ticker: 'PETR4', type: 'STOCK', price_date: '2026-12-03' },
+    { ticker: 'AAPL34', type: 'BDR', price_date: '2026-12-04' },
+    { ticker: 'AAPL', type: 'US_STOCK', price_date: '2026-12-05' },
+    { ticker: 'CASN4', type: 'STOCK', price_date: '2026-11-09' },
+    { ticker: 'ARND3', type: 'STOCK', price_date: '2026-11-18' },
+    { ticker: 'AMBP3', type: 'STOCK', price_date: '2026-11-17' },
+    { ticker: 'SEMD3', type: 'STOCK', price_date: null },
+  ]
+  // A referência é a própria lista, só com o que vira página (US_STOCK não conta).
+  const ref = pregaoMaisRecente(linhas)
+  assert.equal(ref, '2026-12-04')
+  const ficam = linhas.map((l) => tickerDoSitemapDeAtivos(l, ref)).filter(Boolean)
+  // 18/11 está a 16 dias de 04/12 e sai; com a referência em 03/12 ficaria.
+  assert.deepEqual(ficam, ['PETR4', 'SEMD3'])
+  assert.equal(tickerDoSitemapDeAtivos(linhas[4]!, '2026-12-03'), 'ARND3')
+  // Sem referência (backend sem data), a régua de pregão não corta ninguém.
+  assert.equal(tickerDoSitemapDeAtivos(linhas[3]!), 'CASN4')
+})
+
+test('data de pregão no futuro não vira referência do sitemap', () => {
+  const linhas = [
+    { ticker: 'PETR4', type: 'STOCK', price_date: '2026-12-04' },
+    { ticker: 'VALE3', type: 'STOCK', price_date: '2027-12-04' },
+  ]
+  assert.equal(pregaoMaisRecente(linhas, '2026-12-06'), '2026-12-04')
 })
 
 test('tipo de sitemap aceita o sufixo .xml e rejeita o resto', () => {
