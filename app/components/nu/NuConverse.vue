@@ -4,8 +4,8 @@
 // apresenta a Aportou no WhatsApp: o texto de um lado, do outro um celular
 // tocando três conversas de exemplo, na ordem do motor da conversa (a mensagem,
 // a reação, o digitando, a resposta com a peça).
-//  - A CHAVE é CONVERSE_ABRE_SOZINHO (utils/converse.ts): desligada, a janela
-//    não abre sozinha para ninguém. `?converse=1` abre sempre, para conferir.
+//  - A CHAVE é CONVERSE_ABRE_SOZINHO (utils/converse.ts), ligada pelo dono em
+//    06/12/2026. `?converse=1` abre sempre, para conferir.
 //  - Abre uma vez por pessoa, só para quem entrou, só nas telas do produto e
 //    nunca por cima de outro diálogo (a regra está em utils/converse.ts).
 //  - O layout diz para não remontar anúncio por cima da página sem decisão do

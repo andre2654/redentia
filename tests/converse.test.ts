@@ -94,7 +94,7 @@ test('a duração da cena é a soma dos passos mais os respiros, e cabe em 12 s'
   }
 })
 
-test('a janela está no layout e nasce sem abrir sozinha', () => {
+test('a janela está no layout e abre sozinha (ligada pelo dono em 06/12)', () => {
   assert.match(readFileSync(new URL('../app/layouts/default.vue', import.meta.url), 'utf8'), /<NuConverse \/>/)
-  assert.equal(CONVERSE_ABRE_SOZINHO, false, 'ligar é decisão do dono, junto com abrir o motor novo para todos')
+  assert.equal(CONVERSE_ABRE_SOZINHO, true)
 })

@@ -14,12 +14,11 @@
 export const WHATSAPP_DA_APORTOU = '5511940804337'
 
 /**
- * A janela abre SOZINHA para quem entra? Desligado: a conversa que ela mostra
- * (a reação, as imagens, o carrossel) ainda só responde assim em contas de
- * teste. No dia em que o motor novo abrir para todos, é trocar para `true`.
- * Desligado, `?converse=1` continua abrindo, para conferir.
+ * A janela abre SOZINHA para quem entra? Ligada em 06/12/2026 por decisão do
+ * dono ("para já funcionar desde já"). Para desligar, `false`: aí só
+ * `?converse=1` abre, para conferir.
  */
-export const CONVERSE_ABRE_SOZINHO: boolean = false
+export const CONVERSE_ABRE_SOZINHO: boolean = true
 
 export type PassoDaConversa =
   | { tipo: 'eu', texto: string, hora: string }
