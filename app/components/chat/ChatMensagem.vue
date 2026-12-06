@@ -17,7 +17,12 @@
 // bolha da pessoa. Só o motor novo corta em bolhas (msg.motor, de session.start
 // ou de meta.motor/meta.forma no histórico); o motor atual fica num balão só,
 // ocupando a linha, como sempre foi, ao vivo e ao reabrir.
+// Os cartões de ativo e a figurinha (leva 2, 05/12/2026; utils/chat-cartoes.ts):
+// um ativo vira o PecaAtivo, dois ou mais o carrossel, no ponto do fio em que
+// chegaram (antes do texto, quando vieram antes dele); a figurinha fica logo
+// abaixo da resposta.
 import type { NuChatCitation, NuChatMsg } from '~/composables/useNuChat'
+import { cartoesNoTopo } from '~/utils/chat-cartoes'
 import type { ItemDaResposta } from '~/utils/chat-forma'
 import { emBolhas } from '~/types/chat-pecas'
 import { agendarPalavras, contarPalavras, cortarPalavraIncompleta, envolverPalavras } from '~/utils/revelar-palavras'
@@ -66,7 +71,8 @@ const linhas = computed<Linha[]>(() => {
   for (let i = itens.length - 1; i >= 0; i--) if (itens[i]!.k === 'bolha') { ultima = i; break }
   // o que mora no balão (ativos, erro, fontes) sem bolha de texto: um balão só para eles
   const precisa = !!m.error || !!m.citations.length || !!m.ativos?.length
-  if (ultima === -1 && (precisa || !itens.length)) {
+  // a resposta só de cartões de ativo não ganha balão vazio
+  if (ultima === -1 && (precisa || (!itens.length && !m.cartoesDeAtivo))) {
     itens.push({ k: 'bolha', texto: '', n: -1, chave: 'b-fim', html: '' })
     ultima = itens.length - 1
   }
@@ -84,6 +90,11 @@ const LIMITE_FONTES = 4
 const fontesAbertas = ref(false)
 const fontesVisiveis = computed(() => (fontesAbertas.value ? props.msg.citations : props.msg.citations.slice(0, LIMITE_FONTES)))
 const fontesEscondidas = computed(() => (fontesAbertas.value ? 0 : Math.max(0, props.msg.citations.length - LIMITE_FONTES)))
+
+/** os cartões de ativo da resposta: em cima (chegaram antes do texto) ou embaixo dele */
+const cartoes = computed(() => props.msg.cartoesDeAtivo?.cartoes.map((c) => c.cartao) ?? [])
+const cartoesEmCima = computed(() => cartoes.value.length > 0 && cartoesNoTopo(props.msg))
+const cartoesEmbaixo = computed(() => cartoes.value.length > 0 && !cartoesEmCima.value)
 </script>
 
 <script lang="ts">
@@ -104,8 +115,13 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
   </div>
 
   <div v-else class="cms cms--ia" :class="{ 'cms--bolhas': emBolhas(msg) }">
-    <div v-for="(it, k) in linhas" :key="it.chave" class="cms__linha" :class="{ 'cms__linha--segue': k > 0 }">
-      <span v-if="k === 0" class="cms__avatar" aria-hidden="true"><MarcaCorte :largura="16" cor="var(--nu-blue-on-dark)" /></span>
+    <div v-if="cartoesEmCima" class="cms__linha">
+      <span class="cms__avatar" aria-hidden="true"><MarcaCorte :largura="16" cor="var(--nu-blue-on-dark)" /></span>
+      <PecaAtivo v-if="cartoes.length === 1" :cartao="cartoes[0]!" class="cms__peca" />
+      <ChatCarrosselDeAtivos v-else :cartoes="cartoes" class="cms__peca" />
+    </div>
+    <div v-for="(it, k) in linhas" :key="it.chave" class="cms__linha" :class="{ 'cms__linha--segue': k > 0 || cartoesEmCima }">
+      <span v-if="k === 0 && !cartoesEmCima" class="cms__avatar" aria-hidden="true"><MarcaCorte :largura="16" cor="var(--nu-blue-on-dark)" /></span>
       <span v-else class="cms__vao" aria-hidden="true" />
       <ChatPeca v-if="it.k === 'peca'" :peca="it.peca.peca" class="cms__peca" />
       <div v-else class="cms__balao" :class="{ 'cms__balao--erro': !!msg.error && !msg.content && it.ultima }">
@@ -139,6 +155,17 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
           </div>
         </template>
       </div>
+    </div>
+
+    <div v-if="cartoesEmbaixo" class="cms__linha cms__linha--segue">
+      <span class="cms__vao" aria-hidden="true" />
+      <PecaAtivo v-if="cartoes.length === 1" :cartao="cartoes[0]!" class="cms__peca" />
+      <ChatCarrosselDeAtivos v-else :cartoes="cartoes" class="cms__peca" />
+    </div>
+
+    <div v-if="msg.figurinha" class="cms__linha cms__linha--segue">
+      <span class="cms__vao" aria-hidden="true" />
+      <ChatFigurinha :chave="msg.figurinha.chave" :base="msg.figurinha.base" :tamanho="120" />
     </div>
 
     <ChatEscolhas

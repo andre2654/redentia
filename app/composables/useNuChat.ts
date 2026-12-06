@@ -23,7 +23,11 @@
 import { type AtivoDoChat, ativoDoCartao, juntarAtivo } from '~/utils/chat-ativos'
 import type { ContextoDoChat } from '~/composables/useChatPainel'
 import { anexosDoTurno, guardarPerguntaDoGate, MAX_CONTEXTOS, routeContextDaRota } from '~/utils/chat-painel'
-import { aplicarEventoDeForma, desenhoDaForma, formaDoBloco, motorDoBloco, motorDoEvento, temFormaParaDesenhar, type MensagemComForma } from '~/types/chat-pecas'
+import { aplicarEventoDeForma, desenhoDaForma, ehCartaoDeAtivo, ehFigurinha, formaDoBloco, motorDoBloco, motorDoEvento, temFormaParaDesenhar, type MensagemComForma } from '~/types/chat-pecas'
+import { aplicarEventoDeCartoes, cartoesDoBloco, type ConferentesDosCartoes, type MensagemComCartoes } from '~/utils/chat-cartoes'
+
+/** Os conferentes do contrato do cartão e da figurinha (utils/chat-cartoes.ts recebe por parâmetro). */
+const CONFERIR_CARTOES: ConferentesDosCartoes = { cartao: ehCartaoDeAtivo, figurinha: ehFigurinha }
 
 export interface NuChatCitation {
   id?: number
@@ -37,9 +41,11 @@ export interface NuChatCitation {
 
 /**
  * Uma mensagem do painel. A forma da resposta (types/chat-pecas.ts): `pecas`,
- * `botoes`, `lista` e `escolha` na do assistente; `reacao` na da pessoa.
+ * `botoes`, `lista` e `escolha` na do assistente; `reacao` na da pessoa. Os
+ * cartões de ativo e a figurinha (utils/chat-cartoes.ts): `cartoesDeAtivo` e
+ * `figurinha` na do assistente.
  */
-export interface NuChatMsg extends MensagemComForma {
+export interface NuChatMsg extends MensagemComForma, MensagemComCartoes {
   id: string
   role: 'user' | 'assistant'
   content: string
@@ -122,7 +128,7 @@ export function useNuChat() {
     if (!streaming.value) return false
     if (toolsActive.value > 0) return true
     const last = messages.value[messages.value.length - 1]
-    return !!last && last.role === 'assistant' && last.content === '' && !last.error && !temFormaParaDesenhar(last)
+    return !!last && last.role === 'assistant' && last.content === '' && !last.error && !temFormaParaDesenhar(last) && !last.cartoesDeAtivo
   })
 
   /** só exibe URL http(s) — citation vem de LLM/tool, nunca confiar no esquema. */
@@ -151,9 +157,16 @@ export function useNuChat() {
     return antes?.role === 'user' ? antes : undefined
   }
 
+  /** onde o chat serve as figurinhas (GET /figurinhas/<chave>.webp), pelo mesmo caminho das outras chamadas */
+  function baseDasFigurinhas(): string {
+    return apiUrl('/figurinhas')
+  }
+
   function onEvent(a: NuChatMsg, name: string, data: any) {
     // peca / reacao / botoes / lista: a forma da resposta (types/chat-pecas.ts)
     if (aplicarEventoDeForma(a, perguntaDe(a), name, data)) return
+    // ativos / figurinha: os cartões de ativo e a figurinha (utils/chat-cartoes.ts)
+    if (aplicarEventoDeCartoes(a, name, data, baseDasFigurinhas(), CONFERIR_CARTOES)) return
     switch (name) {
       case 'session.start':
         // Fixa a sessão do 1º turno; tier/tierLabel/model NUNCA vão pra UI.
@@ -417,7 +430,11 @@ export function useNuChat() {
           const forma = formaDoBloco(block.map((m) => m.meta))
           const pergunta = out[out.length - 1]
           if (forma?.reacao && pergunta?.role === 'user') pergunta.reacao = forma.reacao
-          const desenho = { ...desenhoDaForma(forma), motor: motorDoBloco(block.map((m) => m.meta)) }
+          const desenho = {
+            ...desenhoDaForma(forma),
+            ...cartoesDoBloco(block.map((m) => m.meta), baseDasFigurinhas(), CONFERIR_CARTOES),
+            motor: motorDoBloco(block.map((m) => m.meta)),
+          }
           if (withText.length) {
             const chosen = withText.reduce((p, q) => ((q.content ?? '').length > (p.content ?? '').length ? q : p))
             const citations: NuChatCitation[] = Array.isArray(chosen.citations)
@@ -434,7 +451,7 @@ export function useNuChat() {
                 })
               : []
             out.push({ id: chosen.id || uid(), role: 'assistant', content: chosen.content ?? '', citations, followups: [], done: true, ...desenho })
-          } else if (temFormaParaDesenhar(desenho)) {
+          } else if (temFormaParaDesenhar(desenho) || desenho.cartoesDeAtivo) {
             // a resposta só de peça (sem texto) também volta
             out.push({ id: block[block.length - 1]!.id || uid(), role: 'assistant', content: '', citations: [], followups: [], done: true, ...desenho })
           }

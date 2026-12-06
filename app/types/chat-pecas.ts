@@ -360,3 +360,74 @@ export function temFormaParaDesenhar(m: Pick<MensagemComForma, 'pecas' | 'botoes
 export function textoDaEscolha(e: Botao | ItemDaLista): string {
   return (e.envia ?? '').trim() || e.rotulo
 }
+
+/* ——— o cartão de ativo e as figurinhas (leva 2, 05/12/2026) ——— */
+
+/**
+ * O cartão de ativo: um papel por cartão ("e petr4?", o detalhe dos ativos da
+ * carteira). Espelha src/conversa/ativo.ts do chat-service. Dois ou mais vão
+ * juntos no carrossel (ChatCarrosselDeAtivos). O evento do fio que traz o
+ * cartão ainda não existe: os componentes estão prontos, sem ligação.
+ */
+export type ClasseDoAtivo = 'acao' | 'fii' | 'etf' | 'bdr' | 'cripto' | 'tesouro' | 'indice' | 'moeda'
+
+export interface CartaoDeAtivo {
+  tipo: 'cartao_de_ativo'
+  /** "PETR4", "HGLG11", "BTC" */
+  ticker: string
+  /** "Petrobras PN", "Bitcoin" */
+  nome?: string
+  classe?: ClasseDoAtivo
+  preco: number
+  /** padrão: 'brl' */
+  unidade?: Unidade
+  /** a variação do dia (ou das 24 h, na cripto), em % */
+  variacao_pct?: number
+  /** de quando é o preço: "fechamento de sexta, 04/12", "14h32" */
+  quando?: string
+  /** o traço do período: fechamentos do mais antigo ao mais novo (2 a 90) */
+  serie?: number[]
+  /** "30 dias", "12 meses" */
+  periodo?: string
+  /** a variação no período do traço, em % */
+  variacao_no_periodo_pct?: number
+  /** quanto a pessoa tem; ausente quando ela não tem o ativo */
+  na_carteira?: { valor: number; pct: number; quantidade?: number; resultado_pct?: number }
+  /** até 4 números de apoio: DY 12 meses, P/L, no ano */
+  destaques?: Array<{ rotulo: string; valor: number; unidade?: Unidade }>
+  /** o que vem: "data-com 12/12" */
+  proximo?: string
+  /** a frase que vai junto (até 160 caracteres) */
+  legenda?: string
+  /** de onde e de quando é o dado */
+  fonte?: string
+}
+
+const CLASSES_DO_ATIVO: readonly ClasseDoAtivo[] = ['acao', 'fii', 'etf', 'bdr', 'cripto', 'tesouro', 'indice', 'moeda']
+
+/** O cartão tem o formato do contrato; o que não passa não desenha (como `ehPeca`). */
+export function ehCartaoDeAtivo(x: unknown): x is CartaoDeAtivo {
+  if (!ehObj(x) || x.tipo !== 'cartao_de_ativo') return false
+  if (!txt(x.ticker) || x.ticker.length > 12 || !num(x.preco) || !unidadeOpc(x.unidade)) return false
+  if (x.classe !== undefined && !(CLASSES_DO_ATIVO as readonly unknown[]).includes(x.classe)) return false
+  if (x.variacao_pct !== undefined && !num(x.variacao_pct)) return false
+  if (x.variacao_no_periodo_pct !== undefined && !num(x.variacao_no_periodo_pct)) return false
+  if (!txtOpc(x.nome) || !txtOpc(x.quando) || !txtOpc(x.periodo) || !txtOpc(x.proximo) || !txtOpc(x.legenda) || !txtOpc(x.fonte)) return false
+  if (x.serie !== undefined && !(Array.isArray(x.serie) && x.serie.length >= 2 && x.serie.length <= 90 && x.serie.every(num))) return false
+  if (x.na_carteira !== undefined) {
+    const p = x.na_carteira
+    if (!ehObj(p) || !num(p.valor) || !num(p.pct) || p.pct < 0 || p.pct > 100) return false
+    if (p.quantidade !== undefined && !num(p.quantidade)) return false
+    if (p.resultado_pct !== undefined && !num(p.resultado_pct)) return false
+  }
+  if (x.destaques !== undefined && !(lista(x.destaques, 0, linhaComValor) && (x.destaques as unknown[]).length <= 4)) return false
+  return true
+}
+
+/** O repertório fechado das figurinhas (src/conversa/ativo.ts, FIGURINHAS): o modelo escolhe uma chave, nunca uma URL. */
+export const FIGURINHAS = ['caiu_na_conta', 'chuva_de_dinheiro', 'bandeira_no_topo', 'quase_la', 'aportou', 'sequencia', 'bom_descanso', 'ops'] as const
+export type Figurinha = (typeof FIGURINHAS)[number]
+
+export function ehFigurinha(x: unknown): x is Figurinha {
+  return typeof x === 'string' && (FIGURINHAS as readonly string[]).includes(x)
+}
