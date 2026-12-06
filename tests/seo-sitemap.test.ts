@@ -85,6 +85,14 @@ test('sitemap de ativos tira quem está sem pregão há mais de 15 dias', () => 
   assert.equal(tickerDoSitemapDeAtivos(linhas[3]!), 'CASN4')
 })
 
+test('data de pregão no futuro não vira referência do sitemap', () => {
+  const linhas = [
+    { ticker: 'PETR4', type: 'STOCK', price_date: '2026-12-04' },
+    { ticker: 'VALE3', type: 'STOCK', price_date: '2027-12-04' },
+  ]
+  assert.equal(pregaoMaisRecente(linhas, '2026-12-06'), '2026-12-04')
+})
+
 test('tipo de sitemap aceita o sufixo .xml e rejeita o resto', () => {
   assert.equal(tipoDoSitemap('ativos.xml'), 'ativos')
   assert.equal(tipoDoSitemap('dividendos'), 'dividendos')

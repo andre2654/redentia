@@ -53,13 +53,20 @@ function dia(v: unknown): string | undefined {
   return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : undefined
 }
 
-/** O pregão mais recente entre as linhas que viram página, ou undefined. */
-export function pregaoMaisRecente(rows: readonly TickerSitemapRow[]): string | undefined {
+/**
+ * O pregão mais recente entre as linhas que viram página, ou undefined.
+ * Data depois de `hoje` é dado errado e não vale de referência: uma única
+ * data no futuro tiraria quase todos os ativos do sitemap.
+ */
+export function pregaoMaisRecente(
+  rows: readonly TickerSitemapRow[],
+  hoje: string = new Date().toISOString().slice(0, 10),
+): string | undefined {
   let mais: string | undefined
   for (const r of rows) {
     if (!tickerDePaginaAtivo(r)) continue
     const d = dia(r.price_date)
-    if (d && (!mais || d > mais)) mais = d
+    if (d && d <= hoje && (!mais || d > mais)) mais = d
   }
   return mais
 }
