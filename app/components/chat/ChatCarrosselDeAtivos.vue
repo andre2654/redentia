@@ -4,7 +4,11 @@
 // vez no celular e um pedaço do próximo à vista; setas só com ponteiro fino
 // (no toque, o dedo arrasta); setas do teclado com o foco na faixa; e o
 // indicador de posição ("2 de 4" para o leitor de tela, pontos para o olho).
-// Todos os cartões com a mesma altura, como no WhatsApp. O cartão que não
+// Todos os cartões com a mesma altura, como no WhatsApp: desde o cartão
+// enxuto (06/12/2026) a posição e o "o que vem" são uma legenda embaixo de
+// cada cartão, então a faixa é uma grade de duas linhas (cartão, legenda) e
+// cada item entra nelas por subgrid; o cartão estica até o mais alto da
+// linha e as legendas alinham entre si, curtas ou longas. O cartão que não
 // passa no ehCartaoDeAtivo fica de fora; com menos de dois, não é carrossel:
 // um só vira o cartão sozinho.
 import type { CartaoDeAtivo } from '~/types/chat-pecas'
@@ -108,15 +112,15 @@ function aoTeclar(e: KeyboardEvent) {
 <style scoped>
 .cca { min-width: 0; }
 .cca__faixa {
-  display: flex; align-items: stretch; column-gap: 10px; margin: 0; padding: 4px 2px 10px; list-style: none;
+  display: grid; grid-auto-flow: column; grid-auto-columns: min(300px, 86%); grid-template-rows: 1fr auto;
+  column-gap: 10px; row-gap: 8px; margin: 0; padding: 4px 2px 10px; list-style: none;
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 2px;
   scrollbar-width: none; border-radius: var(--nu-r-panel);
 }
 .cca__faixa::-webkit-scrollbar { display: none; }
 .cca__faixa:focus-visible { outline: 2px solid var(--nu-blue); outline-offset: 2px; }
 /* um cartão por vez, com um pedaço do próximo à vista: convida a passar */
-.cca__item { flex: 0 0 min(300px, 86%); scroll-snap-align: start; display: flex; min-width: 0; }
-.cca__item > * { flex: 1; }
+.cca__item { grid-row: span 2; display: grid; grid-template-rows: subgrid; row-gap: inherit; min-width: 0; scroll-snap-align: start; }
 
 .cca__controles { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 4px; }
 .cca__pontos { display: flex; align-items: center; gap: 0; }

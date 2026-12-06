@@ -13,6 +13,17 @@ const props = defineProps<{
   size?: number
   /** radius em px (design: 12 p/ 40px, 14 p/ 48px, 16 p/ 52px) */
   radius?: number
+  /**
+   * URL pronta do ícone (o chat-service manda em `cartao.icone`, 06/12/2026).
+   * Vindo, é ela que vale e o ativo é elegível mesmo sem forma da B3 (o
+   * servidor já sabe que o ícone existe); erro cai no tile de letra igual.
+   */
+  src?: string
+  /**
+   * O ticker já está escrito ao lado: o logo é enfeite, alt vazio e fora da
+   * árvore de acessibilidade (senão o leitor de tela lê "PETR4 PETR4").
+   */
+  decorativo?: boolean
 }>()
 
 const failed = ref(false)
@@ -20,7 +31,8 @@ const failed = ref(false)
 // 52→19 na Home); tamanho fora do mapa cai numa proporção equivalente.
 const FONT: Record<number, number> = { 40: 15, 48: 17, 52: 19 }
 const fontPx = computed(() => FONT[props.size ?? 40] ?? Math.round((props.size ?? 40) * 0.36))
-const src = computed(() => `https://icons.brapi.dev/icons/${encodeURIComponent(props.ticker.toUpperCase())}.svg`)
+const pronta = computed(() => (props.src && /^https?:\/\//i.test(props.src) ? props.src : ''))
+const src = computed(() => pronta.value || `https://icons.brapi.dev/icons/${encodeURIComponent(props.ticker.toUpperCase())}.svg`)
 // Tickers não-B3 (Tesouro, CDB, cripto, saldo) não têm ícone na Brapi — vai
 // direto pro tile de letra sem tentar request fadado a 404. Quem tenta é quem
 // tem forma de ticker da B3, pela regra única do utils/tickerClass.ts: uma
@@ -32,13 +44,14 @@ const src = computed(() => `https://icons.brapi.dev/icons/${encodeURIComponent(p
 // que vem pronto do servidor e falha antes da hidratação: como o `src` é
 // dinâmico, o Vue o regrava ao hidratar, o pedido se repete e o erro chega com
 // o ouvinte já ligado (conferido no /rankings em 13/11/2026).
-const eligible = computed(() => symbolShape(props.ticker) === 'b3')
+const eligible = computed(() => !!pronta.value || symbolShape(props.ticker) === 'b3')
 const showImg = computed(() => eligible.value && !failed.value)
 </script>
 
 <template>
   <span
     class="nal"
+    :aria-hidden="decorativo ? 'true' : undefined"
     :style="{
       width: `${size ?? 40}px`, height: `${size ?? 40}px`,
       borderRadius: `${radius ?? 12}px`,
@@ -47,7 +60,7 @@ const showImg = computed(() => eligible.value && !failed.value)
     }"
   >
     <img
-      v-if="showImg" :src="src" :alt="ticker" class="nal__img"
+      v-if="showImg" :src="src" :alt="decorativo ? '' : ticker" class="nal__img"
       loading="lazy" @error="failed = true"
     >
     <template v-else>{{ letter }}</template>

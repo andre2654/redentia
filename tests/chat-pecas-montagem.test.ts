@@ -11,15 +11,20 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { globais, renderizar, urlDe } from './montar-sfc.ts'
 import * as format from '../app/utils/format.ts'
 import * as forma from '../app/utils/chat-forma.ts'
+import * as tickerClass from '../app/utils/tickerClass.ts'
+import * as portfolio from '../app/utils/portfolio.ts'
+import * as corDoAtivo from '../app/utils/corDoAtivo.ts'
 
-globais(format, forma)
+globais(format, forma, tickerClass, portfolio, corDoAtivo)
 
 const FIX = JSON.parse(readFileSync(new URL('./fixtures/conversa-pecas.json', import.meta.url), 'utf8'))
 const carregar = async (p: string) => (await import(urlDe(p))).default
 const PecaMoldura = await carregar('app/components/chat/pecas/PecaMoldura.vue')
 const ChatBandeira = await carregar('app/components/chat/ChatBandeira.vue')
 const ChatPeca = await carregar('app/components/chat/pecas/ChatPeca.vue')
-const registrados = { PecaMoldura, ChatBandeira }
+const NuAssetLogo = await carregar('app/components/nu/NuAssetLogo.vue')
+const ChatLogoDoAtivo = await carregar('app/components/chat/ChatLogoDoAtivo.vue')
+const registrados = { PecaMoldura, ChatBandeira, NuAssetLogo, ChatLogoDoAtivo }
 const montar = (peca: unknown) => renderizar(ChatPeca, { peca }, registrados)
 /** o texto visível, sem tags e com as entidades do Vue desfeitas */
 const textoDe = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ')
@@ -72,7 +77,10 @@ test('os gráficos levam <title>; a bandeira sai fincada onde o brief manda', as
   assert.doesNotMatch(batida, /cbd--apagada/)
   assert.ok(textoDe(batida).includes('Meta alcançada'))
   assert.match(await montar(FIX.faixa_de_cenario), /class="pcn__bandeira"/)
-  assert.match(await montar(FIX.ranking), /class="prk__pos"[^>]*>\s*<svg class="cbd"/)
+  // o primeiro do ranking é ativo: a bandeira sai da casa do número e fica fincada no ícone
+  assert.match(await montar(FIX.ranking), /class="prk__bandeira"[^>]*>\s*<svg class="cbd"/)
+  // sem ativo no primeiro, a bandeira segue na casa do número
+  assert.match(await montar({ ...FIX.ranking, itens: [{ rotulo: 'CDBs e caixinhas', valor: 1 }, ...FIX.ranking.itens] }), /class="prk__pos"[^>]*>\s*<svg class="cbd"/)
   assert.match(await montar(FIX.retrospectiva), /class="prt__fundo"/)
   const prov = await montar(FIX.calendario_de_proventos)
   assert.equal((prov.match(/class="ppr__pago"/g) ?? []).length, 1)
@@ -127,4 +135,54 @@ test('o selo da reação e a data na fonte, no ChatMensagem', () => {
   const painel = readFileSync(new URL('../app/components/chat/ChatPainel.vue', import.meta.url), 'utf8')
   assert.match(painel, /Resposta gerada por IA\. Não é recomendação de compra ou venda\./)
   assert.match(src, /v-if="mostrarFollowups && msg\.followups\.length" class="cms__segue"/)
+})
+
+test('o ícone do ativo entra em toda peça que cita ativo, e só nela (06/12/2026)', async () => {
+  const icones = (html: string) => (html.match(/class="cld[ "]/g) ?? []).length
+  assert.equal(icones(await montar(FIX.calendario_de_proventos)), 4)
+  assert.equal(icones(await montar(FIX.ranking)), 4)
+  assert.equal(icones(await montar(FIX.mapa_de_calor)), 8)
+  assert.equal(icones(await montar(FIX.comparativo)), 2)
+  assert.equal(icones(await montar(FIX.cartao_de_indicador)), 3)
+  assert.equal(icones(await montar(FIX.linha_do_tempo)), 1, 'VALE3 no título')
+  // a tabela do brief mistura BOVA11 com "FIIs (taxa de gestão)": sem ícone nenhum, para não desalinhar
+  assert.equal(icones(await montar(FIX.tabela_curta)), 0)
+  const soAtivos = await montar({ ...FIX.tabela_curta, linhas: [{ rotulo: 'BOVA11 (0,10% a.a.)', valor: 18, unidade: 'brl' }, { rotulo: 'IVVB11', valor: 21, unidade: 'brl' }, { rotulo: 'Total', valor: 39, unidade: 'brl', total: true }] })
+  assert.equal(icones(soAtivos), 2)
+  assert.equal((soAtivos.match(/class="ptb__icone"/g) ?? []).length, 3, 'o total guarda a casa vazia')
+  // notícia e linha do tempo só com ticker no título
+  assert.equal(icones(await montar(FIX.cartao_de_noticia)), 0)
+  assert.equal(icones(await montar({ ...FIX.cartao_de_noticia, titulo: 'PETR4 sobe com o petróleo' })), 1)
+  assert.equal(icones(await montar({ ...FIX.linha_do_tempo, titulo: 'A semana do mercado' })), 0)
+
+  // "CDBs e caixinhas" no ranking: sem ícone, mas com a casa vazia para o rótulo alinhar
+  const misto = await montar({ ...FIX.ranking, itens: [...FIX.ranking.itens, { rotulo: 'CDBs e caixinhas', valor: 0.5 }] })
+  assert.equal(icones(misto), 4)
+  assert.equal((misto.match(/class="prk__icone"/g) ?? []).length, 5)
+  // ranking sem nenhum ativo fica como era: sem casa de ícone
+  const semAtivo = await montar({ ...FIX.ranking, itens: [{ rotulo: 'CDBs e caixinhas', valor: 1 }, { rotulo: 'Renda fixa', valor: 0.8 }] })
+  assert.equal(icones(semAtivo), 0)
+  assert.doesNotMatch(semAtivo, /class="prk__icone"/)
+  // no indicador, "Renda fixa" é segmento (sem ícone); a linha que não é ativo guarda a casa
+  const ind = await montar({ ...FIX.cartao_de_indicador, linhas: [...FIX.cartao_de_indicador.linhas, { rotulo: 'CDBs e caixinhas', valor: 0.3 }] })
+  assert.equal(icones(ind), 3)
+  assert.equal((ind.match(/class="pin__icone"/g) ?? []).length, 4)
+
+  // o ícone é enfeite (o ticker está escrito ao lado): alt vazio (o SSR escreve `alt` sem valor) e fora da árvore acessível
+  const prov = await montar(FIX.calendario_de_proventos)
+  assert.match(prov, /<span class="nal" aria-hidden="true"[^>]*><img src="https:\/\/icons\.brapi\.dev\/icons\/ITSA4\.svg" alt(="")? class="nal__img"/)
+})
+
+test('pareceTicker: conservadora; tickerNoTexto só acha a forma da B3 em caixa alta', () => {
+  const { pareceTicker, tickerNoTexto } = tickerClass
+  for (const [r, t] of [['PETR4', 'PETR4'], ['HGLG11', 'HGLG11'], ['BOVA11 (0,10% a.a.)', 'BOVA11'], ['BTC', 'BTC'], ['DOGE', 'DOGE'], ['Tesouro IPCA+ 2035', 'Tesouro IPCA+ 2035'], ['B3SA3', 'B3SA3']] as const) {
+    assert.equal(pareceTicker(r), t, r)
+  }
+  for (const r of ['CDBs e caixinhas', 'Renda fixa', 'Total', 'Ações', 'FIIs (taxa de gestão)', 'Petr4', 'sol', 'Caixa', 'CDI', 'IPCA', '']) {
+    assert.equal(pareceTicker(r), null, r)
+  }
+  assert.equal(tickerNoTexto('VALE3 · -6,1% na semana'), 'VALE3')
+  assert.equal(tickerNoTexto('Por que a PETR4 subiu hoje'), 'PETR4')
+  assert.equal(tickerNoTexto('Analistas revisam projeções para mineradoras'), null)
+  assert.equal(tickerNoTexto('O SOL de 2025 e o Ibovespa'), null)
 })

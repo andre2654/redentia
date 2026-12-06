@@ -4,6 +4,9 @@
 // Papéis: dado em branco sobre o creme do painel; gráfico e cenário em carvão;
 // retrospectiva em cobalto cheio; meta em sálvia. É aqui que mora o
 // role="group" com o aria-label que cada peça escreve com os números dela.
+// Com `ticker` (06/12/2026), o ícone do ativo vai ao lado do título: é a peça
+// sobre UM ativo ("VALE3 · -6,1% na semana"), e o ícone diz de quem é antes
+// de qualquer leitura.
 withDefaults(defineProps<{
   tom?: 'branco' | 'carvao' | 'cobalto' | 'salvia'
   titulo: string
@@ -11,13 +14,19 @@ withDefaults(defineProps<{
   rotulo: string
   /** de onde e de quando é o dado ("B3 · 05/12 14h32") */
   fonte?: string
-}>(), { tom: 'branco', fonte: undefined })
+  /** o ativo de que a peça trata (tickerNoTexto do título); ausente, só o título */
+  ticker?: string
+}>(), { tom: 'branco', fonte: undefined, ticker: undefined })
 </script>
 
 <template>
   <section class="pcm" :class="`pcm--${tom}`" role="group" :aria-label="rotulo">
     <div class="pcm__fundo" aria-hidden="true"><slot name="fundo" /></div>
-    <h3 class="pcm__titulo">{{ titulo }}</h3>
+    <div v-if="ticker" class="pcm__cabeca">
+      <ChatLogoDoAtivo :ticker="ticker" :tamanho="44" :raio="13" />
+      <h3 class="pcm__titulo">{{ titulo }}</h3>
+    </div>
+    <h3 v-else class="pcm__titulo">{{ titulo }}</h3>
     <div class="pcm__corpo"><slot /></div>
     <p v-if="fonte" class="pcm__fonte"><span class="pcm__fonte-chip">{{ fonte }}</span></p>
   </section>
@@ -42,6 +51,10 @@ withDefaults(defineProps<{
   margin: 0 0 12px; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); line-height: 1.35; letter-spacing: var(--nu-ls-texto);
   color: var(--nu-gray); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+.pcm__cabeca { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.pcm__cabeca .pcm__titulo { flex: 1; min-width: 0; margin: 0; font-weight: var(--nu-w-forte); }
+/* ao lado do ícone o título vira o nome da peça: na tinta, não no cinza */
+.pcm--branco .pcm__cabeca .pcm__titulo, .pcm--salvia .pcm__cabeca .pcm__titulo { color: var(--nu-ink); }
 .pcm--carvao .pcm__titulo { color: var(--nu-on-dark-2); }
 .pcm--cobalto .pcm__titulo { color: var(--nu-blue-on-blue); }
 .pcm--salvia .pcm__titulo { color: var(--nu-ink); }

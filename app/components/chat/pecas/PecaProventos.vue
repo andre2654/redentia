@@ -2,6 +2,9 @@
 // Calendário de proventos: o total em destaque e os pagamentos por dia. O que
 // já caiu na conta leva a bandeirinha verde e o selo "recebido". Branco sobre
 // creme. Conversa 9 do brief.
+// O ícone do ativo (06/12/2026) entra ao lado do quadrado da data: a data
+// segue sendo o que ordena a lista, o ícone diz de quem é o pagamento sem
+// precisar ler o ticker. Rótulo que não parece ativo fica só com o texto.
 import type { CalendarioDeProventos } from '~/types/chat-pecas'
 
 const props = defineProps<{ peca: CalendarioDeProventos }>()
@@ -14,6 +17,8 @@ const partesDaData = (d: string) => {
   const [dia, ...resto] = d.split(/[/-]/)
   return { dia: dia ?? d, mes: resto.join('/') }
 }
+
+const tickers = computed(() => props.peca.itens.map((i) => pareceTicker(i.ativo)))
 
 const rotulo = computed(() => {
   const p = props.peca
@@ -34,6 +39,7 @@ const rotulo = computed(() => {
           <span class="ppr__dia">{{ partesDaData(i.data).dia }}</span>
           <span v-if="partesDaData(i.data).mes" class="ppr__mes">{{ partesDaData(i.data).mes }}</span>
         </span>
+        <ChatLogoDoAtivo v-if="tickers[k]" :ticker="tickers[k]!" :tamanho="40" :raio="12" :indice="k" />
         <span class="ppr__ativo">{{ i.ativo }}</span>
         <span class="ppr__fim">
           <span v-if="i.pago" class="ppr__pago"><ChatBandeira :largura="12" cor="var(--nu-green)" />recebido</span>
@@ -49,7 +55,7 @@ const rotulo = computed(() => {
 .ppr__sub { margin: 6px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); }
 .ppr__itens { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .ppr__item {
-  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 12px 6px 6px; border-radius: var(--nu-r-tile);
+  display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px 6px 6px; border-radius: var(--nu-r-tile);
   background: var(--nu-page);
   animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; animation-delay: calc(var(--k) * var(--nu-passo-cascata));
 }

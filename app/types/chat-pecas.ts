@@ -401,6 +401,14 @@ export interface CartaoDeAtivo {
   legenda?: string
   /** de onde e de quando é o dado */
   fonte?: string
+  /**
+   * A cor dominante CRUA do ícone do ativo, "#rrggbb" (06/12/2026). O site
+   * trata com utils/corDoAtivo.ts, a mesma regra do PNG; ausente ou fora do
+   * formato, o cartão fica no neutro (o carvão da marca).
+   */
+  cor?: string
+  /** A URL pública do ícone; ausente, o NuAssetLogo monta a de sempre (icons.brapi.dev). */
+  icone?: string
 }
 
 const CLASSES_DO_ATIVO: readonly ClasseDoAtivo[] = ['acao', 'fii', 'etf', 'bdr', 'cripto', 'tesouro', 'indice', 'moeda']
@@ -413,6 +421,8 @@ export function ehCartaoDeAtivo(x: unknown): x is CartaoDeAtivo {
   if (x.variacao_pct !== undefined && !num(x.variacao_pct)) return false
   if (x.variacao_no_periodo_pct !== undefined && !num(x.variacao_no_periodo_pct)) return false
   if (!txtOpc(x.nome) || !txtOpc(x.quando) || !txtOpc(x.periodo) || !txtOpc(x.proximo) || !txtOpc(x.legenda) || !txtOpc(x.fonte)) return false
+  // cor e ícone são enfeite: só o tipo é conferido; cor fora de "#rrggbb" vira o neutro no componente
+  if (!txtOpc(x.cor) || !txtOpc(x.icone)) return false
   if (x.serie !== undefined && !(Array.isArray(x.serie) && x.serie.length >= 2 && x.serie.length <= 90 && x.serie.every(num))) return false
   if (x.na_carteira !== undefined) {
     const p = x.na_carteira
@@ -424,8 +434,20 @@ export function ehCartaoDeAtivo(x: unknown): x is CartaoDeAtivo {
   return true
 }
 
-/** O repertório fechado das figurinhas (src/conversa/ativo.ts, FIGURINHAS): o modelo escolhe uma chave, nunca uma URL. */
-export const FIGURINHAS = ['caiu_na_conta', 'chuva_de_dinheiro', 'bandeira_no_topo', 'quase_la', 'aportou', 'sequencia', 'bom_descanso', 'ops'] as const
+/**
+ * As figurinhas que a tela sabe mostrar: o repertório fechado do chat-service (src/conversa/ativo.ts,
+ * CHAVES_DAS_FIGURINHAS) com as reações do personagem (leva 3, 06/12/2026), as de situação e as aposentadas
+ * (`sequencia`), que conversas antigas ainda têm no meta. O modelo escolhe uma chave, nunca uma URL.
+ */
+export const FIGURINHAS = [
+  // as reações do personagem (a bandeirinha com rosto)
+  'rindo', 'chorando', 'chocado', 'apaixonado', 'pensando', 'piscadinha', 'comemorando', 'rico', 'pobre', 'nervoso',
+  'dormindo', 'joinha', 'vergonha', 'de_olho', 'oi',
+  // as de situação
+  'caiu_na_conta', 'chuva_de_dinheiro', 'bandeira_no_topo', 'quase_la', 'aportou', 'bom_descanso', 'ops',
+  // aposentada: o modelo não escolhe mais, a conversa antiga ainda mostra
+  'sequencia',
+] as const
 export type Figurinha = (typeof FIGURINHAS)[number]
 
 export function ehFigurinha(x: unknown): x is Figurinha {

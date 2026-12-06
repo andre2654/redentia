@@ -38,11 +38,13 @@ test('quem não é da B3 vai direto para o azulejo de letra, sem pedir ícone', 
 })
 
 test('o componente decide pela regra única e volta para a letra quando o ícone falha', () => {
-  assert.match(logo, /const eligible = computed\(\(\) => symbolShape\(props\.ticker\) === 'b3'\)/)
+  // a URL pronta do servidor (cartao.icone, 06/12/2026) também habilita; sem ela, a regra única decide
+  assert.match(logo, /const eligible = computed\(\(\) => !!pronta\.value \|\| symbolShape\(props\.ticker\) === 'b3'\)/)
+  assert.match(logo, /const pronta = computed\(\(\) => \(props\.src && \/\^https\?:/)
   // sem cópia da expressão: a de quatro letras foi a que deixou a B3SA3 de fora
   assert.doesNotMatch(logo, /\[A-Z\]\{4\}/)
   assert.match(logo, /const showImg = computed\(\(\) => eligible\.value && !failed\.value\)/)
-  assert.match(logo, /<img\s+v-if="showImg" :src="src" :alt="ticker" class="nal__img"\s+loading="lazy" @error="failed = true"\s*>/)
+  assert.match(logo, /<img\s+v-if="showImg" :src="src" :alt="decorativo \? '' : ticker" class="nal__img"\s+loading="lazy" @error="failed = true"\s*>/)
   assert.match(logo, /<template v-else>\{\{ letter \}\}<\/template>/)
 })
 
