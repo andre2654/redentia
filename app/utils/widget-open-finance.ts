@@ -66,3 +66,25 @@ export async function abrirWidgetOpenFinance(o: AbrirWidget): Promise<void> {
     onClose: () => o.onClose?.(),
   }).init()
 }
+
+export const FRASE_SEM_CONEXAO = 'Não conseguimos abrir a conexão segura agora. Verifique sua internet e tente de novo em instantes.'
+
+/** O `code` que o backend manda no corpo do erro (o `data` do $fetch). */
+export function codigoDoErro(err: unknown): string | null {
+  const code = (err as { data?: { code?: unknown } } | null)?.data?.code
+  return typeof code === 'string' ? code : null
+}
+
+/**
+ * A frase para quem clicou em conectar e o widget não abriu. Quando o agregador recusou o token
+ * (03/12/2026: créditos da Malvo zerados), o problema é nosso, não da internet da pessoa, e o
+ * backend manda a frase certa.
+ */
+export function mensagemDaFalhaAoAbrir(err: unknown): string {
+  if (codigoDoErro(err) === 'open_finance_indisponivel') {
+    const m = (err as { data?: { message?: unknown } }).data?.message
+    if (typeof m === 'string' && m.trim()) return m
+    return 'A conexão com os bancos está com problema do nosso lado, não no seu. Já fomos avisados. Tente de novo mais tarde.'
+  }
+  return FRASE_SEM_CONEXAO
+}
