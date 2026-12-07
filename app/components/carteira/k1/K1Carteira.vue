@@ -373,7 +373,11 @@ const exemplos = computed(() => {
 .k1__parcial-p { display: inline-block; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: var(--nu-amber-fill); vertical-align: 1px; }
 .k1__mesa { display: flex; align-items: flex-start; }
 .k1__tabela { flex: 1; min-width: 0; container: k1-tabela / inline-size; }
-.k1__gaveta { width: 392px; flex: none; margin-left: -12px; position: sticky; top: 16px; z-index: 4; max-height: calc(100vh - 32px); overflow-y: auto; }
+/* A gaveta do ativo fica PRESA no canto de baixo, à direita da janela (07/12/2026, o dono: "tem que ser fixa no
+   canto inferior direito"): antes ela grudava no alto da mesa e andava com a rolagem. A tabela guarda o lugar dela
+   (margem à direita) para a gaveta não cobrir os valores. Mesmas margens da janelinha de espiar ativo. */
+.k1__gaveta { position: fixed; right: 16px; bottom: 16px; z-index: 60; width: 392px; margin: 0; max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
+.k1__mesa--gaveta .k1__tabela { margin-right: 372px; }
 .k1__pregao { margin: 18px 0 0; font-size: 12.5px; color: var(--nu-gray); }
 
 .k1__mais { margin-top: clamp(40px, 5vw, 64px); }
@@ -450,7 +454,8 @@ const exemplos = computed(() => {
   .k1__modo-cel select:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
   .k1__modo-cel :deep(svg) { position: absolute; right: 12px; pointer-events: none; color: var(--nu-ink); }
   .k1__mesa { display: block; }
-  .k1__gaveta { width: auto; margin: 0; position: fixed; top: auto; max-height: calc(100dvh - 64px - env(safe-area-inset-bottom) - 72px); }
+  .k1__gaveta { width: auto; margin: 0; position: fixed; top: auto; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 64px - env(safe-area-inset-bottom) - 72px); }
+  .k1__mesa--gaveta .k1__tabela { margin-right: 0; }
   .k1__pregao { margin-top: 14px; font-size: 12px; text-align: center; }
   /* com a folha aberta, o fim da página não fica embaixo dela */
   .k1__mesa--gaveta + .k1__pregao { margin-bottom: 320px; }
