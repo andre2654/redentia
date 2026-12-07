@@ -194,3 +194,14 @@ test('a caixa de conversa segue o contrato do chat: perguntar() com os portões,
   // "Minha carteira" só para quem assina
   assert.match(caixa, /if \(assina\.value\) lista\.push\(\{ id: 'carteira'/)
 })
+
+test('a lateral soma o patrimônio como a /carteira, e a sessão que troca recarrega a aba', () => {
+  const topo = readFileSync(new URL('../app/composables/useCarteiraNoTopo.ts', import.meta.url), 'utf8')
+  // o /portfolio vai junto com o /today e a soma é a do montarAtivos (a renda fixa entra)
+  assert.match(topo, /\/api\/backend\/portfolio'/)
+  assert.match(topo, /montarAtivos\(inteira\?\.positions \?\? null, hoje\)/)
+  const plugin = readFileSync(new URL('../app/plugins/sessao-trocou.client.ts', import.meta.url), 'utf8')
+  // só quando havia sessão antes: entrar pela primeira vez não recarrega
+  assert.match(plugin, /if \(!antigo \|\| novo === antigo\) return/)
+  assert.match(plugin, /window\.location\.(assign|reload)/)
+})

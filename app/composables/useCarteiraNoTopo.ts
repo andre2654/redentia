@@ -16,7 +16,8 @@
  * O estado fica em useState só com o que a régua precisa (os tickers e o dia), e
  * nunca com o token. A sessão que troca ou sai leva junto o que era dela.
  */
-import type { PortfolioTodayApi } from '~/types/home'
+import type { PortfolioPositionApi, PortfolioTodayApi } from '~/types/home'
+import { montarAtivos } from '~/utils/carteiraTabela'
 import { montarResumoDoDia, type ResumoDoDia } from '~/utils/diaDaCarteira'
 import { portfolioTotalValue } from '~/utils/portfolio'
 import { barraPorClasse, type FatiaDaClasse } from '~/utils/moldura'
@@ -28,9 +29,9 @@ interface CarteiraNoTopo {
   tickers: string[]
   /** o dia da carteira (o mesmo resumo da home); null sem posição */
   dia: ResumoDoDia | null
-  /** o patrimônio marcado a mercado do próprio /today (o cartão da lateral da moldura, 07/12/2026) */
+  /** o patrimônio do cartão da lateral: a mesma soma da /carteira (montarAtivos), com a renda fixa */
   total: number | null
-  /** a barra fina por classe do cartão do Patrimônio (só o que o /today precifica) */
+  /** a barra fina por classe do cartão do Patrimônio, das mesmas posições da /carteira */
   classes: FatiaDaClasse[]
 }
 
@@ -48,18 +49,26 @@ export function useCarteiraNoTopo() {
     const t = token.value
     if (!t || !assinatura.assinante.value) { estado.value = 'sem'; return }
     try {
-      const hoje = await $fetch<PortfolioTodayApi>('/api/backend/portfolio/today', {
-        headers: { Accept: 'application/json', Authorization: `Bearer ${t}` },
-      })
+      const headers = { Accept: 'application/json', Authorization: `Bearer ${t}` }
+      // O /portfolio vai junto (07/12/2026, o dono: "na página mostra um valor e na sidebar mostra outro"): o /today
+      // só soma o que tem preço do dia, e a renda fixa ficava de fora do cartão da lateral. O patrimônio e a barra por
+      // classe saem do MESMO montarAtivos da /carteira; se o /portfolio falhar, vale o total do /today, como antes.
+      const [hoje, inteira] = await Promise.all([
+        $fetch<PortfolioTodayApi>('/api/backend/portfolio/today', { headers }),
+        $fetch<{ positions?: PortfolioPositionApi[] }>('/api/backend/portfolio', { headers }).catch(() => null),
+      ])
       if (token.value !== t) return
       const posicoes = hoje?.positions ?? []
       if (!posicoes.length) { carteira.value = null; estado.value = 'sem'; return }
-      const total = portfolioTotalValue(null, hoje)
+      const ativos = montarAtivos(inteira?.positions ?? null, hoje)
+      const somado = ativos.reduce((s, a) => s + a.valor, 0)
+      const total = somado > 0 ? somado : portfolioTotalValue(null, hoje)
       carteira.value = {
         tickers: [...new Set(posicoes.map((p) => String(p.ticker ?? '').toUpperCase()).filter(Boolean))],
-        dia: montarResumoDoDia({ today: hoje, posicoes: [], total, ibov: null, income: null }),
+        // o dia continua sobre o total do /today (o mesmo percentual que a /carteira e o Início mostram)
+        dia: montarResumoDoDia({ today: hoje, posicoes: [], total: portfolioTotalValue(null, hoje), ibov: null, income: null }),
         total: total > 0 ? total : null,
-        classes: barraPorClasse(posicoes),
+        classes: somado > 0 ? barraPorClasse(ativos.map((x) => ({ asset_class: x.classe, value_now: x.valor }))) : barraPorClasse(posicoes),
       }
       estado.value = 'pronto'
     } catch {
