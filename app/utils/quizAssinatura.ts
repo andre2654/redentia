@@ -93,7 +93,7 @@ export const PERGUNTAS: Pergunta[] = [
     opcoes: [
       { id: 'atencao', t: 'Só quando algo pede atenção', d: 'Um aviso, com o porquê', icone: 'sino' },
       { id: 'diario', t: 'Um resumo em todo dia útil', d: 'Às 7h30, antes do pregão', icone: 'sol' },
-      { id: 'semanal', t: 'Um resumo por semana', d: 'Na sexta, depois do fechamento', icone: 'calendario' },
+      // o resumo semanal saiu (07/12/2026, pedido do dono): o quiz só oferece o que a Aportou já entrega
     ],
   },
 ]
@@ -131,7 +131,7 @@ export function primeiroBancoDoQuiz(): string | null {
   return bancosDoQuiz()[0] ?? null
 }
 
-const CHAMADAS = ['atencao', 'diario', 'semanal'] as const
+const CHAMADAS = ['atencao', 'diario'] as const
 export type Chamada = (typeof CHAMADAS)[number]
 
 /** Guarda a resposta do "Quando a Aportou deve te chamar?". */
@@ -286,7 +286,7 @@ export function linhaDosBancos(r: Respostas): string {
 export interface AvisoDeExemplo {
   /** "Aportou · aviso" */
   rotulo: string
-  /** "agora", "7h30", "sexta" */
+  /** "agora", "7h30" */
   quando: string
   texto: string
 }
@@ -296,9 +296,6 @@ export function avisoDoResultado(r: Respostas): AvisoDeExemplo {
   const c = r.chamar?.[0]
   if (c === 'diario') {
     return { rotulo: 'Aportou · resumo do dia', quando: '7h30', texto: 'Ontem a sua carteira subiu 0,4%; a bolsa, 0,3%. Hoje não há provento para cair.' }
-  }
-  if (c === 'semanal') {
-    return { rotulo: 'Aportou · resumo da semana', quando: 'sexta', texto: 'Na semana, a carteira subiu 1,2% e a bolsa, 0,8%. Caíram R$ 132,00 de HGLG11.' }
   }
   return { rotulo: 'Aportou · aviso', quando: 'agora', texto: 'A Vale é 18,6% da sua carteira. Um papel só passou da linha de 15%.' }
 }

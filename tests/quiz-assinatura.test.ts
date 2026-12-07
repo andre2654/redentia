@@ -39,7 +39,7 @@ test('três perguntas: bancos (vários), ver e chamar (um só)', () => {
   assert.deepEqual(ver!.opcoes.map((o) => o.id), ['proventos', 'indo', 'risco', 'somado'])
   assert.ok(!ver!.multipla)
   assert.equal(chamar!.titulo, 'Quando a Aportou deve te chamar?')
-  assert.deepEqual(chamar!.opcoes.map((o) => o.id), ['atencao', 'diario', 'semanal'])
+  assert.deepEqual(chamar!.opcoes.map((o) => o.id), ['atencao', 'diario'])
   assert.ok(!chamar!.multipla)
 })
 
@@ -74,7 +74,8 @@ test('o retrato sai do "O que você quer ver primeiro?"', () => {
 test('o aviso de exemplo é o jeito de chamar escolhido', () => {
   assert.match(avisoDoResultado({ chamar: ['atencao'] }).texto, /Vale é 18,6%/)
   assert.equal(avisoDoResultado({ chamar: ['diario'] }).quando, '7h30')
-  assert.equal(avisoDoResultado({ chamar: ['semanal'] }).quando, 'sexta')
+  // resposta antiga guardada no navegador ('semanal', que saiu) cai no padrão, sem quebrar
+  assert.equal(avisoDoResultado({ chamar: ['semanal'] }).quando, avisoDoResultado({}).quando)
   assert.equal(avisoDoResultado({}).rotulo, 'Aportou · aviso')
 })
 
@@ -105,7 +106,7 @@ test('nenhuma frase do quiz, do retrato ou da oferta recomenda comprar ou vender
   const textos = JSON.stringify([
     PERGUNTAS,
     (['proventos', 'indo', 'risco', 'somado'] as const).map(tituloDoRetrato),
-    [{}, { chamar: ['diario'] }, { chamar: ['semanal'] }].map((r) => avisoDoResultado(r)),
+    [{}, { chamar: ['diario'] }, { chamar: ['atencao'] }].map((r) => avisoDoResultado(r)),
   ])
   assert.doesNotMatch(textos, /\b(compre|venda|comprar|vender|recomend)/i)
   // os componentes só citam compra e venda no aviso legal ("não recomenda compra ou venda")
@@ -143,7 +144,7 @@ test('o evento que sobe ao backend leva só as respostas dadas que ele aceita, o
     { sessao, evento: 'quiz_aberto', origem: null, passo: null, nome: null, respostas: null },
   )
   // o nome das escolhas cabe no limite do backend (40)
-  assert.ok((escolhasNoNome({ ver: ['proventos'], chamar: ['semanal'] }) ?? '').length <= 40)
+  assert.ok((escolhasNoNome({ ver: ['proventos'], chamar: ['atencao'] }) ?? '').length <= 40)
   assert.equal(escolhasNoNome({}), undefined)
 })
 
