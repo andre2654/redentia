@@ -265,10 +265,6 @@ test('com a barra ao lado, o cartão tira o "Perguntar" e a barra pergunta sobre
   const cartao = readFileSync(new URL('../app/components/espiar/EspiarAtivo.vue', import.meta.url), 'utf8')
   assert.match(cartao, /<NuBotaoSeta v-if="!espiar\.aoLado\.value \|\| celular" class="esp__perguntar"/)
   assert.match(cartao, /pe\.value = PE_BARRA \+ ALTURA_BARRA_AO_LADO \+ VAO_BARRA_CARTAO/)
-  const barra = readFileSync(new URL('../app/components/chat/ChatBarra.vue', import.meta.url), 'utf8')
-  assert.match(barra, /`Pergunte sobre \$\{espiar\.ticker\.value\}`/)
-  assert.match(barra, /painel\.perguntar\(t, ativo \? \[ativo\] : \[\]\)/)
-  assert.match(barra, /if \(ativo && !t\) \{ painel\.abrir\(undefined, \[ativo\]\); return \}/)
-  // as sugestões não sobem por cima do cartão
-  assert.match(barra, /const mostrarSugestoes = computed\(\(\) => !aoLado\.value &&/)
+  // a metade da ChatBarra (perguntar sobre o ativo anexado, sem sugestões por cima do cartão)
+  // saiu com ela na limpeza de 07/12/2026; a NuConversa não lê o espiar
 })

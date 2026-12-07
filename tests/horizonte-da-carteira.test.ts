@@ -222,108 +222,8 @@ test('a abertura: os caminhos nascem um a um, devagar no começo e cada vez mais
   for (let q = 1; q <= N; q += 7) { const w = q * alfaDosCaminhos(q); assert.ok(w >= peso); peso = w }
 })
 
-test('as peças: o gráfico de antes por dentro, um pedido só do motor, o olho, o teclado e o movimento reduzido', () => {
-  const peca = ler('app/components/carteira/visao/CarteiraHorizonte.vue')
-  // o passado é o AtivoGrafico de sempre, com as mesmas props do topo
-  assert.match(peca, /<AtivoGrafico :ativo="linha" :ibov="comparada" ticker="Você" rotulo-hoje="Você no período" :atual="atual" unidade="%" comparacao="CDI" tom="luz" :rotulo="rotulo" \/>/)
-  // sem o futuro, hoje fica na beira (o gráfico na largura toda) e o ponteiro não mexe em nada
-  assert.match(peca, /const presenca = computed\(\(\) => \(temFuturo\.value \? 1 : 0\)\)/)
-  assert.match(peca, /const hoje = computed\(\(\) => 1 \+ \(ondeFicaHoje\(z\.value, passado\.value, horizonte\.value\) - 1\) \* presenca\.value\)/)
-  assert.match(peca, /if \(!temFuturo\.value \|\| chegando\.value \|\| medindo\) return/)
-  // a medida do gráfico (o botão do mouse apertado sobre o passado) não abre o horizonte
-  assert.match(peca, /medindo = !!\(e\.target as HTMLElement \| null\)\?\.closest\('\.cho__passado'\) && z\.value < 0\.002/)
-  // o olho fechado: o R$ some da leitura e do convite; o % fica
-  assert.match(peca, /texto: props\.mascarado \? pctAtivo\(pctSobreHoje\(v\)\) : brlDoLeque\(v\)/)
-  assert.match(peca, /valor: props\.mascarado \? pctAtivo\(p\) : brlDoLeque\(q\.p50\),/)
-  // a leitura do futuro: os três caminhos REAIS do mês (p90, p50, p10), acesos na tela, com o valor de cada um ao lado da mira
-  assert.match(peca, /Array\.from\(\{ length: c\.pontos \}, \(_, t\) => caminhosDoMes\(c, serie\.value, t\)\)/)
-  for (const nome of ['se for bem', 'o mais provável', 'se for mal']) assert.ok(peca.includes(`nome: '${nome}'`), nome)
-  assert.match(peca, /const naDireita = esquerda < cabe && \(direita >= cabe \|\| direita > esquerda\)/)
-  // sem lugar para o rótulo inteiro de nenhum dos lados, fica só o valor (em R$ ele passava da beira do cartão)
-  assert.match(peca, /const curto = esquerda < cabe && direita < cabe\n/)
-  assert.match(peca, /'cho__rotulo--curto': leitura\.curto \}\]"/)
-  assert.match(peca, /\n\.cho__rotulo--curto span \{ display: none; \}/)
-  // a faixa da leitura (12/11/2026): o alto do desenho é do mês e, com o horizonte aberto, do botão de voltar. O leque
-  // fica dela para baixo, as etiquetas começam depois dela e os pontos não entram nela nem saem da caixa
-  assert.match(peca, /const FAIXA_DA_LEITURA = 48\nconst TOPO_DAS_ETIQUETAS = 54\n/)
-  assert.match(peca, /const faixa = alturaDoDesenho\.value > 0 \? FAIXA_DA_LEITURA \/ alturaDoDesenho\.value : 0\n\s+return temFuturo\.value \? dominioDoHorizonte\(p, serie\.value, hojeIndice\.value, base\.value, aVista\.value, z\.value, faixa\) : p/)
-  assert.match(peca, /afastarRotulos\(tres\.map\(\(r\) => r\.y \* H\), 30, TOPO_DAS_ETIQUETAS, H - \(sobreHoje \? 34 : 16\)\)/)
-  assert.match(peca, /top: `clamp\(\$\{FAIXA_DA_LEITURA\}px, \$\{\(r\.y \* 100\)\.toFixed\(3\)\}%, calc\(100% - 6px\)\)`/)
-  // o mês anda preso à mira pela mesma fração da largura (sem pular e sem sair da caixa) e para antes do botão, que a peça mede
-  assert.match(peca, /<span class="cho__faixa" :style="\{ right: `\$\{reservaDoBotao\}px`, '--cho-x': leitura\.naFaixa\.toFixed\(4\) \}"><span class="cho__dica">\{\{ leitura\.quando \}\}<\/span><\/span>/)
-  assert.match(peca, /naFaixa: W > 0 \? Math\.min\(1, Math\.max\(0, \(x \* W\) \/ livre\)\) : x,/)
-  assert.match(peca, /reservaDoBotao\.value = naFaixa \? b!\.offsetWidth \+ 8 : 0/)
-  assert.match(peca, /watch\(aberto, medirBotao, \{ flush: 'post' \}\)/)
-  assert.match(peca, /\.cho__faixa::before \{ flex-grow: var\(--cho-x, \.5\); \}\n\.cho__faixa::after \{ flex-grow: calc\(1 - var\(--cho-x, \.5\)\); \}/)
-  // com o horizonte aberto o cartão do convite sai do lugar (o botão sobe para o canto, na faixa); no celular ele fica embaixo do eixo
-  assert.match(peca, /\n\.cho--aberto \.cho__convite-t \{ display: none; \}/)
-  assert.match(peca, /\n  \.cho--aberto \.cho__convite-t \{ display: flex; \}/)
-  assert.doesNotMatch(peca, /function ancora|--cho-dica-x|\.cho--aberto \.cho__dica/)
-  // quem redesenha no meio da abertura desenha só o que já nasceu (o leque inteiro aparecia antes de recomeçar)
-  assert.match(peca, /const t = tempo \?\? \(contados\.value != null \? \(comecouEm \? performance\.now\(\) - comecouEm : 0\) : undefined\)/)
-  // o botão abre e fecha; com o horizonte aberto as setas andam mês a mês e Esc volta
-  assert.match(peca, /<button ref="botao" type="button" class="cho__botao" :aria-pressed="aberto" @click="alternar">/)
-  for (const k of ['ArrowRight', 'ArrowLeft', 'Home', 'End', 'Escape']) assert.match(peca, new RegExp(`'${k}'`), k)
-  assert.match(peca, /<span class="nu-sr" aria-live="polite">\{\{ leitura\?\.falada \?\? '' \}\}<\/span>/)
-  assert.match(peca, /em dinheiro de hoje\./)
-  // o aviso do motor fica à vista junto do número do futuro
-  assert.match(peca, /<span class="cho__eixo-nota">\{\{ futuro\?\.disclaimer \}\}<\/span>/)
-  // o aviso aparece inteiro (num cartão estreito quebra em duas linhas, sem reticências) e o leitor de tela o ouve: só as datas são do desenho
-  assert.match(peca, /<p v-if="temFuturo" class="cho__eixo">\n\s+<span aria-hidden="true">\{\{ inicioDoEixo \}\}<\/span>/)
-  assert.match(peca, /\n\.cho__eixo-nota \{ min-width: 0; white-space: normal; text-align: center; text-wrap: balance; \}/)
-  assert.doesNotMatch(peca, /text-overflow: ellipsis/)
-  // a rolagem vertical é da página; a página que toma o gesto recolhe o horizonte
-  assert.match(peca, /touch-action: pan-y/)
-  assert.match(peca, /@pointercancel="aoCancelar"/)
-  // o zoom persegue o alvo pelo relógio (igual a 60 e a 120 quadros por segundo)
-  assert.match(peca, /z\.value \+ dz \* \(1 - Math\.exp\(-dt \/ 72\)\)/)
-  // a chegada do futuro muda o estado na hora; a transição é de CSS e dura o tempo da entrada
-  assert.match(peca, /\.cho--chegando \.cho__passado \{ transition: width var\(--nu-dur-entrada\) var\(--nu-ease-saida\)/)
-  // movimento reduzido: sem perseguir o alvo e sem a entrada
-  assert.match(peca, /if \(calmo\(\)\) \{ z\.value = alvoDoZoom; return \}/)
-  assert.match(peca, /chegando\.value = !calmo\(\)/)
-  // o leque é uma tela redesenhada na janela de agora: todos os caminhos em repouso, os que cabem com o horizonte aberto
-  assert.match(peca, /<canvas v-if="temFuturo" ref="tela" class="cho__tela" aria-hidden="true" \/>/)
-  assert.match(peca, /const quantos = Math\.min\(nasceram, quantosCaminhosCabem\(c\.n, F\)\)/)
-  assert.match(peca, /ctx\.strokeStyle = rgba\(corDosFios, alfaDosCaminhos\(quantos\) \* \(acesos \? 0\.5 : 1\)\)/)
-  // a abertura: os caminhos nascem em ordem aleatória, com o contador no lugar do convite; o resultado só chega depois
-  assert.match(peca, /if \(!ordem \|\| ordem\.length !== c\.n\) ordem = embaralhar\(c\.n\)/)
-  assert.match(peca, /contados\.value = Math\.floor\(nascidosEm\(t, c\.n\)\)/)
-  assert.match(peca, /<template v-if="contados != null"><span>futuros testados<\/span><b aria-hidden="true">\{\{ nfContador\.format\(contados\) \}\}<\/b>/)
-  assert.match(peca, /if \(t >= NASCER_EM_MS\) \{ terminarAbertura\(true\); return \}/)
-  // quem entra no futuro no meio da abertura não espera; sem quadros (a aba escondida), o relógio fecha a conta
-  assert.match(peca, /if \(pede > 0 && contados\.value != null\) terminarAbertura\(\)/)
-  assert.match(peca, /fimDaAbertura = setTimeout\(\(\) => terminarAbertura\(\), NASCER_EM_MS \+ 1500\)/)
-  // movimento reduzido: o leque aparece pronto
-  assert.match(peca, /if \(!c \|\| calmo\(\) \|\| typeof requestAnimationFrame === 'undefined'\) \{ terminarAbertura\(\); return \}/)
-  // a peça avisa quem a hospeda até que ano a janela vai
-  assert.match(peca, /const emit = defineEmits<\{ horizonte: \[ate: string \| null\] \}>\(\)/)
-  assert.match(peca, /watch\(ateOAno, \(ano\) => emit\('horizonte', ano\)\)/)
-  const css = peca.slice(peca.indexOf('<style')).replace(/\/\*[\s\S]*?\*\//g, '')
-  assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/, 'cor em hex')
-  assert.doesNotMatch(css, /font-weight:\s*\d/, 'peso em número')
-  assert.doesNotMatch(css, /font-size:\s*\d/, 'tamanho de letra fora da escala')
-  assert.doesNotMatch(css, /cubic-bezier|\b\d+(\.\d+)?m?s\s+(ease|linear)/, 'curva ou tempo à mão')
-  assert.match(css, /prefers-reduced-motion: reduce/)
-
-  // o topo entrega a linha, o CDI e o futuro que a página proveu
-  const topo = ler('app/components/carteira/visao/CarteiraHeroi.vue')
-  assert.match(topo, /const futuroDaPagina = useCarteiraFuturoDaPagina\(\)/)
-  assert.match(topo, /<CarteiraHorizonte :linha="linha" :comparada="linhaCdi" [^>]*:futuro="futuro" :caminhos="caminhosDoFuturo" :mascarado="!revelado" @horizonte="futuroAte = \$event" \/>/)
-  // com o futuro à vista, o rótulo da faixa diz até onde o gráfico vai e a legenda do passado sai (o gráfico sobe a altura dela, medida)
-  assert.match(topo, /futuroAte\.value \? `Você até \$\{futuroAte\.value\}` : /)
-  assert.match(topo, /\.chv2__cartao--futuro \.chv2__legenda \{ opacity: 0; pointer-events: none; \}/)
-  assert.match(topo, /\.chv2__cartao--futuro \.chv2__grafico \{ margin-top: calc\(-1 \* var\(--chv-legenda, 0px\)\); min-height: calc\(var\(--chv-grafico-min\) \+ var\(--chv-legenda, 0px\) \+ 14px\); \}/)
-  assert.match(topo, /alturaDaLegenda\.value = legendaEl\.value\?\.offsetHeight \?\? 0/)
-  // a altura do gráfico (o dono: "aumentar esse card da carteira, tá muito pequeno"): mais alto, e do tamanho que a
-  // janela dá (o cartão inteiro cabe entre o topo grudado e a barra do chat); numa coluna só, a mesma proporção
-  assert.match(topo, /\.chv2__grade \{\n  --chv-larga: 35vw; --chv-fora: 204px; --chv-moldura: 216px;\n  --chv-grafico-min: clamp\(320px, min\(var\(--chv-larga\), calc\(100vh - var\(--chv-fora\) - var\(--chv-moldura\)\)\), 520px\);\n  --chv-esqueleto: calc\(var\(--chv-grafico-min\) \+ var\(--chv-moldura\)\);/)
-  assert.match(topo, /\n  \.chv2__grade \{ grid-template-columns: minmax\(0, 1fr\); --chv-larga: 60vw; --chv-moldura: 144px; \}/)
-  assert.match(topo, /\n  \.chv2__grade \{ --chv-moldura: 274px; --chv-fora: 172px; \}/)
-  assert.match(topo, /flex: 1 1 auto; min-height: var\(--chv-grafico-min\); margin-top: 14px;/)
-  // o esqueleto do carregamento tem a altura do cartão que vem
-  assert.match(topo, /<NuSkeleton v-else-if="carregando" tone="navy" height="var\(--chv-esqueleto\)" radius="card" class="chv2__palco" \/>/)
-  assert.doesNotMatch(topo, /<AtivoGrafico /)
+test('um pedido só do motor: a /carteira provê o futuro e a seção dos 5 anos lê o mesmo', () => {
+  // as peças do horizonte (CarteiraHorizonte, CarteiraHeroi) saíram na limpeza de 07/12/2026
   // um pedido por página: a /carteira nova provê o futuro, e a seção dos 5 anos lê o mesmo
   const dado = ler('app/composables/useCarteiraFuturo.ts')
   assert.match(dado, /export function proverCarteiraFuturo\(\): FuturoDaCarteira \{\n  const f = criarCarteiraFuturo\(\)\n  provide\(CHAVE_DO_FUTURO, f\)/)
@@ -334,7 +234,7 @@ test('as peças: o gráfico de antes por dentro, um pedido só do motor, o olho,
   assert.match(ler('app/components/carteira/CarteiraFuturo.vue'), /= useCarteiraFuturo\(\)/)
 })
 
-test('o convite da home: um leque esquemático depois de hoje, sem dado e sem direção, e o cartão leva à carteira', () => {
+test('o leque do convite: esquemático depois de hoje, sem dado e sem direção', () => {
   // a linha parou no meio: o leque abre 30 para cada lado, simétrico, e o raio do meio segue reto
   const meio = lequeDoConvite(50)
   assert.deepEqual([meio.y, meio.abertura, meio.raios.length], [50, 30, 6])
@@ -353,13 +253,5 @@ test('o convite da home: um leque esquemático depois de hoje, sem dado e sem di
     for (const d of [...l.raios, l.area]) for (const n of d.match(/-?\d+(\.\d+)?/g)!.map(Number)) assert.ok(n >= 0 && n <= 100, `${y}: ${d}`)
   }
   assert.equal(lequeDoConvite(Number.NaN).y, 50)
-  // o cartão da home: a altura do ponto de hoje sai da conta do gráfico, o desenho é decorativo e o clique é o do cartão
-  const home = ler('app/components/home/HomeAgoraFrase.vue')
-  assert.match(home, /const fim = caminhosDoGrafico\(linha\.value, linhaCdi\.value, 1000, 300\)\.fim\n  return fim \? lequeDoConvite\(\(fim\.y \/ 300\) \* 100\) : null/)
-  assert.match(home, /to="\/carteira" class="haf__graf haf__graf--vivo" aria-label="Ver a rentabilidade e o futuro da carteira"/)
-  assert.match(home, /<span v-if="convite" class="haf__futuro" [^\n]*aria-hidden="true">/)
-  assert.match(home, /<span class="haf__futuro-t">ver o futuro<\/span>/)
-  assert.match(home, /a\.haf__graf \.haf__graf-area \{ --agr-dir: clamp\(104px, 25%, 270px\); \}/)
-  // a home não chama o motor
-  assert.doesNotMatch(home, /useCarteiraFuturo|carteira\/futuro'/)
+  // o cartão da home que desenhava o leque (HomeAgoraFrase) saiu em 07/12/2026
 })

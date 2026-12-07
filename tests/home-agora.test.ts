@@ -48,15 +48,17 @@ test('a carteira contra a bolsa: cada uma com o seu verbo, no tempo certo', () =
 })
 
 test('a chamada única abre o quiz do /assinar e não fala de preço', () => {
-  const chamada = ler('app/components/home/HomeChamada.vue')
-  // abre o quiz direto (01/11/2026): sem o segundo toque na página do plano
-  assert.match(chamada, /to="\/assinar\?quiz=1&de=home"/)
-  // a entrada não fala de preço (decisão do dono, 01/11/2026): ele vem no fim do quiz
-  assert.doesNotMatch(chamada.slice(chamada.indexOf('<template>')), /19,99|dias grátis/)
-  assert.match(chamada, /Qualquer banco ou corretora\./)
-  // a linha dos aparelhos sai da fonte única, e o link da loja não mora na chamada
-  assert.match(chamada, /fraseDosApps\(\)/)
-  assert.doesNotMatch(chamada, /apps\.apple\.com/)
+  // a HomeChamada saiu na limpeza de 07/12/2026: a chamada do Início é a do topo azul (HomeAzul)
+  // e, no celular, o convite que desce para a página (HomeConviteCel), as duas com de=topo
+  for (const f of ['app/components/home/HomeAzul.vue', 'app/components/home/HomeConviteCel.vue']) {
+    const chamada = ler(f)
+    // abre o quiz direto (01/11/2026): sem o segundo toque na página do plano
+    assert.match(chamada, /to="\/assinar\?quiz=1&de=topo"[^>]*>Criar conta grátis</, f)
+    // a entrada não fala de preço (decisão do dono, 01/11/2026): ele vem no fim do quiz
+    assert.doesNotMatch(chamada.slice(chamada.indexOf('<template>')), /19,99|dias grátis/, f)
+    // o link da loja não mora na chamada
+    assert.doesNotMatch(chamada, /apps\.apple\.com/, f)
+  }
 })
 
 test('os apps: só o que está na App Store vira link; o resto diz "em breve" (02/11/2026)', () => {
@@ -74,29 +76,21 @@ test('os apps: só o que está na App Store vira link; o resto diz "em breve" (0
   assert.equal(emBreveDosApps(todos), null)
   assert.equal(seloDoApp('mac', todos).url, 'https://apps.apple.com/br/app/id1')
   // a URL da loja só existe na fonte única: o herói e a chamada não a escrevem à mão
-  for (const f of ['app/components/home/HomeChamada.vue', 'app/components/home/HomeHeroVisitante.vue', 'app/composables/useMercado.ts'])
+  // (o herói e a chamada antigos saíram em 07/12/2026: valem o topo azul, o convite e o Sobre)
+  for (const f of ['app/components/home/HomeAzul.vue', 'app/components/home/HomeConviteCel.vue', 'app/components/home/HomeSobre.vue', 'app/composables/useMercado.ts'])
     assert.doesNotMatch(ler(f), /apps\.apple\.com|Disponível na App Store/i, f)
-  // o herói do visitante não fala de app nem de loja (11/11/2026, pedido do dono: "uma hero
-  // melhor, que não fale de apps e que seja boa para trabalhar como CTA"): a ação é uma só, e
-  // a chamada vai sem a linha dos aparelhos. A prova era o leque; desde 13/11/2026 é o filme de
-  // lançamento, na largura da tela ("vamos trocar a hero ... para mostrar o nosso vídeo em full")
-  const heroi = ler('app/components/home/HomeHeroVisitante.vue')
-  const tela = heroi.slice(heroi.indexOf('<template>'), heroi.lastIndexOf('</template>'))
-  assert.doesNotMatch(tela, /iPhone|Apple|App Store|\bMac\b|Watch|fraseDosApps|seloDoApp/)
-  assert.match(tela, /<HomeChamada[^>]*sem-apps/)
-  assert.match(tela, /<HomeFilme class="hhv__filme" @descer="descer" \/>/)
-  assert.doesNotMatch(tela, /<HomeLeque\b/)
-  assert.equal((tela.match(/<HomeChamada\b/g) ?? []).length, 1)
-  // o filme vem antes do título: ele abre a página, e o H1 segue logo depois dele no HTML
-  assert.ok(tela.indexOf('<HomeFilme') < tela.indexOf('<h1 '), 'o filme abre o herói')
-  // a linha de luz acende com a rolagem da PÁGINA: o herói recorta com `clip` (com `hidden` ele virava a caixa de
-  // rolagem do horizonte, e a linha ficava travada a meia-luz)
-  assert.match(heroi, /\.hhv__horizonte \{ animation: hhv-acende linear both; animation-timeline: view\(\);/)
-  assert.match(heroi, /position: relative; isolation: isolate; overflow: hidden; overflow: clip;/)
+  // o herói do visitante não fala de app nem de loja (11/11/2026, pedido do dono). O herói com o
+  // filme (HomeHeroVisitante) saiu em 07/12/2026: o topo do visitante é o azul e o Sobre com o H1.
+  for (const f of ['app/components/home/HomeAzul.vue', 'app/components/home/HomeSobre.vue']) {
+    const sfc = ler(f)
+    const tela = sfc.slice(sfc.indexOf('<template>'), sfc.lastIndexOf('</template>'))
+    assert.doesNotMatch(tela, /iPhone|Apple|App Store|\bMac\b|Watch|fraseDosApps|seloDoApp/, f)
+  }
 })
 
 test('a home tem um H1 por variante e as três seções que o dono tirou não voltam', () => {
-  const visitante = ler('app/components/home/HomeHeroVisitante.vue')
+  // o H1 do visitante saiu do herói (HomeHeroVisitante, apagado em 07/12/2026) para o HomeSobre
+  const visitante = ler('app/components/home/HomeSobre.vue')
   assert.equal((visitante.match(/<h1\b/g) ?? []).length, 1)
   // o número vai num <span> (cobalto): a frase é conferida sem as tags
   assert.match(visitante.replace(/<[^>]+>/g, ''), /Simulamos a sua carteira em 2\.000 cenários para ver se ela é boa\./)
@@ -110,7 +104,9 @@ test('a home fala Aportou: nenhum texto visível diz Redentia e nenhuma peça es
   // o contrato da marca (docs/aportou/contrato.md): o produto do investidor se chama Aportou, e
   // componente só usa var(--nu-*). O HomeLosango é o desenho da marca antiga (segue no dev e na
   // /carteira antiga, fora da home) e não entra na conta.
-  const pecas = ['HomeAgoraFrase', 'HomeBolsa', 'HomeBolsaMercados', 'HomeChamada', 'HomeComoFunciona', 'HomeContent', 'HomeFecho', 'HomeFilme', 'HomeHeroVisitante', 'HomeLeque', 'HomeMais', 'HomeOQueNaoE', 'HomeRankings', 'HomeTermo']
+  // HomeAgoraFrase, HomeChamada, HomeFecho, HomeFilme e HomeHeroVisitante saíram em 07/12/2026;
+  // entram as peças do Início novo
+  const pecas = ['HomeAbertoCartoes', 'HomeAzul', 'HomeBolsa', 'HomeBolsaMercados', 'HomeCarteiraCartoes', 'HomeComoFunciona', 'HomeContent', 'HomeConviteCel', 'HomeFilmeCartao', 'HomeLeque', 'HomeMais', 'HomeOQueNaoE', 'HomeRankings', 'HomeSobre', 'HomeTermo']
   for (const p of pecas) {
     const sfc = ler(`app/components/home/${p}.vue`)
     const tela = sfc.slice(sfc.indexOf('<template>'), sfc.lastIndexOf('</template>')).replace(/<!--[\s\S]*?-->/g, '')

@@ -385,17 +385,12 @@ test('o palco: troca a cada minuto, pausa no mouse, no foco e na aba escondida, 
   assert.doesNotMatch(css, /cubic-bezier|\b\d+(\.\d+)?m?s\s+(ease|linear)/, 'curva ou tempo à mão')
 })
 
-test('a régua: o /assinar segue vendendo, o dev força o estado e nada da carteira sai do cliente', () => {
-  const regua = ler('app/components/nu/NuMarketTicker.vue')
-  assert.match(regua, /const vendendo = computed\(\(\) => route\.path === '\/assinar'\)/)
-  assert.match(regua, /'Nubank, Itaú, XP e mais de 100 bancos e corretoras'/)
-  assert.match(regua, /const consulta = import\.meta\.dev \? useRoute\(\)\.query : \{\}/)
-  for (const q of ['regua-estado', 'regua-agora', 'regua-cena']) assert.match(regua, new RegExp(`import\\.meta\\.dev \\? String\\(consulta\\['${q}'\\]`), q)
-  assert.match(regua, /<NuReguaPalco\s/)
-  // a home e a régua dividem a consulta dos avisos e a regra do selo
-  const home = ler('app/components/home/HomeAgoraFrase.vue')
+test('a régua: nada da carteira sai do cliente', () => {
+  // o NuMarketTicker (a régua no topo do site, o /assinar vendendo, o estado forçado no dev) saiu na
+  // limpeza de 07/12/2026, sem substituto. A home (HomeContent, no lugar da HomeAgoraFrase) segue
+  // dividindo a consulta dos avisos, sem pedir a visão inteira da carteira
+  const home = ler('app/components/home/HomeContent.vue')
   assert.match(home, /useAvisoDaCarteira\(\)/)
-  assert.match(home, /seloDoDia\(frases\.value, !!dia\.value\?\.alerta, avisoDoMotor\.value\)/)
   assert.doesNotMatch(home, /\/me\/carteira\/visao'/)
   for (const p of ['app/composables/useAvisoDaCarteira.ts', 'app/composables/useCarteiraNoTopo.ts', 'app/composables/useReguaDaBolsa.ts']) {
     const src = ler(p)
@@ -430,10 +425,8 @@ test('a vitrine do dev e a barra mais alta: os modos lado a lado, o esqueleto co
   assert.match(vitrine, /src="\/dev\/regua\?so=linhas"/)
   // o palco abre a troca de cena para a vitrine; a régua do site usa o mesmo relógio do dev
   assert.match(ler('app/components/nu/topo/NuReguaPalco.vue'), /defineExpose\(\{ proxima, doComeco: \(\) => entrar\(0\) \}\)/)
-  const ticker = ler('app/components/nu/NuMarketTicker.vue')
-  assert.match(ticker, /relogioDoDev\(forcado\)/)
-  assert.match(ticker, /<NuReguaEsqueleto v-if="modo === 'esqueleto'" \/>/)
-  // a barra: 28px na linha de 44 (22 na de 36, no celular), e o esqueleto na mesma medida
+  // (a régua do site, o NuMarketTicker, saiu em 07/12/2026: a vitrine do dev é quem ainda monta as peças)
+  // a barra: 28px (22 no celular), e o esqueleto na mesma medida
   const barra = ler('app/components/nu/topo/NuReguaBolsa.vue')
   const esq = ler('app/components/nu/topo/NuReguaEsqueleto.vue')
   assert.match(barra, /\.nrb__barra \{\n  position: relative; flex: 1 1 auto; min-width: 48px; height: 28px;/)
@@ -441,8 +434,6 @@ test('a vitrine do dev e a barra mais alta: os modos lado a lado, o esqueleto co
   assert.match(barra, /\.nrb__barra \{ height: 22px; min-width: 40px; \}/)
   assert.match(esq, /<NuSkeleton variant="block" height="28px"/)
   assert.match(esq, /\.nre__barra \{ height: 22px !important;/)
-  assert.match(ticker, /height: 44px;/)
-  assert.match(ticker, /\.nut-regua--mapa, \.nut-regua--esqueleto \{ height: 36px; \}/)
   // o visitante mesmo com sessão (a vitrine): sem a listra, sem "Sua carteira" e sem buscar a carteira
   assert.match(barra, /const tickers = computed\(\(\) => new Set\(props\.visitante \? \[\] :/)
   assert.match(barra, /if \(props\.visitante \|\| !frases\.value\) return null/)

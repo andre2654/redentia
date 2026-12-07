@@ -105,7 +105,9 @@ test('cada rota do ctr-top20 tem o bloco, a trilha visível e o BreadcrumbList, 
   assert.match(asset, /breadcrumbs: trilhaAtivo\(ticker\)/)
   assert.match(asset, /title: acao\.value\.resumo\?\.title \|\| acao\.value\.seo\.title/)
   assert.match(asset, /relacionadosComProventos\(/)
-  assert.match(ler('app/components/ativo/topo/TopoBolsa.vue'), /trilhaAtivo\(t\)/)
+  // a trilha visível do ativo: o TopoBolsa saiu em 07/12/2026, ela mora no topo azul (TopoAzul),
+  // com os mesmos dois degraus do BreadcrumbList (Início › o ativo)
+  assert.match(ler('app/components/ativo/topo/TopoAzul.vue'), /<nav aria-label="Você está em" class="taz__trilha">\s*<NuxtLink to="\/">Início<\/NuxtLink>[\s\S]*?<span aria-current="page" class="taz__aqui">/)
 
   const rende = ler('app/pages/quanto-rende/[ticker].vue')
   assert.match(rende, /to="`\/dividendos\/\$\{ticker\}`"/)

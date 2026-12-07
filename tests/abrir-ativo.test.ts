@@ -142,7 +142,8 @@ test('a régua pede adiado; "pede atenção" sai na hora e "tudo normal" só dep
   // o estado que chega (ou o "pede atenção" do motor) entra num fade
   assert.match(regua, /<Transition name="nrb-troca" mode="out-in"><span v-if="legCarteira\.estado" :key="legCarteira\.estado"/)
   assert.match(regua, /cart\.esquecer\(!novo\)/, 'o logout tira o aviso da aba')
-  const home = ler('app/components/home/HomeAgoraFrase.vue')
+  // a HomeAgoraFrase saiu em 07/12/2026: no Início novo quem pergunta é o HomeContent
+  const home = ler('app/components/home/HomeContent.vue')
   assert.match(home, /void aviso\.consultar\(\{ comItens: true \}\) \}/, 'na home o aviso é o assunto: na hora, e com a lista para os pontos de atenção')
   const aviso = ler('app/composables/useAvisoDaCarteira.ts')
   assert.match(aviso, /esperarOcioso\(\{ atraso: ATRASO_ADIADO_MS, ocupado: abrindoUmAtivo, cancelado: \(\) => token\.value !== t \}\)/)

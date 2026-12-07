@@ -89,12 +89,11 @@ const QUIZ_PERMITIDO = new Map([
   // as outras calculadoras (CalcPaginaAzul, 07/12/2026): o topo azul leva o mesmo par do topo.
   // a página de ativo (A1Ativo): o topo azul leva o mesmo par Entrar / Criar conta grátis do topo
   // a preço teto (ZPrecoTeto), as páginas por papel e por método e o hub das calculadoras: idem
-  ['topo', ['app/components/ativo/topo/TopoAzul.vue', 'app/components/calc/CalcPaginaAzul.vue', 'app/components/calc/CalcPrecoTetoMetodo.vue', 'app/components/calc/CalcPrecoTetoTicker.vue', 'app/components/dividendos/AgendaAzul.vue', 'app/components/dividendos/DividendosTopo.vue', 'app/components/home/HomeAzul.vue', 'app/components/home/HomeConviteCel.vue', 'app/components/moldura/MolduraConvite.vue', 'app/components/nu/NuHeader.vue', 'app/components/ranking/RankAzul.vue', 'app/pages/calculadora/preco-teto/index.vue', 'app/pages/calculadoras.vue']],
+  // O NuHeader, o NuTopoMenu e o NuBriefingModal saíram na limpeza de 07/12/2026; a pílula
+  // do celular (MolduraTopoCel, de=topo-mobile) diz só "Criar conta" e tem teste próprio abaixo.
+  ['topo', ['app/components/ativo/topo/TopoAzul.vue', 'app/components/calc/CalcPaginaAzul.vue', 'app/components/calc/CalcPrecoTetoMetodo.vue', 'app/components/calc/CalcPrecoTetoTicker.vue', 'app/components/dividendos/AgendaAzul.vue', 'app/components/dividendos/DividendosTopo.vue', 'app/components/home/HomeAzul.vue', 'app/components/home/HomeConviteCel.vue', 'app/components/moldura/MolduraConvite.vue', 'app/components/ranking/RankAzul.vue', 'app/pages/calculadora/preco-teto/index.vue', 'app/pages/calculadoras.vue']],
   ['filme', ['app/components/home/HomeFilmeCartao.vue']],
-  ['topo-mobile', ['app/components/nu/NuHeader.vue']],
-  ['menu', ['app/components/nu/topo/NuTopoMenu.vue']],
   ['preco-teto', ['app/pages/calculadora/preco-teto/index.vue']],
-  ['briefing', ['app/components/nu/NuBriefingModal.vue']],
 ])
 
 /** As páginas e peças de ferramenta: nenhum "Criar conta grátis" delas é link para o quiz. */
@@ -120,26 +119,12 @@ const FERRAMENTAS = [
   'app/components/tese/TeseAtivos.vue',
 ]
 
-test('a pílula do celular abre o quiz sem crescer o header de 52px', () => {
-  const header = ler('app/components/nu/NuHeader.vue')
-  const tpl = header.slice(header.indexOf('<template>'), header.lastIndexOf('</template>'))
-  assert.match(tpl, /<NuxtLink to="\/login" class="nuh__entrar">Entrar<\/NuxtLink>/)
-  assert.match(tpl, /to="\/assinar\?quiz=1&de=topo" variante="carvao" tamanho="p" class="nuh__chamada">Criar conta grátis<\/NuBotaoSeta>/)
-  assert.match(tpl, /<NuxtLink to="\/assinar\?quiz=1&de=topo-mobile" class="nuh__pill">Criar conta grátis<\/NuxtLink>/)
-  assert.ok(tpl.indexOf('nuh__pill') > tpl.indexOf('nuh__chamada'))
-  assert.ok(tpl.indexOf('nuh__pill') < tpl.indexOf('nuh__burger'))
-  assert.match(header, /\.nuh__pill \{ display: none; \}/)
-  assert.match(header, /\.nuh__pill \{[^}]*height: 32px[^}]*white-space: nowrap[^}]*\}/)
-  assert.match(header, /\.nuh__pill \{[^}]*flex: none/)
-
-  const blocos = [...header.matchAll(/@container topo \(max-width: 640px\) \{([\s\S]*?)\n\}/g)].map((m) => m[1]!)
-  assert.equal(blocos.length, 2)
-  assert.match(blocos[0]!, /\.nuh \{ height: 52px;/)
-  assert.match(blocos[0]!, /\.nuh-wrap--shrunk \.nuh \{ height: 46px; \}/)
-  assert.match(blocos[0]!, /\.nuh__entrar \{ display: none; \}/)
-  assert.match(blocos[1]!, /\.nuh__chamada \{ display: none; \}/)
-  assert.match(blocos[1]!, /\.nuh__pill \{ display: inline-flex; \}/)
-  assert.doesNotMatch(blocos.join('\n'), /position:\s*(?:fixed|sticky)/)
+test('a pílula do celular abre o quiz e não fala de preço', () => {
+  // o NuHeader saiu (07/12/2026): a pílula mora no topo fino do celular (MolduraTopoCel)
+  const topo = ler('app/components/moldura/MolduraTopoCel.vue')
+  const tpl = topo.slice(topo.indexOf('<template>'), topo.lastIndexOf('</template>'))
+  assert.match(tpl, /<NuxtLink v-else to="\/assinar\?quiz=1&de=topo-mobile" class="mtc__pilula">Criar conta<\/NuxtLink>/)
+  assert.doesNotMatch(semComentarios(topo), /R\$|\/mês|preço/i)
   assert.equal('topo-mobile'.length <= 24, true)
 })
 
@@ -220,15 +205,16 @@ test('as ferramentas abrem a folha de conta com o gesto do assunto', () => {
 })
 
 test('Entrar, Seguir e Criar alerta continuam no /login, e o topo e a preço teto seguem no quiz', () => {
-  const header = ler('app/components/nu/NuHeader.vue')
-  const menu = ler('app/components/nu/topo/NuTopoMenu.vue')
-  assert.match(header, /<NuxtLink to="\/login" class="nuh__entrar">Entrar<\/NuxtLink>/)
-  assert.match(menu, /to="\/login" class="ntn__cta"[^>]*>Entrar<\/NuxtLink>/)
-  assert.match(ler('app/components/home/HomeChamada.vue'), /to="\/assinar\?quiz=1&de=home"/)
-  assert.match(ler('app/components/nu/topo/NuTopoMenu.vue'), /\/assinar\?quiz=1&de=menu/)
+  // a moldura nova (07/12/2026): o Entrar do header mora na lateral, o do menu no Explorar,
+  // e a chamada da home é o topo azul do Início (HomeAzul, de=topo)
+  const lateral = ler('app/components/moldura/MolduraLateral.vue')
+  const explorar = ler('app/components/moldura/MolduraExplorar.vue')
+  assert.match(lateral, /<NuxtLink v-if="perfil === 'visitante'" to="\/login" class="mla__entrar">Entrar<\/NuxtLink>/)
+  assert.match(explorar, /to="\/login" class="mex__cta"[^>]*>Entrar<\/NuxtLink>/)
+  assert.match(ler('app/components/home/HomeAzul.vue'), /<NuxtLink to="\/login" class="naz-botao">Entrar<\/NuxtLink>/)
+  assert.match(ler('app/components/home/HomeAzul.vue'), /to="\/assinar\?quiz=1&de=topo"[^>]*>Criar conta grátis</)
   assert.match(ler('app/pages/calculadora/preco-teto/index.vue'), /to="\/assinar\?quiz=1&de=preco-teto"[^>]*>Criar conta grátis</)
   assert.match(ler('app/components/tese/TeseAtivos.vue'), /:to="loginTo"[^>]*>Já tenho conta/)
-  assert.match(ler('app/components/nu/NuBriefingModal.vue'), /:to="loginTo"[^>]*>Já tenho conta/)
   const fecho = ler('app/components/tese/TeseFecho.vue')
   assert.match(fecho, /@click="emit\('acompanhar'\)"/)
   assert.match(fecho, /visitante \? 'Criar conta grátis'/)
