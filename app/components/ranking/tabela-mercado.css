@@ -11,7 +11,10 @@
      carvão: a hierarquia é o tamanho, não o negrito;
    - em tela larga o cabeçalho gruda logo abaixo do topo e da régua do mercado
      (--nuh-h + --nut-h); no celular o cartão rola de lado por dentro e o ativo
-     fica preso à esquerda. */
+     fica preso à esquerda.
+   Identidade nova (07/12/2026, R1Rankings): o cartão branco do canvas (raio 24,
+   o anel e a sombra fria); o cabeçalho em 13px 600 cinza, sem caixa alta; o
+   fio das linhas no creme de dentro do cartão (--nu-cartao-fio). */
 
 .rkt {
   --rkt-borda: clamp(16px, 2vw, 24px);  /* o respiro das pontas da tabela */
@@ -20,7 +23,7 @@
   --rkt-cola: calc(var(--nuh-h, 72px) + var(--nut-h, 0px));
   --rkt-acende: var(--nu-page);         /* a linha sob o ponteiro */
   --rkt-aperta: var(--nu-card);         /* a linha apertada */
-  background: var(--nu-white); border-radius: var(--nu-r-card); box-shadow: var(--nu-shadow-quente);
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra);
   overflow-x: auto; scrollbar-width: thin;
   transition: opacity var(--nu-dur-media) var(--nu-ease-cor);
 }
@@ -32,11 +35,11 @@
 .rkt__th {
   height: 44px; padding: 0 var(--rkt-pad); text-align: right; vertical-align: middle; white-space: nowrap;
   background: var(--nu-white); color: var(--nu-gray);
-  font-size: 12px; font-weight: var(--nu-w-medio); line-height: 16px; letter-spacing: var(--nu-ls-caixa); text-transform: uppercase;
-  border-bottom: 1px solid var(--nu-line-2);
+  font-size: 13px; font-weight: var(--nu-w-medio); line-height: 16px;
+  border-bottom: 1px solid var(--nu-cartao-fio);
 }
 /* a última letra de um rótulo em caixa alta carrega o tracking: devolvido, o texto fecha na vertical dos números */
-.rkt__th--num { padding-right: calc(var(--rkt-pad) - var(--nu-ls-caixa)); }
+.rkt__th--num { padding-right: var(--rkt-pad); }
 .rkt__th--pos { width: 28px; padding-left: var(--rkt-borda); padding-right: 4px; text-align: left; }
 .rkt__th--asset { text-align: left; }
 .rkt__th--main { color: var(--nu-ink); }
@@ -45,7 +48,7 @@
 /* ——— linhas ——— */
 .rkt__row { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--nu-dur-rapida) var(--nu-ease-cor); }
 /* :not(:first-child) e não sibling: a linha aberta do detalhe (RankTable) não quebra a cadeia dos fios */
-.rkt__row:not(:first-child) .rkt__cell { border-top: 1px solid var(--nu-line-2); }
+.rkt__row:not(:first-child) .rkt__cell { border-top: 1px solid var(--nu-cartao-fio); }
 .rkt__cell {
   height: var(--rkt-linha); padding: 8px var(--rkt-pad); text-align: right; vertical-align: middle; white-space: nowrap;
   color: var(--nu-gray-3); font-size: 14.5px; font-weight: var(--nu-w-texto); line-height: 20px; letter-spacing: var(--nu-ls-texto);
@@ -102,7 +105,7 @@
   .rkt { --rkt-linha: 60px; }
   .rkt__table { min-width: 0; }
   .rkt__th, .rkt__cell { padding-left: 10px; padding-right: 10px; }
-  .rkt__th--num { padding-right: calc(10px - var(--nu-ls-caixa)); }
+  .rkt__th--num { padding-right: 10px; }
   /* alturas inteiras: a coluna presa é composta à parte, e meia fração de pixel desalinha o fio */
   .rkt__th { height: 48px; }
   /* o rótulo da métrica quebra em duas linhas ("VALOR DE / MERCADO"): a coluna fica na largura do número */
@@ -125,7 +128,7 @@
   .rkt__cell--main { font-size: 15px; }
   /* a última coluna visível (a da seta saiu) fecha com o respiro da ponta */
   .rkt__cell:nth-last-child(2) { padding-right: 16px; }
-  .rkt__th:nth-last-child(2) { padding-right: calc(16px - var(--nu-ls-caixa)); }
+  .rkt__th:nth-last-child(2) { padding-right: 16px; }
 }
 @media (max-width: 760px) and (hover: hover) {
   .rkt__row:hover .rkt__cell--pos, .rkt__row:hover .rkt__cell--asset { background-color: var(--rkt-acende); }

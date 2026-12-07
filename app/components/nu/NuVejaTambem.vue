@@ -12,7 +12,7 @@ defineProps<{ links: { href: string; label: string }[] }>()
 
 <style scoped>
 .nvt {
-  background: var(--nu-page);
-  padding: 0 max(clamp(22px, 5.5vw, 80px), calc((100% - 1240px) / 2)) clamp(48px, 6vw, 72px);
+  /* identidade nova (07/12/2026): na régua da coluna (a mesma do azul e das seções) */
+  padding: clamp(40px, 5vw, 64px) var(--nu-coluna) clamp(48px, 6vw, 72px);
 }
 </style>

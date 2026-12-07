@@ -56,6 +56,8 @@ function clicar() {
   max-width: 100%;
   background: var(--nu-cream);
   border-radius: 18px;
+  /* identidade nova (07/12/2026): o fio de 1px por dentro, como os painéis do canvas */
+  box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
   padding: 16px 18px;
 }
 .ccc__copy { min-width: 0; }
@@ -67,8 +69,8 @@ function clicar() {
 .ccc__titulo {
   color: var(--nu-ink);
   font-size: var(--nu-fs-md);
-  font-weight: var(--nu-w-forte);
-  letter-spacing: -0.1px;
+  font-weight: var(--nu-w-medio);
+  letter-spacing: -0.01em;
   line-height: 1.3;
 }
 .ccc__texto {
@@ -98,7 +100,7 @@ function clicar() {
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 28px;
     align-items: center;
-    padding: 16px 18px 16px 22px;
+    padding: 20px 20px 20px 22px;
   }
 }
 </style>

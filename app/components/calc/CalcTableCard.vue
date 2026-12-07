@@ -68,67 +68,68 @@ const colunasDeNumero = computed(() => {
 </template>
 
 <style scoped>
+/* Identidade nova (07/12/2026): a tabela calma do canvas (ZPrecoTeto). Cartão
+   branco de raio 24 com o anel e a sombra fria; o cabeçalho de 44px quase
+   branco, em 13px 600 cinza, sem caixa alta; linhas de 56px com o fio creme;
+   respiro lateral de 24px. O tom 'cream' fica aceito e sai igual. */
 .ctc {
   background: var(--nu-white);
-  border-radius: var(--nu-r-card-lg);
-  padding: clamp(22px, 3.5vw, 44px) clamp(20px, 4vw, 54px);
+  border-radius: var(--nu-r-cartao-g);
+  box-shadow: var(--nu-cartao-sombra);
+  overflow: hidden;
   max-width: 1080px;
-  margin: 0 auto;
 }
-.ctc--cream { background: var(--nu-cream); }
 .ctc__scroll { overflow-x: auto; }
-.ctc__table { width: 100%; border-collapse: collapse; min-width: 520px; }
+.ctc__table { width: 100%; border-collapse: collapse; min-width: 520px; font-variant-numeric: tabular-nums; }
 .ctc__table th {
-  color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio);
-  letter-spacing: 0.16em; text-transform: uppercase; text-align: left;
-  padding: 10px 18px 12px 0; white-space: nowrap;
+  height: 44px; padding: 0 16px 0 24px; background: var(--nu-tabela-cabeca); border-bottom: 1px solid var(--nu-painel-fio);
+  color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); text-align: left; white-space: nowrap;
 }
 .ctc__table td {
-  color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto);
-  padding: 14px 18px 14px 0; border-top: 1px solid var(--nu-line-2);
-  font-variant-numeric: tabular-nums; line-height: 1.5;
+  height: 56px; padding: 8px 16px 8px 24px; border-top: 1px solid var(--nu-cartao-fio);
+  color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.45;
 }
-.ctc__table td:first-child { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
-.ctc__td--accent { color: var(--nu-blue-text) !important; font-weight: var(--nu-w-forte) !important; }
-/* números pela direita, em coluna; a última coluna encosta na borda do cartão */
+.ctc__table tbody tr:first-child td { border-top: 0; }
+.ctc__table th:last-child, .ctc__table td:last-child { padding-right: 24px; }
+.ctc__table td:first-child { font-weight: var(--nu-w-medio); }
+.ctc__td--accent { color: var(--nu-blue-text) !important; font-weight: var(--nu-w-medio) !important; }
+/* números pela direita, em coluna */
 .ctc--numeros .ctc__num { text-align: right; }
-.ctc--numeros .ctc__table th:last-child, .ctc--numeros .ctc__table td:last-child { padding-right: 0; }
-.ctc--numeros .ctc__table th { letter-spacing: var(--nu-ls-caixa); }
 .ctc__cards { display: none; }
 @media (max-width: 600px) {
   .ctc--cards .ctc__scroll { display: none; }
   .ctc--cards .ctc__cards {
-    display: flex; flex-direction: column; gap: 12px;
+    display: flex; flex-direction: column; gap: 0;
     list-style: none; margin: 0; padding: 0;
   }
-  .ctc__card {
-    background: var(--nu-cream); border-radius: 18px; padding: 16px 18px;
-  }
-  .ctc--cream .ctc__card { background: var(--nu-white); }
+  /* no celular os cartões empilham dentro do cartão branco, separados pelo fio */
+  .ctc--cards { padding: 4px 20px; }
+  .ctc--cards .ctc__note { padding-left: 0; padding-right: 0; }
+  .ctc__card { padding: 16px 0; }
+  .ctc__card + .ctc__card { border-top: 1px solid var(--nu-cartao-fio); }
   .ctc__card-head {
     margin: 0 0 10px; color: var(--nu-ink); font-size: var(--nu-fs-md);
     font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums;
   }
   .ctc__card-kicker {
     display: block; margin-bottom: 2px; color: var(--nu-gray); font-size: var(--nu-fs-xs);
-    font-weight: var(--nu-w-medio); letter-spacing: 0.16em; text-transform: uppercase; line-height: 1.3;
+    font-weight: var(--nu-w-medio); line-height: 1.3;
   }
   .ctc__card-grid {
     display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 0;
   }
   .ctc__card-item { min-width: 0; }
   .ctc__card-item dt {
-    color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio);
-    letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.3;
+    color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); line-height: 1.3;
   }
   .ctc__card-item dd {
-    margin: 2px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md);
+    margin: 2px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-md);
     font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; line-height: 1.4;
     overflow-wrap: anywhere;
   }
 }
 .ctc__note {
-  margin: 18px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm);
+  margin: 0; padding: 12px 24px 16px; border-top: 1px solid var(--nu-cartao-fio); color: var(--nu-gray); font-size: 13px;
   font-weight: var(--nu-w-texto); line-height: 1.6;
 }
 </style>

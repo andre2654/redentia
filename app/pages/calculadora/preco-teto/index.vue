@@ -1100,7 +1100,7 @@ usePageSeo({
           <NuxtLink to="/busca" class="pt__pill">Perguntar à IA</NuxtLink>
         </div>
         <div class="ptz__faq-cartao" :class="{ 'ptz__faq-cartao--curto': !todasAsPerguntas }" :style="{ '--ptz-faq-n': PERGUNTAS_VISIVEIS }">
-          <NuFaqAccordion :items="faqItems" surface="white" />
+          <NuFaqAccordion :items="faqItems" surface="white" solto />
         </div>
       </section>
 

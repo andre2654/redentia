@@ -72,7 +72,7 @@ test('o retrato sai do "O que você quer ver primeiro?"', () => {
 })
 
 test('o aviso de exemplo é o jeito de chamar escolhido', () => {
-  assert.match(avisoDoResultado({ chamar: ['atencao'] }).texto, /Vale é 18,6%/)
+  assert.match(avisoDoResultado({ chamar: ['atencao'] }).texto, /somam 12% da carteira na Vale\. Passou da linha de 10%/)
   assert.equal(avisoDoResultado({ chamar: ['diario'] }).quando, '7h30')
   // resposta antiga guardada no navegador ('semanal', que saiu) cai no padrão, sem quebrar
   assert.equal(avisoDoResultado({ chamar: ['semanal'] }).quando, avisoDoResultado({}).quando)

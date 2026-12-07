@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Banner-link de conversão: o painel azul da marca em tamanho de cartão.
 // APORTOU (11/11/2026): o gradiente cobalto, o corte gigante branco a 8% no
-// canto e a seta no círculo (a mesma do NuBotaoSeta). Ao passar o ponteiro o
+// canto e a seta. Identidade nova (07/12/2026): a seta saiu do círculo branco
+// (o canvas não tem bolinha): é a seta simples, branca, que anda 3px no hover. Ao passar o ponteiro o
 // cartão sobe 2px, ganha sombra e a seta sai e volta. Título, subtítulo e
 // destino iguais.
 defineProps<{ title: string; subtitle: string; to: string }>()
@@ -14,9 +15,7 @@ defineProps<{ title: string; subtitle: string; to: string }>()
       <span class="ncb__title">{{ title }}</span>
       <span class="ncb__sub">{{ subtitle }}</span>
     </span>
-    <span class="ncb__circle" aria-hidden="true">
-      <svg class="ncb__seta" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15" /><path d="M13.5 6.5 19 12l-5.5 5.5" /></svg>
-    </span>
+    <svg class="ncb__seta" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
   </NuxtLink>
 </template>
 
@@ -24,9 +23,9 @@ defineProps<{ title: string; subtitle: string; to: string }>()
 .ncb {
   position: relative; overflow: hidden;
   display: flex; align-items: center; gap: 20px;
-  background: var(--nu-grad-cobalto); border-radius: var(--nu-r-card-lg);
+  background: var(--nu-azul-fundo); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra-azul);
   padding: clamp(24px, 3vw, 40px);
-  transition: transform .25s var(--nu-ease-saida), box-shadow .25s var(--nu-ease-saida);
+  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
 /* o seletor dobrado vence a regra de link de texto corrido da página (o guia
    sublinha todo <a> do artigo, e o banner é um <a>) */
@@ -37,14 +36,9 @@ a.ncb.ncb { text-decoration: none; }
 .ncb__main { position: relative; flex: 1; min-width: 0; }
 .ncb__title {
   display: block; color: var(--nu-white); font-size: clamp(22px, 2.4vw, 30px);
-  font-weight: var(--nu-w-forte); letter-spacing: -0.025em; line-height: 1.1;
+  font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15;
 }
 .ncb__sub { display: block; color: var(--nu-blue-on-blue); font-size: var(--nu-fs-md); font-weight: 500; line-height: 1.45; margin-top: 10px; }
-.ncb__circle {
-  position: relative; width: 52px; height: 52px; flex-shrink: 0; border-radius: 50%; overflow: hidden;
-  background: var(--nu-white); color: var(--nu-blue);
-  display: flex; align-items: center; justify-content: center;
-}
-.ncb__seta { display: block; }
-.ncb:hover .ncb__seta { animation: nu-seta .45s var(--nu-ease-cor); }
+.ncb__seta { position: relative; flex: none; display: block; color: var(--nu-white); transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
+.ncb:hover .ncb__seta { transform: translateX(3px); }
 </style>

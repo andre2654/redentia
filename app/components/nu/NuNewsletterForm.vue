@@ -88,12 +88,13 @@ watch(jaAssina, (v) => {
   flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: 500; padding: 10px 0;
 }
+/* o botão do canvas (identidade nova, 07/12/2026): o degradê cobalto e a sombra azul */
 .nnf__cta {
-  background: var(--nu-blue); color: var(--nu-white); border: none;
+  background: var(--nu-botao-azul); color: var(--nu-white); border: none; box-shadow: var(--nu-botao-sombra-p);
   border-radius: var(--nu-r-pill); min-height: 44px; padding: 0 24px; font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio);
-  cursor: pointer; white-space: nowrap; transition: background .2s, transform .15s var(--nu-ease-saida);
+  cursor: pointer; white-space: nowrap; transition: background var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
-.nnf__cta:hover { background: var(--nu-blue-hover); }
+.nnf__cta:hover { background: var(--nu-botao-azul-hover); }
 .nnf__cta:active { transform: scale(.98); }
 .nnf__cta:disabled { opacity: .6; cursor: default; }
 .nnf__legal { margin: 12px 0 0; color: var(--nu-cream-text-70); font-size: var(--nu-fs-xs); font-weight: 500; line-height: 1.5; }

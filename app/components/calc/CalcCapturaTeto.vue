@@ -19,6 +19,10 @@
 // Por isso as duas metades se separam por prop: a página põe o alerta no azul
 // (`linha`, sem a newsletter) e a newsletter mais embaixo (`:alerta="false"`).
 // Sem props novas, o bloco é o de sempre (a página do ticker).
+// Identidade nova (07/12/2026): cada metade é o painel creme do canvas (o fio
+// de 1px por dentro, raio 16); o "Criar alerta" é o botão carvão (a ação forte
+// que não é a compra, como o "Avisar quando cruzar" do ZPrecoTeto) e os da
+// newsletter, de contorno; o campo é a pílula de 44px com o fio creme.
 const props = withDefaults(defineProps<{
   ticker: string
   /** o preço teto médio do resultado; null some com o alerta */
@@ -101,7 +105,7 @@ const isca = ref('')
 
       <!-- Logado com e-mail confirmado: um clique. -->
       <template v-else-if="isAuthenticated && emailDaConta && nlEtapa === 'email'">
-        <button type="button" class="cct__btn" :disabled="nlEnviando" @click="nl.assinarComConta()">
+        <button type="button" class="cct__btn cct__btn--contorno" :disabled="nlEnviando" @click="nl.assinarComConta()">
           {{ nlEnviando ? 'Assinando…' : `Assinar com ${emailDaConta}` }}
         </button>
         <p class="cct__legal">{{ nlLegal }} <NuxtLink to="/institucional/privacy">Privacidade</NuxtLink>.</p>
@@ -111,7 +115,7 @@ const isca = ref('')
       <form v-else-if="nlEtapa === 'email'" @submit.prevent="nl.pedirCodigo(emailNews, isca)">
         <div class="cct__linha">
           <input v-model="emailNews" type="email" required autocomplete="email" inputmode="email" placeholder="seu@email.com" aria-label="Seu e-mail" class="cct__input">
-          <button type="submit" class="cct__btn cct__btn--linha" :disabled="nlEnviando">{{ nlEnviando ? 'Enviando…' : 'Assinar' }}</button>
+          <button type="submit" class="cct__btn cct__btn--linha cct__btn--contorno" :disabled="nlEnviando">{{ nlEnviando ? 'Enviando…' : 'Assinar' }}</button>
         </div>
         <input v-model="isca" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" class="cct__isca">
         <p class="cct__legal">{{ nlLegal }} <NuxtLink to="/institucional/privacy">Privacidade</NuxtLink>.</p>
@@ -119,7 +123,7 @@ const isca = ref('')
       <form v-else class="cct__linha" @submit.prevent="nl.confirmarCodigo(codigoNews)">
         <p class="cct__texto cct__texto--cheio">Mandamos um código para {{ nlEmail }}. Ele vale 10 minutos.</p>
         <input v-model="codigoNews" type="text" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Código de 6 dígitos" aria-label="Código" class="cct__input">
-        <button type="submit" class="cct__btn cct__btn--linha" :disabled="nlEnviando">{{ nlEnviando ? 'Confirmando…' : 'Confirmar' }}</button>
+        <button type="submit" class="cct__btn cct__btn--linha cct__btn--contorno" :disabled="nlEnviando">{{ nlEnviando ? 'Confirmando…' : 'Confirmar' }}</button>
         <button type="button" class="cct__trocar" @click="nl.trocarEmail()">Trocar o e-mail</button>
       </form>
       <p v-if="nlErro" class="cct__erro" role="alert">{{ nlErro }}</p>
@@ -131,27 +135,32 @@ const isca = ref('')
 .cct { display: grid; gap: 12px; margin-top: 20px; min-width: 0; }
 .cct__bloco {
   position: relative; min-width: 0;
-  background: var(--nu-cream); border-radius: 18px; padding: 18px 22px;
+  background: var(--nu-cream); border-radius: var(--nu-r-cartao-p); padding: 20px 22px;
+  box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
 }
-.cct__titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: -.1px; overflow-wrap: break-word; }
+.cct__titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; overflow-wrap: break-word; }
 .cct__texto { margin: 6px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55; overflow-wrap: break-word; }
 .cct__btn {
-  margin-top: 14px; max-width: 100%; background: var(--nu-blue); color: var(--nu-white); border: none;
-  border-radius: var(--nu-r-pill); padding: 11px 20px; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-forte);
+  margin-top: 16px; max-width: 100%; min-height: 44px; background: var(--nu-ink); color: var(--nu-white); border: none;
+  border-radius: var(--nu-r-pill); padding: 10px 20px; font-size: 14.5px; font-weight: var(--nu-w-medio); line-height: 1.25;
+  box-shadow: var(--nu-botao-sombra-carvao);
   white-space: normal; overflow-wrap: break-word; text-align: center;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
+  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), box-shadow var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
-.cct__btn:hover { background: var(--nu-blue-hover); }
+.cct__btn:hover { background: var(--nu-ink-hover); }
+/* a secundária (a newsletter): branco com o fio creme */
+.cct__btn--contorno { background: var(--nu-white); color: var(--nu-ink); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno); }
+.cct__btn--contorno:hover { background: var(--nu-row-hover); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno-hover); }
 .cct__btn:active:not(:disabled) { transform: scale(.98); }
 .cct__btn:disabled { opacity: .6; cursor: default; }
 .cct__btn--linha { margin-top: 0; flex-shrink: 0; }
 .cct__linha { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .cct__input {
-  flex: 1 1 200px; min-width: 0;
+  flex: 1 1 200px; min-width: 0; min-height: 44px; box-sizing: border-box;
   background: var(--nu-white); color: var(--nu-ink);
-  border: 1px solid var(--nu-cream-line); border-radius: var(--nu-r-pill);
-  padding: 10px 16px; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto);
+  border: 1px solid var(--nu-botao-contorno); border-radius: var(--nu-r-pill);
+  padding: 10px 18px; font-size: 16px; font-weight: var(--nu-w-texto);
   transition: border-color var(--nu-dur-media) var(--nu-ease-cor);
 }
 .cct__input:hover { border-color: var(--nu-borda-campo); }
@@ -171,12 +180,12 @@ const isca = ref('')
 }
 /* a linha sobre o azul (ZPrecoTeto): a chamada branca, o texto em azul-claro embaixo */
 .cct--linha { margin-top: 0; gap: 0; }
-.cct--linha .cct__bloco { background: transparent; border-radius: 0; padding: 0; }
+.cct--linha .cct__bloco { background: transparent; border-radius: 0; padding: 0; box-shadow: none; }
 .cct--linha .cct__titulo { color: var(--nu-white); }
 .cct--linha .cct__texto { margin-top: 10px; max-width: 420px; color: var(--nu-azul-apoio); font-size: 13.5px; line-height: 1.45; }
 .cct--linha .cct__ok, .cct--linha .cct__nota { color: var(--nu-white); }
 .cct--linha .cct__erro { color: var(--nu-azul-queda); }
-.cct--linha .cct__btn { background: var(--nu-white); color: var(--nu-ink); }
+.cct--linha .cct__btn { background: var(--nu-white); color: var(--nu-ink); box-shadow: var(--nu-botao-sombra-branco); }
 .cct--linha .cct__btn:hover { background: var(--nu-blue-on-blue); }
 .cct__chamada {
   display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 42px; padding: 9px 18px 9px 14px;

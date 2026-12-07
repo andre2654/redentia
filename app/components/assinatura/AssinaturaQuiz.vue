@@ -679,13 +679,13 @@ const ICONES: Record<string, string> = {
 .aqz__retrato { flex: 1; animation: aqz-entra 800ms var(--nu-ease-saida) 200ms backwards; }
 .aqz__oferta {
   width: 380px; flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; padding: 30px 30px 24px;
-  border-radius: 24px; background: var(--nu-white); box-shadow: var(--nu-shadow-float);
+  border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra-azul);
   animation: aqz-entra 800ms var(--nu-ease-saida) 350ms backwards;
 }
 .aqz__oferta-topo { display: flex; flex-direction: column; gap: 4px; }
 .aqz__oferta-grande { font-size: 48px; line-height: 1; font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); }
 .aqz__oferta-depois { color: var(--nu-gray); font-size: 17px; font-weight: var(--nu-w-texto); }
-.aqz__fio { height: 1px; background: var(--nu-line-2); }
+.aqz__fio { height: 1px; background: var(--nu-cartao-fio); }
 .aqz__oferta-letra { margin: -4px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.45; text-align: center; }
 .aqz__agora-nao, .aqz__link {
   border: 0; padding: 0; background: none; font-family: inherit; cursor: pointer;

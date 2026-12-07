@@ -201,3 +201,127 @@ a:hover { color: inherit; }
   .nu-t4-in, .nu-t4-num, .nu-t4-draw, .nu-t4-fade, .nu-t4-pop, .nu-t4-pulse, .nu-t4-glow, .nu-t4-tick,
   .nu-cv-spin, .nu-cv-caret, .nu-cv-swap, .nu-cv-send { animation: none !important; }
 }
+
+/* ——— A identidade nova (07/12/2026): as peças do canvas como classes ———
+   Para quem não usa o componente (um <a> ou <button> local, um cartão feito à
+   mão). Guia: docs/aportou/identidade-nova.md. As peças de base (NuBotaoSeta,
+   NuFaqAccordion, CalcBand...) já usam estas mesmas classes por dentro. */
+
+/* O botão: pílula, texto 600 centrado, seta simples depois do rótulo (nunca
+   numa bolinha). Tamanhos: g 56px (a chamada da tela, formulário), m 48px
+   (seção, cartão), p 40px (dentro de cartão, linha). Tons:
+     azul     o principal, um por tela: degradê cobalto e a sombra azul
+     carvao   a ação forte que não é a compra (Avisar, Seguir)
+     contorno a secundária: branco com fio creme
+     branco   o principal sobre o azul
+     fantasma a secundária sobre o azul (Entrar, Sair) */
+.nu-botao {
+  --nb-h: 56px; --nb-px: 26px; --nb-fs: 17px; --nb-seta: 18px;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  box-sizing: border-box; min-height: var(--nb-h); max-width: 100%; padding: 0 var(--nb-px);
+  border: 0; border-radius: var(--nu-r-pill);
+  background: var(--nu-botao-azul); color: var(--nu-white); box-shadow: var(--nu-botao-sombra-g);
+  font-family: inherit; font-size: var(--nb-fs); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.15;
+  text-align: center; text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background var(--nu-dur-media) var(--nu-ease-cor), box-shadow var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida), color var(--nu-dur-media) var(--nu-ease-cor);
+}
+.nu-botao:hover { color: var(--nu-white); }
+.nu-botao--m { --nb-h: 48px; --nb-px: 22px; --nb-fs: 15.5px; --nb-seta: 17px; box-shadow: var(--nu-botao-sombra-m); }
+.nu-botao--p { --nb-h: 40px; --nb-px: 18px; --nb-fs: 14px; --nb-seta: 16px; gap: 8px; box-shadow: var(--nu-botao-sombra-p); }
+.nu-botao--largo { display: flex; width: 100%; }
+.nu-botao__seta { flex: none; display: block; width: var(--nb-seta); height: var(--nb-seta); transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
+@media (hover: hover) {
+  .nu-botao:hover { background: var(--nu-botao-azul-hover); }
+  .nu-botao:hover .nu-botao__seta { transform: translateX(3px); }
+}
+.nu-botao:active { transform: scale(.98); }
+.nu-botao:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+
+.nu-botao--carvao { background: var(--nu-ink); color: var(--nu-white); box-shadow: var(--nu-botao-sombra-carvao); }
+.nu-botao--contorno { background: var(--nu-white); color: var(--nu-ink); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno); }
+.nu-botao--branco { background: var(--nu-white); color: var(--nu-ink); box-shadow: var(--nu-botao-sombra-branco); }
+.nu-botao--fantasma { background: var(--nu-azul-botao); color: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-azul-botao-fio); }
+.nu-botao--contorno:hover, .nu-botao--branco:hover { color: var(--nu-ink); }
+@media (hover: hover) {
+  .nu-botao--carvao:hover { background: var(--nu-ink-hover); }
+  .nu-botao--contorno:hover { background: var(--nu-row-hover); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno-hover); }
+  .nu-botao--branco:hover { background: var(--nu-blue-on-blue); }
+  .nu-botao--fantasma:hover { background: var(--nu-azul-botao-hover); }
+}
+.nu-botao--branco:focus-visible, .nu-botao--fantasma:focus-visible { outline-color: var(--nu-white); }
+/* desabilitado: o creme apagado, sem sombra; carregando: os três pontos no lugar da seta */
+.nu-botao:disabled, .nu-botao[aria-disabled="true"], .nu-botao--off {
+  background: var(--nu-cream-2); color: var(--nu-gray); box-shadow: none; cursor: default; pointer-events: none;
+}
+.nu-botao--carregando { pointer-events: none; cursor: default; }
+.nu-botao__pontos { display: inline-flex; gap: 3px; }
+.nu-botao__pontos i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: nu-ponto 1.2s infinite; }
+.nu-botao__pontos i:nth-child(2) { animation-delay: .2s; }
+.nu-botao__pontos i:nth-child(3) { animation-delay: .4s; }
+@media (prefers-reduced-motion: reduce) { .nu-botao:hover .nu-botao__seta, .nu-botao:active { transform: none; } }
+
+/* O link de texto do canvas ("Agora não", "voltar ao passo 3"): cinza 600 com o
+   sublinhado creme a 3px; no hover, a letra escurece. */
+.nu-link-sublinhado {
+  border: 0; padding: 0; background: none; font: inherit; font-weight: var(--nu-w-medio); color: var(--nu-gray); cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--nu-line); text-decoration-thickness: 1px; text-underline-offset: 3px;
+  transition: color var(--nu-dur-media) var(--nu-ease-cor);
+}
+.nu-link-sublinhado:hover { color: var(--nu-ink); }
+
+/* O cartão do canvas: branco, raio 24, o anel de 1px e a sombra longa e fria.
+   --p: raio 16 (o cartão pequeno: a calculadora da lista, o chip de ativo).
+   --azul: o que sobe por cima do bloco azul. O respiro interno é de quem usa
+   (24 a 32 no computador, 20 no celular). */
+.nu-cartao-b { background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra); }
+.nu-cartao-b--p { border-radius: var(--nu-r-cartao-p); }
+.nu-cartao-b--azul { box-shadow: var(--nu-cartao-sombra-azul); }
+/* o painel creme DENTRO de um cartão branco (os dados puxados, o aviso de exemplo) */
+.nu-painel { background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+/* o fio de dentro do cartão branco */
+.nu-fio { height: 1px; border: 0; margin: 0; background: var(--nu-cartao-fio); }
+
+/* A seção do canvas: título de 30px à esquerda, dek cinza de 17px, o "Ver
+   todos" à direita na mesma linha, 112px de respiro em cima. */
+.nu-secao { margin-top: var(--nu-respiro-secao); }
+.nu-secao__cabeca { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: var(--nu-respiro-titulo); }
+.nu-secao__cabeca > :first-child { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.nu-secao__rotulo { margin: 0; color: var(--nu-blue-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
+.nu-secao__titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance; }
+.nu-secao__dek { margin: 0; max-width: 720px; color: var(--nu-gray); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.6; }
+.nu-secao__h3 { margin: 12px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+/* o "Ver as 48 ações ›": azul, 600, 15px, um chevron */
+.nu-secao__mais { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; color: var(--nu-blue-text); font-size: 15px; font-weight: var(--nu-w-medio); white-space: nowrap; }
+.nu-secao__mais:hover { color: var(--nu-blue-hover); text-decoration: underline; text-underline-offset: 3px; }
+
+/* A tabela calma: dentro de um .nu-cartao-b com overflow hidden. Cabeçalho de
+   44px quase branco, 13px 600 cinza; linhas de 56 a 64px, fio creme entre
+   elas; número tabular à direita; a linha marcada no creme claro. */
+.nu-tabela { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.nu-tabela th, .nu-tabela td { padding: 0 24px; height: 56px; text-align: left; font-size: 15px; color: var(--nu-ink); border-top: 1px solid var(--nu-cartao-fio); }
+.nu-tabela thead th { height: 44px; background: var(--nu-tabela-cabeca); border-top: 0; border-bottom: 1px solid var(--nu-painel-fio); color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); white-space: nowrap; }
+.nu-tabela thead + tbody tr:first-child > * { border-top: 0; }
+.nu-tabela tbody th { font-weight: var(--nu-w-medio); }
+.nu-tabela .nu-tabela__num { text-align: right; }
+.nu-tabela .nu-tabela__fraco { color: var(--nu-gray); }
+.nu-tabela tr.nu-tabela__marcada > * { background: var(--nu-linha-marcada); }
+.nu-tabela caption { caption-side: bottom; padding: 12px 24px 14px; text-align: left; color: var(--nu-gray); font-size: 13px; }
+@media (max-width: 640px) { .nu-tabela th, .nu-tabela td { padding: 0 16px; } }
+
+/* O campo do canvas: pílula de 48px, fio creme, 16px (o iPhone não dá zoom);
+   hover escurece o fio; foco acende o anel cobalto de 3px. */
+.nu-campo {
+  box-sizing: border-box; width: 100%; height: 48px; padding: 0 20px; border: 1px solid var(--nu-botao-contorno); border-radius: var(--nu-r-pill);
+  background: var(--nu-white); color: var(--nu-ink); font-family: inherit; font-size: 16px; font-weight: var(--nu-w-texto);
+  outline: 3px solid transparent; outline-offset: 2px;
+  transition: border-color var(--nu-dur-media) var(--nu-ease-cor), outline-color var(--nu-dur-rapida) var(--nu-ease-cor);
+}
+.nu-campo::placeholder { color: var(--nu-placeholder); opacity: 1; }
+.nu-campo:hover { border-color: var(--nu-borda-campo-hover); }
+.nu-campo:focus { outline-color: var(--nu-blue); outline-offset: 1px; border-color: var(--nu-blue); }
+.nu-campo[aria-invalid="true"] { border-color: var(--nu-red); }
+
+/* O selo pequeno do canvas ("Ilustração", "Bazin"): pílula de 26px, 13px 600. */
+.nu-pilula { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: var(--nu-r-pill); background: var(--nu-ink); color: var(--nu-white); font-size: 13px; font-weight: var(--nu-w-medio); white-space: nowrap; }
+.nu-pilula--azul { background: var(--nu-blue); }
+.nu-pilula--claro { background: var(--nu-band); color: var(--nu-ink); }
