@@ -44,7 +44,7 @@ const id = useId()
   margin-top: 18px; padding: 2px 22px; border-radius: 20px; background: var(--nu-white);
   box-shadow: var(--nu-cartao-sombra, 0 0 0 1px rgba(17, 24, 39, .06), 0 12px 32px -18px rgba(12, 21, 36, .18));
 }
-.agp__item { padding: 14px 0; border-bottom: 1px solid #F1E8DB; }
+.agp__item { padding: 14px 0; border-bottom: 1px solid var(--nu-band); }
 .agp__item:last-child { border-bottom: 0; }
 .agp__item--aberta { padding: 16px 0 18px; }
 .agp__q { margin: 0; font: inherit; }

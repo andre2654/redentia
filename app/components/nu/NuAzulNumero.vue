@@ -16,10 +16,14 @@
  *   tom      alta (verde claro) | queda (rosa) | neutro: a cor do sinal e da seta
  *   tag      h1 | p | span (padrão p). A página decide quem é o H1.
  *   rotulo   o que o leitor de tela lê no lugar dos pedaços (aria-label)
- * O tamanho acompanha a largura: 156px no computador de 1440, 72 no celular
- * (--naz-num). Entra com o t4num do quadro.
+ *   maximo   o tamanho na coluna cheia de 1080px (padrão 156; o K1Carteira pede 124)
+ *   minimo   o piso, no celular (padrão 72; o K1Carteira_cel pede 50)
+ * O tamanho acompanha a largura da COLUNA do azul (o .naz__dentro do NuAzul é
+ * um contêiner): maximo/1080 da largura em cqi, entre minimo e maximo. Pela
+ * largura da tela (vw) ele estourava a coluna entre 1024 e 1300px, onde a
+ * lateral come 264px. Entra com o t4num do quadro.
  */
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   valor: string
   moeda?: string
   sinal?: '+' | '−' | null
@@ -28,11 +32,14 @@ withDefaults(defineProps<{
   tom?: 'alta' | 'queda' | 'neutro'
   tag?: 'h1' | 'p' | 'span'
   rotulo?: string
-}>(), { moeda: undefined, sinal: null, seta: null, sufixo: undefined, tom: 'neutro', tag: 'p', rotulo: undefined })
+  maximo?: number
+  minimo?: number
+}>(), { moeda: undefined, sinal: null, seta: null, sufixo: undefined, tom: 'neutro', tag: 'p', rotulo: undefined, maximo: 156, minimo: 72 })
+const tamanho = computed(() => `clamp(${props.minimo}px, ${+(props.maximo / 10.8).toFixed(2)}cqi, ${props.maximo}px)`)
 </script>
 
 <template>
-  <component :is="tag" class="nan nu-t4-num" :class="`nan--${tom}`" :aria-label="rotulo">
+  <component :is="tag" class="nan nu-t4-num" :class="`nan--${tom}`" :style="{ '--naz-num': tamanho }" :aria-label="rotulo">
     <span class="nan__fila" :aria-hidden="rotulo ? 'true' : undefined">
       <span v-if="seta" class="nan__seta">{{ seta }}</span>
       <span v-if="sinal" class="nan__sinal">{{ sinal }}</span>
@@ -45,7 +52,7 @@ withDefaults(defineProps<{
 
 <style scoped>
 .nan {
-  --naz-num: clamp(72px, 10.8vw, 156px);
+  --naz-num: clamp(72px, 14.44cqi, 156px);
   margin: 0; font-size: var(--naz-num); font-weight: var(--nu-w-display); color: var(--nu-white);
 }
 .nan__fila { display: flex; align-items: flex-start; line-height: .86; text-shadow: var(--nu-azul-sombra-numero); white-space: nowrap; }

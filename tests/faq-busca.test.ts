@@ -55,7 +55,8 @@ function codigoSemComentario(src: string): string {
 
 function assertUmAcordeao(src: string, onde: string) {
   const codigo = codigoSemComentario(src)
-  assert.equal(codigo.match(/<NuFaqAccordion\b/g)?.length ?? 0, 1, onde)
+  // site novo (07/12/2026): as calculadoras montam o acordeão pelo CalcPerguntas
+  assert.equal((codigo.match(/<NuFaqAccordion\b/g)?.length ?? 0) + (codigo.match(/<CalcPerguntas\b/g)?.length ?? 0), 1, onde)
   assert.doesNotMatch(codigo, /schema="false"/, onde)
   assert.doesNotMatch(codigo, /useFaqSchema\(/, onde)
   assert.doesNotMatch(codigo, /application\/ld\+json/, onde)

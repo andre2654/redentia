@@ -78,8 +78,8 @@ const conversaDaMoldura = computed(() => route.meta.conversaPropria !== true && 
     <NuConverse />
     <!-- O chat em painel (02/11/2026): o painel à direita e o cursor mágico que
          mostra pedaços da página à Aportou. A pergunta nasce na NuConversa da
-         página (a barra flutuante ChatBarra saiu com a moldura nova); o shell
-         encolhe ao lado do painel (ChatPainel). -->
+         página (a barra flutuante ChatBarra saiu com a moldura nova); o painel
+         fica solto por cima da página, que não encolhe (X1ChatPainel). -->
     <ChatPainel />
     <ChatSeletor />
     <!-- A janelinha de espiar ativo (03/11/2026, pedido do dono): o clique num

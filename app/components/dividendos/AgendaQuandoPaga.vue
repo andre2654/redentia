@@ -73,10 +73,10 @@ function detalhe(e: EventoAgenda): string {
 .agq__cel { display: none; }
 .agq__ir {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 14px;
-  border-top: 1px solid #F1E8DB; font-size: 14px; font-weight: var(--nu-w-forte);
+  border-top: 1px solid var(--nu-band); font-size: 14px; font-weight: var(--nu-w-forte);
 }
 .agq__quando + .agq__cel + .agq__ir { margin-top: 16px; }
-.agq__ir svg { flex: none; color: #6B7280; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
+.agq__ir svg { flex: none; color: var(--nu-placeholder); transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
 .agq__cartao:hover .agq__ir svg { transform: translateX(2px); color: var(--nu-ink); }
 
 @media (max-width: 1023px) {
@@ -86,7 +86,7 @@ function detalhe(e: EventoAgenda): string {
     grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 18px; padding: 0 16px; border-radius: 20px; background: var(--nu-white);
     box-shadow: var(--nu-cartao-sombra, 0 0 0 1px rgba(17, 24, 39, .06), 0 12px 32px -18px rgba(12, 21, 36, .18));
   }
-  .agq__grade li + li { border-top: 1px solid #F1E8DB; }
+  .agq__grade li + li { border-top: 1px solid var(--nu-band); }
   .agq__cartao { flex-direction: row; align-items: center; gap: 12px; min-height: 72px; padding: 12px 0; border-radius: 0; background: none; box-shadow: none; }
   .agq__cartao:hover { transform: none; box-shadow: none; }
   .agq__papel { flex: 1; }

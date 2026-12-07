@@ -119,7 +119,7 @@ const total = computed(() => base.value + props.grupos.reduce((n, g) => n + g.it
 .bls__perguntar:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -1px; }
 .bls__balao {
   width: 36px; height: 36px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, var(--nu-blue), #62C8FF); color: var(--nu-white); box-shadow: 0 6px 14px -8px rgba(37, 99, 235, .8);
+  background: linear-gradient(135deg, var(--nu-blue), var(--nu-ciano)); color: var(--nu-white); box-shadow: 0 6px 14px -8px rgba(37, 99, 235, .8);
 }
 .bls__perg-id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .bls__perg-titulo { font-size: 15px; font-weight: var(--nu-w-forte); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

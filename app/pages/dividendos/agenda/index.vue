@@ -163,13 +163,13 @@ const veja = [
 .agh__mes-titulo { margin: 0; font-size: 22px; font-weight: var(--nu-w-medio); letter-spacing: -0.025em; }
 .agh__mes-p { margin: 4px 0 0; font-size: 14px; color: var(--nu-gray-3); }
 .agh__ir {
-  display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding-top: 14px; border-top: 1px solid #F1E8DB;
+  display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--nu-band);
   font-size: 14px; font-weight: var(--nu-w-forte);
 }
-.agh__ir svg { color: #6B7280; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
+.agh__ir svg { color: var(--nu-placeholder); transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
 .agh__mes:hover .agh__ir svg { transform: translateX(2px); color: var(--nu-ink); }
 .agh__fim { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; margin-top: 64px; }
-.agh__sobre { margin-top: 36px; border-top: 1px solid #E6D9C6; }
+.agh__sobre { margin-top: 36px; border-top: 1px solid var(--nu-cream-line); }
 .agh__sobre summary {
   display: flex; align-items: center; justify-content: space-between; min-height: 48px; cursor: pointer; list-style: none;
   font-size: 15px; font-weight: var(--nu-w-forte); color: var(--nu-ink); border-radius: 6px;
@@ -183,7 +183,7 @@ const veja = [
 .agh__sobre-corpo p { margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: var(--nu-gray-3); }
 .agh__olho { font-size: 13px !important; font-weight: var(--nu-w-forte); color: var(--nu-ink) !important; }
 .agh__rodape {
-  display: flex; justify-content: space-between; gap: 24px; margin: 24px 0 40px; padding-top: 18px; border-top: 1px solid #E6D9C6;
+  display: flex; justify-content: space-between; gap: 24px; margin: 24px 0 40px; padding-top: 18px; border-top: 1px solid var(--nu-cream-line);
   font-size: 13px; color: var(--nu-gray-3);
 }
 @media (max-width: 1023px) {

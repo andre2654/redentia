@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // "Conversas" na lateral de quem assina (ZHomeLogada): as três mais recentes
 // do GET /sessions do chat (useNuChat, a mesma lista do histórico do painel) e
-// o "+" da nova conversa. Clicar abre o painel já nela. Carregando é
-// esqueleto; sem conversa, uma linha que diz o próximo passo.
+// o "+" da nova conversa. Clicar leva à Conversa em tela cheia (/conversa
+// reabre a de ?sessao=<id>; sem ela, começa uma nova). Carregando é esqueleto;
+// sem conversa, uma linha que diz o próximo passo.
 const chat = useNuChat()
-const painel = useChatPainel()
 // até a primeira lista chegar é esqueleto (o "nenhuma conversa" só depois de saber)
 const sabe = ref(false)
 onMounted(async () => {
@@ -14,14 +14,14 @@ onMounted(async () => {
 
 const recentes = computed(() => chat.sessions.value.slice(0, 3))
 function titulo(t: string | null) { return (t ?? '').trim() || 'Conversa sem título' }
-
-async function abrir(id: string) {
-  painel.abrir()
-  await chat.openSession(id)
-}
-function nova() {
-  chat.newConversation()
-  painel.abrir()
+const route = useRoute()
+const linkDa = (id: string) => ({ path: '/conversa', query: { sessao: id } })
+// a /conversa lê ?sessao= ao montar; quem já está nela troca de conversa aqui
+// mesmo (o link só muda a query, a página não remonta)
+function naConversa(id: string | null) {
+  if (route.path !== '/conversa') return
+  if (id) void chat.openSession(id)
+  else chat.newConversation()
 }
 </script>
 
@@ -29,9 +29,9 @@ function nova() {
   <section class="mcs" aria-labelledby="mcs-titulo">
     <div class="mcs__cab">
       <p id="mcs-titulo" class="mcs__titulo">Conversas</p>
-      <button type="button" class="mcs__nova" aria-label="Nova conversa" title="Nova conversa" @click="nova">
+      <NuxtLink to="/conversa" class="mcs__nova" aria-label="Nova conversa" title="Nova conversa" @click="naConversa(null)">
         <MolduraIcone nome="mais" :tamanho="16" />
-      </button>
+      </NuxtLink>
     </div>
     <div v-if="!recentes.length && (!sabe || chat.sessionsLoading.value)" class="mcs__esq" aria-hidden="true">
       <NuSkeleton v-for="k in 3" :key="k" :width="k === 2 ? '70%' : '86%'" height="12px" radius="pill" />
@@ -39,7 +39,7 @@ function nova() {
     <p v-else-if="!recentes.length" class="mcs__vazio">A primeira pergunta abre uma conversa.</p>
     <ul v-else class="mcs__lista">
       <li v-for="s in recentes" :key="s.id">
-        <button type="button" class="mcs__item" :title="titulo(s.title)" @click="abrir(s.id)">{{ titulo(s.title) }}</button>
+        <NuxtLink :to="linkDa(s.id)" class="mcs__item" :title="titulo(s.title)" @click="naConversa(s.id)">{{ titulo(s.title) }}</NuxtLink>
       </li>
     </ul>
   </section>

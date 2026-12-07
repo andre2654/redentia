@@ -14,7 +14,7 @@
 import { brl } from '~/components/calc/compound-math'
 import { calcularIrAcoes, vencimentoDarf } from '~/utils/ir-acoes'
 
-const props = defineProps<{ sectionId?: string }>()
+const props = defineProps<{ sectionId?: string; trilha: { name: string; path: string }[] }>()
 
 const route = useRoute()
 
@@ -240,10 +240,34 @@ function aplicar(p: Record<string, number>) {
 
 
 const lossTxt = computed(() => brl(accumulatedLoss.value))
+
+// ——— site novo (07/12/2026): o imposto do mês vai grande no topo azul (CalcPaginaAzul) ———
+const numeroDoAzul = computed(() => ({ legenda: 'Imposto de renda devido', valor: formatCurrency(results.value.taxDue), ...numero.value }))
+const perguntaDoAzul = computed(() => (results.value.taxDue > 0
+  ? `Como pago os ${formatCurrency(results.value.taxDue)} de IR deste mês?`
+  : 'Preciso declarar mesmo sem imposto a pagar?'))
+const contextoDoAzul = computed(() => contextoDaConta(
+  `imposto-renda-${operationType.value}-${totalSales.value}-${profitLoss.value}-${accumulatedLoss.value}`,
+  'IR sobre ações',
+  CAMINHO,
+  [
+    `Calculadora de IR sobre ações da Aportou: ${operationType.value === 'swing' ? 'swing trade' : 'day trade'}, vendas de ${formatCurrency(totalSales.value)} no mês, resultado de ${formatCurrency(profitLoss.value)}, prejuízo acumulado de ${formatCurrency(accumulatedLoss.value)}.`,
+    `Imposto devido ${formatCurrency(results.value.taxDue)}. ${numero.value.selo ?? ''}. ${numero.value.explica ?? ''}`,
+  ],
+))
+const sugestoesDoAzul = [
+  { texto: 'Como compensar prejuízo de meses anteriores?' },
+  { texto: 'Como emitir o DARF?' },
+]
 </script>
 
 <template>
-  <CalcConta :section-id="sectionId ?? 'ir'">
+  <CalcPaginaAzul :section-id="sectionId ?? 'ir'"
+    :trilha="trilha" :numero="numeroDoAzul"
+    :pergunta="perguntaDoAzul" :contexto="contextoDoAzul" :sugestoes="sugestoesDoAzul"
+  >
+    <template #h1><slot name="h1" /></template>
+    <template v-if="$slots.apoio" #apoio><slot name="apoio" /></template>
     <template #title><slot name="title">IR sobre ações</slot></template>
     <template #topo>
       <CalcSimSaves variant="history" calculator="imposto-renda" :format-value="formatCurrency" @apply="aplicar" />
@@ -259,10 +283,6 @@ const lossTxt = computed(() => brl(accumulatedLoss.value))
           :texto="resultadoTxt" prefixo="R$" :atalhos="resultadoAtalho"
         />.
       </CalcFrase>
-    </template>
-
-    <template #resultado>
-      <CalcNumero legenda="Imposto de renda devido" :valor="formatCurrency(results.taxDue)" v-bind="numero" />
     </template>
 
     <template #acoes>
@@ -346,7 +366,7 @@ const lossTxt = computed(() => brl(accumulatedLoss.value))
         </div>
       </CalcEse>
     </template>
-  </CalcConta>
+  </CalcPaginaAzul>
 </template>
 
 <style scoped>

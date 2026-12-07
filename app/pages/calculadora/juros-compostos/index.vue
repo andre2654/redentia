@@ -166,6 +166,11 @@ const trilha = [
 ]
 const veja = linksVejaTambem({ pagina: 'juros' })
 
+// Site novo (07/12/2026, ZPrecoTeto/C5Calc): o total vai grande no topo azul,
+// a conta encaixada na borda, a conversa logo abaixo; os textos longos em
+// sanfonas fechadas com os mesmos H2 (o texto inteiro segue no HTML).
+definePageMeta({ azul: true, conversaPropria: true })
+
 usePageSeo({
   title: 'Calculadora de juros compostos com aporte mensal',
   description:
@@ -207,295 +212,300 @@ usePageSeo({
 </script>
 
 <template>
-  <div>
-    <!-- ============ Topo e conta na primeira tela (dono, 21/10/2026: "inspirado na Apple") ============ -->
+  <div class="jc">
+    <!-- ============ O total no azul, a conta encaixada e a conversa (CalcPaginaAzul) ============ -->
     <!-- sem o prefixo, o termo "juros compostos" vai na própria pergunta do h1;
          "calculadora de juros compostos" fica no <title>, no JSON-LD e na faixa "Como Usar…" -->
-    <CalcTopo desc="Quatro números e a conta sai na hora." :trilha="trilha">
-      Quanto o seu dinheiro rende com juros compostos?
-    </CalcTopo>
+    <CalcCompoundSection :seed="seed" section-id="juros" :trilha="trilha">
+      <template #h1>Quanto o seu dinheiro rende com juros compostos?</template>
+      <template #apoio>Quatro números e a conta sai na hora.</template>
+    </CalcCompoundSection>
 
-    <!-- ============ Calculadora na frase ============ -->
-    <CalcCompoundSection :seed="seed" section-id="juros" />
+    <div class="cpa-corpo">
+      <!-- o convite logo depois da conta (dono, 21/10/2026) desce na tela para depois das
+           perguntas (n_num_calc, item 2); no HTML segue aqui, com o H2 no lugar de sempre -->
+      <CalcFaixaCta
+        compacta
+        class="cpa-convite"
+        titulo="Veja como essa conta se adapta à sua vida."
+        texto="Com a conta grátis da Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade."
+        :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=juros' }"
+        :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
+      />
 
-    <!-- eyebrow antigo + chips + atualizado (saíram do hero, texto preservado) -->
-    <CalcMetaStrip
-      label="Calculadora · Juros Compostos"
-      :chips="['100% gratuito', 'Cálculo instantâneo', 'Gráfico mês a mês', 'Link compartilhável']"
-      :updated="lastUpdatedText"
-    />
-
-    <!-- a seção de CTA logo depois da conta e das tags (dono, 21/10/2026) -->
-    <CalcFaixaCta
-      compacta
-      titulo="Veja como essa conta se adapta à sua vida."
-      texto="Com a conta grátis da Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade."
-      :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=juros' }"
-      :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
-    />
-
-    <!-- ============ Cenários populares (deep-links, texto verbatim) ============ -->
-    <CalcBand v-revelar tone="cream" title="Cenários populares de investimento">
-      <template #dek>
-        <p>Veja na hora o resultado dos cenários mais buscados, basta clicar e a simulação carrega já preenchida.</p>
-      </template>
-      <div class="jc__scenarios">
-        <NuxtLink v-for="s in popularScenarios" :key="s.label" :to="s.to" class="jc__scenario">
-          <span class="jc__scenario-label">{{ s.label }}</span>
-          <span class="jc__scenario-sub">{{ s.sub }}</span>
-        </NuxtLink>
-      </div>
-    </CalcBand>
-
-    <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
-    <CalcSplit v-revelar tone="white">
-      <template #title>Simulador de juros compostos grátis e online</template>
-      <div class="jc__prose">
-        <!-- 1º parágrafo = lead de SEO que saiu do hero compacto (verbatim) -->
-        <p>Juros compostos são os juros sobre juros, calculados pela fórmula <strong>M = C×(1+i)ⁿ</strong>. Exemplo: R$ 500 investidos por mês a 10,5% ao ano durante 20 anos viram R$ 410.000, sendo R$ 290.000 só de juros. Quanto maior o prazo, mais o rendimento cresce de forma exponencial.</p>
-        <p>Use a calculadora acima para simular o rendimento de qualquer aporte com juros compostos em segundos. Ideal pra planejar aposentadoria, metas e reserva de longo prazo.</p>
-      </div>
-    </CalcSplit>
-
-    <CalcSplit v-revelar tone="cream">
-      <template #title>O que são Juros Compostos?</template>
-      <div class="jc__prose">
-        <p>Juros compostos são os "juros sobre juros", ou seja, quando você ganha retorno não apenas sobre o capital inicial, mas também sobre os rendimentos acumulados. É o conceito mais poderoso das finanças pessoais e o segredo para construir riqueza a longo prazo.</p>
-        <p>Albert Einstein teria dito que "os juros compostos são a força mais poderosa do universo". E de fato, quando você entende como funcionam, percebe o impacto transformador que podem ter no seu patrimônio.</p>
-      </div>
-    </CalcSplit>
-
-    <CalcBand v-revelar tone="white" title-tag="h3" title="Por que Investir com Juros Compostos?">
-      <div class="jc__tiles">
-        <div v-for="c in whyCards" :key="c.title" class="jc__tile">
-          <h4 class="jc__h4 jc__h4--accent">{{ c.title }}</h4>
-          <p class="jc__card-p">{{ c.body }}</p>
+      <!-- ============ Cenários populares (as páginas de cenário e os deep-links), à vista ============ -->
+      <section class="cpa-secao cpa-secao--perto">
+        <h2 class="cpa-h2">Cenários populares de investimento</h2>
+        <div class="cpa-dek">
+          <p>Veja na hora o resultado dos cenários mais buscados, basta clicar e a simulação carrega já preenchida.</p>
         </div>
-      </div>
-    </CalcBand>
+        <div class="cpa-fichas">
+          <NuxtLink v-for="s in popularScenarios" :key="s.label" :to="s.to" class="cpa-ficha">
+            <span class="cpa-ficha__titulo">{{ s.label }}</span>
+            <span class="cpa-ficha__sub">{{ s.sub }}</span>
+          </NuxtLink>
+        </div>
+      </section>
 
-    <CalcSplit v-revelar tone="white">
-      <template #title>Como Calcular Juros Compostos: Fórmula Completa</template>
-      <template #left>
-        <h3 class="jc__sub">Fórmula Matemática</h3>
-        <p class="jc__sub-p">A fórmula básica dos juros compostos é:</p>
-      </template>
-      <CalcFormulaCard
-        :terms="[
-          { sym: 'M', desc: 'Montante final (valor futuro)' },
-          { sym: 'C', desc: 'Capital inicial' },
-          { sym: 'i', desc: 'Taxa de juros por período' },
-          { sym: 'n', desc: 'Número de períodos' },
-        ]"
-      >M = C × (1 + i)ⁿ</CalcFormulaCard>
-    </CalcSplit>
+      <!-- ============ Textos longos: fechados, com os mesmos H2/H3 na mesma ordem ============ -->
+      <div class="cpa-sanfonas">
+        <CalcSplit sanfona>
+          <template #title>Simulador de juros compostos grátis e online</template>
+          <div class="jc__prose">
+            <!-- 1º parágrafo = lead de SEO que saiu do hero compacto (verbatim) -->
+            <p>Juros compostos são os juros sobre juros, calculados pela fórmula <strong>M = C×(1+i)ⁿ</strong>. Exemplo: R$ 500 investidos por mês a 10,5% ao ano durante 20 anos viram R$ 410.000, sendo R$ 290.000 só de juros. Quanto maior o prazo, mais o rendimento cresce de forma exponencial.</p>
+            <p>Use a calculadora acima para simular o rendimento de qualquer aporte com juros compostos em segundos. Ideal pra planejar aposentadoria, metas e reserva de longo prazo.</p>
+          </div>
+        </CalcSplit>
 
-    <CalcSplit v-revelar tone="cream" title-tag="h3" size="sm">
-      <template #title>Com Aportes Mensais</template>
-      <template #dek>
-        <p>Quando você faz aportes regulares, a fórmula se torna um pouco mais complexa:</p>
-      </template>
-      <CalcFormulaCard
-        tone="white"
-        :terms="[
-          { sym: 'P', desc: 'Valor do aporte mensal' },
-        ]"
-      >M = C × (1 + i)ⁿ + P × [((1 + i)ⁿ - 1) / i]</CalcFormulaCard>
-      <p class="jc__small">Os demais valores seguem a mesma definição</p>
-    </CalcSplit>
+        <CalcSplit sanfona>
+          <template #title>O que são Juros Compostos?</template>
+          <div class="jc__prose">
+            <p>Juros compostos são os "juros sobre juros", ou seja, quando você ganha retorno não apenas sobre o capital inicial, mas também sobre os rendimentos acumulados. É o conceito mais poderoso das finanças pessoais e o segredo para construir riqueza a longo prazo.</p>
+            <p>Albert Einstein teria dito que "os juros compostos são a força mais poderosa do universo". E de fato, quando você entende como funcionam, percebe o impacto transformador que podem ter no seu patrimônio.</p>
+          </div>
+        </CalcSplit>
 
-    <CalcBand v-revelar tone="white" title="Quanto Rende R$ 500 por Mês em Juros Compostos? (5, 10, 20 e 30 anos)">
-      <template #dek>
-        <p>A melhor forma de entender o poder dos juros compostos é ver o que acontece com o mesmo aporte em horizontes diferentes. Na tabela abaixo, simulamos R$ 500 investidos por mês a 10% ao ano (taxa próxima da média histórica da bolsa brasileira):</p>
-      </template>
-      <div class="jc__band-body">
-        <CalcTableCard alinhar-numeros
-          tone="cream"
-          :columns="['Prazo', 'Total Investido', 'Montante Final', 'Juros Acumulados', 'Multiplicador']"
-          :rows="horizonRows"
-          :accent-col="2"
-          note="Observe o salto entre 20 e 30 anos: dobrar o tempo triplica o resultado. Esse é o efeito exponencial dos juros compostos, ele não é linear, cresce cada vez mais rápido no final."
-        />
-      </div>
-    </CalcBand>
-
-    <CalcBand v-revelar tone="cream" title="Exemplos Práticos de Juros Compostos">
-      <div class="jc__ex-grid">
-        <div>
-          <h3 class="jc__ex-title">Exemplo 1: Investimento Inicial sem Aportes</h3>
-          <div class="jc__ex-card">
-            <h4 class="jc__h4">Cenário</h4>
-            <ul class="jc__list">
-              <li>Investimento inicial: R$ 10.000</li>
-              <li>Taxa de juros: 10% ao ano</li>
-              <li>Período: 20 anos</li>
-              <li>Sem aportes mensais</li>
-            </ul>
-            <div class="jc__result-box">
-              <p class="jc__result-main">Resultado: R$ 67.275,00</p>
-              <p class="jc__result-sub">Ganho de R$ 57.275 (572% de rentabilidade)</p>
+        <CalcBand sanfona title-tag="h3" title="Por que Investir com Juros Compostos?">
+          <div class="jc__tiles">
+            <div v-for="c in whyCards" :key="c.title" class="jc__tile">
+              <h4 class="jc__h4 jc__h4--accent">{{ c.title }}</h4>
+              <p class="jc__card-p">{{ c.body }}</p>
             </div>
           </div>
-        </div>
-        <div>
-          <h3 class="jc__ex-title">Exemplo 2: Com Aportes Mensais</h3>
-          <div class="jc__ex-card">
-            <h4 class="jc__h4">Cenário</h4>
-            <ul class="jc__list">
-              <li>Investimento inicial: R$ 10.000</li>
-              <li>Aporte mensal: R$ 500</li>
-              <li>Taxa de juros: 10% ao ano</li>
-              <li>Período: 20 anos</li>
-            </ul>
-            <div class="jc__result-box">
-              <p class="jc__result-main">Resultado: R$ 450.192,00</p>
-              <p class="jc__result-sub">Total investido: R$ 130.000 | Ganho: R$ 320.192</p>
+        </CalcBand>
+
+        <CalcSplit sanfona>
+          <template #title>Como Calcular Juros Compostos: Fórmula Completa</template>
+          <template #left>
+            <h3 class="jc__sub">Fórmula Matemática</h3>
+            <p class="jc__sub-p">A fórmula básica dos juros compostos é:</p>
+          </template>
+          <CalcFormulaCard
+            :terms="[
+              { sym: 'M', desc: 'Montante final (valor futuro)' },
+              { sym: 'C', desc: 'Capital inicial' },
+              { sym: 'i', desc: 'Taxa de juros por período' },
+              { sym: 'n', desc: 'Número de períodos' },
+            ]"
+          >M = C × (1 + i)ⁿ</CalcFormulaCard>
+        </CalcSplit>
+
+        <CalcSplit sanfona title-tag="h3" size="sm">
+          <template #title>Com Aportes Mensais</template>
+          <template #dek>
+            <p>Quando você faz aportes regulares, a fórmula se torna um pouco mais complexa:</p>
+          </template>
+          <CalcFormulaCard
+            tone="white"
+            :terms="[
+              { sym: 'P', desc: 'Valor do aporte mensal' },
+            ]"
+          >M = C × (1 + i)ⁿ + P × [((1 + i)ⁿ - 1) / i]</CalcFormulaCard>
+          <p class="jc__small">Os demais valores seguem a mesma definição</p>
+        </CalcSplit>
+
+        <CalcBand sanfona title="Quanto Rende R$ 500 por Mês em Juros Compostos? (5, 10, 20 e 30 anos)">
+          <template #dek>
+            <p>A melhor forma de entender o poder dos juros compostos é ver o que acontece com o mesmo aporte em horizontes diferentes. Na tabela abaixo, simulamos R$ 500 investidos por mês a 10% ao ano (taxa próxima da média histórica da bolsa brasileira):</p>
+          </template>
+          <div class="jc__band-body">
+            <CalcTableCard alinhar-numeros
+              tone="cream"
+              :columns="['Prazo', 'Total Investido', 'Montante Final', 'Juros Acumulados', 'Multiplicador']"
+              :rows="horizonRows"
+              :accent-col="2"
+              note="Observe o salto entre 20 e 30 anos: dobrar o tempo triplica o resultado. Esse é o efeito exponencial dos juros compostos, ele não é linear, cresce cada vez mais rápido no final."
+            />
+          </div>
+        </CalcBand>
+
+        <CalcBand sanfona title="Exemplos Práticos de Juros Compostos">
+          <div class="jc__ex-grid">
+            <div>
+              <h3 class="jc__ex-title">Exemplo 1: Investimento Inicial sem Aportes</h3>
+              <div class="jc__ex-card">
+                <h4 class="jc__h4">Cenário</h4>
+                <ul class="jc__list">
+                  <li>Investimento inicial: R$ 10.000</li>
+                  <li>Taxa de juros: 10% ao ano</li>
+                  <li>Período: 20 anos</li>
+                  <li>Sem aportes mensais</li>
+                </ul>
+                <div class="jc__result-box">
+                  <p class="jc__result-main">Resultado: R$ 67.275,00</p>
+                  <p class="jc__result-sub">Ganho de R$ 57.275 (572% de rentabilidade)</p>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="jc__ex-title">Exemplo 2: Com Aportes Mensais</h3>
+              <div class="jc__ex-card">
+                <h4 class="jc__h4">Cenário</h4>
+                <ul class="jc__list">
+                  <li>Investimento inicial: R$ 10.000</li>
+                  <li>Aporte mensal: R$ 500</li>
+                  <li>Taxa de juros: 10% ao ano</li>
+                  <li>Período: 20 anos</li>
+                </ul>
+                <div class="jc__result-box">
+                  <p class="jc__result-main">Resultado: R$ 450.192,00</p>
+                  <p class="jc__result-sub">Total investido: R$ 130.000 | Ganho: R$ 320.192</p>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <h3 class="jc__ex-title jc__ex-title--center">Exemplo 3: Começando Cedo</h3>
-      <div class="jc__ex-grid">
-        <div class="jc__ex-card">
-          <h4 class="jc__h4 jc__h4--accent">João - Começou aos 25 anos</h4>
-          <ul class="jc__list">
-            <li>Aporte mensal: R$ 500</li>
-            <li>Até os 65 anos (40 anos)</li>
-            <li>Taxa: 10% ao ano</li>
-          </ul>
-          <div class="jc__result-box">
-            <p class="jc__result-main">R$ 3.162.039,00</p>
-            <p class="jc__result-sub">Investido: R$ 240.000</p>
+          <h3 class="jc__ex-title jc__ex-title--center">Exemplo 3: Começando Cedo</h3>
+          <div class="jc__ex-grid">
+            <div class="jc__ex-card">
+              <h4 class="jc__h4 jc__h4--accent">João - Começou aos 25 anos</h4>
+              <ul class="jc__list">
+                <li>Aporte mensal: R$ 500</li>
+                <li>Até os 65 anos (40 anos)</li>
+                <li>Taxa: 10% ao ano</li>
+              </ul>
+              <div class="jc__result-box">
+                <p class="jc__result-main">R$ 3.162.039,00</p>
+                <p class="jc__result-sub">Investido: R$ 240.000</p>
+              </div>
+            </div>
+            <div class="jc__ex-card">
+              <h4 class="jc__h4 jc__h4--negative">Maria - Começou aos 35 anos</h4>
+              <ul class="jc__list">
+                <li>Aporte mensal: R$ 500</li>
+                <li>Até os 65 anos (30 anos)</li>
+                <li>Taxa: 10% ao ano</li>
+              </ul>
+              <div class="jc__result-box jc__result-box--negative">
+                <p class="jc__result-main">R$ 1.130.244,00</p>
+                <p class="jc__result-sub">Investido: R$ 180.000</p>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="jc__ex-card">
-          <h4 class="jc__h4 jc__h4--negative">Maria - Começou aos 35 anos</h4>
-          <ul class="jc__list">
-            <li>Aporte mensal: R$ 500</li>
-            <li>Até os 65 anos (30 anos)</li>
-            <li>Taxa: 10% ao ano</li>
-          </ul>
-          <div class="jc__result-box jc__result-box--negative">
-            <p class="jc__result-main">R$ 1.130.244,00</p>
-            <p class="jc__result-sub">Investido: R$ 180.000</p>
+          <p class="jc__ex-note">João investiu apenas R$ 60.000 a mais, mas terminou com R$ 2 milhões a mais que Maria! Isso é o poder de começar cedo.</p>
+        </CalcBand>
+
+        <CalcBand sanfona title="Juros Simples vs Juros Compostos">
+          <div class="jc__band-body">
+            <CalcTableCard alinhar-numeros
+              tone="cream"
+              :columns="['Característica', 'Juros Simples', 'Juros Compostos']"
+              :rows="simpleVsCompoundRows"
+              :accent-col="2"
+            />
           </div>
-        </div>
-      </div>
-      <p class="jc__ex-note">João investiu apenas R$ 60.000 a mais, mas terminou com R$ 2 milhões a mais que Maria! Isso é o poder de começar cedo.</p>
-    </CalcBand>
+        </CalcBand>
 
-    <CalcBand v-revelar tone="white" title="Juros Simples vs Juros Compostos">
-      <div class="jc__band-body">
-        <CalcTableCard alinhar-numeros
-          tone="cream"
-          :columns="['Característica', 'Juros Simples', 'Juros Compostos']"
-          :rows="simpleVsCompoundRows"
-          :accent-col="2"
+        <CalcBand sanfona title="Poupança vs Juros Compostos: Por Que a Poupança é o Pior Investimento">
+          <template #dek>
+            <p>A poupança rende 70% da Selic + TR (quando Selic está acima ou igual a 8,5%) ou 0,5% ao mês + TR (quando Selic abaixo de 8,5%). Em 2026 com Selic em 12%, poupança rende cerca de 6,5% a.a. Já o Tesouro Selic, considerado o investimento mais seguro do Brasil, rende próximo da Selic integral, ou seja, ~12% a.a. Mesmo após o IR, ainda ganha de longe da poupança.</p>
+          </template>
+          <div class="jc__band-body">
+            <CalcTableCard alinhar-numeros
+              tone="cream"
+              :columns="['Investimento', 'Taxa Bruta', 'Após IR', 'Total em 20 anos', 'Diferença vs Poupança']"
+              :rows="poupancaRows"
+              :accent-col="3"
+              note="Cenário: aporte de R$ 500/mês durante 20 anos. A poupança não acompanha a inflação na maioria dos cenários. Mesmo com a isenção de IR, perde pra Tesouro Selic e CDB com folga."
+            />
+          </div>
+        </CalcBand>
+
+        <CalcBand sanfona title="Como Usar a Calculadora de Juros Compostos">
+          <div class="jc__band-body"><CalcSteps :steps="howToSteps" /></div>
+        </CalcBand>
+
+        <CalcSplit sanfona>
+          <template #title>Tesouro Direto, CDB, LCI e LCA: Onde Aplicar Juros Compostos</template>
+          <template #dek>
+            <p>Os juros compostos só funcionam de verdade quando você aplica em produtos com retorno consistente. Os 4 mais usados no Brasil hoje:</p>
+          </template>
+          <div class="jc__tiles jc__tiles--two">
+            <div v-for="c in productCards" :key="c.title" class="jc__tile">
+              <h4 class="jc__h4 jc__h4--accent">{{ c.title }}</h4>
+              <p class="jc__card-p">{{ c.body }}</p>
+            </div>
+          </div>
+        </CalcSplit>
+      </div>
+
+      <!-- ============ Perguntas: todas no HTML (e no FAQPage), sete à vista ============ -->
+      <CalcPerguntas :items="faqItems">
+        <template #titulo>Perguntas Frequentes sobre Juros Compostos</template>
+      </CalcPerguntas>
+
+      <div class="cpa-sanfonas">
+        <CalcBand sanfona title="Dicas para Maximizar Seus Juros Compostos">
+          <div class="jc__tiles">
+            <div v-for="c in tipCards" :key="c.title" class="jc__tile">
+              <h4 class="jc__h4 jc__h4--accent">{{ c.title }}</h4>
+              <p class="jc__card-p">{{ c.body }}</p>
+            </div>
+          </div>
+        </CalcBand>
+      </div>
+
+      <!-- ============ Rankings, outras calculadoras e a metodologia ============ -->
+      <section class="cpa-secao cpa-fim">
+        <h2 class="cpa-h2">Rankings Relacionados</h2>
+        <div class="cpa-dek">
+          <p>Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p>
+        </div>
+        <div class="cpa-cartoes">
+          <NuxtLink v-for="r in relatedRankings" :key="r.to" :to="r.to" class="cpa-cartao">
+            <h3 class="cpa-cartao__titulo">{{ r.title }}</h3>
+            <p class="cpa-cartao__sub">{{ r.sub }}</p>
+          </NuxtLink>
+        </div>
+      </section>
+
+      <section class="cpa-secao cpa-secao--perto cpa-fim">
+        <h2 class="cpa-h2">Outras Calculadoras</h2>
+        <div class="cpa-cartoes">
+          <NuxtLink to="/calculadora/acoes" class="cpa-cartao">
+            <h3 class="cpa-cartao__titulo">Simulador de Ações</h3>
+            <p class="cpa-cartao__sub">Analise investimentos em ações reais da B3</p>
+          </NuxtLink>
+          <NuxtLink to="/calculadora/planejamento" class="cpa-cartao">
+            <h3 class="cpa-cartao__titulo">Planejamento Patrimonial</h3>
+            <p class="cpa-cartao__sub">Calcule quanto investir para suas metas</p>
+          </NuxtLink>
+        </div>
+
+        <aside class="cpa-nota">
+          <p>Metodologia revisada pela equipe de análise da Aportou</p>
+          <p>
+            Cálculos baseados nas fórmulas oficiais de matemática financeira (M = C × (1 + i)ⁿ) e em médias históricas do mercado brasileiro (CDI, Ibovespa, IPCA). As simulações assumem juros capitalizados mensalmente e reinvestimento integral dos rendimentos.
+          </p>
+          <p>
+            Fontes: <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central do Brasil</a>,
+            <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow">B3 (Brasil, Bolsa, Balcão)</a>,
+            <a href="https://www.ibge.gov.br" target="_blank" rel="noopener nofollow">IBGE</a>.
+          </p>
+        </aside>
+      </section>
+
+      <NuVejaTambem :links="veja" class="cpa-fim" />
+
+      <!-- a faixa azul do fim (dono, 21/10/2026) -->
+      <CalcFaixaCta
+        class="cpa-final"
+        titulo="Quer acompanhar seus investimentos reais?"
+        texto="Cadastre-se na Aportou e monitore sua carteira com análises em tempo real e IA."
+        :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=juros' }"
+        :secundario="{ label: 'Ver mais guias', to: '/guias' }"
+      />
+
+      <!-- o pé: o eyebrow antigo, os chips e a data (texto de sempre) -->
+      <footer class="cpa-pe">
+        <CalcMetaStrip
+          label="Calculadora · Juros Compostos"
+          :chips="['100% gratuito', 'Cálculo instantâneo', 'Gráfico mês a mês', 'Link compartilhável']"
+          :updated="lastUpdatedText"
         />
-      </div>
-    </CalcBand>
-
-    <CalcBand v-revelar tone="white" title="Poupança vs Juros Compostos: Por Que a Poupança é o Pior Investimento">
-      <template #dek>
-        <p>A poupança rende 70% da Selic + TR (quando Selic está acima ou igual a 8,5%) ou 0,5% ao mês + TR (quando Selic abaixo de 8,5%). Em 2026 com Selic em 12%, poupança rende cerca de 6,5% a.a. Já o Tesouro Selic, considerado o investimento mais seguro do Brasil, rende próximo da Selic integral, ou seja, ~12% a.a. Mesmo após o IR, ainda ganha de longe da poupança.</p>
-      </template>
-      <div class="jc__band-body">
-        <CalcTableCard alinhar-numeros
-          tone="cream"
-          :columns="['Investimento', 'Taxa Bruta', 'Após IR', 'Total em 20 anos', 'Diferença vs Poupança']"
-          :rows="poupancaRows"
-          :accent-col="3"
-          note="Cenário: aporte de R$ 500/mês durante 20 anos. A poupança não acompanha a inflação na maioria dos cenários. Mesmo com a isenção de IR, perde pra Tesouro Selic e CDB com folga."
-        />
-      </div>
-    </CalcBand>
-
-    <!-- ============ Como usar (anatomia EXATA do design: banda creme + card branco de steps) ============ -->
-    <CalcBand v-revelar tone="cream" title="Como Usar a Calculadora de Juros Compostos">
-      <div class="jc__band-body"><CalcSteps :steps="howToSteps" /></div>
-    </CalcBand>
-
-    <!-- ============ Onde aplicar (split: título à esquerda, tiles à direita) ============ -->
-    <CalcSplit v-revelar tone="white">
-      <template #title>Tesouro Direto, CDB, LCI e LCA: Onde Aplicar Juros Compostos</template>
-      <template #dek>
-        <p>Os juros compostos só funcionam de verdade quando você aplica em produtos com retorno consistente. Os 4 mais usados no Brasil hoje:</p>
-      </template>
-      <div class="jc__tiles jc__tiles--two">
-        <div v-for="c in productCards" :key="c.title" class="jc__tile">
-          <h4 class="jc__h4 jc__h4--accent">{{ c.title }}</h4>
-          <p class="jc__card-p">{{ c.body }}</p>
-        </div>
-      </div>
-    </CalcSplit>
-
-    <!-- ============ FAQ (anatomia EXATA do design: banda creme, cards brancos, pill IA) ============ -->
-    <CalcSplit v-revelar tone="cream" wide>
-      <template #title>Perguntas Frequentes sobre Juros Compostos</template>
-      <template #left>
-        <CalcPerguntarIa />
-      </template>
-      <NuFaqAccordion :items="faqItems" surface="white" />
-    </CalcSplit>
-
-    <!-- ============ Dicas (texto verbatim) ============ -->
-    <CalcBand v-revelar tone="white" title="Dicas para Maximizar Seus Juros Compostos">
-      <div class="jc__tiles">
-        <div v-for="c in tipCards" :key="c.title" class="jc__tile">
-          <h4 class="jc__h4 jc__h4--accent">{{ c.title }}</h4>
-          <p class="jc__card-p">{{ c.body }}</p>
-        </div>
-      </div>
-    </CalcBand>
-
-    <!-- ============ Rankings + outras calculadoras + E-E-A-T + CTA ============ -->
-    <CalcBand v-revelar tone="cream" title="Rankings Relacionados">
-      <template #dek>
-        <p>Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p>
-      </template>
-      <div class="jc__grid-cards">
-        <NuxtLink v-for="r in relatedRankings" :key="r.to" :to="r.to" class="jc__card-link">
-          <h3 class="jc__card-link-title">{{ r.title }}</h3>
-          <p class="jc__card-p">{{ r.sub }}</p>
-        </NuxtLink>
-      </div>
-    </CalcBand>
-
-    <CalcBand v-revelar tone="cream" title="Outras Calculadoras">
-      <div class="jc__grid-cards">
-        <NuxtLink to="/calculadora/acoes" class="jc__card-link">
-          <h3 class="jc__card-link-title">Simulador de Ações</h3>
-          <p class="jc__card-p">Analise investimentos em ações reais da B3</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/planejamento" class="jc__card-link">
-          <h3 class="jc__card-link-title">Planejamento Patrimonial</h3>
-          <p class="jc__card-p">Calcule quanto investir para suas metas</p>
-        </NuxtLink>
-      </div>
-
-      <aside class="jc__eeat">
-        <p class="jc__eeat-title">Metodologia revisada pela equipe de análise da Aportou</p>
-        <p class="jc__eeat-p">
-          Cálculos baseados nas fórmulas oficiais de matemática financeira (M = C × (1 + i)ⁿ) e em médias históricas do mercado brasileiro (CDI, Ibovespa, IPCA). As simulações assumem juros capitalizados mensalmente e reinvestimento integral dos rendimentos.
-        </p>
-        <p class="jc__eeat-small">
-          Fontes: <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow" class="jc__link">Banco Central do Brasil</a>,
-          <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow" class="jc__link">B3 (Brasil, Bolsa, Balcão)</a>,
-          <a href="https://www.ibge.gov.br" target="_blank" rel="noopener nofollow" class="jc__link">IBGE</a>.
-        </p>
-      </aside>
-    </CalcBand>
-
-    <NuVejaTambem :links="veja" />
-
-    <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
-    <CalcFaixaCta
-      titulo="Quer acompanhar seus investimentos reais?"
-      texto="Cadastre-se na Aportou e monitore sua carteira com análises em tempo real e IA."
-      :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=juros' }"
-      :secundario="{ label: 'Ver mais guias', to: '/guias' }"
-    />
+      </footer>
+    </div>
   </div>
 </template>
 

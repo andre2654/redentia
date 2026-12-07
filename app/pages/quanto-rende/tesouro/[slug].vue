@@ -7,7 +7,12 @@
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,80}$/
 
+// Site novo (07/12/2026, ZPrecoTeto/C5Calc): o número principal da conta vai
+// grande no topo azul, o campo do valor no cartão encaixado, a conversa logo
+// abaixo. A conta é a mesma (contaTesouro).
 definePageMeta({
+  azul: true,
+  conversaPropria: true,
   middleware: [
     (to) => {
       const raw = String(to.params.slug ?? '')
@@ -125,6 +130,33 @@ const trilha = computed(() => [
 ])
 const veja = linksVejaTambem({ pagina: 'tesouro' })
 
+// ——— o número do azul e a conversa: o último cartão da conta (o líquido, o ganho real ou a taxa) ———
+const numeroDoAzul = computed(() => {
+  const principal = cards.value[cards.value.length - 1]
+  if (!principal) return null
+  return {
+    legenda: `${dinheiroFmt(valor.value)} no ${titulo.value.nome}. ${principal.rotulo}:`,
+    valor: principal.valor,
+    selo: `Taxa de hoje: ${titulo.value.taxaRotulo}`,
+    explica: principal.fonte,
+  }
+})
+const perguntaDoAzul = computed(() => `Como funciona a conta do ${titulo.value.nome} com ${dinheiroFmt(valor.value)}?`)
+const contextoDoAzul = computed(() => contextoDaConta(
+  `quanto-rende-tesouro-${slug}-${valor.value}`,
+  `Quanto rende o ${titulo.value.nome}`,
+  `/quanto-rende/tesouro/${slug}`,
+  [
+    `Quanto rende o ${titulo.value.nome} na Aportou: ${dinheiroFmt(valor.value)}, taxa de hoje ${titulo.value.taxaRotulo}.`,
+    cards.value.map((c) => `${c.rotulo}: ${c.valor}`).join('; ') + '.',
+    formula.value,
+  ],
+))
+const sugestoesDoAzul = [
+  { texto: 'Como o IR muda com o prazo?' },
+  { texto: 'O que acontece se eu vender antes do vencimento?' },
+]
+
 if (data.value) {
   usePageSeo({
     title: titulo.value.seo.title,
@@ -138,59 +170,64 @@ if (data.value) {
 
 <template>
   <div v-if="data && conta">
-    <NuPageHero
-      eyebrow="Tesouro Direto"
-      :subtitle="`Taxa de hoje: ${titulo.taxaRotulo}. ${titulo.fonteTaxa}`"
+    <!-- ============ O número da conta no azul, o valor no cartão encaixado e a conversa ============ -->
+    <CalcPaginaAzul
+      section-id="aplique" :trilha="trilha" :numero="numeroDoAzul"
+      :pergunta="perguntaDoAzul" :contexto="contextoDoAzul" :sugestoes="sugestoesDoAzul"
+      titulo-conversa="Ficou com dúvida sobre o título? Pergunte."
     >
-      <template #trilha><NuTrilha :crumbs="trilha" /></template>
-      <template #title>Quanto rende o {{ titulo.nome }}.</template>
-    </NuPageHero>
-
-    <CalcBand tone="white" title="Aplique um valor.">
-      <template #dek>
-        <p>O padrão é R$ 1.000. A conta usa a taxa anual do título e o prazo em dias corridos dividido por 365. Não é o preço unitário.</p>
+      <template #h1>Quanto rende o {{ titulo.nome }}.</template>
+      <template #apoio>Tesouro Direto · {{ `Taxa de hoje: ${titulo.taxaRotulo}. ${titulo.fonteTaxa}` }}</template>
+      <template #frase>
+        <h2 class="qrt__h2">Aplique um valor.</h2>
+        <p class="qrt__dek">O padrão é R$ 1.000. A conta usa a taxa anual do título e o prazo em dias corridos dividido por 365. Não é o preço unitário.</p>
+        <QuantoRendePainel v-model="valor" :cards="cards" aviso="A conta descreve a taxa de hoje. Não é recomendação de compra ou venda." class="qrt__painel">
+          <p>{{ formula }}</p>
+          <p v-if="titulo.precoCompraFmt">
+            O preço unitário de compra é {{ titulo.precoCompraFmt }}. Ele não entra nesta conta. {{ titulo.fonteTaxa }}
+          </p>
+          <p v-if="titulo.referenciaFmt && titulo.referenciaRotulo && conta.tipo !== 'selic'">
+            {{ titulo.referenciaRotulo }}: {{ titulo.referenciaFmt }}. A página não projeta esse índice para a frente. {{ titulo.fonteReferencia }}
+          </p>
+          <p class="qrt__lei">
+            O IR incide sobre o rendimento, não sobre o valor aplicado, pelas alíquotas do <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033compilado.htm" target="_blank" rel="noopener noreferrer">art. 1º da Lei 11.033/2004</a>: 22,5% até 180 dias, 20% de 181 a 360 dias, 17,5% de 361 a 720 dias e 15% acima de 720 dias.
+            O IOF do resgate, da cessão ou da repactuação de renda fixa segue o prazo e fica limitado ao rendimento, pela tabela do anexo do <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener noreferrer">art. 32 do Decreto 6.306/2007</a>.
+            Esta página não aplica essa tabela do IOF. A custódia da B3 não entra na conta.
+          </p>
+        </QuantoRendePainel>
       </template>
-      <QuantoRendePainel v-model="valor" :cards="cards" aviso="A conta descreve a taxa de hoje. Não é recomendação de compra ou venda.">
-        <p>{{ formula }}</p>
-        <p v-if="titulo.precoCompraFmt">
-          O preço unitário de compra é {{ titulo.precoCompraFmt }}. Ele não entra nesta conta. {{ titulo.fonteTaxa }}
-        </p>
-        <p v-if="titulo.referenciaFmt && titulo.referenciaRotulo && conta.tipo !== 'selic'">
-          {{ titulo.referenciaRotulo }}: {{ titulo.referenciaFmt }}. A página não projeta esse índice para a frente. {{ titulo.fonteReferencia }}
-        </p>
-        <p class="qrt__lei">
-          O IR incide sobre o rendimento, não sobre o valor aplicado, pelas alíquotas do <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033compilado.htm" target="_blank" rel="noopener noreferrer">art. 1º da Lei 11.033/2004</a>: 22,5% até 180 dias, 20% de 181 a 360 dias, 17,5% de 361 a 720 dias e 15% acima de 720 dias.
-          O IOF do resgate, da cessão ou da repactuação de renda fixa segue o prazo e fica limitado ao rendimento, pela tabela do anexo do <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener noreferrer">art. 32 do Decreto 6.306/2007</a>.
-          Esta página não aplica essa tabela do IOF. A custódia da B3 não entra na conta.
-        </p>
-      </QuantoRendePainel>
-    </CalcBand>
+    </CalcPaginaAzul>
 
-    <CalcSplit tone="cream" wide>
-      <template #title>Perguntas sobre este título.</template>
-      <p class="qrt__nota">As respostas usam R$ 1.000. O campo acima recalcula os números.</p>
-      <NuFaqAccordion :items="titulo.faq" surface="white" />
-    </CalcSplit>
+    <div class="cpa-corpo">
+      <CalcPerguntas :items="titulo.faq">
+        <template #titulo>Perguntas sobre este título.</template>
+        <template #dek><p class="qrt__nota">As respostas usam R$ 1.000. O campo acima recalcula os números.</p></template>
+      </CalcPerguntas>
 
-    <CalcBand tone="white" title="Continue a leitura.">
-      <div v-revelar="{ alvo: 'filhos' }" class="qrt__links">
-        <NuxtLink :to="`/tesouro/${slug}`" class="qrt__link">
-          <h3>{{ titulo.nome }}</h3>
-          <p>Taxa, preço de compra e de venda, e o histórico do título.</p>
-          <span class="qrt__link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-        </NuxtLink>
-        <NuxtLink to="/tesouro" class="qrt__link">
-          <h3>Tesouro Direto hoje</h3>
-          <p>As taxas de todos os títulos, da mesma fonte.</p>
-          <span class="qrt__link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-        </NuxtLink>
-      </div>
-    </CalcBand>
-    <NuVejaTambem :links="veja" />
+      <section class="cpa-secao cpa-fim">
+        <h2 class="cpa-h2">Continue a leitura.</h2>
+        <div class="cpa-cartoes">
+          <NuxtLink :to="`/tesouro/${slug}`" class="cpa-cartao">
+            <h3 class="cpa-cartao__titulo">{{ titulo.nome }}</h3>
+            <p class="cpa-cartao__sub">Taxa, preço de compra e de venda, e o histórico do título.</p>
+            <span class="qrt__link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
+          </NuxtLink>
+          <NuxtLink to="/tesouro" class="cpa-cartao">
+            <h3 class="cpa-cartao__titulo">Tesouro Direto hoje</h3>
+            <p class="cpa-cartao__sub">As taxas de todos os títulos, da mesma fonte.</p>
+            <span class="qrt__link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
+          </NuxtLink>
+        </div>
+      </section>
+      <NuVejaTambem :links="veja" class="cpa-fim" />
+    </div>
   </div>
 </template>
 
 <style scoped>
+.qrt__h2 { margin: 0; color: var(--nu-ink); font-size: 22px; font-weight: var(--nu-w-display); letter-spacing: -0.02em; }
+.qrt__dek { margin: 8px 0 0; max-width: 760px; color: var(--nu-gray); font-size: 15px; line-height: 1.55; }
+.qrt__painel.qr { max-width: none; margin-top: 20px; }
 .qrt__lei {
   margin: 0; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto);
   line-height: 1.55; max-width: 72ch; overflow-wrap: anywhere;
@@ -200,33 +237,8 @@ if (data.value) {
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); transition: text-decoration-color var(--nu-dur-media) var(--nu-ease-cor);
 }
 .qrt__lei a:hover { text-decoration-color: currentColor; }
-.qrt__nota {
-  margin: 0 0 16px; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); line-height: 1.5;
-}
-.qrt__links {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 16px; margin-top: clamp(32px, 4vw, 40px); max-width: 880px; margin-left: auto; margin-right: auto;
-}
-/* o cartão inteiro é o clique: sobe 2px e a sombra cresce no hover, afunda ao apertar, anel de 3px no foco */
-.qrt__link {
-  background: var(--nu-card); border-radius: var(--nu-r-panel); padding: 24px; box-shadow: var(--nu-shadow-quente);
-  display: flex; flex-direction: column; gap: 8px; min-width: 0;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.qrt__link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.qrt__link:hover h3 { color: var(--nu-blue-text); }
-.qrt__link:active { transform: scale(.995); transition-duration: var(--nu-dur-rapida); }
-.qrt__link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { .qrt__link { transition: none; } .qrt__link:hover, .qrt__link:active { transform: none; } }
-.qrt__link h3 {
-  margin: 0; color: var(--nu-ink); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo);
-  overflow-wrap: anywhere; transition: color var(--nu-dur-media) var(--nu-ease-cor);
-}
-.qrt__link p {
-  margin: 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5;
-}
-.qrt__link-ir { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 12px; color: var(--nu-blue-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
+.qrt__nota { margin: 0; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); line-height: 1.5; }
+.qrt__link-ir { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--nu-blue-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
 .qrt__link-ir svg { transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
-.qrt__link:hover .qrt__link-ir svg { transform: translateX(3px); }
-@media (prefers-reduced-motion: reduce) { .qrt__link-ir svg, .qrt__link h3 { transition: none; } .qrt__link:hover .qrt__link-ir svg { transform: none; } }
+.cpa-cartao:hover .qrt__link-ir svg { transform: translateX(3px); }
 </style>

@@ -167,14 +167,14 @@ const gestos = useGestoDaPagina()
 .agm__outros-rot { margin-right: 8px; font-size: 15px; font-weight: var(--nu-w-forte); color: var(--nu-ink); }
 .agm__chip {
   display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: var(--nu-r-pill);
-  border: 1px solid #E6D9C6; background: var(--nu-white); color: var(--nu-gray-3); font-size: 14px; font-weight: var(--nu-w-forte);
+  border: 1px solid var(--nu-cream-line); background: var(--nu-white); color: var(--nu-gray-3); font-size: 14px; font-weight: var(--nu-w-forte);
   white-space: nowrap; text-decoration: none;
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor);
 }
-.agm__chip:hover { background: #FAF6F0; color: var(--nu-ink); }
+.agm__chip:hover { background: var(--nu-conversa-chip); color: var(--nu-ink); }
 .agm__chip:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 
-.agm__sobre { margin-top: 36px; border-top: 1px solid #E6D9C6; }
+.agm__sobre { margin-top: 36px; border-top: 1px solid var(--nu-cream-line); }
 .agm__sobre summary {
   display: flex; align-items: center; justify-content: space-between; min-height: 48px; cursor: pointer; list-style: none;
   font-size: 15px; font-weight: var(--nu-w-forte); color: var(--nu-ink); border-radius: 6px;
@@ -189,7 +189,7 @@ const gestos = useGestoDaPagina()
 .agm__olho { font-size: 13px !important; font-weight: var(--nu-w-forte); color: var(--nu-ink) !important; }
 
 .agm__rodape {
-  display: flex; justify-content: space-between; gap: 24px; margin: 24px 0 40px; padding-top: 18px; border-top: 1px solid #E6D9C6;
+  display: flex; justify-content: space-between; gap: 24px; margin: 24px 0 40px; padding-top: 18px; border-top: 1px solid var(--nu-cream-line);
   font-size: 13px; color: var(--nu-gray-3);
 }
 .agm__fixo { display: none; }
@@ -204,7 +204,7 @@ const gestos = useGestoDaPagina()
   .agm__rodape { flex-direction: column; gap: 4px; margin: 24px 0 18px; font-size: 12px; line-height: 1.45; }
   .agm__fixo {
     display: block; position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 5;
-    padding: 10px var(--nu-coluna); background: rgba(249, 243, 236, .92); border-top: 1px solid #E6D9C6;
+    padding: 10px var(--nu-coluna); background: rgba(249, 243, 236, .92); border-top: 1px solid var(--nu-cream-line);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   }
   .agm__fixo-botao {

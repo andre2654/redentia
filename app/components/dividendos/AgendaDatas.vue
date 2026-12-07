@@ -94,14 +94,14 @@ const conta = computed(() => {
 .agds__valor { margin: 22px 0 0; font-size: 34px; font-weight: var(--nu-w-medio); letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums; }
 .agds__valor span { font-size: 16px; letter-spacing: 0; color: var(--nu-gray-3); }
 .agds__trilho { position: relative; margin-top: 26px; }
-.agds__fio { position: absolute; left: 7px; right: 7px; top: 6px; height: 2px; background: #E6D9C6; }
+.agds__fio { position: absolute; left: 7px; right: 7px; top: 6px; height: 2px; background: var(--nu-cream-line); }
 .agds__marcos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .agds__marcos li { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .agds__ponto { position: relative; z-index: 1; width: 14px; height: 14px; margin-bottom: 8px; border-radius: 999px; background: var(--nu-ink); }
 .agds__ponto--vazio { background: var(--nu-white); border: 2px solid var(--nu-ink); box-sizing: border-box; }
 .agds__rot { font-size: 13px; color: var(--nu-gray-3); }
 .agds__dia { font-size: 17px; font-weight: var(--nu-w-forte); letter-spacing: -0.01em; }
-.agds__conta { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid #F1E8DB; font-size: 15px; line-height: 1.55; color: var(--nu-gray-3); }
+.agds__conta { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--nu-band); font-size: 15px; line-height: 1.55; color: var(--nu-gray-3); }
 .agds__link {
   display: inline-flex; align-items: center; gap: 2px; margin-top: 14px; font-size: 14px; font-weight: var(--nu-w-forte);
   color: var(--nu-ink); text-decoration: none; border-radius: 6px;

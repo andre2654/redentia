@@ -517,6 +517,12 @@
   --nu-parar-sombra: 0 0 0 4px rgba(17, 24, 39, 0.08);
   --nu-whatsapp-fundo: #DDF2E3;     /* a bolinha verde do ícone (= --nu-green-bg) */
   --nu-whatsapp-tinta: #18703A;
+  --nu-busca-anel: 0 0 0 3px rgba(37, 99, 235, 0.14);   /* o "Buscar ⌘K" aceso na /busca (Y1Busca) */
+
+  /* as cores que as telas do site novo repetiam em hex (07/12/2026) */
+  --nu-linha-marcada: #F3EBDF;      /* a linha escolhida de uma lista (busca, tabela da carteira) e o fio entre linhas */
+  --nu-cartao-fio: #EFE5D7;         /* o fio de dentro dos cartões brancos (cabeçalho de tabela, linhas da prévia) */
+  --nu-ciano: #62C8FF;              /* o ciano do anel da conversa, nas bolinhas da Aportou (gradiente com --nu-blue) */
 
   /* As alturas que o header e a régua publicavam (--nuh-h, --nut-h): a moldura
      nova não tem barra presa no topo (a lateral fica ao lado, e o topo fino do

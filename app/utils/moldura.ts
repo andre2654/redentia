@@ -52,7 +52,7 @@ const CALCULADORAS: ItemDaMoldura = {
   rotulo: 'Calculadoras', to: '/calculadoras', icone: 'calculadoras',
   tambem: ['/calculadora/', '/quanto-rende', '/planilha', '/imposto-de-renda'],
 }
-const RANKINGS: ItemDaMoldura = { rotulo: 'Rankings', to: '/rankings', icone: 'rankings', tambem: ['/ranking/', '/acoes-que-pagam-dividendos'] }
+const RANKINGS: ItemDaMoldura = { rotulo: 'Rankings', to: '/rankings', icone: 'rankings', tambem: ['/rankings/', '/ranking/', '/acoes-que-pagam-dividendos', '/acoes-que-pagam-dividendos-mensais'] }
 /**
  * "Mercado" não tem página própria (o /mercado virou a home em 07/2026). O item
  * leva ao mapa da bolsa por setor e acende em tudo o que é dado de mercado: o

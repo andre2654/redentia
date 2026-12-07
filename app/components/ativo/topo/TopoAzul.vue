@@ -11,8 +11,9 @@
 // O que o topo antigo tinha e não está no esboço continua aqui, sem mudar o
 // HTML do servidor: a troca de código ("EMBR3 agora negocia como EMBJ3"), a
 // posição de quem tem o papel, o compartilhar, a legenda contra o IBOV e a
-// dica do arrasto. O TopoBolsa ficou no repositório (a capa do maximizar,
-// EspiarCapa, ainda mede por ele).
+// dica do arrasto. A capa do maximizar (EspiarCapa) usa as medidas daqui:
+// mudou aqui, muda lá (o teste abrir-ativo confere). Pelo maximizar a página
+// chega por baixo da capa e não refaz a entrada dos blocos (capaDoMaximizar).
 import type { AcaoPayload, AcaoRange, AcaoSeriesPair } from '~/types/acao'
 import type { AcaoPosition } from '~/composables/useAcao'
 import type { LeituraDoGrafico, LegendaItem } from '~/utils/ativoDirecoes'
@@ -38,6 +39,8 @@ const props = defineProps<{
 const emit = defineEmits<{ periodo: [AcaoRange] }>()
 
 const { perfil } = useMoldura()
+// chegou pelo maximizar da janelinha: a capa já mostrou o topo, sem entrar de novo (só no cliente)
+const daCapa = import.meta.client && capaDoMaximizar()
 const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
 const leitura = ref<LeituraDoGrafico | null>(null)
 const preco = computed(() => leitura.value?.preco ?? props.a.hero.priceFmt)
@@ -81,7 +84,7 @@ async function compartilhar() {
 </script>
 
 <template>
-  <NuAzul :rotulo="`Cotação de ${t}`" compacto topo-no-celular class="taz">
+  <NuAzul :rotulo="`Cotação de ${t}`" compacto topo-no-celular class="taz" :class="{ 'taz--da-capa': daCapa }">
     <template #linha-topo>
       <nav aria-label="Você está em" class="taz__trilha">
         <NuxtLink to="/">Início</NuxtLink>
@@ -180,7 +183,9 @@ async function compartilhar() {
 
 <style scoped>
 /* A1Ativo: as medidas, cores e pesos do quadro (o 1080 da coluna, o preço de
-   124px com o R$ de 48, o lado de 470px, o botão branco de 50px, a linha de 172px) */
+   124px com o R$ de 48, o lado de 470px, o botão branco de 50px, a linha de 172px).
+   O preço e o lado seguem a coluna do azul (cqi, o .naz__dentro é contêiner):
+   entre 1024 e ~1300px a lateral come 264px e, em px fixos, o lado cobria o preço */
 .taz__trilha { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: var(--nu-w-medio); color: var(--nu-azul-apoio); }
 .taz__trilha svg { color: var(--nu-blue-pale); flex: none; }
 .taz__aqui { color: var(--nu-white); }
@@ -193,13 +198,13 @@ async function compartilhar() {
 .taz__logo--img { width: 56px; height: 56px; object-fit: cover; background: var(--nu-white); }
 /* a sombra do número vai no bloco (drop-shadow): no texto, cada casa do TopoPreco a cortaria em caixas */
 .taz__preco { margin: 0; display: flex; align-items: flex-start; line-height: .86; font-weight: var(--nu-w-medio); color: var(--nu-white); filter: drop-shadow(0 18px 50px rgba(8, 24, 90, .35)); white-space: nowrap; }
-.taz__moeda { font-size: 48px; letter-spacing: -0.03em; margin-top: 10px; margin-right: 12px; }
-.taz__preco :deep(.tpr) { font-size: 124px; letter-spacing: -0.045em; }
-.taz__preco--longo :deep(.tpr) { font-size: 92px; }
+.taz__moeda { font-size: clamp(26px, 4.45cqi, 48px); letter-spacing: -0.03em; margin-top: 10px; margin-right: 12px; }
+.taz__preco :deep(.tpr) { font-size: clamp(68px, 11.5cqi, 124px); letter-spacing: -0.045em; }
+.taz__preco--longo :deep(.tpr) { font-size: clamp(52px, 8.5cqi, 92px); }
 /* cada casa do TopoPreco corta o que sai da caixa: a folga volta por dentro (a letra apertada passa da caixa) */
 .taz__preco :deep(.tpr__casa) { padding: .1em .03em; margin: -.1em -.03em; }
 
-.taz__lado { width: 470px; max-width: 100%; display: flex; flex-direction: column; gap: 14px; padding-bottom: 4px; }
+.taz__lado { width: min(470px, 44cqi); max-width: 100%; display: flex; flex-direction: column; gap: 14px; padding-bottom: 4px; }
 .taz__dia { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; min-height: 22px; margin: 0; font-size: 16px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
 .taz__dia-meta { font-size: 13.5px; font-weight: var(--nu-w-texto); color: var(--nu-azul-apoio); }
 .taz__alta { color: var(--nu-azul-alta); }
@@ -274,6 +279,7 @@ async function compartilhar() {
   /* o lado ocupa a coluna: o botão de seguir vai de ponta a ponta */
   .taz :deep(.naz__lado) { align-self: stretch; }
 }
+.taz--da-capa :deep(.nu-t4-in), .taz--da-capa :deep(.nu-t4-num), .taz--da-capa :deep(.nu-t4-fade) { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .taz__botao { transition: none; }
   .taz__botao:active { transform: none; }

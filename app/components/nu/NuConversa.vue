@@ -24,6 +24,12 @@
  *   sugestoes   { texto, ticker?, icone? }[] embaixo (caixa) ou ao lado (linha); false tira.
  *               Padrão: as da rota (sugestoesDaRota), com a logo do ativo quando há ticker
  *   whatsapp    mostra o "Continuar no WhatsApp" (padrão true)
+ *   valor       o texto do campo (v-model:valor). Sem v-model, :valor só põe um texto
+ *               inicial; com v-model a página acompanha o que a pessoa escreve (a
+ *               preço teto escreve a pergunta do resultado depois de montar)
+ *   sugestoesNoCelular  pilha (uma por linha, A1Ativo_cel, ZPrecoTeto_cel) | fileira
+ *               (uma linha que rola, ZHomeLogada_cel, D1Dividendos_cel). Padrão: fileira
+ *               na encaixada, pilha no resto
  *
  * Enviar segue o contrato do chat (useChatPainel.perguntar): sem conta, a folha
  * de conta com a pergunta guardada; conta sem assinatura, o quiz (ChatPainel);
@@ -53,7 +59,11 @@ const props = withDefaults(defineProps<{
   exemplos?: string[]
   sugestoes?: SugestaoDaConversa[] | false
   whatsapp?: boolean
-}>(), { variante: 'caixa', encaixada: false, largura: 820, contexto: null, placeholder: undefined, exemplos: () => [], sugestoes: undefined, whatsapp: true })
+  sugestoesNoCelular?: 'pilha' | 'fileira'
+}>(), { variante: 'caixa', encaixada: false, largura: 820, contexto: null, placeholder: undefined, exemplos: () => [], sugestoes: undefined, whatsapp: true, sugestoesNoCelular: undefined })
+/** o texto do campo: v-model:valor (ou :valor, só o texto inicial) */
+const texto = defineModel<string>('valor', { default: '' })
+const pilha = computed(() => (props.sugestoesNoCelular ?? (props.encaixada ? 'fileira' : 'pilha')) === 'pilha')
 
 const route = useRoute()
 const painel = useChatPainel()
@@ -89,7 +99,6 @@ const bancos = computed(() => connections.value.slice(0, 3).map((c) => siglaDaIn
 function escolher(id: string) { escolhida.value = id; seletorAberto.value = false }
 
 /* ——— o campo ——— */
-const texto = ref('')
 const focado = ref(false)
 const campo = ref<HTMLInputElement | null>(null)
 const raiz = ref<HTMLElement | null>(null)
@@ -133,7 +142,7 @@ const listaDeSugestoes = computed<SugestaoDaConversa[]>(() => {
 
 <template>
   <div
-    ref="raiz" class="ncv" :class="[`ncv--${variante}`, { 'ncv--encaixada': encaixada, 'ncv--foco': focado }]"
+    ref="raiz" class="ncv" :class="[`ncv--${variante}`, { 'ncv--encaixada': encaixada, 'ncv--foco': focado, 'ncv--pilha': pilha }]"
     :style="{ '--ncv-largura': `${largura}px` }"
   >
     <div class="ncv__lugar nu-t4-in" style="animation-delay: .35s">
@@ -353,6 +362,9 @@ const listaDeSugestoes = computed<SugestaoDaConversa[]>(() => {
   .ncv__enviar { width: 44px; height: 44px; }
   .ncv__sugs { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; margin: 16px -20px 0; padding: 0 20px 4px; scrollbar-width: none; }
   .ncv__sug { height: 44px; border-radius: 16px; font-size: 15px; }
+  /* a pilha dos _cel (A1Ativo, ZPrecoTeto): uma por linha, do tamanho do texto, sem passar da coluna */
+  .ncv--pilha .ncv__sugs { flex-direction: column; align-items: flex-start; overflow: visible; margin: 14px 0 0; padding: 0; gap: 10px; }
+  .ncv--pilha .ncv__sug { max-width: 100%; height: auto; min-height: 44px; padding-block: 8px; white-space: normal; text-align: left; line-height: 1.3; }
   .ncv--linha { flex-direction: column; align-items: stretch; }
   .ncv--linha .ncv__miolo { height: 56px; padding: 0 6px 0 8px; }
   .ncv--linha .ncv__mais { width: 36px; height: 36px; }

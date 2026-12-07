@@ -29,14 +29,14 @@ const id = useId()
 }
 .agv__link {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0;
-  border-bottom: 1px solid #F1E8DB; color: var(--nu-ink); text-decoration: none;
+  border-bottom: 1px solid var(--nu-band); color: var(--nu-ink); text-decoration: none;
 }
 .agv__link:last-child { border-bottom: 0; }
 .agv__link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: 8px; }
 .agv__txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .agv__titulo { font-size: 15px; font-weight: var(--nu-w-forte); }
 .agv__frase { font-size: 13.5px; color: var(--nu-gray-3); }
-.agv__link svg { flex: none; color: #6B7280; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
+.agv__link svg { flex: none; color: var(--nu-placeholder); transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
 .agv__link:hover .agv__titulo { color: var(--nu-blue-text); }
 .agv__link:hover svg { transform: translateX(2px); color: var(--nu-ink); }
 @media (max-width: 1023px) {

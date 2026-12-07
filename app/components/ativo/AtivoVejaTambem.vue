@@ -22,8 +22,9 @@ const resto = computed(() => (props.visiveis ? todos.value.slice(props.visiveis)
 </script>
 
 <template>
-  <nav v-if="links.length" class="avt" aria-labelledby="avt-r">
-    <h2 id="avt-r" class="avt__r">Veja também</h2>
+  <!-- o rótulo é <p>, não título: o bloco mora no fim de muitas páginas (NuVejaTambem) e não soma um H2 a elas -->
+  <nav v-if="links.length" class="avt" aria-label="Veja também">
+    <p class="avt__r">Veja também</p>
     <ul class="avt__lista">
       <li v-for="l in itens" :key="l.href">
         <NuxtLink :to="l.href" class="avt__item">

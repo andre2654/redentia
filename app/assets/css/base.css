@@ -166,7 +166,7 @@ a:hover { color: inherit; }
 .nu-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ——— A moldura nova (07/12/2026): as entradas do bloco azul e da conversa ———
-   Os keyframes dos quadros (t4in, t4num, t4draw, t4pop, t4pulse, t4glow; cvspin,
+   Os keyframes dos quadros (t4in, t4num, t4draw, t4pop, t4pulse, t4glow, t4tick; cvspin,
    cvblink, cvswap, cvsend), com prefixo para não colidir. As classes .nu-t4-* e
    .nu-cv-* são as dos quadros, com a mesma curva e o mesmo tempo; o atraso vem de
    quem usa (style="animation-delay: .45s"). Tudo é CSS que começa no load: o
@@ -179,6 +179,7 @@ a:hover { color: inherit; }
 @keyframes nu-t4pop { from { opacity: 0; transform: translateY(6px) scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes nu-t4pulse { 0% { transform: scale(1); opacity: .6; } 70% { transform: scale(3.4); opacity: 0; } 100% { transform: scale(3.4); opacity: 0; } }
 @keyframes nu-t4glow { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: .95; transform: scale(1.06); } }
+@keyframes nu-t4tick { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
 @keyframes nu-cvspin { to { transform: rotate(1turn); } }
 @keyframes nu-cvblink { 0%, 48% { opacity: 1; } 52%, 100% { opacity: 0; } }
 @keyframes nu-cvswap { 0%, 27% { transform: translateY(0); } 33%, 60% { transform: translateY(-25%); } 66%, 93% { transform: translateY(-50%); } 100% { transform: translateY(-75%); } }
@@ -190,11 +191,13 @@ a:hover { color: inherit; }
 .nu-t4-pop { animation: nu-t4pop .55s cubic-bezier(.2, .8, .2, 1) both; }
 .nu-t4-pulse { animation: nu-t4pulse 2.4s cubic-bezier(.2, .8, .2, 1) 3.2s infinite; }
 .nu-t4-glow { animation: nu-t4glow 6s ease-in-out infinite; }
+/* os tracinhos que sobem do pé (a régua do R1Rankings); o atraso de cada um vem de quem usa */
+.nu-t4-tick { transform-origin: 50% 100%; animation: nu-t4tick .5s cubic-bezier(.2, .8, .2, 1) both; }
 .nu-cv-spin { animation: nu-cvspin 7s linear infinite; }
 .nu-cv-caret { animation: nu-cvblink 1.05s steps(1) infinite; }
 .nu-cv-swap { animation: nu-cvswap 10s cubic-bezier(.2, .8, .2, 1) 1.2s infinite; }
 .nu-cv-send { animation: nu-cvsend 2.6s ease-in-out 2.8s infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .nu-t4-in, .nu-t4-num, .nu-t4-draw, .nu-t4-fade, .nu-t4-pop, .nu-t4-pulse, .nu-t4-glow,
+  .nu-t4-in, .nu-t4-num, .nu-t4-draw, .nu-t4-fade, .nu-t4-pop, .nu-t4-pulse, .nu-t4-glow, .nu-t4-tick,
   .nu-cv-spin, .nu-cv-caret, .nu-cv-swap, .nu-cv-send { animation: none !important; }
 }

@@ -150,6 +150,8 @@ export default defineNuxtConfig({
     // não olha cookie e pode vencer o header da função.
     '/': { headers: { 'cache-control': 'private, no-store' } },
     '/busca': { headers: { 'cache-control': 'private, no-store' } },
+    // a Conversa em tela cheia é de quem entrou (sessões do chat, ?sessao=<id>)
+    '/conversa': { headers: { 'cache-control': 'private, no-store' } },
     // /login redireciona SSR-side quem já tem cookie de sessão e lê
     // ?redirect/?email — cachear seria servir o redirect de um user pro outro.
     '/login': { headers: { 'cache-control': 'private, no-store' } },

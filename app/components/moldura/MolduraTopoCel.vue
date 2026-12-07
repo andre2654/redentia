@@ -5,8 +5,18 @@
 // navegação). Nas páginas com o bloco azul (definePageMeta({ azul: true })) ele
 // fica POR CIMA do azul, com a marca e os ícones brancos: "no celular, o azul
 // sobe até o topo e a marca fica branca" (n_T5).
+//
+// Na /busca (Y1Busca_cel) a lupa e a pílula dão lugar a "Cancelar": volta para
+// onde a pessoa estava (sem histórico, para o Início). Sem JS, o link leva ao Início.
 defineProps<{ sobreAzul?: boolean }>()
 const { isAuthenticated, initial } = useAuthState()
+const route = useRoute()
+const router = useRouter()
+const naBusca = computed(() => route.path === '/busca')
+function cancelar() {
+  if (import.meta.client && window.history.state?.back) router.back()
+  else void navigateTo('/')
+}
 </script>
 
 <template>
@@ -14,7 +24,10 @@ const { isAuthenticated, initial } = useAuthState()
     <NuxtLink to="/" class="mtc__marca" aria-label="Aportou, início">
       <MarcaAportou :altura="22" :sobre="sobreAzul ? 'azul' : 'claro'" />
     </NuxtLink>
-    <div class="mtc__dir">
+    <div v-if="naBusca" class="mtc__dir">
+      <NuxtLink to="/" class="mtc__cancelar" @click.prevent="cancelar">Cancelar</NuxtLink>
+    </div>
+    <div v-else class="mtc__dir">
       <NuxtLink to="/busca" class="mtc__lupa" aria-label="Buscar ativo, tese ou guia">
         <MolduraIcone nome="buscar" :tamanho="21" />
       </NuxtLink>
@@ -62,4 +75,12 @@ const { isAuthenticated, initial } = useAuthState()
 .mtc--azul .mtc__pilula { background: var(--nu-white); color: var(--nu-ink); box-shadow: var(--nu-azul-sombra-etiqueta); }
 .mtc--azul .mtc__pilula:hover { background: var(--nu-blue-on-blue); color: var(--nu-ink); }
 .mtc__pilula:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
+.mtc__cancelar {
+  height: 44px; padding: 0 12px; margin-right: -12px; display: flex; align-items: center; border-radius: var(--nu-r-pill);
+  font-size: 15px; font-weight: var(--nu-w-medio); color: inherit; transition: background-color var(--nu-dur-media) var(--nu-ease-cor);
+}
+.mtc__cancelar:hover { color: inherit; background: var(--nu-band); }
+.mtc--azul .mtc__cancelar:hover { background: var(--nu-azul-botao); }
+.mtc__cancelar:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -2px; }
+.mtc--azul .mtc__cancelar:focus-visible { outline-color: var(--nu-white); }
 </style>

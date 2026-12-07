@@ -4,9 +4,10 @@
 // classe com os rótulos. Em cima, "Sua carteira" (o H1 da página, como antes)
 // com a hora em que os bancos atualizaram, e os botões "Esconder valores" e
 // "N pontos de atenção" (abre os avisos do motor).
-// Mora no slot padrão do NuAzul (e não nos slots #acoes/#numero) porque no
-// celular os botões ficam na linha de cima, ao lado do título (K1Carteira_cel),
-// e o NuAzul esconde o #acoes no celular.
+// Usa os slots do NuAzul: o título na #linha-topo, os botões no #acoes (que
+// ficam no celular, na linha de cima ao lado do título, K1Carteira_cel:
+// acoes-no-celular), o número no #numero (124px na coluna cheia, 50 no
+// celular), o lado no #lado e a barra por classe no slot padrão.
 // Os R$ seguem o olho da visita (useValoresVisiveis): abrem escondidos; o %
 // nunca se esconde. Tudo sai no HTML do servidor; as entradas são CSS.
 import { porcento, reais } from '~/utils/moldura'
@@ -56,33 +57,30 @@ const tom = (i: number) => TONS[i] ?? 0.08
 </script>
 
 <template>
-  <NuAzul rotulo="O seu patrimônio" :linha="false">
-    <div class="k1a" data-clarity-mask="true">
-      <header class="k1a__topo">
-        <div class="k1a__titulo">
-          <!-- o H1 da página é o de sempre ("Sua carteira"); o patrimônio vem logo abaixo -->
-          <h1 class="k1a__h1">Sua carteira</h1><span v-if="atualizada" class="k1a__quando"> · <span class="k1a__quando-longo">atualizada </span>{{ atualizada }}</span>
-        </div>
-        <div class="k1a__acoes">
-          <button type="button" class="naz-botao k1a__olho" :aria-pressed="!visiveis" :aria-label="visiveis ? 'Esconder valores' : 'Mostrar valores'" @click="alternar">
-            <MolduraIcone :nome="visiveis ? 'olho' : 'olho-fechado'" /><span class="k1a__olho-txt">{{ visiveis ? 'Esconder valores' : 'Mostrar valores' }}</span>
-          </button>
-          <button v-if="atencao !== null" type="button" class="naz-botao k1a__atencao" aria-haspopup="dialog" @click="emit('avisos')">
-            <span v-if="atencao > 0" class="k1a__ponto" aria-hidden="true" />{{ rotuloDoBotao }}<MolduraIcone nome="seta" :tamanho="16" class="k1a__seta" />
-          </button>
-        </div>
-      </header>
+  <NuAzul rotulo="O seu patrimônio" :linha="false" acoes-no-celular class="k1a" data-clarity-mask="true">
+    <template #linha-topo>
+      <!-- o H1 da página é o de sempre ("Sua carteira"); o patrimônio vem logo abaixo -->
+      <h1 class="k1a__h1">Sua carteira</h1><span v-if="atualizada" class="k1a__quando"> · <span class="k1a__quando-longo">atualizada </span>{{ atualizada }}</span>
+    </template>
+    <template #acoes>
+      <button type="button" class="naz-botao k1a__olho" :aria-pressed="!visiveis" :aria-label="visiveis ? 'Esconder valores' : 'Mostrar valores'" @click="alternar">
+        <MolduraIcone :nome="visiveis ? 'olho' : 'olho-fechado'" /><span class="k1a__olho-txt">{{ visiveis ? 'Esconder valores' : 'Mostrar valores' }}</span>
+      </button>
+      <button v-if="atencao !== null" type="button" class="naz-botao k1a__atencao" aria-haspopup="dialog" @click="emit('avisos')">
+        <span v-if="atencao > 0" class="k1a__ponto" aria-hidden="true" />{{ rotuloDoBotao }}<MolduraIcone nome="seta" :tamanho="16" class="k1a__seta" />
+      </button>
+    </template>
+    <template #numero>
+      <NuAzulNumero class="k1a__numero" moeda="R$" :valor="valor" :maximo="124" :minimo="50" :rotulo="visiveis ? `Patrimônio: ${reais(patrimonio)}` : 'Patrimônio escondido'" />
+    </template>
+    <template v-if="pos || dia" #lado>
+      <span v-if="pos" class="k1a__pos">Você pôs <b>{{ pos }}</b>.</span>
+      <span v-if="dia" class="k1a__dia" :class="`k1a__dia--${tomDoDia}`">
+        <small v-if="diaDir !== 'flat'" aria-hidden="true">{{ diaDir === 'down' ? '▼' : '▲' }}</small>{{ dia }}
+      </span>
+    </template>
 
-      <div class="k1a__linha-numero">
-        <NuAzulNumero class="k1a__numero" moeda="R$" :valor="valor" :rotulo="visiveis ? `Patrimônio: ${reais(patrimonio)}` : 'Patrimônio escondido'" />
-        <div class="k1a__lado nu-t4-in" style="animation-delay: .45s">
-          <span v-if="pos" class="k1a__pos">Você pôs <b>{{ pos }}</b>.</span>
-          <span v-if="dia" class="k1a__dia" :class="`k1a__dia--${tomDoDia}`">
-            <small v-if="diaDir !== 'flat'" aria-hidden="true">{{ diaDir === 'down' ? '▼' : '▲' }}</small>{{ dia }}
-          </span>
-        </div>
-      </div>
-
+    <div class="k1a__pe">
       <div v-if="fatias.length" class="k1a__barra" :class="{ 'k1a__barra--legenda': !rotulosNaBarra }" role="img" :aria-label="descricaoDaBarra">
         <div class="k1a__trilho">
           <div v-for="(f, i) in fatias" :key="f.id" class="k1a__fatia" :class="{ 'k1a__fatia--fim': i === fatias.length - 1 && i > 0 }" :style="{ flex: f.pct }">
@@ -103,22 +101,17 @@ const tom = (i: number) => TONS[i] ?? 0.08
 </template>
 
 <style scoped>
-/* as medidas do K1Carteira (1440) e do K1Carteira_cel (390) */
-.k1a { container: k1a / inline-size; padding-bottom: 36px; }
-.k1a__topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; }
-.k1a__titulo { margin: 0; min-width: 0; font-size: 14px; color: var(--nu-azul-apoio); }
+/* as medidas do K1Carteira (1440) e do K1Carteira_cel (390); a .k1a é a raiz do NuAzul */
+.k1a__pe { padding-bottom: 36px; }
 .k1a__h1 { display: inline; margin: 0; font-size: 15px; font-weight: var(--nu-w-medio); color: var(--nu-white); letter-spacing: 0; }
-.k1a__acoes { display: flex; align-items: center; gap: 10px; flex: none; }
 .k1a__atencao { padding: 0 12px 0 16px; }
 .k1a__ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--nu-azul-aviso); box-shadow: 0 0 0 3px rgba(217, 151, 58, .25); flex: none; }
 .k1a__seta { opacity: .85; }
 
-.k1a__linha-numero { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px 40px; margin-top: 30px; }
-/* o número do quadro: 124px na coluna de 1080, pela largura da coluna (o NuAzulNumero vai a 156) */
-.k1a__numero.nan { font-size: clamp(48px, 11.5cqi, 124px); }
-.k1a__numero :deep(.nan__moeda) { color: var(--nu-azul-apoio); font-size: .355em; margin-top: .097em; margin-right: .097em; }
-.k1a__numero :deep(.nan__valor) { letter-spacing: -0.045em; }
-.k1a__lado { display: flex; flex-direction: column; gap: 6px; width: 312px; max-width: 100%; padding-bottom: 4px; font-size: 17px; line-height: 1.35; color: var(--nu-azul-apoio); }
+.k1a :deep(.naz__linha-numero) { justify-content: space-between; flex-wrap: wrap; gap: 16px 40px; margin-top: 30px; }
+.k1a :deep(.k1a__numero .nan__moeda) { color: var(--nu-azul-apoio); font-size: .355em; margin-top: .097em; margin-right: .097em; }
+.k1a :deep(.k1a__numero .nan__valor) { letter-spacing: -0.045em; }
+.k1a :deep(.naz__lado) { display: flex; flex-direction: column; gap: 6px; width: 312px; max-width: 100%; padding-bottom: 4px; font-size: 17px; line-height: 1.35; color: var(--nu-azul-apoio); }
 .k1a__pos b { color: var(--nu-white); font-weight: var(--nu-w-medio); white-space: nowrap; }
 .k1a__dia { font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
 .k1a__dia small { font-size: 12px; margin-right: 6px; }
@@ -145,23 +138,24 @@ const tom = (i: number) => TONS[i] ?? 0.08
 .k1a__legenda i { width: 8px; height: 8px; border-radius: 3px; background: var(--nu-white); flex: none; }
 .k1a__legenda b { color: var(--nu-white); font-weight: var(--nu-w-medio); }
 .k1a__nome-curto { display: none; }
+/* coluna estreita (computador pequeno, 1024 a ~1300px): os rótulos embaixo de cada pedaço se atropelam; vira legenda */
+@container (max-width: 960px) {
+  .k1a__rotulo { display: none; }
+  .k1a__legenda { display: flex; }
+}
 @keyframes k1a-cresce { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 @media (max-width: 1023px) {
-  .k1a { padding-bottom: 22px; }
-  .k1a__topo { min-height: 36px; gap: 8px; }
+  .k1a__pe { padding-bottom: 22px; }
   .k1a__quando-longo { display: none; }
   .k1a__h1 { font-size: 14px; }
-  .k1a__acoes { gap: 6px; }
-  .k1a :deep(.naz-botao) { height: 36px; font-size: 13px; padding: 0 12px; gap: 7px; }
   .k1a__olho.naz-botao { width: 36px; padding: 0; justify-content: center; }
   .k1a__olho-txt, .k1a__seta { display: none; }
   .k1a__ponto { width: 7px; height: 7px; }
-  .k1a__linha-numero { flex-direction: column; align-items: flex-start; gap: 0; margin-top: 20px; }
-  .k1a__numero.nan { font-size: 50px; }
-  .k1a__numero :deep(.nan__fila) { line-height: .9; }
-  .k1a__numero :deep(.nan__moeda) { font-size: 20px; margin-top: 5px; margin-right: 6px; }
-  .k1a__lado { width: auto; flex-direction: column-reverse; gap: 6px; margin-top: 12px; padding: 0; font-size: 14.5px; line-height: 1.4; }
+  .k1a :deep(.naz__linha-numero) { flex-direction: column; align-items: flex-start; gap: 0; margin-top: 20px; }
+  .k1a :deep(.k1a__numero .nan__fila) { line-height: .9; }
+  .k1a :deep(.k1a__numero .nan__moeda) { font-size: 20px; margin-top: 5px; margin-right: 6px; }
+  .k1a :deep(.naz__lado) { width: auto; flex-direction: column-reverse; gap: 6px; margin-top: 12px; padding: 0; font-size: 14.5px; line-height: 1.4; }
   .k1a__dia small { font-size: 10px; margin-right: 5px; }
   .k1a__barra { margin-top: 22px; }
   .k1a__trilho { gap: 3px; }

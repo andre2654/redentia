@@ -475,13 +475,13 @@ if (linkDeChat.tipo === 'login') {
 
 <style scoped>
 .bsc {
-  /* as cores do quadro que não têm token (o creme da linha marcada, do quadradinho, da coluna da prévia) */
-  --bsc-tile: #F6EEE5;
-  --bsc-marcada: #F3EBDF;
-  --bsc-painel: #FBF7F1;
+  /* as cores da busca: as que se repetem são tokens; a seta e o realce do texto achado são só daqui */
+  --bsc-tile: var(--nu-card);
+  --bsc-marcada: var(--nu-linha-marcada);
+  --bsc-painel: var(--nu-row-hover);
   --bsc-chevron: #9A8F80;
   --bsc-marca: #E3ECFF;
-  --bsc-cartao-fio: #EFE5D8;
+  --bsc-cartao-fio: var(--nu-cartao-fio);
   padding-bottom: 24px;
 }
 .bsc__azul { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; min-height: 108px; }

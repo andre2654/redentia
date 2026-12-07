@@ -141,278 +141,275 @@ usePageSeo({
     // FAQPage schema é emitido pelo <NuFaqAccordion> via useHead — fonte única.
   ],
 })
+
+// Site novo (07/12/2026, ZPrecoTeto/C5Calc): o resultado vai grande no topo azul,
+// a conta encaixada na borda, a conversa logo abaixo; os textos longos em
+// sanfonas fechadas com os mesmos H2 (o texto inteiro segue no HTML).
+definePageMeta({ azul: true, conversaPropria: true })
 </script>
 
 <template>
   <div>
+    <!-- ============ O resultado no azul, a conta encaixada e a conversa (CalcPaginaAzul, site novo 07/12/2026) ============ -->
     <!-- ============ Topo e conta na primeira tela (dono, 21/10/2026: "inspirado na Apple") ============ -->
     <!-- "calculadora de IR" fica no <title>, no JSON-LD e na faixa "Como Usar…" -->
-    <CalcTopo desc="Swing trade ou day trade: o imposto do mês, o DARF e o vencimento, em segundos." :trilha="trilha">
-      Quanto de IR você paga em swing trade e day trade?
-    </CalcTopo>
-
     <!-- ============ Calculadora na frase (matemática em utils/ir-acoes.ts) ============ -->
-    <CalcImpostoRendaSection section-id="ir" />
+    <CalcImpostoRendaSection section-id="ir" :trilha="trilha">
+      <template #h1>Quanto de IR você paga em swing trade e day trade?</template>
+      <template #apoio>Swing trade ou day trade: o imposto do mês, o DARF e o vencimento, em segundos.</template>
+    </CalcImpostoRendaSection>
 
-    <!-- eyebrow antigo + chips + atualizado (saíram do hero, texto preservado) -->
-    <CalcMetaStrip
-      label="Calculadora · IR sobre Ações"
-      :chips="['100% gratuito', 'Cálculo instantâneo', 'DARF pronto (6015)', 'Compensa prejuízos']"
-      :updated="lastUpdatedText"
-    />
-
+    <div class="cpa-corpo">
     <!-- a seção de CTA logo depois da conta e das tags (dono, 21/10/2026) -->
-    <CalcFaixaCta
-      compacta
-      titulo="Veja como essa conta se adapta à sua vida."
-      texto="Com a conta grátis da Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade."
-      :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=calc-ir' }"
-      :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
-    />
-
+      <CalcFaixaCta
+      class="cpa-convite"
+        compacta
+        titulo="Veja como essa conta se adapta à sua vida."
+        texto="Com a conta grátis da Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade."
+        :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=calc-ir' }"
+        :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
+      />
     <!-- ============ Cenários populares (deep-links, texto verbatim) ============ -->
-    <CalcBand v-revelar tone="cream" title="Cenários populares de IR sobre ações">
-      <template #dek>
-        <p>Clique em um cenário típico do investidor brasileiro e a calculadora carrega já preenchida com vendas, lucro e tipo de operação.</p>
-      </template>
-      <div class="ir__scenarios">
-        <NuxtLink v-for="s in popularScenarios" :key="s.label" :to="s.to" class="ir__scenario">
-          <span class="ir__scenario-label">{{ s.label }}</span>
-          <span class="ir__scenario-sub">{{ s.sub }}</span>
-        </NuxtLink>
+      <CalcBand secao title="Cenários populares de IR sobre ações">
+        <template #dek>
+          <p>Clique em um cenário típico do investidor brasileiro e a calculadora carrega já preenchida com vendas, lucro e tipo de operação.</p>
+        </template>
+        <div class="ir__scenarios">
+          <NuxtLink v-for="s in popularScenarios" :key="s.label" :to="s.to" class="ir__scenario">
+            <span class="ir__scenario-label">{{ s.label }}</span>
+            <span class="ir__scenario-sub">{{ s.sub }}</span>
+          </NuxtLink>
+        </div>
+      </CalcBand>
+      <div class="cpa-sanfonas">
+      <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
+      <CalcSplit sanfona>
+        <template #title>Simulador de IR sobre ações grátis e online</template>
+        <div class="ir__prose">
+          <!-- 1º parágrafo = lead de SEO que saiu do hero compacto (verbatim) -->
+          <p>O IR sobre ações no Brasil é <strong>15%</strong> (swing trade) ou <strong>20%</strong> (day trade) sobre o lucro mensal. Vendas até R$ 20.000/mês em swing trade são isentas. Exemplo: vendeu R$ 25.000 com R$ 3.000 de lucro? Paga 15% × R$ 3.000 = R$ 450 via DARF código 6015 até o último dia útil do mês seguinte.</p>
+          <p>Use a calculadora acima para simular o imposto de renda devido em swing trade e day trade em segundos. Ideal pra apurar o DARF do mês antes do vencimento.</p>
+        </div>
+      </CalcSplit>
+      <CalcSplit sanfona>
+        <template #title>Como Funciona o IR sobre Ações no Brasil</template>
+        <template #dek>
+          <p>No Brasil, o Imposto de Renda sobre operações com ações segue regras específicas que todo investidor precisa conhecer. O não pagamento resulta em multas pesadas e problemas com a Receita Federal.</p>
+        </template>
+        <template #left>
+          <h3 class="ir__sub">Regras Principais</h3>
+        </template>
+        <div class="ir__tiles ir__tiles--two">
+          <div v-for="c in ruleCards" :key="c.title" class="ir__tile">
+            <h4 class="ir__h4 ir__h4--accent">{{ c.title }}</h4>
+            <ul class="ir__list">
+              <!-- eslint-disable-next-line vue/no-v-html — conteúdo local confiável (strong) -->
+              <li v-for="(it, i) in c.items" :key="i" v-html="it" />
+            </ul>
+          </div>
+        </div>
+      </CalcSplit>
+      <CalcBand sanfona title="Tributação de Dividendos: o que Mudou com a Lei 15.270/2025">
+        <template #dek>
+          <p>A grande dúvida do investidor brasileiro em 2026 é a tributação de dividendos. A regra nova já vale desde 1º de janeiro de 2026, e entender o limite de R$ 50 mil por mês ajuda a organizar a carteira.</p>
+        </template>
+        <div class="ir__tiles ir__tiles--duo">
+          <div class="ir__tile">
+            <h3 class="ir__tile-title">Regra Vigente desde 2026</h3>
+            <p class="ir__card-p">Lucros e dividendos pagos por uma mesma empresa a uma mesma pessoa física acima de R$ 50.000 num mesmo mês têm 10% de IR retido na fonte, calculado sobre o total pago no mês, sem deduções. Até R$ 50.000 por empresa por mês, o dividendo segue sem retenção. JCP (Juros sobre Capital Próprio) tem 17,5% retidos na fonte desde 2026 (Lei Complementar 224/2025). O verbete de <NuxtLink to="/glossario/jscp">juros sobre capital próprio</NuxtLink> mostra a conta do líquido.</p>
+          </div>
+          <div class="ir__tile">
+            <h3 class="ir__tile-title">Quem Entra na Retenção</h3>
+            <p class="ir__card-p">O limite é por empresa pagadora e por mês. O investidor médio brasileiro, que recebe poucos milhares de reais em dividendos por mês de cada empresa, não entra na retenção. Lucros apurados até 2025, com distribuição aprovada até 31/12/2025 e pagos nos termos aprovados, ficam de fora mesmo quando pagos depois.</p>
+          </div>
+          <div class="ir__tile">
+            <h3 class="ir__tile-title">Tributação Mínima Anual</h3>
+            <p class="ir__card-p">A mesma lei criou a tributação mínima do IRPF pra quem recebe mais de R$ 600 mil no ano, a partir da declaração de 2027 (ano-base 2026). A alíquota sobe até 10% a partir de R$ 1,2 milhão. O IR retido nos dividendos é antecipação e é abatido nesse acerto anual.</p>
+          </div>
+          <div class="ir__tile">
+            <h3 class="ir__tile-title">FIIs e Fiagros</h3>
+            <p class="ir__card-p">Rendimentos de FIIs e Fiagros com cotas negociadas em bolsa seguem isentos pra pessoa física, nas condições da lei, e não entram na retenção de 10% sobre dividendos. O ganho de capital na venda das cotas continua tributado em 20%.</p>
+          </div>
+        </div>
+        <p class="ir__note">Aviso: esta calculadora trata do IR sobre a venda de ações. A retenção sobre dividendos e JCP está na <NuxtLink to="/calculadora/ir-dividendos-jcp" class="ir__link">calculadora de IR sobre dividendos e JCP</NuxtLink>. Base legal: Lei 15.270/2025, em vigor desde 1º de janeiro de 2026.</p>
+      </CalcBand>
+      <!-- ============ Passo a passo do DARF (anatomia EXATA do design: banda creme + card branco de steps) ============ -->
+      <CalcBand sanfona title="Passo a Passo para Pagar o DARF">
+        <div class="ir__band-body"><CalcSteps :steps="darfSteps" /></div>
+      </CalcBand>
+      <!-- ============ Declaração IRPF (banda branca, tiles creme) ============ -->
+      <CalcBand sanfona title="Como Declarar Suas Ações no IRPF 2026">
+        <template #dek>
+          <p>Pagar o DARF mensal não substitui a declaração anual no IRPF. A Receita Federal exige a declaração completa de operações em renda variável, mesmo as isentas, e cruza a informação com a e-Financeira das corretoras. Veja o que precisa ser feito:</p>
+        </template>
+        <div class="ir__tiles ir__tiles--duo">
+          <div class="ir__tile">
+            <h3 class="ir__tile-title">Quando Você é Obrigado a Declarar</h3>
+            <ul class="ir__list">
+              <li>Vendas totais em ações superiores a R$ 40.000 no ano (mesmo que isentas mensalmente).</li>
+              <li>Qualquer operação com IR devido (swing trade tributado ou day trade).</li>
+              <li>Recebimento de dividendos acima de R$ 200/mês ou demais critérios gerais do IRPF.</li>
+              <li>Saldo de ativos em renda variável superior a R$ 1.000 em 31/12.</li>
+            </ul>
+          </div>
+          <div class="ir__tile">
+            <h3 class="ir__tile-title">Onde Declarar Cada Item</h3>
+            <ul class="ir__list">
+              <li><strong>Bens e Direitos (código 31):</strong> ações ordinárias e preferenciais detidas em 31/12.</li>
+              <li><strong>Bens e Direitos (código 73):</strong> cotas de FIIs em 31/12.</li>
+              <li><strong>Rendimentos Isentos e Não Tributáveis (linha 9):</strong> dividendos recebidos.</li>
+              <li><strong>Rendimentos Sujeitos à Tributação Exclusiva (linha 6):</strong> JCP (Juros sobre Capital Próprio).</li>
+              <li><strong>Renda Variável (anexo):</strong> operações sujeitas a IR (lucros, prejuízos, IR pago via DARF, IR retido na fonte).</li>
+            </ul>
+          </div>
+          <div class="ir__tile">
+            <h3 class="ir__tile-title">Ferramentas Oficiais</h3>
+            <ul class="ir__list">
+              <li><strong>GCAP:</strong> programa da Receita Federal pra calcular ganho de capital fora da bolsa, gera arquivo que importa direto no IRPF.</li>
+              <li><strong>Sicalc Web:</strong> ferramenta oficial para gerar DARF mensal (código 6015, swing e day trade).</li>
+              <li><strong>Programa IRPF:</strong> baixe o programa do ano-base 2026 no site da Receita Federal pra preencher e transmitir a declaração.</li>
+            </ul>
+          </div>
+          <div class="ir__tile">
+            <h3 class="ir__tile-title">Erros Comuns que Caem na Malha Fina</h3>
+            <ul class="ir__list">
+              <li>Esquecer de declarar saldo de ações ou FIIs em 31/12 (mesmo se já constava em ano anterior).</li>
+              <li>Não somar custos de aquisição (corretagem, emolumentos), inflando o lucro tributado.</li>
+              <li>Misturar gavetas de prejuízo (swing trade, day trade, FIIs e criptomoedas têm controles separados).</li>
+              <li>Omitir dividendos sob a justificativa de serem isentos. Isenção exige declaração mesmo assim.</li>
+              <li>Declarar valor de mercado em vez de custo de aquisição em Bens e Direitos (a regra é custo de aquisição).</li>
+            </ul>
+          </div>
+        </div>
+      </CalcBand>
+      <!-- ============ FIIs (banda creme, tiles brancos) ============ -->
+      <CalcBand sanfona title="IR sobre FIIs (Fundos Imobiliários)">
+        <template #dek>
+          <p>Fundos Imobiliários têm regime tributário próprio, diferente das ações. Saber a regra evita pagar imposto a mais ou a menos.</p>
+        </template>
+        <div class="ir__tiles ir__tiles--duo">
+          <div class="ir__tile">
+            <h3 class="ir__tile-title">Dividendos Mensais</h3>
+            <p class="ir__card-p">Os rendimentos mensais distribuídos pelos FIIs são ISENTOS de IR para pessoa física. Para a isenção valer, o FII precisa atender três condições: cota negociada em bolsa (ou mercado de balcão organizado), ter pelo menos 100 cotistas e o investidor precisa deter menos de 10% do total de cotas.</p>
+          </div>
+          <div class="ir__tile">
+            <h3 class="ir__tile-title">Ganho de Capital na Venda</h3>
+            <p class="ir__card-p">A alíquota é de 20% sobre o lucro da venda da cota (compra menos venda menos custos). NÃO existe a isenção dos R$ 20 mil/mês que vale para ações. Toda venda de FII com lucro paga IR de 20%, mesmo se a venda total do mês for pequena.</p>
+          </div>
+          <div class="ir__tile">
+            <h3 class="ir__tile-title">Compensação de Prejuízo</h3>
+            <p class="ir__card-p">Prejuízo em FII compensa apenas lucro futuro de FII (gaveta separada de ações, ETFs e criptos). A compensação é indefinida no tempo.</p>
+          </div>
+          <div class="ir__tile">
+            <h3 class="ir__tile-title">Exemplo Prático</h3>
+            <p class="ir__card-p">Você comprou 100 cotas de HGLG11 a R$ 150 (custo R$ 15.000) e vendeu por R$ 160 (R$ 16.000). Lucro bruto R$ 1.000. IR devido: 20% × R$ 1.000 = R$ 200. Pague via DARF código 6015 até o último dia útil do mês seguinte. Declare em Bens e Direitos (código 73), Renda Variável e Rendimentos Isentos (dividendos recebidos no ano).</p>
+          </div>
+        </div>
+      </CalcBand>
+      <!-- ============ Criptomoedas (banda branca, tiles creme) ============ -->
+      <CalcBand sanfona title="IR sobre Criptomoedas">
+        <template #dek>
+          <p>Bitcoin, Ethereum e demais criptomoedas têm regime próprio definido pela IN RFB 1.888/2019 e atualizações. Confunde porque parece ações, mas as regras divergem em pontos importantes.</p>
+        </template>
+        <div class="ir__tiles ir__tiles--duo">
+          <div class="ir__tile">
+            <h3 class="ir__tile-title">Faixa de Isenção Mensal</h3>
+            <p class="ir__card-p">Vendas de criptomoedas até R$ 35.000 por mês (somando todos os ativos) são ISENTAS de IR. Acima desse limite, todo o lucro é tributado.</p>
+          </div>
+          <div class="ir__tile">
+            <h3 class="ir__tile-title">Alíquotas Progressivas</h3>
+            <ul class="ir__list">
+              <li>15% sobre lucro até R$ 5 milhões.</li>
+              <li>17,5% sobre lucro entre R$ 5 milhões e R$ 10 milhões.</li>
+              <li>20% sobre lucro entre R$ 10 milhões e R$ 30 milhões.</li>
+              <li>22,5% sobre lucro acima de R$ 30 milhões.</li>
+            </ul>
+          </div>
+          <div class="ir__tile">
+            <h3 class="ir__tile-title">DARF e Vencimento</h3>
+            <p class="ir__card-p">Use o código DARF 4600. Vencimento é o último dia útil do mês seguinte ao da operação tributável. Não dá pra compensar prejuízo de criptomoedas com lucro de ações nem com FIIs (cada um em sua própria gaveta).</p>
+          </div>
+          <div class="ir__tile">
+            <h3 class="ir__tile-title">Declaração no IRPF</h3>
+            <p class="ir__card-p">Quem teve saldo superior a R$ 5.000 em criptomoedas em 31/12 deve declarar em Bens e Direitos com os códigos: 81 (Bitcoin), 82 (Ethereum) e 89 (demais criptoativos). As corretoras Mercado Bitcoin, Binance, Foxbit e demais geram relatórios anuais de movimentação que ajudam a preencher os campos. Quem opera há mais tempo precisa também observar a obrigação acessória mensal da IN 1.888 quando movimenta acima de R$ 30 mil em uma única exchange.</p>
+          </div>
+        </div>
+      </CalcBand>
       </div>
-    </CalcBand>
-
-    <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
-    <CalcSplit v-revelar tone="white">
-      <template #title>Simulador de IR sobre ações grátis e online</template>
-      <div class="ir__prose">
-        <!-- 1º parágrafo = lead de SEO que saiu do hero compacto (verbatim) -->
-        <p>O IR sobre ações no Brasil é <strong>15%</strong> (swing trade) ou <strong>20%</strong> (day trade) sobre o lucro mensal. Vendas até R$ 20.000/mês em swing trade são isentas. Exemplo: vendeu R$ 25.000 com R$ 3.000 de lucro? Paga 15% × R$ 3.000 = R$ 450 via DARF código 6015 até o último dia útil do mês seguinte.</p>
-        <p>Use a calculadora acima para simular o imposto de renda devido em swing trade e day trade em segundos. Ideal pra apurar o DARF do mês antes do vencimento.</p>
-      </div>
-    </CalcSplit>
-
-    <CalcSplit v-revelar tone="cream">
-      <template #title>Como Funciona o IR sobre Ações no Brasil</template>
-      <template #dek>
-        <p>No Brasil, o Imposto de Renda sobre operações com ações segue regras específicas que todo investidor precisa conhecer. O não pagamento resulta em multas pesadas e problemas com a Receita Federal.</p>
-      </template>
-      <template #left>
-        <h3 class="ir__sub">Regras Principais</h3>
-      </template>
-      <div class="ir__tiles ir__tiles--two">
-        <div v-for="c in ruleCards" :key="c.title" class="ir__tile">
-          <h4 class="ir__h4 ir__h4--accent">{{ c.title }}</h4>
-          <ul class="ir__list">
-            <!-- eslint-disable-next-line vue/no-v-html — conteúdo local confiável (strong) -->
-            <li v-for="(it, i) in c.items" :key="i" v-html="it" />
-          </ul>
-        </div>
-      </div>
-    </CalcSplit>
-
-    <CalcBand v-revelar tone="white" title="Tributação de Dividendos: o que Mudou com a Lei 15.270/2025">
-      <template #dek>
-        <p>A grande dúvida do investidor brasileiro em 2026 é a tributação de dividendos. A regra nova já vale desde 1º de janeiro de 2026, e entender o limite de R$ 50 mil por mês ajuda a organizar a carteira.</p>
-      </template>
-      <div class="ir__tiles ir__tiles--duo">
-        <div class="ir__tile">
-          <h3 class="ir__tile-title">Regra Vigente desde 2026</h3>
-          <p class="ir__card-p">Lucros e dividendos pagos por uma mesma empresa a uma mesma pessoa física acima de R$ 50.000 num mesmo mês têm 10% de IR retido na fonte, calculado sobre o total pago no mês, sem deduções. Até R$ 50.000 por empresa por mês, o dividendo segue sem retenção. JCP (Juros sobre Capital Próprio) tem 17,5% retidos na fonte desde 2026 (Lei Complementar 224/2025). O verbete de <NuxtLink to="/glossario/jscp">juros sobre capital próprio</NuxtLink> mostra a conta do líquido.</p>
-        </div>
-        <div class="ir__tile">
-          <h3 class="ir__tile-title">Quem Entra na Retenção</h3>
-          <p class="ir__card-p">O limite é por empresa pagadora e por mês. O investidor médio brasileiro, que recebe poucos milhares de reais em dividendos por mês de cada empresa, não entra na retenção. Lucros apurados até 2025, com distribuição aprovada até 31/12/2025 e pagos nos termos aprovados, ficam de fora mesmo quando pagos depois.</p>
-        </div>
-        <div class="ir__tile">
-          <h3 class="ir__tile-title">Tributação Mínima Anual</h3>
-          <p class="ir__card-p">A mesma lei criou a tributação mínima do IRPF pra quem recebe mais de R$ 600 mil no ano, a partir da declaração de 2027 (ano-base 2026). A alíquota sobe até 10% a partir de R$ 1,2 milhão. O IR retido nos dividendos é antecipação e é abatido nesse acerto anual.</p>
-        </div>
-        <div class="ir__tile">
-          <h3 class="ir__tile-title">FIIs e Fiagros</h3>
-          <p class="ir__card-p">Rendimentos de FIIs e Fiagros com cotas negociadas em bolsa seguem isentos pra pessoa física, nas condições da lei, e não entram na retenção de 10% sobre dividendos. O ganho de capital na venda das cotas continua tributado em 20%.</p>
-        </div>
-      </div>
-      <p class="ir__note">Aviso: esta calculadora trata do IR sobre a venda de ações. A retenção sobre dividendos e JCP está na <NuxtLink to="/calculadora/ir-dividendos-jcp" class="ir__link">calculadora de IR sobre dividendos e JCP</NuxtLink>. Base legal: Lei 15.270/2025, em vigor desde 1º de janeiro de 2026.</p>
-    </CalcBand>
-
-    <!-- ============ Passo a passo do DARF (anatomia EXATA do design: banda creme + card branco de steps) ============ -->
-    <CalcBand v-revelar tone="cream" title="Passo a Passo para Pagar o DARF">
-      <div class="ir__band-body"><CalcSteps :steps="darfSteps" /></div>
-    </CalcBand>
-
-    <!-- ============ Declaração IRPF (banda branca, tiles creme) ============ -->
-    <CalcBand v-revelar tone="white" title="Como Declarar Suas Ações no IRPF 2026">
-      <template #dek>
-        <p>Pagar o DARF mensal não substitui a declaração anual no IRPF. A Receita Federal exige a declaração completa de operações em renda variável, mesmo as isentas, e cruza a informação com a e-Financeira das corretoras. Veja o que precisa ser feito:</p>
-      </template>
-      <div class="ir__tiles ir__tiles--duo">
-        <div class="ir__tile">
-          <h3 class="ir__tile-title">Quando Você é Obrigado a Declarar</h3>
-          <ul class="ir__list">
-            <li>Vendas totais em ações superiores a R$ 40.000 no ano (mesmo que isentas mensalmente).</li>
-            <li>Qualquer operação com IR devido (swing trade tributado ou day trade).</li>
-            <li>Recebimento de dividendos acima de R$ 200/mês ou demais critérios gerais do IRPF.</li>
-            <li>Saldo de ativos em renda variável superior a R$ 1.000 em 31/12.</li>
-          </ul>
-        </div>
-        <div class="ir__tile">
-          <h3 class="ir__tile-title">Onde Declarar Cada Item</h3>
-          <ul class="ir__list">
-            <li><strong>Bens e Direitos (código 31):</strong> ações ordinárias e preferenciais detidas em 31/12.</li>
-            <li><strong>Bens e Direitos (código 73):</strong> cotas de FIIs em 31/12.</li>
-            <li><strong>Rendimentos Isentos e Não Tributáveis (linha 9):</strong> dividendos recebidos.</li>
-            <li><strong>Rendimentos Sujeitos à Tributação Exclusiva (linha 6):</strong> JCP (Juros sobre Capital Próprio).</li>
-            <li><strong>Renda Variável (anexo):</strong> operações sujeitas a IR (lucros, prejuízos, IR pago via DARF, IR retido na fonte).</li>
-          </ul>
-        </div>
-        <div class="ir__tile">
-          <h3 class="ir__tile-title">Ferramentas Oficiais</h3>
-          <ul class="ir__list">
-            <li><strong>GCAP:</strong> programa da Receita Federal pra calcular ganho de capital fora da bolsa, gera arquivo que importa direto no IRPF.</li>
-            <li><strong>Sicalc Web:</strong> ferramenta oficial para gerar DARF mensal (código 6015, swing e day trade).</li>
-            <li><strong>Programa IRPF:</strong> baixe o programa do ano-base 2026 no site da Receita Federal pra preencher e transmitir a declaração.</li>
-          </ul>
-        </div>
-        <div class="ir__tile">
-          <h3 class="ir__tile-title">Erros Comuns que Caem na Malha Fina</h3>
-          <ul class="ir__list">
-            <li>Esquecer de declarar saldo de ações ou FIIs em 31/12 (mesmo se já constava em ano anterior).</li>
-            <li>Não somar custos de aquisição (corretagem, emolumentos), inflando o lucro tributado.</li>
-            <li>Misturar gavetas de prejuízo (swing trade, day trade, FIIs e criptomoedas têm controles separados).</li>
-            <li>Omitir dividendos sob a justificativa de serem isentos. Isenção exige declaração mesmo assim.</li>
-            <li>Declarar valor de mercado em vez de custo de aquisição em Bens e Direitos (a regra é custo de aquisição).</li>
-          </ul>
-        </div>
-      </div>
-    </CalcBand>
-
-    <!-- ============ FIIs (banda creme, tiles brancos) ============ -->
-    <CalcBand v-revelar tone="cream" title="IR sobre FIIs (Fundos Imobiliários)">
-      <template #dek>
-        <p>Fundos Imobiliários têm regime tributário próprio, diferente das ações. Saber a regra evita pagar imposto a mais ou a menos.</p>
-      </template>
-      <div class="ir__tiles ir__tiles--duo">
-        <div class="ir__tile">
-          <h3 class="ir__tile-title">Dividendos Mensais</h3>
-          <p class="ir__card-p">Os rendimentos mensais distribuídos pelos FIIs são ISENTOS de IR para pessoa física. Para a isenção valer, o FII precisa atender três condições: cota negociada em bolsa (ou mercado de balcão organizado), ter pelo menos 100 cotistas e o investidor precisa deter menos de 10% do total de cotas.</p>
-        </div>
-        <div class="ir__tile">
-          <h3 class="ir__tile-title">Ganho de Capital na Venda</h3>
-          <p class="ir__card-p">A alíquota é de 20% sobre o lucro da venda da cota (compra menos venda menos custos). NÃO existe a isenção dos R$ 20 mil/mês que vale para ações. Toda venda de FII com lucro paga IR de 20%, mesmo se a venda total do mês for pequena.</p>
-        </div>
-        <div class="ir__tile">
-          <h3 class="ir__tile-title">Compensação de Prejuízo</h3>
-          <p class="ir__card-p">Prejuízo em FII compensa apenas lucro futuro de FII (gaveta separada de ações, ETFs e criptos). A compensação é indefinida no tempo.</p>
-        </div>
-        <div class="ir__tile">
-          <h3 class="ir__tile-title">Exemplo Prático</h3>
-          <p class="ir__card-p">Você comprou 100 cotas de HGLG11 a R$ 150 (custo R$ 15.000) e vendeu por R$ 160 (R$ 16.000). Lucro bruto R$ 1.000. IR devido: 20% × R$ 1.000 = R$ 200. Pague via DARF código 6015 até o último dia útil do mês seguinte. Declare em Bens e Direitos (código 73), Renda Variável e Rendimentos Isentos (dividendos recebidos no ano).</p>
-        </div>
-      </div>
-    </CalcBand>
-
-    <!-- ============ Criptomoedas (banda branca, tiles creme) ============ -->
-    <CalcBand v-revelar tone="white" title="IR sobre Criptomoedas">
-      <template #dek>
-        <p>Bitcoin, Ethereum e demais criptomoedas têm regime próprio definido pela IN RFB 1.888/2019 e atualizações. Confunde porque parece ações, mas as regras divergem em pontos importantes.</p>
-      </template>
-      <div class="ir__tiles ir__tiles--duo">
-        <div class="ir__tile">
-          <h3 class="ir__tile-title">Faixa de Isenção Mensal</h3>
-          <p class="ir__card-p">Vendas de criptomoedas até R$ 35.000 por mês (somando todos os ativos) são ISENTAS de IR. Acima desse limite, todo o lucro é tributado.</p>
-        </div>
-        <div class="ir__tile">
-          <h3 class="ir__tile-title">Alíquotas Progressivas</h3>
-          <ul class="ir__list">
-            <li>15% sobre lucro até R$ 5 milhões.</li>
-            <li>17,5% sobre lucro entre R$ 5 milhões e R$ 10 milhões.</li>
-            <li>20% sobre lucro entre R$ 10 milhões e R$ 30 milhões.</li>
-            <li>22,5% sobre lucro acima de R$ 30 milhões.</li>
-          </ul>
-        </div>
-        <div class="ir__tile">
-          <h3 class="ir__tile-title">DARF e Vencimento</h3>
-          <p class="ir__card-p">Use o código DARF 4600. Vencimento é o último dia útil do mês seguinte ao da operação tributável. Não dá pra compensar prejuízo de criptomoedas com lucro de ações nem com FIIs (cada um em sua própria gaveta).</p>
-        </div>
-        <div class="ir__tile">
-          <h3 class="ir__tile-title">Declaração no IRPF</h3>
-          <p class="ir__card-p">Quem teve saldo superior a R$ 5.000 em criptomoedas em 31/12 deve declarar em Bens e Direitos com os códigos: 81 (Bitcoin), 82 (Ethereum) e 89 (demais criptoativos). As corretoras Mercado Bitcoin, Binance, Foxbit e demais geram relatórios anuais de movimentação que ajudam a preencher os campos. Quem opera há mais tempo precisa também observar a obrigação acessória mensal da IN 1.888 quando movimenta acima de R$ 30 mil em uma única exchange.</p>
-        </div>
-      </div>
-    </CalcBand>
-
     <!-- ============ FAQ (anatomia EXATA do design: banda creme, cards brancos, pill IA) ============ -->
-    <CalcSplit v-revelar tone="cream" wide>
-      <template #title>Perguntas Frequentes sobre IR de Ações</template>
-      <template #left>
-        <CalcPerguntarIa />
-      </template>
-      <NuFaqAccordion :items="faqItems" surface="white" />
-    </CalcSplit>
-
-    <!-- ============ Evite estes erros (texto verbatim) ============ -->
-    <CalcBand v-revelar tone="white" title="Evite Estes Erros">
-      <div class="ir__tiles ir__tiles--duo">
-        <div v-for="c in avoidCards" :key="c.title" class="ir__tile ir__tile--danger">
-          <h4 class="ir__h4 ir__h4--negative">{{ c.title }}</h4>
-          <p class="ir__card-p">{{ c.body }}</p>
+      <CalcPerguntas :items="faqItems">
+        <template #titulo>Perguntas Frequentes sobre IR de Ações</template>
+      </CalcPerguntas>
+      <div class="cpa-sanfonas">
+      <!-- ============ Evite estes erros (texto verbatim) ============ -->
+      <CalcBand sanfona title="Evite Estes Erros">
+        <div class="ir__tiles ir__tiles--duo">
+          <div v-for="c in avoidCards" :key="c.title" class="ir__tile ir__tile--danger">
+            <h4 class="ir__h4 ir__h4--negative">{{ c.title }}</h4>
+            <p class="ir__card-p">{{ c.body }}</p>
+          </div>
         </div>
+      </CalcBand>
       </div>
-    </CalcBand>
-
     <!-- ============ Rankings + outras ferramentas + E-E-A-T + CTA ============ -->
-    <CalcBand v-revelar tone="cream" title="Rankings Relacionados">
-      <template #dek>
-        <p>Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p>
-      </template>
-      <div class="ir__grid-cards">
-        <NuxtLink v-for="r in relatedRankings" :key="r.to" :to="r.to" class="ir__card-link">
-          <h3 class="ir__card-link-title">{{ r.title }}</h3>
-          <p class="ir__card-p">{{ r.sub }}</p>
-        </NuxtLink>
-      </div>
-    </CalcBand>
+      <CalcBand secao class="cpa-fim" title="Rankings Relacionados">
+        <template #dek>
+          <p>Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p>
+        </template>
+        <div class="ir__grid-cards">
+          <NuxtLink v-for="r in relatedRankings" :key="r.to" :to="r.to" class="ir__card-link">
+            <h3 class="ir__card-link-title">{{ r.title }}</h3>
+            <p class="ir__card-p">{{ r.sub }}</p>
+          </NuxtLink>
+        </div>
+      </CalcBand>
+      <CalcBand secao class="cpa-fim" title="Outras Ferramentas">
+        <div class="ir__grid-cards">
+          <NuxtLink to="/calculadora/acoes" class="ir__card-link">
+            <h3 class="ir__card-link-title">Simulador de Ações</h3>
+            <p class="ir__card-p">Simule investimentos em ações</p>
+          </NuxtLink>
+          <NuxtLink to="/calculadora/preco-teto" class="ir__card-link">
+            <h3 class="ir__card-link-title">Preço Teto</h3>
+            <p class="ir__card-p">Descubra se ação está barata</p>
+          </NuxtLink>
+          <NuxtLink to="/calculadora/ir-dividendos-jcp" class="ir__card-link">
+            <h3 class="ir__card-link-title">IR sobre dividendos e JCP</h3>
+            <p class="ir__card-p">Líquido do dividendo e do JCP no mês</p>
+          </NuxtLink>
+        </div>
 
-    <CalcBand v-revelar tone="cream" title="Outras Ferramentas">
-      <div class="ir__grid-cards">
-        <NuxtLink to="/calculadora/acoes" class="ir__card-link">
-          <h3 class="ir__card-link-title">Simulador de Ações</h3>
-          <p class="ir__card-p">Simule investimentos em ações</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/preco-teto" class="ir__card-link">
-          <h3 class="ir__card-link-title">Preço Teto</h3>
-          <p class="ir__card-p">Descubra se ação está barata</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/ir-dividendos-jcp" class="ir__card-link">
-          <h3 class="ir__card-link-title">IR sobre dividendos e JCP</h3>
-          <p class="ir__card-p">Líquido do dividendo e do JCP no mês</p>
-        </NuxtLink>
-      </div>
-
-      <aside class="ir__eeat">
-        <p class="ir__eeat-title">Conteúdo revisado pela equipe de análise da Aportou</p>
-        <p class="ir__eeat-p">
-          Cálculos baseados nas regras vigentes da Receita Federal do Brasil para tributação de ganhos em renda variável (Lei 11.033/2004 e IN RFB 1.585/2015): swing trade com alíquota de 15% e isenção de R$ 20 mil/mês em vendas, day trade com alíquota de 20% sem isenção, vencimento do DARF no último dia útil do mês subsequente.
-        </p>
-        <p class="ir__eeat-small">
-          Fontes: <a href="https://www.gov.br/receitafederal" target="_blank" rel="noopener nofollow" class="ir__link">Receita Federal do Brasil</a>,
-          <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow" class="ir__link">B3 (Brasil, Bolsa, Balcão)</a>,
-          <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033.htm" target="_blank" rel="noopener nofollow" class="ir__link">Lei 11.033/2004</a>.
-        </p>
-      </aside>
-    </CalcBand>
-
-    <NuVejaTambem :links="veja" />
-
+        <aside class="ir__eeat">
+          <p class="ir__eeat-title">Conteúdo revisado pela equipe de análise da Aportou</p>
+          <p class="ir__eeat-p">
+            Cálculos baseados nas regras vigentes da Receita Federal do Brasil para tributação de ganhos em renda variável (Lei 11.033/2004 e IN RFB 1.585/2015): swing trade com alíquota de 15% e isenção de R$ 20 mil/mês em vendas, day trade com alíquota de 20% sem isenção, vencimento do DARF no último dia útil do mês subsequente.
+          </p>
+          <p class="ir__eeat-small">
+            Fontes: <a href="https://www.gov.br/receitafederal" target="_blank" rel="noopener nofollow" class="ir__link">Receita Federal do Brasil</a>,
+            <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow" class="ir__link">B3 (Brasil, Bolsa, Balcão)</a>,
+            <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033.htm" target="_blank" rel="noopener nofollow" class="ir__link">Lei 11.033/2004</a>.
+          </p>
+        </aside>
+      </CalcBand>
+      <NuVejaTambem class="cpa-fim" :links="veja" />
     <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
-    <CalcFaixaCta
-      titulo="Controle seus investimentos na Aportou"
-      texto="Acompanhe sua carteira, receba alertas e tenha relatórios prontos para o IR."
-      :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=calc-ir' }"
-      :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
-    />
+      <CalcFaixaCta
+      class="cpa-final"
+        titulo="Controle seus investimentos na Aportou"
+        texto="Acompanhe sua carteira, receba alertas e tenha relatórios prontos para o IR."
+        :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=calc-ir' }"
+        :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
+      />
+
+      <!-- o pé: o eyebrow antigo, os chips e a data (texto de sempre) -->
+      <footer class="cpa-pe">
+        <CalcMetaStrip
+          label="Calculadora · IR sobre Ações"
+          :chips="['100% gratuito', 'Cálculo instantâneo', 'DARF pronto (6015)', 'Compensa prejuízos']"
+          :updated="lastUpdatedText"
+        />
+      </footer>
+    </div>
   </div>
 </template>
 

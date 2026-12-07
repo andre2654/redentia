@@ -245,7 +245,7 @@ const scenarios: Record<string, ScenarioConfig> = {
 
 // remount por cenário (key = fullPath): SEO, FAQPage e seed sempre frescos
 // mesmo em navegação client-side entre cenários irmãos.
-definePageMeta({ key: (route) => route.fullPath })
+definePageMeta({ azul: true, conversaPropria: true, key: (route) => route.fullPath })
 
 const route = useRoute()
 const slug = String(route.params.scenario || '')
@@ -279,16 +279,19 @@ const lastUpdated = new Date(CONTENT_VERSION)
 const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
 const lastUpdatedISO = lastUpdated.toISOString()
 
+// a trilha visível no azul e a do BreadcrumbList: a mesma lista
+const trilha = [
+  { name: 'Home', path: '/' },
+  { name: 'Calculadoras', path: '/calculadoras' },
+  { name: 'Aposentadoria', path: '/calculadora/aposentadoria' },
+  { name: scenario.h1, path: route.path },
+]
+
 usePageSeo({
   title: scenario.title,
   description: scenario.metaDescription,
   path: route.path,
-  breadcrumbs: [
-    { name: 'Home', path: '/' },
-    { name: 'Calculadoras', path: '/calculadoras' },
-    { name: 'Aposentadoria', path: '/calculadora/aposentadoria' },
-    { name: scenario.h1, path: route.path },
-  ],
+  breadcrumbs: trilha,
   structuredData: [
     {
       '@type': 'WebApplication',
@@ -310,92 +313,91 @@ useHead({ link: [{ rel: 'prev', href: '/calculadora/aposentadoria' }] })
 
 <template>
   <div>
+    <!-- ============ O resultado no azul, a conta encaixada e a conversa (CalcPaginaAzul, site novo 07/12/2026) ============ -->
     <!-- ============ Hero do cenário (texto verbatim, visual Nu) ============ -->
-    <section class="aps__hero">
-      <div class="aps__status">
-        <span class="aps__live"><span class="aps__live-dot" /> Simulador ao vivo</span>
-        <span aria-hidden>·</span>
-        <span>Atualizado {{ lastUpdatedText }}</span>
-        <span aria-hidden>·</span>
-        <NuxtLink to="/calculadora/aposentadoria" class="aps__back">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-          Calculadora de Aposentadoria
-        </NuxtLink>
-      </div>
-      <p class="aps__eyebrow nu-eyebrow"><MarcaCorte /><span>Cenário · Aposentadoria</span></p>
-      <h1 class="aps__h1">{{ scenario.h1 }}</h1>
-      <p class="aps__lead">{{ scenario.answerFirst }}</p>
-      <ul class="aps__chips">
-        <li v-for="badge in scenario.badges" :key="badge.label">
-          <span class="aps__chip-dot" :style="badge.color ? { background: badge.color } : undefined" />
-          {{ badge.label }}
-        </li>
-      </ul>
-    </section>
-
     <!-- ============ Calculadora pré-preenchida (design) ============ -->
-    <CalcRetirementSection :seed="seed" section-id="aposentadoria">
+    <CalcRetirementSection :seed="seed" section-id="aposentadoria" :trilha="trilha">
+      <template #h1>{{ scenario.h1 }}</template>
+      <template #apoio>{{ scenario.answerFirst }}</template>
       <template #title>Aposentadoria.</template>
     </CalcRetirementSection>
 
+    <div class="cpa-corpo">
     <!-- ============ Outros cenários populares (cross-link, grid de cards-link) ============ -->
-    <CalcBand v-revelar tone="cream" title="Outros cenários populares">
-      <template #dek>
-        <p>Compare planos de aposentadoria diferentes, basta clicar e a calculadora carrega já preenchida.</p>
-      </template>
-      <div class="aps__grid-cards">
-        <NuxtLink
-          v-for="rel in relatedScenarios"
-          :key="rel.slug"
-          :to="`/calculadora/aposentadoria/${rel.slug}`"
-          class="aps__rel-card"
-        >
-          <span class="aps__rel-title">{{ rel.h1 }}</span>
-          <span class="aps__rel-sub">{{ rel.preview }}</span>
-        </NuxtLink>
-      </div>
-    </CalcBand>
-
-    <!-- ============ Conteúdo educacional do cenário (verbatim, bandas split alternando) ============ -->
-    <CalcSplit v-revelar tone="white">
-      <template #title>{{ scenario.eduH2 }}</template>
-      <template v-if="firstEduBlock">
-        <h3 class="aps__sub">{{ firstEduBlock.h3 }}</h3>
-        <div class="aps__prose">
-          <p v-for="(p, i) in firstEduBlock.paragraphs" :key="i">{{ p }}</p>
+      <CalcBand secao title="Outros cenários populares">
+        <template #dek>
+          <p>Compare planos de aposentadoria diferentes, basta clicar e a calculadora carrega já preenchida.</p>
+        </template>
+        <div class="aps__grid-cards">
+          <NuxtLink
+            v-for="rel in relatedScenarios"
+            :key="rel.slug"
+            :to="`/calculadora/aposentadoria/${rel.slug}`"
+            class="aps__rel-card"
+          >
+            <span class="aps__rel-title">{{ rel.h1 }}</span>
+            <span class="aps__rel-sub">{{ rel.preview }}</span>
+          </NuxtLink>
         </div>
-      </template>
-    </CalcSplit>
-
-    <CalcSplit v-revelar
-      v-for="(block, i) in restEduBlocks"
-      :key="block.h3"
-      :tone="i % 2 === 0 ? 'white' : 'cream'"
-      title-tag="h3"
-      size="sm"
-    >
-      <template #title>{{ block.h3 }}</template>
-      <div class="aps__prose">
-        <p v-for="(p, j) in block.paragraphs" :key="j">{{ p }}</p>
+      </CalcBand>
+      <div class="cpa-sanfonas">
+      <!-- ============ Conteúdo educacional do cenário (verbatim, bandas split alternando) ============ -->
+      <CalcSplit sanfona>
+        <template #title>{{ scenario.eduH2 }}</template>
+        <template v-if="firstEduBlock">
+          <h3 class="aps__sub">{{ firstEduBlock.h3 }}</h3>
+          <div class="aps__prose">
+            <p v-for="(p, i) in firstEduBlock.paragraphs" :key="i">{{ p }}</p>
+          </div>
+        </template>
+      </CalcSplit>
+      <CalcSplit sanfona
+        v-for="(block, i) in restEduBlocks"
+        :key="block.h3"
+        :tone="i % 2 === 0 ? 'white' : 'cream'"
+        title-tag="h3"
+        size="sm"
+      >
+        <template #title>{{ block.h3 }}</template>
+        <div class="aps__prose">
+          <p v-for="(p, j) in block.paragraphs" :key="j">{{ p }}</p>
+        </div>
+      </CalcSplit>
       </div>
-    </CalcSplit>
-
     <!-- ============ FAQ (anatomia EXATA do design: banda creme, cards brancos, pill IA) ============ -->
-    <CalcSplit v-revelar tone="cream" wide>
-      <template #title>Perguntas frequentes sobre este cenário</template>
-      <template #left>
-        <CalcPerguntarIa />
-      </template>
-      <NuFaqAccordion :key="slug" :items="scenario.faq" surface="white" />
-    </CalcSplit>
-
+      <CalcPerguntas :key="slug" :items="scenario.faq">
+        <template #titulo>Perguntas frequentes sobre este cenário</template>
+      </CalcPerguntas>
     <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
-    <CalcFaixaCta
-      titulo="Acompanhe seu plano de aposentadoria"
-      texto="Cadastre-se na Aportou e monitore o progresso rumo à independência financeira em tempo real."
-      :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=aposentadoria-cenario' }"
-      :secundario="{ label: 'Voltar para a calculadora', to: '/calculadora/aposentadoria' }"
-    />
+      <CalcFaixaCta
+      class="cpa-final"
+        titulo="Acompanhe seu plano de aposentadoria"
+        texto="Cadastre-se na Aportou e monitore o progresso rumo à independência financeira em tempo real."
+        :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=aposentadoria-cenario' }"
+        :secundario="{ label: 'Voltar para a calculadora', to: '/calculadora/aposentadoria' }"
+      />
+
+      <!-- o pé: o que morava no topo do cenário (o selo, a data, a volta e os números do cenário) -->
+      <footer class="cpa-pe aps__pe">
+        <div class="aps__status">
+          <span class="aps__live"><span class="aps__live-dot" /> Simulador ao vivo</span>
+          <span aria-hidden="true">·</span>
+          <span>Atualizado {{ lastUpdatedText }}</span>
+          <span aria-hidden="true">·</span>
+          <NuxtLink to="/calculadora/aposentadoria" class="aps__back">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+            Calculadora de Aposentadoria
+          </NuxtLink>
+        </div>
+        <p class="aps__eyebrow nu-eyebrow"><MarcaCorte /><span>Cenário · Aposentadoria</span></p>
+        <ul class="aps__chips">
+          <li v-for="badge in scenario.badges" :key="badge.label">
+            <span class="aps__chip-dot" :style="badge.color ? { background: badge.color } : undefined" />
+            {{ badge.label }}
+          </li>
+        </ul>
+      </footer>
+    </div>
   </div>
 </template>
 

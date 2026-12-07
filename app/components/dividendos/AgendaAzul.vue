@@ -82,7 +82,7 @@ const fmt = new Intl.NumberFormat('pt-BR')
 
 <style scoped>
 .aga__trilha { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: var(--nu-w-medio); color: var(--nu-azul-apoio); }
-.aga__sep { flex: none; color: #A9C4FF; }
+.aga__sep { flex: none; color: var(--nu-blue-soft); }
 .aga__aqui { color: var(--nu-white); }
 
 .aga__cabeca { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 22px; }

@@ -96,13 +96,13 @@ const seta = (v: number) => (v < 0 ? '▼' : '▲')
 }
 .k1t__cab {
   display: grid; grid-template-columns: var(--k1t-colunas); align-items: center; gap: 12px; height: 44px; padding: 0 22px;
-  font-size: 13px; color: var(--nu-gray); font-weight: var(--nu-w-texto); border-bottom: 1px solid #EFE5D7;
+  font-size: 13px; color: var(--nu-gray); font-weight: var(--nu-w-texto); border-bottom: 1px solid var(--nu-cartao-fio);
 }
 .k1t__dir { text-align: right; }
 .k1t__gh { margin: 0; font: inherit; }
 .k1t__gb {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; height: 50px; padding: 0 22px;
-  border: 0; border-bottom: 1px solid #EFE5D7; background: var(--nu-row-hover); color: var(--nu-ink); font: inherit; cursor: pointer; text-align: left;
+  border: 0; border-bottom: 1px solid var(--nu-cartao-fio); background: var(--nu-row-hover); color: var(--nu-ink); font: inherit; cursor: pointer; text-align: left;
   transition: background-color var(--nu-dur-rapida) var(--nu-ease-cor);
 }
 .k1t__gb:hover { background: #F6EFE5; }
@@ -121,13 +121,13 @@ const seta = (v: number) => (v < 0 ? '▼' : '▲')
 .k1t__lista { margin: 0; padding: 0; list-style: none; }
 .k1t__linha {
   display: grid; grid-template-columns: var(--k1t-colunas); grid-template-areas: 'ativo hoje peso valor'; align-items: center; gap: 12px;
-  width: 100%; min-height: 56px; padding: 0 22px; border: 0; border-bottom: 1px solid #F3EBDF; background: transparent;
+  width: 100%; min-height: 56px; padding: 0 22px; border: 0; border-bottom: 1px solid var(--nu-linha-marcada); background: transparent;
   color: var(--nu-ink); font: inherit; text-align: left; cursor: pointer;
   transition: background-color var(--nu-dur-rapida) var(--nu-ease-cor);
 }
 .k1t__linha:hover { background: var(--nu-row-hover); }
 .k1t__linha:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -3px; }
-.k1t__linha--sel, .k1t__linha--sel:hover { background: #F3EBDF; box-shadow: inset 3px 0 0 var(--nu-blue); }
+.k1t__linha--sel, .k1t__linha--sel:hover { background: var(--nu-linha-marcada); box-shadow: inset 3px 0 0 var(--nu-blue); }
 .k1t__ativo { grid-area: ativo; display: flex; align-items: center; gap: 12px; min-width: 0; }
 .k1t__logo { flex: none; box-shadow: 0 0 0 1px rgba(17, 24, 39, .08); }
 .k1t__nomes { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }

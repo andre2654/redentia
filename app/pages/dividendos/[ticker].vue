@@ -429,7 +429,7 @@ const { perfil } = useMoldura()
 <style scoped>
 /* ——— D1Dividendos (07/12/2026): o topo azul ——— */
 .dvt__trilha { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: var(--nu-w-medio); color: var(--nu-azul-apoio); }
-.dvt__sep { color: #A9C4FF; }
+.dvt__sep { color: var(--nu-blue-soft); }
 .dvt__aqui { color: var(--nu-white); }
 .dvt__cabeca { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin-top: 22px; }
 .dvt__h1 { margin: 0; font-size: 18px; font-weight: var(--nu-w-texto); color: var(--nu-white); letter-spacing: -0.005em; line-height: 1.3; }

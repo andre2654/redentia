@@ -68,12 +68,14 @@ const MAIS_BUSCADAS = [
 
 <template>
   <div class="hso">
-    <!-- O que é a Aportou: o H1 da página, com a marca -->
+    <!-- O que é a Aportou: o H1 de produção, idêntico (o Google lê esta frase no / desde 2026);
+         a frase da marca nova vem logo abaixo, como apoio -->
     <section class="hso__bloco" aria-labelledby="hso-h1">
       <div class="hso__oque">
         <div class="hso__oque-texto">
           <p class="hso__rotulo">O que é a {{ MARCA.nome }}</p>
-          <h1 id="hso-h1" class="hso__h1">{{ MARCA.nome }}: a sua carteira de todos os bancos, vigiada todo dia</h1>
+          <h1 id="hso-h1" class="hso__h1">Simulamos a sua carteira em 2.000 cenários para ver se ela é boa.</h1>
+          <p class="hso__apoio">{{ MARCA.nome }}: a sua carteira de todos os bancos, vigiada todo dia</p>
           <p class="hso__dek">A {{ MARCA.nome }} junta as suas contas pelo Open Finance, acompanha a carteira e avisa quando algo pede atenção. O mercado do dia, as calculadoras, os rankings e a agenda de proventos são grátis e não pedem conta.</p>
           <p class="hso__nota">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
@@ -145,7 +147,6 @@ const MAIS_BUSCADAS = [
       </summary>
       <div class="hso__mais-corpo">
         <div class="hso__antes">
-          <h2 class="hso__h2">Simulamos a sua carteira em 2.000 cenários para ver se ela é boa.</h2>
           <p class="hso__dek">Você conecta o banco uma vez. A IA testa a carteira nos próximos cinco anos, vigia todo dia e só chama quando algo pede você.</p>
         </div>
         <slot />
@@ -160,6 +161,7 @@ const MAIS_BUSCADAS = [
 .hso__rotulo { margin: 0 0 12px; font-size: 14px; font-weight: var(--nu-w-medio); color: var(--nu-gray); }
 .hso__oque { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 80px; align-items: start; }
 .hso__h1 { margin: 0; font-size: 34px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance; color: var(--nu-ink); }
+.hso__apoio { margin: 14px 0 0; font-size: 20px; font-weight: var(--nu-w-medio); letter-spacing: -0.015em; line-height: 1.3; text-wrap: balance; color: var(--nu-ink); }
 .hso__h2 { margin: 0; font-size: 30px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance; color: var(--nu-ink); }
 .hso__h3 { margin: 36px 0 14px; font-size: 16px; font-weight: var(--nu-w-medio); }
 .hso__dek { margin: 18px 0 0; max-width: 560px; font-size: 17px; line-height: 1.62; color: var(--nu-gray); text-wrap: pretty; }
@@ -227,6 +229,7 @@ summary:hover .hso__seta { background: var(--nu-cream-2); }
   .hso__bloco { padding-top: 28px; }
   .hso__oque, .hso__faq { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .hso__h1 { font-size: 28px; }
+  .hso__apoio { font-size: 17px; }
   .hso__h2 { font-size: 26px; }
   .hso__dek { font-size: 16px; }
   .hso__grupos { grid-template-columns: minmax(0, 1fr); gap: 20px; }

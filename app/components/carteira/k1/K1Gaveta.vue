@@ -185,7 +185,7 @@ const tituloId = useId()
 .k1g__aviso-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--nu-amber-fill); flex: none; margin-top: 6px; }
 .k1g__aviso--calmo { background: var(--nu-band); color: var(--nu-ink); }
 .k1g__aviso--calmo .k1g__aviso-ponto { background: var(--nu-blue); }
-.k1g__perguntas { padding: 1.5px; border-radius: 20px; background: linear-gradient(135deg, var(--nu-blue), #62C8FF 40%, var(--nu-sage) 70%, #EBC9A2); }
+.k1g__perguntas { padding: 1.5px; border-radius: 20px; background: linear-gradient(135deg, var(--nu-blue), var(--nu-ciano) 40%, var(--nu-sage) 70%, #EBC9A2); }
 .k1g__perguntas-dentro { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 18.5px; background: var(--nu-white); }
 .k1g__perguntas-t { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; font-size: 15px; font-weight: var(--nu-w-medio); }
 .k1g__perguntas-t svg { color: var(--nu-blue); }

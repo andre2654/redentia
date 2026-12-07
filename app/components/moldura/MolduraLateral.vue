@@ -17,6 +17,10 @@ import { itemAceso, menuDaLateral } from '~/utils/moldura'
 const route = useRoute()
 const { perfil, logado } = useMoldura()
 const menu = computed(() => menuDaLateral(logado.value))
+// na /busca o campo fica aceso (Y1Busca: borda e anel azuis). A classe sai do
+// caminho, e não do router-link-active: com ?q= o RouterLink podia sair diferente
+// no servidor e no cliente (aviso de hidratação na classe).
+const naBusca = computed(() => route.path === '/busca')
 
 // ⌘K (Ctrl+K fora do Mac) leva à busca de qualquer página, como o campo promete
 function atalho(e: KeyboardEvent) {
@@ -36,7 +40,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', atalho))
         <MarcaAportou :altura="26" />
       </NuxtLink>
 
-      <NuxtLink to="/busca" class="mla__busca" aria-label="Buscar ativo, tese ou guia (atalho ⌘K)">
+      <NuxtLink
+        to="/busca" class="mla__busca" :class="{ 'mla__busca--aceso': naBusca }" active-class="" exact-active-class=""
+        :aria-current="naBusca ? 'page' : undefined" aria-label="Buscar ativo, tese ou guia (atalho ⌘K)"
+      >
         <MolduraIcone nome="buscar" :tamanho="16" />
         <span class="mla__busca-txt">Buscar</span>
         <kbd class="mla__kbd" aria-hidden="true">⌘K</kbd>
@@ -106,6 +113,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', atalho))
 }
 .mla__busca:hover { color: var(--nu-lateral-texto); border-color: var(--nu-line); box-shadow: var(--nu-cartao-anel); }
 .mla__busca:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
+.mla__busca--aceso, .mla__busca--aceso:hover { border-color: var(--nu-blue); color: var(--nu-ink); font-weight: var(--nu-w-medio); box-shadow: var(--nu-busca-anel); }
 .mla__busca-txt { flex: 1; text-align: left; }
 .mla__kbd { font-family: inherit; font-size: 12px; font-weight: var(--nu-w-medio); color: var(--nu-lateral-texto); background: var(--nu-lateral-kbd); border-radius: 8px; padding: 3px 7px; }
 

@@ -39,7 +39,7 @@ const emit = defineEmits<{ (e: 'perguntar'): void; (e: 'marcar'): void }>()
 .bpc:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 .bpc__icone {
   width: 44px; height: 44px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, var(--nu-blue), #62C8FF); color: var(--nu-white); box-shadow: 0 6px 14px -8px rgba(37, 99, 235, .8);
+  background: linear-gradient(135deg, var(--nu-blue), var(--nu-ciano)); color: var(--nu-white); box-shadow: 0 6px 14px -8px rgba(37, 99, 235, .8);
 }
 .bpc__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .bpc__titulo { font-size: 17px; font-weight: var(--nu-w-forte); overflow-wrap: anywhere; }

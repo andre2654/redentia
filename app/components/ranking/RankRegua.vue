@@ -55,7 +55,7 @@ const faixaX = computed(() => (props.faixa ? posicaoNaRegua(props.faixa.de, esca
     </span>
     <div aria-hidden="true" class="rrg__tracos">
       <span
-        v-for="(t, i) in tracos" :key="i" class="rrg__traco" :class="{ 'rrg__traco--lider': t.lider }"
+        v-for="(t, i) in tracos" :key="i" class="rrg__traco nu-t4-tick" :class="{ 'rrg__traco--lider': t.lider }"
         :style="{ left: t.x, animationDelay: t.atraso }"
       />
     </div>
@@ -92,7 +92,6 @@ const faixaX = computed(() => (props.faixa ? posicaoNaRegua(props.faixa.de, esca
 .rrg__traco {
   position: absolute; bottom: 0; width: 1.5px; height: var(--rrg-baixo); margin-left: -.75px; border-radius: 1px;
   background: color-mix(in srgb, var(--nu-white) 42%, transparent);
-  transform-origin: 50% 100%; animation: rrg-sobe .5s var(--nu-ease-saida) both;
 }
 .rrg__traco--lider {
   width: 3px; height: var(--rrg-alto); margin-left: -1.5px; border-radius: 2px; background: var(--nu-white); z-index: 1;
@@ -107,7 +106,6 @@ const faixaX = computed(() => (props.faixa ? posicaoNaRegua(props.faixa.de, esca
 }
 .rrg__marca-rotulo--ini { transform: none; }
 .rrg__marca-rotulo--fim { transform: translateX(-100%); }
-@keyframes rrg-sobe { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
 
 /* celular: 88px, traços de 38 e 18, letras de 11,5 (R1Rankings_cel) */
 @media (max-width: 1023px) {
@@ -120,5 +118,4 @@ const faixaX = computed(() => (props.faixa ? posicaoNaRegua(props.faixa.de, esca
   .rrg__base { top: 58px; }
   .rrg__marcas { top: 70px; }
 }
-@media (prefers-reduced-motion: reduce) { .rrg__traco { animation: none; } }
 </style>

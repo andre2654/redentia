@@ -40,6 +40,17 @@ test('item aceso: o Início só na raiz; os outros nas filhas', () => {
   assert.equal(itemAceso('/asset/PETR4', mercado!), true)
   assert.equal(itemAceso('/setor/bancos', mercado!), true)
   assert.equal(itemAceso('/carteirada', menuDaLateral(true)[1]!), false)
+  // as rotas do site novo
+  assert.equal(itemAceso('/rankings/fiis', rank!), true)
+  assert.equal(itemAceso('/rankings/small-caps', rank!), true)
+  assert.equal(itemAceso('/acoes-que-pagam-dividendos-mensais', rank!), true)
+  assert.equal(itemAceso('/dividendos/agenda/dezembro-2026', mercado!), true)
+  assert.equal(itemAceso('/dividendos/PETR4', mercado!), true)
+  assert.equal(itemAceso('/quanto-rende', calc!), true)
+  for (const item of menuDaLateral(false)) {
+    assert.equal(itemAceso('/conversa', item), false)
+    assert.equal(itemAceso('/busca', item), false)
+  }
 })
 
 test('a barra do celular: Início, Carteira (ou Calculadoras), Explorar e WhatsApp', () => {

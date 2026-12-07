@@ -98,9 +98,10 @@ test('a tela do Início: o H1 com a marca, o FAQPage uma vez, a home antiga fora
   assert.match(conteudo, /perfil\.value === 'assinante' && resumo\.value\?\.state === 'patrimonio'/)
   const sobre = ler('app/components/home/HomeSobre.vue')
   assert.equal((sobre.match(/<h1\b/g) ?? []).length, 1)
-  assert.match(sobre, /<h1 id="hso-h1" class="hso__h1">\{\{ MARCA\.nome \}\}: a sua carteira de todos os bancos, vigiada todo dia<\/h1>/)
-  // a frase do H1 de antes continua na página (na sanfona)
-  assert.match(sobre, /Simulamos a sua carteira em 2\.000 cenários para ver se ela é boa\./)
+  // o H1 de produção, idêntico; a frase da marca nova é o apoio logo abaixo
+  assert.match(sobre, /<h1 id="hso-h1" class="hso__h1">Simulamos a sua carteira em 2\.000 cenários para ver se ela é boa\.<\/h1>\n\s*<p class="hso__apoio">\{\{ MARCA\.nome \}\}: a sua carteira de todos os bancos, vigiada todo dia<\/p>/)
+  // e a frase do H1 não se repete (nada de H2 igual na sanfona)
+  assert.equal((sobre.match(/Simulamos a sua carteira em 2\.000 cenários/g) ?? []).length, 1)
   for (const p of ['HomeAzul', 'HomeAbertoCartoes', 'HomeCarteiraCartoes', 'HomeConviteCel', 'HomeFilmeCartao', 'HomeSobre', 'HomeContent']) {
     const sfc = ler(`app/components/home/${p}.vue`)
     const tela = sfc.slice(sfc.indexOf('<template>'), sfc.lastIndexOf('</template>')).replace(/<!--[\s\S]*?-->/g, '')

@@ -74,7 +74,7 @@ const fonte = computed(() => {
 
     <div class="an__coluna">
       <div class="an__conversa">
-        <NuConversa encaixada :contexto="contextoConversa" :sugestoes="sugestoes" :exemplos="exemplos" />
+        <NuConversa encaixada sugestoes-no-celular="pilha" :contexto="contextoConversa" :sugestoes="sugestoes" :exemplos="exemplos" />
       </div>
 
       <AtivoCartoes :a="a" :t="t" :var12="var12" :linhas="linhas" class="an__cartoes" />

@@ -615,18 +615,15 @@ const sugestoesDaConversa = computed(() => [
   { texto: `E se ${activeTicker.value} pagar menos no ano que vem?`, ticker: activeTicker.value },
 ])
 
-// "a pergunta já escrita a partir do resultado": a NuConversa não recebe um
-// texto inicial (só os exemplos do campo vazio, que levam a mesma pergunta no
-// HTML do servidor). Depois de montar, a pergunta entra no campo, e muda com a
-// conta enquanto a pessoa não escreveu outra coisa. Pedido no relatório: uma
-// prop `valor` na NuConversa, para tirar este atalho.
-const conversaRef = ref<{ $el?: Element } | null>(null)
+// "a pergunta já escrita a partir do resultado": o campo da NuConversa
+// (v-model:valor) recebe a pergunta depois de montar (o HTML do servidor leva a
+// mesma pergunta nos exemplos do campo vazio), e ela muda com a conta enquanto
+// a pessoa não escreveu outra coisa.
+const textoDaConversa = ref('')
 let perguntaEscrita = ''
 function escreverPergunta(q: string) {
-  const campo = conversaRef.value?.$el?.querySelector<HTMLInputElement>('.ncv__campo')
-  if (!campo || (campo.value && campo.value !== perguntaEscrita)) return
-  campo.value = q
-  campo.dispatchEvent(new Event('input'))
+  if (textoDaConversa.value && textoDaConversa.value !== perguntaEscrita) return
+  textoDaConversa.value = q
   perguntaEscrita = q
 }
 onMounted(() => {
@@ -798,7 +795,7 @@ usePageSeo({
       <div class="ptz__conversa">
         <p class="ptz__conversa-titulo">Ficou com dúvida sobre o teto? Pergunte.</p>
         <NuConversa
-          ref="conversaRef" :largura="820" :contexto="contextoDaConversa"
+          v-model:valor="textoDaConversa" :largura="820" :contexto="contextoDaConversa"
           :exemplos="[pergunta]" :sugestoes="sugestoesDaConversa"
         />
       </div>
@@ -1367,7 +1364,7 @@ section.ptz__azul.naz { padding-bottom: 136px; }
 .ptz__tabela { overflow: hidden; border-radius: var(--nu-r-cartao-m); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
 .ptz__tabela-cab { display: flex; align-items: center; height: 44px; padding: 0 24px; background: #FBF7F2; border-bottom: 1px solid var(--nu-cream-line); color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); }
 .ptz__fila {
-  display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 24px; border-bottom: 1px solid #F1E8DB;
+  display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 24px; border-bottom: 1px solid var(--nu-band);
   color: var(--nu-ink); font-size: 15px; transition: background-color var(--nu-dur-media) var(--nu-ease-cor);
 }
 .ptz__fila:hover { background: #FBF7F2; }
@@ -1387,7 +1384,7 @@ section.ptz__azul.naz { padding-bottom: 136px; }
 .ptz__mais-cab::-webkit-details-marker { display: none; }
 .ptz__mais-cab:hover { background: #FBF7F2; }
 .ptz__mais-cab:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -3px; }
-.ptz__mais .ptz__fila:last-of-type { border-bottom: 1px solid #F1E8DB; }
+.ptz__mais .ptz__fila:last-of-type { border-bottom: 1px solid var(--nu-band); }
 .ptz__populares-cab { display: contents; }
 .ptz__rotulo { margin: 0; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); }
 .ptz__rotulo-dek { order: 3; flex-basis: 100%; margin: 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); }

@@ -8,8 +8,8 @@ O dono aprovou o redesenho do site inteiro no canvas `site-inteiro` e mandou lev
 
 | Peça | Onde | O que é |
 |---|---|---|
-| `MolduraLateral` | computador (≥ 1024px) | creme, 264px, presa à tela: marca, "Buscar ⌘K" (⌘K/Ctrl+K leva à `/busca`), menu curto e o bloco de quem vê |
-| `MolduraTopoCel` | celular (< 1024px) | 56px, rola com a página: marca, lupa, inicial (com sessão) ou "Criar conta" |
+| `MolduraLateral` | computador (≥ 1024px) | creme, 264px, presa à tela: marca, "Buscar ⌘K" (⌘K/Ctrl+K leva à `/busca`; na `/busca` o campo fica aceso, com borda e anel azuis, Y1Busca), menu curto e o bloco de quem vê |
+| `MolduraTopoCel` | celular (< 1024px) | 56px, rola com a página: marca, lupa, inicial (com sessão) ou "Criar conta"; na `/busca` os dois dão lugar a "Cancelar", que volta (Y1Busca_cel) |
 | `MolduraBarraCel` | celular | presa no pé, 64px + área segura: Início, Carteira (sem sessão: Calculadoras), Explorar, WhatsApp |
 | `MolduraExplorar` | celular | folha do Explorar: menu curto que não está na barra + os grupos Ferramentas e Informações do header antigo |
 | `NuConversa` de reserva | fim do conteúdo, antes do rodapé | só se a página não declarar `conversaPropria` (ver 4) |
@@ -17,11 +17,11 @@ O dono aprovou o redesenho do site inteiro no canvas `site-inteiro` e mandou lev
 
 Continuam montados: `ConsentBanner` (no alto da coluna), `NuSectionRail` (quem usa `useSectionRail`), `NuRecadoFaixa`, `CadastroFolha`, `NuRecado`, `NuConverse`, `ChatPainel`, `ChatSeletor`, `EspiarAtivo`, `AssinaturaQuiz`.
 
-Saíram do layout: `NuHeader`, `NuMarketTicker` e `ChatBarra`. Os arquivos ficaram no repositório (testes antigos ainda os leem); podem sair numa limpeza.
+Saíram do layout: `NuHeader`, `NuMarketTicker` e `ChatBarra`. Os arquivos ficaram no repositório (testes antigos ainda os leem); podem sair numa limpeza (a lista do que não tem mais uso em runtime está no relatório de 07/12/2026).
 
 O bloco de quem vê, na lateral:
 
-- **quem assina**: cartão do Patrimônio (valor, barra por classe, variação do dia, olho, QR + "WhatsApp · Abrir aqui"), Conversas (as 3 mais recentes do `GET /sessions` do chat), Contas (bolinhas do `GET /pluggy/connections`) e o menu da pessoa (Minha carteira, Configurações, Sair);
+- **quem assina**: cartão do Patrimônio (valor, barra por classe, variação do dia, olho, QR + "WhatsApp · Abrir aqui"), Conversas (as 3 mais recentes do `GET /sessions` do chat; cada uma leva a `/conversa?sessao=<id>` e o "+" a `/conversa`), Contas (bolinhas do `GET /pluggy/connections`) e o menu da pessoa (Minha carteira, Configurações, Sair);
 - **visitante**: o convite "Veja sua carteira" (Criar conta grátis → `/assinar?quiz=1&de=topo`), QR + "Abrir o WhatsApp", a linha "No seu ChatGPT ou Claude" (→ `/mcp`) e "Entrar";
 - **conta sem assinatura**: o mesmo convite, com "Conectar meus bancos" (→ `/carteira`, que é o muro com a oferta) e o menu da pessoa. Nada de carteira, nem de exemplo (veto do dono);
 - **entrou e a assinatura não chegou** (`perfil === 'carregando'`): esqueleto do cartão.
@@ -36,7 +36,7 @@ Quem é quem: `useMoldura().perfil` (`'visitante' | 'carregando' | 'conta' | 'as
 - No celular a coluna tem `padding-bottom: 64px + safe-area` por causa da barra de baixo. Não ponha nada `position: fixed; bottom: 0` sem somar isso.
 - Pontos de quebra: **1024px** troca lateral por topo + barra (`@media (max-width: 1023px)`). Dentro dos componentes novos não há outro corte.
 - `--nuh-h`, `--nuh-h-normal` e `--nut-h` valem **0px** (tokens.css): não existe barra presa no topo. O que gruda (`position: sticky; top: var(--nuh-h)`) encosta no alto da tela. Em página nova, use `top: 0` direto.
-- `ChatPainel` continua encolhendo `.nu-shell` em telas ≥ 1180px.
+- O `ChatPainel` fica solto por cima da página, preso à direita com 12px de folga (X1ChatPainel): **a página não encolhe mais** ao lado dele. Não reserve espaço para ele.
 
 ## 3. O bloco azul
 
@@ -70,14 +70,17 @@ definePageMeta({ azul: true })   // no celular o topo fino vai por cima do azul,
 | `encaixe` | `true` | reserva 64px no pé (44 no celular) para a `NuConversa encaixada` subir |
 | `compacto` | `false` | pé um pouco maior, para telas sem a linha do dia |
 | `topoNoCelular` | `false` | no celular a linha de cima some (os botões dela moram no topo fino); `true` mantém o texto |
+| `acoesNoCelular` | `false` | mantém a linha de cima **e** o `#acoes` no celular, com botões de 36px (K1Carteira_cel: título e botões na mesma linha) |
+
+O `.naz__dentro` é um contêiner (`container-type: inline-size`): dentro do azul, meça pela coluna com `cqi` (1080px de coluna = 100cqi no computador), nunca por `vw` (entre 1024 e ~1300px a lateral come 264px e o `vw` estoura).
 
 Slots: `linha-topo`, `acoes`, `chamada`, `numero`, `lado`, default (abaixo do número, dentro da coluna) e `linha` (de borda a borda). Botões no `#acoes`: classes `.naz-botao` (fantasma) e `.naz-botao--branco`. A margem interna é `--naz-g` (48px no computador, 20 no celular). O azul vai de borda a borda da coluna: **não ponha o NuAzul dentro de um contêiner com padding**.
 
-`NuAzulNumero`: `valor` (já formatado: "437,17", "−0,24%"), `moeda`, `sinal` (`+`/`−`), `seta` (`▲`/`▼`), `sufixo`, `tom` (`alta`/`queda`/`neutro`), `tag` (`h1`/`p`/`span`, padrão `p`; **a página decide quem é o H1**), `rotulo`. Tamanho `clamp(72px, 10.8vw, 156px)`.
+`NuAzulNumero`: `valor` (já formatado: "437,17", "−0,24%"), `moeda`, `sinal` (`+`/`−`), `seta` (`▲`/`▼`), `sufixo`, `tom` (`alta`/`queda`/`neutro`), `tag` (`h1`/`p`/`span`, padrão `p`; **a página decide quem é o H1**), `rotulo`, `maximo` (px na coluna cheia, padrão 156) e `minimo` (px no celular, padrão 72). Tamanho `clamp(minimo, maximo/10,8 cqi, maximo)`: 156px na coluna de 1080, e encolhe com a coluna (não com a tela). O K1 usa `:maximo="124" :minimo="50"`.
 
 `NuAzulLinha`: `serie: {t, v}[]`, `referencia` (a tracejada), `marcas: {t, rotulo, valor?, dir?, ticker?, logo?, lado?}[]` (etiqueta branca com a logo do ativo, presa ao ponto mais perto de `t`), `inicio`, `fim` (legendas do pé), `rotulo` (o resumo para leitor de tela), `progresso` (fração da largura; .96 = dia inteiro), `aoVivo` (ponto que pulsa), `carregando` (esqueleto). Altura `--nal-h`: 137px no computador, 96 no celular. `linhaDoIbov(bolsa.intradia)` (utils/moldura.ts) já converte o pregão minuto a minuto da `useBolsaDoDia()`.
 
-Animações: as dos quadros, em `base.css`, como classes globais com o mesmo tempo e curva: `.nu-t4-in`, `.nu-t4-num`, `.nu-t4-draw`, `.nu-t4-fade`, `.nu-t4-pop`, `.nu-t4-pulse`, `.nu-t4-glow`, `.nu-cv-spin`, `.nu-cv-caret`, `.nu-cv-swap`, `.nu-cv-send`. O atraso vem de quem usa (`style="animation-delay: .45s"`). Todas param com `prefers-reduced-motion`. Tudo sai no HTML do servidor: nada de `v-revelar` nem IntersectionObserver dentro do azul.
+Animações: as dos quadros, em `base.css`, como classes globais com o mesmo tempo e curva: `.nu-t4-in`, `.nu-t4-num`, `.nu-t4-draw`, `.nu-t4-fade`, `.nu-t4-pop`, `.nu-t4-pulse`, `.nu-t4-glow`, `.nu-t4-tick` (os tracinhos que sobem do pé, a régua do R1Rankings), `.nu-cv-spin`, `.nu-cv-caret`, `.nu-cv-swap`, `.nu-cv-send`. O atraso vem de quem usa (`style="animation-delay: .45s"`). Todas param com `prefers-reduced-motion`. Tudo sai no HTML do servidor: nada de `v-revelar` nem IntersectionObserver dentro do azul.
 
 ## 4. A caixa de conversa
 
@@ -101,20 +104,28 @@ Quem põe a própria caixa declara `definePageMeta({ conversaPropria: true })`. 
 | `exemplos` | `[]` | frases que trocam no campo vazio (até 3) |
 | `sugestoes` | da rota | `{ texto, ticker?, icone? }[]`; `false` tira. 3 na caixa, 1 na linha |
 | `whatsapp` | `true` | "Continuar no WhatsApp" leva o que foi digitado (`linkDoWhatsapp`) |
+| `valor` | `''` | o texto do campo. `v-model:valor` deixa a página escrever e acompanhar o campo (a preço teto escreve a pergunta do resultado depois de montar); `:valor` sozinho é só o texto inicial |
+| `sugestoesNoCelular` | `fileira` na encaixada, `pilha` no resto | no celular, `pilha` põe uma sugestão por linha, do tamanho do texto (A1Ativo_cel, ZPrecoTeto_cel); `fileira` é uma linha que rola de lado (ZHomeLogada_cel, ZHomeVisitante_cel, D1Dividendos_cel). O ativo passa `pilha` mesmo encaixado |
 
 Comportamento: enviar chama `useChatPainel().perguntar()` com os portões de sempre (sem conta → folha de conta com a pergunta guardada; conta sem assinatura → quiz, no ChatPainel; quem assina → o painel abre e manda). O botão fica apagado sem texto, aceso com texto e vira **parar** (`useNuChat().stop()`) enquanto a resposta chega. "Minha carteira" só aparece no seletor para quem assina, e é o padrão no Início e na `/carteira`. O "+" abre o painel para anexar um pedaço da página (o cursor mágico do `ChatSeletor`).
 
 ## 5. Tokens novos (tokens.css, bloco "A moldura nova")
 
+Cores que as telas repetiam (07/12): `--nu-linha-marcada` (#F3EBDF, a linha escolhida de uma lista e o fio entre linhas), `--nu-cartao-fio` (#EFE5D7, o fio de dentro dos cartões brancos), `--nu-ciano` (#62C8FF, o ciano das bolinhas da Aportou com `--nu-blue`), `--nu-busca-anel` (o anel do "Buscar" aceso). Antes de escrever um hex, procure: o creme do cartão é `--nu-card`, o do hover/painel `--nu-row-hover`, a faixa `--nu-band`, o fio sobre creme `--nu-cream-line`, o azul claro `--nu-blue-soft`.
+
 Lateral: `--nu-lateral`, `--nu-lateral-w`, `--nu-lateral-fio`, `--nu-lateral-texto`, `--nu-lateral-kbd`. Cartões: `--nu-cartao-anel`, `--nu-cartao-sombra`, `--nu-r-cartao-m` (24), `--nu-r-lateral` (16). Azul: `--nu-azul-fundo`, `--nu-azul-brilho`, `--nu-azul-apoio`, `--nu-azul-alta`, `--nu-azul-queda`, `--nu-azul-botao`, `--nu-azul-botao-hover`, `--nu-azul-botao-fio`, `--nu-azul-tracejada`, `--nu-azul-sombra-numero`, `--nu-azul-sombra-etiqueta`, `--nu-azul-sombra-chamada`, `--nu-azul-ponto-brilho`, `--nu-azul-aviso`. Conversa: `--nu-conversa-fundo`, `--nu-conversa-contorno`, `--nu-conversa-anel`, `--nu-conversa-brilho`, `--nu-conversa-sombra`, `--nu-conversa-sombra-linha`, `--nu-conversa-foco`, `--nu-conversa-fio`, `--nu-conversa-chip`, `--nu-r-conversa`, `--nu-enviar-apagado`, `--nu-enviar-apagado-tinta`, `--nu-enviar-aceso`, `--nu-enviar-sombra`, `--nu-parar-sombra`, `--nu-whatsapp-fundo`, `--nu-whatsapp-tinta`. Os cartões de conteúdo dos quadros (Pede a sua atenção, Proventos) são brancos, raio `--nu-r-cartao-m`, sombra `--nu-cartao-sombra`. Classe global `.nu-sr-only` (só leitor de tela).
 
-## 6. Regras que continuam
+## 6. A capa do maximizar
+
+O maximizar da janelinha de espiar (EspiarCapa) desenha o topo do `/asset` enquanto a página carrega com o **mesmo NuAzul** e as medidas do `TopoAzul` (o teste `abrir-ativo` confere as duas listas). Mudou o `TopoAzul`, mude a capa. A capa cobre só a coluna (a lateral fica à vista) e a página que chega por baixo não refaz as entradas (`capaDoMaximizar()`, classe `.taz--da-capa`).
+
+## 7. Regras que continuam
 
 - SEO: `<title>`, metas, H1, JSON-LD e links internos de cada página ficam iguais. O H1 é da página; o número do azul só é `h1` se a página assim decidir e tirar o H1 antigo.
 - Hidratação: dado de sessão só no cliente, depois de montar; o perfil sai igual nos dois lados. `onMounted` antes de qualquer `await`.
 - Loading é esqueleto. Hover e foco visível em tudo. Números no jeito brasileiro (`reais`, `porcento` em utils/moldura.ts). Sem travessão em texto de interface.
 
-## 7. O que ficou de fora, e por quê
+## 8. O que ficou de fora, e por quê
 
 - **Linha do dia da carteira** (ZHomeLogada): não há série intradiária da carteira na API; o Início de quem assina ficou sem linha. O de visitante usa o Ibovespa minuto a minuto (`useBolsaDoDia`). As marcas "Vale / Bradesco" da linha pedem a hora de cada movimento, que a API também não dá.
 - **"2 pontos de atenção"** no topo azul: o contador existe no motor de avisos (`useAvisoDaCarteira`), mas a página Início é de outra etapa; não entrou no Início mínimo.

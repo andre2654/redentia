@@ -22,6 +22,8 @@
  *   compacto  sem a linha do dia: o pé fica mais curto (A1Ativo e ZPrecoTeto têm conteúdo próprio)
  *   topoNoCelular  mantém a linha de cima no celular (padrão: some, como no
  *             ZHomeLogada_cel; os botões dela moram no topo fino da moldura)
+ *   acoesNoCelular mantém a linha de cima E o #acoes no celular (K1Carteira_cel:
+ *             o título e os botões na mesma linha, logo abaixo do topo fino)
  *
  * Slots: linha-topo, acoes, chamada, numero, lado, default (depois do número,
  * dentro da coluna), linha (a linha do dia, de borda a borda).
@@ -39,7 +41,8 @@ withDefaults(defineProps<{
   encaixe?: boolean
   compacto?: boolean
   topoNoCelular?: boolean
-}>(), { linha: undefined, encaixe: true, compacto: false, topoNoCelular: false })
+  acoesNoCelular?: boolean
+}>(), { linha: undefined, encaixe: true, compacto: false, topoNoCelular: false, acoesNoCelular: false })
 
 const linhaDoPregao = useLinhaDoPregao()
 </script>
@@ -49,7 +52,7 @@ const linhaDoPregao = useLinhaDoPregao()
     <div aria-hidden="true" class="naz__brilho naz__brilho--um nu-t4-glow" />
     <div aria-hidden="true" class="naz__brilho naz__brilho--dois nu-t4-glow" />
     <div class="naz__dentro">
-      <header v-if="linha !== false || $slots['linha-topo'] || $slots.acoes" class="naz__topo" :class="{ 'naz__topo--cel': topoNoCelular }">
+      <header v-if="linha !== false || $slots['linha-topo'] || $slots.acoes" class="naz__topo" :class="{ 'naz__topo--cel': topoNoCelular || acoesNoCelular, 'naz__topo--acoes': acoesNoCelular }">
         <div class="naz__data">
           <slot name="linha-topo">{{ linha ?? linhaDoPregao }}</slot>
         </div>
@@ -77,7 +80,7 @@ const linhaDoPregao = useLinhaDoPregao()
 .naz__brilho { position: absolute; border-radius: 999px; pointer-events: none; background: var(--nu-azul-brilho); }
 .naz__brilho--um { right: -120px; top: -230px; width: 700px; height: 520px; }
 .naz__brilho--dois { left: -160px; bottom: -240px; width: 560px; height: 400px; animation-delay: -3s; }
-.naz__dentro { position: relative; display: flex; flex-direction: column; padding: 28px var(--naz-g) 0; }
+.naz__dentro { position: relative; container-type: inline-size; display: flex; flex-direction: column; padding: 28px var(--naz-g) 0; }
 .naz__topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; }
 .naz__data { font-size: 14px; color: var(--nu-azul-apoio); min-width: 0; }
 .naz__data :deep(a) { color: var(--nu-azul-apoio); border-radius: 6px; }
@@ -111,6 +114,9 @@ const linhaDoPregao = useLinhaDoPregao()
   .naz__topo { display: none; }
   .naz__topo--cel { display: flex; min-height: 0; }
   .naz__topo--cel .naz__acoes { display: none; }
+  .naz__topo--acoes { gap: 8px; min-height: 36px; }
+  .naz__topo--acoes .naz__acoes { display: flex; gap: 6px; }
+  .naz__topo--acoes :deep(.naz-botao) { height: 36px; font-size: 13px; padding: 0 12px; gap: 7px; }
   .naz__chamada { margin-top: 12px; font-size: 14px; line-height: 1.3; }
   .naz__linha-numero { flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 16px; }
   .naz__lado { padding-bottom: 0; }

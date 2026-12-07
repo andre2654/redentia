@@ -64,7 +64,7 @@ const { perfil } = useMoldura()
 
 <style scoped>
 .dto__trilha { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: var(--nu-w-medio); color: var(--nu-azul-apoio); }
-.dto__sep { flex: none; color: #A9C4FF; }
+.dto__sep { flex: none; color: var(--nu-blue-soft); }
 .dto__aqui { color: var(--nu-white); }
 .dto__h1 { margin: 22px 0 0; font-size: 18px; font-weight: var(--nu-w-texto); color: var(--nu-azul-apoio); letter-spacing: -0.005em; line-height: 1.3; }
 .dto__h1--grande { margin-top: 28px; max-width: 18ch; font-size: clamp(40px, 5vw, 68px); font-weight: var(--nu-w-medio); color: var(--nu-white); letter-spacing: -0.035em; line-height: 1; }
