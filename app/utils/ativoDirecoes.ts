@@ -61,13 +61,15 @@ export function caminhosDoGrafico(
   w: number,
   h: number,
   folga = { cima: 0.12, baixo: 0.1 },
+  /** valores que a escala tem de mostrar além das séries (o teto de Bazin do topo do /asset) */
+  incluir: readonly number[] = [],
 ): { linha: string; area: string; ibov: string | null; fim: { x: number; y: number } | null; y: (v: number) => number; lo: number; hi: number } {
   const vazio = { linha: '', area: '', ibov: null, fim: null, y: () => h / 2, lo: 0, hi: 0 }
   if (ativo.length < 2) return vazio
   const base = ativo[0]!.v
   const ib0 = ibov[0]?.v
   const ibovReb = ib0 ? ibov.map((p) => ({ t: p.t, v: (p.v / ib0) * base })) : []
-  const vals = [...ativo.map((p) => p.v), ...ibovReb.map((p) => p.v)]
+  const vals = [...ativo.map((p) => p.v), ...ibovReb.map((p) => p.v), ...incluir.filter((v) => Number.isFinite(v))]
   const min = Math.min(...vals)
   const max = Math.max(...vals)
   const span = max - min || Math.abs(max) * 0.1 || 1

@@ -58,6 +58,7 @@ import type {
   PortfolioTodayApi,
 } from '~/types/home'
 import type { ScoreRowApi, SeriesPoint } from '~/types/acao'
+import { montarAtivos } from '~/utils/carteiraTabela'
 import type { NuDir } from '~/types/market'
 
 /* ————— helpers ————— */
@@ -872,6 +873,8 @@ async function loadCarteira(base: string, token: string): Promise<CarteiraPayloa
   return {
     hero: buildHero(rows, today, income, totalValue),
     resultado: montarResultado(portfolio, today),
+    // a tabela da carteira (K1Carteira, 07/12/2026): o dia, o preço médio e o banco de cada posição
+    ativos: montarAtivos(portfolio, today),
     proventos12mValor: income?.summary?.totalAll && income.summary.totalAll > 0 ? income.summary.totalAll : null,
     agora: buildAgora(rows, today, ibov12m.length ? ibov12m : null, totalValue, income),
     allocation: buildAllocation(rows),

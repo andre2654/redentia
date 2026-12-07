@@ -3,7 +3,15 @@
 // da B3 cobre o mês inteiro e tem ao menos um pagamento. Novembro e dezembro
 // de 2026 entram por aí quando a base responde; se os dois feeds caem, os
 // dois links seguem no hub e a página do mês é que responde 503.
+//
+// D1Dividendos (07/12/2026): o mesmo topo azul da página do mês, com o
+// número de pagamentos do primeiro mês da lista e uma barra por mês; os
+// meses em cartões brancos; as perguntas e as páginas irmãs nos cartões do
+// quadro. A abertura, a nota e a fonte ficam em "Sobre esta agenda".
 import { PATH_HUB, type HubAgenda } from '~/utils/agendaDividendos'
+import type { TopoAgenda } from '~/utils/agendaVisual'
+
+definePageMeta({ azul: true, conversaPropria: true })
 
 const { data, error } = await useAsyncData(
   'agenda-dividendos',
@@ -30,139 +38,164 @@ usePageSeo({
     { name: 'Agenda de dividendos', path: PATH_HUB },
   ],
 })
+
+const fmt = new Intl.NumberFormat('pt-BR')
+
+/** o topo: os pagamentos do primeiro mês com contagem e uma barra por mês */
+const topo = computed<TopoAgenda | null>(() => {
+  const comTotal = hub.value.meses.filter((m) => m.total != null)
+  const primeiro = comTotal[0]
+  if (!primeiro || primeiro.total == null) return null
+  const max = Math.max(...comTotal.map((m) => m.total ?? 0))
+  const [nome, ano] = primeiro.rotulo.toLowerCase().split(' ')
+  const barras = comTotal.map((m) => ({
+    chave: m.slug,
+    rotulo: m.rotulo.replace(/^(\S{3})\S*\s+\d{2}(\d{2})$/, '$1 $2').toLowerCase(),
+    n: m.total ?? 0,
+    altura: Math.max(8, Math.round(((m.total ?? 0) / Math.max(1, max)) * 92)),
+    destaque: m === primeiro,
+    selo: null,
+  }))
+  return {
+    modo: 'mes',
+    numero: primeiro.total,
+    frase: [primeiro.total === 1 ? 'pagamento com data' : 'pagamentos com data', `em ${nome} de ${ano}.`],
+    barras,
+    rotulo: `Pagamentos anunciados por mês: ${comTotal.map((m) => `${m.rotulo}, ${fmt.format(m.total ?? 0)}`).join('; ')}.`,
+  }
+})
+
+const veja = [
+  { to: '/acoes-que-pagam-dividendos', titulo: 'Ações que pagam dividendos', texto: 'Ações do ranking de yield, com último pagamento e meses com provento. A agenda é o calendário do mês.' },
+  { to: '/acoes-que-pagam-dividendos-mensais', titulo: 'Pagamentos em muitos meses', texto: 'Ações com pagamento de renda em 10 meses ou mais na janela de 12 meses. Não é a agenda.' },
+  { to: '/ranking/maiores-dividend-yield', titulo: 'Maiores dividend yields', texto: 'O ranking de 12 meses. A agenda é o calendário do mês, outra conta.' },
+  { to: '/fiis', titulo: 'Rankings de FIIs', texto: 'Dividend yield e P/VP dos fundos. Não é a lista de pagamentos do mês.' },
+  { to: '/jcp', titulo: 'Juros sobre capital próprio', texto: 'O que é JCP, a diferença para o dividendo e a retenção de 17,5% desde 2026.' },
+  { to: '/guias/data-com-e-data-ex', titulo: 'Data com e data ex', texto: 'O que cada data decide, e por que vender na data ex não tira o provento.' },
+  { to: '/glossario/data-com', titulo: 'O que é data com', texto: 'O último pregão em que a compra ainda entra na lista do provento.' },
+  { to: '/glossario/data-ex', titulo: 'O que é data ex', texto: 'O pregão sem o provento, e a conta do preço de referência.' },
+]
 </script>
 
 <template>
-  <div>
-    <section class="agd__topo">
-      <NuEyebrow como="p">Proventos da B3</NuEyebrow>
-      <h1 class="agd__h1">{{ hub.titulo }}</h1>
-      <p class="agd__lead">{{ hub.lead }}</p>
-      <p class="agd__nota">{{ hub.nota }}</p>
-    </section>
+  <div class="agh">
+    <AgendaAzul
+      v-if="topo"
+      rotulo="Agenda de dividendos"
+      :trilha="[{ rotulo: 'Dividendos', to: '/acoes-que-pagam-dividendos' }, { rotulo: 'Agenda' }]"
+      :titulo="hub.titulo"
+      :meses="[]"
+      :topo="topo"
+    />
+    <NuAzul v-else rotulo="Agenda de dividendos" topo-no-celular>
+      <template #linha-topo><NuxtLink to="/acoes-que-pagam-dividendos">Dividendos</NuxtLink> › Agenda</template>
+      <h1 class="agh__h1">{{ hub.titulo }}</h1>
+    </NuAzul>
+    <div class="agh__conversa">
+      <NuConversa
+        encaixada
+        :contexto="{ rotulo: 'Esta agenda', icone: 'mercado' }"
+        :exemplos="['Quem paga dividendos este mês?', 'O que muda entre data com e data ex?']"
+        :sugestoes="[{ texto: 'O que é a data com?', icone: 'calendario' }, { texto: 'Quais fundos pagam este mês?', icone: 'mercado' }]"
+      />
+    </div>
 
-    <CalcBand tone="cream" title="Meses com pagamento anunciado.">
-      <template #dek>
-        <p>{{ hub.fonte }}</p>
-      </template>
-      <p v-if="hub.indisponivel" class="agd__aviso">A contagem por mês não carregou agora. Os links de novembro e dezembro de 2026 continuam aqui.</p>
-      <div v-revelar="{ alvo: 'filhos' }" class="agd__meses">
-        <NuxtLink v-for="mes in hub.meses" :key="mes.slug" :to="mes.path" class="agd__mes">
-          <h3 class="agd__mes-titulo">{{ mes.rotulo }}</h3>
-          <p v-if="mes.total != null" class="agd__mes-p">{{ mes.total }} {{ mes.total === 1 ? 'pagamento' : 'pagamentos' }}<template v-if="mes.fiis"> · {{ mes.fiis }} {{ mes.fiis === 1 ? 'FII' : 'FIIs' }}</template></p>
-          <p v-else class="agd__mes-p">Abre a lista do mês</p>
-          <span class="agd__ir">Ver a agenda<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-        </NuxtLink>
+    <div class="agh__miolo">
+      <section aria-labelledby="agh-meses">
+        <h2 id="agh-meses" class="agh__h2">Meses com pagamento anunciado.</h2>
+        <p class="agh__lead">{{ hub.fonte }}</p>
+        <p v-if="hub.indisponivel" class="agh__aviso">A contagem por mês não carregou agora. Os links de novembro e dezembro de 2026 continuam aqui.</p>
+        <ul class="agh__meses">
+          <li v-for="mes in hub.meses" :key="mes.slug">
+            <NuxtLink :to="mes.path" class="agh__mes">
+              <h3 class="agh__mes-titulo">{{ mes.rotulo }}</h3>
+              <p v-if="mes.total != null" class="agh__mes-p">{{ mes.total }} {{ mes.total === 1 ? 'pagamento' : 'pagamentos' }}<template v-if="mes.fiis"> · {{ mes.fiis }} {{ mes.fiis === 1 ? 'FII' : 'FIIs' }}</template></p>
+              <p v-else class="agh__mes-p">Abre a lista do mês</p>
+              <span class="agh__ir">
+                <span>Ver a agenda</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7l5 5-5 5" /></svg>
+              </span>
+            </NuxtLink>
+          </li>
+        </ul>
+      </section>
+
+      <div class="agh__fim">
+        <AgendaPerguntas :itens="hub.faq" titulo="Dúvidas sobre a agenda de dividendos" />
+        <AgendaVeja :links="veja" />
       </div>
-    </CalcBand>
 
-    <CalcSplit tone="white" wide>
-      <template #title>Dúvidas sobre a agenda de dividendos.</template>
-      <NuFaqAccordion :items="hub.faq" />
-    </CalcSplit>
+      <details class="agh__sobre">
+        <summary>Sobre esta agenda</summary>
+        <div class="agh__sobre-corpo">
+          <p class="agh__olho">Proventos da B3</p>
+          <p>{{ hub.lead }}</p>
+          <p>{{ hub.nota }}</p>
+        </div>
+      </details>
 
-    <CalcBand tone="cream" title="Siga a partir daqui.">
-      <div v-revelar="{ alvo: 'filhos' }" class="agd__cards">
-        <NuxtLink to="/acoes-que-pagam-dividendos" class="agd__card">
-          <h3 class="agd__card-titulo">Ações que pagam dividendos</h3>
-          <p class="agd__card-p">Ações do ranking de yield, com último pagamento e meses com provento. A agenda é o calendário do mês.</p>
-          <span class="agd__ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-        </NuxtLink>
-        <NuxtLink to="/acoes-que-pagam-dividendos-mensais" class="agd__card">
-          <h3 class="agd__card-titulo">Pagamentos em muitos meses</h3>
-          <p class="agd__card-p">Ações com pagamento de renda em 10 meses ou mais na janela de 12 meses. Não é a agenda.</p>
-          <span class="agd__ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-        </NuxtLink>
-        <NuxtLink to="/ranking/maiores-dividend-yield" class="agd__card">
-          <h3 class="agd__card-titulo">Maiores dividend yields</h3>
-          <p class="agd__card-p">O ranking de 12 meses. A agenda é o calendário do mês, outra conta.</p>
-          <span class="agd__ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-        </NuxtLink>
-        <NuxtLink to="/fiis" class="agd__card">
-          <h3 class="agd__card-titulo">Rankings de FIIs</h3>
-          <p class="agd__card-p">Dividend yield e P/VP dos fundos. Não é a lista de pagamentos do mês.</p>
-          <span class="agd__ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-        </NuxtLink>
-        <NuxtLink to="/jcp" class="agd__card">
-          <h3 class="agd__card-titulo">Juros sobre capital próprio</h3>
-          <p class="agd__card-p">O que é JCP, a diferença para o dividendo e a retenção de 17,5% desde 2026.</p>
-          <span class="agd__ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-        </NuxtLink>
-        <NuxtLink to="/guias/data-com-e-data-ex" class="agd__card">
-          <h3 class="agd__card-titulo">Data com e data ex</h3>
-          <p class="agd__card-p">O que cada data decide, e por que vender na data ex não tira o provento.</p>
-          <span class="agd__ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-        </NuxtLink>
-        <NuxtLink to="/glossario/data-com" class="agd__card">
-          <h3 class="agd__card-titulo">O que é data com</h3>
-          <p class="agd__card-p">O último pregão em que a compra ainda entra na lista do provento.</p>
-          <span class="agd__ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-        </NuxtLink>
-        <NuxtLink to="/glossario/data-ex" class="agd__card">
-          <h3 class="agd__card-titulo">O que é data ex</h3>
-          <p class="agd__card-p">O pregão sem o provento, e a conta do preço de referência.</p>
-          <span class="agd__ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-        </NuxtLink>
+      <div class="agh__rodape">
+        <span>Fonte: avisos de proventos da B3. Valores brutos.</span>
+        <span>A Aportou não é corretora e não recomenda compra ou venda.</span>
       </div>
-    </CalcBand>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.agd__topo {
-  background: var(--nu-page); color: var(--nu-ink);
-  padding: clamp(40px, 4.6vw, 72px) var(--nu-coluna) clamp(28px, 4vw, 48px);
-}
-.agd__h1 {
-  margin: 16px 0 0; max-width: 16ch; font-size: clamp(40px, 4.8vw, 68px); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display); line-height: .98; text-wrap: balance;
-}
-.agd__lead { margin: 20px 0 0; max-width: 52ch; color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.45; text-wrap: pretty; }
-.agd__nota { margin: 16px 0 0; max-width: 58ch; color: var(--nu-gray); font-size: 14px; line-height: 1.5; }
-
-.agd__aviso { max-width: 680px; margin: 20px auto 0; text-align: center; color: var(--nu-gray-3); font-size: var(--nu-fs-md); line-height: 1.5; }
-.agd__meses {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
-  gap: 16px; max-width: 1080px; margin: clamp(28px, 4vw, 40px) auto 0;
-}
-.agd__mes {
-  display: flex; flex-direction: column; gap: 8px; min-width: 0;
-  background: var(--nu-white); border-radius: var(--nu-r-panel); padding: 22px;
-  box-shadow: var(--nu-shadow-branco); text-decoration: none; color: inherit;
+.agh__h1 { margin: 22px 0 0; font-size: 18px; font-weight: var(--nu-w-texto); color: var(--nu-azul-apoio); }
+.agh__conversa { padding: 0 var(--nu-coluna); }
+.agh__miolo { display: flex; flex-direction: column; padding: 44px var(--nu-coluna) 0; }
+.agh__h2 { margin: 0; font-size: 26px; font-weight: var(--nu-w-medio); letter-spacing: -0.03em; line-height: 1.2; color: var(--nu-ink); }
+.agh__lead { margin: 12px 0 0; max-width: 720px; font-size: 17px; line-height: 1.6; color: var(--nu-gray-3); }
+.agh__aviso { margin: 12px 0 0; font-size: 15px; color: var(--nu-gray-3); }
+.agh__meses { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.agh__meses li { display: flex; min-width: 0; }
+.agh__mes {
+  flex: 1; display: flex; flex-direction: column; padding: 20px 22px 18px; border-radius: 20px; background: var(--nu-white);
+  color: var(--nu-ink); text-decoration: none;
+  box-shadow: var(--nu-cartao-sombra, 0 0 0 1px rgba(17, 24, 39, .06), 0 12px 32px -18px rgba(12, 21, 36, .18));
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
-.agd__mes:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.agd__mes:active { transform: scale(.995); }
-.agd__mes:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.agd__mes-titulo { margin: 0; color: var(--nu-ink); font-size: clamp(20px, 2vw, 26px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.15; }
-.agd__mes:hover .agd__mes-titulo { color: var(--nu-blue-text); }
-.agd__mes-p { margin: 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); line-height: 1.45; }
-.agd__ir { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 12px; color: var(--nu-blue-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
-.agd__mes:hover .agd__ir svg, .agd__card:hover .agd__ir svg { transform: translateX(3px); }
-.agd__ir svg { transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
-
-.agd__cards {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-  gap: 16px; max-width: 1080px; margin: clamp(28px, 4vw, 40px) auto 0;
+.agh__mes:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(17, 24, 39, .08), 0 18px 36px -18px rgba(12, 21, 36, .26); }
+.agh__mes:active { transform: scale(.99); }
+.agh__mes:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.agh__mes-titulo { margin: 0; font-size: 22px; font-weight: var(--nu-w-medio); letter-spacing: -0.025em; }
+.agh__mes-p { margin: 4px 0 0; font-size: 14px; color: var(--nu-gray-3); }
+.agh__ir {
+  display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding-top: 14px; border-top: 1px solid #F1E8DB;
+  font-size: 14px; font-weight: var(--nu-w-forte);
 }
-.agd__card {
-  display: flex; flex-direction: column; gap: 8px; min-width: 0;
-  background: var(--nu-white); border-radius: var(--nu-r-panel); padding: 22px;
-  box-shadow: var(--nu-shadow-branco); text-decoration: none; color: inherit;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
+.agh__ir svg { color: #6B7280; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
+.agh__mes:hover .agh__ir svg { transform: translateX(2px); color: var(--nu-ink); }
+.agh__fim { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; margin-top: 64px; }
+.agh__sobre { margin-top: 36px; border-top: 1px solid #E6D9C6; }
+.agh__sobre summary {
+  display: flex; align-items: center; justify-content: space-between; min-height: 48px; cursor: pointer; list-style: none;
+  font-size: 15px; font-weight: var(--nu-w-forte); color: var(--nu-ink); border-radius: 6px;
 }
-.agd__card:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.agd__card:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.agd__card-titulo { margin: 0; color: var(--nu-ink); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); }
-.agd__card:hover .agd__card-titulo { color: var(--nu-blue-text); }
-.agd__card-p { margin: 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); line-height: 1.5; }
-
-@media (max-width: 760px) {
-  .agd__h1 { max-width: none; }
-  .agd__mes, .agd__card { padding: 18px; }
+.agh__sobre summary::-webkit-details-marker { display: none; }
+.agh__sobre summary::after { content: '+'; font-size: 20px; font-weight: var(--nu-w-texto); color: var(--nu-gray-3); }
+.agh__sobre[open] summary::after { content: '−'; }
+.agh__sobre summary:hover { color: var(--nu-blue-text); }
+.agh__sobre summary:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
+.agh__sobre-corpo { max-width: 720px; }
+.agh__sobre-corpo p { margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: var(--nu-gray-3); }
+.agh__olho { font-size: 13px !important; font-weight: var(--nu-w-forte); color: var(--nu-ink) !important; }
+.agh__rodape {
+  display: flex; justify-content: space-between; gap: 24px; margin: 24px 0 40px; padding-top: 18px; border-top: 1px solid #E6D9C6;
+  font-size: 13px; color: var(--nu-gray-3);
+}
+@media (max-width: 1023px) {
+  .agh__miolo { padding-top: 32px; }
+  .agh__h2 { font-size: 22px; }
+  .agh__lead { font-size: 16px; }
+  .agh__meses { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .agh__fim { grid-template-columns: minmax(0, 1fr); gap: 44px; margin-top: 44px; }
+  .agh__rodape { flex-direction: column; gap: 4px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .agd__mes, .agd__card, .agd__ir svg { transition: none; }
-  .agd__mes:hover, .agd__card:hover, .agd__mes:hover .agd__ir svg, .agd__card:hover .agd__ir svg { transform: none; }
+  .agh__mes, .agh__ir svg { transition: none; }
+  .agh__mes:hover, .agh__mes:hover .agh__ir svg { transform: none; }
 }
 </style>

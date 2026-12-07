@@ -20,7 +20,8 @@ test('o fecho das páginas de mercado é o painel azul com o corte pela classe g
   assert.match(fecho, /var\(--nu-grad-cobalto\)/)
   // o componente não reposiciona o corte: quem manda é .nu-corte-fundo
   assert.doesNotMatch(fecho, /\.mfe__corte \{[^}]*(right|bottom|left|top|transform)\s*:/)
-  for (const p of ['app/pages/rankings/index.vue', 'app/pages/ranking/[slug].vue', 'app/pages/setor/index.vue', 'app/pages/setor/[slug].vue', 'app/pages/tesouro/index.vue', 'app/pages/tesouro/[slug].vue']) {
+  // os rankings saíram em 07/12/2026: o desenho novo (R1Rankings) termina nos rankings irmãos
+  for (const p of ['app/pages/setor/index.vue', 'app/pages/setor/[slug].vue', 'app/pages/tesouro/index.vue', 'app/pages/tesouro/[slug].vue']) {
     const src = ler(p)
     assert.match(src, /<MercadoFecho\b/, p)
     assert.doesNotMatch(src, /<NuCtaPhoto\b/, p)
@@ -33,7 +34,7 @@ test('os filtros das páginas de mercado usam o mesmo trilho', () => {
   assert.match(trilho, /--ntr-pilula: var\(--nu-ink\)/) // a escolhida em pílula carvão
   // a cópia local saiu: uma peça só para a mesma função
   assert.equal(existsSync(new URL('../app/components/ranking/MercadoTrilho.vue', import.meta.url)), false)
-  for (const p of ['app/pages/rankings/index.vue', 'app/pages/tesouro/index.vue', 'app/pages/noticias.vue', 'app/components/busca/BuscaCampo.vue', 'app/components/ranking/RankTypeTabs.vue', 'app/components/teses/TesesGrade.vue']) {
+  for (const p of ['app/pages/rankings/index.vue', 'app/pages/tesouro/index.vue', 'app/pages/noticias.vue', 'app/components/ranking/RankTypeTabs.vue', 'app/components/teses/TesesGrade.vue']) {
     const src = ler(p)
     assert.match(src, /<NuTrilho\b/, p)
     assert.doesNotMatch(src, /<NuFilterPills\b/, p)

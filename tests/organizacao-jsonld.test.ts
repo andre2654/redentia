@@ -176,7 +176,8 @@ test('a home, o app e o MCP usam o helper, e o rodapé usa o Instagram oficial',
   assert.doesNotMatch(faq, /Organization/)
 
   const home = ler('app/components/home/HomeContent.vue')
-  assert.match(home, /<NuFaqAccordion :items="MERCADO_FAQS"/)
+  // o Início novo (07/12/2026): as perguntas são <details> do quadro, e o FAQPage sai uma vez, para todo perfil
+  assert.match(home, /useFaqSchema\(MERCADO_FAQS\)/)
 
   const mcp = ler('app/pages/mcp.vue')
   assert.match(mcp, /'provider': referenciaOrganizacao\(entidade\)/)

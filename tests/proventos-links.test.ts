@@ -42,7 +42,9 @@ test('a página de ativo usa o endpoint de pagadores e passa os hrefs', () => {
   // a página (AtivoNoite) leva os dois aos proventos e ao "Veja também"
   const pagina = readFileSync(new URL('../app/components/ativo/AtivoNoite.vue', import.meta.url), 'utf8')
   assert.match(pagina, /:dividendos-href="v\.dividendosHref"/)
-  assert.match(pagina, /<AtivoVejaTambem :links="links"/)
+  // o "Veja também" do quadro: os links de sempre e o simulador, quando ele cobre o papel
+  assert.match(pagina, /<AtivoVejaTambem :links="vejaTambem"/)
+  assert.match(pagina, /const l = \[\.\.\.links\.value\]/)
   const api = readFileSync(new URL('../server/utils/dividend-payers.ts', import.meta.url), 'utf8')
   assert.match(api, /\/dividends\/tickers/)
   assert.match(api, /tickersDePaginaDividendos/)

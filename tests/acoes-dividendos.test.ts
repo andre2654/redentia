@@ -296,7 +296,7 @@ test('as rotas, o 301, o sitemap e o llms.txt', () => {
   assert.match(ler('server/middleware/cache-sessao.ts'), /'\/acoes-que-pagam-dividendos': QUINZE_MIN/)
   assert.match(ler('server/middleware/cache-sessao.ts'), /'\/acoes-que-pagam-dividendos-mensais': QUINZE_MIN/)
   assert.match(ler('app/content/rankings/copy/maiores-dividend-yield.ts'), /href: '\/acoes-que-pagam-dividendos'/)
-  assert.match(ler('app/pages/dividendos/agenda/index.vue'), /to="\/acoes-que-pagam-dividendos-mensais"/)
+  assert.match(ler('app/pages/dividendos/agenda/index.vue'), /to(?:="|: ')\/acoes-que-pagam-dividendos-mensais['"]/)
   assert.match(ler('app/utils/topo.ts'), /to: '\/acoes-que-pagam-dividendos'/)
   const xml = SEMENTES_SITEMAP.rankings?.xml ?? ''
   assert.match(xml, /\/acoes-que-pagam-dividendos</)

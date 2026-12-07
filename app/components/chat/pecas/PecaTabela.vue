@@ -42,7 +42,7 @@ const rotulo = computed(() => `${props.peca.titulo}: ${props.peca.linhas.map((l)
 .ptb__linha { animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; animation-delay: calc(var(--k) * var(--nu-passo-cascata)); }
 .ptb__rot, .ptb__val { padding: 10px 0; border-top: 1px solid var(--nu-line-2); font-size: var(--nu-fs-sm); line-height: 1.4; vertical-align: baseline; }
 .ptb__linha:first-child .ptb__rot, .ptb__linha:first-child .ptb__val { border-top: 0; padding-top: 2px; }
-.ptb__rot { width: 64%; text-align: left; color: var(--nu-gray-3); font-weight: var(--nu-w-medio); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 12px; }
+.ptb__rot { width: 58%; text-align: left; color: var(--nu-gray-3); font-weight: var(--nu-w-medio); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 12px; }
 .ptb__rot--icone { vertical-align: middle; }
 .ptb__rot--icone + .ptb__val { vertical-align: middle; }
 /* a casa do ícone no começo da célula: inline-block para o rótulo seguir na mesma linha (e cortar com reticências) */

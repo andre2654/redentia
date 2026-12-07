@@ -834,6 +834,9 @@ function buildDividends(rows: ProventoRow[], ticker: string, isFii: boolean, dy:
     bars: chart.bars,
     barsNote: openCalc ? `${chart.note} · valores como foram pagos, sem ajuste` : chart.note,
     sum12: w.income12,
+    // a tabela "Os últimos 12 meses" e o "Próximo" do topo novo (utils/ativoA1.ts)
+    eventos12: eventosDe12Meses(rows, today),
+    proximo: proximoPagamento(rows, today),
   }
 }
 
@@ -1701,16 +1704,22 @@ async function loadAcao(base: string, ticker: string): Promise<AcaoPayload> {
   const dividends = buildDividends(provRows ?? [], ticker, isFii, siteDy)
   const setorDoLink = setorConhecido ?? (kind === 'fii' ? SETORES_BY_API['real-estate'] ?? null : null)
   const paresVm = kind === 'stock' ? buildPares(setor, ok(paresR)?.data) : null
+  const bazin = dividendoParaBazin({
+    overviewDy: overviewDyOf(overview),
+    price: profile.market_price ?? 0,
+    rows: provRows,
+  })
   const precoTetoHref = hrefPrecoTeto({
     type: profile.type,
     ticker,
     lpa: lpaDeOverview(overview),
-    dividendo: dividendoParaBazin({
-      overviewDy: overviewDyOf(overview),
-      price: profile.market_price ?? 0,
-      rows: provRows,
-    }).valor,
+    dividendo: bazin.valor,
   })
+  // O teto de Bazin do topo novo (07/12/2026): a mesma conta da calculadora,
+  // só quando a página dela existe e há renda (sem renda, Bazin dá zero).
+  const precoTeto = precoTetoHref && bazin.fonte !== 'nenhum' && bazin.valor > 0
+    ? { valor: bazinPrice(bazin.valor, 0.06), dividendo: bazin.valor, fonte: bazin.fonte, yieldPct: 6, href: precoTetoHref }
+    : null
   const dataIso = isoDateOrNull(profile.price_date) ?? isoDateOrNull(assetSeries[assetSeries.length - 1]?.t)
   const min52 = kind === 'fii'
     ? overview?.scrape_extras?.fii?.min_price_52_weeks ?? null
@@ -1806,6 +1815,8 @@ async function loadAcao(base: string, ticker: string): Promise<AcaoPayload> {
     pares: paresVm,
     relacionados: linksRelacionados(setorDoLink, kind, dividends, ticker, precoTetoHref, profile.industry_category),
     simuladorHref: simuladorAcoesHref(ticker, profile.type),
+    precoTeto,
+    setorNome: setorDoLink?.name ?? null,
     resumo,
     seo: resumo
       ? {

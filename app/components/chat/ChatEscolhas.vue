@@ -85,8 +85,10 @@ function escolher(texto: string) {
 
 /* desligado: o conjunto fica, sem chamar o toque; o escolhido segue marcado */
 .ces__botao:disabled, .ces__item:disabled { cursor: default; }
-.ces__botao:disabled:not(.ces__botao--escolhido) { box-shadow: inset 0 0 0 1px var(--nu-line); color: var(--nu-gray); background: transparent; }
-.ces__item:disabled:not(.ces__item--escolhido) { background: transparent; }
+/* a resposta que ficou para trás (X1Chat): a pílula areia de fio, sobre base lisa */
+.ces__botao:disabled:not(.ces__botao--escolhido) { box-shadow: inset 0 0 0 1px var(--nu-line-2); color: var(--nu-gray); background: var(--nu-page); }
+.ces__botao:focus-visible, .ces__item:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
+.ces__item:disabled:not(.ces__item--escolhido) { background: var(--nu-page); }
 .ces__item:disabled:not(.ces__item--escolhido) .ces__item-rot { color: var(--nu-gray-3); }
 
 @media (max-width: 760px) { .ces { padding-left: 34px; } }

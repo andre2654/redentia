@@ -14,11 +14,22 @@
 // Robustez (11/11/2026), só o acabamento: os botões respondem ao apertar, o
 // campo ganha o anel de 3px no foco e a cor muda nas curvas dos tokens. Texto,
 // tamanho e ordem iguais.
-const props = defineProps<{
+// Site novo (07/12/2026, ZPrecoTeto): o convite saiu de perto do resultado e o
+// alerta virou uma linha só dentro do azul ("Avisar quando cruzar R$ 61,00").
+// Por isso as duas metades se separam por prop: a página põe o alerta no azul
+// (`linha`, sem a newsletter) e a newsletter mais embaixo (`:alerta="false"`).
+// Sem props novas, o bloco é o de sempre (a página do ticker).
+const props = withDefaults(defineProps<{
   ticker: string
   /** o preço teto médio do resultado; null some com o alerta */
   alvo: number | null
-}>()
+  /** mostra o alerta (padrão true) */
+  alerta?: boolean
+  /** mostra a newsletter (padrão true; ainda depende do NUXT_PUBLIC_NEWSLETTER_LIGADA) */
+  newsletter?: boolean
+  /** o alerta numa linha, sobre o azul: o título vira o botão e o texto vai embaixo */
+  linha?: boolean
+}>(), { alerta: true, newsletter: true, linha: false })
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 const papel = computed(() => props.ticker.trim().toUpperCase())
@@ -46,9 +57,14 @@ const isca = ref('')
 </script>
 
 <template>
-  <div class="cct">
-    <div v-if="alvoFmt" class="cct__bloco">
-      <p class="cct__titulo">Avise quando {{ papel }} cruzar {{ alvoFmt }}</p>
+  <div class="cct" :class="{ 'cct--linha': linha }">
+    <div v-if="alerta && alvoFmt" class="cct__bloco">
+      <!-- na linha, o título é o próprio botão (o mesmo texto) -->
+      <button v-if="linha && (!confirmado || alvoMudou)" type="button" class="cct__chamada" :disabled="pending" @click="criar()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+        <span>{{ pending ? 'Criando o alerta…' : alvoMudou ? `Trocar o alerta para ${alvoFmt}` : `Avise quando ${papel} cruzar ${alvoFmt}` }}</span>
+      </button>
+      <p v-else class="cct__titulo">Avise quando {{ papel }} cruzar {{ alvoFmt }}</p>
       <p class="cct__texto">Um e-mail no fim do pregão em que a cotação cruzar o preço teto que você calculou. Grátis, com a sua conta.</p>
       <p v-if="confirmado" :class="entrega === 'email' ? 'cct__ok' : 'cct__nota'" role="status">{{ confirmacao }}</p>
 
@@ -69,13 +85,13 @@ const isca = ref('')
       </button>
       <p v-if="erroEntrega" class="cct__erro" role="alert">{{ erroEntrega }}</p>
 
-      <button v-if="!confirmado || alvoMudou" type="button" class="cct__btn" :disabled="pending" @click="criar()">
+      <button v-if="!linha && (!confirmado || alvoMudou)" type="button" class="cct__btn" :disabled="pending" @click="criar()">
         {{ pending ? 'Criando o alerta…' : alvoMudou ? `Trocar o alerta para ${alvoFmt}` : 'Criar alerta' }}
       </button>
       <p v-if="erro" class="cct__erro" role="alert">{{ erro }}</p>
     </div>
 
-    <div v-if="newsletterLigada" class="cct__bloco">
+    <div v-if="newsletter && newsletterLigada" class="cct__bloco">
       <p class="cct__titulo">O mercado da semana no seu e-mail</p>
       <p class="cct__texto">Toda sexta, o resumo da semana na bolsa. Dá para sair em um clique.</p>
 
@@ -153,6 +169,27 @@ const isca = ref('')
   .cct__input { flex-basis: auto; width: 100%; }
   .cct__btn--linha { width: 100%; }
 }
+/* a linha sobre o azul (ZPrecoTeto): a chamada branca, o texto em azul-claro embaixo */
+.cct--linha { margin-top: 0; gap: 0; }
+.cct--linha .cct__bloco { background: transparent; border-radius: 0; padding: 0; }
+.cct--linha .cct__titulo { color: var(--nu-white); }
+.cct--linha .cct__texto { margin-top: 10px; max-width: 420px; color: var(--nu-azul-apoio); font-size: 13.5px; line-height: 1.45; }
+.cct--linha .cct__ok, .cct--linha .cct__nota { color: var(--nu-white); }
+.cct--linha .cct__erro { color: var(--nu-azul-queda); }
+.cct--linha .cct__btn { background: var(--nu-white); color: var(--nu-ink); }
+.cct--linha .cct__btn:hover { background: var(--nu-blue-on-blue); }
+.cct__chamada {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 42px; padding: 9px 18px 9px 14px;
+  border: 0; border-radius: var(--nu-r-pill); background: var(--nu-white); color: var(--nu-ink); box-shadow: var(--nu-azul-sombra-chamada);
+  font: inherit; font-size: 14.5px; font-weight: var(--nu-w-medio); line-height: 1.25; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
+}
+.cct__chamada svg { flex: none; }
+.cct__chamada:hover { background: var(--nu-blue-on-blue); }
+.cct__chamada:active:not(:disabled) { transform: scale(.97); }
+.cct__chamada:focus-visible { outline: 3px solid var(--nu-white); outline-offset: 2px; }
+.cct__chamada:disabled { opacity: .7; cursor: default; }
 .cct__isca { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .cct__trocar {
   flex: 1 1 100%; justify-self: start; margin: 0; padding: 0; background: none; border: none;

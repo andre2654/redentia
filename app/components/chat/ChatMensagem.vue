@@ -117,8 +117,8 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
   <div v-else class="cms cms--ia" :class="{ 'cms--bolhas': emBolhas(msg) }">
     <div v-if="cartoesEmCima" class="cms__linha">
       <span class="cms__avatar" aria-hidden="true"><MarcaCorte :largura="16" cor="var(--nu-blue-on-dark)" /></span>
-      <PecaAtivo v-if="cartoes.length === 1" :cartao="cartoes[0]!" class="cms__peca" />
-      <ChatCarrosselDeAtivos v-else :cartoes="cartoes" class="cms__peca" />
+      <PecaAtivo v-if="cartoes.length === 1" :cartao="cartoes[0]!" class="cms__peca cms__peca--ativo" />
+      <ChatCarrosselDeAtivos v-else :cartoes="cartoes" class="cms__peca cms__peca--carrossel" />
     </div>
     <div v-for="(it, k) in linhas" :key="it.chave" class="cms__linha" :class="{ 'cms__linha--segue': k > 0 || cartoesEmCima }">
       <span v-if="k === 0 && !cartoesEmCima" class="cms__avatar" aria-hidden="true"><MarcaCorte :largura="16" cor="var(--nu-blue-on-dark)" /></span>
@@ -159,8 +159,8 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
 
     <div v-if="cartoesEmbaixo" class="cms__linha cms__linha--segue">
       <span class="cms__vao" aria-hidden="true" />
-      <PecaAtivo v-if="cartoes.length === 1" :cartao="cartoes[0]!" class="cms__peca" />
-      <ChatCarrosselDeAtivos v-else :cartoes="cartoes" class="cms__peca" />
+      <PecaAtivo v-if="cartoes.length === 1" :cartao="cartoes[0]!" class="cms__peca cms__peca--ativo" />
+      <ChatCarrosselDeAtivos v-else :cartoes="cartoes" class="cms__peca cms__peca--carrossel" />
     </div>
 
     <div v-if="msg.figurinha" class="cms__linha cms__linha--segue">
@@ -223,9 +223,13 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
 /* as bolhas e as peças seguintes: sem avatar, alinhadas à primeira */
 .cms__linha--segue { margin-top: 6px; animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; }
 .cms__vao { flex: none; width: 30px; }
-.cms__peca { flex: 1; min-width: 0; }
+/* as peças na largura do quadro X1Chat (440px; o cartão do ativo, 320); no
+   painel, que é mais estreito, elas ocupam a linha */
+.cms__peca { flex: 0 1 440px; min-width: 0; }
+.cms__peca--ativo { flex-basis: 320px; }
+.cms__peca--carrossel { flex: 1 1 auto; }
 /* em bolhas (a voz nova, curta) o balão abraça o texto em vez de esticar até a borda */
-.cms--bolhas .cms__balao { flex: 0 1 auto; }
+.cms--bolhas .cms__balao { flex: 0 1 auto; max-width: 560px; }
 /* a reação da IA: o selo pequeno no canto da bolha da pessoa */
 .cms__bolha--reagida { position: relative; margin-bottom: 8px; }
 .cms__reacao {
@@ -305,16 +309,18 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
 .cms__fonte--link:hover, .cms__fonte--mais:hover { box-shadow: inset 0 0 0 1.5px var(--nu-ink); color: var(--nu-ink); }
 .cms__fonte--mais { cursor: pointer; color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 
-/* as perguntas de continuação: chips creme de 44px, alinhados ao balão */
+/* as perguntas de continuação: os botões de resposta do quadro X1Chat (a
+   pílula branca de contorno cobalto), alinhados ao balão */
 .cms__segue { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-left: 40px; }
 .cms__chip {
-  min-height: 44px; max-width: 100%; text-align: left; padding: 8px 16px; border: 0; border-radius: 22px;
-  background: var(--nu-cream-2); cursor: pointer;
-  color: var(--nu-ink); font: inherit; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); line-height: 1.35;
+  min-height: 44px; max-width: 100%; text-align: left; padding: 8px 18px; border: 0; border-radius: var(--nu-r-pill);
+  background: var(--nu-white); box-shadow: inset 0 0 0 1.5px var(--nu-blue); cursor: pointer;
+  color: var(--nu-blue-text); font: inherit; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); line-height: 1.3;
   animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; animation-delay: calc(var(--k) * var(--nu-passo-cascata));
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
-.cms__chip:hover { background: var(--nu-ink); color: var(--nu-white); }
+.cms__chip:hover { background: var(--nu-blue); color: var(--nu-white); }
+.cms__chip:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 .cms__chip:active { transform: scale(.98); }
 
 @media (max-width: 760px) {

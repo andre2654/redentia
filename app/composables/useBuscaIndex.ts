@@ -62,9 +62,15 @@ const TYPE_CLASSE: Partial<Record<BuscaType, string>> = {
 export interface BuscaItem {
   /** estável por destino: 'ativo:PETR4', 'tese:a-conta-de-luz-da-ia' */
   id: string
-  tipo: 'ativo' | 'tesouro' | 'tese' | 'guia'
+  tipo: 'ativo' | 'tesouro' | 'tese' | 'guia' | 'pagina' | 'pergunta'
   /** ticker do ativo, nome do título/tese/guia */
   titulo: string
+  /** o nome ao lado do ticker ("Petrobras"), só de ativo */
+  nome?: string
+  /** a classe do /tickers-full ('STOCK', 'REIT'...), só de ativo da B3/EUA */
+  classe?: string
+  /** o ícone da linha (página, calculadora): o nome do BuscaIcone */
+  icone?: string
   /** 'Petrobras · Ação', 'IPCA+ · vence em 2035', a convicção da tese */
   sub: string
   href: string
@@ -120,6 +126,8 @@ interface RawAsset {
   cap: number | null
   /** 'BRL' | 'USD' (EUA) — o símbolo do preço sai daqui */
   currency: string
+  /** 'YYYY-MM-DD' do preço */
+  date: string | null
 }
 
 interface RawCrypto {
@@ -161,19 +169,16 @@ function nomeDoAtivo(a: RawAsset): string {
   return nome
 }
 
-function subDoAtivo(nome: string, tipo: string, ticker: string): string {
-  // FII cujo nome é a raiz do ticker ('AAGR' de AAGR11) não diz nada a mais
-  const repete = !nome || nome === ticker || nome === ticker.replace(/\d+$/, '')
-  const partes = [repete ? '' : nome, tipo].filter(Boolean)
-  return partes.join(' · ')
-}
-
 function ativoItem(a: RawAsset): BuscaItem {
+  const nome = nomeDoAtivo(a)
   return {
     id: `ativo:${a.ticker}`,
     tipo: 'ativo',
     titulo: a.ticker,
-    sub: subDoAtivo(nomeDoAtivo(a), rotuloDoTipo(a.type), a.ticker),
+    // Y1Busca: o nome ao lado do ticker e, embaixo, o que o papel é
+    nome: nome === a.ticker || nome === a.ticker.replace(/\d+$/, '') ? undefined : nome,
+    classe: a.type,
+    sub: classeDoTicker(a.ticker, a.type),
     href: `/asset/${a.ticker}`,
     ticker: a.ticker,
     valor: a.price != null ? `${a.currency === 'USD' ? 'US$' : 'R$'} ${nf2.format(a.price)}` : null,
@@ -196,7 +201,9 @@ function cryptoItem(c: RawCrypto): BuscaItem {
     id: `ativo:${c.symbol}`,
     tipo: 'ativo',
     titulo: c.symbol,
-    sub: subDoAtivo(c.name, 'Cripto', c.symbol),
+    nome: c.name,
+    classe: 'CRYPTO',
+    sub: 'Cripto',
     href: `/asset/${c.symbol}`,
     ticker: c.symbol,
     valor: c.price != null ? cryptoPrice(c.price) : null,
@@ -342,6 +349,7 @@ export function useBuscaIndex() {
           type: String(a.type ?? '').toUpperCase(),
           cap: typeof a.market_cap === 'number' && a.market_cap > 0 ? a.market_cap : null,
           currency: String(a.currency ?? 'BRL').toUpperCase(),
+          date: typeof a.price_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.price_date) ? a.price_date : null,
         })
       }
       if (next.length) assets.value = next
@@ -551,7 +559,7 @@ export function useBuscaIndex() {
       const c = crypto.value.find((x) => x.symbol === r.ticker)
       if (c) return cryptoItem(c)
     }
-    return { id: r.id, tipo: r.tipo, titulo: r.titulo, sub: r.sub, href: r.href, ...(r.ticker ? { ticker: r.ticker } : {}) }
+    return { id: r.id, tipo: r.tipo, titulo: r.titulo, sub: r.sub, href: r.href, ...(r.ticker ? { ticker: r.ticker } : {}), ...(r.icone ? { icone: r.icone } : {}) }
   }
 
   /* ————— lista navegável por tipo (pill marcada, campo vazio) ————— */
@@ -619,7 +627,53 @@ export function useBuscaIndex() {
     }
   }
 
+  /* ————— Y1Busca (07/12/2026) ————— */
+
+  /** O dia dos preços do índice (o mais novo das ações), para a linha do pé. */
+  function dataDosPrecos(): string | null {
+    let max: string | null = null
+    for (const a of assets.value) if (a.type === 'STOCK' && a.date && (!max || a.date > max)) max = a.date
+    return max
+  }
+
+  /**
+   * Nada casou: os ativos "parecidos", pelo prefixo cada vez mais curto do
+   * que foi digitado ("xpto11" → "xpt" → "xp"). Até quatro, os maiores antes.
+   */
+  function parecidos(q: string, max = 4): { prefixo: string; itens: BuscaItem[] } {
+    for (const p of prefixosParecidos(q)) {
+      const casados = assets.value
+        .filter((a) => a.ticker.toLowerCase().startsWith(p))
+        .sort((a, b) => (b.cap ?? 0) - (a.cap ?? 0) || a.ticker.localeCompare(b.ticker))
+      if (casados.length) return { prefixo: p, itens: casados.slice(0, max).map(ativoItem) }
+    }
+    return { prefixo: '', itens: [] }
+  }
+
+  /**
+   * Os ativos que uma pergunta cita: o ticker escrito ("PETR4") ou o nome da
+   * empresa ("petrobras"). Do nome, a classe de mais valor da empresa.
+   */
+  function citadosNaPergunta(texto: string, max = 2): BuscaItem[] {
+    const out: RawAsset[] = []
+    const tokens = palavrasDaBusca(texto)
+    for (const w of tokens) {
+      const tk = w.toUpperCase()
+      const exato = assets.value.find((a) => a.ticker === tk)
+      if (exato) { if (!out.includes(exato)) out.push(exato); continue }
+      if (w.length < 4) continue
+      const daEmpresa = assets.value
+        .filter((a) => a.type === 'STOCK' && normBusca(nomeDoAtivo(a)).split(/\s+/)[0] === w)
+        .sort((a, b) => (b.cap ?? 0) - (a.cap ?? 0))[0]
+      if (daEmpresa && !out.includes(daEmpresa)) out.push(daEmpresa)
+    }
+    return out.slice(0, max).map(ativoItem)
+  }
+
   return {
+    dataDosPrecos,
+    parecidos,
+    citadosNaPergunta,
     search,
     maiores,
     aoVivo,

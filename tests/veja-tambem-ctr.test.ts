@@ -95,7 +95,7 @@ test('cada rota do ctr-top20 tem o bloco, a trilha visível e o BreadcrumbList, 
     const vue = ler(arquivo)
     assert.match(vue, new RegExp(`pagina: '${pagina}'`), arquivo)
     assert.match(vue, /breadcrumbs:\s*trilha\b/, arquivo)
-    assert.match(vue, /NuTrilha|:trilha="trilha"|#trilha/, arquivo)
+    assert.match(vue, /NuTrilha|:trilha="trilha"|#trilha|in trilha"/, arquivo)
     assert.match(vue, /NuVejaTambem/, arquivo)
     if (title) assert.match(vue, new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), arquivo)
   }

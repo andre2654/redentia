@@ -16,6 +16,8 @@ import {
   TEXTO_ALIQUOTA_JCP,
 } from '~/content/jcp'
 import { NOTA_CVM } from '~/utils/agendaDividendos'
+
+definePageMeta({ azul: true, conversaPropria: true })
 import { FONTE_PAGADORES_JCP, respostaVaziaPagadores, type RespostaPagadoresJcp } from '~/utils/jcpPagadores'
 
 const { data } = await useAsyncData('jcp-pagadores', () =>
@@ -46,11 +48,16 @@ usePageSeo({
 
 <template>
   <div>
-    <header class="jcp__topo">
-      <NuEyebrow como="p">Proventos</NuEyebrow>
-      <h1 class="jcp__h1">{{ JCP_H1 }}</h1>
-      <p class="jcp__lead">{{ JCP_LEAD }}</p>
-    </header>
+    <!-- D1Dividendos (07/12/2026): o topo azul das páginas de dividendos. O
+         número é a retenção do JCP que a própria página explica (17,5%). -->
+    <DividendosTopo
+      rotulo="Juros sobre capital próprio"
+      :trilha="[{ rotulo: 'Início', to: '/' }, { rotulo: 'Proventos', to: '/dividendos/agenda' }, { rotulo: 'JCP' }]"
+      :titulo="JCP_H1"
+      :subtitulo="JCP_LEAD"
+      :numero="{ valor: '17,5', sufixo: '%', legenda: 'de IR na fonte sobre o JCP, desde 2026' }"
+      :conversa="{ exemplos: ['Qual a diferença entre JCP e dividendo?', 'Como declarar JCP no IR?'], sugestoes: [{ texto: 'O que é JCP?', icone: 'guias' }, { texto: 'Quem paga JCP este mês?', icone: 'calendario' }] }"
+    />
 
     <CalcBand tone="cream" title="O que é.">
       <div class="jcp__prose">
@@ -141,20 +148,6 @@ usePageSeo({
 </template>
 
 <style scoped>
-.jcp__topo {
-  background: var(--nu-page); color: var(--nu-ink);
-  padding: clamp(40px, 4.6vw, 72px) var(--nu-coluna) clamp(28px, 4vw, 48px);
-}
-.jcp__h1 {
-  margin: 16px 0 0; max-width: 16ch;
-  font-size: clamp(40px, 4.8vw, 68px); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display); line-height: .98; text-wrap: balance;
-}
-.jcp__lead {
-  margin: 20px 0 0; max-width: 52ch; color: var(--nu-gray-3);
-  font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto);
-  letter-spacing: var(--nu-ls-texto); line-height: 1.45; text-wrap: pretty;
-}
 .jcp__nota { margin: 16px 0 0; max-width: 62ch; color: var(--nu-gray); font-size: 14px; line-height: 1.5; }
 .jcp__nota--lista { margin: 20px auto 0; text-align: center; }
 
@@ -211,7 +204,6 @@ usePageSeo({
   .jcp__lista { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 760px) {
-  .jcp__h1 { max-width: none; }
   .jcp__card { padding: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {

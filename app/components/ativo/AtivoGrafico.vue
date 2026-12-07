@@ -20,6 +20,11 @@
 //   tom 'escuro' linha azul-clara sobre navy
 //   tom 'luz'    a linha de luz da noite (o rodapé, o /login): o traço acende
 //                até o ponto de hoje, com halo
+//   tom 'azul'   a linha branca sobre o bloco azul do topo novo do /asset
+//                (A1Ativo, 07/12/2026): área branca que some para baixo, ponto
+//                de hoje com anel azul e pulso, marcas quase apagadas
+// `teto` (07/12/2026): uma linha tracejada de referência (o teto de Bazin) com
+// a etiqueta branca à esquerda; a escala passa a incluir o valor dela.
 // De borda a borda (o topo do /asset, TopoBolsa): a caixa vai até a beira da
 // tela, mas o desenho mora numa área por dentro (.agr__plot), recuada por
 // --agr-esq e --agr-dir. Os fios das marcas continuam de ponta a ponta; o ponto
@@ -48,7 +53,7 @@ const props = withDefaults(defineProps<{
   ticker: string
   /** 'R$ 50,60', o rótulo do ponto de hoje */
   atual: string
-  tom?: 'claro' | 'escuro' | 'luz'
+  tom?: 'claro' | 'escuro' | 'luz' | 'azul'
   /** o período troca no cliente: a linha velha esmaece até a nova chegar */
   carregando?: boolean
   /** sem as marcas de preço */
@@ -73,11 +78,14 @@ const props = withDefaults(defineProps<{
   comparacao?: string
   /** o rótulo do ponto de hoje; sem ele, '{ticker} hoje' */
   rotuloHoje?: string
-}>(), { ibov: () => [], tom: 'claro', carregando: false, semMarcas: false, rotulo: '', mascarado: false, rotuloAbaixoAte: 22, unidade: 'R$', comparacao: 'IBOV', rotuloHoje: undefined })
+  /** a linha de referência tracejada (o teto de Bazin): 'Teto de Bazin' + 'R$ 61,00' */
+  teto?: { v: number; rotulo: string; valor: string } | null
+}>(), { ibov: () => [], tom: 'claro', carregando: false, semMarcas: false, rotulo: '', mascarado: false, rotuloAbaixoAte: 22, unidade: 'R$', comparacao: 'IBOV', rotuloHoje: undefined, teto: null })
 
 const W = 1000
 const H = 300
-const c = computed(() => caminhosDoGrafico(props.ativo, props.ibov, W, H))
+const c = computed(() => caminhosDoGrafico(props.ativo, props.ibov, W, H, undefined, props.teto ? [props.teto.v] : []))
+const tetoTop = computed(() => (props.teto ? (c.value.y(props.teto.v) / H) * 100 : null))
 const marcas = computed(() => (props.semMarcas ? [] : marcasDePreco(c.value.lo, c.value.hi).map((v) => ({ v, top: (c.value.y(v) / H) * 100 }))))
 const nf2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
@@ -364,6 +372,10 @@ function aoTeclar(e: KeyboardEvent) {
     @focus="aoFocar" @blur="limpar" @keydown="aoTeclar"
   >
     <span v-for="m in marcas" :key="m.v" class="agr__marca" :style="{ top: `${m.top}%` }" aria-hidden="true"><span v-if="!mascarado" class="agr__marca-t">{{ fmtMarca(m.v) }}</span></span>
+    <template v-if="teto && tetoTop != null">
+      <span class="agr__teto" :style="{ top: `${tetoTop}%` }" aria-hidden="true" />
+      <span class="agr__teto-t" :style="{ top: `${tetoTop}%` }" aria-hidden="true">{{ teto.rotulo }} <b>{{ teto.valor }}</b></span>
+    </template>
     <div ref="plot" class="agr__plot">
     <svg class="agr__svg" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
       <defs>
@@ -383,8 +395,9 @@ function aoTeclar(e: KeyboardEvent) {
       <path :d="c.linha" class="agr__linha" :stroke="tom === 'luz' ? `url(#${uid}-luz)` : undefined" />
     </svg>
     <template v-if="fimPct">
+      <span v-if="tom === 'azul'" class="agr__pulso nu-t4-pulse" :style="{ left: `${fimPct.x}%`, top: `${fimPct.y}%` }" aria-hidden="true" />
       <span class="agr__fim" :style="{ left: `${fimPct.x}%`, top: `${fimPct.y}%` }" aria-hidden="true" />
-      <span class="agr__hoje" :class="{ 'agr__hoje--baixo': fimPct.y < rotuloAbaixoAte }" :style="{ top: `${fimPct.y}%` }">
+      <span class="agr__hoje" :class="{ 'agr__hoje--baixo': fimPct.y < rotuloAbaixoAte, 'agr__hoje--alto': tom === 'azul' && fimPct.y > 60 }" :style="{ top: `${fimPct.y}%` }">
         <span class="agr__hoje-r">{{ rotuloHoje ?? `${ticker} hoje` }}</span>
         <span class="agr__hoje-v">{{ atual }}</span>
       </span>
@@ -435,6 +448,7 @@ function aoTeclar(e: KeyboardEvent) {
 /* o anel de foco do site (3px), por dentro: o gráfico vai de beira a beira do cartão */
 .agr:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -3px; }
 .agr--escuro:focus-visible, .agr--luz:focus-visible { outline-color: var(--nu-blue-on-dark); }
+.agr--azul:focus-visible { outline-color: var(--nu-white); }
 .agr--carregando { opacity: .45; }
 .agr__plot { position: absolute; top: 0; bottom: 0; left: var(--agr-esq, 0px); right: var(--agr-dir, 0px); pointer-events: none; }
 .agr__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -456,6 +470,11 @@ function aoTeclar(e: KeyboardEvent) {
 .agr--luz .agr__luz-c { stop-color: var(--nu-white); stop-opacity: 1; }
 .agr--luz .agr__halo { stroke: var(--nu-blue-soft); }
 .agr--luz .agr__ibov { stroke: var(--nu-white-30); }
+/* o azul do topo novo (A1Ativo): a linha branca, a área branca que some, o IBOV quase apagado */
+.agr--azul .agr__linha { stroke: var(--nu-white); stroke-width: 2.4; }
+.agr--azul .agr__stop-a { stop-color: var(--nu-white); stop-opacity: .22; }
+.agr--azul .agr__stop-b { stop-color: var(--nu-white); stop-opacity: 0; }
+.agr--azul .agr__ibov { stroke: var(--nu-white-30); }
 
 .agr__marca { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid; pointer-events: none; }
 /* o rótulo fica em cima do fio, à esquerda, recuado da beira */
@@ -467,6 +486,18 @@ function aoTeclar(e: KeyboardEvent) {
 .agr--claro .agr__marca-t { color: var(--nu-gray); }
 .agr--escuro .agr__marca, .agr--luz .agr__marca { border-color: var(--nu-cream-text-08); }
 .agr--escuro .agr__marca-t, .agr--luz .agr__marca-t { color: var(--nu-cream-text-50); }
+.agr--azul .agr__marca { border-color: color-mix(in srgb, var(--nu-white) 8%, transparent); }
+.agr--azul .agr__marca-t { color: var(--nu-azul-apoio); opacity: .8; }
+/* o teto: a tracejada de ponta a ponta e a etiqueta branca na margem do texto */
+.agr__teto { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px dashed var(--nu-azul-tracejada, var(--nu-white-30)); pointer-events: none; }
+.agr__teto-t {
+  position: absolute; left: var(--agr-rotulo-esq, 0px); transform: translateY(-50%); pointer-events: none; z-index: 1;
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: var(--nu-r-pill);
+  background: var(--nu-white); color: var(--nu-ink); box-shadow: var(--nu-azul-sombra-etiqueta, var(--nu-shadow-card));
+  font-size: 12.5px; font-weight: var(--nu-w-medio); white-space: nowrap;
+}
+.agr__teto-t b { color: var(--nu-blue); font-weight: var(--nu-w-medio); }
+.agr--lendo .agr__teto-t { opacity: .35; }
 
 .agr__fim {
   position: absolute; width: 11px; height: 11px; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none;
@@ -474,6 +505,9 @@ function aoTeclar(e: KeyboardEvent) {
 }
 .agr--escuro .agr__fim { background: var(--nu-blue-soft); box-shadow: 0 0 0 6px var(--nu-blue-soft-18); }
 .agr--luz .agr__fim { background: var(--nu-white); box-shadow: 0 0 0 6px var(--nu-blue-soft-18), 0 0 22px 4px var(--nu-blue-soft); }
+.agr--azul .agr__fim { width: 14px; height: 14px; background: var(--nu-white); border: 3px solid var(--nu-blue-deep); box-sizing: border-box; box-shadow: 0 0 0 4px color-mix(in srgb, var(--nu-white) 28%, transparent); }
+/* o pulso do ponto de hoje (o .nu-t4-pulse dos quadros) */
+.agr__pulso { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none; background: color-mix(in srgb, var(--nu-white) 70%, transparent); }
 
 /* o rótulo de hoje fica DENTRO da caixa, encostado à direita: nunca vaza. Sem
    recuo (o ponto na beira), 18px para dentro; com recuo, a borda direita do
@@ -493,10 +527,15 @@ function aoTeclar(e: KeyboardEvent) {
    carvão do /asset ele é o cartãozinho creme da Aportou */
 .agr--escuro .agr__hoje, .agr--luz .agr__hoje { background: var(--agr-hoje-bg, var(--nu-navy-2)); color: var(--agr-hoje-fg, var(--nu-cream-text)); box-shadow: 0 0 0 1px var(--nu-cream-text-12); }
 .agr--escuro .agr__hoje-r, .agr--luz .agr__hoje-r { color: var(--agr-hoje-sub, var(--nu-cream-text-55)); }
+/* no azul o rótulo de hoje é a pílula de vidro do quadro ("Hoje R$ 41,78"), numa linha só */
+.agr--azul .agr__hoje { flex-direction: row; align-items: center; gap: 5px; height: 25px; padding: 0 10px; border-radius: var(--nu-r-pill); background: color-mix(in srgb, var(--nu-white) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nu-white) 28%, transparent); color: var(--nu-white); transform: translateY(14px); font-size: 12.5px; }
+.agr--azul .agr__hoje--alto { transform: translateY(calc(-100% - 14px)); }
+.agr--azul .agr__hoje-r, .agr--azul .agr__hoje-v { color: var(--nu-white); font-size: 12.5px; font-weight: var(--nu-w-medio); }
 
 /* a mira e a medida: chegam com um fade curto (a dica sobe 4px), depois só andam */
 .agr__mira { position: absolute; top: 0; bottom: 0; width: 1px; transform: translateX(-.5px); pointer-events: none; background: var(--nu-ink-14); animation: agr-chega var(--nu-dur-media) var(--nu-ease-cor) both; }
 .agr--escuro .agr__mira, .agr--luz .agr__mira { background: var(--nu-cream-text-45); }
+.agr--azul .agr__mira { background: color-mix(in srgb, var(--nu-white) 55%, transparent); }
 .agr__faixa { position: absolute; top: 0; bottom: 0; pointer-events: none; border-radius: 2px; animation: agr-chega var(--nu-dur-media) var(--nu-ease-cor) both; }
 @keyframes agr-chega { from { opacity: 0; } }
 @keyframes agr-dica { from { opacity: 0; translate: 0 4px; } }
@@ -531,5 +570,6 @@ function aoTeclar(e: KeyboardEvent) {
 @media (prefers-reduced-motion: reduce) {
   .agr, .agr__hoje { transition: none; }
   .agr__mira, .agr__faixa, .agr__ponto, .agr__dica { animation: none; }
+  .agr__pulso { display: none; }
 }
 </style>

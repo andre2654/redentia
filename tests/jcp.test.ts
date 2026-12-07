@@ -74,7 +74,7 @@ test('sitemap, cache, llms e link a partir do hub de dividendos', () => {
   assert.match(ler('server/data/sitemap-semente.ts'), /\/jcp</)
   assert.match(ler('server/middleware/cache-sessao.ts'), /'\/jcp':/)
   assert.match(ler('server/routes/llms.txt.ts'), /\/jcp\)/)
-  assert.match(ler('app/pages/dividendos/agenda/index.vue'), /to="\/jcp"/)
+  assert.match(ler('app/pages/dividendos/agenda/index.vue'), /to(?:="|: ')\/jcp['"]/)
   assert.match(ler('app/content/rankings/copy/maiores-dividend-yield.ts'), /href: '\/jcp'/)
   assert.match(ler('app/content/glossario/grupo-2.ts'), /href="\/jcp"/)
 })

@@ -14,7 +14,11 @@
 import { PRECO_TETO_METODO_SLUGS } from '~/content/calculadoras/preco-teto-metodos'
 import { symbolShape } from '~/utils/tickerClass'
 
+// site novo (07/12/2026, ZPrecoTeto): as duas páginas daqui abrem com o
+// NuAzul e põem a própria caixa de conversa
 definePageMeta({
+  azul: true,
+  conversaPropria: true,
   middleware: [
     (to) => {
       const raw = String(to.params.metodo ?? '')

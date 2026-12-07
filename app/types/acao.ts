@@ -426,6 +426,44 @@ export interface AcaoDividendsVM {
   barsNote: string
   /** renda por ação/cota com data-com nos últimos 12M (pra pill personalizada qty × sum) */
   sum12: number
+  /**
+   * Os proventos de renda da janela de 12 meses, um por linha, pela data-com
+   * (a tabela "Os últimos 12 meses" do topo novo, 07/12/2026). A soma deles é
+   * o `sum12`. Ausente em seed antigo.
+   */
+  eventos12?: AcaoProventoEventoVM[]
+  /** o próximo pagamento com data (a soma das linhas que pagam nesse dia) */
+  proximo?: { valor: number; pagamento: string } | null
+}
+
+/** Um provento de renda da janela de 12 meses (AcaoDividendsVM.eventos12). */
+export interface AcaoProventoEventoVM {
+  /** 'YYYY-MM-DD': a data-com; sem ela (`comData` false), o pagamento */
+  data: string
+  comData: boolean
+  /** 'YYYY-MM-DD' do pagamento; '' = a definir */
+  pagamento: string
+  valor: number
+  /** 'Dividendo', 'JCP', 'Rendimento' (o rótulo da B3) */
+  tipo: string
+  /** o pagamento ainda não caiu (ou não tem data) */
+  aReceber: boolean
+}
+
+/**
+ * O preço teto de Bazin do topo novo do /asset (07/12/2026): a MESMA conta da
+ * /calculadora/preco-teto/{TICKER} (dividendoParaBazin ÷ 6%), só quando essa
+ * página existe e há renda.
+ */
+export interface AcaoPrecoTetoVM {
+  valor: number
+  /** o dividendo por ação/cota da conta */
+  dividendo: number
+  /** 'soma' = proventos de 12 meses; 'dy' = DY oficial × cotação (a soma não fecha) */
+  fonte: 'soma' | 'dy'
+  /** o yield do método, em % (6) */
+  yieldPct: number
+  href: string
 }
 
 export interface AcaoScoreVM {
@@ -746,6 +784,10 @@ export interface AcaoPayload {
    * (BDR, US, cripto): link que abre a calculadora vazia é promessa quebrada.
    */
   simuladorHref: string | null
+  /** Preço teto de Bazin (topo novo, 07/12/2026). Ausente/null sem a página da calculadora ou sem renda. */
+  precoTeto?: AcaoPrecoTetoVM | null
+  /** Nome do setor conhecido ('Energia'), para o "Sobre". Ausente/null fora do registry. */
+  setorNome?: string | null
   /** Prosa factual do SSR (cotação, indicadores, proventos, FAQ visível). */
   resumo: AcaoResumoVM | null
   seo: {

@@ -15,6 +15,8 @@ import {
 import { dataCurtaDividendo, resultadoVazio, type ResultadoAcoesDividendos } from '~/utils/acoesDividendos'
 import { spISODate } from '~/utils/format'
 
+definePageMeta({ azul: true, conversaPropria: true })
+
 const { data } = await useAsyncData(
   'acoes-dividendos',
   () => $fetch<ResultadoAcoesDividendos>('/api/acoes-dividendos', { timeout: 25000 })
@@ -60,15 +62,22 @@ usePageSeo({
 
 <template>
   <div class="adm">
-    <NuPageHero eyebrow="Dividendos" :subtitle="ACOES_DIV_MENSAIS_SUBTITLE">
-      <template #title>{{ ACOES_DIV_MENSAIS_H1 }}</template>
-      <div class="adm__atalhos">
-        <NuLinkSeta to="/acoes-que-pagam-dividendos">Todas as ações do ranking de DY</NuLinkSeta>
-        <NuLinkSeta to="/dividendos/agenda">Agenda de dividendos</NuLinkSeta>
-        <NuLinkSeta to="/calculadora/ir-dividendos-jcp">IR sobre dividendos e JCP</NuLinkSeta>
-        <NuLinkSeta to="/guias/acoes-fiis-dividendos-todo-mes">Guia de dividendos todo mês</NuLinkSeta>
-      </div>
-    </NuPageHero>
+    <!-- D1Dividendos (07/12/2026): o topo azul das páginas de dividendos, com
+         as ações que pagaram em 10 meses ou mais e os atalhos de antes -->
+    <DividendosTopo
+      rotulo="Ações que pagam dividendos mensais"
+      :trilha="[{ rotulo: 'Início', to: '/' }, { rotulo: 'Dividendos', to: ACOES_DIV_PATH }, { rotulo: 'Muitos meses' }]"
+      :titulo="ACOES_DIV_MENSAIS_H1"
+      :subtitulo="ACOES_DIV_MENSAIS_SUBTITLE"
+      :numero="pacote.mensais.length ? { valor: String(pacote.mensais.length), legenda: 'ações com pagamento em 10 meses ou mais' } : null"
+      :atalhos="[
+        { to: '/acoes-que-pagam-dividendos', rotulo: 'Todas as ações do ranking de DY' },
+        { to: '/dividendos/agenda', rotulo: 'Agenda de dividendos' },
+        { to: '/calculadora/ir-dividendos-jcp', rotulo: 'IR sobre dividendos e JCP' },
+        { to: '/guias/acoes-fiis-dividendos-todo-mes', rotulo: 'Guia de dividendos todo mês' },
+      ]"
+      :conversa="{ exemplos: ['Quais ações pagam todo mês?', 'Pagar em muitos meses quer dizer pagar mais?'], sugestoes: [{ texto: 'Como montar renda todo mês?', icone: 'guias' }, { texto: 'Quem paga neste mês?', icone: 'calendario' }] }"
+    />
 
     <CalcBand tone="white" title="Pagamento em 10 meses ou mais">
       <template #dek>

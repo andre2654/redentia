@@ -14,6 +14,8 @@ import { priceByMethod, metrics } from '~/utils/preco-teto'
 import { linhaDiferencaPrecoTeto } from '~/utils/preco-teto-diferenca'
 
 const { slug } = defineProps<{ slug: string }>()
+// site novo (07/12/2026): o topo azul (o definePageMeta com azul e conversaPropria mora no [metodo].vue)
+const { perfil } = useMoldura()
 const m = PRECO_TETO_METODOS[slug]!
 
 const CONTENT_VERSION = '2026-08-03'
@@ -110,14 +112,35 @@ usePageSeo({
     <!-- Answer-first: a resposta ANTES da ferramenta. É o bloco desenhado pra
          featured snippet e pra citação por LLM, e é o que a mãe não tem por
          método. -->
-    <section class="ptm__hero">
-      <NuxtLink to="/calculadora/preco-teto" class="ptm__back">← Calculadora de preço teto</NuxtLink>
-      <h1 class="ptm__h1">{{ m.h1 }}</h1>
-      <p class="ptm__lead">{{ m.answerFirst }}</p>
-      <div class="ptm__formula">{{ m.formula }}</div>
-    </section>
+    <!-- Site novo (07/12/2026, ZPrecoTeto): o topo azul. A volta, o H1, a
+         resposta e a fórmula de sempre (o mesmo texto, a mesma ordem); o número
+         gigante é o preço teto da conta de baixo (a mesma conta, um <p>), com a
+         régua "Hoje · Teto". O cartão da conta sobe sobre a borda do azul. -->
+    <NuAzul :rotulo="m.h1" :encaixe="false" class="ptm__azul">
+      <template #linha-topo>
+        <NuxtLink to="/calculadora/preco-teto" class="ptm__back">← Calculadora de preço teto</NuxtLink>
+      </template>
+      <template v-if="perfil === 'visitante'" #acoes>
+        <NuxtLink to="/login" class="naz-botao">Entrar</NuxtLink>
+        <NuxtLink to="/assinar?quiz=1&de=topo" class="naz-botao naz-botao--branco">Criar conta grátis</NuxtLink>
+      </template>
+      <template #numero>
+        <div class="ptm__cabeca">
+          <h1 class="ptm__h1 nu-t4-in">{{ m.h1 }}</h1>
+          <p class="ptm__lead nu-t4-in">{{ m.answerFirst }}</p>
+        </div>
+        <NuAzulNumero
+          v-if="resultado.fairPrice > 0" class="ptm__numero" moeda="R$" :valor="brl(resultado.fairPrice).replace(/^R\$\s*/, '')"
+          :rotulo="`Preço teto: ${brl(resultado.fairPrice)}`"
+        />
+      </template>
+      <template #lado>
+        <div class="ptm__formula">{{ m.formula }}</div>
+      </template>
+      <CalcReguaTeto v-if="resultado.fairPrice > 0" :preco="price" :teto="resultado.fairPrice" />
+    </NuAzul>
 
-    <CalcConta section-id="calcular">
+    <CalcConta section-id="calcular" class="ptm__conta">
       <template #title>Calcular</template>
       <template #frase>
         <CalcFrase>
@@ -155,6 +178,15 @@ usePageSeo({
         </p>
       </template>
     </CalcConta>
+
+    <!-- a conversa logo abaixo da conta (site novo) -->
+    <div class="ptm__conversa">
+      <p class="ptm__conversa-titulo">Ficou com dúvida sobre o teto? Pergunte.</p>
+      <NuConversa
+        :largura="820" :contexto="{ rotulo: 'Esta conta', icone: 'calculadoras' }"
+        :exemplos="[`Como funciona a conta do ${m.h1.split(':')[0]}?`]" :sugestoes="false"
+      />
+    </div>
 
     <div id="depois-da-calculadora">
     <section class="ptm__body">
@@ -203,34 +235,41 @@ usePageSeo({
 </template>
 
 <style scoped>
-.ptm__hero, .ptm__body, .ptm__faq, .ptm__links, .ptm__outros {
+.ptm__body, .ptm__faq, .ptm__links, .ptm__outros {
   padding: clamp(48px, 6vw, 88px) max(clamp(22px, 5.5vw, 80px), calc((100% - 1240px) / 2));
 }
-/* Aportou (11/11/2026), só cor: sem faixa branca de ponta a ponta. O topo e a
-   conta ficam no creme da página; as faixas alternam com o creme de faixa. */
-.ptm__hero { background: var(--nu-page); padding-bottom: 0; }
+/* Aportou (11/11/2026), só cor: as faixas alternam o creme da página com o creme de faixa. */
 .ptm__body { background: var(--nu-band); }
 .ptm__faq { background: var(--nu-page); }
 .ptm__links { background: var(--nu-band); }
 .ptm__outros { background: var(--nu-band); }
 .ptm__outros--pagina { background: var(--nu-page); }
 
-.ptm__back { color: var(--nu-blue-text); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
-.ptm__h1 {
-  margin: 18px 0 0; color: var(--nu-ink); font-size: clamp(34px, 4.6vw, 58px);
-  font-weight: var(--nu-w-display); letter-spacing: -0.04em; line-height: 1.04; max-width: 20ch;
-}
-.ptm__lead {
-  margin: 22px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-lg);
-  font-weight: 500; line-height: 1.6; max-width: 68ch;
-}
+/* ——— site novo (07/12/2026, ZPrecoTeto): o topo azul ——— */
+section.ptm__azul.naz { padding-bottom: 136px; }
+.ptm__back { display: inline-flex; align-items: center; min-height: 40px; color: var(--nu-azul-apoio); font-size: 14px; font-weight: var(--nu-w-texto); border-radius: 6px; }
+.ptm__back:hover { color: var(--nu-white); }
+.ptm__back:focus-visible { outline: 2px solid var(--nu-white); outline-offset: 2px; }
+.ptm__h1 { margin: 22px 0 0; max-width: 640px; color: var(--nu-white); font-size: 18px; font-weight: var(--nu-w-medio); letter-spacing: -0.005em; line-height: 1.35; }
+.ptm__lead { margin: 6px 0 20px; max-width: 640px; color: var(--nu-azul-apoio); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.5; animation-delay: .1s; }
 .ptm__formula {
-  display: inline-block; max-width: 100%; margin-top: 26px; padding: 14px 20px;
-  background: var(--nu-band); border-radius: var(--nu-r-tile);
-  color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte);
-  line-height: 1.45; overflow-wrap: break-word;
+  display: inline-block; max-width: 420px; padding: 14px 20px; border-radius: var(--nu-r-tile);
+  background: var(--nu-azul-botao); box-shadow: inset 0 0 0 1px var(--nu-azul-botao-fio);
+  color: var(--nu-white); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); line-height: 1.45; overflow-wrap: break-word;
 }
-.ptm__body .ptm__formula { display: block; max-width: 68ch; margin-top: 18px; background: var(--nu-white); }
+/* o cartão da conta sobe sobre a borda do azul */
+section.ptm__conta.cco { position: relative; z-index: 2; margin-top: -96px; padding-top: 0; padding-inline: var(--nu-coluna); background: transparent; }
+.ptm__conversa { padding: 0 var(--nu-coluna) 24px; margin-top: -24px; }
+.ptm__conversa-titulo { margin: 0 0 18px; text-align: center; color: var(--nu-ink); font-size: 22px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; }
+@media (max-width: 1023px) {
+  section.ptm__azul.naz { padding-bottom: 72px; }
+  .ptm__h1 { margin-top: 10px; font-size: 14px; }
+  .ptm__lead { font-size: 13.5px; margin-bottom: 12px; }
+  .ptm__formula { max-width: 100%; font-size: 14px; }
+  section.ptm__conta.cco { margin-top: -56px; }
+  .ptm__conversa-titulo { text-align: left; font-size: 20px; }
+}
+.ptm__body .ptm__formula { display: block; max-width: 68ch; margin-top: 18px; background: var(--nu-white); box-shadow: none; color: var(--nu-ink); font-weight: var(--nu-w-forte); }
 .ptm__h2 {
   margin: 0; color: var(--nu-ink); font-size: clamp(24px, 2.8vw, 34px);
   font-weight: var(--nu-w-forte); letter-spacing: -0.03em; line-height: 1.12;

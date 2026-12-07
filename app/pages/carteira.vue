@@ -19,6 +19,7 @@
 // (até ~20 s); liberou → busca a carteira e mostra a faixa "Seu teste de 3 dias
 // começou." em cima dela.
 import { voltouDoCheckout } from '~/utils/assinatura'
+import type { CarteiraPayload } from '~/types/carteira'
 
 definePageMeta({
   middleware: [
@@ -26,6 +27,23 @@ definePageMeta({
       const token = useCookie<string | null>('nu:token')
       if (token.value) return
       return navigateTo(`/login?redirect=${encodeURIComponent(to.fullPath)}`, { replace: true })
+    },
+    // A MOLDURA NOVA (07/12/2026): só a carteira de quem assina abre com o azul
+    // (K1Carteira). O layout lê `azul` e `conversaPropria` do meta da rota ANTES
+    // de a página montar, então a decisão sai aqui: o snapshot da assinatura e a
+    // carteira são buscados na mesma chave do useAsyncData que a página usa
+    // (a página reaproveita, sem pedir de novo). O muro, a carteira vazia e a
+    // espera da volta do checkout seguem sem o azul e com a conversa da moldura.
+    async (to) => {
+      // a volta do checkout tem a tela de boas-vindas no alto: sem o azul
+      if (voltouDoCheckout(to.query)) return
+      const { assinatura, sessaoMorta } = await useAssinaturaDaPagina()
+      if (sessaoMorta.value || !assinatura.assinante.value) return
+      const carteira = await useCarteira({ immediate: true })
+      const p = carteira.data.value
+      const temCarteira = !!p && !p.semAssinatura && !p.unauthenticated && p.hero.state === 'patrimonio' && !!p.agora && !!p.ativos?.length
+      to.meta.azul = temCarteira
+      to.meta.conversaPropria = temCarteira
     },
   ],
 })
@@ -75,7 +93,9 @@ if (sessaoMorta.value) {
   await navigateTo('/login?redirect=%2Fcarteira', { replace: true })
 }
 
-const carteira = await useCarteira({ immediate: assinatura.assinante.value })
+// quem assina já teve a carteira buscada no middleware (a mesma chave 'carteira'): não pede de novo
+const carteiraNoMiddleware = useNuxtData<CarteiraPayload>('carteira').data.value != null
+const carteira = await useCarteira({ immediate: assinatura.assinante.value && !carteiraNoMiddleware })
 buscarCarteira = () => carteira.execute()
 const payload = computed(() => carteira.data.value)
 
