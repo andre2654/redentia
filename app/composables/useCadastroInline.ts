@@ -2,6 +2,7 @@ import type { MagicLinkVerifyResponse, MagicPinVerifyResponse, MeResponse, Socia
 import type { AppleCredencial } from '~/composables/useAppleAuth'
 import type { CadastroFeito } from '~/composables/useCadastroFolha'
 import { cabecalhosAtribuicaoDaSessao, dispararEventoAuth } from '../utils/atribuicao.ts'
+import { marcarContaNasceu } from '~/utils/convites'
 
 /**
  * O cadastro dentro da folha (CadastroFolha): o mesmo login por código do
@@ -12,6 +13,13 @@ import { cabecalhosAtribuicaoDaSessao, dispararEventoAuth } from '../utils/atrib
 export function useCadastroInline() {
   const { setSession } = useAuthState()
   const { publicFetch, authFetch } = useApi()
+
+  /** Conta nova acabou de nascer: nesta visita, nem Converse nem recado abrem sozinhos (utils/convites.ts). */
+  function anotarNascimento(contaNova: boolean) {
+    if (!contaNova || !import.meta.client) return
+    try { marcarContaNasceu(window.sessionStorage) }
+    catch { /* sem sessionStorage: segue sem a marca */ }
+  }
 
   const canal = ref<'email' | 'whatsapp'>('email')
   const etapa = ref<'contato' | 'codigo'>('contato')
@@ -130,6 +138,7 @@ export function useCadastroInline() {
           headers: cabecalhosAtribuicaoDaSessao(),
         })
         dispararEventoAuth('magic_pin', r.is_new_user === true)
+        anotarNascimento(r.is_new_user === true)
         setSession(r.token, r.user ? { id: r.user.id, name: r.user.name ?? '', email: r.user.email ?? undefined } : null)
         return { canal: 'whatsapp', novaConta: r.is_new_user === true, contato: contato.value }
       }
@@ -139,6 +148,7 @@ export function useCadastroInline() {
         headers: cabecalhosAtribuicaoDaSessao(),
       })
       dispararEventoAuth('magic_link', r.is_new_user === true)
+      anotarNascimento(r.is_new_user === true)
       setSession(r.access_token, { id: r.user.id, name: r.user.name ?? '', email: r.user.email ?? undefined })
       return { canal: 'email', novaConta: r.is_new_user === true, contato: contato.value }
     }
@@ -170,6 +180,7 @@ export function useCadastroInline() {
         headers: cabecalhosAtribuicaoDaSessao(),
       })
       dispararEventoAuth(provedor, r.is_new_user === true)
+      anotarNascimento(r.is_new_user === true)
       let u = r.user ?? null
       setSession(r.access_token, u ? { id: u.id, name: u.name ?? '', email: u.email ?? undefined } : null)
       if (!u) {

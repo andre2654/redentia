@@ -25,16 +25,29 @@
 // v-revelar (título, texto, ações e cápsulas em cascata de 60ms), que nunca
 // esconde nada: antes a faixa ficava invisível esperando o observador (e
 // saía vazia na impressão e na foto da página inteira).
+// C1Folha (07/12/2026): o botão principal também aceita `{ label; gesto }`.
+// Para o visitante ele abre a folha de conta com o gesto do assunto (o
+// 'guardar' guarda a conta que está na tela); quem já tem conta segue para
+// `comConta`, o destino de antes.
+import type { GestoDaPagina } from '~/composables/useCadastroFolha'
+
+type Chamada = { label: string; to: string } | { label: string; gesto: GestoDaPagina; comConta?: string }
+
 defineProps<{
   titulo: string
   texto: string
-  /** o botão branco, o principal */
-  primario: { label: string; to: string }
+  /** o botão creme, o principal: um link, ou o gesto da folha de conta */
+  primario: Chamada
   /** a segunda chamada: o link com seta, em branco */
-  secundario: { label: string; to: string }
+  secundario: Chamada
   /** a versão do meio da página, logo depois da conta e das tags: menos alta */
   compacta?: boolean
 }>()
+
+const gestos = useGestoDaPagina()
+function clicar(c: Chamada) {
+  if ('gesto' in c) void gestos.pedir(c.gesto, c.comConta)
+}
 
 const BENEFICIOS = [
   { texto: 'Contas guardadas', d: ['M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4-6.5 4v-16a1 1 0 0 1 1-1z'] },
@@ -52,8 +65,8 @@ const BENEFICIOS = [
       <h2 class="cft__titulo">{{ titulo }}</h2>
       <p class="cft__texto">{{ texto }}</p>
       <div class="cft__acoes">
-        <NuBotaoSeta :to="primario.to" variante="creme">{{ primario.label }}</NuBotaoSeta>
-        <NuLinkSeta :to="secundario.to" tom="claro" class="cft__link">{{ secundario.label }}</NuLinkSeta>
+        <NuBotaoSeta :to="'to' in primario ? primario.to : undefined" variante="creme" @click="clicar(primario)">{{ primario.label }}</NuBotaoSeta>
+        <NuLinkSeta :to="'to' in secundario ? secundario.to : undefined" tom="claro" class="cft__link" @click="clicar(secundario)">{{ secundario.label }}</NuLinkSeta>
       </div>
       <ul class="cft__beneficios" aria-label="O que a conta dá">
         <li v-for="b in BENEFICIOS" :key="b.texto" class="cft__beneficio">

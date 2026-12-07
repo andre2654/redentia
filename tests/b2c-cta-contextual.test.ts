@@ -1,8 +1,10 @@
 /**
  * Item 2 de conversão B2C: um card CTA contextual, no corpo, nas três
  * famílias orgânicas. Fica depois do primeiro resultado e antes do FAQ,
- * de "Continue a análise" e de "Veja também". Abre o quiz já usado no site.
- * Não é sticky e não recomenda ativo.
+ * de "Continue a análise" e de "Veja também". Não é sticky e não recomenda ativo.
+ * Desde 07/12/2026 (C1Folha), com o `gesto` opt-in, o visitante vê a folha de
+ * conta e só quem já tem conta segue para o quiz; a preço-teto não passa o
+ * gesto e continua exatamente como estava (o link para o quiz).
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -47,7 +49,10 @@ test('o card reusa o creme do cct e a pílula de conectar, sem faixa fixa', () =
   const card = ler(`../${CARD}`)
   const visivel = template(card)
   assert.match(visivel, /class="ccc__bloco"/)
-  assert.match(visivel, /<NuBotaoSeta :to="to" variante="azul" tamanho="m">Conectar carteira<\/NuBotaoSeta>/)
+  assert.match(visivel, /<NuBotaoSeta :to="gesto \? undefined : to" variante="azul" tamanho="m" @click="clicar">Conectar carteira<\/NuBotaoSeta>/)
+  // o gesto é opt-in: sem ele, o botão é o link de sempre
+  assert.match(card, /gesto\?: GestoDaPagina/)
+  assert.match(card, /if \(props\.gesto\) void gestos\.pedir\(props\.gesto, props\.to\)/)
   assert.equal(visivel.match(/Conectar carteira/g)?.length, 1)
   assert.match(card, /background: var\(--nu-cream\)/)
   assert.match(card, /color: var\(--nu-ink\)/)
@@ -113,6 +118,8 @@ test('/calculadora/preco-teto/{T} mantém o alerta e acrescenta o card antes do 
   assert.match(tpl, /titulo="Rode 2\.000 cenários com a sua carteira"/)
   assert.match(tpl, /corpo="Conecte pelo Open Finance, só leitura, e veja a simulação nos próximos 5 anos com os seus números\. É simulação, não promessa de rendimento\."/)
   assert.match(tpl, /to="\/assinar\?quiz=1&de=preco-teto"/)
+  // a preço-teto fica como está: sem o gesto, o card segue sendo o link para o quiz
+  assert.doesNotMatch(tpl.slice(cta, fecha), /gesto=/)
   assert.doesNotMatch(pagina, /position:\s*(?:sticky|fixed)/)
   assert.doesNotMatch(ler('../app/components/calc/CalcPrecoTetoMetodo.vue'), /CtaConectarCarteira/)
   assert.doesNotMatch(ler('../app/pages/calculadora/preco-teto/index.vue'), /CtaConectarCarteira/)

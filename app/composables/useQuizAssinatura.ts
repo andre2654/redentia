@@ -1,3 +1,4 @@
+import { marcarJanela } from '~/utils/convites'
 import { corpoDoEventoDoQuiz, novaSessaoDoQuiz, type Respostas } from '~/utils/quizAssinatura'
 
 /**
@@ -10,6 +11,13 @@ import { corpoDoEventoDoQuiz, novaSessaoDoQuiz, type Respostas } from '~/utils/q
  * com a conta quando ela existe e com as respostas dadas até ali: o GA4 não
  * dizia quem abriu, quem terminou, nem o que respondeu quem assinou. A
  * `sessao` junta os passos de uma mesma abertura.
+ *
+ * Quiz novo (07/12/2026, três perguntas e a conta depois do resultado): os
+ * nomes dos eventos não mudaram (quiz_aberto, quiz_passo, quiz_resultado,
+ * quiz_oferta), porque o funil lê esses nomes. Os passos sem conta sobem
+ * sem token, como já subiam (a rota é pública); quando a conta nasce, o
+ * backend liga os passos anônimos da mesma `sessao` a ela. As respostas que
+ * o backend ainda não aceita ficam fora do corpo (corpoDoEventoDoQuiz).
  */
 export function useQuizAssinatura() {
   const aberto = useState('quiz:aberto', () => false)
@@ -39,6 +47,8 @@ export function useQuizAssinatura() {
     origem.value = de
     direto.value = null
     aberto.value = true
+    // o quiz aberto por toque é a janela desta visita: recado e Converse não sobem por cima
+    if (import.meta.client) marcarJanela(window.sessionStorage, 'quiz')
     evento('quiz_aberto')
   }
   /** Falta o CPF para o pagamento: o quiz abre no passo dos dados (ou o /assinar abre, se o quiz não está aqui). */

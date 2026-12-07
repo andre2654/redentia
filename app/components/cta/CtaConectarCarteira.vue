@@ -9,11 +9,22 @@ export type DestinoCtaCarteira =
   | '/assinar?quiz=1&de=quanto-rende'
   | '/assinar?quiz=1&de=tesouro-reserva'
 
-defineProps<{
+// C1Folha (07/12/2026), opt-in: com `gesto`, o visitante vê a folha de conta
+// com esse gesto e só quem já tem conta segue para `to`. Sem `gesto` (a
+// preço-teto, que fica como está), o botão continua sendo o link para `to`.
+import type { GestoDaPagina } from '~/composables/useCadastroFolha'
+
+const props = defineProps<{
   titulo: string
   corpo: string
   to: DestinoCtaCarteira
+  gesto?: GestoDaPagina
 }>()
+
+const gestos = useGestoDaPagina()
+function clicar() {
+  if (props.gesto) void gestos.pedir(props.gesto, props.to)
+}
 </script>
 
 <template>
@@ -24,7 +35,7 @@ defineProps<{
         <p class="ccc__texto">{{ corpo }}</p>
       </div>
       <div class="ccc__acao">
-        <NuBotaoSeta :to="to" variante="azul" tamanho="m">Conectar carteira</NuBotaoSeta>
+        <NuBotaoSeta :to="gesto ? undefined : to" variante="azul" tamanho="m" @click="clicar">Conectar carteira</NuBotaoSeta>
       </div>
     </div>
   </div>

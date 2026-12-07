@@ -8,7 +8,12 @@
 // Robustez (11/11/2026): entra ao rolar (v-revelar, nunca escondido no HTML),
 // a segunda chamada é o NuLinkSeta claro (a seta que anda, o sublinhado no
 // hover) e a margem é a da coluna (--nu-coluna).
-interface Chamada { label: string; to: string }
+// C1Folha (07/12/2026): o botão principal também aceita `{ label; gesto }`:
+// o visitante vê a folha de conta com o gesto do assunto; quem já tem conta
+// segue para `comConta`, o destino de antes.
+import type { GestoDaPagina } from '~/composables/useCadastroFolha'
+
+type Chamada = { label: string; to: string } | { label: string; gesto: GestoDaPagina; comConta?: string }
 withDefaults(defineProps<{
   eyebrow?: string
   primary: Chamada
@@ -16,6 +21,11 @@ withDefaults(defineProps<{
   /** o fundo da seção em volta do painel: o creme da página ou a faixa quente */
   fundo?: 'pagina' | 'faixa'
 }>(), { eyebrow: undefined, secondary: undefined, fundo: 'pagina' })
+
+const gestos = useGestoDaPagina()
+function clicar(c: Chamada) {
+  if ('gesto' in c) void gestos.pedir(c.gesto, c.comConta)
+}
 </script>
 
 <template>
@@ -28,8 +38,8 @@ withDefaults(defineProps<{
         <p v-if="$slots.subtitle" class="mfe__p"><slot name="subtitle" /></p>
       </div>
       <div class="mfe__acao">
-        <NuBotaoSeta :to="primary.to" variante="creme" tamanho="g">{{ primary.label }}</NuBotaoSeta>
-        <NuLinkSeta v-if="secondary" :to="secondary.to" tom="claro">{{ secondary.label }}</NuLinkSeta>
+        <NuBotaoSeta :to="'to' in primary ? primary.to : undefined" variante="creme" tamanho="g" @click="clicar(primary)">{{ primary.label }}</NuBotaoSeta>
+        <NuLinkSeta v-if="secondary" :to="'to' in secondary ? secondary.to : undefined" tom="claro" @click="clicar(secondary)">{{ secondary.label }}</NuLinkSeta>
       </div>
     </div>
   </section>

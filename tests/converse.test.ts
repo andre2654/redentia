@@ -11,24 +11,75 @@ import {
   podeAbrirConverse, rotaDoConverse,
 } from '../app/utils/converse.ts'
 
-const base = { forcado: false, ligado: true, logado: true, caminho: '/', jaViu: false, outroDialogo: false }
+import { CHAVE_VISITA, lerVisita, marcarContaNasceu, marcarJanela, type Visita } from '../app/utils/convites.ts'
 
-test('abre sozinha só com a chave, para quem entrou, uma vez, sem outro diálogo', () => {
+const visitaNova: Visita = { janela: null, contaNasceu: false }
+const base = {
+  forcado: false, ligado: true, perfil: 'conta' as const, caminho: '/', visita: visitaNova, jaViu: false, recadoNoAr: false, outroDialogo: false,
+}
+
+/** um sessionStorage de mentira, para a visita */
+function armazem(): Pick<Storage, 'getItem' | 'setItem'> {
+  const m = new Map<string, string>()
+  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v) } }
+}
+
+test('abre sozinha só com a chave, para quem tem conta, uma vez, sem outro diálogo', () => {
   assert.equal(podeAbrirConverse(base), true)
+  assert.equal(podeAbrirConverse({ ...base, perfil: 'assinante' }), true, 'quem assina também vê, uma vez')
   assert.equal(podeAbrirConverse({ ...base, ligado: false }), false, 'com a chave desligada, não abre para ninguém')
-  assert.equal(podeAbrirConverse({ ...base, logado: false }), false)
   assert.equal(podeAbrirConverse({ ...base, jaViu: true }), false)
   assert.equal(podeAbrirConverse({ ...base, outroDialogo: true }), false)
-  assert.equal(podeAbrirConverse({ ...base, caminho: '/calculadoras/juros-compostos' }), false)
+})
+
+test('visitante nunca vê o Converse sozinho, em rota nenhuma', () => {
+  for (const caminho of ['/', '/carteira', '/noticias']) assert.equal(podeAbrirConverse({ ...base, perfil: 'visitante', caminho }), false, caminho)
+})
+
+test('só no Início e na carteira: nunca em notícias, teses, conta, avisos, ativo, calculadora, ranking, dividendos, guia ou assinatura', () => {
+  for (const sim of ['/', '/carteira', '/carteira/']) assert.equal(podeAbrirConverse({ ...base, caminho: sim }), true, sim)
+  for (const nao of [
+    '/noticias', '/teses', '/conta', '/avisos', '/asset/PETR4', '/calculadora/preco-teto', '/calculadoras/juros-compostos',
+    '/ranking/dividendos', '/rankings', '/dividendos', '/guias/dividendos', '/assinar', '/login', '/carteira/x',
+  ]) assert.equal(podeAbrirConverse({ ...base, caminho: nao }), false, nao)
+  for (const sim of ['/', '/carteira', '/carteira/']) assert.equal(rotaDoConverse(sim), true, sim)
+  for (const nao of ['/noticias', '/teses', '/conta', '/avisos', '/asset/PETR4', '/assinar', '/guias/x', '/carteira/x']) assert.equal(rotaDoConverse(nao), false, nao)
+})
+
+test('nunca na visita em que a conta nasceu; na visita seguinte, abre', () => {
+  const s = armazem()
+  marcarContaNasceu(s)
+  assert.equal(podeAbrirConverse({ ...base, visita: lerVisita(s) }), false, 'a conta nasceu nesta visita')
+  assert.equal(podeAbrirConverse({ ...base, visita: lerVisita(armazem()) }), true, 'visita nova (outra aba, outro dia)')
+})
+
+test('o recado passa na frente: com recado esperando, o Converse não abre nesta visita', () => {
+  assert.equal(podeAbrirConverse({ ...base, recadoNoAr: true }), false)
+  assert.equal(podeAbrirConverse({ ...base, caminho: '/carteira', recadoNoAr: true }), false)
+})
+
+test('uma janela por visita: se o recado (ou o quiz, ou a folha) já abriu, o Converse espera', () => {
+  for (const peca of ['recado', 'quiz', 'folha', 'converse'] as const) {
+    const s = armazem()
+    marcarJanela(s, peca)
+    assert.equal(podeAbrirConverse({ ...base, visita: lerVisita(s) }), false, peca)
+  }
+  assert.ok(CHAVE_VISITA.length > 0)
 })
 
 test('?converse=1 abre sempre, para conferir em produção', () => {
-  assert.equal(podeAbrirConverse({ forcado: true, ligado: false, logado: false, caminho: '/guias/x', jaViu: true, outroDialogo: true }), true)
+  assert.equal(podeAbrirConverse({
+    forcado: true, ligado: false, perfil: 'visitante', caminho: '/guias/x', visita: { janela: 'recado', contaNasceu: true }, jaViu: true, recadoNoAr: true, outroDialogo: true,
+  }), true)
 })
 
-test('só as telas do produto: nada de entrada, assinatura, calculadora ou guia', () => {
-  for (const sim of ['/', '/carteira', '/noticias', '/teses', '/conta', '/avisos', '/asset/PETR4']) assert.equal(rotaDoConverse(sim), true, sim)
-  for (const nao of ['/login', '/assinar', '/guias/dividendos', '/calculadoras/preco-teto', '/carteira/x', '/asset']) assert.equal(rotaDoConverse(nao), false, nao)
+test('as telas carregam a regra comum: o Converse e o recado pedem a vez da visita', () => {
+  const conv = readFileSync(new URL('../app/components/nu/NuConverse.vue', import.meta.url), 'utf8')
+  const rec = readFileSync(new URL('../app/components/nu/NuRecado.vue', import.meta.url), 'utf8')
+  assert.match(conv, /pedirJanela\('converse'\)/)
+  assert.match(conv, /recadoNoAr: recadoEsperando\(\)/, 'o Converse olha o recado antes de abrir')
+  assert.match(rec, /pedirJanela\('recado'\)/)
+  assert.match(rec, /podeAbrirSozinho\('recado'/)
 })
 
 test('o número: só dígitos, com o 55; lixo vira vazio', () => {

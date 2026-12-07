@@ -181,6 +181,10 @@ usePageSeo({
     },
   ],
 })
+
+// C1Folha (07/12/2026): o "Criar conta grátis" do fim abre a folha de conta
+// para o visitante (o que a conta grátis já dá); quem tem conta segue como antes
+const gestos = useGestoDaPagina()
 </script>
 
 <template>
@@ -266,7 +270,7 @@ usePageSeo({
         <h2 class="chb__cta-title">Pronto pra começar a investir?</h2>
         <p class="chb__cta-sub">Cadastre-se na Aportou pra ter análises com IA, acompanhamento de carteira e mais.</p>
         <div class="chb__cta-actions">
-          <NuBotaoSeta to="/assinar?quiz=1&de=calculadoras" variante="creme">Criar conta grátis</NuBotaoSeta>
+          <NuBotaoSeta variante="creme" @click="gestos.pedir('geral', '/assinar?quiz=1&de=calculadoras')">Criar conta grátis</NuBotaoSeta>
           <NuLinkSeta to="/" tom="claro" class="chb__cta-link">Conhecer a plataforma</NuLinkSeta>
         </div>
       </div>

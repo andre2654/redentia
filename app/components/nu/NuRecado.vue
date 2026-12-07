@@ -10,6 +10,12 @@
 //  - abre uma vez por pessoa (fechou, não volta) e some sozinho depois de
 //    RECADO.ate;
 //  - não abre por cima de outro diálogo (onboarding, folha de cadastro);
+//  - uma janela por visita (C1Ordem, 07/12/2026): abre sozinho só se a regra
+//    comum deixa (podeAbrirSozinho em utils/convites.ts: quem tem conta, fora
+//    das rotas sem janela, nunca na visita em que a conta nasceu) e se ganha a
+//    vez no useConvites. O recado passa na frente do Converse: abre em 900 ms,
+//    o Converse em 1400 ms, e o Converse não abre com recado esperando. Aberto
+//    pela faixa (toque da pessoa), também conta como a janela da visita;
 //  - `?recado=1` abre sempre, para conferir em produção sem conta;
 //  - a faixa do topo (NuRecadoFaixa) abre esta mesma janela no clique, para
 //    qualquer pessoa e em qualquer página onde a faixa aparece.
@@ -24,12 +30,11 @@
 // elemento, e x1, y2, cx, viewBox e companhia só têm leitura (o aviso "Failed
 // setting prop" no console).
 import { IBOV_MENSAL, IBOV_MENSAL_INICIO } from '~/content/ibov-mensal'
-import { RECADO, eventoRecado, recadoNoAr } from '~/composables/useRecado'
+import { RECADO, RECADO_VISTO as VISTO, eventoRecado, recadoNoAr } from '~/composables/useRecado'
+import { lerVisita, podeAbrirSozinho } from '~/utils/convites'
 
-const VISTO = `nu:recado:${RECADO.id}`
-
-const { isAuthenticated } = useAuthState()
 const route = useRoute()
+const { perfil, pedirJanela } = useConvites()
 
 const { aberto } = useRecado()
 const cardRef = ref<HTMLElement | null>(null)
@@ -37,8 +42,13 @@ const tituloId = useId()
 useModalA11y(cardRef, aberto)
 let espera: ReturnType<typeof setTimeout> | undefined
 
+// os ativos (/asset/*) saíram em 07/12: são rota sem janela (utils/convites.ts)
 function rotaDoRecado(p: string): boolean {
-  return ['/', '/carteira', '/noticias', '/teses', '/conta'].includes(p) || p.startsWith('/asset/')
+  return ['/', '/carteira', '/noticias', '/teses', '/conta'].includes(p)
+}
+function sessao(): Storage | null {
+  try { return sessionStorage }
+  catch { return null }
 }
 function ler(chave: string): string | null {
   try { return localStorage.getItem(chave) }
@@ -62,6 +72,8 @@ async function carregarLetra() {
 
 async function abrir(forcado: boolean) {
   if (!forcado && document.querySelector('[aria-modal="true"]')) return
+  // a vez da visita: se outra janela já abriu nesta visita, o recado espera a próxima
+  if (!pedirJanela('recado') && !forcado) return
   await carregarLetra()
   aberto.value = true
   gravar(VISTO, String(Date.now()))
@@ -82,6 +94,8 @@ watch(aberto, (v) => {
   if (import.meta.server) return
   document.documentElement.style.overflow = v ? 'hidden' : ''
   if (v) {
+    // aberto pela faixa (toque) também é a janela desta visita; aberto sozinho, a vez já foi pedida
+    pedirJanela('recado')
     gravar(VISTO, String(Date.now()))
     document.addEventListener('keydown', onKey)
     nextTick(() => cardRef.value?.focus())
@@ -94,10 +108,14 @@ watch(aberto, (v) => {
 onMounted(() => {
   const forcado = route.query.recado === '1'
   const pode = forcado || (
-    isAuthenticated.value
-    && recadoNoAr()
-    && rotaDoRecado(route.path)
-    && !ler(VISTO)
+    rotaDoRecado(route.path)
+    && podeAbrirSozinho('recado', {
+      perfil: perfil.value,
+      caminho: route.path,
+      visita: lerVisita(sessao()),
+      jaViu: !!ler(VISTO),
+      recadoNoAr: recadoNoAr(),
+    })
   )
   if (pode) espera = setTimeout(() => abrir(forcado), 900)
 })

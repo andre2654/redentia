@@ -3,8 +3,8 @@
 // Desde 21/10/2026 (dono: "tem algumas que têm MUITA configuração, isso afasta
 // usuário") ela é uma frase com os quatro campos (CalcFraseCampo), no cartão
 // CalcConta, como a aposentadoria: o "Salvar esta conta" à vista (antes esta
-// calculadora não salvava) e a folha de cadastro subindo uma vez depois de
-// mexer (useConviteDaConta). Os cenários "E se…" ficam embaixo do cartão.
+// calculadora não salvava); sem conta, o convite na página (nada sobe
+// sozinho desde 07/12/2026). Os cenários "E se…" ficam embaixo do cartão.
 // Saiu o "Ajustar aportes pela inflação": existia no form antigo, mas NUNCA
 // entrou no cálculo. O ?inflation= dos links antigos segue aceito e, como
 // antes, não muda a conta.
@@ -212,11 +212,6 @@ function aplicar(p: Record<string, number>) {
 }
 const porMes = (v: number) => `${brl(v)}/mês`
 
-// depois de mexer na conta, a folha sobe sozinha uma vez (useConviteDaConta)
-const salvar = ref<{ pedir: (origem?: 'botao' | 'convite') => Promise<void> } | null>(null)
-useConviteDaConta('quanto-investir', () => JSON.stringify(simParams.value), () => {
-  if (!invalid.value) void salvar.value?.pedir('convite')
-})
 </script>
 
 <template>
@@ -250,7 +245,7 @@ useConviteDaConta('quanto-investir', () => JSON.stringify(simParams.value), () =
 
     <template #acoes>
       <CalcSimSaves
-        ref="salvar" variant="save" calculator="quanto-investir" :caminho="CAMINHO"
+        variant="save" calculator="quanto-investir" :caminho="CAMINHO"
         :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
       >
         <CalcCompartilhar :link="link" titulo="A minha meta, na Aportou" />

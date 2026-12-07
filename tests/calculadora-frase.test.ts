@@ -1,18 +1,35 @@
-// node --test: a regra do convite da folha e o desenho da curva das calculadoras na frase.
+// node --test: a folha que subia sozinha saiu (07/12/2026) e o desenho da curva das calculadoras na frase.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { brlCurto, curvaDaConta, podeConvidarConta } from '../app/utils/calculadora-frase.ts'
+import { existsSync, readFileSync } from 'node:fs'
+import * as frase from '../app/utils/calculadora-frase.ts'
 
-const base = { logado: false, folhaAberta: false, jaNaVisita: false, fechouEm: null, agora: Date.UTC(2026, 9, 21, 15) }
+const { brlCurto, curvaDaConta } = frase
+const ler = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
-test('a folha sobe sozinha uma vez, só sem conta, e respeita o "Agora não" por 7 dias', () => {
-  assert.equal(podeConvidarConta(base), true)
-  assert.equal(podeConvidarConta({ ...base, logado: true }), false)
-  assert.equal(podeConvidarConta({ ...base, folhaAberta: true }), false)
-  assert.equal(podeConvidarConta({ ...base, jaNaVisita: true }), false)
-  const dia = 86_400_000
-  assert.equal(podeConvidarConta({ ...base, fechouEm: base.agora - 6 * dia }), false)
-  assert.equal(podeConvidarConta({ ...base, fechouEm: base.agora - 7 * dia }), true)
+test('nenhuma calculadora abre a folha sozinha: o convite mora na página (C1NaPagina)', () => {
+  assert.equal(existsSync(new URL('../app/composables/useConviteDaConta.ts', import.meta.url)), false)
+  assert.equal('podeConvidarConta' in frase, false)
+  assert.equal(Object.keys(frase).some((k) => k.startsWith('CONTA_CONVITE_')), false)
+  for (const p of [
+    'app/components/calc/CalcCompoundSection.vue',
+    'app/components/calculadoras/aposentadoria/CalcRetirementSection.vue',
+    'app/components/calculadoras/imposto-renda/CalcImpostoRendaSection.vue',
+    'app/components/calculadoras/dividend-yield/CalcDividendYieldSection.vue',
+    'app/components/calculadoras/acoes/CalcAcoesSimulator.vue',
+    'app/components/calculadoras/planejamento/PlanejamentoCalcSection.vue',
+    'app/components/calculadoras/quanto-investir/QuantoInvestirCalc.vue',
+  ]) {
+    const src = ler(p)
+    assert.doesNotMatch(src, /useConviteDaConta|pedir\('convite'\)/, p)
+    // o salvar segue na conta, com o gesto da folha para quem não tem conta
+    assert.match(src, /<CalcSimSaves\s[^>]*variant="save"[^>]*:folha="folhaConta"/, p)
+  }
+  // o visitante vê o convite no lugar do botão; o botão do fim guarda esta mesma conta
+  const salvar = ler('app/components/calc/CalcSimSaves.vue')
+  assert.match(salvar, /<CadastroNaPagina\s+v-if="convidaNaPagina && props\.folha"/)
+  assert.match(salvar, /gestos\.registrar\('guardar', pedir\)/)
+  assert.doesNotMatch(salvar, /origem === 'convite'/)
 })
 
 test('a curva cabe no quadro e a meta acima da série fica dentro do eixo', () => {

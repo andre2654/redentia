@@ -14,6 +14,21 @@ export function recadoNoAr(agora = Date.now()): boolean {
   return agora <= RECADO.ate
 }
 
+/** A marca de "já vi este recado" (localStorage): fechou, não volta. */
+export const RECADO_VISTO = `nu:recado:${RECADO.id}`
+
+/**
+ * Há recado no ar que a pessoa ainda não viu? É o que segura o Converse
+ * (C1Ordem, 07/12/2026: o recado passa na frente). Quem já viu o recado libera
+ * o Converse na visita seguinte. No servidor, ou sem localStorage, vale só a data.
+ */
+export function recadoEsperando(agora = Date.now()): boolean {
+  if (!recadoNoAr(agora)) return false
+  if (import.meta.server) return true
+  try { return !localStorage.getItem(RECADO_VISTO) }
+  catch { return true }
+}
+
 /** Evento no GA4, com o recado de parâmetro. */
 export function eventoRecado(nome: string, params: Record<string, string> = {}) {
   if (import.meta.server) return

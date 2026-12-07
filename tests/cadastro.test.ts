@@ -6,34 +6,51 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { brlInteiro, citaOutroPapel, curvaJuros, linhaDoMes, motivoCurto, pctTexto, pontoNaPolilinha, primeiraFrase, quandoDoPregao, textoDoGesto, totalJuros } from '../app/utils/cadastro.ts'
+import { brlInteiro, citaOutroPapel, curvaJuros, linhaDoMes, motivoCurto, pctTexto, pontoNaPolilinha, primeiraFrase, quandoDoPregao, seloDaCalculadora, textoDoGesto, totalJuros } from '../app/utils/cadastro.ts'
 import { compoundProjection } from '../app/components/calc/compound-math.ts'
 
-test('cada gesto tem título, até três motivos, botão com a ação e o aceite', () => {
-  for (const g of ['seguir', 'resumo', 'simulacao', 'aposentadoria', 'conta', 'carteira', 'pergunta'] as const) {
+test('cada gesto tem selo, título, duas linhas, o botão com a ação e o rodapé grátis (C1FolhaVariantes)', () => {
+  for (const g of ['seguir', 'resumo', 'simulacao', 'aposentadoria', 'conta', 'carteira', 'pergunta', 'tese', 'geral'] as const) {
     const t = textoDoGesto(g, { ticker: 'wege3', minutos: 3 })
+    assert.ok(t.selo.length > 0, g)
     assert.ok(t.titulo.endsWith('.'), g)
-    assert.ok(t.linhas.length > 0 && t.linhas.length <= 3, g)
+    assert.equal(t.linhas.length, 2, g)
     assert.ok(t.botao.length > 0 && !/criar conta/i.test(t.botao), g)
-    assert.match(t.aceite, /conta grátis/, g)
+    assert.equal(t.rodape, 'Grátis, sem cartão.', g)
   }
   const s = textoDoGesto('seguir', { ticker: 'wege3' })
-  assert.equal(s.titulo, 'Siga WEGE3.')
+  assert.equal(s.selo, 'WEGE3')
+  assert.equal(s.titulo, 'Siga WEGE3. Avisamos do que mexer no papel e dos proventos.')
   assert.equal(s.botao, 'Seguir WEGE3')
-  // o resumo das 19h só sai com o tópico ligado: o aceite precisa dizer isso
-  assert.match(s.aceite, /resumo das 19h/)
-  assert.equal(textoDoGesto('resumo', { minutos: 3 }).apoio, 'Três minutos de leitura antes de o pregão abrir.')
-  assert.equal(textoDoGesto('resumo', {}).apoio, 'Uma leitura curta antes de o pregão abrir.')
-  // as calculadoras: a pergunta de exemplo usa a conta da pessoa
-  assert.equal(textoDoGesto('aposentadoria', { aposentaAos: 60 }).linhas[2]!.texto, '“E se eu me aposentar aos 58?”, com os seus números.')
-  assert.equal(textoDoGesto('simulacao', { mensal: 500 }).linhas[2]!.texto, '“E se eu guardar R$ 1.000 por mês?”, com os seus números.')
-  assert.equal(textoDoGesto('aposentadoria').botao, 'Guardar a minha conta')
-  // as outras calculadoras mandam a pergunta pronta; sem ela, a de sempre
-  assert.equal(textoDoGesto('conta', { pergunta: '“E se eu esperar 2 anos a mais?”' }).linhas[2]!.texto, '“E se eu esperar 2 anos a mais?”, com os seus números.')
-  assert.equal(textoDoGesto('conta').linhas[2]!.texto, '“Como chego lá mais rápido?”, com os seus números.')
-  // conectar a carteira: o botão diz a ação e a segurança vem antes do resumo
+  // o resumo das 19h só sai com o tópico ligado: a linha precisa dizer isso
+  assert.match(s.linhas[0]!.titulo, /resumo às 19h/)
+  assert.equal(textoDoGesto('resumo', { minutos: 3 }).linhas[0]!.texto, 'Três minutos de leitura antes de o pregão abrir.')
+  assert.equal(textoDoGesto('resumo', {}).linhas[0]!.texto, 'Uma leitura curta antes de o pregão abrir.')
+  // as calculadoras: o título leva a conta da pessoa (o exemplo do esboço: R$ 1.000 por mês, 10 anos a 10%)
+  const juros = textoDoGesto('simulacao', { inicial: 0, mensal: 1000, taxa: 10, anos: 10 })
+  assert.equal(juros.titulo, 'Guarde a conta: R$ 1.000 por mês vira R$ 199.863,86.')
+  assert.equal(juros.linhas[0]!.titulo, '10 anos a 10% ao ano')
+  assert.equal(juros.linhas[0]!.texto, 'A conta fica no Histórico da calculadora.')
+  assert.equal(juros.botao, 'Guardar esta conta')
+  assert.equal(textoDoGesto('aposentadoria', { aposentaAos: 60, total: 1_200_000, necessario: 900_000 }).titulo, 'Guarde a conta: aos 60, R$ 1.200.000 guardados.')
+  assert.equal(textoDoGesto('aposentadoria').botao, 'Guardar esta conta')
+  assert.equal(textoDoGesto('conta', { valor: 'R$ 2.457/mês', rotulo: 'Meta de R$ 500 mil em 10 anos', calculadora: 'Quanto investir' }).titulo, 'Guarde a conta: R$ 2.457/mês.')
+  assert.equal(textoDoGesto('conta', { calculadora: 'Quanto investir' }).selo, 'Quanto investir')
+  // conectar a carteira: o botão diz a ação e a segurança vem na segunda linha
   assert.equal(textoDoGesto('carteira').botao, 'Conectar minha carteira')
   assert.equal(textoDoGesto('carteira').linhas[1]!.titulo, 'Só leitura')
+  // a conversa: a pergunta guardada, entre aspas, e o botão do esboço
+  const p = textoDoGesto('pergunta', { pergunta: 'Por que a PETR4 caiu?' })
+  assert.equal(p.linhas[0]!.texto, '“Por que a PETR4 caiu?”')
+  assert.equal(p.botao, 'Continuar a conversa')
+})
+
+test('o selo da calculadora sai do caminho', () => {
+  assert.equal(seloDaCalculadora('/calculadora/juros-compostos'), 'Juros compostos')
+  assert.equal(seloDaCalculadora('/calculadora/juros-compostos/aposentar-cedo?x=1'), 'Juros compostos')
+  assert.equal(seloDaCalculadora('/calculadora/imposto-renda'), 'IR de dividendos e JCP')
+  assert.equal(seloDaCalculadora('/calculadora/preco-teto'), null)
+  assert.equal(seloDaCalculadora('/rankings'), null)
 })
 
 test('variação e dinheiro no formato da casa', () => {

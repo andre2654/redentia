@@ -110,6 +110,14 @@ const visiveis = computed(() => (isAuthenticated.value ? linhas.value : linhas.v
 const trancada = (i: number) => !isAuthenticated.value && i >= FREE
 const showGate = computed(() => !isAuthenticated.value && total.value > FREE)
 
+// o muro da tese (C1Folha, 07/12/2026): "Criar conta grátis" abre a folha de
+// conta com o gesto da tese, no lugar do quiz da assinatura. A conta grátis
+// já abre a tese inteira (o muro é só do visitante).
+const folha = useCadastroFolha()
+function abrirTese() {
+  folha.abrir({ gesto: 'tese', ativos: total.value }, () => true, route.fullPath)
+}
+
 const titulo = computed(() => (total.value === 1 ? '1 ativo, com um papel.' : `${total.value} ativos, cada um com um papel.`))
 
 const textoDoContexto = (l: TeseLinhaVM) => [
@@ -162,7 +170,7 @@ function perguntar(l: TeseLinhaVM) {
           <h2 class="tat__gate-title">Você viu {{ FREE }} dos {{ total }} ativos.</h2>
           <p class="tat__gate-sub">Crie sua conta grátis para abrir a tese completa: a avaliação de todos os ativos, os sinais de risco, {{ hasReport ? 'o relatório completo' : 'o risco central' }} e o diário, revalidado todo dia pela Aportou.</p>
           <div class="tat__gate-actions">
-            <NuBotaoSeta to="/assinar?quiz=1&de=tese" variante="azul" tamanho="m">Criar conta grátis</NuBotaoSeta>
+            <NuBotaoSeta variante="azul" tamanho="m" @click="abrirTese">Criar conta grátis</NuBotaoSeta>
             <NuLinkSeta :to="loginTo" tom="claro">Já tenho conta</NuLinkSeta>
           </div>
           <span class="tat__gate-micro">Grátis, sem cartão de crédito</span>

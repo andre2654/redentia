@@ -63,14 +63,17 @@ onMounted(() => void loadAll())
 /* ————— ações ————— */
 
 // Open Finance é pago (plano único, 31/10/2026): conexão NOVA só para quem
-// assina; quem não assina vai para a oferta. Reconectar o que já existe segue
-// livre (é manutenção, não uma conta nova).
+// assina; quem não assina vê a oferta. Desde 07/12/2026 (C1Muro) ela é o quiz,
+// aberto ali mesmo (montado no layout), com a origem 'conta-conta'.
+// Reconectar o que já existe segue livre (é manutenção, não uma conta nova).
 const assinatura = useAssinatura()
+const quiz = useQuizAssinatura()
+const { origem } = useConvites()
 
 async function openConnectFlow() {
   await assinatura.carregar()
   if (!assinatura.assinante.value) {
-    await navigateTo('/assinar')
+    quiz.abrir(origem('conta'))
     return
   }
   await openWidget({

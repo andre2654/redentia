@@ -3,8 +3,8 @@
 // "tem algumas que têm MUITA configuração, isso afasta usuário") os dez
 // controles viraram uma frase com quatro campos (CalcFraseCampo) e seis
 // premissas fechadas (CalcPremissas), no cartão CalcConta, com o "Salvar esta
-// conta" à vista e a folha de cadastro subindo uma vez depois de mexer
-// (useConviteDaConta). Os cenários "E se…" ficam embaixo do cartão.
+// conta" à vista; sem conta, o convite na página (nada sobe sozinho desde
+// 07/12/2026). Os cenários "E se…" ficam embaixo do cartão.
 // A MATEMÁTICA é porte EXATO de Frontend/app/components/calculator/
 // Retirement.vue (acumulação mês a mês com returnRate/12, renda ajustada pela
 // inflação mensal, patrimônio necessário = renda líquida anual ÷ taxa de
@@ -260,11 +260,6 @@ function aplicar(p: Record<string, number>) {
   if (Number.isFinite(p.inss)) inss.value = p.inss!
 }
 
-// depois de mexer na conta, a folha sobe sozinha uma vez (useConviteDaConta)
-const salvar = ref<{ pedir: (origem?: 'botao' | 'convite') => Promise<void> } | null>(null)
-useConviteDaConta('aposentadoria', () => JSON.stringify(simParams.value), () => {
-  if (results.value) void salvar.value?.pedir('convite')
-})
 
 // "E se…" em cápsulas pequenas (dono, 21/10/2026): a situação concreta e o resultado curto
 const ese = computed(() => {
@@ -325,7 +320,7 @@ const inssTxt = computed(() => brl(inss.value) + '/mês')
 
     <template #acoes>
       <CalcSimSaves
-        ref="salvar" variant="save" calculator="aposentadoria" :caminho="CAMINHO"
+        variant="save" calculator="aposentadoria" :caminho="CAMINHO"
         :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
       >
         <CalcCompartilhar :link="link" titulo="A minha aposentadoria, na Aportou" />

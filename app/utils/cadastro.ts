@@ -8,11 +8,11 @@
  * (tests/cadastro.test.ts): os textos de cada gesto e as contas dos gráficos.
  */
 
-export type CadastroGesto = 'seguir' | 'resumo' | 'simulacao' | 'aposentadoria' | 'conta' | 'carteira' | 'pergunta'
+export type CadastroGesto = 'seguir' | 'resumo' | 'simulacao' | 'aposentadoria' | 'conta' | 'carteira' | 'pergunta' | 'tese' | 'geral'
 
 export type CadastroIcone =
   | 'envelope' | 'jornal' | 'calendario' | 'relogio' | 'conversa'
-  | 'carteira' | 'marcador' | 'ajuste' | 'brilho' | 'grafico' | 'historico' | 'cadeado'
+  | 'carteira' | 'marcador' | 'ajuste' | 'brilho' | 'grafico' | 'historico' | 'cadeado' | 'sino' | 'calculadora'
 
 export interface CadastroLinha {
   icone: CadastroIcone
@@ -33,106 +33,218 @@ export const ICONES: Record<CadastroIcone, string[]> = {
   brilho: ['M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z', 'M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z'],
   grafico: ['M4 19h16', 'M5 15l4-4 3 3 6-7'],
   historico: ['M4 12a8 8 0 1 0 2.4-5.7', 'M4 4v4h4', 'M12 8v4l3 2'],
+  calculadora: ['M8 3h8a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z', 'M8.5 7.5h7M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18h.01M12 18h.01'],
+  sino: ['M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z', 'M10 20.5a2.2 2.2 0 0 0 4 0'],
   cadeado: ['M7.5 10.5h9a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18v-5a2.5 2.5 0 0 1 2.5-2.5z', 'M8 10.5V8a4 4 0 0 1 8 0v2.5'],
 }
 
+/** O rodapé de toda folha de conta (C1Folha, 07/12/2026): nunca teste, nunca preço. */
+export const RODAPE_DA_FOLHA = 'Grátis, sem cartão.'
+
 export interface CadastroTexto {
+  /** a pílula do alto: o assunto ("PETR4", "Juros compostos", "Conversa") */
+  selo: string
+  /** o ícone da pílula (no seguir, o logo do papel passa na frente quando carrega) */
+  seloIcone: CadastroIcone
+  /** o que a pessoa ganha AGORA, numa frase */
   titulo: string
-  apoio: string
-  /** três motivos no máximo: o que a conta dá para este gesto */
-  linhas: CadastroLinha[]
+  /** duas linhas, sempre: o que a conta faz com este gesto */
+  linhas: [CadastroLinha, CadastroLinha]
   /** o botão diz a ação, não "criar conta" */
   botao: string
-  /** o que a pessoa aceita ao confirmar, além de criar a conta */
-  aceite: string
+  /** "Grátis, sem cartão." em todas */
+  rodape: string
 }
 
+export interface CadastroDadosDoTexto {
+  ticker?: string
+  minutos?: number | null
+  /** a calculadora de onde a folha veio (o selo), pelo caminho: seloDaCalculadora */
+  calculadora?: string
+  /** juros compostos */
+  inicial?: number
+  mensal?: number
+  taxa?: number
+  anos?: number
+  /** aposentadoria */
+  aposentaAos?: number
+  total?: number
+  necessario?: number
+  /** as outras calculadoras: o rótulo e o número já formatados */
+  rotulo?: string
+  valor?: string
+  /** a pergunta guardada da conversa */
+  pergunta?: string
+  /** a tese: o nome e quantos ativos ela tem */
+  tese?: string
+  ativos?: number
+}
+
+const CALCULADORAS: Array<[string, string]> = [
+  ['/calculadora/juros-compostos', 'Juros compostos'],
+  ['/calculadora/aposentadoria', 'Aposentadoria'],
+  ['/calculadora/acoes', 'Simulador de ações'],
+  ['/calculadora/dividend-yield', 'Dividend yield'],
+  ['/calculadora/imposto-renda', 'IR de dividendos e JCP'],
+  ['/calculadora/planejamento', 'Planejamento'],
+  ['/calculadora/quanto-investir', 'Quanto investir'],
+]
+
+/** O nome da calculadora pelo caminho, para o selo da folha ("Juros compostos"); fora delas, null. */
+export function seloDaCalculadora(caminho: string): string | null {
+  const c = (caminho || '').split(/[?#]/)[0]!.toLowerCase()
+  return CALCULADORAS.find(([p]) => c === p || c.startsWith(`${p}/`))?.[1] ?? null
+}
+
+const pct = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })
+
+const LINHA_DO_HISTORICO: CadastroLinha = { icone: 'historico', titulo: 'Reabra e mude quando a vida mudar', texto: 'Os números voltam como você deixou.' }
+const NO_HISTORICO = 'A conta fica no Histórico da calculadora.'
+
 /**
- * Os textos da folha para cada gesto. O ticker vai sem artigo ("Siga WEGE3."): não sabemos o gênero do nome.
- * As calculadoras (a simulação de juros, a aposentadoria e as outras, pelo gesto
- * `conta`, que traz a pergunta pronta) usam o texto da folha que sobe depois de
- * mexer na conta (dono, 21/10/2026: "saiba como essa conta pode se adaptar à
- * sua vida com a Redentia", hoje Aportou): guardar, conectar a carteira pelo
- * Open Finance (existe no /carteira) e perguntar à Aportou.
+ * Os textos da folha de conta para cada gesto (C1FolhaVariantes, 07/12/2026):
+ * uma folha só, e só mudam o selo, o título, as duas linhas e o botão. A folha
+ * diz o que a pessoa ganha AGORA e nunca fala de teste nem de preço (regra do
+ * dono); o rodapé é "Grátis, sem cartão." em todas.
+ * O ticker vai sem artigo ("Siga WEGE3."): não sabemos o gênero do papel.
+ * Só existem aqui os gestos que têm backend hoje: "Guardar o ranking" e
+ * "Avisar antes da data com" (o aviso solto, sem seguir) ficaram de fora,
+ * porque não há endpoint para cumprir.
  */
-export function textoDoGesto(
-  gesto: CadastroGesto,
-  dados: { ticker?: string; minutos?: number | null; aposentaAos?: number; mensal?: number; pergunta?: string } = {},
-): CadastroTexto {
+export function textoDoGesto(gesto: CadastroGesto, dados: CadastroDadosDoTexto = {}): CadastroTexto {
+  const base = { rodape: RODAPE_DA_FOLHA }
   if (gesto === 'seguir') {
     const t = (dados.ticker ?? '').toUpperCase()
     return {
-      titulo: `Siga ${t}.`,
-      apoio: 'A Aportou acompanha o papel por você e conta o que mudou.',
+      ...base,
+      selo: t,
+      seloIcone: 'grafico',
+      titulo: `Siga ${t}. Avisamos do que mexer no papel e dos proventos.`,
       linhas: [
-        { icone: 'envelope', titulo: 'Um resumo às 19h', texto: 'No fim do pregão, só com os ativos que você segue.' },
-        { icone: 'jornal', titulo: 'O porquê de cada movimento', texto: `A notícia que mexeu em ${t}, lida pela Aportou.` },
-        { icone: 'calendario', titulo: 'Data-com e pagamento', texto: `Os dividendos de ${t} avisados antes da data.` },
+        { icone: 'sino', titulo: 'Um resumo às 19h', texto: `No fim do pregão, com o que mexeu em ${t}.` },
+        { icone: 'calendario', titulo: 'Antes da próxima data com', texto: `Os proventos de ${t} avisados antes da data.` },
       ],
       botao: `Seguir ${t}`,
-      aceite: 'Ao confirmar, você cria sua conta grátis e passa a receber o resumo das 19h dos ativos que segue.',
     }
   }
   if (gesto === 'resumo') {
     const min = dados.minutos && dados.minutos > 0 ? dados.minutos : null
     return {
+      ...base,
+      selo: 'Resumo diário',
+      seloIcone: 'relogio',
       titulo: 'O mercado de ontem, às 7h30.',
-      apoio: min ? `${min === 1 ? 'Um minuto' : `${extenso(min)} minutos`} de leitura antes de o pregão abrir.` : 'Uma leitura curta antes de o pregão abrir.',
       linhas: [
-        { icone: 'relogio', titulo: 'Todo dia útil, às 7h30', texto: 'Antes da abertura, com o fechamento de ontem.' },
+        { icone: 'relogio', titulo: 'Todo dia útil, às 7h30', texto: min ? `${min === 1 ? 'Um minuto' : `${extenso(min)} minutos`} de leitura antes de o pregão abrir.` : 'Uma leitura curta antes de o pregão abrir.' },
         { icone: 'conversa', titulo: 'No WhatsApp ou no e-mail', texto: 'Você escolhe o canal e troca quando quiser.' },
-        { icone: 'carteira', titulo: 'Com a sua carteira', texto: 'Conecte e o resumo passa a falar do seu dinheiro.' },
       ],
       botao: 'Receber às 7h30',
-      aceite: 'Ao confirmar, você cria sua conta grátis e passa a receber o resumo diário. Cancele quando quiser.',
     }
   }
-  // conectar a carteira (banda da home, 21/10/2026): o que o /carteira dá de verdade,
-  // e a objeção de quem conecta o banco respondida com a promessa dele
+  // conectar a carteira: o que o /carteira faz, e a objeção de quem conecta o banco respondida
   if (gesto === 'carteira') {
     return {
+      ...base,
+      selo: 'Carteira',
+      seloIcone: 'carteira',
       titulo: 'Junte seus bancos numa carteira só.',
-      apoio: 'Crie a conta grátis e autorize no app do seu banco, pelo Open Finance.',
       linhas: [
         { icone: 'carteira', titulo: 'Tudo num lugar só', texto: 'Ações, FIIs, renda fixa e ETFs de mais de 110 bancos e corretoras.' },
         { icone: 'cadeado', titulo: 'Só leitura', texto: 'Regulado pelo Banco Central. A Aportou não movimenta o seu dinheiro.' },
-        { icone: 'relogio', titulo: 'O resumo fala da sua carteira', texto: 'Às 7h30, o que mexeu no que é seu.' },
       ],
       botao: 'Conectar minha carteira',
-      aceite: 'Ao confirmar, você cria sua conta grátis na Aportou.',
     }
   }
-  if (gesto === 'simulacao' || gesto === 'aposentadoria' || gesto === 'conta') {
-    const pergunta = gesto === 'conta'
-      ? (dados.pergunta || '“Como chego lá mais rápido?”')
-      : gesto === 'aposentadoria'
-        ? (dados.aposentaAos && dados.aposentaAos > 32 ? `“E se eu me aposentar aos ${dados.aposentaAos - 2}?”` : '“E se eu me aposentar mais cedo?”')
-        : (dados.mensal && dados.mensal > 0 ? `“E se eu guardar ${brlInteiro(dados.mensal * 2)} por mês?”` : '“Quanto preciso guardar por mês?”')
+  if (gesto === 'simulacao') {
+    const { inicial = 0, mensal = 0, taxa, anos } = dados
+    const temConta = typeof taxa === 'number' && typeof anos === 'number' && anos > 0
+    const total = temConta ? totalJuros({ inicial, mensal, taxa, anos }) : null
+    const titulo = total === null
+      ? 'Guarde esta conta de juros compostos.'
+      : mensal > 0
+        ? `Guarde a conta: ${brlInteiro(mensal)} por mês vira ${brlCentavos(total)}.`
+        : `Guarde a conta: ${brlInteiro(inicial)} vira ${brlCentavos(total)}.`
     return {
-      titulo: 'Essa conta pode virar o seu plano.',
-      apoio: 'Guarde a conta e veja como ela se adapta à sua vida, com os seus números de verdade.',
+      ...base,
+      selo: dados.calculadora || 'Juros compostos',
+      seloIcone: 'calculadora',
+      titulo,
       linhas: [
-        { icone: 'marcador', titulo: 'Guarde esta conta', texto: 'Reabra e ajuste quando a vida mudar.' },
-        { icone: 'carteira', titulo: 'Conecte a sua carteira', texto: 'Pelo Open Finance, o seu patrimônio de verdade ao lado da conta.' },
-        { icone: 'conversa', titulo: 'Pergunte à Aportou', texto: `${pergunta}, com os seus números.` },
+        { icone: 'grafico', titulo: temConta ? `${pct.format(anos!)} ${anos === 1 ? 'ano' : 'anos'} a ${pct.format(taxa!)}% ao ano` : 'Guarde esta conta', texto: NO_HISTORICO },
+        LINHA_DO_HISTORICO,
       ],
-      botao: 'Guardar a minha conta',
-      aceite: 'Ao confirmar, você cria sua conta grátis na Aportou.',
+      botao: 'Guardar esta conta',
     }
   }
+  if (gesto === 'aposentadoria') {
+    const { aposentaAos, total, necessario } = dados
+    const temConta = typeof aposentaAos === 'number' && typeof total === 'number'
+    return {
+      ...base,
+      selo: dados.calculadora || 'Aposentadoria',
+      seloIcone: 'calculadora',
+      titulo: temConta ? `Guarde a conta: aos ${aposentaAos}, ${brlInteiro(total!)} guardados.` : 'Guarde a conta da sua aposentadoria.',
+      linhas: [
+        { icone: 'grafico', titulo: typeof necessario === 'number' && necessario > 0 ? `Meta de ${brlInteiro(necessario)}` : 'Guarde esta conta', texto: NO_HISTORICO },
+        LINHA_DO_HISTORICO,
+      ],
+      botao: 'Guardar esta conta',
+    }
+  }
+  if (gesto === 'conta') {
+    return {
+      ...base,
+      selo: dados.calculadora || 'Calculadora',
+      seloIcone: 'calculadora',
+      titulo: dados.valor ? `Guarde a conta: ${dados.valor}.` : 'Guarde esta conta.',
+      linhas: [
+        { icone: 'grafico', titulo: dados.rotulo || 'Guarde esta conta', texto: NO_HISTORICO },
+        LINHA_DO_HISTORICO,
+      ],
+      botao: 'Guardar esta conta',
+    }
+  }
+  // o muro da tese: a conta grátis abre o resto (TeseAtivos)
+  if (gesto === 'tese') {
+    const n = dados.ativos && dados.ativos > 0 ? dados.ativos : null
+    return {
+      ...base,
+      selo: dados.tese ? `Tese · ${dados.tese}` : 'Tese',
+      seloIcone: 'jornal',
+      titulo: 'Abra a tese completa com a conta grátis.',
+      linhas: [
+        { icone: 'grafico', titulo: n ? `A avaliação dos ${n} ativos` : 'A avaliação de todos os ativos', texto: 'Com os sinais de risco e o risco central.' },
+        { icone: 'historico', titulo: 'O diário da tese', texto: 'Revalidado todo dia pela Aportou.' },
+      ],
+      botao: 'Abrir a tese completa',
+    }
+  }
+  // a chamada geral (o fim do hub de calculadoras): o que qualquer conta já dá
+  if (gesto === 'geral') {
+    return {
+      ...base,
+      selo: 'Aportou',
+      seloIcone: 'marcador',
+      titulo: 'Guarde as suas contas e siga os seus ativos.',
+      linhas: [
+        { icone: 'marcador', titulo: 'Contas guardadas', texto: 'Cada calculadora guarda no Histórico, pronta para reabrir.' },
+        { icone: 'sino', titulo: 'Os ativos que você segue', texto: 'Um resumo às 19h com o que mexeu neles.' },
+      ],
+      botao: 'Continuar',
+    }
+  }
+  // a conversa: a pergunta fica guardada e segue depois de entrar
+  const p = (dados.pergunta ?? '').trim()
   return {
-    titulo: 'Sua pergunta está guardada.',
-    // a conversa é da assinatura (02/11/2026): quem entra e não assina vê o
-    // quiz logo depois do código. A folha diz isso antes, sem preço (a
-    // entrada não fala de preço desde 01/11), para o quiz não ser surpresa.
-    apoio: 'Entre na sua conta e a Aportou responde com os números do pregão e da sua carteira.',
+    ...base,
+    selo: 'Conversa',
+    seloIcone: 'brilho',
+    titulo: 'Continue a conversa com a conta grátis.',
     linhas: [
-      { icone: 'conversa', titulo: 'Pergunte o que quiser', texto: 'Ações, FIIs, dividendos e a sua carteira.' },
+      { icone: 'conversa', titulo: 'A sua pergunta fica guardada', texto: p ? `“${p.replace(/^[“"]|[”"]$/g, '')}”` : 'Ela segue com você depois de entrar.' },
       { icone: 'grafico', titulo: 'Com os dados do pregão', texto: 'A resposta usa as cotações e as notícias do dia.' },
-      { icone: 'brilho', titulo: '3 dias grátis para testar', texto: 'A conversa é de quem assina, e o teste vem primeiro.' },
     ],
-    botao: 'Continuar',
-    aceite: 'Ao confirmar, você cria sua conta grátis na Aportou.',
+    botao: 'Continuar a conversa',
   }
 }
 

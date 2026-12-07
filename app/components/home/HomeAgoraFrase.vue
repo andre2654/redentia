@@ -436,7 +436,10 @@ const ola = computed(() => `Olá${firstName.value ? `, ${firstName.value}` : ''}
 
     <!-- carteira conectada sem assinatura, ou sem carteira: o passo que falta -->
     <template v-else-if="carteiraSemAssinatura || semCarteira">
-      <div class="haf__corpo">
+      <!-- sem o cartão "Daqui a 5 anos" (o leque de exemplo): quem não assina não vê
+           carteira, nem de exemplo (veto do dono, 07/12/2026). A chamada abre o quiz
+           ali mesmo para quem tem conta (HomeChamada) -->
+      <div class="haf__corpo haf__corpo--so">
         <div class="haf__texto">
           <NuEyebrow como="p" class="haf__eyebrow">Falta um passo</NuEyebrow>
           <h1 id="haf-titulo" class="haf__frase">
@@ -454,16 +457,6 @@ const ola = computed(() => `Olá${firstName.value ? `, ${firstName.value}` : ''}
             :rotulo="carteiraSemAssinatura ? (resumo?.state === 'patrimonio' ? 'Ver a minha carteira' : 'Conectar carteira') : undefined"
           />
         </div>
-        <!-- o que vem depois do passo: o teste dos 2.000 cenários, a mesma
-             ilustração do herói do visitante (sem número de ninguém), no cartão
-             com a faixa da marca; o cartão leva ao mesmo lugar da chamada -->
-        <NuxtLink to="/assinar?quiz=1&de=home-leque" class="haf__graf haf__graf--vivo" aria-label="Conectar a carteira e ver o teste dos 2.000 cenários">
-          <NuFaixaMarca rotulo="Daqui a 5 anos" como="span" :altura="52" class="haf__cartao">
-            <template #acoes><span class="haf__abre" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg></span></template>
-            <HomeLeque tom="carvao" class="haf__leque" />
-            <span class="haf__leque-pe"><NuSelo tom="azul" sobre="escuro" class="haf__leque-selo"><strong>2.000</strong> futuros testados para a sua carteira</NuSelo></span>
-          </NuFaixaMarca>
-        </NuxtLink>
       </div>
     </template>
 
@@ -624,16 +617,6 @@ a.haf__graf .haf__legenda, a.haf__graf .haf__graf-area { animation: nu-surgir va
   font-size: var(--nu-fs-md);
 }
 .haf__vazio-txt { color: var(--nu-on-dark); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.4; }
-/* o leque (quem ainda não testou a carteira) */
-.haf__leque { display: block; width: 100%; height: clamp(220px, 22vw, 300px); margin-top: 4px; }
-.haf__leque-pe { display: flex; padding: 0 clamp(16px, 2.4vw, 28px) clamp(16px, 2.2vw, 24px); }
-/* o selo dos 2.000 futuros: o NuSelo azul sobre o escuro (a legenda do desenho, não um botão) */
-.haf__leque-selo {
-  height: 32px; padding: 0 12px; gap: 6px; font-size: var(--nu-fs-sm);
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor);
-}
-.haf__leque-selo strong { color: var(--nu-white); font-weight: var(--nu-w-forte); }
-.haf__graf--vivo:hover .haf__leque-selo { --nsl-fundo: color-mix(in srgb, var(--nu-blue-on-dark) 30%, transparent); }
 
 /* os três fatos: cartões creme do contrato; o de atenção, em âmbar */
 .haf__fatos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: clamp(12px, 1.4vw, 16px); margin: clamp(24px, 3vw, 40px) 0 0; }

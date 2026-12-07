@@ -1,35 +1,13 @@
 /**
  * As calculadoras na frase (dono, 21/10/2026: "precisamos facilitar as
  * calculadoras, tem algumas que têm MUITA configuração"). A conta vira uma
- * frase com o que importa, o resto fica nas premissas e, depois de a pessoa
- * mexer, a folha de cadastro sobe uma vez para guardar a conta.
+ * frase com o que importa e o resto fica nas premissas. (A folha que subia
+ * sozinha depois de mexer na conta saiu em 07/12/2026: o convite agora mora
+ * na página, CadastroNaPagina, e nada abre sozinho para visitante.)
  *
  * Aqui ficam as partes puras, sem import do Nuxt, para o `node --test`
- * (tests/calculadora-frase.test.ts): a regra do convite e o desenho da curva.
+ * (tests/calculadora-frase.test.ts): o desenho da curva e o valor curto.
  */
-
-/** Fechou a folha sem criar conta: o convite automático some por esse tempo. */
-export const CONTA_CONVITE_PAUSA_DIAS = 7
-/** Quantas mudanças na conta antes de convidar, e quanto esperar depois da última. */
-export const CONTA_CONVITE_MUDANCAS = 2
-export const CONTA_CONVITE_ESPERA_MS = 4000
-
-export interface EstadoConvite {
-  logado: boolean
-  /** alguma folha de cadastro aberta agora */
-  folhaAberta: boolean
-  /** a folha desta calculadora já subiu nesta visita (pelo botão ou sozinha) */
-  jaNaVisita: boolean
-  /** quando a pessoa fechou a folha sem criar conta, em ms; null se nunca */
-  fechouEm: number | null
-  agora: number
-}
-
-/** A folha sobe sozinha só para quem não tem conta, uma vez por visita, e respeita o "Agora não". */
-export function podeConvidarConta(e: EstadoConvite): boolean {
-  if (e.logado || e.folhaAberta || e.jaNaVisita) return false
-  return !e.fechouEm || e.agora - e.fechouEm >= CONTA_CONVITE_PAUSA_DIAS * 86_400_000
-}
 
 export type Ponto = [number, number]
 

@@ -28,6 +28,11 @@
 // embaixo (no creme ele era a sombra mais forte da página, e o NuBotaoSeta não
 // tem sombra em nenhum outro lugar do site: a mesma peça, a mesma cara). A
 // letra miúda vai a 14 px, no peso de texto e a 16 px do botão.
+//
+// Quem tem conta e não assina (C1Muro, 07/12/2026): o botão abre o quiz ali
+// mesmo (montado no layout), sem passar pelo /assinar, com a origem
+// 'home-conta'. O visitante segue no link do /assinar (é lá que a conta nasce),
+// e quem assina (ou ainda não sabemos) também, como antes.
 import { fraseDosApps } from '~/utils/appsRedentia'
 withDefaults(defineProps<{
   /** 'claro' sobre o creme (o topo de quem tem conta); 'escuro' sobre o carvão do herói e o azul do fecho */
@@ -43,6 +48,13 @@ withDefaults(defineProps<{
   semApps?: boolean
 }>(), { tom: 'claro', centro: true, rotulo: 'Conectar carteira', porte: 'grande' })
 
+const { perfil, origem } = useConvites()
+const quiz = useQuizAssinatura()
+const temConta = computed(() => perfil.value === 'conta')
+function abrirQuiz() {
+  quiz.abrir(origem('home'))
+}
+
 // os logos que o site já tem (public/icons), os mesmos da CarteiraMontagem
 const BANCOS = [
   { nome: 'Nubank', logo: '/icons/logo-nubank.webp' },
@@ -55,7 +67,18 @@ const BANCOS = [
 
 <template>
   <div class="hch" :class="[`hch--${tom}`, `hch--${porte}`, { 'hch--centro': centro }]">
-    <NuBotaoSeta to="/assinar?quiz=1&de=home" :variante="tom === 'escuro' ? 'creme' : 'azul'" :tamanho="porte === 'calmo' ? 'm' : 'g'" class="hch__botao">
+    <NuBotaoSeta v-if="temConta" :variante="tom === 'escuro' ? 'creme' : 'azul'" :tamanho="porte === 'calmo' ? 'm' : 'g'" class="hch__botao" @click="abrirQuiz">
+      <template #antes>
+        <span class="hch__bancos" aria-hidden="true">
+          <img
+            v-for="(b, i) in BANCOS" :key="b.nome" :src="b.logo" alt="" width="36" height="36"
+            class="hch__banco" :class="{ 'hch__banco--extra': i >= 3 }" :style="{ zIndex: BANCOS.length - i }"
+          >
+        </span>
+      </template>
+      {{ rotulo }}
+    </NuBotaoSeta>
+    <NuBotaoSeta v-else to="/assinar?quiz=1&de=home" :variante="tom === 'escuro' ? 'creme' : 'azul'" :tamanho="porte === 'calmo' ? 'm' : 'g'" class="hch__botao">
       <!-- os logos entram pelo slot `antes` do NuBotaoSeta: ficam dentro da pílula, antes do rótulo -->
       <template #antes>
         <span class="hch__bancos" aria-hidden="true">
