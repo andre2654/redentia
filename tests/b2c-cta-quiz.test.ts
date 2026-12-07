@@ -81,7 +81,10 @@ const SEM_LINK = new Set([
  * preço teto (regra do dono) e o modal do resumo da home (não é ferramenta).
  */
 const QUIZ_PERMITIDO = new Map([
-  ['topo', ['app/components/nu/NuHeader.vue']],
+  // a moldura nova (07/12/2026): o "Criar conta grátis" do topo mora na lateral
+  // (MolduraConvite) e no topo azul do Início (HomeAzul), com o mesmo de=topo.
+  // O NuHeader ficou no repositório, fora do layout.
+  ['topo', ['app/components/home/HomeAzul.vue', 'app/components/moldura/MolduraConvite.vue', 'app/components/nu/NuHeader.vue']],
   ['topo-mobile', ['app/components/nu/NuHeader.vue']],
   ['menu', ['app/components/nu/topo/NuTopoMenu.vue']],
   ['preco-teto', ['app/pages/calculadora/preco-teto/index.vue']],

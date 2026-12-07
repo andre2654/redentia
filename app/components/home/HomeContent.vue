@@ -58,6 +58,9 @@ const mostrarComoFunciona = computed(() =>
 
 <template>
   <div>
+    <!-- a moldura nova (07/12/2026): o topo azul mínimo e a conversa encaixada.
+         O Início completo é de outra etapa; o resto da home segue como estava. -->
+    <HomeAzul :resumo="resumo" />
     <HomeAgoraFrase v-if="isAuthenticated" :resumo="resumo" />
     <HomeHeroVisitante v-else />
 
