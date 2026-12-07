@@ -40,8 +40,8 @@ function lerHistorico(ticker: string): Promise<Historico | null> {
 // [2 anos], guardando [R$ 500] por mês e [reinvestindo] os proventos." Sai o
 // botão "Calcular Histórico": o histórico real de cada ativo é lido uma vez e a
 // conta muda na hora, no cartão CalcConta, com o "Salvar esta conta" à vista
-// (antes este simulador não salvava) e a folha de cadastro subindo uma vez
-// depois de mexer (useConviteDaConta). Começa em ITUB4, o primeiro cenário da
+// (antes este simulador não salvava); sem conta, o convite na página (nada
+// sobe sozinho desde 07/12/2026). Começa em ITUB4, o primeiro cenário da
 // página, para a conta já aparecer pronta.
 // Comportamento portado do Calculator/Stock.vue antigo: busca multi-ativo
 // (STOCK/FUND/REIT/ETF via GET /tickers-full), aporte inicial/mensal/período,
@@ -359,11 +359,6 @@ function aplicarTextos(t: Record<string, string>) {
   portfolioAssets.value = tickers.map((x) => porId.get(x) ?? { id: x, label: x })
 }
 
-// depois de mexer na conta, a folha sobe sozinha uma vez (useConviteDaConta)
-const salvar = ref<{ pedir: (origem?: 'botao' | 'convite') => Promise<void> } | null>(null)
-useConviteDaConta('acoes', () => JSON.stringify([simParams.value, simTextos.value]), () => {
-  if (simResult.value) void salvar.value?.pedir('convite')
-})
 </script>
 
 <template>
@@ -411,7 +406,7 @@ useConviteDaConta('acoes', () => JSON.stringify([simParams.value, simTextos.valu
 
     <template #acoes>
       <CalcSimSaves
-        ref="salvar" variant="save" calculator="acoes" :caminho="CAMINHO"
+        variant="save" calculator="acoes" :caminho="CAMINHO"
         :params="simParams" :textos="simTextos" :label="simLabel" :result="simResult" :folha="folhaConta"
       >
         <CalcCompartilhar :link="link" titulo="A minha simulação de ações, na Aportou" />

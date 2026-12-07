@@ -305,7 +305,7 @@ test('a conversa pergunta antes de gastar IA e trata a recusa do servidor', () =
   assert.match(send, /ehAssinaturaNecessaria\(res\.status, payload\)/)
   // o gate da conversa abre o quiz, montado uma vez no layout (02/11/2026)
   assert.match(ler('layouts/default.vue'), /<AssinaturaQuiz \/>/)
-  assert.doesNotMatch(ler('components/assinatura/AssinaturaVitrine.vue'), /<AssinaturaQuiz/)
+  assert.doesNotMatch(ler('pages/assinar.vue'), /<AssinaturaQuiz/)
   assert.match(ler('components/chat/ChatPainel.vue'), /if \(g !== 'chat'\) return\n\s+assinatura\.fecharGate\(\)\n\s+quiz\.abrir\('chat'\)/)
 })
 
@@ -319,7 +319,11 @@ test('a /carteira não busca a carteira de quem não assina', () => {
 test('conexão nova de Open Finance na /conta pede assinatura antes do widget', () => {
   const src = ler('components/conta/ContaOpenFinance.vue')
   const fluxo = src.slice(src.indexOf('async function openConnectFlow()'))
-  assert.ok(fluxo.indexOf("navigateTo('/assinar')") < fluxo.indexOf('openWidget('))
+  // quem não assina vê o quiz ali mesmo (C1Muro, 07/12/2026), antes de qualquer widget
+  const quiz = fluxo.indexOf("quiz.abrir(origem('conta'))")
+  assert.ok(quiz > 0)
+  assert.ok(quiz < fluxo.indexOf('openWidget('))
+  assert.doesNotMatch(fluxo.slice(0, fluxo.indexOf('openWidget(')), /navigateTo\('\/assinar'\)/)
 })
 
 /* ————— os dados do titular (01/11/2026) ————— */

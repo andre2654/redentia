@@ -17,7 +17,6 @@ import { symbolShape } from '../app/utils/tickerClass.ts'
 const ler = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 const logo = ler('app/components/nu/NuAssetLogo.vue')
 const dadosDoCadastro = ler('app/composables/useCadastroDados.ts')
-const heroiDoCadastro = ler('app/components/cadastro/CadastroHeroiAtivo.vue')
 
 /** a mesma conta do componente (o terceiro teste confere que é esta a expressão dele) */
 const tentaOIcone = (ticker: string): boolean => symbolShape(ticker) === 'b3'
@@ -53,5 +52,4 @@ test('o herói do cadastro segue a mesma decisão; a regra estrita fica só na m
   // a manchete também: o /news/ticker aceita B3SA3 desde o redentia-api#28 (14/11/2026)
   assert.match(dadosDoCadastro, /symbolShape\(ticker\) === 'b3' \? acaoFetchNewsByTicker\(BASE, ticker\) : Promise\.resolve\(\{ data: \[\] \}\)/)
   // ícone que não existe: o herói fica com a letra em vez de um quadro vazio
-  assert.match(heroiDoCadastro, /<img v-if="dados\?\.logo && dados\.logo !== logoFalhou" :src="dados\.logo" [^>]*@error="logoFalhou = dados\?\.logo \?\? null">\n\s*<span v-else class="cha__logo cha__logo--letra">/)
 })

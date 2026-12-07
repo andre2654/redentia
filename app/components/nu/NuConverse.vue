@@ -6,8 +6,13 @@
 // a reação, o digitando, a resposta com a peça).
 //  - A CHAVE é CONVERSE_ABRE_SOZINHO (utils/converse.ts), ligada pelo dono em
 //    06/12/2026. `?converse=1` abre sempre, para conferir.
-//  - Abre uma vez por pessoa, só para quem entrou, só nas telas do produto e
-//    nunca por cima de outro diálogo (a regra está em utils/converse.ts).
+//  - Abre uma vez por pessoa, só para quem tem conta, só no Início e na
+//    carteira, nunca na visita em que a conta nasceu, nunca com recado
+//    esperando (o recado passa na frente) e nunca por cima de outro diálogo.
+//    A regra é a comum dos convites (utils/convites.ts, C1Ordem 07/12/2026),
+//    chamada por podeAbrirConverse (utils/converse.ts).
+//  - Uma janela por visita: na hora de abrir, pede a vez ao useConvites; se o
+//    recado (ou outra janela) já abriu nesta visita, fica para a próxima.
 //  - O layout diz para não remontar anúncio por cima da página sem decisão do
 //    dono (o NuMcpPromo saiu em 15/10): esta é a decisão dele, com as travas
 //    acima.
@@ -17,6 +22,8 @@ import {
   CENAS_DO_CONVERSE, CONVERSE_ABRE_SOZINHO, RESPIRO_DO_CONVERSE, duracaoDaCena, linkDoWhatsapp, pausaDoPasso, pedacosDoTexto, podeAbrirConverse,
   type PassoDaConversa,
 } from '~/utils/converse'
+import { lerVisita } from '~/utils/convites'
+import { recadoEsperando } from '~/composables/useRecado'
 
 const VISTO = 'nu:converse:visto'
 
@@ -28,8 +35,8 @@ type Item =
   | { id: number, tipo: 'carrossel', cartoes: Array<{ img: string, texto: string }>, deslizou: boolean }
   | { id: number, tipo: 'botoes', rotulos: string[] }
 
-const { isAuthenticated } = useAuthState()
 const route = useRoute()
+const { perfil, pedirJanela } = useConvites()
 const link = linkDoWhatsapp()!
 
 const aberto = ref(false)
@@ -52,6 +59,10 @@ function evento(nome: string, params: Record<string, string> = {}) {
 }
 function ler(): string | null {
   try { return localStorage.getItem(VISTO) }
+  catch { return null }
+}
+function sessao(): Storage | null {
+  try { return sessionStorage }
   catch { return null }
 }
 function gravar() {
@@ -112,6 +123,8 @@ function escolher(i: number) {
 
 function abrir(forcado: boolean) {
   if (!forcado && document.querySelector('[aria-modal="true"]')) return
+  // a vez da visita: o recado (900 ms) pede antes; se ele levou, o Converse fica para a próxima
+  if (!pedirJanela('converse') && !forcado) return
   aberto.value = true
   gravar()
   evento('converse_aberto', { forcado: String(forcado) })
@@ -148,9 +161,11 @@ onMounted(() => {
   const pode = podeAbrirConverse({
     forcado,
     ligado: CONVERSE_ABRE_SOZINHO,
-    logado: isAuthenticated.value,
+    perfil: perfil.value,
     caminho: route.path,
+    visita: lerVisita(sessao()),
     jaViu: !!ler(),
+    recadoNoAr: recadoEsperando(),
     outroDialogo: false, // conferido na hora de abrir: outro diálogo pode chegar nesse meio-tempo
   })
   if (pode) espera = setTimeout(() => abrir(forcado), 1400)

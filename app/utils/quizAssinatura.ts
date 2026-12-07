@@ -1,30 +1,35 @@
 /**
- * O quiz do "Conectar carteira" (pedido do dono, 31/10/2026): em vez de o
- * topo do /assinar e do paywall dizer o preço, o botão abre seis perguntas
- * rápidas sobre como a pessoa investe, e só no fim aparece o que a Redentia
- * faz por ela e o preço de lançamento. É o funil de quiz dos apps de
- * assinatura (Noom, Babbel, Fastic), curto: seis perguntas, duas telas de
- * respiro, a montagem e o resultado.
+ * O quiz da assinatura (Q1Quiz, 07/12/2026): três perguntas, um retrato
+ * parado e o cartão. Substitui o quiz de 31/10/2026 (seis perguntas, dois
+ * respiros, a montagem e o plano), que perdia quase todo mundo no meio
+ * (30 dias até 06/12: 128 abriram, 22 terminaram).
+ *
+ *  1. `bancos`: onde estão os investimentos (vários). Vira os logos do
+ *     resultado e o primeiro banco a conectar depois do cartão.
+ *  2. `ver`: o que a pessoa quer ver primeiro (um só, avança sozinha).
+ *     Decide qual retrato abre o resultado.
+ *  3. `chamar`: quando a Aportou deve chamar (um só, avança sozinha). Vira o
+ *     aviso de exemplo do resultado.
+ *
+ * Depois vêm o resultado (o retrato e a oferta: o PREÇO SÓ APARECE AQUI),
+ * a conta (só para quem chega sem ela) e os dados do titular.
  *
  * Regras da casa:
- *  - nada de suitability: o quiz não recomenda investimento nenhum, só diz
- *    o que a Redentia vai fazer com a carteira da pessoa (os avisos, os
- *    cenários, os proventos, a IA). Tudo o que o resultado promete existe;
- *  - o preço é "de lançamento", sem prazo nem contador (decisão do dono,
- *    31/10: escassez que não é real é propaganda enganosa, CDC art. 37);
- *  - as respostas viram o resultado da tela e, desde 30/11/2026 (pedido do
- *    dono), sobem para o backend junto de cada passo (POST /quiz/eventos),
- *    ligadas à conta quando ela existe. O GA4 segue sem as respostas.
+ *  - nada de suitability: o quiz não recomenda investimento nenhum;
+ *  - o retrato é uma ilustração parada (selo "Ilustração", carteira
+ *    fictícia), nunca uma carteira navegável;
+ *  - as respostas sobem para o backend junto de cada passo (POST
+ *    /quiz/eventos). O GA4 segue sem as respostas.
  */
 
-export type IdPergunta = 'investe' | 'bancos' | 'frequencia' | 'preocupa' | 'queda' | 'quer'
+export type IdPergunta = 'bancos' | 'ver' | 'chamar'
 
 export interface Opcao {
   id: string
   t: string
   /** uma linha embaixo do título da opção */
   d?: string
-  /** o desenho da opção (AssinaturaQuizIcone) */
+  /** o desenho da opção (os traços ficam no AssinaturaQuiz) */
   icone?: string
 }
 
@@ -34,14 +39,75 @@ export interface Pergunta {
   sub?: string
   multipla?: boolean
   /** 'bancos' mostra os logos das instituições em vez da lista */
-  forma?: 'lista' | 'bancos' | 'grade'
+  forma?: 'lista' | 'bancos'
   opcoes: Opcao[]
 }
 
+/** Os bancos da pergunta 1, na ordem do esboço (Q1QuizPergunta). */
+export const BANCOS_DO_QUIZ = ['xp', 'itau', 'nubank', 'bradesco', 'bb', 'santander', 'inter', 'btg', 'c6', 'rico'] as const
+
+/** O nome curto de cada banco no quiz e no resultado ("XP", não "XP Investimentos"). */
+const NOMES_CURTOS: Record<string, string> = {
+  xp: 'XP', itau: 'Itaú', nubank: 'Nubank', bradesco: 'Bradesco', bb: 'BB',
+  santander: 'Santander', inter: 'Inter', btg: 'BTG', c6: 'C6', rico: 'Rico',
+}
+/** Os femininos: "a XP", "a Rico"; o resto é "o Itaú", "o Nubank". */
+const FEMININOS = new Set(['xp', 'rico'])
+
+export function nomeCurtoDoBanco(slug: string): string {
+  return NOMES_CURTOS[slug] ?? slug
+}
+
+/** "a XP", "o Itaú": para "Agora, conecte a XP." e "Conectar o Itaú". */
+export function bancoComArtigo(slug: string): string {
+  return `${FEMININOS.has(slug) ? 'a' : 'o'} ${nomeCurtoDoBanco(slug)}`
+}
+
+export const PERGUNTAS: Pergunta[] = [
+  {
+    id: 'bancos',
+    titulo: 'Onde estão os seus investimentos?',
+    sub: 'Marque todos. A Aportou junta numa tela só.',
+    multipla: true,
+    forma: 'bancos',
+    opcoes: [
+      ...BANCOS_DO_QUIZ.map((slug) => ({ id: slug, t: nomeCurtoDoBanco(slug) })),
+      { id: 'outro', t: 'Outro banco' },
+    ],
+  },
+  {
+    id: 'ver',
+    titulo: 'O que você quer ver primeiro?',
+    sub: 'O resultado começa por aqui.',
+    opcoes: [
+      { id: 'proventos', t: 'Quanto a carteira me paga', d: 'Os proventos de cada mês e os próximos', icone: 'moeda' },
+      { id: 'indo', t: 'Se estou indo bem', d: 'A carteira e a bolsa, lado a lado', icone: 'linhas' },
+      { id: 'risco', t: 'O risco de uma queda forte', d: '2.000 cenários dos próximos 5 anos', icone: 'leque' },
+      { id: 'somado', t: 'Tudo somado num lugar só', d: 'Todos os bancos, uma carteira', icone: 'pecas' },
+    ],
+  },
+  {
+    id: 'chamar',
+    titulo: 'Quando a Aportou deve te chamar?',
+    sub: 'O resultado mostra como o aviso chega.',
+    opcoes: [
+      { id: 'atencao', t: 'Só quando algo pede atenção', d: 'Um aviso, com o porquê', icone: 'sino' },
+      { id: 'diario', t: 'Um resumo em todo dia útil', d: 'Às 7h30, antes do pregão', icone: 'sol' },
+      { id: 'semanal', t: 'Um resumo por semana', d: 'Na sexta, depois do fechamento', icone: 'calendario' },
+    ],
+  },
+]
+
+export type Respostas = Partial<Record<IdPergunta, string[]>>
+
+/* ——— o que o quiz guarda no navegador ——— */
+
 /** Onde o quiz deixa os bancos marcados, para a carteira vazia começar por eles. */
 const CHAVE_BANCOS = 'nu:quiz-bancos'
+/** Onde fica o "quando chamar" escolhido. */
+const CHAVE_CHAMAR = 'nu:quiz-chamar'
 
-/** Guarda só os bancos conhecidos (sem "outro" e "nenhum"); storage bloqueado não quebra o quiz. */
+/** Guarda só os bancos conhecidos (sem "outro"), na ordem em que foram marcados; storage bloqueado não quebra o quiz. */
 export function guardarBancosDoQuiz(bancos: readonly string[] | undefined): void {
   const conhecidos = (bancos ?? []).filter((b) => (BANCOS_DO_QUIZ as readonly string[]).includes(b))
   try {
@@ -60,76 +126,33 @@ export function bancosDoQuiz(): string[] {
   }
 }
 
-/** Os bancos da pergunta 2: os mesmos da carteira vazia. */
-export const BANCOS_DO_QUIZ = ['nubank', 'itau', 'bradesco', 'bb', 'santander', 'inter', 'xp', 'btg', 'c6', 'rico'] as const
+/** O primeiro banco marcado no quiz: o que a tela depois do cartão pede para conectar. */
+export function primeiroBancoDoQuiz(): string | null {
+  return bancosDoQuiz()[0] ?? null
+}
 
-export const PERGUNTAS: Pergunta[] = [
-  {
-    id: 'investe',
-    titulo: 'Você já investe?',
-    forma: 'grade',
-    opcoes: [
-      { id: 'anos', t: 'Sim, há anos', icone: 'arvore' },
-      { id: 'pouco', t: 'Comecei há pouco', icone: 'broto' },
-      { id: 'nao', t: 'Ainda não, quero começar', icone: 'semente' },
-    ],
-  },
-  {
-    id: 'bancos',
-    titulo: 'Onde estão os seus investimentos?',
-    sub: 'Pode marcar mais de um.',
-    multipla: true,
-    forma: 'bancos',
-    opcoes: [
-      ...BANCOS_DO_QUIZ.map((slug) => ({ id: slug, t: slug })),
-      { id: 'outro', t: 'Outro banco' },
-      { id: 'nenhum', t: 'Ainda em nenhum' },
-    ],
-  },
-  {
-    id: 'frequencia',
-    titulo: 'Com que frequência você olha a sua carteira?',
-    opcoes: [
-      { id: 'dia', t: 'Todo dia', icone: 'sol' },
-      { id: 'semana', t: 'Uma vez por semana', icone: 'calendario' },
-      { id: 'lembro', t: 'Só quando eu lembro', icone: 'nuvem' },
-      { id: 'nunca', t: 'Quase nunca', icone: 'lua' },
-    ],
-  },
-  {
-    id: 'preocupa',
-    titulo: 'O que mais te preocupa?',
-    sub: 'Pode marcar mais de um.',
-    multipla: true,
-    opcoes: [
-      { id: 'queda', t: 'Uma queda forte da bolsa', icone: 'queda' },
-      { id: 'indo', t: 'Não saber se estou indo bem', icone: 'bussola' },
-      { id: 'proventos', t: 'Perder a data de um provento', icone: 'moeda' },
-      { id: 'espalhado', t: 'Dinheiro espalhado em vários bancos', icone: 'pecas' },
-    ],
-  },
-  {
-    id: 'queda',
-    titulo: 'Se a bolsa caísse 20% amanhã, você saberia quanto a sua carteira perderia?',
-    opcoes: [
-      { id: 'sim', t: 'Sim, na hora', icone: 'certo' },
-      { id: 'mais-ou-menos', t: 'Mais ou menos', icone: 'talvez' },
-      { id: 'nao', t: 'Não faço ideia', icone: 'pergunta' },
-    ],
-  },
-  {
-    id: 'quer',
-    titulo: 'O que você quer da sua carteira nos próximos anos?',
-    opcoes: [
-      { id: 'crescer', t: 'Que ela cresça', icone: 'sobe' },
-      { id: 'renda', t: 'Uma renda todo mês', icone: 'moeda' },
-      { id: 'proteger', t: 'Proteger o que eu tenho', icone: 'escudo' },
-      { id: 'nao-sei', t: 'Ainda não sei', icone: 'bussola' },
-    ],
-  },
-]
+const CHAMADAS = ['atencao', 'diario', 'semanal'] as const
+export type Chamada = (typeof CHAMADAS)[number]
 
-export type Respostas = Partial<Record<IdPergunta, string[]>>
+/** Guarda a resposta do "Quando a Aportou deve te chamar?". */
+export function guardarChamarDoQuiz(chamar: readonly string[] | undefined): void {
+  const v = chamar?.[0]
+  if (!v || !(CHAMADAS as readonly string[]).includes(v)) return
+  try { localStorage.setItem(CHAVE_CHAMAR, v) }
+  catch { /* sem storage: segue sem a marca */ }
+}
+
+export function chamarDoQuiz(): Chamada | null {
+  try {
+    const v = localStorage.getItem(CHAVE_CHAMAR)
+    return v && (CHAMADAS as readonly string[]).includes(v) ? (v as Chamada) : null
+  }
+  catch {
+    return null
+  }
+}
+
+/* ——— os eventos do funil ——— */
 
 /** O uuid que junta os passos de uma abertura do quiz. */
 export function novaSessaoDoQuiz(): string {
@@ -142,11 +165,23 @@ export function novaSessaoDoQuiz(): string {
 }
 
 /**
+ * As chaves de `respostas` que o backend aceita HOJE (QuizEventoController,
+ * `array:investe,bancos,frequencia,preocupa,queda,quer`). Uma chave fora da
+ * lista faz o Laravel recusar o evento inteiro (422), e o funil perderia o
+ * passo. Por isso `ver` e `chamar` não vão em `respostas` até o backend
+ * aceitá-las: elas sobem no `nome` do quiz_resultado e do quiz_oferta
+ * (escolhasNoNome). Quando o backend aceitar, é só pôr as duas aqui.
+ */
+export const RESPOSTAS_QUE_A_API_ACEITA: readonly string[] = ['investe', 'bancos', 'frequencia', 'preocupa', 'queda', 'quer']
+
+/**
  * O que o backend recebe de um evento do quiz: o passo e o nome quando o
- * evento os traz, e só as respostas já dadas (pergunta sem marca não vai).
+ * evento os traz, e só as respostas já dadas (pergunta sem marca não vai)
+ * que o backend aceita.
  */
 export function corpoDoEventoDoQuiz(sessao: string, evento: string, origem: string, params: Record<string, unknown> = {}, respostas?: Respostas) {
-  const dadas = Object.fromEntries(Object.entries(respostas ?? {}).filter(([, v]) => Array.isArray(v) && v.length > 0))
+  const dadas = Object.fromEntries(Object.entries(respostas ?? {})
+    .filter(([k, v]) => RESPOSTAS_QUE_A_API_ACEITA.includes(k) && Array.isArray(v) && v.length > 0))
   return {
     sessao,
     evento,
@@ -157,38 +192,42 @@ export function corpoDoEventoDoQuiz(sessao: string, evento: string, origem: stri
   }
 }
 
-/** Os passos do quiz, na ordem: as perguntas com os dois respiros no meio. */
+/** "ver=proventos chamar=atencao": as duas escolhas no `nome` do evento (até 40 caracteres). */
+export function escolhasNoNome(r: Respostas): string | undefined {
+  const partes = [r.ver?.[0] ? `ver=${r.ver[0]}` : '', r.chamar?.[0] ? `chamar=${r.chamar[0]}` : ''].filter(Boolean)
+  return partes.length ? partes.join(' ').slice(0, 40) : undefined
+}
+
+/* ——— os passos ——— */
+
 export type Passo =
   | { tipo: 'pergunta'; pergunta: Pergunta }
-  | { tipo: 'respiro'; id: 'avisos' | 'cenarios' }
-  | { tipo: 'conta' }
-  | { tipo: 'montando' }
   | { tipo: 'resultado' }
+  | { tipo: 'conta' }
+  | { tipo: 'dados' }
 
+/** Os passos de quem já tem conta: as três perguntas, o resultado e os dados. */
 export const PASSOS: Passo[] = [
-  { tipo: 'pergunta', pergunta: PERGUNTAS[0]! },
-  { tipo: 'pergunta', pergunta: PERGUNTAS[1]! },
-  { tipo: 'pergunta', pergunta: PERGUNTAS[2]! },
-  { tipo: 'respiro', id: 'avisos' },
-  { tipo: 'pergunta', pergunta: PERGUNTAS[3]! },
-  { tipo: 'pergunta', pergunta: PERGUNTAS[4]! },
-  { tipo: 'respiro', id: 'cenarios' },
-  { tipo: 'pergunta', pergunta: PERGUNTAS[5]! },
-  { tipo: 'montando' },
+  ...PERGUNTAS.map((pergunta) => ({ tipo: 'pergunta' as const, pergunta })),
   { tipo: 'resultado' },
+  { tipo: 'dados' },
 ]
 
 /**
- * Os passos para quem chega sem conta (pedido do dono, 01/11/2026, na revisão
- * do funil): o e-mail vem ANTES do resultado ("para onde mandamos o seu
- * plano?"), com o mesmo código de 6 números do /login. Quem desiste no preço
- * já é uma conta (recebe os e-mails de boas-vindas) e o botão do fim vai
- * direto ao pagamento. Quem já está logado não vê esse passo.
+ * Os passos do quiz. Quem chega sem conta ganha o passo da conta DEPOIS do
+ * resultado (Q1Quiz, 07/12/2026: o muro "Para onde mandamos o seu plano?"
+ * antes do resultado saiu): a pessoa vê o retrato e o preço antes de dar o
+ * e-mail.
  */
-export function passosDoQuiz(comConta: boolean): Passo[] {
-  if (!comConta) return PASSOS
-  const i = PASSOS.findIndex((p) => p.tipo === 'montando')
+export function passosDoQuiz(semConta: boolean): Passo[] {
+  if (!semConta) return PASSOS
+  const i = PASSOS.findIndex((p) => p.tipo === 'dados')
   return [...PASSOS.slice(0, i), { tipo: 'conta' }, ...PASSOS.slice(i)]
+}
+
+/** O nome do passo no evento quiz_passo: o id da pergunta, ou o tipo. */
+export function nomeDoPasso(p: Passo): string {
+  return p.tipo === 'pergunta' ? p.pergunta.id : p.tipo
 }
 
 /** "Nubank", "Nubank e XP", "Nubank, Itaú e XP". */
@@ -199,7 +238,8 @@ export function listaEmPalavras(nomes: string[]): string {
 
 /**
  * Marcar "Ainda em nenhum" desmarca os bancos, e marcar um banco desmarca o
- * "nenhum": as duas coisas não convivem.
+ * "nenhum": as duas coisas não convivem. (O quiz de 07/12 não oferece mais o
+ * "nenhum"; a regra fica para quem ainda tiver a marca antiga.)
  */
 export function alternarBanco(marcados: string[], id: string): string[] {
   if (marcados.includes(id)) return marcados.filter((x) => x !== id)
@@ -207,92 +247,58 @@ export function alternarBanco(marcados: string[], id: string): string[] {
   return [...marcados.filter((x) => x !== 'nenhum'), id]
 }
 
-/** A frase do primeiro respiro, de acordo com o quanto a pessoa olha a carteira. */
-export function fraseDosAvisos(r: Respostas): { titulo: string; texto: string } {
-  const f = r.frequencia?.[0]
-  if (f === 'dia') {
-    return {
-      titulo: 'Você olha todo dia. A Aportou também.',
-      texto: 'E só te chama quando algo pede você. No resto do tempo, silêncio.',
-    }
-  }
+/** "Continuar com 3 bancos". */
+export function rotuloDosBancos(marcados: readonly string[]): string {
+  const n = marcados.filter((b) => b !== 'nenhum').length
+  if (n === 0) return 'Continuar'
+  return `Continuar com ${n} ${n === 1 ? 'banco' : 'bancos'}`
+}
+
+/* ——— o resultado ——— */
+
+export type Retrato = 'proventos' | 'indo' | 'risco' | 'somado'
+
+/** Qual retrato abre o resultado: o que a pessoa quer ver primeiro. */
+export function retratoDoResultado(r: Respostas): Retrato {
+  const v = r.ver?.[0]
+  return v === 'proventos' || v === 'indo' || v === 'risco' ? v : 'somado'
+}
+
+/** O título do resultado, um por retrato. */
+export function tituloDoRetrato(retrato: Retrato): string {
   return {
-    titulo: 'Você não precisa olhar todo dia.',
-    texto: 'A Aportou olha a sua carteira por você e só te chama quando algo pede você.',
-  }
+    proventos: 'Os proventos, de todos os bancos.',
+    indo: 'A sua carteira e a bolsa, lado a lado.',
+    risco: 'Uma queda forte, antes de ela vir.',
+    somado: 'Tudo o que você tem, numa conta só.',
+  }[retrato]
 }
 
-/** A frase do segundo respiro, de acordo com a resposta da queda de 20%. */
-export function fraseDosCenarios(r: Respostas): { titulo: string; texto: string } {
-  const q = r.queda?.[0]
-  if (q === 'sim') {
-    return {
-      titulo: 'Agora imagine 2.000 quedas e altas.',
-      texto: 'A Aportou testa a sua carteira em 2.000 cenários dos próximos 5 anos: o otimista, o meio e o pessimista.',
-    }
-  }
-  return {
-    titulo: q === 'nao' ? 'Quase ninguém sabe. A Aportou te mostra.' : 'A Aportou tira o "mais ou menos".',
-    texto: 'Ela testa a sua carteira em 2.000 cenários dos próximos 5 anos: o otimista, o meio e o pessimista.',
-  }
+/** "XP, Itaú e Nubank juntos", "Nubank numa tela só" ou, sem banco conhecido, "Todos os seus bancos juntos". */
+export function linhaDosBancos(r: Respostas): string {
+  const nomes = (r.bancos ?? []).filter((b) => (BANCOS_DO_QUIZ as readonly string[]).includes(b)).map(nomeCurtoDoBanco)
+  if (nomes.length === 0) return 'Todos os seus bancos juntos'
+  if (nomes.length === 1) return `${nomes[0]} numa tela só`
+  if (nomes.length > 3) return `${nomes.slice(0, 3).join(', ')} e mais ${nomes.length - 3} juntos`
+  return `${listaEmPalavras(nomes)} juntos`
 }
 
-export interface ItemDoResultado { id: string; titulo: string; texto: string }
-
-/**
- * O resultado: o que a Redentia vai fazer com a carteira DESTA pessoa, de três
- * a quatro itens, cada um ligado a uma resposta. Só promete o que existe.
- */
-export function resultadoDoQuiz(r: Respostas, nomeDoBanco: (slug: string) => string = (s) => s): ItemDoResultado[] {
-  const itens: ItemDoResultado[] = []
-  const add = (it: ItemDoResultado) => { if (!itens.some((x) => x.id === it.id)) itens.push(it) }
-
-  // os bancos
-  const bancos = (r.bancos ?? []).filter((b) => b !== 'nenhum' && b !== 'outro')
-  if (bancos.length) {
-    const nomes = bancos.slice(0, 3).map(nomeDoBanco)
-    const resto = bancos.length - nomes.length
-    add({
-      id: 'bancos',
-      titulo: resto > 0
-        ? `${nomes.join(', ')} e mais ${resto}, num lugar só`
-        : bancos.length > 1 ? `${listaEmPalavras(nomes)}, num lugar só` : `Seu ${nomes[0]}, lido sozinho`,
-      texto: 'A Aportou lê os seus investimentos pelo Open Finance, sem planilha e sem digitar nada.',
-    })
-  }
-  else if (r.bancos?.includes('outro')) {
-    add({ id: 'bancos', titulo: 'Os seus bancos, num lugar só', texto: 'A Aportou lê os seus investimentos pelo Open Finance, sem planilha e sem digitar nada.' })
-  }
-  else if (r.investe?.[0] === 'nao' || r.bancos?.includes('nenhum')) {
-    add({ id: 'bancos', titulo: 'A carteira nasce aqui', texto: 'Quando você fizer o primeiro investimento, a Aportou passa a acompanhar desde o primeiro real.' })
-  }
-
-  // o que preocupa
-  const preocupa = r.preocupa ?? []
-  if (preocupa.includes('queda')) add({ id: 'aviso', titulo: 'Um aviso no dia em que importar', texto: 'Quando a sua carteira se mexe mais que a bolsa, você fica sabendo, com o porquê.' })
-  if (preocupa.includes('indo')) add({ id: 'frase', titulo: 'Uma frase por dia', texto: '"Tudo normal" ou o que mudou na sua carteira, comparada com a bolsa.' })
-  if (preocupa.includes('proventos')) add({ id: 'proventos', titulo: 'Os proventos com data e valor', texto: 'Os dividendos e rendimentos que vão cair na sua conta, antes de caírem.' })
-  if (preocupa.includes('espalhado') && !itens.some((x) => x.id === 'bancos')) add({ id: 'bancos', titulo: 'Todos os bancos somados', texto: 'Uma carteira só, com tudo o que você tem em cada instituição.' })
-
-  // a queda de 20%
-  if (r.queda?.[0] !== 'sim' || itens.length < 3) {
-    add({ id: 'cenarios', titulo: 'Os 2.000 cenários dos próximos 5 anos', texto: 'O otimista, o meio e o pessimista da sua carteira, em dinheiro de hoje.' })
-  }
-
-  // o que quer
-  const quer = r.quer?.[0]
-  if (quer === 'renda') add({ id: 'proventos', titulo: 'Quanto a carteira te paga', texto: 'Os proventos de cada mês, os que já caíram e os que vêm.' })
-  else if (quer === 'proteger') add({ id: 'aviso', titulo: 'Um aviso no dia em que importar', texto: 'Quando a sua carteira se mexe mais que a bolsa, você fica sabendo, com o porquê.' })
-
-  // a IA fecha a lista quando ainda cabe
-  add({ id: 'ia', titulo: 'Uma IA que responde com os seus números', texto: 'Pergunte por que caiu, quanto rende, o que pesa mais. Ela lê a sua carteira.' })
-
-  return itens.slice(0, 4)
+export interface AvisoDeExemplo {
+  /** "Aportou · aviso" */
+  rotulo: string
+  /** "agora", "7h30", "sexta" */
+  quando: string
+  texto: string
 }
 
-/** O título do resultado. */
-export function tituloDoResultado(r: Respostas, nome?: string | null): string {
-  const primeiro = (nome ?? '').trim().split(/\s+/)[0]
-  const quem = primeiro ? `, ${primeiro}` : ''
-  return r.investe?.[0] === 'nao' ? `Tudo pronto para começar${quem}.` : `O seu plano está pronto${quem}.`
+/** O aviso de exemplo do retrato: o jeito de chamar que a pessoa escolheu (carteira fictícia). */
+export function avisoDoResultado(r: Respostas): AvisoDeExemplo {
+  const c = r.chamar?.[0]
+  if (c === 'diario') {
+    return { rotulo: 'Aportou · resumo do dia', quando: '7h30', texto: 'Ontem a sua carteira subiu 0,4%; a bolsa, 0,3%. Hoje não há provento para cair.' }
+  }
+  if (c === 'semanal') {
+    return { rotulo: 'Aportou · resumo da semana', quando: 'sexta', texto: 'Na semana, a carteira subiu 1,2% e a bolsa, 0,8%. Caíram R$ 132,00 de HGLG11.' }
+  }
+  return { rotulo: 'Aportou · aviso', quando: 'agora', texto: 'A Vale é 18,6% da sua carteira. Um papel só passou da linha de 15%.' }
 }

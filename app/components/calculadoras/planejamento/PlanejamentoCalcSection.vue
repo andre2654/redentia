@@ -13,8 +13,8 @@ const carteiras = new Map<PlanningStrategy, Promise<PlanningCarteira | null>>()
 // usuário") ela é uma frase com a meta e o aporte (CalcFraseCampo) e a
 // escolha da carteira embaixo, no cartão CalcConta: sai o botão "Calcular
 // Planejamento", a conta aparece sozinha e muda na hora. O "Salvar esta conta"
-// fica à vista (antes esta calculadora não salvava) e a folha de cadastro sobe
-// uma vez depois de mexer (useConviteDaConta). A carteira sugerida e os
+// fica à vista (antes esta calculadora não salvava) (sem conta, o convite na
+// página; nada sobe sozinho desde 07/12/2026). A carteira sugerida e os
 // cenários "E se…" ficam embaixo do cartão.
 // Matemática = porte EXATO do backend antigo (planning-math.ts, dados reais
 // da B3 via /api/backend): analisarCarteira lê a B3 uma vez por estratégia e
@@ -217,11 +217,6 @@ function aplicar(p: Record<string, number>) {
   if (Number.isFinite(p.seguranca)) strategy.value = p.seguranca ? 'seguranca' : 'rentabilidade'
 }
 
-// depois de mexer na conta, a folha sobe sozinha uma vez (useConviteDaConta)
-const salvar = ref<{ pedir: (origem?: 'botao' | 'convite') => Promise<void> } | null>(null)
-useConviteDaConta('planejamento', () => JSON.stringify(simParams.value), () => {
-  if (result.value) void salvar.value?.pedir('convite')
-})
 </script>
 
 <template>
@@ -267,7 +262,7 @@ useConviteDaConta('planejamento', () => JSON.stringify(simParams.value), () => {
 
     <template #acoes>
       <CalcSimSaves
-        ref="salvar" variant="save" calculator="planejamento" :caminho="CAMINHO"
+        variant="save" calculator="planejamento" :caminho="CAMINHO"
         :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
       >
         <CalcCompartilhar :link="link" titulo="O meu planejamento, na Aportou" />

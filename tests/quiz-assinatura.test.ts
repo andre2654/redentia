@@ -1,106 +1,156 @@
 /**
- * O quiz do "Conectar carteira" (31/10/2026): o resultado sai das respostas,
- * só promete o que existe e tem de três a quatro itens; os bancos e o
- * "nenhum" não convivem; os respiros mudam com a resposta.
+ * O quiz da assinatura (Q1Quiz, 07/12/2026): três perguntas, o resultado com
+ * o retrato parado, a conta depois do resultado (só para quem chega sem ela)
+ * e os dados. O preço só aparece no resultado; nada recomenda comprar ou
+ * vender; o evento que sobe ao backend só leva as chaves que ele aceita.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import {
   PASSOS,
-  passosDoQuiz,
   PERGUNTAS,
+  BANCOS_DO_QUIZ,
+  RESPOSTAS_QUE_A_API_ACEITA,
   alternarBanco,
-  fraseDosAvisos,
-  fraseDosCenarios,
+  avisoDoResultado,
+  bancoComArtigo,
+  corpoDoEventoDoQuiz,
+  escolhasNoNome,
+  linhaDosBancos,
   listaEmPalavras,
-  resultadoDoQuiz,
-  tituloDoResultado,
+  nomeDoPasso,
+  novaSessaoDoQuiz,
+  passosDoQuiz,
+  retratoDoResultado,
+  rotuloDosBancos,
+  tituloDoRetrato,
 } from '../app/utils/quizAssinatura.ts'
 
-const nomes: Record<string, string> = { nubank: 'Nubank', itau: 'Itaú', xp: 'XP Investimentos', btg: 'BTG Pactual', rico: 'Rico' }
-const nome = (s: string) => nomes[s] ?? s
+const ler = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
-test('seis perguntas, dois respiros, a montagem e o resultado, nessa ordem', () => {
-  assert.equal(PERGUNTAS.length, 6)
-  assert.deepEqual(PASSOS.map((p) => (p.tipo === 'pergunta' ? p.pergunta.id : p.tipo === 'respiro' ? p.id : p.tipo)),
-    ['investe', 'bancos', 'frequencia', 'avisos', 'preocupa', 'queda', 'cenarios', 'quer', 'montando', 'resultado'])
+test('três perguntas: bancos (vários), ver e chamar (um só)', () => {
+  assert.deepEqual(PERGUNTAS.map((p) => p.id), ['bancos', 'ver', 'chamar'])
+  const [bancos, ver, chamar] = PERGUNTAS
+  assert.equal(bancos!.multipla, true)
+  assert.equal(bancos!.forma, 'bancos')
+  assert.deepEqual(bancos!.opcoes.map((o) => o.id), [...BANCOS_DO_QUIZ, 'outro'])
+  assert.equal(ver!.titulo, 'O que você quer ver primeiro?')
+  assert.deepEqual(ver!.opcoes.map((o) => o.id), ['proventos', 'indo', 'risco', 'somado'])
+  assert.ok(!ver!.multipla)
+  assert.equal(chamar!.titulo, 'Quando a Aportou deve te chamar?')
+  assert.deepEqual(chamar!.opcoes.map((o) => o.id), ['atencao', 'diario', 'semanal'])
+  assert.ok(!chamar!.multipla)
 })
 
-test('sem conta, o e-mail vem antes do resultado; com conta, não aparece', () => {
-  const nome = (p: ReturnType<typeof passosDoQuiz>[number]) => (p.tipo === 'pergunta' ? p.pergunta.id : p.tipo === 'respiro' ? p.id : p.tipo)
-  assert.deepEqual(passosDoQuiz(true).slice(-4).map(nome), ['quer', 'conta', 'montando', 'resultado'])
+test('passos com conta: as perguntas, o resultado e os dados', () => {
+  assert.deepEqual(passosDoQuiz(false).map(nomeDoPasso), ['bancos', 'ver', 'chamar', 'resultado', 'dados'])
   assert.equal(passosDoQuiz(false), PASSOS)
-  assert.ok(!passosDoQuiz(false).some((p) => p.tipo === 'conta'))
 })
 
-test('lista em palavras', () => {
+test('passos sem conta: a conta vem DEPOIS do resultado, antes dos dados', () => {
+  assert.deepEqual(passosDoQuiz(true).map(nomeDoPasso), ['bancos', 'ver', 'chamar', 'resultado', 'conta', 'dados'])
+  const p = passosDoQuiz(true).map(nomeDoPasso)
+  assert.ok(p.indexOf('resultado') < p.indexOf('conta'))
+})
+
+test('o preço não aparece nas perguntas', () => {
+  const perguntas = JSON.stringify(PERGUNTAS)
+  assert.doesNotMatch(perguntas, /R\$|19,99|por mês|preço|cobra(nça|do)?\b/i)
+})
+
+test('o retrato sai do "O que você quer ver primeiro?"', () => {
+  assert.equal(retratoDoResultado({ ver: ['proventos'] }), 'proventos')
+  assert.equal(retratoDoResultado({ ver: ['indo'] }), 'indo')
+  assert.equal(retratoDoResultado({ ver: ['risco'] }), 'risco')
+  assert.equal(retratoDoResultado({ ver: ['somado'] }), 'somado')
+  // sem resposta (ou uma resposta estranha), o retrato de tudo somado
+  assert.equal(retratoDoResultado({}), 'somado')
+  assert.equal(retratoDoResultado({ ver: ['<script>'] }), 'somado')
+  assert.equal(tituloDoRetrato('proventos'), 'Os proventos, de todos os bancos.')
+  assert.equal(new Set((['proventos', 'indo', 'risco', 'somado'] as const).map(tituloDoRetrato)).size, 4)
+})
+
+test('o aviso de exemplo é o jeito de chamar escolhido', () => {
+  assert.match(avisoDoResultado({ chamar: ['atencao'] }).texto, /Vale é 18,6%/)
+  assert.equal(avisoDoResultado({ chamar: ['diario'] }).quando, '7h30')
+  assert.equal(avisoDoResultado({ chamar: ['semanal'] }).quando, 'sexta')
+  assert.equal(avisoDoResultado({}).rotulo, 'Aportou · aviso')
+})
+
+test('os bancos: a linha do resultado, o artigo e o botão', () => {
+  assert.equal(linhaDosBancos({ bancos: ['xp', 'itau', 'nubank'] }), 'XP, Itaú e Nubank juntos')
+  assert.equal(linhaDosBancos({ bancos: ['nubank'] }), 'Nubank numa tela só')
+  assert.equal(linhaDosBancos({ bancos: ['xp', 'itau', 'nubank', 'btg', 'c6'] }), 'XP, Itaú, Nubank e mais 2 juntos')
+  assert.equal(linhaDosBancos({ bancos: ['outro'] }), 'Todos os seus bancos juntos')
+  assert.equal(bancoComArtigo('xp'), 'a XP')
+  assert.equal(bancoComArtigo('itau'), 'o Itaú')
+  assert.equal(rotuloDosBancos([]), 'Continuar')
+  assert.equal(rotuloDosBancos(['xp']), 'Continuar com 1 banco')
+  assert.equal(rotuloDosBancos(['xp', 'itau', 'outro']), 'Continuar com 3 bancos')
+})
+
+test('lista em palavras e "nenhum" que não convive com banco', () => {
   assert.equal(listaEmPalavras(['Nubank']), 'Nubank')
   assert.equal(listaEmPalavras(['Nubank', 'XP']), 'Nubank e XP')
   assert.equal(listaEmPalavras(['Nubank', 'Itaú', 'XP']), 'Nubank, Itaú e XP')
-})
-
-test('"Ainda em nenhum" e os bancos não convivem', () => {
   assert.deepEqual(alternarBanco(['nubank', 'xp'], 'nenhum'), ['nenhum'])
   assert.deepEqual(alternarBanco(['nenhum'], 'itau'), ['itau'])
   assert.deepEqual(alternarBanco(['nubank', 'xp'], 'xp'), ['nubank'])
+  // a ordem de marcação fica: o primeiro marcado é o primeiro a conectar
+  assert.deepEqual(alternarBanco(['itau'], 'xp'), ['itau', 'xp'])
 })
 
-test('o resultado nomeia os bancos e liga cada item a uma resposta', () => {
-  const r = resultadoDoQuiz({ investe: ['anos'], bancos: ['nubank', 'xp'], preocupa: ['queda', 'proventos'], queda: ['nao'], quer: ['renda'] }, nome)
-  assert.equal(r[0]!.titulo, 'Nubank e XP Investimentos, num lugar só')
-  assert.deepEqual(r.map((x) => x.id), ['bancos', 'aviso', 'proventos', 'cenarios'])
-})
-
-test('um banco só, muitos bancos e nenhum', () => {
-  assert.equal(resultadoDoQuiz({ bancos: ['itau'] }, nome)[0]!.titulo, 'Seu Itaú, lido sozinho')
-  assert.equal(resultadoDoQuiz({ bancos: ['nubank', 'itau', 'xp', 'btg', 'rico'] }, nome)[0]!.titulo, 'Nubank, Itaú, XP Investimentos e mais 2, num lugar só')
-  assert.equal(resultadoDoQuiz({ investe: ['nao'], bancos: ['nenhum'] }, nome)[0]!.titulo, 'A carteira nasce aqui')
-})
-
-test('sempre de três a quatro itens, sem repetir', () => {
-  const casos = [
-    {},
-    { queda: ['sim'] },
-    { bancos: ['nubank'], preocupa: ['queda', 'indo', 'proventos', 'espalhado'], queda: ['nao'], quer: ['renda'] },
-    { investe: ['nao'], bancos: ['nenhum'], quer: ['nao-sei'] },
-  ]
-  for (const c of casos) {
-    const r = resultadoDoQuiz(c, nome)
-    assert.ok(r.length >= 2 && r.length <= 4, `${JSON.stringify(c)}: ${r.length}`)
-    assert.equal(new Set(r.map((x) => x.id)).size, r.length)
+test('nenhuma frase do quiz, do retrato ou da oferta recomenda comprar ou vender', () => {
+  const textos = JSON.stringify([
+    PERGUNTAS,
+    (['proventos', 'indo', 'risco', 'somado'] as const).map(tituloDoRetrato),
+    [{}, { chamar: ['diario'] }, { chamar: ['semanal'] }].map((r) => avisoDoResultado(r)),
+  ])
+  assert.doesNotMatch(textos, /\b(compre|venda|comprar|vender|recomend)/i)
+  // os componentes só citam compra e venda no aviso legal ("não recomenda compra ou venda")
+  for (const p of ['app/components/assinatura/AssinaturaQuiz.vue', 'app/components/assinatura/AssinaturaQuizRetrato.vue']) {
+    const semAvisoLegal = ler(p).replaceAll('não recomenda compra ou venda', '')
+    assert.doesNotMatch(semAvisoLegal, /\b(compre|venda|comprar|vender|recomendamos|recomenda)\b/i, p)
   }
 })
 
-test('os respiros respondem ao que a pessoa disse', () => {
-  assert.match(fraseDosAvisos({ frequencia: ['dia'] }).titulo, /todo dia\. A Aportou também/)
-  assert.match(fraseDosAvisos({ frequencia: ['nunca'] }).titulo, /não precisa olhar/)
-  assert.match(fraseDosCenarios({ queda: ['nao'] }).titulo, /Quase ninguém sabe/)
-  assert.match(fraseDosCenarios({ queda: ['sim'] }).titulo, /2\.000/)
+test('o retrato é uma ilustração parada: selo, nada clicável', () => {
+  const retrato = ler('app/components/assinatura/AssinaturaQuizRetrato.vue')
+  const tpl = retrato.slice(retrato.indexOf('<template>'), retrato.indexOf('<style'))
+  assert.match(tpl, />Ilustração</)
+  assert.doesNotMatch(tpl, /<(button|a|NuxtLink|input)\b|@click|href=/)
 })
 
-test('o título usa o primeiro nome quando tem', () => {
-  assert.equal(tituloDoResultado({ investe: ['anos'] }, 'Marina Costa'), 'O seu plano está pronto, Marina.')
-  assert.equal(tituloDoResultado({ investe: ['nao'] }, null), 'Tudo pronto para começar.')
-})
-
-test('nenhuma frase do quiz recomenda comprar ou vender', () => {
-  const textos = JSON.stringify([PERGUNTAS, resultadoDoQuiz({ bancos: ['nubank'], preocupa: ['queda', 'indo', 'proventos'], queda: ['nao'], quer: ['renda'] }, nome)])
-  assert.doesNotMatch(textos, /\b(compre|venda|comprar|vender|recomend)/i)
-})
-
-test('o evento que sobe ao backend leva só as respostas dadas, o passo e o nome', async () => {
-  const { corpoDoEventoDoQuiz, novaSessaoDoQuiz } = await import('../app/utils/quizAssinatura.ts')
+test('o evento que sobe ao backend leva só as respostas dadas que ele aceita, o passo e o nome', () => {
   const sessao = novaSessaoDoQuiz()
   assert.match(sessao, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
   assert.notEqual(sessao, novaSessaoDoQuiz())
 
+  // `ver` e `chamar` ainda não estão na lista do QuizEventoController (array:investe,bancos,…):
+  // se fossem, o Laravel recusaria o evento inteiro com 422
+  assert.ok(!RESPOSTAS_QUE_A_API_ACEITA.includes('ver') && !RESPOSTAS_QUE_A_API_ACEITA.includes('chamar'))
+  const r = { bancos: ['xp', 'itau'], ver: ['proventos'], chamar: ['atencao'] }
   assert.deepEqual(
-    corpoDoEventoDoQuiz(sessao, 'quiz_passo', 'assinar', { passo: 2, nome: 'bancos' }, { investe: ['anos'], bancos: ['xp', 'btg'], preocupa: [] }),
-    { sessao, evento: 'quiz_passo', origem: 'assinar', passo: 2, nome: 'bancos', respostas: { investe: ['anos'], bancos: ['xp', 'btg'] } },
+    corpoDoEventoDoQuiz(sessao, 'quiz_resultado', 'assinar', { passo: 3, nome: escolhasNoNome(r) }, r),
+    { sessao, evento: 'quiz_resultado', origem: 'assinar', passo: 3, nome: 'ver=proventos chamar=atencao', respostas: { bancos: ['xp', 'itau'] } },
   )
+  // pergunta sem marca não vai; só as recusadas também não
+  assert.equal(corpoDoEventoDoQuiz(sessao, 'quiz_passo', 'x', { passo: 1, nome: 'ver' }, { bancos: [], ver: ['indo'] }).respostas, null)
   // sem respostas, sem passo e sem origem: os campos vão nulos, nunca vazios
   assert.deepEqual(
     corpoDoEventoDoQuiz(sessao, 'quiz_aberto', '', { nova: true }),
     { sessao, evento: 'quiz_aberto', origem: null, passo: null, nome: null, respostas: null },
   )
+  // o nome das escolhas cabe no limite do backend (40)
+  assert.ok((escolhasNoNome({ ver: ['proventos'], chamar: ['semanal'] }) ?? '').length <= 40)
+  assert.equal(escolhasNoNome({}), undefined)
+})
+
+test('os nomes dos eventos que o funil lê continuam', () => {
+  const quiz = ler('app/components/assinatura/AssinaturaQuiz.vue')
+  const composable = ler('app/composables/useQuizAssinatura.ts')
+  assert.match(composable, /evento\('quiz_aberto'\)/)
+  for (const nome of ['quiz_passo', 'quiz_resultado', 'quiz_oferta']) assert.match(quiz, new RegExp(`evento\\('${nome}'`), nome)
+  for (const nome of ['quiz_aberto', 'quiz_passo', 'quiz_resultado', 'quiz_oferta']) assert.match(nome, /^quiz_[a-z_]{1,43}$/)
 })

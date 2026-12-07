@@ -5,8 +5,8 @@
 // ações, com [R$ 5.000 de lucro]") com swing ou day trade em cima, no cartão
 // CalcConta: o DARF fica ao lado do número, o prejuízo acumulado vai para as
 // premissas, o "Salvar esta conta" fica à vista (antes esta calculadora não
-// salvava) e a folha de cadastro sobe uma vez depois de mexer
-// (useConviteDaConta).
+// salvava); sem conta, o convite na página (nada sobe sozinho desde
+// 07/12/2026).
 // Matemática em utils/ir-acoes.ts. Veio do IncomeTax.vue antigo e foi
 // corrigida em 15/10/2026 contra a fonte oficial: isenção ATÉ R$ 20 mil
 // (inclusive), DARF 6015 para swing e day trade, vencimento no último dia
@@ -238,11 +238,6 @@ function aplicar(p: Record<string, number>) {
   if (m) month.value = m
 }
 
-// depois de mexer na conta, a folha sobe sozinha uma vez (useConviteDaConta)
-const salvar = ref<{ pedir: (origem?: 'botao' | 'convite') => Promise<void> } | null>(null)
-useConviteDaConta('imposto-renda', () => JSON.stringify(simParams.value), () => {
-  void salvar.value?.pedir('convite')
-})
 
 const lossTxt = computed(() => brl(accumulatedLoss.value))
 </script>
@@ -272,7 +267,7 @@ const lossTxt = computed(() => brl(accumulatedLoss.value))
 
     <template #acoes>
       <CalcSimSaves
-        ref="salvar" variant="save" calculator="imposto-renda" :caminho="CAMINHO"
+        variant="save" calculator="imposto-renda" :caminho="CAMINHO"
         :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
       >
         <CalcCompartilhar :link="link" titulo="O meu IR do mês, na Aportou" />

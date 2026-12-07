@@ -45,8 +45,9 @@ const semFaixa = computed(() => route.path === '/carteira' || (route.path === '/
     <NuRecado />
     <!-- "Converse com o seu dinheiro" (06/12/2026, pedido do dono): a janela que
          apresenta a Aportou no WhatsApp. Abre sozinha uma vez, só para quem
-         entrou e só com CONVERSE_ABRE_SOZINHO ligado; ?converse=1 abre
-         sempre. As travas estão em utils/converse.ts. -->
+         tem conta, só no Início e na carteira, nunca na visita em que a conta
+         nasceu e depois do recado; ?converse=1 abre sempre. As travas estão em
+         utils/converse.ts e utils/convites.ts. -->
     <NuConverse />
     <!-- O chat em painel (02/11/2026, pedido do dono): a barra de pergunta no pé
        de toda página, o painel à direita e o cursor mágico que mostra pedaços

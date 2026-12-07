@@ -2,13 +2,15 @@
  * "Converse com o seu dinheiro" (06/12/2026, pedido do dono): a janela que
  * apresenta a Aportou no WhatsApp a quem entra, com um celular tocando três
  * conversas de exemplo (NuConverse.vue). Aqui fica o que não depende do Vue:
- * as conversas, quanto cada uma dura, o link do WhatsApp e a regra de quando
- * a janela pode abrir sozinha.
+ * as conversas, quanto cada uma dura, o link do WhatsApp e a porta de quando
+ * a janela pode abrir sozinha (a regra em si é a de utils/convites.ts).
  *
  * Os números das conversas são de AMOSTRA (os mesmos das peças de amostra do
  * chat-service, em public/converse/): a janela mostra o jeito da conversa, não
  * a carteira de quem está vendo.
  */
+
+import { podeAbrirSozinho, type Perfil, type Visita } from './convites.ts'
 
 /** O WhatsApp da Aportou (o número que o dono passou em 06/12/2026): só dígitos, com o 55. */
 export const WHATSAPP_DA_APORTOU = '5511940804337'
@@ -132,12 +134,15 @@ export function linkDoWhatsapp(bruto: string | null | undefined = WHATSAPP_DA_AP
 }
 
 /**
- * Onde a janela pode abrir sozinha: nas telas de quem já usa o produto. Fora
- * da entrada, da assinatura, das calculadoras e dos guias (quem chega pelo
- * Google não vê diálogo cobrindo a página; foi o que tirou o NuMcpPromo).
+ * Onde a janela pode abrir sozinha (C1Ordem, 07/12/2026): só no Início e na
+ * carteira. Antes abria também em notícias, teses, conta, avisos e ativos; o
+ * dono cortou para "uma janela por visita, no lugar certo". A regra inteira
+ * (perfil, visita, recado) mora em utils/convites.ts; isto é só o recorte de
+ * rotas, para quem quer saber sem montar a situação toda.
  */
 export function rotaDoConverse(caminho: string): boolean {
-  return ['/', '/carteira', '/noticias', '/teses', '/conta', '/avisos'].includes(caminho) || caminho.startsWith('/asset/')
+  const c = (caminho || '/').split(/[?#]/)[0]!.replace(/(.)\/+$/, '$1').toLowerCase()
+  return c === '/' || c === '/carteira'
 }
 
 export interface SituacaoDoConverse {
@@ -145,15 +150,33 @@ export interface SituacaoDoConverse {
   forcado: boolean
   /** CONVERSE_ABRE_SOZINHO: a chave que liga a abertura automática */
   ligado: boolean
-  logado: boolean
+  /** quem chegou: visitante nunca vê o Converse sozinho */
+  perfil: Perfil
   caminho: string
+  /** a visita (sessionStorage): se já houve janela, ou se a conta nasceu nela */
+  visita: Visita
+  /** a marca permanente do Converse (localStorage): uma vez na vida da conta */
   jaViu: boolean
+  /** há recado esperando a pessoa: o recado passa na frente */
+  recadoNoAr: boolean
   /** outro diálogo já está aberto na página */
   outroDialogo: boolean
 }
 
-/** A janela abre sozinha uma vez, para quem entrou, com a chave ligada e sem outro diálogo por cima. */
+/**
+ * A janela abre sozinha? A chave ligada, nenhum diálogo por cima, e o resto é
+ * a regra comum dos convites (podeAbrirSozinho): só quem tem conta, uma vez,
+ * só em '/' e '/carteira', nunca na visita em que a conta nasceu, nunca com
+ * recado no ar e nunca se a visita já teve janela. `forcado` abre sempre.
+ */
 export function podeAbrirConverse(s: SituacaoDoConverse): boolean {
   if (s.forcado) return true
-  return s.ligado && s.logado && rotaDoConverse(s.caminho) && !s.jaViu && !s.outroDialogo
+  if (!s.ligado || s.outroDialogo) return false
+  return podeAbrirSozinho('converse', {
+    perfil: s.perfil,
+    caminho: s.caminho,
+    visita: s.visita,
+    jaViu: s.jaViu,
+    recadoNoAr: s.recadoNoAr,
+  })
 }

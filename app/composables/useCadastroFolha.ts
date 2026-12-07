@@ -8,6 +8,7 @@
  * Estado do client, no módulo: só um clique abre a folha, e no servidor nada
  * escreve aqui (o módulo é dividido entre requests no SSR).
  */
+import { marcarJanela } from '~/utils/convites'
 export type CadastroContexto =
   | { gesto: 'seguir'; ticker: string }
   | { gesto: 'resumo' }
@@ -32,6 +33,10 @@ export type CadastroContexto =
   // conectar a carteira (banda da home): depois do código, segue para o /carteira
   | { gesto: 'carteira' }
   | { gesto: 'pergunta'; pergunta: string }
+  // o muro da tese (TeseAtivos): a conta grátis abre o resto
+  | { gesto: 'tese'; nome?: string; ativos?: number }
+  // a chamada geral (o fim do hub de calculadoras): o que qualquer conta já dá
+  | { gesto: 'geral' }
 
 /** Como a conta saiu: o canal do código (ou a conta Google/Apple) e se ela é nova. */
 export interface CadastroFeito {
@@ -59,6 +64,8 @@ export function useCadastroFolha() {
   function abrir(contexto: CadastroContexto, acao: CadastroAberto['acao'], voltar: string, depois?: () => unknown) {
     if (import.meta.server) return
     aberta.value = { contexto, acao, depois, voltar, id: ++seq }
+    // a folha aberta por toque é a janela desta visita: recado e Converse não sobem por cima
+    marcarJanela(window.sessionStorage, 'folha')
     eventoCadastro('cadastro_folha_aberta', { gesto: contexto.gesto })
   }
   function fechar() {
@@ -71,4 +78,63 @@ export function useCadastroFolha() {
 export function eventoCadastro(nome: string, params: Record<string, string | number | boolean>) {
   if (import.meta.server) return
   ;(window as any).gtag?.('event', nome, params)
+}
+
+/* ————— o gesto do assunto, pelos botões das páginas de ferramenta —————
+ *
+ * C1Folha (07/12/2026): o "Criar conta grátis" das calculadoras, rankings,
+ * setores, Tesouro e proventos não leva mais o visitante ao quiz da
+ * assinatura; abre esta folha com o gesto do assunto da página. Quem já tem
+ * conta segue para o destino de antes (`comConta`).
+ *
+ * O botão do fim da página não sabe a conta que a pessoa montou: quem sabe é
+ * a calculadora (CalcSimSaves, que registra o 'guardar' enquanto está na tela).
+ * Sem ninguém registrado, a folha abre com o que a conta grátis dá em geral.
+ */
+export type GestoDaPagina = 'guardar' | 'resumo' | 'carteira' | 'geral'
+
+const registrados = new Map<GestoDaPagina, () => unknown>()
+
+export function useGestoDaPagina() {
+  const { isAuthenticated } = useAuthState()
+  const folha = useCadastroFolha()
+  const route = useRoute()
+  const briefing = useBriefingPrefs()
+
+  /** A calculadora diz como guardar a conta dela; devolve o "desregistrar". */
+  function registrar(gesto: GestoDaPagina, fazer: () => unknown): () => void {
+    registrados.set(gesto, fazer)
+    return () => {
+      if (registrados.get(gesto) === fazer) registrados.delete(gesto)
+    }
+  }
+
+  /** O clique no botão: visitante vê a folha; quem tem conta vai para `comConta`. */
+  async function pedir(gesto: GestoDaPagina, comConta?: string) {
+    if (isAuthenticated.value) {
+      if (comConta) await navigateTo(comConta)
+      return
+    }
+    const fazer = registrados.get(gesto)
+    if (fazer) {
+      await fazer()
+      return
+    }
+    const voltar = route.fullPath
+    if (gesto === 'resumo') {
+      // o resumo das 7h30 liga no canal em que a conta nasceu (WhatsApp ou e-mail)
+      folha.abrir({ gesto: 'resumo' }, async (f) => {
+        await briefing.save({ whatsapp: f.canal === 'whatsapp', email: f.canal !== 'whatsapp' })
+        return true
+      }, voltar)
+      return
+    }
+    if (gesto === 'carteira') {
+      folha.abrir({ gesto: 'carteira' }, () => true, '/carteira', () => navigateTo('/carteira'))
+      return
+    }
+    folha.abrir({ gesto: 'geral' }, () => true, voltar)
+  }
+
+  return { registrar, pedir }
 }

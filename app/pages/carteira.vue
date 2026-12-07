@@ -8,10 +8,11 @@
 // PAGA INTEIRA (dono, 31/10/2026): "para acessar a tela de carteira em si tem
 // que ser pago". O snapshot da assinatura (GET /me/entitlements) vem no SSR:
 //  - assina (teste, ativa, carência) → a carteira, buscada no SSR como antes;
-//  - não assina → AssinaturaPaywall, e a carteira NEM é buscada;
-//  - cobrança pendente → o paywall leva ao portal (trocar o cartão);
+//  - não assina → AssinaturaMuro (a oferta pura, sem carteira nem de exemplo:
+//    veto do dono de 07/12/2026), e a carteira NEM é buscada;
+//  - cobrança pendente → o muro leva ao portal (trocar o cartão);
 //  - snapshot fora do ar → a carteira (fail-open); se o servidor responder
-//    402/403 assinatura_necessaria, vira o paywall.
+//    402/403 assinatura_necessaria, vira o muro.
 //
 // VOLTA DO CHECKOUT (?assinatura=ok): o webhook pode chegar depois da pessoa.
 // A tela de boas-vindas fica no lugar enquanto o /me/entitlements é relido
@@ -124,7 +125,7 @@ usePageSeo({
         :payload="payload"
         @connected="carteira.refresh()"
       />
-      <AssinaturaPaywall v-else-if="!assinatura.assinante.value" :pendente="assinatura.situacao.value === 'pendente'" />
+      <AssinaturaMuro v-else-if="!assinatura.assinante.value" :pendente="assinatura.situacao.value === 'pendente'" />
     </template>
   </div>
 </template>

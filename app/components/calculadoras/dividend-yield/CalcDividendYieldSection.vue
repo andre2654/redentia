@@ -4,7 +4,7 @@
 // usuário". Cada um dos cinco modos virou uma frase com os campos dele
 // (CalcFraseCampo), no cartão CalcConta, com a escolha do modo em cima: o
 // "Salvar esta conta" fica à vista (antes esta calculadora não salvava) e a
-// folha de cadastro sobe uma vez depois de mexer (useConviteDaConta).
+// convite na página para quem não tem conta (nada sobe sozinho desde 07/12/2026).
 // Matemática = porte EXATO de Frontend/app/components/calculator/DividendYield.vue
 // (3 modos: simples, on cost, projeção) + os modos de renda de 20/08/2026.
 // Os comentários das contas vieram da página junto com elas.
@@ -622,11 +622,6 @@ function aplicar(p: Record<string, number>) {
   }
 }
 
-// depois de mexer na conta, a folha sobe sozinha uma vez (useConviteDaConta)
-const salvar = ref<{ pedir: (origem?: 'botao' | 'convite') => Promise<void> } | null>(null)
-useConviteDaConta('dividend-yield', () => JSON.stringify(simParams.value), () => {
-  if (simResult.value) void salvar.value?.pedir('convite')
-})
 </script>
 
 <template>
@@ -727,7 +722,7 @@ useConviteDaConta('dividend-yield', () => JSON.stringify(simParams.value), () =>
 
     <template #acoes>
       <CalcSimSaves
-        ref="salvar" variant="save" calculator="dividend-yield" :caminho="CAMINHO"
+        variant="save" calculator="dividend-yield" :caminho="CAMINHO"
         :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
       >
         <CalcCompartilhar :link="link" titulo="A minha conta de dividendos, na Aportou" />

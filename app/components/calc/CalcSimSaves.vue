@@ -84,31 +84,48 @@ function deepLink(): string {
 }
 
 /**
- * Salvar a conta. Sem conta (21/10/2026), a folha de cadastro sobe com o
- * herói desta conta (o `folha` que a calculadora passa); confirmado o código,
- * a conta é salva. Pelo botão, ela também fica estacionada, para quem prefere
- * entrar pelo /login (Google, celular) achá-la salva na volta. Pelo convite
- * que sobe sozinho (useConviteDaConta) nada fica estacionado: quem não pediu
- * para salvar não ganha uma conta salva de surpresa ao entrar mais tarde.
+ * Salvar a conta. Sem conta (21/10/2026), a folha de conta sobe com o gesto
+ * desta conta (o `folha` que a calculadora passa); confirmado o código, a conta
+ * é salva. Ela também fica estacionada, para quem prefere entrar pelo /login
+ * (Google, celular) achá-la salva na volta. A folha só sobe no clique: a que
+ * subia sozinha depois de mexer na conta saiu em 07/12/2026 (C1NaPagina).
  */
-async function pedir(origem: 'botao' | 'convite' = 'botao') {
-  if (!props.params || !props.label) return
-  const sim = { label: props.label, params: { ...props.params, ...props.textos }, result: props.result }
+/** visitante com a conta montada: no lugar do botão, o convite na página */
+const convidaNaPagina = computed(() => !isAuthenticated.value && !!props.folha && !!props.params && !!props.label)
+function simAtual() {
+  if (!props.params || !props.label) return null
+  return { label: props.label, params: { ...props.params, ...props.textos }, result: props.result }
+}
+async function guardarDepoisDaConta() {
+  const ok = await sims.savePending()
+  if (ok) savedNow.value = true
+  return ok
+}
+function estacionar() {
+  const sim = simAtual()
+  if (sim) sims.stashPending(sim)
+}
+async function pedir() {
+  const sim = simAtual()
+  if (!sim) return
   if (isAuthenticated.value) {
     const ok = await sims.save(sim)
     if (ok) savedNow.value = true
     return
   }
-  if (origem === 'botao') sims.stashPending(sim)
+  sims.stashPending(sim)
   if (props.folha) {
-    folha.abrir(props.folha, async () => {
-      const ok = origem === 'botao' ? await sims.savePending() : await sims.save(sim)
-      if (ok) savedNow.value = true
-      return ok
-    }, deepLink())
+    folha.abrir(props.folha, guardarDepoisDaConta, deepLink())
     return
   }
-  if (origem === 'botao') await navigateTo(`/login?redirect=${encodeURIComponent(deepLink())}`)
+  await navigateTo(`/login?redirect=${encodeURIComponent(deepLink())}`)
+}
+// o "Criar conta grátis" do fim da página (CalcFaixaCta) guarda ESTA conta
+if (props.variant === 'save') {
+  const gestos = useGestoDaPagina()
+  let soltar: (() => void) | null = null
+  onMounted(() => { soltar = gestos.registrar('guardar', pedir) })
+  onBeforeUnmount(() => soltar?.())
 }
 defineExpose({ pedir })
 // mexeu na conta depois de salvar: o botão volta a oferecer o salvar
@@ -162,10 +179,17 @@ function dateTxt(s: SimulationVM): string {
 <template>
   <!-- ——— "Salvar esta conta", à vista ao lado do resultado (o slot põe o Compartilhar ao lado) ——— -->
   <div v-if="variant === 'save'" class="csv">
+    <!-- sem conta: o convite mora aqui, logo abaixo do resultado (C1NaPagina); nada sobe sozinho -->
+    <CadastroNaPagina
+      v-if="convidaNaPagina && props.folha"
+      class="csv__convite" botao="Guardar esta conta" :rotulo="`Guardar a conta: ${label}`"
+      :contexto="props.folha" :antes="estacionar" :acao="guardarDepoisDaConta" :voltar="deepLink()"
+      :lugar="`calc-${calculator}`" pronto="Pronto. A conta está guardada no Histórico desta calculadora."
+    />
     <div class="csv__botoes">
-      <button
+      <button v-if="!convidaNaPagina"
         type="button" class="csv__btn" :class="[`csv__btn--${estadoDoBotao}`, { 'csv__btn--saved': savedNow }]"
-        :disabled="sims.busy.value" :aria-busy="sims.busy.value || undefined" @click="pedir('botao')"
+        :disabled="sims.busy.value" :aria-busy="sims.busy.value || undefined" @click="pedir()"
       >
         <svg class="csv__marca" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
         <span class="csv__rotulos">
@@ -178,7 +202,7 @@ function dateTxt(s: SimulationVM): string {
       </button>
       <slot />
     </div>
-    <p v-if="!isAuthenticated" class="csv__hint">Grátis. Fica salva para você reabrir quando quiser.</p>
+    <p v-if="!isAuthenticated && !convidaNaPagina" class="csv__hint">Grátis. Fica salva para você reabrir quando quiser.</p>
     <p v-if="sims.error.value" class="csv__error">{{ sims.error.value }}</p>
   </div>
 

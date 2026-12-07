@@ -2,8 +2,8 @@
 // Seção interativa da calculadora de juros compostos. Desde 21/10/2026 os
 // quatro sliders viraram uma frase ("Começo com R$ 1.000, guardo R$ 500 por
 // mês por 20 anos, rendendo 11% a.a."), no cartão CalcConta, com o "Salvar
-// esta conta" à vista e a folha de cadastro subindo uma vez depois de mexer
-// (useConviteDaConta). Sem premissas escondidas: a conta inteira está na
+// esta conta" à vista (sem conta, o convite na página: CadastroNaPagina; nada
+// sobe sozinho desde 07/12/2026). Sem premissas escondidas: a conta inteira está na
 // frase. Matemática EXATA do design/página antiga (compound-math.ts).
 // Reativa, sem botão de calcular. `seed` pré-preenche (cenários e deep-links
 // ?initial=&monthly=…).
@@ -85,11 +85,6 @@ function applySim(p: Record<string, number>) {
   if (Number.isFinite(p.years)) jp.value = Math.max(1, Math.min(40, Math.round(p.years!)))
 }
 
-// depois de mexer na conta, a folha sobe sozinha uma vez (useConviteDaConta)
-const salvar = ref<{ pedir: (origem?: 'botao' | 'convite') => Promise<void> } | null>(null)
-useConviteDaConta('juros-compostos', () => JSON.stringify(simParams.value), () => {
-  void salvar.value?.pedir('convite')
-})
 </script>
 
 <template>
@@ -122,7 +117,7 @@ useConviteDaConta('juros-compostos', () => JSON.stringify(simParams.value), () =
 
     <template #acoes>
       <CalcSimSaves
-        ref="salvar" variant="save" calculator="juros-compostos" :caminho="CAMINHO"
+        variant="save" calculator="juros-compostos" :caminho="CAMINHO"
         :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
       >
         <CalcCompartilhar :link="link" titulo="A minha conta de juros compostos, na Aportou" />
