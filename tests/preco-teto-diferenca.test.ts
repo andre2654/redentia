@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs'
 import { metrics } from '../app/utils/preco-teto.ts'
 import { montarPrecoTeto } from '../app/utils/preco-teto-pagina.ts'
 import { RANKING_COLUMNS } from '../app/utils/rankings.ts'
+import { partesDoNumero } from '../app/utils/rankingCalmo.ts'
 import {
   diferencaSobreTeto,
   formatarDiferencaPct,
@@ -105,10 +106,14 @@ test('a página do ticker fica com a média do PR 163 e o upside do ranking pint
   const tabela = ler('app/components/ranking/RankTable.vue')
   assert.match(tabela, /if \(!def\.signed\) return null/)
   assert.equal(tabela.includes('semCor'), false)
-  const lider = ler('app/components/ranking/RankLeader.vue')
-  assert.match(lider, /if \(!col\.value\.signed\) return ''/)
-  assert.match(lider, /rkl__value--up/)
-  assert.match(lider, /rkl__value--down/)
+  // o cartão do líder (RankLeader) saiu em 07/12/2026: o número do 1º é o do topo azul (RankAzul),
+  // que pinta o sinal (+ alta, − queda) que a coluna com sinal escreve
+  const lider = ler('app/components/ranking/RankAzul.vue')
+  assert.match(lider, /:class="`raz__sinal--\$\{numero!\.tom\}`"/)
+  assert.match(lider, /raz__sinal--alta/)
+  assert.match(lider, /raz__sinal--queda/)
+  assert.equal(partesDoNumero('+42,3%').tom, 'alta')
+  assert.equal(partesDoNumero('−8,1%').tom, 'queda')
 })
 
 test('XPML11 e PRIO3 medem a distância sobre a média, e acima da média não chama de barata', () => {

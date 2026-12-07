@@ -120,7 +120,8 @@ test('o middleware só aplica o mapa: host do visitante, o destino e o status', 
 
 test('a casca do site não leva ao B2B daqui; a porta "Para escritórios" vai direto para redentia.com.br', () => {
   const ler = (f: string) => readFileSync(new URL(`../app/${f}`, import.meta.url), 'utf8')
-  for (const f of ['components/nu/NuHeader.vue', 'components/nu/topo/NuTopoMenu.vue', 'components/nu/topo/NuTopoMarca.vue', 'components/nu/NuFooter.vue', 'components/nu/NuFooterAportou.vue', 'utils/topo.ts', 'layouts/default.vue'])
+  // o NuHeader e o NuTopoMenu saíram em 07/12/2026: a casca é a moldura nova (lateral, topo e barra do celular, Explorar)
+  for (const f of ['components/moldura/MolduraLateral.vue', 'components/moldura/MolduraTopoCel.vue', 'components/moldura/MolduraBarraCel.vue', 'components/moldura/MolduraExplorar.vue', 'components/moldura/MolduraPessoa.vue', 'components/moldura/MolduraConvite.vue', 'utils/moldura.ts', 'components/nu/topo/NuTopoMarca.vue', 'components/nu/NuFooter.vue', 'components/nu/NuFooterAportou.vue', 'utils/topo.ts', 'layouts/default.vue'])
     assert.doesNotMatch(ler(f), /["'`]\/(business|cliente|jantar)\b/, f)
   // link externo comum: na mesma aba e sem rel (o NuxtLink externo acrescentaria noreferrer)
   const rodape = ler('components/nu/NuFooterAportou.vue')

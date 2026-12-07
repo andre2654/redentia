@@ -327,7 +327,8 @@ test('sem conta, a pergunta abre a folha de cadastro; sem assinatura, o quiz', (
   const painel = readFileSync(new URL('../app/composables/useChatPainel.ts', import.meta.url), 'utf8')
   assert.match(painel, /isAuthenticated\.value\) \{ abrir\(texto, extras\); return \}/)
   assert.match(painel, /useCadastroFolha\(\)\.abrir\(\{ gesto: 'pergunta', pergunta: texto \}, \(\) => true, volta, \(\) => abrir\(texto, junto\)\)/)
-  for (const arq of ['../app/components/chat/ChatBarra.vue', '../app/pages/busca.vue']) {
+  // a barra flutuante (ChatBarra) saiu em 07/12/2026: a caixa de conversa é a NuConversa
+  for (const arq of ['../app/components/nu/NuConversa.vue', '../app/pages/busca.vue']) {
     assert.match(readFileSync(new URL(arq, import.meta.url), 'utf8'), /painel\.perguntar\(/, arq)
   }
   const chat = readFileSync(new URL('../app/composables/useNuChat.ts', import.meta.url), 'utf8')
@@ -357,11 +358,12 @@ test('o cursor mágico escolhe o pedaço mais de dentro e acha seções com tít
 
 /* ——— a cara da Aportou no chat (11/11/2026) ——— */
 
-const PECAS_DO_CHAT = ['ChatBarra', 'ChatPilula', 'ChatPainel', 'ChatComposer', 'ChatMensagem', 'ChatHistorico', 'ChatIconeContexto', 'ChatSeletor', 'ChatFio', 'ChatFundo', 'ChatTela']
+// a ChatBarra e a ChatPilula saíram em 07/12/2026: a caixa de conversa da moldura é a NuConversa
+const PECAS_DO_CHAT = ['nu/NuConversa', 'chat/ChatPainel', 'chat/ChatComposer', 'chat/ChatMensagem', 'chat/ChatHistorico', 'chat/ChatIconeContexto', 'chat/ChatSeletor', 'chat/ChatFio', 'chat/ChatFundo', 'chat/ChatTela']
 
 test('o chat fala como Aportou: nenhum texto visível diz Redentia', () => {
   for (const f of PECAS_DO_CHAT) {
-    const src = ler(`app/components/chat/${f}.vue`)
+    const src = ler(`app/components/${f}.vue`)
     const tpl = src.slice(src.indexOf('<template>'), src.lastIndexOf('</template>'))
     assert.doesNotMatch(tpl, /Redentia/, `${f}: template`)
     // os textos montados no script (dica, convite, estado)
@@ -400,16 +402,12 @@ test('o painel do quadro X1ChatPainel: marca, título, tela cheia, fechar, o fio
 })
 
 test('o anel do input é o da marca e só anima transform', () => {
-  const pilula = ler('app/components/chat/ChatPilula.vue')
-  assert.match(pilula, /background: var\(--nu-anel\)/)
-  assert.match(pilula, /@keyframes cpi-corre \{ to \{ transform: translateX\(-50%\); \} \}/)
-  assert.match(pilula, /prefers-reduced-motion: reduce/)
-  assert.doesNotMatch(pilula, /--nu-serie-/)
+  // o anel animado da ChatPilula saiu com ela (07/12/2026)
   const seletor = ler('app/components/chat/ChatSeletor.vue')
   assert.match(seletor, /background: var\(--nu-anel\)/)
   assert.doesNotMatch(seletor, /--nu-serie-|hue-rotate/)
-  // o envio é o círculo cobalto, na barra e no campo do painel
-  assert.match(ler('app/components/chat/ChatBarra.vue'), /\.cba__enviar \{[^}]*background: var\(--nu-blue\)/)
+  // o envio é o círculo cobalto, na caixa de conversa (NuConversa) e no campo do painel
+  assert.match(ler('app/components/nu/NuConversa.vue'), /\.ncv__enviar--aceso \{ background: var\(--nu-enviar-aceso\)/)
   // no campo do painel, o enviar da caixa de conversa nova: apagado, aceso (cobalto) e parar
   assert.match(ler('app/components/chat/ChatComposer.vue'), /\.cco__enviar--aceso \{ background: var\(--nu-enviar-aceso\)/)
 })
@@ -426,7 +424,7 @@ test('os balões: cobalto para a pessoa, branco com fio e avatar para a IA', () 
 
 test('nenhuma peça do chat escreve cor em hex', () => {
   for (const f of PECAS_DO_CHAT) {
-    const src = ler(`app/components/chat/${f}.vue`)
+    const src = ler(`app/components/${f}.vue`)
     const css = src.slice(src.indexOf('<style'))
     // a máscara do contorno usa #000 como opaco (não é cor que aparece)
     const hex = css.replace(/linear-gradient\(#000 0 0\)/g, '').match(/#[0-9a-fA-F]{3,8}\b/g)

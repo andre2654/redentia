@@ -237,7 +237,7 @@ const listaDeSugestoes = computed<SugestaoDaConversa[]>(() => {
 .ncv__giro { position: absolute; left: 50%; top: 50%; width: 1000px; height: 1000px; margin: -500px 0 0 -500px; background: var(--nu-conversa-anel); }
 .ncv__miolo {
   position: relative; border-radius: calc(var(--nu-r-conversa) - 1px); background: var(--nu-conversa-fundo);
-  box-shadow: inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgba(17, 24, 39, .03);
+  box-shadow: inset 0 1px 0 var(--nu-white), inset 0 -1px 0 rgba(17, 24, 39, .03);
   height: 112px; padding: 18px 12px 12px 22px; display: flex; flex-direction: column; justify-content: space-between;
 }
 .ncv__texto { position: relative; height: 28px; }

@@ -91,7 +91,7 @@ const conversa = computed(() => {
         </NuxtLink>
       </template>
       <button v-else-if="perfil === 'conta'" type="button" class="naz-botao naz-botao--branco" aria-haspopup="dialog" @click="abrirOTeste">
-        Conectar meus bancos · 3 dias grátis
+        Conectar meus bancos
       </button>
       <NuxtLink v-else-if="perfil === 'assinante'" to="/carteira" class="naz-botao naz-botao--branco">Conectar meus bancos</NuxtLink>
     </template>

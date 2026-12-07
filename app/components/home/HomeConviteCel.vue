@@ -20,7 +20,7 @@ const zap = linkDoWhatsapp() ?? 'https://wa.me/5511940804337'
       <p class="hcv__titulo">Veja sua carteira</p>
       <p class="hcv__texto">Junte os seus bancos. A {{ MARCA.nome }} avisa quando algo pede atenção.</p>
       <NuxtLink v-if="perfil === 'visitante'" to="/assinar?quiz=1&de=topo" class="hcv__chamada">Criar conta grátis<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></NuxtLink>
-      <button v-else type="button" class="hcv__chamada" aria-haspopup="dialog" @click="quiz.abrir(origem('inicio-cel'))">Conectar meus bancos · 3 dias grátis<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+      <button v-else type="button" class="hcv__chamada" aria-haspopup="dialog" @click="quiz.abrir(origem('inicio-cel'))">Conectar meus bancos<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
       <div class="hcv__dupla">
         <NuxtLink v-if="perfil === 'visitante'" to="/login" class="hcv__fantasma">Entrar</NuxtLink>
         <a :href="zap" target="_blank" rel="noopener" class="hcv__fantasma hcv__fantasma--zap">

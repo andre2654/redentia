@@ -114,7 +114,9 @@ function posicionar() {
   direita.value = d
   // no computador a barra do chat vem para baixo do cartão (a ChatBarra segue o aoLado)
   const visivel = barraVisivel(route.path, painel.aberto.value)
-  espiar.aoLado.value = barraAoLado({ vw, celular: false, barraVisivel: visivel })
+  // A barra flutuante (ChatBarra) saiu com a moldura nova: nada vem para baixo do cartão, e o
+  // "Perguntar" fica sempre no próprio cartão.
+  espiar.aoLado.value = false
   espiar.geometria.value = espiar.aoLado.value ? { direita: d, largura } : null
   if (espiar.aoLado.value) { pe.value = PE_BARRA + ALTURA_BARRA_AO_LADO + VAO_BARRA_CARTAO; return }
   // sem ela ao lado: se a barra cruza com o cartão na horizontal, o cartão sobe acima dela

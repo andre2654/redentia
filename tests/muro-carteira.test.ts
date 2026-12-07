@@ -56,19 +56,26 @@ test('a /carteira mostra o muro no lugar do paywall, e o paywall saiu do site', 
 })
 
 test('o Início de quem não assina: sem o leque "Daqui a 5 anos", e a chamada abre o quiz para quem tem conta', () => {
-  const frase = ler('app/components/home/HomeAgoraFrase.vue')
-  const t = tela(frase)
-  const passo = t.slice(t.indexOf('Falta um passo'), t.indexOf('resumo fora do ar') > 0 ? t.indexOf('resumo fora do ar') : undefined)
+  // a HomeAgoraFrase e a HomeChamada saíram em 07/12/2026: o Início é o HomeContent, com o topo
+  // azul (HomeAzul) e, no celular, o convite que desce para a página (HomeConviteCel)
+  const inicio = ler('app/components/home/HomeContent.vue')
+  const t = tela(inicio)
   assert.doesNotMatch(t, /<HomeLeque\b/)
   assert.doesNotMatch(t, /Daqui a 5 anos/)
-  assert.doesNotMatch(passo, /\/assinar\?quiz=1/)
-  assert.match(passo, /<HomeChamada\b/)
+  // a tela da carteira é só de quem assina; conta sem assinatura cai na tela aberta
+  assert.match(inicio, /const daCarteira = computed\(\(\) => perfil\.value === 'assinante' && /)
+  assert.match(t, /<template v-if="daCarteira">[\s\S]*<HomeCarteiraCartoes\b[\s\S]*<template v-else-if="aberta">/)
 
-  const chamada = ler('app/components/home/HomeChamada.vue')
-  // quem tem conta e não assina: o quiz ali mesmo
-  assert.match(chamada, /const temConta = computed\(\(\) => perfil\.value === 'conta'\)/)
-  assert.match(chamada, /quiz\.abrir\(origem\('home'\)\)/)
-  assert.match(chamada, /<NuBotaoSeta v-if="temConta"[^>]*@click="abrirQuiz"/)
-  // o visitante segue no link do /assinar
-  assert.match(chamada, /<NuBotaoSeta v-else to="\/assinar\?quiz=1&de=home"/)
+  for (const f of ['app/components/home/HomeAzul.vue', 'app/components/home/HomeConviteCel.vue']) {
+    const chamada = ler(f)
+    const tc = tela(chamada)
+    assert.doesNotMatch(tc, /<HomeLeque\b|Daqui a 5 anos/, f)
+    // quem tem conta e não assina: o quiz ali mesmo
+    assert.match(chamada, /quiz\.abrir\(origem\('inicio-(?:topo|cel)'\)\)/, f)
+    // o visitante segue no link do /assinar
+    assert.match(tc, /perfil === 'visitante'"[^]*?to="\/assinar\?quiz=1&de=topo"[^>]*>Criar conta grátis</, f)
+  }
+  // no topo azul, o botão do teste é de quem tem conta; quem assina vai à carteira
+  const azul = tela(ler('app/components/home/HomeAzul.vue'))
+  assert.match(azul, /<button v-else-if="perfil === 'conta'"[^>]*@click="abrirOTeste"/)
 })
