@@ -9,11 +9,17 @@
 // ?initial=&monthly=…).
 import { brl, compoundProjection } from './compound-math'
 
+// Site novo (07/12/2026): o cartão virou o CalcPaginaAzul. O total vai grande
+// no topo azul (com o H1 da página, que vem pelo slot h1), a frase e a curva
+// ficam no cartão encaixado e a conversa logo abaixo, com a pergunta escrita a
+// partir do resultado. A conta é a mesma.
 const props = defineProps<{
   seed?: { initial?: number; monthly?: number; rate?: number; years?: number }
   eyebrow?: string
   bg?: 'white' | 'cream'
   sectionId?: string
+  /** a trilha visível no alto do azul (a mesma do BreadcrumbList da página) */
+  trilha: { name: string; path: string }[]
 }>()
 
 const CAMINHO = '/calculadora/juros-compostos'
@@ -59,6 +65,23 @@ const explicacao = computed(
     `Você guarda ${brl(proj.value.aportado)}. Os juros respondem por ${proj.value.pctJ.toFixed(0)}% do total, ${proj.value.razao.toFixed(1).replace('.', ',')}× o que você aportou: é o efeito dos juros compostos no prazo longo.`,
 )
 
+// ——— o número do azul e a conversa ———
+const numero = computed(() => ({ legenda: legenda.value, valor: brl(proj.value.total), selo: selo.value, explica: explicacao.value }))
+const pergunta = computed(() => `Como ${brl(jm.value)} por mês chegam a ${brl(proj.value.total)} em ${jpTxt.value}?`)
+const contexto = computed(() => contextoDaConta(
+  `juros-compostos-${ji.value}-${jm.value}-${jt.value}-${jp.value}`,
+  'Juros compostos',
+  CAMINHO,
+  [
+    `Calculadora de juros compostos da Aportou: começa com ${brl(ji.value)}, guarda ${brl(jm.value)} por mês por ${jpTxt.value}, rendendo ${jtTxt.value} (taxa mensal equivalente).`,
+    `Resultado: ${brl(proj.value.total)}; aportado ${brl(proj.value.aportado)}; juros ${brl(proj.value.juros)}.`,
+  ],
+))
+const sugestoes = [
+  { texto: 'Qual taxa faz sentido usar na simulação?' },
+  { texto: 'Quanto o imposto de renda tira desse total?' },
+]
+
 // ——— salvar, compartilhar e reabrir ———
 // params no MESMO vocabulário do deep-link (?initial=&monthly=&rate=&years=)
 // — salvar/reabrir e o redirect pós-login reusam a hidratação que já existe.
@@ -88,7 +111,12 @@ function applySim(p: Record<string, number>) {
 </script>
 
 <template>
-  <CalcConta :section-id="sectionId ?? 'juros'" :bg="bg">
+  <CalcPaginaAzul
+    :section-id="sectionId ?? 'juros'" :trilha="trilha" :numero="numero"
+    :pergunta="pergunta" :contexto="contexto" :sugestoes="sugestoes"
+  >
+    <template #h1><slot name="h1" /></template>
+    <template v-if="$slots.apoio" #apoio><slot name="apoio" /></template>
     <template #title><slot name="title">Calculadora de juros compostos</slot></template>
     <template #topo>
       <CalcSimSaves variant="history" calculator="juros-compostos" :format-value="brl" @apply="applySim" />
@@ -111,10 +139,6 @@ function applySim(p: Record<string, number>) {
       </CalcFrase>
     </template>
 
-    <template #resultado>
-      <CalcNumero :legenda="legenda" :valor="brl(proj.total)" :selo="selo" :explica="explicacao" />
-    </template>
-
     <template #acoes>
       <CalcSimSaves
         variant="save" calculator="juros-compostos" :caminho="CAMINHO"
@@ -133,5 +157,5 @@ function applySim(p: Record<string, number>) {
         legenda-secundaria="o que você guardou"
       />
     </template>
-  </CalcConta>
+  </CalcPaginaAzul>
 </template>

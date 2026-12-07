@@ -116,7 +116,7 @@ test('a página usa a regra do repo, o texto do JCP e os links pedidos', () => {
   assert.ok(pagina.includes(DESCRIPTION))
   assert.match(pagina, /path: '\/calculadora\/ir-dividendos-jcp'/)
   assert.match(pagina, /BreadcrumbList|breadcrumbs:/)
-  assert.match(pagina, /NuFaqAccordion/)
+  assert.match(pagina, /NuFaqAccordion|CalcPerguntas/)
   assert.match(junto, /Não é consultoria tributária/)
   assert.match(junto, /não é recomendação/i)
   assert.match(junto, /TEXTO_ALIQUOTA_JCP/)

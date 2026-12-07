@@ -57,6 +57,8 @@ interface AssetItem {
   suffix?: string
 }
 
+// a trilha visível no alto do azul (site novo, 07/12/2026)
+defineProps<{ trilha: { name: string; path: string }[] }>()
 const route = useRoute()
 
 /* ——— a conta (defaults da página antiga; o ativo é o primeiro cenário) ——— */
@@ -359,10 +361,29 @@ function aplicarTextos(t: Record<string, string>) {
   portfolioAssets.value = tickers.map((x) => porId.get(x) ?? { id: x, label: x })
 }
 
+// ——— site novo (07/12/2026): o valor de hoje vai grande no topo azul (CalcPaginaAzul) ———
+const perguntaDoAzul = computed(() => (pronto.value
+  ? `De onde vêm os ${brl(pronto.value.resumo.finalValue)} de ${ativosTxt.value} em ${anosTxt(periodYears.value)}?`
+  : `Quanto ${ativosTxt.value || 'uma ação'} teria rendido?`))
+const contextoDoAzul = computed(() => contextoDaConta(
+  `acoes-${ativosTxt.value}-${initialInvestment.value}-${monthlyInvestment.value}-${periodYears.value}`,
+  'Simulador de ações',
+  CAMINHO,
+  [`Simulador de ações da Aportou com o histórico real da B3: ${simLabel.value}, proventos ${reinvestDividends.value ? 'reinvestidos' : 'fora da conta'}.`, numero.value ? `${numero.value.legenda} ${numero.value.valor}. ${numero.value.selo}. ${numero.value.explica}` : '', 'Rentabilidade passada não garante rentabilidade futura.'],
+))
+const sugestoesDoAzul = [
+  { texto: 'Rentabilidade passada diz algo sobre o futuro?' },
+  { texto: 'Quanto os proventos pesaram nesse resultado?' },
+]
 </script>
 
 <template>
-  <CalcConta section-id="simulador">
+  <CalcPaginaAzul section-id="simulador"
+    :trilha="trilha" :numero="numero"
+    :pergunta="perguntaDoAzul" :contexto="contextoDoAzul" :sugestoes="sugestoesDoAzul"
+  >
+    <template #h1><slot name="h1" /></template>
+    <template v-if="$slots.apoio" #apoio><slot name="apoio" /></template>
     <template #title><slot name="title">Simulador de ações</slot></template>
     <template #topo>
       <CalcSimSaves variant="history" calculator="acoes" :format-value="brl" @apply="aplicar" @apply-textos="aplicarTextos" />
@@ -384,11 +405,10 @@ function aplicarTextos(t: Record<string, string>) {
       </CalcFrase>
     </template>
 
-    <template #resultado>
-      <!-- a troca entre carregando, vazio, erro e pronto é um fade curto, no mesmo lugar -->
+    <!-- no azul, no lugar do número: vazio, erro ou o esqueleto enquanto o histórico chega -->
+    <template #numero-vazio>
       <Transition name="cas-chega">
-      <CalcNumero v-if="numero" v-bind="numero" />
-      <p v-else-if="calculo.estado === 'vazio'" class="cas__aviso">Escolha pelo menos um ativo na frase para ver a conta.</p>
+      <p v-if="calculo.estado === 'vazio'" class="cas__aviso">Escolha pelo menos um ativo na frase para ver a conta.</p>
       <div v-else-if="calculo.estado === 'sem-dados'" class="cas__erro" role="alert">
         <p class="cas__erro-texto">Não deu para ler o histórico de {{ calculo.falhos.join(', ') }} agora.</p>
         <button type="button" class="cas__de-novo" @click="carregar">Tentar de novo</button>
@@ -437,7 +457,7 @@ function aplicarTextos(t: Record<string, string>) {
         </div>
       </CalcEse>
     </template>
-  </CalcConta>
+  </CalcPaginaAzul>
 </template>
 
 <style scoped>

@@ -1,12 +1,11 @@
 <script setup lang="ts">
-// Os números do topo de /dividendos/[ticker]. 2ª rodada da Aportou
-// (11/11/2026): moram no cartão carvão com a faixa da marca, à direita do
-// topo em duas colunas (como o cartão do gráfico no /asset). O primeiro número
-// (o dividend yield, quando existe) é o número-herói; os demais ficam embaixo,
-// cada um com a sua fonte. São os MESMOS itens de antes, com os mesmos valores
-// e as mesmas fontes; o accent verde é o do próximo pagamento anunciado.
-// Robustez (11/11/2026): entra 60ms depois do texto do topo, no tempo e na
-// curva dos tokens; rótulo, valor e fonte no texto pequeno da base.
+// Os números do topo de /dividendos/[ticker]. São os MESMOS itens de antes,
+// com os mesmos valores e as mesmas fontes; o accent é o do próximo
+// pagamento anunciado.
+// D1Dividendos (07/12/2026): moram no topo azul da moldura nova. O primeiro
+// (o dividend yield, quando existe) é o número grande (NuAzulNumero), com o
+// rótulo e a fonte embaixo; os demais ficam numa fileira sob um fio branco,
+// como as barras da agenda. Até 07/12 era o cartão carvão com a faixa da marca.
 import type { AcaoStatRow } from '~/types/acao'
 
 const props = defineProps<{ items: AcaoStatRow[] }>()
@@ -18,43 +17,41 @@ const contexto = (s: AcaoStatRow) => ({ id: `dividendos:${sobre.value}:${s.l}`, 
 </script>
 
 <template>
-  <NuFaixaMarca :rotulo="sobre ? `Proventos de ${sobre}` : 'Proventos'" como="p" :altura="56" class="dvs">
+  <div class="dvs" :aria-label="sobre ? `Proventos de ${sobre}` : 'Proventos'" role="group">
     <div v-if="heroi" v-contexto-chat="contexto(heroi)" class="dvs__heroi">
-      <span class="dvs__heroi-v" :class="{ 'dvs__value--green': heroi.accent === 'green' }">{{ heroi.v }}</span>
-      <span class="dvs__heroi-l">{{ heroi.l }}</span>
-      <span v-if="heroi.fonte" class="dvs__fonte">{{ heroi.fonte }}</span>
+      <NuAzulNumero tag="p" :valor="heroi.v" :rotulo="`${heroi.l}: ${heroi.v}`" class="dvs__num" />
+      <span class="dvs__heroi-l">{{ heroi.l }}<template v-if="heroi.fonte"> · <span class="dvs__fonte">{{ heroi.fonte }}</span></template></span>
     </div>
     <div v-if="demais.length" class="dvs__grid">
-      <div v-for="s in demais" :key="s.l" v-contexto-chat="contexto(s)" class="dvs__card">
+      <div v-for="(s, i) in demais" :key="s.l" v-contexto-chat="contexto(s)" class="dvs__card" :style="{ animationDelay: `${0.7 + i * 0.09}s` }">
         <span class="dvs__label">{{ s.l }}</span>
         <span class="dvs__value" :class="{ 'dvs__value--green': s.accent === 'green' }">{{ s.v }}</span>
         <span v-if="s.fonte" class="dvs__fonte">{{ s.fonte }}</span>
       </div>
     </div>
-  </NuFaixaMarca>
+  </div>
 </template>
 
 <style scoped>
-.dvs { --pad: clamp(20px, 2.4vw, 32px); overflow: hidden; animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) var(--nu-passo-cascata) both; }
-.dvs__heroi { display: flex; flex-direction: column; gap: 8px; padding: clamp(24px, 2.6vw, 32px) var(--pad) clamp(20px, 2.4vw, 28px); }
-.dvs__heroi-v {
-  color: var(--nu-white); font-size: clamp(46px, 5.2vw, 68px); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display); font-variant-numeric: tabular-nums; line-height: 1; overflow-wrap: anywhere;
-}
-.dvs__heroi-l { margin-top: 4px; color: var(--nu-on-dark); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); }
+.dvs { display: flex; flex-direction: column; gap: 22px; min-width: 0; color: var(--nu-white); }
+.dvs__heroi { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.dvs__num.nan { font-size: clamp(64px, 8.6vw, 124px); font-weight: var(--nu-w-medio); margin-left: -4px; }
+.dvs__heroi-l { font-size: 15px; font-weight: var(--nu-w-medio); color: var(--nu-azul-apoio); }
 .dvs__grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 20px 24px;
-  margin: 0 var(--pad); padding: clamp(20px, 2vw, 24px) 0 clamp(24px, 2.6vw, 32px); border-top: 1px solid var(--nu-dark-line);
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 16px 24px;
+  padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .35);
 }
-.dvs__card { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.dvs__label { color: var(--nu-on-dark-2); font-size: 13.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); }
+.dvs__card { display: flex; flex-direction: column; gap: 4px; min-width: 0; animation: nu-t4pop .5s cubic-bezier(.2, .8, .2, 1) both; }
+.dvs__label { color: var(--nu-azul-apoio); font-size: 13.5px; font-weight: var(--nu-w-medio); }
 .dvs__value {
-  color: var(--nu-white); font-size: clamp(20px, 2vw, 25px); font-weight: var(--nu-w-forte);
-  letter-spacing: var(--nu-ls-display); font-variant-numeric: tabular-nums; line-height: 1.2;
-  overflow-wrap: anywhere;
+  color: var(--nu-white); font-size: 22px; font-weight: var(--nu-w-forte); letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums; line-height: 1.2; overflow-wrap: anywhere;
 }
-.dvs__value--green { color: var(--nu-green-soft); }
-.dvs__fonte { color: var(--nu-on-dark-2); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-texto); line-height: 1.4; }
-@media (max-width: 480px) { .dvs__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (prefers-reduced-motion: reduce) { .dvs { animation: none; } }
+.dvs__value--green { color: var(--nu-azul-alta); }
+.dvs__fonte { color: var(--nu-azul-apoio); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-texto); line-height: 1.4; opacity: .9; }
+@media (max-width: 1023px) {
+  .dvs__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dvs__value { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .dvs__card { animation: none; } }
 </style>

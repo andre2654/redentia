@@ -357,7 +357,7 @@ test('o cursor mágico escolhe o pedaço mais de dentro e acha seções com tít
 
 /* ——— a cara da Aportou no chat (11/11/2026) ——— */
 
-const PECAS_DO_CHAT = ['ChatBarra', 'ChatPilula', 'ChatPainel', 'ChatComposer', 'ChatMensagem', 'ChatHistorico', 'ChatIconeContexto', 'ChatSeletor']
+const PECAS_DO_CHAT = ['ChatBarra', 'ChatPilula', 'ChatPainel', 'ChatComposer', 'ChatMensagem', 'ChatHistorico', 'ChatIconeContexto', 'ChatSeletor', 'ChatFio', 'ChatFundo', 'ChatTela']
 
 test('o chat fala como Aportou: nenhum texto visível diz Redentia', () => {
   for (const f of PECAS_DO_CHAT) {
@@ -375,21 +375,28 @@ test('o chat fala como Aportou: nenhum texto visível diz Redentia', () => {
   assert.match(ler('app/composables/useNuChat.ts'), /tenantSlug: 'redentia'/)
 })
 
-test('o painel abre com a faixa da marca e fecha com a nota da IA', () => {
+test('o painel do quadro X1ChatPainel: marca, título, tela cheia, fechar, o fio e a nota da IA', () => {
   const p = ler('app/components/chat/ChatPainel.vue')
-  assert.match(p, /<NuFaixaMarca rotulo="IA da Aportou" :altura="52"/)
-  assert.match(p, /<template #acoes>/)
-  assert.match(p, /aria-label="Conversa com a IA da Aportou"/)
-  assert.match(p, /Falando sobre/)
-  // o ativo do "Falando sobre" é o mesmo da rota que vai no routeContext, e o
-  // nome sai do que a página já carregou: nenhuma chamada nova
+  assert.match(p, /aria-label="Conversa com a Aportou"/)
+  assert.match(p, /<h2 class="cpn__titulo" :title="titulo">\{\{ titulo \}\}<\/h2>/)
+  assert.match(p, /Abrir em tela cheia/)
+  assert.match(p, /navigateTo\(\{ path: '\/conversa', query: q \}\)/)
+  assert.match(p, /aria-label="Fechar a conversa"/)
+  assert.match(p, /<ChatFundo \/>/)
+  assert.match(p, /<ChatFio v-else :login-href="loginHref"/)
+  // o ativo do contexto é o mesmo da rota que vai no routeContext; nenhuma chamada nova
   assert.match(p, /tickerDaRota\(route\.path\)/)
-  assert.match(p, /nuxtApp\.payload\.data/)
   assert.doesNotMatch(p, /\$fetch|useFetch|useAsyncData/)
   assert.match(p, /Resposta gerada por IA\. Não é recomendação de compra ou venda\./)
-  assert.match(p, /'A IA da Aportou está pensando'/)
-  // respondendo: os três pontos da marca
-  assert.match(p, /animation: nu-ponto/)
+  // por cima da página: a página não encolhe mais ao lado do painel
+  assert.doesNotMatch(p, /html\.nu-chat-aberto \.nu-shell \{ margin-right/)
+  // na /conversa o painel não se desenha, mas segue mandando a pergunta pendente
+  assert.match(p, /const visivel = computed\(\(\) => aberto\.value && !naTelaCheia\.value\)/)
+  assert.match(p, /if \(!import\.meta\.client \|\| !\(a \|\| cheia\) \|\| !p\) return/)
+  // respondendo: o "digitando" do quadro, no fio
+  const f = ler('app/components/chat/ChatFio.vue')
+  assert.match(f, /'A Aportou está escrevendo'/)
+  assert.match(f, /animation: cfi-ponto 1\.2s ease-in-out infinite/)
 })
 
 test('o anel do input é o da marca e só anima transform', () => {
@@ -403,7 +410,8 @@ test('o anel do input é o da marca e só anima transform', () => {
   assert.doesNotMatch(seletor, /--nu-serie-|hue-rotate/)
   // o envio é o círculo cobalto, na barra e no campo do painel
   assert.match(ler('app/components/chat/ChatBarra.vue'), /\.cba__enviar \{[^}]*background: var\(--nu-blue\)/)
-  assert.match(ler('app/components/chat/ChatComposer.vue'), /\.cco__btn \{[^}]*background: var\(--nu-blue\)/)
+  // no campo do painel, o enviar da caixa de conversa nova: apagado, aceso (cobalto) e parar
+  assert.match(ler('app/components/chat/ChatComposer.vue'), /\.cco__enviar--aceso \{ background: var\(--nu-enviar-aceso\)/)
 })
 
 test('os balões: cobalto para a pessoa, branco com fio e avatar para a IA', () => {
@@ -412,7 +420,8 @@ test('os balões: cobalto para a pessoa, branco com fio e avatar para a IA', () 
   assert.match(m, /\.cms__balao \{[^}]*border-radius: 5px 20px 20px 20px[^}]*background: var\(--nu-white\)/)
   assert.match(m, /class="cms__avatar" aria-hidden="true"><MarcaCorte/)
   assert.match(m, /aria-label="O que foi mostrado à IA"/)
-  assert.match(m, /\.cms__chip \{[^}]*min-height: 44px[^}]*background: var\(--nu-cream-2\)/)
+  // as continuações são os botões de resposta do quadro: pílula branca de contorno cobalto
+  assert.match(m, /\.cms__chip \{[^}]*min-height: 44px[^}]*background: var\(--nu-white\); box-shadow: inset 0 0 0 1\.5px var\(--nu-blue\)/)
 })
 
 test('nenhuma peça do chat escreve cor em hex', () => {

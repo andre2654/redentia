@@ -3,19 +3,27 @@
 // ANTIGOS preservados verbatim (equity de SEO + conserta os 20 links das
 // calculadoras) + tesouro-direto novo.
 //
-// Ordem EXATA de seções da Redentia antiga (contrato de SEO):
-//   topo em duas colunas (h1 + lead + chips | RankLeader, o nº 1, no cartão
-//   carvão) → toolbar (contador + tabs)
-//   → RankTable (limit=50, SSR no HTML) → answer-first → seções h2
-//   educacionais (anatomias CalcBand/CalcSplit alternando, como as
-//   calculadoras) → Ferramentas relacionadas → FAQ (NuFaqAccordion white +
-//   pill IA) → CTA.
+// Desenho novo (R1Rankings e R1Rankings_cel, 07/12/2026): o topo azul com o
+// número do 1º e a régua dos papéis (RankAzul), o seletor que navega entre as
+// páginas de verdade (RankSeletor), a tabela calma de dez linhas com "Ver os
+// 50" (RankCalma, as 50 no HTML do servidor), a caixa de conversa, "Como o
+// ranking é calculado" (RankComo), as perguntas e os rankings irmãos.
+//
+// DECISÃO DO DONO (07/12/2026): o desenho corta o texto, a página não. O
+// title, o H1, os JSON-LD e TODO o texto de antes continuam no HTML: o que o
+// quadro não mostra mora nas sanfonas fechadas do fim ("Mais sobre este
+// ranking": a tabela com todas as colunas, as seções educacionais, a
+// metodologia do score e as ferramentas relacionadas).
 //
 // Copy vazia (stub TODO(port)) → as seções educacionais somem graciosamente;
-// a página continua servindo hero + tabela (o degrade é parte do contrato).
+// a página continua servindo o topo + a tabela (o degrade é parte do contrato).
 // ?type= deep-linkável ("já vir buscado"); backend fora → estado honesto.
 import type { RankingCopy, RankingParagraph } from '~/types/rankings'
+import type { LinhaCalma } from '~/utils/rankingCalmo'
 import { RANKINGS } from '~/content/rankings/registry'
+import { nomeDaEmpresa } from '~/utils/nomeB3'
+
+definePageMeta({ azul: true, conversaPropria: true })
 
 // type guards da união RankingParagraph (string | h3 | ul | link-prefixado)
 const isH3 = (p: RankingParagraph): p is { h3: string } => typeof p === 'object' && 'h3' in p
@@ -51,12 +59,6 @@ const isScore = slug === 'redentia-score'
 const notaDaFormula = slug === 'mais-baratas-graham' || slug === 'mais-baratas-bazin'
   ? 'Estimativa educacional pela fórmula, não é recomendação de investimento.'
   : ''
-// o cartão do nº 1 senta à direita do topo; sem líder (carregando, fora do ar) o topo é uma coluna só
-const temLider = computed(() => (isTesouro ? !!tesouroLeader.value : !!leader.value))
-const primaryLabel = computed(() => {
-  if (meta.primaryMetric === 'change' && meta.changeLabel) return `Variação ${meta.changeLabel}`
-  return RANKING_COLUMNS[meta.primaryMetric].label
-})
 
 // ————— SEO —————
 // FAQPage JSON-LD é emitido pelo NuFaqAccordion (fonte única — não duplicar).
@@ -123,9 +125,72 @@ usePageSeo({
   ],
 })
 
-// "Perguntar à IA" abre o painel do chat aqui mesmo (11/11/2026): a pergunta
-// mora no painel desde 02/11, e a /busca não é mais onde se conversa.
-const painel = useChatPainel()
+// ————— a tabela calma: as linhas do ranking no desenho novo —————
+const principal = RANKING_COLUMNS[meta.primaryMetric]
+const metrica = isTesouro ? 'taxa' : meta.primaryMetric
+// o nome cru da B3 vem em colunas ('GRENDENE    ON      NM'): nomeDaEmpresa corta nelas
+const nomeDe = (bruto: string, ticker: string) => (bruto.trim() ? nomeDaEmpresa(bruto.trim()) : '') || ticker
+const nfTaxa = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const nfPreco = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+
+const linhas = computed<LinhaCalma[]>(() => {
+  if (isTesouro) {
+    return tesouroRows.value.map((t) => ({
+      ticker: t.slug, nome: t.name, href: `/tesouro/${t.slug}`, valor: t.rate, bruto: t.rateNumeric,
+      preco: t.priceBuy != null ? nfPreco.format(t.priceBuy) : '—', sub: t.indexer, logo: false,
+    }))
+  }
+  return rows.value.map((row) => {
+    const ticker = rankingTicker(row)
+    return {
+      ticker, nome: nomeDe(String(row.name ?? ''), ticker), href: `/asset/${ticker}`,
+      valor: principal.format(row), bruto: principal.raw(row), preco: rankingPrice(row), sub: ticker, logo: true,
+    }
+  })
+})
+const primeiro = computed(() => linhas.value[0] ?? null)
+const rotuloDoNumero = computed(() => {
+  if (isTesouro) return 'Taxa de compra'
+  if (meta.primaryMetric === 'change' && meta.changeLabel) return `Variação em ${meta.changeLabel}`
+  if (meta.primaryMetric === 'dy') return 'DY em 12 meses'
+  return principal.label
+})
+const periodo = meta.changeLabel === '30d' ? '30 dias' : meta.changeLabel === '12m' ? '12 meses' : meta.changeLabel
+
+/** o número gigante: o do 1º (no Tesouro, a taxa sem o indexador, que vai na frase) */
+const numero = computed(() => {
+  const p = primeiro.value
+  if (!p) return null
+  if (isTesouro && tesouroLeader.value) return partesDoNumero(`${nfTaxa.format(tesouroLeader.value.rateNumeric)}%`)
+  return p.valor === '—' ? null : partesDoNumero(p.valor)
+})
+const frase = computed(() => {
+  const p = primeiro.value
+  if (!p) return null
+  if (isTesouro) return `é a taxa de compra do ${p.nome}, a maior entre os títulos de hoje.`
+  return fraseDoLider(meta.primaryMetric, p.nome, periodo)
+})
+const crescente = meta.extraParams?.side === 'bottom' || slug === 'menores-pl'
+const regua = computed(() => {
+  const valores = linhas.value.map((l) => l.bruto).filter((v): v is number => v != null)
+  const p = primeiro.value
+  if (valores.length < 2 || !p) return null
+  return {
+    valores,
+    formato: formatoDaRegua(metrica),
+    etiqueta: `${p.nome}, 1º · ${p.valor}`,
+    etiquetaCurta: `${p.nome} · ${p.valor}`,
+    incluir: meta.primaryMetric === 'score' ? [100] : undefined,
+    faixa: meta.primaryMetric === 'dy' ? { de: 12, rotulo: 'acima de 12% pede cuidado' } : null,
+    rotulo: `Os ${valores.length} ${isTesouro ? 'títulos' : 'papéis'} do ranking numa régua. ${p.nome} lidera com ${p.valor}.${meta.primaryMetric === 'dy' ? ' Acima de 12% o número pede cuidado.' : ''}`,
+  }
+})
+
+const pregao = computed(() => pregaoPorExtenso(dataDate.value))
+const universo = computed(() => (isTesouro
+  ? 'Tesouro IPCA+, Prefixado e Selic.'
+  : universoEmPalavras(activeType.value === 'todos' ? meta.types : [activeType.value])))
+const pe = computed(() => [universo.value, pregao.value ? `Atualizado depois do pregão de ${pregao.value}.` : 'Atualizado depois de cada pregão.'].filter(Boolean).join(' '))
 
 // ————— estados da lista (robustez, 11/11/2026) —————
 // o esqueleto só na primeira chegada (navegação no cliente; o servidor manda a
@@ -135,272 +200,259 @@ const chegando = computed(() => pending.value && !count.value)
 const colunasDoEsqueleto = computed(() => (isTesouro ? 4 : columns.value.length + 1 + (isScore ? 1 : 0)))
 /** erro: pede a lista de novo (o mesmo pedido do useRanking, pela chave dele) */
 function tentarDeNovo() { void refreshNuxtData(`ranking-${slug}`) }
+
+// ————— "Como o ranking é calculado" —————
+const noun = substantivoDaMetrica(metrica === 'taxa' ? 'change' : meta.primaryMetric, periodo)
+const comoIntro = copy.answerFirst || meta.lead
+const comoItens = computed(() => {
+  const itens: { termo: string; texto: string }[] = []
+  itens.push({
+    termo: 'A ordem',
+    texto: isTesouro
+      ? 'Pela taxa de compra do dia, da maior para a menor.'
+      : `Pelo número da coluna "${rotuloDoNumero.value}", ${ordemEmPalavras(crescente)}, na ordem que a base devolve.`,
+  })
+  itens.push({
+    termo: 'O que entra',
+    texto: isTesouro
+      ? 'Os títulos à venda no Tesouro Direto com taxa publicada.'
+      : `${universo.value} Entra quem tem cotação e ${meta.primaryMetric === 'change' ? 'variação no período' : noun}.`,
+  })
+  if (count.value) itens.push({ termo: 'Quantos', texto: `Os ${count.value} primeiros. A tabela mostra 10 e abre os ${count.value} em "Ver os ${count.value}".` })
+  if (pregao.value) itens.push({ termo: 'Preço', texto: `O fechamento do pregão de ${pregao.value}.` })
+  return itens
+})
+const comoFecho = meta.primaryMetric === 'dy'
+  ? 'O número olha para trás. Ele sobe quando o preço cai, mesmo sem provento novo, e um pagamento fora do comum infla o DY por um ano inteiro. Por isso a faixa acima de 12% aparece marcada no topo.'
+  : null
+const conta = isTesouro ? null : (CONTA_DA_METRICA[meta.primaryMetric] ?? null)
+const formula = slug === 'mais-baratas-graham'
+  ? 'Preço justo de Graham = √(22,5 × LPA × VPA).'
+  : slug === 'mais-baratas-bazin'
+    ? 'Preço justo de Bazin = dividendo médio anual ÷ 6%.'
+    : null
+const legenda = computed(() => {
+  const p = primeiro.value
+  if (!p || p.valor === '—') return null
+  return {
+    logo: p.logo ? p.ticker : null,
+    forte: `${p.nome}, ${p.valor}${p.preco !== '—' ? ` a ${p.preco}` : ''}.`,
+    texto: pregao.value ? `É o 1º da lista no pregão de ${pregao.value}.` : 'É o 1º da lista de hoje.',
+  }
+})
+
+// ————— a conversa: o ranking vai junto da pergunta —————
+const contextoDaConversa = computed(() => ({
+  rotulo: 'Este ranking',
+  icone: 'rankings' as const,
+  chat: {
+    id: `ranking:${slug}`,
+    tipo: 'ranking',
+    rotulo: rotuloCurto(`Ranking · ${meta.title}`),
+    texto: `${meta.title}. ${linhas.value.slice(0, 10).map((l, i) => `${i + 1}º ${l.sub} (${l.nome}) ${l.valor}`).join('; ')}.`,
+    rota: `/ranking/${slug}`,
+  },
+}))
+const exemplos = computed(() => [
+  'Pergunte sobre este ranking',
+  ...(primeiro.value ? [`Por que ${primeiro.value.nome} está em 1º?`] : []),
+  ...(copy.faqItems[1] ? [copy.faqItems[1].q] : []),
+].slice(0, 3))
+const sugestoes = computed(() => {
+  const q = copy.faqItems[1]?.q ?? copy.faqItems[0]?.q
+  return q ? [{ texto: q }] : false as const
+})
+
+// ————— os irmãos —————
+const mesmoTema = Object.values(RANKINGS).filter((m) => m.tema === meta.tema).map((m) => m.slug)
+const irmaos = irmaosDoRanking(slug, mesmoTema)
+const temSobre = !!copy.answerFirst
 </script>
 
 <template>
-  <div>
-    <!-- ============ Topo: o ranking à esquerda, o nº 1 no cartão carvão à direita ============ -->
-    <section class="rks__topo" :class="{ 'rks__topo--so': !temLider }">
-      <div class="rks__topo-grade">
-        <div class="rks__topo-texto">
-          <p class="nu-eyebrow rks__eyebrow">
-            <MarcaCorte />
-            <span><NuxtLink to="/rankings" class="rks__volta">Rankings</NuxtLink><span aria-hidden="true"> · </span>{{ meta.tema }}</span>
-          </p>
-          <h1 class="rks__h1">{{ meta.h1 }}</h1>
-          <p v-if="notaDaFormula" class="rks__nota" role="note">{{ notaDaFormula }}</p>
-          <p class="rks__lead">{{ meta.lead }}</p>
-          <div v-if="meta.chips.length" class="rks__chips">
-            <NuSelo v-for="c in meta.chips" :key="c">{{ c }}</NuSelo>
-          </div>
-        </div>
-        <div v-if="temLider" class="rks__topo-palco">
-          <RankLeader
-            v-if="!isTesouro && leader"
-            :row="leader" :primary-metric="meta.primaryMetric" :metric-label="primaryLabel" :podio="rows.slice(1, 3)"
+  <div class="rks">
+    <RankAzul
+      :rotulo="`O primeiro do ranking ${meta.title}`"
+      :trilha="[{ rotulo: 'Rankings', to: '/rankings' }, { rotulo: paginaDoRanking(slug)?.rotulo ?? meta.title }]"
+      :titulo="meta.h1"
+      :numero="numero"
+      :rotulo-numero="primeiro ? `${primeiro.valor}, ${primeiro.nome}` : undefined"
+      :logo="primeiro?.logo ? primeiro.ticker : null"
+      :frase="frase"
+      :regua="regua"
+      :carregando="chegando"
+    />
+
+    <div class="rks__corpo">
+      <!-- ============ o seletor (links de verdade) e o filtro de classe ============ -->
+      <RankSeletor :atual="slug" class="rks__seletor">
+        <template v-if="meta.types.length > 1" #lado>
+          <RankTypeTabs
+            :types="meta.types" :model-value="activeType" :ocupado="pending"
+            @update:model-value="setType"
           />
-          <!-- líder do tesouro: o título de maior taxa, no mesmo cartão -->
-          <NuFaixaMarca v-else-if="isTesouro && tesouroLeader" rotulo="Maior taxa de hoje" como="p" :altura="56" class="rks__tleader">
-            <NuxtLink :to="`/tesouro/${tesouroLeader.slug}`" class="rks__tleader-main">
-              <span class="rks__tleader-who">
-                <span class="rks__tleader-name">{{ tesouroLeader.name }}</span>
-                <span class="rks__tleader-sub">{{ tesouroLeader.indexer }}</span>
+        </template>
+      </RankSeletor>
+
+      <!-- ============ a tabela calma ============ -->
+      <div class="rks__lista">
+        <Transition name="rks-troca" mode="out-in">
+          <!-- loading é sempre esqueleto (contrato da Aportou): a forma da tabela -->
+          <MercadoEsqueleto
+            v-if="chegando" key="esqueleto"
+            :colunas="colunasDoEsqueleto" :logo="!isTesouro" rotulo="Carregando o ranking"
+          />
+          <!-- backend fora (ou tesouro sem nenhum indexador vivo — o fetch
+               parcial engole erro, então vazio ≈ indisponível lá) -->
+          <MercadoEstado v-else-if="unavailable || (isTesouro && empty)" key="erro" tipo="erro" titulo="Dados indisponíveis agora.">
+            O conteúdo abaixo continua valendo.
+            <template #acao><NuLinkSeta @click="tentarDeNovo">Tentar de novo</NuLinkSeta></template>
+          </MercadoEstado>
+          <!-- vazio legítimo (ex.: filtro ?type= sem dado) — estado que não muda
+               sozinho: o próximo passo é a lista completa -->
+          <MercadoEstado v-else-if="empty" key="vazio" titulo="Nenhum ativo com dados pra esse filtro no momento.">
+            <template #acao><NuLinkSeta @click="setType('todos')">Ver a lista completa</NuLinkSeta></template>
+          </MercadoEstado>
+          <RankCalma
+            v-else key="tabela" :linhas="linhas" :rotulo="rotuloDoNumero" :pe="pe" :ocupada="pending"
+            :titulo="`O ranking ${meta.title}`"
+          >
+            <template v-if="meta.primaryMetric === 'dy'" #topo>
+              <span class="rks__pergunta">
+                <span aria-hidden="true" class="rks__sino"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M8 3v4M16 3v4M4 10h16" /></svg></span>
+                Quer saber quando eles pagam?
               </span>
-              <span class="rks__tleader-metric">
-                <span class="rks__tleader-rate">{{ tesouroLeader.rate }}</span>
-                <span class="rks__tleader-label">Taxa de compra</span>
-              </span>
-            </NuxtLink>
-          </NuFaixaMarca>
-        </div>
+              <NuxtLink to="/dividendos/agenda" class="rks__agenda">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M8 3v4M16 3v4M4 10h16" /></svg>
+                Ver a agenda de dividendos
+              </NuxtLink>
+            </template>
+          </RankCalma>
+        </Transition>
+        <!-- a ferramenta que continua a lista (só nos rankings que declaram
+             linkDaLista; ex.: maiores baixas → calculadora de preço teto) -->
+        <p v-if="meta.linkDaLista" class="rks__seguir">
+          <NuLinkSeta :to="meta.linkDaLista.to">{{ meta.linkDaLista.texto }}</NuLinkSeta>
+        </p>
       </div>
-    </section>
 
-    <!-- ============ Toolbar + tabela ============ -->
-    <section class="rks__body">
-      <header class="rks__toolbar">
-        <div class="rks__toolbar-meta">
-          <NuEyebrow como="p">Lista completa</NuEyebrow>
-          <!-- enquanto a lista chega, o número é um traço; sem lista (erro, vazio), a linha sai: quem explica é o estado -->
-          <p v-if="chegando || count" class="rks__toolbar-count"><NuSkeleton v-if="chegando" inline variant="line" width="40px" height="20px" radius="pill" /><template v-else>{{ count }}</template> {{ isTesouro ? 'títulos' : 'ativos' }} no ranking</p>
-        </div>
-        <!-- 1 tipo declarado = "Todos" e a tab seriam a mesma lista -->
-        <RankTypeTabs
-          v-if="meta.types.length > 1"
-          :types="meta.types" :model-value="activeType" :ocupado="pending"
-          @update:model-value="setType"
-        />
-      </header>
+      <!-- ============ a conversa, em uma linha, com uma sugestão ao lado ============ -->
+      <NuConversa
+        class="rks__conversa" variante="linha" :contexto="contextoDaConversa"
+        :exemplos="exemplos" :sugestoes="sugestoes" placeholder="Pergunte sobre este ranking"
+      />
 
-      <!-- a troca de estado entra num fade curto (o que sai, sai na hora) -->
-      <Transition name="rks-troca">
-        <!-- loading é sempre esqueleto (contrato da Aportou): a forma da tabela -->
-        <MercadoEsqueleto
-          v-if="chegando" key="esqueleto"
-          :colunas="colunasDoEsqueleto" :logo="!isTesouro" rotulo="Carregando o ranking"
-        />
-        <!-- backend fora (ou tesouro sem nenhum indexador vivo — o fetch
-             parcial engole erro, então vazio ≈ indisponível lá) -->
-        <MercadoEstado v-else-if="unavailable || (isTesouro && empty)" key="erro" tipo="erro" titulo="Dados indisponíveis agora.">
-          O conteúdo abaixo continua valendo.
-          <template #acao><NuLinkSeta @click="tentarDeNovo">Tentar de novo</NuLinkSeta></template>
-        </MercadoEstado>
-        <!-- vazio legítimo (ex.: filtro ?type= sem dado) — estado que não muda
-             sozinho: o próximo passo é a lista completa -->
-        <MercadoEstado v-else-if="empty" key="vazio" titulo="Nenhum ativo com dados pra esse filtro no momento.">
-          <template #acao><NuLinkSeta @click="setType('todos')">Ver a lista completa</NuLinkSeta></template>
-        </MercadoEstado>
-        <RankTesouroTable v-else-if="isTesouro" key="tesouro" :rows="tesouroRows" />
-        <RankTable
-          v-else key="tabela" :rows="rows" :columns="columns" :change-label="meta.changeLabel"
-          :breakdown="isScore" :primary="meta.primaryMetric" :ocupada="pending"
-        />
-      </Transition>
+      <!-- ============ como a conta é feita ============ -->
+      <RankComo
+        class="rks__bloco"
+        :intro="comoIntro" :itens="comoItens" :fecho="comoFecho" :nota="notaDaFormula || null"
+        :conta="conta" :formula="formula" :legenda="legenda"
+      />
 
-      <!-- a ferramenta que continua a lista (só nos rankings que declaram
-           linkDaLista; ex.: maiores baixas → calculadora de preço teto) -->
-      <p v-if="meta.linkDaLista" class="rks__seguir">
-        <NuLinkSeta :to="meta.linkDaLista.to">{{ meta.linkDaLista.texto }}</NuLinkSeta>
-      </p>
+      <!-- ============ perguntas (o FAQ de sempre, com o FAQPage) ============ -->
+      <RankPerguntas v-if="copy.faqItems.length" class="rks__bloco" :titulo="copy.faqTitle || 'Perguntas sobre este ranking'">
+        <NuFaqAccordion :items="copy.faqItems" surface="white" />
+      </RankPerguntas>
 
-      <!-- ============ Answer-first (abaixo da tabela, centralizado) ============ -->
-      <p v-if="copy.answerFirst" v-revelar class="rks__answer">{{ copy.answerFirst }}</p>
-    </section>
+      <!-- ============ rankings irmãos ============ -->
+      <RankIrmaos class="rks__bloco" :itens="irmaos" />
 
-    <!-- ============ Metodologia (extra do redentia-score) ============ -->
-    <CalcBand
-      v-if="isScore && copy.methodologySteps?.length"
-      tone="cream" kicker="Transparência total" title="Como o score é calculado"
-    >
-      <template v-if="copy.methodologyIntro?.length" #dek>
-        <p v-for="(p, i) in copy.methodologyIntro" :key="i">{{ p }}</p>
-      </template>
-      <div v-revelar="{ alvo: 'filhos', passo: 60 }" class="rks__steps">
-        <div v-for="s in copy.methodologySteps" :key="s.title" class="rks__step">
-          <h3 class="rks__step-title">{{ s.title }}</h3>
-          <p class="rks__step-body">{{ s.body }}</p>
-        </div>
-      </div>
-      <p v-if="copy.methodologyFormula" class="rks__formula">
-        <code>{{ copy.methodologyFormula }}</code>
-      </p>
-    </CalcBand>
+      <!-- ============ o texto de sempre, em sanfonas fechadas ============ -->
+      <section class="rks__bloco rks__mais" aria-label="Mais sobre este ranking">
+        <p class="rks__mais-titulo">Mais sobre este ranking</p>
+        <div class="rks__mais-cartao">
+          <RankSanfona v-if="temSobre" titulo="Sobre a lista">
+            <p>{{ meta.lead }}</p>
+            <div v-if="meta.chips.length" class="rks__chips">
+              <NuSelo v-for="c in meta.chips" :key="c" tom="contorno" tamanho="p">{{ c }}</NuSelo>
+            </div>
+          </RankSanfona>
 
-    <!-- ============ Seções educacionais (CalcSplit/CalcBand alternando) ============ -->
-    <template v-for="(section, idx) in copy.educationalSections" :key="section.h2">
-      <CalcSplit v-if="idx % 2 === 0" :tone="idx % 4 === 0 ? 'white' : 'cream'">
-        <template #title>{{ section.h2 }}</template>
-        <div class="rks__prose">
-          <template v-for="(para, pIdx) in section.paragraphs" :key="pIdx">
-            <h3 v-if="isH3(para)" class="rks__h3">{{ para.h3 }}</h3>
-            <ul v-else-if="isUl(para)" class="rks__ul">
-              <li v-for="item in para.ul" :key="item">{{ item }}</li>
+          <RankSanfona v-if="count" :titulo="isTesouro ? 'A tabela com vencimento e preço' : 'A tabela com todas as colunas'">
+            <RankTesouroTable v-if="isTesouro" :rows="tesouroRows" />
+            <RankTable
+              v-else :rows="rows" :columns="columns" :change-label="meta.changeLabel"
+              :breakdown="isScore" :primary="meta.primaryMetric" :ocupada="pending"
+            />
+          </RankSanfona>
+
+          <!-- metodologia (extra do redentia-score) -->
+          <RankSanfona v-if="isScore && copy.methodologySteps?.length" titulo="Como o score é calculado">
+            <p v-for="(p, i) in copy.methodologyIntro ?? []" :key="i">{{ p }}</p>
+            <div class="rks__steps">
+              <div v-for="s in copy.methodologySteps" :key="s.title" class="rks__step">
+                <h3 class="rks__h3">{{ s.title }}</h3>
+                <p>{{ s.body }}</p>
+              </div>
+            </div>
+            <p v-if="copy.methodologyFormula" class="rks__formula"><code>{{ copy.methodologyFormula }}</code></p>
+          </RankSanfona>
+
+          <!-- seções educacionais -->
+          <RankSanfona v-for="section in copy.educationalSections" :key="section.h2" :titulo="section.h2">
+            <div class="rks__prose">
+              <template v-for="(para, pIdx) in section.paragraphs" :key="pIdx">
+                <h3 v-if="isH3(para)" class="rks__h3">{{ para.h3 }}</h3>
+                <ul v-else-if="isUl(para)" class="rks__ul">
+                  <li v-for="item in para.ul" :key="item">{{ item }}</li>
+                </ul>
+                <p v-else-if="isLinked(para)"><NuxtLink :to="para.href" class="rks__prose-link">{{ para.linkText }}</NuxtLink>{{ para.text }}</p>
+                <p v-else>{{ para }}</p>
+              </template>
+            </div>
+          </RankSanfona>
+
+          <!-- ferramentas relacionadas -->
+          <RankSanfona v-if="copy.crossLinks.length" titulo="Ferramentas relacionadas">
+            <ul class="rks__ferramentas">
+              <li v-for="link in copy.crossLinks" :key="link.href">
+                <NuxtLink :to="link.href" class="rks__prose-link">{{ link.title }}</NuxtLink>
+                <span>{{ link.desc }}</span>
+              </li>
             </ul>
-            <p v-else-if="isLinked(para)"><NuxtLink :to="para.href" class="rks__prose-link">{{ para.linkText }}</NuxtLink>{{ para.text }}</p>
-            <p v-else>{{ para }}</p>
-          </template>
+          </RankSanfona>
         </div>
-      </CalcSplit>
-      <CalcBand v-else :tone="idx % 4 === 1 ? 'cream' : 'white'" :title="section.h2">
-        <div class="rks__prose rks__prose--band">
-          <template v-for="(para, pIdx) in section.paragraphs" :key="pIdx">
-            <h3 v-if="isH3(para)" class="rks__h3">{{ para.h3 }}</h3>
-            <ul v-else-if="isUl(para)" class="rks__ul">
-              <li v-for="item in para.ul" :key="item">{{ item }}</li>
-            </ul>
-            <p v-else-if="isLinked(para)"><NuxtLink :to="para.href" class="rks__prose-link">{{ para.linkText }}</NuxtLink>{{ para.text }}</p>
-            <p v-else>{{ para }}</p>
-          </template>
-        </div>
-      </CalcBand>
-    </template>
-
-    <!-- ============ Ferramentas relacionadas ============ -->
-    <CalcBand v-if="copy.crossLinks.length" tone="cream" title="Ferramentas relacionadas">
-      <div v-revelar="{ alvo: 'filhos', passo: 60 }" class="rks__grid-cards">
-        <NuxtLink v-for="link in copy.crossLinks" :key="link.href" :to="link.href" class="rks__card-link">
-          <h3 class="rks__card-link-title">{{ link.title }}</h3>
-          <p class="rks__card-link-desc">{{ link.desc }}</p>
-          <span class="rks__card-link-ir">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg></span>
-        </NuxtLink>
-      </div>
-    </CalcBand>
-
-    <!-- ============ FAQ (anatomia das calculadoras: split creme + cards brancos + pill IA) ============ -->
-    <CalcSplit v-if="copy.faqItems.length" tone="cream" wide>
-      <template #title>{{ copy.faqTitle || 'Perguntas Frequentes' }}</template>
-      <template #left>
-        <NuBotaoSeta variante="azul" tamanho="m" class="rks__pill" @click="painel.abrir()">Perguntar à IA</NuBotaoSeta>
-      </template>
-      <NuFaqAccordion :items="copy.faqItems" surface="white" />
-    </CalcSplit>
-
-    <!-- ============ Fecho: o painel azul da marca, com o corte de fundo ============ -->
-    <!-- o nome próprio (Aportou Score) não vai para a caixa baixa -->
-    <MercadoFecho
-      eyebrow="Sua carteira"
-      :primary="{ label: 'Criar conta grátis', gesto: 'resumo', comConta: '/assinar?quiz=1&de=ranking' }"
-      :secondary="{ label: 'Ver outros rankings', to: '/rankings' }"
-    >
-      <template #title>Acompanhe {{ isScore ? `o ${meta.title}` : meta.title.toLowerCase() }} na sua carteira</template>
-      <template #subtitle>Cadastre-se na Aportou e receba análises automáticas sobre os ativos que você acompanha, com dados atualizados diariamente.</template>
-    </MercadoFecho>
+      </section>
+    </div>
   </div>
 </template>
 
 <style scoped>
-/* Aportou (11/11/2026): o corpo corre sobre o creme da página, a tabela e o
-   líder são cartões brancos, os selos têm raio 8 e a chamada final é o painel
-   de gradiente cobalto com o corte gigante. O conteúdo é o de antes. */
-/* 2ª rodada: o topo em duas colunas (o ranking e o nº 1 no cartão carvão com
-   a faixa da marca), como o topo do /asset e da tese. */
-/* Robustez (11/11/2026): a margem é a da coluna (--nu-coluna), os espaços no
-   ritmo de 8, o movimento e a cor por token; as seções de baixo entram ao
-   rolar (v-revelar) e os cartões de "Ferramentas relacionadas" sobem 2px e
-   afundam ao apertar, como o .nu-cartao--vivo. */
-.rks__topo {
-  background: var(--nu-page); color: var(--nu-ink);
-  padding: clamp(40px, 4.4vw, 64px) var(--nu-coluna) clamp(40px, 4vw, 56px);
-}
-.rks__topo-grade { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: clamp(32px, 3.4vw, 40px); }
-/* o topo chega em cascata: o texto, e 60ms depois o cartão do nº 1 */
-.rks__topo-texto { min-width: 0; animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both; }
-.rks__topo-palco { min-width: 0; animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) 60ms both; }
-.rks__eyebrow { margin: 0; }
-.rks__seguir { margin: 0; font-size: clamp(16px, 1.4vw, 18px); }
-.rks__volta {
-  display: inline-block; padding: 14px 0; margin: -14px 0; color: inherit;
-  text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; text-decoration-color: var(--nu-line);
-  transition: text-decoration-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-rapida) var(--nu-ease-cor);
-}
-.rks__volta:hover { color: var(--nu-blue-text); text-decoration-color: currentColor; }
-.rks__h1 { margin: 16px 0 0; font-size: clamp(40px, 4.8vw, 68px); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: .98; text-wrap: balance; }
-.rks__nota { margin: 16px 0 0; max-width: 62ch; color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); line-height: 1.5; }
-.rks__lead { margin: 20px 0 0; max-width: 62ch; color: var(--nu-gray-3); font-size: clamp(17px, 1.4vw, 19px); font-weight: var(--nu-w-texto); line-height: 1.5; text-wrap: pretty; }
-.rks__chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
-@media (min-width: 1080px) {
-  .rks__topo-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(40px, 4.4vw, 72px); align-items: center; }
-  .rks__topo--so .rks__topo-grade { grid-template-columns: minmax(0, 1fr); }
-  .rks__topo--so .rks__h1 { max-width: 18ch; }
-}
-
-/* ——— corpo (toolbar + tabela) ——— */
-.rks__body {
-  background: var(--nu-page);
-  padding: 0 var(--nu-coluna) clamp(72px, 8vw, 128px);
-  display: flex; flex-direction: column; gap: 24px;
-  animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) 120ms both;
-}
-.rks__toolbar {
-  display: flex; align-items: flex-end; justify-content: space-between;
-  gap: 16px; flex-wrap: wrap;
-}
-.rks__toolbar-meta { display: flex; flex-direction: column; gap: 8px; }
-.rks__toolbar-count {
-  margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte);
-  font-variant-numeric: tabular-nums; letter-spacing: var(--nu-ls-titulo); line-height: 1.1;
-}
-/* a troca de estado (esqueleto → tabela, erro → tabela) entra num fade curto */
+/* o corpo do quadro: a coluna de 1080, 28px do azul ao seletor, 16 até a
+   tabela, 28 até a conversa e 76 entre os blocos */
+.rks { background: var(--nu-page); }
+.rks__corpo { display: flex; flex-direction: column; padding: 28px var(--nu-coluna) clamp(56px, 6vw, 80px); }
+.rks__lista { margin-top: 16px; display: flex; flex-direction: column; gap: 16px; }
+.rks__conversa { margin-top: 28px; }
+.rks__bloco { margin-top: 76px; }
+.rks__seguir { margin: 0; font-size: 16px; }
 .rks-troca-enter-active { animation: nu-surgir var(--nu-dur-media) var(--nu-ease-cor); }
-.rks__answer {
-  margin: 8px 0 0; max-width: 76ch;
-  color: var(--nu-gray-3); font-size: clamp(16px, 1.4vw, 18px); font-weight: var(--nu-w-texto); line-height: 1.6;
-}
 
-/* ——— líder do tesouro: o mesmo cartão carvão ——— */
-.rks__tleader { overflow: hidden; }
-.rks__tleader-main {
-  display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 32px; flex-wrap: wrap;
-  padding: clamp(24px, 2.6vw, 32px) clamp(20px, 2.4vw, 32px) clamp(24px, 2.8vw, 32px); color: var(--nu-white);
+/* o cabeçalho do cartão do DY: a pergunta e a agenda */
+.rks__pergunta { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: var(--nu-w-texto); color: var(--nu-ink); }
+.rks__sino { flex: none; width: 34px; height: 34px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--nu-blue) 10%, var(--nu-white)); color: var(--nu-blue); }
+.rks__agenda {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 18px 0 14px; border-radius: var(--nu-r-pill);
+  background: var(--nu-blue); color: var(--nu-white); font-size: 14.5px; font-weight: var(--nu-w-forte); white-space: nowrap;
+  box-shadow: 0 10px 22px -12px rgba(37, 99, 235, .9), inset 0 1px 0 rgba(255, 255, 255, .2);
+  transition: background-color var(--nu-dur-rapida) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
-.rks__tleader-main:focus-visible { outline-color: var(--nu-blue-on-dark); outline-offset: -6px; border-radius: var(--nu-r-card); }
-.rks__tleader-who { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.rks__tleader-name { color: var(--nu-white); font-size: var(--nu-fs-h3); font-weight: var(--nu-w-display); letter-spacing: -0.025em; line-height: 1.05; transition: color var(--nu-dur-rapida) var(--nu-ease-cor); }
-.rks__tleader-main:hover .rks__tleader-name { color: var(--nu-blue-soft); }
-.rks__tleader-sub { color: var(--nu-on-dark-2); font-size: 14px; font-weight: var(--nu-w-medio); }
-.rks__tleader-metric { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-left: auto; }
-.rks__tleader-rate {
-  color: var(--nu-white); font-size: clamp(40px, 4.6vw, 60px); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display); line-height: 1; font-variant-numeric: tabular-nums;
-}
-.rks__tleader-label { color: var(--nu-on-dark-2); font-size: 14px; font-weight: var(--nu-w-texto); }
-@media (max-width: 560px) { .rks__tleader-metric { align-items: flex-start; margin-left: 0; } }
+.rks__agenda:hover { background: var(--nu-blue-text); }
+.rks__agenda:active { transform: scale(.97); }
+.rks__agenda:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
 
-/* ——— prosa educacional (mesma família das calculadoras) ——— */
-.rks__prose p {
-  margin: 0 0 16px; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); line-height: 1.6;
-}
-.rks__prose p:last-child { margin-bottom: 0; }
-.rks__h3 {
-  margin: 32px 0 12px; color: var(--nu-ink);
-  font-size: clamp(20px, 1.8vw, 24px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.15;
-}
+/* "Mais sobre este ranking": as sanfonas num cartão branco */
+.rks__mais-titulo { margin: 0 0 18px; font-size: 26px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.2; color: var(--nu-ink); }
+.rks__mais-cartao { background: var(--nu-white); border-radius: 20px; box-shadow: var(--nu-cartao-sombra); overflow: hidden; }
+.rks__mais-cartao > :first-child { border-top: 0; }
+.rks__mais-cartao :deep(.rsf__corpo p) { margin: 0 0 14px; }
+.rks__mais-cartao :deep(.rsf__corpo p:last-child) { margin-bottom: 0; }
+.rks__chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.rks__mais-cartao :deep(.rkt), .rks__mais-cartao :deep(.rtt) { max-width: none; }
+.rks__h3 { margin: 22px 0 8px; color: var(--nu-ink); font-size: 17px; font-weight: var(--nu-w-forte); letter-spacing: -0.01em; line-height: 1.25; }
 .rks__prose .rks__h3:first-child { margin-top: 0; }
-.rks__ul { margin: 0 0 16px; padding-left: 24px; }
-.rks__ul li {
-  margin: 0 0 8px; color: var(--nu-gray-3);
-  font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); line-height: 1.6;
-}
+.rks__ul { margin: 0 0 14px; padding-left: 22px; }
+.rks__ul li { margin: 0 0 6px; }
 .rks__ul li::marker { color: var(--nu-blue); }
 .rks__prose-link {
   color: var(--nu-blue-text); font-weight: var(--nu-w-medio);
@@ -408,55 +460,25 @@ function tentarDeNovo() { void refreshNuxtData(`ranking-${slug}`) }
   transition: text-decoration-color var(--nu-dur-media) var(--nu-ease-cor);
 }
 .rks__prose-link:hover { text-decoration-color: currentColor; }
-.rks__prose--band { max-width: 780px; margin: clamp(24px, 3vw, 40px) auto 0; }
-
-/* ——— metodologia (score): fio, não caixa. Cada passo é uma coluna sob o fio
-   carvão dos passos da marca (reto: o fio não acompanha o raio de um cartão) ——— */
-.rks__steps {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-  gap: 32px clamp(24px, 3vw, 40px); margin-top: clamp(32px, 4vw, 48px);
-  max-width: 1080px; margin-left: auto; margin-right: auto;
-}
-.rks__step { padding-top: 20px; border-top: 2px solid var(--nu-ink); }
-.rks__step-title { margin: 0 0 8px; color: var(--nu-ink); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); }
-.rks__step-body { margin: 0; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; }
-.rks__formula { margin: 40px auto 0; max-width: 680px; text-align: center; }
+.rks__ferramentas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.rks__ferramentas li { display: flex; flex-direction: column; gap: 2px; }
+.rks__ferramentas span { color: var(--nu-gray); font-size: 14.5px; }
+.rks__steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 20px 28px; margin-top: 8px; }
+.rks__step { padding-top: 14px; border-top: 2px solid var(--nu-ink); }
+.rks__step .rks__h3 { margin-top: 0; }
 .rks__formula code {
-  display: inline-block; background: var(--nu-ink); border-radius: var(--nu-r-input);
-  padding: 16px 24px; color: var(--nu-white); font-family: inherit; font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio);
-  font-variant-numeric: tabular-nums;
+  display: inline-block; background: var(--nu-ink); border-radius: 12px; padding: 12px 18px; color: var(--nu-white);
+  font-family: inherit; font-size: 15px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums;
 }
 
-/* ——— ferramentas relacionadas: o cartão inteiro é o clique ——— */
-.rks__grid-cards {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 16px; margin-top: clamp(32px, 4vw, 48px);
-  max-width: 980px; margin-left: auto; margin-right: auto;
+@media (max-width: 1023px) {
+  .rks__corpo { padding-top: 16px; }
+  .rks__bloco { margin-top: 56px; }
+  .rks__mais-titulo { font-size: 22px; margin-bottom: 14px; }
 }
-.rks__card-link {
-  background: var(--nu-white); border-radius: var(--nu-r-panel); padding: 24px 24px 20px; box-shadow: var(--nu-shadow-branco);
-  display: flex; flex-direction: column; gap: 8px;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.rks__card-link:active { transform: scale(.995); transition-duration: var(--nu-dur-rapida); }
-.rks__card-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.rks__card-link-title { margin: 0; color: var(--nu-ink); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); transition: color var(--nu-dur-rapida) var(--nu-ease-cor); }
-.rks__card-link-desc { margin: 0; color: var(--nu-gray-3); font-size: 14.5px; font-weight: var(--nu-w-texto); line-height: 1.5; }
-/* o "Abrir →" do cartão fala como o NuLinkSeta (o cartão já é o link: não dá para pôr outro dentro) */
-.rks__card-link-ir {
-  display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 8px;
-  color: var(--nu-blue-text); font-size: 14.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto);
-}
-.rks__card-link-ir svg { width: 16px; height: 16px; flex: none; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
-@media (hover: hover) {
-  .rks__card-link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-  .rks__card-link:hover .rks__card-link-title { color: var(--nu-blue-text); }
-  .rks__card-link:hover .rks__card-link-ir svg { transform: translateX(3px); }
-}
-
-/* ——— pílula da IA no FAQ (o fecho é o MercadoFecho) ——— */
-.rks__pill { margin-top: 32px; }
-@media (prefers-reduced-motion: reduce) {
-  .rks__card-link:hover, .rks__card-link:active, .rks__card-link:hover .rks__card-link-ir svg { transform: none; }
+@media (max-width: 760px) {
+  .rks__agenda { height: 48px; font-size: 15.5px; }
+  .rks__pergunta { font-size: 16.5px; }
+  .rks__sino { display: none; }
 }
 </style>

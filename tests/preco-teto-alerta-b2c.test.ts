@@ -66,5 +66,9 @@ test('o banner final do hub abre o quiz, no mesmo padrão do topo', () => {
   assert.doesNotMatch(banner, /to="\/login"/)
   assert.ok('preco-teto'.length <= 24)
   assert.match(ler('../app/components/nu/NuHeader.vue'), /to="\/assinar\?quiz=1&de=topo"/)
-  assert.match(hub, /<CalcCapturaTeto :ticker="activeTicker" :alvo="results\.consensus\.averageFairPrice" \/>/)
+  // site novo (07/12/2026, ZPrecoTeto): o alerta numa linha no azul, com o número
+  // que está grande (a média, por padrão); a newsletter mais embaixo, sem o alerta
+  assert.match(hub, /<CalcCapturaTeto :ticker="activeTicker" :alvo="destaque\.disponivel \? destaque\.valor : null" :newsletter="false" linha \/>/)
+  assert.match(hub, /<CalcCapturaTeto :ticker="activeTicker" :alvo="null" :alerta="false"/)
+  assert.doesNotMatch(hub, /de=preco-teto-resultado/)
 })

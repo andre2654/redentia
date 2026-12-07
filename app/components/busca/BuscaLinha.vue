@@ -1,18 +1,16 @@
 <script setup lang="ts">
-// Uma linha da lista da /busca (redesenho de 02/11/2026). Anatomia das listas
-// da home (HomeRankings): logo, o nome em 800, o dado de apoio em cinza
-// embaixo e o número à direita em tabular. Ativo traz o preço e a variação
-// do dia que o índice tem; sem número, o lado direito some.
-// A linha marcada (teclado ou mouse) ganha o fundo creme: é o mesmo estado
-// para os dois, então nunca há duas linhas acesas.
-// 2ª rodada da Aportou (11/11/2026): o ticker do ativo vai na etiqueta carvão
-// (como nas tabelas de mercado) e a variação do dia no selo de raio 8.
-// `data-sem-espiar` (03/11/2026): a busca é o "ir até o ativo", e o Enter já
-// navega direto (busca.vue); o clique faz o mesmo, sem a janelinha de espiar.
-// Robustez (11/11/2026): a resposta ao digitar fica à vista: o trecho que
-// casou com a busca acende em cobalto no nome (a mesma régua do índice: sem
-// acento e sem caixa). A linha marcada troca de fundo em --nu-dur-rapida;
-// apertada, escurece; a linha que chega entra com um fade curto.
+// Uma linha da lista da /busca (07/12/2026, quadro Y1Busca). Ativo: a logo, o
+// ticker com o nome ao lado em cinza, o que o papel é embaixo e, à direita, o
+// preço e a variação do dia. Página (calculadora, ranking, guia, tese): o
+// ícone num quadradinho creme, o título, o apoio e a seta. A pergunta feita
+// antes (recentes): o ícone azul.
+// A linha marcada (teclado ou mouse) ganha o fundo creme com o fio: é o mesmo
+// estado para os dois, então nunca há duas linhas acesas. A marcada mostra o
+// ↵ (o Enter abre ela).
+// O trecho que casou com a busca ganha o marca-texto azul (a régua do índice:
+// sem acento e sem caixa).
+// `data-sem-espiar` (03/11/2026): a busca é o "ir até o ativo"; o clique
+// navega direto, sem a janelinha de espiar.
 import type { BuscaItem } from '~/composables/useBuscaIndex'
 import { normBusca } from '~/utils/buscaRanking'
 
@@ -22,13 +20,18 @@ const props = defineProps<{
   ativo: boolean
   /** posição na lista, só para a cor do tile de letra */
   posicao: number
-  /** o que a pessoa digitou: o trecho que casa acende no nome */
+  /** o que a pessoa digitou: o trecho que casa ganha o marca-texto */
   termo?: string
+  /** o apoio no lugar do `sub` ("Aberta ontem") */
+  apoio?: string | null
 }>()
-const emit = defineEmits<{ (e: 'escolher'): void; (e: 'marcar'): void }>()
+const emit = defineEmits<{ (e: 'escolher', ev: MouseEvent): void; (e: 'marcar'): void }>()
 
 const capaFalhou = ref(false)
 const tile = computed(() => tileFor(props.item.ticker ?? props.item.titulo, null, props.posicao))
+const ehAtivo = computed(() => props.item.tipo === 'ativo' && !!props.item.ticker)
+const icone = computed(() => props.item.icone
+  ?? (props.item.tipo === 'tesouro' ? 'tesouro' : props.item.tipo === 'guia' ? 'livro' : props.item.tipo === 'pergunta' ? 'pergunta' : 'pagina'))
 
 /** O texto em trechos, com o primeiro que casa com o termo marcado. Letra a letra, a posição do original é a do normalizado. */
 function trechos(texto: string | undefined | null): { t: string; casa: boolean }[] {
@@ -47,7 +50,8 @@ function trechos(texto: string | undefined | null): { t: string; casa: boolean }
   ].filter((p) => p.t)
 }
 const titulo = computed(() => trechos(props.item.titulo))
-const sub = computed(() => trechos(props.item.sub))
+const sub = computed(() => (props.apoio != null ? [{ t: props.apoio, casa: false }] : trechos(props.item.sub)))
+const seta = computed(() => (props.item.dir === 'down' ? '▼' : '▲'))
 </script>
 
 <template>
@@ -55,106 +59,87 @@ const sub = computed(() => trechos(props.item.sub))
     :id="props.id"
     :to="props.item.href"
     data-sem-espiar
-    class="bl"
-    :class="{ 'bl--ativo': props.ativo }"
+    class="bln"
+    :class="{ 'bln--ativo': props.ativo, 'bln--pagina': !ehAtivo }"
     role="option"
     :aria-selected="props.ativo"
-    @click="emit('escolher')"
+    @click="emit('escolher', $event)"
     @mousemove="!props.ativo && emit('marcar')"
   >
     <NuAssetLogo
-      v-if="props.item.tipo === 'ativo' && props.item.ticker"
-      :ticker="props.item.ticker" :letter="props.item.ticker.charAt(0)"
+      v-if="ehAtivo"
+      :ticker="props.item.ticker!" :letter="props.item.ticker!.charAt(0)"
       :tile-bg="tile[0]" :tile-fg="tile[1]"
-      :size="40" :radius="12"
+      :size="36" :radius="10"
     />
-    <span v-else-if="props.item.tipo === 'tese'" class="bl__icone bl__icone--capa">
-      <img
-        v-if="props.item.imagem && !capaFalhou" :src="props.item.imagem" alt=""
-        loading="lazy" @error="capaFalhou = true"
-      >
+    <span v-else-if="props.item.tipo === 'tese' && props.item.imagem && !capaFalhou" class="bln__icone bln__icone--capa">
+      <img :src="props.item.imagem" alt="" loading="lazy" @error="capaFalhou = true">
     </span>
-    <span v-else class="bl__icone" aria-hidden="true">
-      <!-- Tesouro: o prédio; guia: o livro -->
-      <svg v-if="props.item.tipo === 'tesouro'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18M12 3l9 5H3z" /></svg>
-      <svg v-else width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" /></svg>
+    <span v-else class="bln__icone" :class="{ 'bln__icone--pergunta': props.item.tipo === 'pergunta' }" aria-hidden="true">
+      <BuscaIcone :nome="props.item.tipo === 'tese' ? 'tese' : icone" />
     </span>
 
-    <span class="bl__id">
-      <span v-if="props.item.tipo === 'ativo' && props.item.ticker" class="bl__titulo bl__titulo--tk"><span class="bl__tk">{{ props.item.titulo }}</span></span>
-      <span v-else class="bl__titulo" :class="{ 'bl__titulo--quebra': props.item.tipo !== 'ativo' }"><template v-for="(p, k) in titulo" :key="k"><span v-if="p.casa" class="bl__casa">{{ p.t }}</span><template v-else>{{ p.t }}</template></template></span>
-      <span v-if="props.item.sub" class="bl__sub"><template v-for="(p, k) in sub" :key="k"><span v-if="p.casa" class="bl__casa">{{ p.t }}</span><template v-else>{{ p.t }}</template></template></span>
+    <span class="bln__id">
+      <span class="bln__titulo">
+        <template v-for="(p, k) in titulo" :key="k"><mark v-if="p.casa" class="bln__casa">{{ p.t }}</mark><template v-else>{{ p.t }}</template></template>
+        <span v-if="ehAtivo && props.item.nome" class="bln__nome">{{ props.item.nome }}</span>
+      </span>
+      <span v-if="sub.length && sub[0]!.t" class="bln__sub"><template v-for="(p, k) in sub" :key="k"><mark v-if="p.casa" class="bln__casa">{{ p.t }}</mark><template v-else>{{ p.t }}</template></template></span>
     </span>
 
-    <span v-if="props.item.valor" class="bl__num">
-      <span class="bl__valor" :class="{ 'bl__valor--leve': props.item.tipo === 'guia' }">{{ props.item.valor }}</span>
-      <span
-        v-if="props.item.pct" class="bl__pct"
-        :class="props.item.dir === 'down' ? 'bl__pct--down' : 'bl__pct--up'"
-      >{{ props.item.pct }}</span>
+    <span v-if="props.item.valor && props.item.tipo !== 'guia'" class="bln__num">
+      <span class="bln__valor">{{ props.item.valor }}</span>
+      <span v-if="props.item.pct" class="bln__pct" :class="props.item.dir === 'down' ? 'bln__pct--down' : 'bln__pct--up'">{{ seta }} {{ props.item.pct }}</span>
     </span>
+    <BuscaIcone v-else-if="!ehAtivo" nome="chevron" :tamanho="16" class="bln__seta" />
+    <kbd v-if="props.ativo && ehAtivo" class="bln__kbd" aria-hidden="true">↵</kbd>
   </NuxtLink>
 </template>
 
 <style scoped>
-.bl {
-  display: flex; align-items: center; gap: 14px;
-  min-height: 68px; padding: 10px 12px; margin: 0 -12px;
-  border-radius: var(--nu-r-tile); color: var(--nu-ink); -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--nu-dur-rapida) var(--nu-ease-cor);
+.bln {
+  display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 14px; box-sizing: border-box;
+  border-radius: 14px; color: var(--nu-ink); -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--nu-dur-rapida) var(--nu-ease-cor), box-shadow var(--nu-dur-rapida) var(--nu-ease-cor);
 }
-.bl:hover { color: var(--nu-ink); }
-.bl--ativo { background: var(--nu-cream-2); }
-.bl:active { background: var(--nu-line-2); }
-.bl:focus-visible { outline-offset: 0; }
-/* o trecho que casou com a busca */
-.bl__casa { color: var(--nu-blue-text); }
-.bl__sub .bl__casa { font-weight: var(--nu-w-medio); }
+.bln--pagina { min-height: 56px; }
+.bln:hover { color: var(--nu-ink); }
+.bln--ativo { background: var(--bsc-marcada); box-shadow: inset 0 0 0 1px var(--nu-line-2); }
+.bln:active { background: var(--nu-band); }
+.bln:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -1px; }
 
-.bl__icone {
-  flex: none; width: 40px; height: 40px; border-radius: 12px; overflow: hidden;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--nu-cream-2); color: var(--nu-ink);
+.bln__icone {
+  width: 36px; height: 36px; flex: none; border-radius: 10px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; background: var(--bsc-tile); color: var(--nu-gray);
 }
-.bl--ativo .bl__icone:not(.bl__icone--capa) { background: var(--nu-white); }
-.bl__icone--capa { background: var(--nu-ink); }
-.bl__icone--capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bln--ativo .bln__icone:not(.bln__icone--pergunta):not(.bln__icone--capa) { background: var(--nu-white); }
+.bln__icone--pergunta { background: var(--bsc-marca); color: var(--nu-blue); }
+.bln__icone--capa { background: var(--nu-ink); }
+.bln__icone--capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-.bl__id { flex: 1; min-width: 0; }
-.bl__titulo {
-  display: block; font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); line-height: 1.3;
+.bln__id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bln__titulo {
+  font-size: 15px; font-weight: var(--nu-w-forte); letter-spacing: -0.005em; line-height: 1.3;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-/* o ticker na etiqueta carvão */
-.bl__titulo--tk { display: flex; overflow: visible; }
-.bl__tk {
-  display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: var(--nu-r-tag);
-  background: var(--nu-ink); color: var(--nu-white); font-size: 13.5px; font-weight: var(--nu-w-forte); letter-spacing: .04em; line-height: 1;
-}
-/* título de Tesouro, tese e guia é frase: quebra em até duas linhas em vez de
-   cortar o vencimento ("Tesouro IPCA+ com Juros Semestrais 2035") */
-.bl__titulo--quebra {
-  white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-}
-.bl__sub {
-  display: block; margin-top: 4px; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
+.bln__nome { margin-left: .3em; font-weight: var(--nu-w-texto); color: var(--nu-gray); }
+.bln__sub { font-size: 13px; color: var(--nu-gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bln__casa { background: var(--bsc-marca); color: var(--nu-ink); border-radius: 4px; padding: 0 1px; }
 
-.bl__num { flex: none; display: flex; align-items: center; gap: 10px; text-align: right; }
-.bl__valor { font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bl__valor--leve { color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-medio); }
-/* a variação do dia no selo de raio 8 */
-.bl__pct {
-  display: inline-flex; align-items: center; justify-content: flex-end; min-width: 68px; min-height: 28px; padding: 0 9px; border-radius: var(--nu-r-tag);
-  font-size: 14.5px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; white-space: nowrap;
+.bln__num { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.bln__valor { font-size: 15px; font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bln__pct { font-size: 12.5px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bln__pct--up { color: var(--nu-green-text); }
+.bln__pct--down { color: var(--nu-red-text); }
+.bln__seta { color: var(--bsc-chevron); transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
+.bln:hover .bln__seta, .bln--ativo .bln__seta { transform: translateX(2px); }
+.bln__kbd {
+  margin-left: 4px; font: inherit; font-size: 12px; font-weight: var(--nu-w-medio); line-height: 1; color: var(--nu-gray);
+  background: var(--nu-white); border-radius: 7px; padding: 3px 7px; box-shadow: 0 0 0 1px var(--nu-line-2), 0 1px 0 var(--nu-line-2);
 }
-.bl__pct--up { background: var(--nu-green-bg); color: var(--nu-green-text); }
-.bl__pct--down { background: var(--nu-red-bg); color: var(--nu-red-text); }
-@media (max-width: 480px) {
-  .bl { gap: 12px; }
-  .bl__num { flex-direction: column; align-items: flex-end; gap: 4px; }
-  .bl__pct { min-width: 0; min-height: 24px; padding: 0 7px; font-size: 13.5px; }
+@media (max-width: 1023px) {
+  .bln { gap: 12px; min-height: 56px; padding: 8px 12px; }
+  .bln__kbd { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .bl { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .bln, .bln__seta { transition: none; } }
 </style>

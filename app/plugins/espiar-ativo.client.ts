@@ -14,7 +14,7 @@
 import { tickerParaEspiar } from '~/utils/espiarAtivo'
 
 /** onde o cursor mágico NÃO pega (o mesmo corte do ChatSeletor.pedacoDe) */
-const FORA_DO_SELETOR = '.cpn, .cba, [aria-modal="true"], .nuh-wrap, .nut-wrap, .nsr-wrap, .esp'
+const FORA_DO_SELETOR = '.cpn, .cba, .ncv, [aria-modal="true"], .nuh-wrap, .nut-wrap, .nsr-wrap, .esp, .nmo-lado, .nmo-topo, .nmo-barra'
 /** um controle dentro do link (a estrela de seguir num cartão) segue sendo controle */
 const CONTROLE = 'button, input, select, textarea, label, [role="button"], [role="switch"]'
 

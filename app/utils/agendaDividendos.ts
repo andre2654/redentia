@@ -22,6 +22,7 @@ import { MONTH_LONG_PT, MONTHS_PT } from './format.ts'
 import { nomeDaEmpresa } from './nomeB3.ts'
 import { proximoPregao } from './pregao.ts'
 import { symbolShape } from './tickerClass.ts'
+import { PRECO_TETO_FICHA } from '../../server/data/preco-teto-lotes.ts'
 
 export const PATH_HUB = '/dividendos/agenda'
 export const TITULO_HUB = 'Agenda de dividendos'
@@ -114,6 +115,8 @@ export interface EventoAgenda {
   nome: string
   tipo: string
   valor: string
+  /** o valor do aviso, em reais por ação, cota ou BDR (a conta das 100 ações do exemplo) */
+  rate: number
   classe: ClasseAgenda
   pagamento: string
   pagamentoTexto: string
@@ -159,6 +162,12 @@ export interface PaginaMes {
   fonte: string
   faq: FaqAgenda[]
   outros: OutroMes[]
+  /** o dia da leitura dos avisos (fuso de São Paulo): a semana do topo e o "amanhã" saem dele */
+  hoje: string
+  /** "Quando paga, papel por papel" (D1Dividendos): até 6 papéis com página, do mais negociado ao menos */
+  destaques: EventoAgenda[]
+  /** o cartão das três datas: a Petrobras quando paga no mês, senão a ação mais negociada com data com */
+  exemplo: EventoAgenda | null
 }
 
 export interface CartaoMes {
@@ -468,6 +477,7 @@ function eventoDe(item: ItemBruto): EventoAgenda {
     nome,
     tipo: rotuloDoAviso(item.label),
     valor: `R$ ${nfValor.format(item.rate)}`,
+    rate: item.rate,
     classe: classeDe(item.type),
     pagamento: item.payment_date,
     pagamentoTexto: dataCurtaAgenda(item.payment_date),
@@ -507,14 +517,28 @@ function notaFonte(temDiaEx: boolean): string {
   return `${base} A data ex é o pregão seguinte à data com. O aviso informa a data com e não manda a data ex como campo. Fora de 2026 o calendário de negociação ainda não foi publicado pela B3, então a célula não chuta o dia.`
 }
 
-function faqDoMes(alvo: MesAlvo): FaqAgenda[] {
+function faqDoMes(alvo: MesAlvo, exemplo: EventoAgenda | null): FaqAgenda[] {
   const quando = `${alvo.nome} de ${alvo.ano}`
+  // D1Dividendos (07/12/2026): seis perguntas. As duas novas saem do aviso
+  // (a do papel só existe quando o papel paga no mês) ou da regra da data ex.
+  const doPapel: FaqAgenda[] = exemplo && exemplo.dataCom
+    ? [{
+        q: `Quando ${exemplo.ticker === 'PETR4' ? 'a Petrobras' : exemplo.nome} paga dividendos em ${alvo.nome}?`,
+        a: `${exemplo.ticker} tem ${tipoMinusculo(exemplo.tipo)} de ${exemplo.valor} por ${porUnidade(exemplo.classe)} com pagamento em ${dataLongaAgenda(exemplo.pagamento)}. A data com foi ${dataLongaAgenda(exemplo.dataCom)}${exemplo.dataEx ? ` e a data ex, ${dataLongaAgenda(exemplo.dataEx)}` : ''}. A página de proventos de ${exemplo.ticker} traz o histórico inteiro.`,
+        ...(exemplo.href ? { link: { texto: `página de proventos de ${exemplo.ticker}`, to: exemplo.href } } : {}),
+      }]
+    : []
   return [
     {
       q: 'O que é data com?',
       a: 'Data com é o último pregão em que ter o ativo dá direito ao provento anunciado. Data ex é o pregão seguinte, quando o ativo passa a ser negociado sem esse direito. O guia de data com e data ex explica as quatro datas. Nesta agenda, a data com é a que veio no aviso.',
       link: { texto: 'guia de data com e data ex', to: '/guias/data-com-e-data-ex' },
     },
+    {
+      q: 'Comprei na data ex. Recebo o provento?',
+      a: 'Não. Recebe quem tinha o papel no fechamento da data com. Quem compra na data ex ou depois fica fora daquele provento, e quem vende na data ex continua com o direito a ele.',
+    },
+    ...doPapel,
     {
       q: `A agenda de dividendos de ${quando} filtra por qual data?`,
       a: `Pela data de pagamento. Entra o provento cujo aviso marca o pagamento em ${quando}, mesmo que a data com tenha sido no mês anterior. A data com continua na linha. A fonte são os avisos de proventos da B3.`,
@@ -529,6 +553,76 @@ function faqDoMes(alvo: MesAlvo): FaqAgenda[] {
       a: 'Não. Ela organiza datas e valores informados nos avisos de proventos da B3. Não é recomendação de compra ou venda, nem análise de adequação ao seu perfil.',
     },
   ]
+}
+
+/** "Dividendo + JCP" → "dividendo + JCP" (a sigla fica). */
+export function tipoMinusculo(tipo: string): string {
+  return tipo.replace(/^([A-ZÀ-Ú])(?=[a-zà-ú])/, (m) => m.toLowerCase())
+}
+
+export function porUnidade(classe: ClasseAgenda): string {
+  if (classe === 'fii') return 'cota'
+  if (classe === 'bdr') return 'BDR'
+  return 'ação'
+}
+
+/** Volume financeiro do último pregão gravado (PRECO_TETO_FICHA); 0 quando o papel não está lá. */
+function volumeDe(ticker: string): number {
+  return PRECO_TETO_FICHA[ticker]?.volume ?? 0
+}
+
+/**
+ * "Quando paga, papel por papel": um provento por papel, só papel com página
+ * de proventos. Primeiro os que ainda vão pagar (pagamento de hoje em diante),
+ * depois os já pagos; dentro de cada grupo, do maior volume financeiro ao menor.
+ * Ações e FIIs se alternam quando há dos dois, como no quadro.
+ */
+export function destaquesDoMes(dias: DiaAgenda[], hoje: string, n = 6): EventoAgenda[] {
+  const porTicker = new Map<string, EventoAgenda>()
+  for (const dia of dias) {
+    for (const e of dia.eventos) {
+      if (!e.href || e.classe === 'outro') continue
+      const visto = porTicker.get(e.ticker)
+      // do papel fica o próximo pagamento (o primeiro de hoje em diante)
+      if (!visto || (visto.pagamento < hoje && e.pagamento >= hoje)) porTicker.set(e.ticker, e)
+    }
+  }
+  const ordem = (a: EventoAgenda, b: EventoAgenda) => {
+    const fa = a.pagamento >= hoje ? 0 : 1
+    const fb = b.pagamento >= hoje ? 0 : 1
+    return fa - fb || volumeDe(b.ticker) - volumeDe(a.ticker) || a.ticker.localeCompare(b.ticker)
+  }
+  // uma linha por empresa: PETR3 e PETR4 pagam o mesmo provento
+  const empresas = new Set<string>()
+  const todos = [...porTicker.values()].sort(ordem).filter((e) => {
+    const chave = e.nome.toLowerCase()
+    if (empresas.has(chave)) return false
+    empresas.add(chave)
+    return true
+  })
+  const acoes = todos.filter((e) => e.classe === 'acao')
+  const fiis = todos.filter((e) => e.classe === 'fii')
+  const bdrs = todos.filter((e) => e.classe === 'bdr')
+  // três ações e três FIIs quando há; o que faltar completa com o resto, na mesma ordem
+  const metade = Math.ceil(n / 2)
+  const escolha = [...acoes.slice(0, metade), ...fiis.slice(0, n - Math.min(metade, acoes.length))]
+  for (const e of [...acoes, ...fiis, ...bdrs]) {
+    if (escolha.length >= n) break
+    if (!escolha.includes(e)) escolha.push(e)
+  }
+  return escolha.slice(0, n)
+}
+
+/** O cartão das três datas: PETR4 quando paga no mês; senão a ação destacada com data com e data ex. */
+export function exemploDoMes(dias: DiaAgenda[], destaques: EventoAgenda[]): EventoAgenda | null {
+  const comDatas = (e: EventoAgenda) => !!e.dataCom && !!e.dataEx && !!e.href
+  for (const dia of dias) {
+    const petr = dia.eventos.find((e) => e.ticker === 'PETR4' && comDatas(e))
+    if (petr) return petr
+  }
+  return destaques.find((e) => e.classe === 'acao' && comDatas(e))
+    ?? destaques.find(comDatas)
+    ?? null
 }
 
 function resumoDe(alvo: MesAlvo, dias: DiaAgenda[]): OutroMes {
@@ -561,7 +655,12 @@ export function mesesPublicaveis(fontes: FontesAgenda): { alvo: MesAlvo, dias: D
 
 export function paginaDoMes(fontes: FontesAgenda, alvo: MesAlvo): PaginaMes | null {
   if (!mesCoberto(alvo, fontes)) return null
-  const dias = agrupar(itensDoMes(alvo, fontes))
+  // D1Dividendos: dentro do dia, o papel mais negociado primeiro (é o que
+  // fica à mostra com a lista fechada); empate segue a ordem do ticker
+  const dias = agrupar(itensDoMes(alvo, fontes)).map((d) => ({
+    ...d,
+    eventos: [...d.eventos].sort((a, b) => volumeDe(b.ticker) - volumeDe(a.ticker) || a.ticker.localeCompare(b.ticker)),
+  }))
   if (!dias.length) return null
   const total = dias.reduce((n, d) => n + d.eventos.length, 0)
   const contagens = contagensDe(dias)
@@ -570,6 +669,8 @@ export function paginaDoMes(fontes: FontesAgenda, alvo: MesAlvo): PaginaMes | nu
   const outros = mesesPublicaveis(fontes)
     .filter((m) => m.alvo.slug !== alvo.slug)
     .map((m) => resumoDe(m.alvo, m.dias))
+  const destaques = destaquesDoMes(dias, fontes.hoje)
+  const exemplo = exemploDoMes(dias, destaques)
   return {
     slug: alvo.slug,
     path: pathDoMes(alvo.slug),
@@ -584,8 +685,11 @@ export function paginaDoMes(fontes: FontesAgenda, alvo: MesAlvo): PaginaMes | nu
     contagens,
     nota: NOTA_CVM,
     fonte: notaFonte(temDiaEx),
-    faq: faqDoMes(alvo),
+    faq: faqDoMes(alvo, exemplo),
     outros,
+    hoje: fontes.hoje,
+    destaques,
+    exemplo,
   }
 }
 

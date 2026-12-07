@@ -84,8 +84,8 @@ test('turno só de reação: resposta válida, sem balão (nada a desenhar) e a 
   const fonte = readFileSync(new URL('../app/composables/useNuChat.ts', import.meta.url), 'utf8')
   assert.match(fonte, /if \(aplicarEventoDeForma\(a, perguntaDe\(a\), name, data\)\) return/)
   assert.match(fonte, /!live\.content && !live\.error && !temFormaParaDesenhar\(live\)/)
-  const painel = readFileSync(new URL('../app/components/chat/ChatPainel.vue', import.meta.url), 'utf8')
-  assert.match(painel, /m\.role === 'user' \|\| m\.content !== '' \|\| m\.error \|\| temFormaParaDesenhar\(m\)/)
+  const fio = readFileSync(new URL('../app/components/chat/ChatFio.vue', import.meta.url), 'utf8')
+  assert.match(fio, /m\.role === 'user' \|\| m\.content !== '' \|\| m\.error \|\| temFormaParaDesenhar\(m\)/)
 })
 
 test('botões e lista: conferidos, um OU outro, e o texto que volta ao tocar', () => {

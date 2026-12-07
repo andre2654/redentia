@@ -41,9 +41,11 @@ test('o banner reserva no rodapé a própria altura quando ele está visível', 
 })
 
 // Morava num teste do B2B, que saiu em 12/11/2026: é do layout padrão.
-test('no layout padrão o aviso de cookies fica abaixo do header, e não no rodapé', () => {
+// A moldura nova (07/12/2026): sem header, o aviso fica no alto da coluna de
+// conteúdo, depois da lateral e do topo fino do celular, antes do <main>.
+test('no layout padrão o aviso de cookies fica no alto da coluna, e não no rodapé', () => {
   const layout = readFileSync(new URL('../app/layouts/default.vue', import.meta.url), 'utf8')
   const padrao = layout.slice(layout.indexOf('<template>'), layout.lastIndexOf('</template>'))
-  assert.match(padrao, /<NuHeader\s*\/>[\s\S]*?<ConsentBanner\s*\/>[\s\S]*?<main>/)
+  assert.match(padrao, /<MolduraLateral\s*\/>[\s\S]*?<MolduraTopoCel\b[^>]*\/>[\s\S]*?<ConsentBanner\s*\/>[\s\S]*?<main>/)
   assert.doesNotMatch(padrao.slice(padrao.lastIndexOf('<NuFooter')), /ConsentBanner/)
 })

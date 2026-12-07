@@ -214,7 +214,8 @@ const scenarios: Record<string, ScenarioConfig> = {
 
 // remount por cenário (key = fullPath): SEO, FAQPage e seed sempre frescos
 // mesmo em navegação client-side entre cenários irmãos.
-definePageMeta({ key: (route) => route.fullPath })
+// Site novo (07/12/2026): o mesmo desenho da calculadora-mãe (CalcPaginaAzul).
+definePageMeta({ key: (route) => route.fullPath, azul: true, conversaPropria: true })
 
 const route = useRoute()
 const slug = String(route.params.scenario || '')
@@ -276,98 +277,92 @@ useHead({ link: [{ rel: 'prev', href: '/calculadora/juros-compostos' }] })
 </script>
 
 <template>
-  <div>
-    <!-- ============ Hero do cenário (texto verbatim, visual Nu) ============ -->
-    <section class="jcs__hero">
-      <NuTrilha :crumbs="trilha" class="jcs__trilha" />
-      <div class="jcs__status">
-        <span class="jcs__live"><span class="jcs__live-dot" /> Simulador ao vivo</span>
-        <span aria-hidden>·</span>
-        <span>Atualizado {{ lastUpdatedText }}</span>
-        <span aria-hidden>·</span>
-        <NuxtLink to="/calculadora/juros-compostos" class="jcs__back">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-          Calculadora de Juros Compostos
-        </NuxtLink>
-      </div>
-      <p class="jcs__eyebrow nu-eyebrow"><MarcaCorte /><span>Cenário · Juros Compostos</span></p>
-      <h1 class="jcs__h1">{{ scenario.h1 }}</h1>
-      <p class="jcs__lead">{{ scenario.answerFirst }}</p>
-      <ul class="jcs__chips">
-        <li v-for="badge in scenario.badges" :key="badge.label">
-          <span class="jcs__chip-dot" :style="badge.color ? { background: badge.color } : undefined" />
-          {{ badge.label }}
-        </li>
-      </ul>
-    </section>
-
-    <!-- ============ Calculadora pré-preenchida (design) ============ -->
-    <CalcCompoundSection :seed="seed" section-id="juros">
+  <div class="jcs">
+    <!-- ============ O cenário no azul: o H1 de sempre, a resposta e a conta pré-preenchida ============ -->
+    <CalcCompoundSection :seed="seed" section-id="juros" :trilha="trilha">
+      <template #h1>{{ scenario.h1 }}</template>
+      <template #apoio>{{ scenario.answerFirst }}</template>
       <template #title>Juros compostos.</template>
     </CalcCompoundSection>
 
-    <!-- ============ Outros cenários populares (banda centrada do design) ============ -->
-    <CalcBand v-revelar tone="cream" title="Outros cenários populares">
-      <template #dek>
-        <p>Compare diferentes simulações lado a lado, basta clicar e a calculadora carrega já preenchida com os valores do cenário.</p>
-      </template>
-      <div class="jcs__scenarios">
-        <NuxtLink
-          v-for="rel in relatedScenarios"
-          :key="rel.slug"
-          :to="`/calculadora/juros-compostos/${rel.slug}`"
-          class="jcs__scenario"
-        >
-          <span class="jcs__scenario-label">{{ rel.h1 }}</span>
-          <span class="jcs__scenario-sub">{{ rel.preview }}</span>
-        </NuxtLink>
-      </div>
-    </CalcBand>
-
-    <!-- ============ Conteúdo educacional (split: título gigante + prosa, texto verbatim) ============ -->
-    <CalcSplit v-revelar tone="white">
-      <template #title>{{ scenario.eduH2 }}</template>
-      <div class="jcs__prose">
-        <div v-for="block in scenario.eduBlocks" :key="block.h3">
-          <h3 class="jcs__sub">{{ block.h3 }}</h3>
-          <p v-for="(p, i) in block.paragraphs" :key="i">{{ p }}</p>
+    <div class="cpa-corpo">
+      <!-- ============ Outros cenários populares, à vista ============ -->
+      <section class="cpa-secao cpa-secao--perto">
+        <h2 class="cpa-h2">Outros cenários populares</h2>
+        <div class="cpa-dek">
+          <p>Compare diferentes simulações lado a lado, basta clicar e a calculadora carrega já preenchida com os valores do cenário.</p>
         </div>
+        <div class="cpa-fichas">
+          <NuxtLink
+            v-for="rel in relatedScenarios"
+            :key="rel.slug"
+            :to="`/calculadora/juros-compostos/${rel.slug}`"
+            class="cpa-ficha"
+          >
+            <span class="cpa-ficha__titulo">{{ rel.h1 }}</span>
+            <span class="cpa-ficha__sub">{{ rel.preview }}</span>
+          </NuxtLink>
+        </div>
+      </section>
+
+      <!-- ============ O texto do cenário: fechado, com o mesmo H2 e os mesmos H3 ============ -->
+      <div class="cpa-sanfonas">
+        <CalcSplit sanfona>
+          <template #title>{{ scenario.eduH2 }}</template>
+          <div class="jcs__prose">
+            <div v-for="block in scenario.eduBlocks" :key="block.h3">
+              <h3 class="jcs__sub">{{ block.h3 }}</h3>
+              <p v-for="(p, i) in block.paragraphs" :key="i">{{ p }}</p>
+            </div>
+          </div>
+        </CalcSplit>
       </div>
-    </CalcSplit>
 
-    <!-- ============ FAQ (anatomia EXATA do design: banda creme, cards brancos, pill IA) ============ -->
-    <CalcSplit v-revelar tone="cream" wide>
-      <template #title>Perguntas frequentes sobre este cenário</template>
-      <template #left>
-        <CalcPerguntarIa />
-      </template>
-      <NuFaqAccordion :key="slug" :items="scenario.faq" surface="white" />
-    </CalcSplit>
+      <CalcPerguntas :key="slug" :items="scenario.faq">
+        <template #titulo>Perguntas frequentes sobre este cenário</template>
+      </CalcPerguntas>
 
-    <NuVejaTambem :links="veja" />
+      <NuVejaTambem :links="veja" class="cpa-fim" />
 
-    <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
-    <CalcFaixaCta
-      titulo="Quer mais controle sobre seus investimentos?"
-      texto="Cadastre-se na Aportou e acompanhe sua carteira com análises em tempo real e IA."
-      :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=juros-cenario' }"
-      :secundario="{ label: 'Voltar para a calculadora', to: '/calculadora/juros-compostos' }"
-    />
+      <CalcFaixaCta
+        class="cpa-final"
+        titulo="Quer mais controle sobre seus investimentos?"
+        texto="Cadastre-se na Aportou e acompanhe sua carteira com análises em tempo real e IA."
+        :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=juros-cenario' }"
+        :secundario="{ label: 'Voltar para a calculadora', to: '/calculadora/juros-compostos' }"
+      />
+
+      <!-- o pé: o que morava no topo do cenário (o selo, a data, a volta e os selos dos números) -->
+      <footer class="cpa-pe jcs__pe">
+        <p class="jcs__eyebrow">Cenário · Juros Compostos</p>
+        <div class="jcs__status">
+          <span class="jcs__live"><span class="jcs__live-dot" /> Simulador ao vivo</span>
+          <span aria-hidden="true">·</span>
+          <span>Atualizado {{ lastUpdatedText }}</span>
+          <span aria-hidden="true">·</span>
+          <NuxtLink to="/calculadora/juros-compostos" class="jcs__back">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+            Calculadora de Juros Compostos
+          </NuxtLink>
+        </div>
+        <ul class="jcs__chips">
+          <li v-for="badge in scenario.badges" :key="badge.label">
+            <span class="jcs__chip-dot" :style="badge.color ? { background: badge.color } : undefined" />
+            {{ badge.label }}
+          </li>
+        </ul>
+      </footer>
+    </div>
   </div>
 </template>
 
 <style scoped>
-/* ——— hero ——— */
-/* Aportou (11/11/2026): creme da página, eyebrow com o corte, selos de raio 8 */
-.jcs__trilha { margin: 0 0 8px; }
-.jcs__hero {
-  background: var(--nu-page);
-  padding: clamp(48px, 6.5vw, 88px) max(clamp(22px, 5.5vw, 80px), calc((100% - 1240px) / 2)) clamp(40px, 5vw, 64px);
-  animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both;
-}
+/* ——— o pé do cenário: o selo, a data, a volta e os números do cenário ——— */
+.jcs__pe { display: flex; flex-direction: column; gap: 12px; padding-top: 24px; border-top: 1px solid var(--nu-cream-line); }
+.jcs__eyebrow { margin: 0; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-medio); }
 .jcs__status {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); margin-bottom: 22px;
+  color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto);
 }
 .jcs__live { display: inline-flex; align-items: center; gap: 8px; color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 .jcs__live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--nu-green); flex-shrink: 0; }
@@ -380,50 +375,22 @@ useHead({ link: [{ rel: 'prev', href: '/calculadora/juros-compostos' }] })
 }
 .jcs__back:hover { box-shadow: inset 0 0 0 1.5px var(--nu-ink); color: var(--nu-ink); }
 .jcs__back:active { transform: scale(.98); }
-.jcs__eyebrow { margin: 0; }
-.jcs__h1 {
-  margin: 18px 0 0; color: var(--nu-ink);
-  font-size: clamp(34px, 4.6vw, 64px); font-weight: var(--nu-w-display);
-  letter-spacing: -0.035em; line-height: 1.02; max-width: 1080px;
-}
-.jcs__lead {
-  color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto);
-  line-height: 1.45; margin: 20px 0 0; max-width: 840px;
-}
-.jcs__chips { list-style: none; display: flex; gap: 10px; flex-wrap: wrap; margin: 26px 0 0; padding: 0; }
+.jcs__back:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
+.jcs__chips { list-style: none; display: flex; gap: 8px; flex-wrap: wrap; margin: 0; padding: 0; }
 .jcs__chips li {
   display: inline-flex; align-items: center; gap: 8px;
   background: var(--nu-cream-2); border-radius: var(--nu-r-tag);
-  padding: 6px 11px; color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio);
+  padding: 6px 11px; color: var(--nu-ink); font-size: 13.5px; font-weight: var(--nu-w-medio);
 }
 .jcs__chip-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--nu-blue); flex-shrink: 0; }
 
-/* ——— cenários relacionados (grid de tiles do exemplar: jc__scenarios) ——— */
-.jcs__scenarios {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 10px; margin-top: clamp(24px, 3.5vw, 36px);
-}
-.jcs__scenario {
-  background: var(--nu-white); box-shadow: var(--nu-shadow-branco); border-radius: var(--nu-r-tile); padding: 16px 18px;
-  display: flex; flex-direction: column; gap: 3px;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.jcs__scenario:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.jcs__scenario:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-.jcs__scenario:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.jcs__scenario-label { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: -.1px; }
-.jcs__scenario-sub { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
-
-/* ——— prosa da coluna direita (bandas split do design: jc__prose) ——— */
+/* ——— a prosa do cenário, dentro da sanfona ——— */
 .jcs__prose p {
-  margin: 0 0 16px; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto);
+  margin: 0 0 16px; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto);
   line-height: 1.7;
 }
 .jcs__prose p:last-child { margin-bottom: 0; }
-
-/* ——— sub-heading dentro da prosa (exemplar: jc__sub) ——— */
 .jcs__sub { margin: clamp(24px, 3vw, 34px) 0 0; color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: -.3px; }
 .jcs__sub + p { margin-top: 10px; }
 .jcs__prose > div:first-child .jcs__sub { margin-top: 0; }
-
 </style>

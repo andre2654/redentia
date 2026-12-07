@@ -1,34 +1,61 @@
 <script setup lang="ts">
-// Faixa contextual (PR-R6): páginas que declaram seções (useSectionRail) trocam
-// o ticker "Mercado agora" por um rail de seções; todo o resto mantém o ticker,
-// automático. Ver useSectionRail.ts p/ a nota de SSR (rail entra na hidratação).
+// A MOLDURA NOVA (07/12/2026, o dono aprovou o redesenho do site inteiro no
+// canvas e mandou levar a tudo: "faça pra tudo já"). Uma moldura só para o site
+// todo ("A regra do formato"): no computador, a lateral creme com a marca, a
+// busca, o menu curto e o resumo de quem vê (MolduraLateral); no celular, o topo
+// fino e a barra de baixo com Início, Carteira, Explorar e WhatsApp. Saíram o
+// header com os menus Ferramentas e Informações (NuHeader), a régua do mercado
+// (NuMarketTicker) e a barra de pergunta flutuante (ChatBarra): a conversa mora
+// DENTRO da página agora (NuConversa). Contrato: docs/aportou/moldura-nova.md.
+//
+// O que a página pode declarar (definePageMeta):
+//   azul: true            a página abre com o NuAzul: no celular o topo fino vai
+//                         por cima dele, em branco (o azul sobe até o alto)
+//   conversaPropria: true a página põe a NuConversa onde quer; sem isso, a
+//                         moldura põe uma de uma linha no fim do conteúdo,
+//                         antes do rodapé (nenhuma página fica sem a pergunta)
+// As duas são lidas da rota (route.meta), que existe antes do layout desenhar:
+// o HTML do servidor e a hidratação saem iguais.
+//
+// Faixa contextual (PR-R6): as páginas que declaram seções (useSectionRail)
+// continuam com o rail de seções, agora no alto da coluna de conteúdo.
+import { barraVisivel } from '~/utils/chat-painel'
+
 const railSections = useState<RailState | null>('nu:section-rail', () => null)
-// 24/11 (o dono: "tirar esse carrossel ali e passar para dentro do scroll"): o Início logado e a /carteira nova
-// dispensam a faixa presa embaixo do topo e mostram o mesmo conteúdo dentro da página. A decisão é DAQUI, pela rota e
-// pela sessão: o layout é desenhado antes da página, e um aviso vindo dela chegava tarde (a faixa saía no HTML do
-// servidor e sumia na hidratação). Na /carteira antiga a faixa das seções (railSections) continua valendo.
 const route = useRoute()
-const { isAuthenticated } = useAuthState()
-const semFaixa = computed(() => route.path === '/carteira' || (route.path === '/' && isAuthenticated.value))
+const painel = useChatPainel()
+const sobreAzul = computed(() => route.meta.azul === true)
+// a conversa de reserva: fora do login, do quiz e da /busca (a regra da barra antiga), e só se a página não pôs a dela
+const conversaDaMoldura = computed(() => route.meta.conversaPropria !== true && barraVisivel(route.path, false) && !painel.aberto.value)
 </script>
 
 <template>
-  <div class="nu-shell">
-    <NuHeader />
-    <!-- Aviso de cookies no fluxo, abaixo do header: não cobre a marca
-         nem o hero do ativo. -->
-    <ConsentBanner />
-    <NuSectionRail v-if="railSections" />
-    <NuMarketTicker v-else-if="!semFaixa" />
-    <!-- A faixa do recado do André (26/10/2026, pedido do dono): abre a
-         janela NuRecado e some sozinha na data do recado. -->
-    <NuRecadoFaixa />
-    <main>
-      <slot />
-    </main>
-    <!-- Sem o convite da newsletter antes do rodapé (02/11/2026, dono: "remova
-         isso, porque já tem no footer"): a assinatura semanal fica no rodapé. -->
-    <NuFooter />
+  <div class="nu-shell nmo" :class="{ 'nmo--azul': sobreAzul }">
+    <MolduraLateral />
+    <div class="nmo__coluna">
+      <!-- o topo fino do celular; nas páginas com azul ele vai por cima do azul, logo acima do <main> -->
+      <MolduraTopoCel v-if="!sobreAzul" />
+      <!-- Aviso de cookies no fluxo, no alto da coluna: não cobre a marca nem a lateral. -->
+      <ConsentBanner />
+      <NuSectionRail v-if="railSections" />
+      <!-- A faixa do recado do André (26/10/2026, pedido do dono): abre a
+           janela NuRecado e some sozinha na data do recado. -->
+      <NuRecadoFaixa />
+      <div class="nmo__palco">
+        <MolduraTopoCel v-if="sobreAzul" sobre-azul />
+        <main>
+          <slot />
+        </main>
+      </div>
+      <div v-if="conversaDaMoldura" class="nmo__conversa">
+        <NuConversa variante="linha" />
+      </div>
+      <!-- O rodapé fica dentro da coluna: ele carrega os links que o Google
+           segue (calculadoras, recursos, empresa). Sem o convite da newsletter
+           antes dele (02/11/2026, dono: "já tem no footer"). -->
+      <NuFooter />
+    </div>
+    <MolduraBarraCel />
     <!-- Sem modal de anúncio: o NuMcpPromo (o pop-up que abria 5 s depois de
          entrar) saiu de vez em 15/10/2026, a pedido do dono. Não remonte
          anúncio por cima da página sem decisão dele. -->
@@ -49,11 +76,10 @@ const semFaixa = computed(() => route.path === '/carteira' || (route.path === '/
          nasceu e depois do recado; ?converse=1 abre sempre. As travas estão em
          utils/converse.ts e utils/convites.ts. -->
     <NuConverse />
-    <!-- O chat em painel (02/11/2026, pedido do dono): a barra de pergunta no pé
-       de toda página, o painel à direita e o cursor mágico que mostra pedaços
-       da página à Redentia. Os três são position: fixed (o clip do shell não
-       os prende); o shell encolhe ao lado do painel (ChatPainel). -->
-    <ChatBarra />
+    <!-- O chat em painel (02/11/2026): o painel à direita e o cursor mágico que
+         mostra pedaços da página à Aportou. A pergunta nasce na NuConversa da
+         página (a barra flutuante ChatBarra saiu com a moldura nova); o painel
+         fica solto por cima da página, que não encolhe (X1ChatPainel). -->
     <ChatPainel />
     <ChatSeletor />
     <!-- A janelinha de espiar ativo (03/11/2026, pedido do dono): o clique num
@@ -68,7 +94,23 @@ const semFaixa = computed(() => route.path === '/carteira' || (route.path === '/
 
 <style scoped>
 /* overflow-x: CLIP (não hidden) — hidden transforma o shell em scroll
-   container e mata o position:sticky do ticker; clip corta igual sem isso. */
-.nu-shell { min-height: 100vh; background: var(--nu-page); overflow-x: clip; display: flex; flex-direction: column; }
+   container e mata o position:sticky da lateral; clip corta igual sem isso. */
+.nu-shell { min-height: 100vh; background: var(--nu-page); overflow-x: clip; display: flex; align-items: stretch; }
+.nmo__coluna {
+  /* a coluna de conteúdo: 1080 no máximo, 48px de respiro dos lados no computador
+     (o quadro), 20 no celular. --nu-coluna é a margem que as seções antigas já usam. */
+  --nu-coluna: max(clamp(20px, 4vw, 48px), calc((100% - 1080px) / 2));
+  position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column;
+}
+/* o palco segura o topo fino que vai por cima do azul (position: absolute) */
+.nmo__palco { position: relative; flex: 1; display: flex; flex-direction: column; }
 main { flex: 1; }
+.nmo__conversa { padding: 40px var(--nu-coluna) 56px; }
+@media (max-width: 1023px) {
+  /* a barra de baixo é fixa: a coluna desconta a altura dela, e o fim da página não fica embaixo */
+  .nmo__coluna { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  /* o topo fino vai por cima do azul: o NuAzul reserva o espaço dele */
+  .nmo--azul .nmo__coluna { --nmo-sobre-azul: 56px; }
+  .nmo__conversa { padding: 28px var(--nu-coluna) 40px; }
+}
 </style>

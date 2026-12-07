@@ -12,6 +12,8 @@ import {
   ACOES_DIV_TITLE,
 } from '~/content/seo/acoes-dividendos'
 import { spISODate } from '~/utils/format'
+
+definePageMeta({ azul: true, conversaPropria: true })
 import {
   passaNoFiltro,
   resultadoVazio,
@@ -93,15 +95,22 @@ const faixasDy = [
 
 <template>
   <div class="adv">
-    <NuPageHero eyebrow="Dividendos" :subtitle="ACOES_DIV_SUBTITLE">
-      <template #title>{{ ACOES_DIV_H1 }}</template>
-      <div class="adv__atalhos">
-        <NuLinkSeta to="/acoes-que-pagam-dividendos-mensais">Pagamentos em 10 meses ou mais</NuLinkSeta>
-        <NuLinkSeta to="/dividendos/agenda">Agenda de dividendos</NuLinkSeta>
-        <NuLinkSeta to="/calculadora/ir-dividendos-jcp">IR sobre dividendos e JCP</NuLinkSeta>
-        <NuLinkSeta to="/ranking/maiores-dividend-yield">Ranking de dividend yield</NuLinkSeta>
-      </div>
-    </NuPageHero>
+    <!-- D1Dividendos (07/12/2026): o topo azul das páginas de dividendos, com
+         o número de ações do ranking e os atalhos de antes em pílulas -->
+    <DividendosTopo
+      rotulo="Ações que pagam dividendos"
+      :trilha="[{ rotulo: 'Início', to: '/' }, { rotulo: 'Dividendos', to: '/dividendos/agenda' }, { rotulo: 'Ações que pagam' }]"
+      :titulo="ACOES_DIV_H1"
+      :subtitulo="ACOES_DIV_SUBTITLE"
+      :numero="pacote.rankingTotal ? { valor: String(pacote.rankingTotal), legenda: 'ações da B3 com dividend yield de 12 meses' } : null"
+      :atalhos="[
+        { to: '/acoes-que-pagam-dividendos-mensais', rotulo: 'Pagamentos em 10 meses ou mais' },
+        { to: '/dividendos/agenda', rotulo: 'Agenda de dividendos' },
+        { to: '/calculadora/ir-dividendos-jcp', rotulo: 'IR sobre dividendos e JCP' },
+        { to: '/ranking/maiores-dividend-yield', rotulo: 'Ranking de dividend yield' },
+      ]"
+      :conversa="{ exemplos: ['Quais ações pagaram em mais meses?', 'DY alto é sempre bom?'], sugestoes: [{ texto: 'O que é dividend yield?', icone: 'rankings' }, { texto: 'Quando sai o próximo provento?', icone: 'calendario' }] }"
+    />
 
     <CalcBand tone="white" title="Ranking por dividend yield de 12 meses">
       <template #dek>

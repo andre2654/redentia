@@ -160,3 +160,44 @@ a:hover { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* Só para o leitor de tela (a moldura nova, 07/12/2026): o texto existe no DOM
+   e não ocupa lugar. As peças antigas têm a sua cópia local (.bno__sr, .haf__sr). */
+.nu-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ——— A moldura nova (07/12/2026): as entradas do bloco azul e da conversa ———
+   Os keyframes dos quadros (t4in, t4num, t4draw, t4pop, t4pulse, t4glow, t4tick; cvspin,
+   cvblink, cvswap, cvsend), com prefixo para não colidir. As classes .nu-t4-* e
+   .nu-cv-* são as dos quadros, com a mesma curva e o mesmo tempo; o atraso vem de
+   quem usa (style="animation-delay: .45s"). Tudo é CSS que começa no load: o
+   conteúdo sai pronto no HTML do servidor, sem esperar observador nenhum.
+   Movimento reduzido: nada anda, tudo aparece no lugar. */
+@keyframes nu-t4in { from { opacity: 0; transform: translateY(8px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes nu-t4num { from { opacity: 0; transform: translateY(14px) scale(.985); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes nu-t4draw { from { clip-path: inset(-20px 100% -20px 0); } to { clip-path: inset(-20px 0 -20px 0); } }
+@keyframes nu-t4fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nu-t4pop { from { opacity: 0; transform: translateY(6px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes nu-t4pulse { 0% { transform: scale(1); opacity: .6; } 70% { transform: scale(3.4); opacity: 0; } 100% { transform: scale(3.4); opacity: 0; } }
+@keyframes nu-t4glow { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: .95; transform: scale(1.06); } }
+@keyframes nu-t4tick { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes nu-cvspin { to { transform: rotate(1turn); } }
+@keyframes nu-cvblink { 0%, 48% { opacity: 1; } 52%, 100% { opacity: 0; } }
+@keyframes nu-cvswap { 0%, 27% { transform: translateY(0); } 33%, 60% { transform: translateY(-25%); } 66%, 93% { transform: translateY(-50%); } 100% { transform: translateY(-75%); } }
+@keyframes nu-cvsend { 0%, 100% { box-shadow: 0 8px 18px -8px rgba(37, 99, 235, .8), 0 0 0 0 rgba(37, 99, 235, .28); } 60% { box-shadow: 0 8px 18px -8px rgba(37, 99, 235, .8), 0 0 0 7px rgba(37, 99, 235, 0); } }
+.nu-t4-in { animation: nu-t4in .9s cubic-bezier(.2, .8, .2, 1) both; }
+.nu-t4-num { animation: nu-t4num 1.1s cubic-bezier(.2, .8, .2, 1) .1s both; }
+.nu-t4-draw { animation: nu-t4draw 2.4s linear .6s both; }
+.nu-t4-fade { animation: nu-t4fade 1s ease both; }
+.nu-t4-pop { animation: nu-t4pop .55s cubic-bezier(.2, .8, .2, 1) both; }
+.nu-t4-pulse { animation: nu-t4pulse 2.4s cubic-bezier(.2, .8, .2, 1) 3.2s infinite; }
+.nu-t4-glow { animation: nu-t4glow 6s ease-in-out infinite; }
+/* os tracinhos que sobem do pé (a régua do R1Rankings); o atraso de cada um vem de quem usa */
+.nu-t4-tick { transform-origin: 50% 100%; animation: nu-t4tick .5s cubic-bezier(.2, .8, .2, 1) both; }
+.nu-cv-spin { animation: nu-cvspin 7s linear infinite; }
+.nu-cv-caret { animation: nu-cvblink 1.05s steps(1) infinite; }
+.nu-cv-swap { animation: nu-cvswap 10s cubic-bezier(.2, .8, .2, 1) 1.2s infinite; }
+.nu-cv-send { animation: nu-cvsend 2.6s ease-in-out 2.8s infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .nu-t4-in, .nu-t4-num, .nu-t4-draw, .nu-t4-fade, .nu-t4-pop, .nu-t4-pulse, .nu-t4-glow, .nu-t4-tick,
+  .nu-cv-spin, .nu-cv-caret, .nu-cv-swap, .nu-cv-send { animation: none !important; }
+}

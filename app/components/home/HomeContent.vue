@@ -1,109 +1,115 @@
 <script setup lang="ts">
-// A home `/` (31/10/2026, refeita a pedido do dono: "pense sobre tudo isso
-// como um especialista de produto da Apple"; "a home precisa fazer mais
-// sentido e ser mais ÚTIL; hoje ela tem muita informação que quase ninguém
-// usa"). O conceito é o dos apps: a pessoa não precisa saber de tudo nem se
-// preocupar. Menos seções, cada uma com um trabalho só, e uma ação só na
-// página (a chamada para o /assinar).
-//
-// Quem chega e o que vê primeiro:
-//  - visitante: quase sempre gente que buscou "redentia" (84% dos cliques do
-//    Google na home, GSC de 90 dias até 28/10/2026). Vê o que a Redentia é
-//    (a frase dos 2.000 cenários), a chamada e os três aparelhos; depois o
-//    porquê (três cartões), o mercado de hoje, o que é grátis, o FAQ e a
-//    chamada de novo.
-//  - logado: a resposta do dia, numa frase, como no app (HomeAgoraFrase); os
-//    ativos que segue (SeguirFaixa, o uso mais comum entre os logados:
-//    21% seguem um ativo, 4% têm carteira); o mercado; o que é grátis; o FAQ.
-//    Sem carteira, vê também os três cartões: é o passo que falta.
-//
-// A ordem, de cima para baixo:
-//   visitante  HomeHeroVisitante → HomeComoFunciona → HomeOQueNaoE → HomeBolsa → HomeRankings → HomeMais → FAQ → HomeFecho
-//   logado     HomeAgoraFrase (o dia numa frase, o gráfico de 12 meses e três números) → SeguirFaixa → [HomeComoFunciona → HomeOQueNaoE, sem carteira ou sem assinatura] → HomeMais → FAQ
-// SEO fica na página (index.vue): o head não varia por sessão.
-//
-// Aportou (11/11/2026): a mesma home, com a personalidade da marca nova. As
-// seções alternam o fundo e nenhuma é branca de ponta a ponta:
-//   herói (carvão ao preto do palco) → como funciona (creme da página) → o que
-//   a Aportou não é (sálvia) → a bolsa (carvão) → rankings (faixa quente) →
-//   de graça (creme) → FAQ (faixa quente) → o fecho (painel azul sobre o creme)
-// Do quadro Home entrou uma peça só, o "O que a Aportou não é" com o cartão
-// "SEUS DADOS" (HomeOQueNaoE), depois do "como funciona", para quem ainda vai
-// conectar a carteira. Planos, fatos e o cartão "PERGUNTE À IA" do quadro
-// trazem números de exemplo e não entraram.
-//
-// Robustez (11/11/2026, docs/aportou/robustez.md): toda seção abaixo da dobra
-// entra com o v-revelar (dentro de cada peça; aqui, as duas colunas do FAQ),
-// respira no ritmo de seção do sistema (72 a 128 px) e usa a coluna de 1.240
-// (--nu-coluna), a mesma em todas.
+// O Início (`/`) na moldura nova (ZHomeLogada e ZHomeVisitante, 07/12/2026).
+// Uma tela por perfil da moldura (useMoldura().perfil), sempre com o topo azul e
+// a caixa de conversa encaixada (HomeAzul):
+//  - quem assina e tem carteira: os três cartões do dia (HomeCarteiraCartoes:
+//    Pede a sua atenção, Quem mexeu hoje, Proventos) e a linha do pregão no pé.
+//    A home antiga (a frase do dia, o gráfico de 12 meses, os fatos) saiu daqui:
+//    a tela é a do quadro;
+//  - visitante e conta sem assinatura: as portas do site (HomeAbertoCartoes:
+//    calculadora de preço teto, proventos da semana, rankings e o filme) e, em
+//    texto, o que a Aportou é, as ferramentas e as perguntas (HomeSobre). O que a
+//    home de antes dizia e o quadro não mostra fica numa sanfona fechada no fim
+//    (o texto que o Google lê não some). Conta sem assinatura não vê carteira
+//    nenhuma (veto do dono): o botão do azul vira o convite do teste;
+//  - entrou e a assinatura não chegou ('carregando'): esqueleto dos cartões.
+// O snapshot da assinatura não entra no HTML do servidor (a borda cacheia a
+// página): quem entrou sai do servidor como 'carregando'. O Google vê a do
+// visitante. SEO (title, metas, WebSite, BreadcrumbList) fica na página
+// (index.vue); o FAQPage sai daqui, uma vez, para todo perfil.
+import { avisosLiberados } from '~/utils/carteiraVisao'
+import { estadoDoPregao } from '~/utils/pregao'
+
 const { isAuthenticated, clearSession } = useAuthState()
+const { perfil } = useMoldura()
+const assinatura = useAssinatura()
+const aviso = useAvisoDaCarteira()
+// os onMounted antes de qualquer await (senão não registram)
+const agora = ref<Date | null>(null)
+onMounted(() => {
+  agora.value = new Date()
+  if (isAuthenticated.value) void assinatura.carregar()
+})
+
+useFaqSchema(MERCADO_FAQS)
 
 // resumo da carteira (só logado; anônimo não dispara fetch). Token morto
-// (401/403) → limpa a sessão AQUI e a página inteira volta para o conteúdo
-// do visitante na mesma resposta SSR.
+// (401/403) → limpa a sessão AQUI e a página volta para a do visitante na mesma
+// resposta SSR. Sem assinatura, o /portfolio responde 402 e o resumo é null.
 const resumoData = isAuthenticated.value ? await useCarteiraResumo() : null
 if (resumoData?.data.value?.unauthenticated) {
   clearSession() // Set-Cookie de limpeza sai na própria resposta SSR
 }
 const resumo = computed(() =>
   resumoData?.data.value && !resumoData.data.value.unauthenticated ? resumoData.data.value : null)
-const semCarteira = computed(() => !isAuthenticated.value || resumo.value?.state === 'connect')
-// quem tem conta e não assina também lê o "como funciona" (o snapshot da
-// assinatura chega pelo cliente, carregado pelo HomeAgoraFrase)
-const assinatura = useAssinatura()
-// logado, a régua do mercado sai de baixo do topo (layouts/default.vue) e entra na página (HomeAgoraFrase)
-const mostrarComoFunciona = computed(() =>
-  semCarteira.value || (assinatura.carregado.value && !assinatura.assinante.value))
+
+/** a tela da carteira: quem assina e tem carteira conectada */
+const daCarteira = computed(() => perfil.value === 'assinante' && resumo.value?.state === 'patrimonio')
+/** a tela aberta: visitante, conta sem assinatura e quem assina sem banco conectado */
+const aberta = computed(() => perfil.value === 'visitante' || perfil.value === 'conta' || (perfil.value === 'assinante' && !daCarteira.value))
+
+// os avisos do motor da carteira: só no cliente, para quem assina e tem carteira
+watch(daCarteira, (sim) => { if (sim && import.meta.client) void aviso.consultar({ comItens: true }) }, { immediate: true })
+// a regra da carteira: nada antes das 10h de um dia de pregão (avisosLiberados)
+const liberado = computed(() => !!agora.value && avisosLiberados(estadoDoPregao(agora.value).estado))
+const pontos = computed(() => (liberado.value ? aviso.itens.value : null))
+
+// a linha do pé: de qual pregão são os preços (o dia do preço da carteira; fora dela, o do Ibovespa)
+const { bolsa } = await useBolsaDoDia()
+const diaDoPreco = computed(() => (daCarteira.value ? resumo.value?.dia?.priceDate : null) ?? bolsa.value?.ibov?.data ?? null)
+const notaDoPe = computed(() => {
+  const d = diaDoPreco.value
+  if (!d || !/^\d{4}-\d{2}-\d{2}/.test(d)) return null
+  const dt = new Date(`${d.slice(0, 10)}T12:00:00Z`)
+  const semana = dt.toLocaleDateString('pt-BR', { weekday: 'long', timeZone: 'UTC' }).replace('-feira', '')
+  return `Preços do pregão de ${semana}, ${dt.toLocaleDateString('pt-BR', { timeZone: 'UTC' })}.`
+})
 </script>
 
 <template>
-  <div>
-    <HomeAgoraFrase v-if="isAuthenticated" :resumo="resumo" />
-    <HomeHeroVisitante v-else />
+  <div class="hct">
+    <HomeAzul :resumo="resumo" :pontos="daCarteira && pontos?.length ? pontos.length : null" />
 
-    <!-- logado: os ativos que a pessoa segue (carga no cliente; sem ativo
-         seguido e sem o gancho do primeiro uso, a faixa nem aparece) -->
-    <SeguirFaixa v-if="isAuthenticated" />
+    <div class="hct__corpo">
+      <template v-if="daCarteira">
+        <h1 class="nu-sr-only">A sua carteira hoje</h1>
+        <HomeCarteiraCartoes :resumo="resumo" :pontos="pontos" :consultado="aviso.consultado.value" :olhados="aviso.olhados.value" />
+      </template>
 
-    <HomeComoFunciona v-if="mostrarComoFunciona" />
-    <!-- o que a Aportou não é e o que ela faz com os dados: a peça do quadro
-         que responde a quem ainda vai conectar a carteira -->
-    <HomeOQueNaoE v-if="mostrarComoFunciona" />
+      <template v-else-if="aberta">
+        <HomeConviteCel v-if="perfil !== 'assinante'" />
+        <HomeAbertoCartoes />
+        <HomeSobre>
+          <!-- a home de antes, fechada na sanfona: o como funciona, o que a Aportou não é, a bolsa do dia,
+               os rankings e as ferramentas abertas (o texto e os links que o Google já lia) -->
+          <HomeComoFunciona />
+          <HomeOQueNaoE />
+          <HomeBolsa />
+          <HomeRankings />
+          <HomeMais />
+        </HomeSobre>
+      </template>
 
-    <!-- a bolsa do dia fica para o visitante; o logado tem o Ibovespa no alto da
-         tela preta (pedido do dono, 31/10/2026) -->
-    <HomeBolsa v-if="!isAuthenticated" />
-    <!-- os rankings: as altas e baixas do dia e os da bolsa, com o "Ver todos" -->
-    <HomeRankings v-if="!isAuthenticated" />
-
-    <HomeMais />
-
-    <!-- FAQ (id="faq": a CTA da coluna esquerda ancora no próprio accordion).
-         O NuFaqAccordion emite o JSON-LD FAQPage com estas perguntas. -->
-    <section id="faq" class="mfq">
-      <div class="mfq__cols">
-        <div v-revelar class="mfq__left">
-          <NuSectionHeading eyebrow="Perguntas frequentes">Ficou com alguma <br>dúvida?</NuSectionHeading>
-          <div class="mfq__copy">O que a assinatura inclui, quanto custa, de onde vêm os cenários e como fica o seu dinheiro.</div>
-        </div>
-        <div v-revelar class="mfq__right">
-          <NuFaqAccordion :items="MERCADO_FAQS" surface="white" />
-        </div>
+      <!-- entrou e a assinatura não chegou: os três cartões em esqueleto, na altura dos prontos -->
+      <div v-else class="hct__esq" aria-hidden="true">
+        <h1 class="nu-sr-only">Início</h1>
+        <NuSkeleton v-for="i in 3" :key="i" width="100%" height="176px" radius="card" />
       </div>
-    </section>
 
-    <HomeFecho v-if="!isAuthenticated" />
-
+      <p v-if="notaDoPe" class="hct__pe">
+        <span>{{ notaDoPe }}<template v-if="aberta"> A {{ MARCA.nome }} não é corretora e não recomenda compra ou venda.</template></span>
+      </p>
+    </div>
   </div>
 </template>
 
 <style scoped>
-/* ——— FAQ (o mesmo da home anterior; o /benchmark-ia e a /teses copiam).
-   Aportou: a faixa quente da marca, com os cartões brancos por cima, no
-   contêiner de 1.240 px ——— */
-.mfq { background: var(--nu-band); padding: clamp(72px, 8vw, 128px) var(--nu-coluna); }
-.mfq__cols { display: flex; gap: clamp(32px, 5vw, 80px); align-items: flex-start; flex-wrap: wrap; }
-.mfq__left { flex: 1 1 300px; min-width: min(280px, 100%); }
-.mfq__copy { color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.45; margin-top: 20px; max-width: 420px; }
-.mfq__right { flex: 1.6 1 480px; min-width: min(340px, 100%); }
+.hct__corpo { padding: 26px var(--nu-coluna) 40px; } /* 26px: das sugestões da conversa aos cartões, como no quadro */
+.hct__esq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.hct__pe { display: flex; justify-content: flex-end; margin: 24px 0 0; font-size: 13px; color: var(--nu-gray); text-align: right; }
+@media (max-width: 1023px) {
+  .hct__corpo { padding-top: 20px; padding-bottom: 24px; }
+  .hct__esq { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .hct__pe { justify-content: flex-start; text-align: left; }
+}
 </style>

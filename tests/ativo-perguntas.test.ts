@@ -30,6 +30,24 @@ test('AtivoNoite: a seção de perguntas abre o painel com o ativo e mantém o g
   const sec = src.slice(src.indexOf('<section id="perguntas"'), src.indexOf('</section>', src.indexOf('<section id="perguntas"')))
   assert.match(sec, /<SeguirGancho /)
   assert.match(sec, /<AtivoVejaTambem /)
-  // a faixa fecha sempre em creme
-  assert.match(src, /out\.perguntas = 'creme'\n  return out/)
+  // moldura nova (A1Ativo): o setor e o "veja também" na coluna da direita das perguntas
+  assert.match(sec, /<aside class="an__lado">[\s\S]*<AtivoLado v-if="a\.pares"/)
+})
+
+test('AtivoNoite: o que o quadro não mostra fica em sanfonas fechadas, na ordem de antes e com os títulos de antes', () => {
+  const src = ler('app/components/ativo/AtivoNoite.vue')
+  const mais = src.slice(src.indexOf('<section class="an__sec an__mais"'), src.indexOf('</section>', src.indexOf('<section class="an__sec an__mais"')))
+  const ordem = ['<AtivoResumo ', 'id="indicadores"', 'id="carteira"', 'id="dividendos"', 'id="analise"', 'id="editorial"', 'id="teses"', 'id="noticias"', 'id="cadeia"']
+  const pos = ordem.map((x) => mais.indexOf(x))
+  assert.ok(pos.every((p) => p >= 0), `falta: ${ordem.filter((_, i) => pos[i]! < 0).join(', ')}`)
+  assert.deepEqual([...pos].sort((a, b) => a - b), pos, 'a ordem de antes')
+  // fechadas: nenhum <details> das sanfonas abre sozinho
+  assert.doesNotMatch(mais, /<details[^>]*\sopen\b/)
+  // os títulos de antes continuam H2
+  assert.match(mais, /<h2 class="an__h2">\{\{ a\.fundHeading\[0\] \}\} \{\{ a\.fundHeading\[1\] \}\}<\/h2>/)
+  assert.match(mais, /<h2 class="an__h2">\{\{ a\.dividends\.heading\[0\] \}\} \{\{ a\.dividends\.heading\[1\] \}\}<\/h2>/)
+  assert.match(mais, /<h2 class="an__h2">O que a Aportou vê\.<\/h2>/)
+  assert.match(mais, /<h2 class="an__h2">\{\{ t \}\} no noticiário\.<\/h2>/)
+  // a página põe a própria conversa e o topo azul
+  assert.match(ler('app/pages/asset/[ticker].vue'), /azul: true,\n  conversaPropria: true,/)
 })

@@ -185,15 +185,30 @@ usePageSeo({
 // C1Folha (07/12/2026): o "Criar conta grátis" do fim abre a folha de conta
 // para o visitante (o que a conta grátis já dá); quem tem conta segue como antes
 const gestos = useGestoDaPagina()
+// site novo: os botões do topo azul só para o visitante (como no Início)
+const { perfil } = useMoldura()
+definePageMeta({ azul: true })
 </script>
 
 <template>
   <div>
-    <!-- Hero + grid de cards (design) — lead = texto SEO do hub antigo -->
+    <!-- Site novo (07/12/2026): o topo azul das calculadoras (o da ZPrecoTeto).
+         O eyebrow, o H1 e o lead de sempre, no azul; a grade de cartões sobe
+         sobre a borda dele, como a conta na preço teto. Texto e ordem iguais. -->
+    <NuAzul rotulo="Calculadoras" :encaixe="false" class="chb__azul">
+      <template #linha-topo><span class="chb__eyebrow">Ferramentas gratuitas</span></template>
+      <template v-if="perfil === 'visitante'" #acoes>
+        <NuxtLink to="/login" class="naz-botao">Entrar</NuxtLink>
+        <NuxtLink to="/assinar?quiz=1&de=topo" class="naz-botao naz-botao--branco">Criar conta grátis</NuxtLink>
+      </template>
+      <template #numero>
+        <h1 class="chb__h1 nu-t4-num">Calculadoras<br>de investidor.</h1>
+      </template>
+      <template #lado>
+        <p class="chb__sub">Simule investimentos, analise histórico real de ações e planeje seu patrimônio. Decisões com dados da B3, sem misticismo.</p>
+      </template>
+    </NuAzul>
     <section class="chb__hero">
-      <NuEyebrow como="div">Ferramentas gratuitas</NuEyebrow>
-      <h1 class="chb__h1">Calculadoras<br>de investidor.</h1>
-      <p class="chb__sub">Simule investimentos, analise histórico real de ações e planeje seu patrimônio. Decisões com dados da B3, sem misticismo.</p>
       <div class="chb__grid">
         <NuxtLink
           v-for="(c, i) in calculators"
@@ -285,29 +300,35 @@ const gestos = useGestoDaPagina()
 </template>
 
 <style scoped>
-/* ——— hero: creme da página, eyebrow com o corte, H1 em 800 ——— */
-.chb__hero {
-  background: var(--nu-page);
-  padding: clamp(48px, 7vw, 92px) max(clamp(20px, 5.5vw, 80px), calc((100% - 1240px) / 2)) clamp(56px, 7vw, 92px);
-  animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both;
-}
+/* ——— site novo (07/12/2026): o topo azul e a grade que sobe sobre ele ——— */
+section.chb__azul.naz { padding-bottom: 120px; }
+.chb__eyebrow { color: var(--nu-azul-apoio); font-size: 14px; font-weight: var(--nu-w-medio); }
 .chb__h1 {
-  margin: 18px 0 0; color: var(--nu-ink);
-  font-size: var(--nu-fs-hero); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display); line-height: .98;
+  margin: 36px 0 0; color: var(--nu-white);
+  font-size: clamp(44px, 6vw, 88px); font-weight: var(--nu-w-display);
+  letter-spacing: -0.04em; line-height: .98; text-shadow: var(--nu-azul-sombra-numero);
 }
 .chb__sub {
-  color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto);
-  line-height: 1.45; margin: 22px 0 0; max-width: 600px;
+  color: var(--nu-azul-apoio); font-size: clamp(16px, 1.4vw, 19px); font-weight: var(--nu-w-texto);
+  line-height: 1.45; margin: 0; max-width: 430px;
+}
+.chb__hero {
+  position: relative; z-index: 2; margin-top: -88px;
+  padding: 0 var(--nu-coluna) clamp(56px, 7vw, 92px);
+}
+@media (max-width: 1023px) {
+  section.chb__azul.naz { padding-bottom: 72px; }
+  .chb__h1 { margin-top: 12px; font-size: 44px; }
+  .chb__hero { margin-top: -48px; }
 }
 .chb__grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 18px; margin-top: clamp(36px, 4vw, 48px);
+  gap: 18px;
 }
 /* o cartão do quadro Home: creme de faixa, raio 26, ícone cobalto de traço */
 .chb__card {
   position: relative; overflow: hidden; isolation: isolate;
-  background: var(--nu-band); color: var(--nu-ink); border-radius: var(--nu-r-card); padding: 28px;
+  background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); color: var(--nu-ink); border-radius: var(--nu-r-cartao-m); padding: 28px;
   display: flex; flex-direction: column; gap: 10px; min-height: 250px;
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
   animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both; animation-delay: calc(var(--i, 0) * var(--nu-passo-cascata));
@@ -337,7 +358,7 @@ const gestos = useGestoDaPagina()
 .chb__card:hover .chb__card-seta { transform: translateX(3px); }
 
 /* o destaque: o painel azul da marca, com o corte gigante no canto */
-.chb__card--blue { background: var(--nu-grad-cobalto); color: var(--nu-white); }
+.chb__card--blue { background: var(--nu-grad-cobalto); color: var(--nu-white); box-shadow: 0 0 0 1px rgba(255, 255, 255, .28), 0 18px 40px -20px rgba(12, 28, 80, .45); }
 .chb__card--blue:hover { color: var(--nu-white); }
 .chb__card-corte { position: absolute; right: -28px; bottom: -64px; z-index: -1; opacity: .08; pointer-events: none; }
 .chb__card--blue .chb__card-icon,

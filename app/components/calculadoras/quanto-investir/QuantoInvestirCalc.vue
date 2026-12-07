@@ -19,6 +19,8 @@ const props = defineProps<{
   eyebrow?: string
   bg?: 'white' | 'cream'
   sectionId?: string
+  /** a trilha visível no alto do azul (site novo, 07/12/2026) */
+  trilha: { name: string; path: string }[]
 }>()
 
 // defaults exatos do form antigo
@@ -212,10 +214,30 @@ function aplicar(p: Record<string, number>) {
 }
 const porMes = (v: number) => `${brl(v)}/mês`
 
+
+// ——— site novo (07/12/2026): o número vai grande no topo azul (CalcPaginaAzul) ———
+const perguntaDoAzul = computed(() => (invalid.value || semAporte.value
+  ? `O que faço com ${brl(wealth.value)} para chegar a ${brl(goal.value)}?`
+  : `Como guardar ${brl(res.value.monthlyContribution)} por mês para chegar a ${brl(goal.value)}?`))
+const contextoDoAzul = computed(() => contextoDaConta(
+  `quanto-investir-${goal.value}-${years.value}-${wealth.value}-${rate.value}`,
+  'Quanto investir por mês',
+  CAMINHO,
+  [`Calculadora de quanto investir por mês da Aportou: ${simLabel.value}.`, `${numero.value.legenda} ${numero.value.valor}${numero.value.unidade ?? ''}. ${numero.value.selo}. ${numero.value.explica}`],
+))
+const sugestoesDoAzul = [
+  { texto: 'Qual taxa faz sentido usar na simulação?' },
+  { texto: 'E se a inflação for maior?' },
+]
 </script>
 
 <template>
-  <CalcConta :section-id="sectionId ?? 'aporte'" :bg="bg">
+  <CalcPaginaAzul :section-id="sectionId ?? 'aporte'"
+    :trilha="trilha" :numero="numero"
+    :pergunta="perguntaDoAzul" :contexto="contextoDoAzul" :sugestoes="sugestoesDoAzul"
+  >
+    <template #h1><slot name="h1" /></template>
+    <template v-if="$slots.apoio" #apoio><slot name="apoio" /></template>
     <template #title><slot name="title">Quanto investir por mês</slot></template>
     <template #topo>
       <CalcSimSaves variant="history" calculator="quanto-investir" :format-value="porMes" @apply="aplicar" />
@@ -237,10 +259,6 @@ const porMes = (v: number) => `${brl(v)}/mês`
           :texto="`${pct(rate)} a.a.`" sufixo="% a.a." :atalhos="ratePresets"
         />
       </CalcFrase>
-    </template>
-
-    <template #resultado>
-      <CalcNumero v-bind="numero" />
     </template>
 
     <template #acoes>
@@ -270,5 +288,5 @@ const porMes = (v: number) => `${brl(v)}/mês`
         aviso="A conta usa o mesmo aporte todo mês. Se você aumentar o aporte quando a renda crescer, chega antes."
       />
     </template>
-  </CalcConta>
+  </CalcPaginaAzul>
 </template>

@@ -29,16 +29,19 @@ const faqItems = [
   },
 ]
 
+// a trilha visível no azul e a do BreadcrumbList: a mesma lista
+const trilha = [
+  { name: 'Home', path: '/' },
+  { name: 'Calculadoras', path: '/calculadoras' },
+  { name: 'IR dividendos e JCP', path: '/calculadora/ir-dividendos-jcp' },
+]
+
 usePageSeo({
   title: 'Imposto sobre dividendos e JCP em 2026',
   description:
     'Calcule o líquido de dividendos e JCP em 2026. Acima de R$ 50 mil no mês, a mesma empresa retém 10% sobre o total. No JCP, a retenção é de 17,5%. Grátis.',
   path: '/calculadora/ir-dividendos-jcp',
-  breadcrumbs: [
-    { name: 'Home', path: '/' },
-    { name: 'Calculadoras', path: '/calculadoras' },
-    { name: 'IR dividendos e JCP', path: '/calculadora/ir-dividendos-jcp' },
-  ],
+  breadcrumbs: trilha,
   structuredData: [
     {
       '@type': 'WebApplication',
@@ -57,91 +60,99 @@ usePageSeo({
     },
   ],
 })
+
+// Site novo (07/12/2026, ZPrecoTeto/C5Calc): o resultado vai grande no topo azul,
+// a conta encaixada na borda, a conversa logo abaixo; os textos longos em
+// sanfonas fechadas com os mesmos H2 (o texto inteiro segue no HTML).
+definePageMeta({ azul: true, conversaPropria: true })
 </script>
 
 <template>
   <div>
-    <CalcTopo desc="Uma mesma empresa, num mesmo mês. Acima de R$ 50 mil, os 10% incidem sobre o total. O JCP sai com 17,5% retidos.">
-      Quanto sobra de dividendos e JCP?
-    </CalcTopo>
+    <!-- ============ O resultado no azul, a conta encaixada e a conversa (CalcPaginaAzul, site novo 07/12/2026) ============ -->
+    <CalcIrDividendosJcpSection section-id="ir-dividendos" :trilha="trilha">
+      <template #h1>Quanto sobra de dividendos e JCP?</template>
+      <template #apoio>Uma mesma empresa, num mesmo mês. Acima de R$ 50 mil, os 10% incidem sobre o total. O JCP sai com 17,5% retidos.</template>
+    </CalcIrDividendosJcpSection>
 
-    <CalcIrDividendosJcpSection section-id="ir-dividendos" />
-
-    <CalcMetaStrip
-      label="Calculadora · IR dividendos e JCP"
-      :chips="['Educativo', 'Uma empresa, um mês', 'JCP a 17,5%', 'Dividendos acima de R$ 50 mil']"
-      :updated="lastUpdatedText"
-    />
-
-    <CalcBand v-revelar tone="cream" title="Exemplos da mesma regra">
-      <template #dek>
-        <p>Cada exemplo é o que uma mesma empresa pagou a uma mesma pessoa no mês. Outra empresa tem outro limite.</p>
-      </template>
-      <div class="irj-page__scenarios">
-        <NuxtLink to="/calculadora/ir-dividendos-jcp?dividendos=1000&jcp=500" class="irj-page__scenario">
-          <span class="irj-page__scenario-label">R$ 1.000 e JCP de R$ 500</span>
-          <span class="irj-page__scenario-sub">Dividendo sem retenção, JCP com 17,5%</span>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/ir-dividendos-jcp?dividendos=50000&jcp=0" class="irj-page__scenario">
-          <span class="irj-page__scenario-label">R$ 50.000 exatos</span>
-          <span class="irj-page__scenario-sub">No limite: dividendo sem retenção</span>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/ir-dividendos-jcp?dividendos=60000&jcp=0" class="irj-page__scenario">
-          <span class="irj-page__scenario-label">R$ 60.000 em dividendos</span>
-          <span class="irj-page__scenario-sub">10% sobre o total, R$ 6.000 retidos</span>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/ir-dividendos-jcp?dividendos=50000.01&jcp=0" class="irj-page__scenario">
-          <span class="irj-page__scenario-label">Um real acima do limite</span>
-          <span class="irj-page__scenario-sub">Os 10% passam a incidir sobre o total</span>
-        </NuxtLink>
+    <div class="cpa-corpo">
+      <CalcBand secao title="Exemplos da mesma regra">
+        <template #dek>
+          <p>Cada exemplo é o que uma mesma empresa pagou a uma mesma pessoa no mês. Outra empresa tem outro limite.</p>
+        </template>
+        <div class="irj-page__scenarios">
+          <NuxtLink to="/calculadora/ir-dividendos-jcp?dividendos=1000&jcp=500" class="irj-page__scenario">
+            <span class="irj-page__scenario-label">R$ 1.000 e JCP de R$ 500</span>
+            <span class="irj-page__scenario-sub">Dividendo sem retenção, JCP com 17,5%</span>
+          </NuxtLink>
+          <NuxtLink to="/calculadora/ir-dividendos-jcp?dividendos=50000&jcp=0" class="irj-page__scenario">
+            <span class="irj-page__scenario-label">R$ 50.000 exatos</span>
+            <span class="irj-page__scenario-sub">No limite: dividendo sem retenção</span>
+          </NuxtLink>
+          <NuxtLink to="/calculadora/ir-dividendos-jcp?dividendos=60000&jcp=0" class="irj-page__scenario">
+            <span class="irj-page__scenario-label">R$ 60.000 em dividendos</span>
+            <span class="irj-page__scenario-sub">10% sobre o total, R$ 6.000 retidos</span>
+          </NuxtLink>
+          <NuxtLink to="/calculadora/ir-dividendos-jcp?dividendos=50000.01&jcp=0" class="irj-page__scenario">
+            <span class="irj-page__scenario-label">Um real acima do limite</span>
+            <span class="irj-page__scenario-sub">Os 10% passam a incidir sobre o total</span>
+          </NuxtLink>
+        </div>
+      </CalcBand>
+      <div class="cpa-sanfonas">
+      <CalcSplit sanfona>
+        <template #title>De onde vem a conta</template>
+        <div class="irj-page__prose">
+          <p>
+            Pelo <a :href="URL_LEI_15270" target="_blank" rel="noopener noreferrer">art. 6º-A da Lei 9.250/1995, incluído pelo art. 2º da Lei 15.270/2025</a>,
+            há retenção na fonte de 10% sobre o total do valor pago quando o montante que uma mesma pessoa jurídica paga a uma mesma pessoa física residente no Brasil, num mesmo mês, é superior a R$ 50.000.
+            O caput fixa esse marco a partir de janeiro de 2026. O art. 8º da Lei 15.270/2025 produz efeitos a partir de 1º de janeiro de 2026.
+            Até R$ 50.000, o dividendo segue sem retenção. A alíquota não incide só sobre o excedente.
+          </p>
+          <p>
+            {{ TEXTO_ALIQUOTA_JCP }}
+            A redação está no <a :href="URL_LC_224" target="_blank" rel="noopener noreferrer">art. 8º da Lei Complementar 224/2025</a>,
+            que altera o § 2º do art. 9º da Lei 9.249/1995. O art. 14, III, da lei complementar produz efeitos a partir de 1º de janeiro de 2026 para esse dispositivo.
+            Não há a faixa mensal de R$ 50.000: a retenção incide sobre o valor pago.
+          </p>
+          <p>
+            A soma é de uma empresa e de um mês. Receber de várias companhias não junta os limites.
+            Rendimento de FII e provento de BDR ficam de fora: a página de <NuxtLink to="/quanto-rende/PETR4">quanto rende</NuxtLink> já separa esses regimes.
+            A tributação mínima anual de quem recebe mais de R$ 600 mil no ano também não entra nesta conta.
+          </p>
+          <p>Conteúdo educativo. Não é consultoria tributária e não é recomendação de investimento, de compra, de venda ou de como declarar.</p>
+        </div>
+      </CalcSplit>
       </div>
-    </CalcBand>
+      <CalcPerguntas :items="faqItems">
+        <template #titulo>Perguntas sobre o imposto</template>
+      </CalcPerguntas>
+      <CalcBand secao class="cpa-fim" title="Continue a leitura">
+        <div class="irj-page__links">
+          <NuxtLink to="/jcp" class="irj-page__link">
+            <h3>JCP</h3>
+            <p>Juros sobre capital próprio, a retenção na fonte e a diferença para o dividendo.</p>
+          </NuxtLink>
+          <NuxtLink to="/dividendos/PETR4" class="irj-page__link">
+            <h3>Dividendos de PETR4</h3>
+            <p>Histórico, data com e valor por ação. O ticker da conta troca este caminho.</p>
+          </NuxtLink>
+          <NuxtLink to="/calculadora/imposto-renda" class="irj-page__link">
+            <h3>IR sobre a venda de ações</h3>
+            <p>Swing trade, day trade e o DARF. Não calcula a retenção de dividendo e JCP.</p>
+          </NuxtLink>
+        </div>
+      </CalcBand>
 
-    <CalcSplit v-revelar tone="white">
-      <template #title>De onde vem a conta</template>
-      <div class="irj-page__prose">
-        <p>
-          Pelo <a :href="URL_LEI_15270" target="_blank" rel="noopener noreferrer">art. 6º-A da Lei 9.250/1995, incluído pelo art. 2º da Lei 15.270/2025</a>,
-          há retenção na fonte de 10% sobre o total do valor pago quando o montante que uma mesma pessoa jurídica paga a uma mesma pessoa física residente no Brasil, num mesmo mês, é superior a R$ 50.000.
-          O caput fixa esse marco a partir de janeiro de 2026. O art. 8º da Lei 15.270/2025 produz efeitos a partir de 1º de janeiro de 2026.
-          Até R$ 50.000, o dividendo segue sem retenção. A alíquota não incide só sobre o excedente.
-        </p>
-        <p>
-          {{ TEXTO_ALIQUOTA_JCP }}
-          A redação está no <a :href="URL_LC_224" target="_blank" rel="noopener noreferrer">art. 8º da Lei Complementar 224/2025</a>,
-          que altera o § 2º do art. 9º da Lei 9.249/1995. O art. 14, III, da lei complementar produz efeitos a partir de 1º de janeiro de 2026 para esse dispositivo.
-          Não há a faixa mensal de R$ 50.000: a retenção incide sobre o valor pago.
-        </p>
-        <p>
-          A soma é de uma empresa e de um mês. Receber de várias companhias não junta os limites.
-          Rendimento de FII e provento de BDR ficam de fora: a página de <NuxtLink to="/quanto-rende/PETR4">quanto rende</NuxtLink> já separa esses regimes.
-          A tributação mínima anual de quem recebe mais de R$ 600 mil no ano também não entra nesta conta.
-        </p>
-        <p>Conteúdo educativo. Não é consultoria tributária e não é recomendação de investimento, de compra, de venda ou de como declarar.</p>
-      </div>
-    </CalcSplit>
-
-    <CalcSplit v-revelar tone="cream" wide>
-      <template #title>Perguntas sobre o imposto</template>
-      <NuFaqAccordion :items="faqItems" />
-    </CalcSplit>
-
-    <CalcBand v-revelar tone="white" title="Continue a leitura">
-      <div class="irj-page__links">
-        <NuxtLink to="/jcp" class="irj-page__link">
-          <h3>JCP</h3>
-          <p>Juros sobre capital próprio, a retenção na fonte e a diferença para o dividendo.</p>
-        </NuxtLink>
-        <NuxtLink to="/dividendos/PETR4" class="irj-page__link">
-          <h3>Dividendos de PETR4</h3>
-          <p>Histórico, data com e valor por ação. O ticker da conta troca este caminho.</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/imposto-renda" class="irj-page__link">
-          <h3>IR sobre a venda de ações</h3>
-          <p>Swing trade, day trade e o DARF. Não calcula a retenção de dividendo e JCP.</p>
-        </NuxtLink>
-      </div>
-    </CalcBand>
+      <!-- o pé: o eyebrow antigo, os chips e a data (texto de sempre) -->
+      <footer class="cpa-pe">
+        <CalcMetaStrip
+          label="Calculadora · IR dividendos e JCP"
+          :chips="['Educativo', 'Uma empresa, um mês', 'JCP a 17,5%', 'Dividendos acima de R$ 50 mil']"
+          :updated="lastUpdatedText"
+        />
+      </footer>
+    </div>
   </div>
 </template>
 

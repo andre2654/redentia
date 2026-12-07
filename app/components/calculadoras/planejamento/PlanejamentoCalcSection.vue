@@ -5,6 +5,7 @@ import type { PlanningCarteira, PlanningStrategy } from './planning-math'
 // aporte não mudam a carteira, só o resto da conta). Só no client; o que
 // falhou não fica guardado, para o "Tentar de novo" pedir de novo.
 const carteiras = new Map<PlanningStrategy, Promise<PlanningCarteira | null>>()
+
 </script>
 
 <script setup lang="ts">
@@ -27,7 +28,7 @@ import {
   projetarPlanejamento,
 } from './planning-math'
 
-const props = defineProps<{ sectionId?: string }>()
+const props = defineProps<{ sectionId?: string; trilha: { name: string; path: string }[] }>()
 
 const route = useRoute()
 // os ativos da carteira levam à página deles; a renda fixa não tem página
@@ -217,10 +218,29 @@ function aplicar(p: Record<string, number>) {
   if (Number.isFinite(p.seguranca)) strategy.value = p.seguranca ? 'seguranca' : 'rentabilidade'
 }
 
+// ——— site novo (07/12/2026): o tempo até a meta vai grande no topo azul (CalcPaginaAzul) ———
+const perguntaDoAzul = computed(() => (numero.value
+  ? `Como chegar a ${brl(goal.value)} em menos tempo que ${numero.value.valor}${numero.value.unidade}?`
+  : `Em quanto tempo chego a ${brl(goal.value)}?`))
+const contextoDoAzul = computed(() => contextoDaConta(
+  `planejamento-${goal.value}-${monthly.value}-${strategy.value}`,
+  'Planejamento patrimonial',
+  CAMINHO,
+  [`Calculadora de planejamento patrimonial da Aportou: ${simLabel.value}.`, numero.value ? `${numero.value.legenda} ${numero.value.valor}${numero.value.unidade}. ${numero.value.selo}. ${numero.value.explica}` : '', 'Rentabilidade passada não garante rentabilidade futura.'],
+))
+const sugestoesDoAzul = [
+  { texto: 'O que muda entre segurança e rentabilidade?' },
+  { texto: 'Rentabilidade passada diz algo sobre o futuro?' },
+]
 </script>
 
 <template>
-  <CalcConta :section-id="sectionId ?? 'planejamento'">
+  <CalcPaginaAzul :section-id="sectionId ?? 'planejamento'"
+    :trilha="trilha" :numero="numero"
+    :pergunta="perguntaDoAzul" :contexto="contextoDoAzul" :sugestoes="sugestoesDoAzul"
+  >
+    <template #h1><slot name="h1" /></template>
+    <template v-if="$slots.apoio" #apoio><slot name="apoio" /></template>
     <template #title><slot name="title">Planejamento patrimonial</slot></template>
     <template #topo>
       <CalcSimSaves variant="history" calculator="planejamento" :format-value="formatTimeLabel" @apply="aplicar" />
@@ -241,11 +261,10 @@ function aplicar(p: Record<string, number>) {
       </div>
     </template>
 
-    <template #resultado>
-      <!-- a troca entre carregando, erro e pronto é um fade curto, no mesmo lugar -->
+    <!-- no azul, no lugar do número: o erro ou o esqueleto enquanto os dados chegam -->
+    <template #numero-vazio>
       <Transition name="pcs-chega">
-      <CalcNumero v-if="numero" v-bind="numero" />
-      <div v-else-if="erro" class="pcs__erro" role="alert">
+      <div v-if="erro" class="pcs__erro" role="alert">
         <p class="pcs__erro-texto">Não deu para ler os dados da B3 agora.</p>
         <button type="button" class="pcs__de-novo" @click="carregar">Tentar de novo</button>
       </div>
@@ -307,7 +326,7 @@ function aplicar(p: Record<string, number>) {
         </div>
       </CalcEse>
     </template>
-  </CalcConta>
+  </CalcPaginaAzul>
 </template>
 
 <style scoped>

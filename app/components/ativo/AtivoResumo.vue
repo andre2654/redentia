@@ -26,7 +26,8 @@
 import { resumoHtml, type AcaoResumoVM } from '~/utils/assetResumo'
 import { agendarPalavras, contarPalavras, envolverPalavras } from '~/utils/revelar-palavras'
 
-const props = defineProps<{ ticker: string; resumo: AcaoResumoVM }>()
+// `plano` (07/12/2026): sem o cartão, como as outras sanfonas do fim do /asset novo
+const props = defineProps<{ ticker: string; resumo: AcaoResumoVM; plano?: boolean }>()
 
 const DURACAO = 520 // a mesma do CSS (.rp) e de revelar-palavras
 const base = computed(() => resumoHtml(props.resumo.fatos))
@@ -63,7 +64,7 @@ onBeforeUnmount(() => clearTimeout(fim))
 </script>
 
 <template>
-  <div class="ars2">
+  <div class="ars2" :class="{ 'ars2--plano': plano }">
     <details v-if="base" :key="ticker" class="ars2__mais" @toggle="aoAlternar">
       <summary class="ars2__sum" @click="aoClicar">
         <h2 class="ars2__h2">{{ resumo.fatos.titulo }}</h2>
@@ -106,6 +107,13 @@ onBeforeUnmount(() => clearTimeout(fim))
   .ars2__mais[open]::details-content { block-size: auto; }
 }
 
+/* plano: a sanfona do fim do /asset (o fio é de quem a põe; o título no peso de texto) */
+.ars2--plano .ars2__mais { border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
+.ars2--plano .ars2__sum { min-height: 64px; padding: 12px 0; font-size: 20px; font-weight: var(--nu-w-texto); }
+.ars2--plano .ars2__sum:hover, .ars2--plano .ars2__sum:active { background: transparent; }
+.ars2--plano .ars2__mais[open] .ars2__sum { box-shadow: none; }
+.ars2--plano .ars2__corpo { padding: 4px 0 40px; }
+.ars2--plano .ars2__h2 { letter-spacing: -0.02em; }
 /* dentro: a largura toda, nas mesmas margens da barra */
 .ars2__corpo { padding: 20px var(--ars2-m) 26px; }
 .ars2__corpo :deep(.ars2__frase) { margin: 0 0 8px; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.6; font-variant-numeric: tabular-nums; }

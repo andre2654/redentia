@@ -81,7 +81,16 @@ const SEM_LINK = new Set([
  * preço teto (regra do dono) e o modal do resumo da home (não é ferramenta).
  */
 const QUIZ_PERMITIDO = new Map([
-  ['topo', ['app/components/nu/NuHeader.vue']],
+  // a moldura nova (07/12/2026): o "Criar conta grátis" do topo mora na lateral
+  // (MolduraConvite) e no topo azul do Início (HomeAzul), com o mesmo de=topo.
+  // O NuHeader ficou no repositório, fora do layout.
+  // o Início novo (07/12/2026): no celular o convite "Veja sua carteira" desce para a página
+  // (HomeConviteCel, o convite do topo sem a lateral); o fim do filme da faixa abre o quiz com de=filme.
+  // as outras calculadoras (CalcPaginaAzul, 07/12/2026): o topo azul leva o mesmo par do topo.
+  // a página de ativo (A1Ativo): o topo azul leva o mesmo par Entrar / Criar conta grátis do topo
+  // a preço teto (ZPrecoTeto), as páginas por papel e por método e o hub das calculadoras: idem
+  ['topo', ['app/components/ativo/topo/TopoAzul.vue', 'app/components/calc/CalcPaginaAzul.vue', 'app/components/calc/CalcPrecoTetoMetodo.vue', 'app/components/calc/CalcPrecoTetoTicker.vue', 'app/components/dividendos/AgendaAzul.vue', 'app/components/dividendos/DividendosTopo.vue', 'app/components/home/HomeAzul.vue', 'app/components/home/HomeConviteCel.vue', 'app/components/moldura/MolduraConvite.vue', 'app/components/nu/NuHeader.vue', 'app/components/ranking/RankAzul.vue', 'app/pages/calculadora/preco-teto/index.vue', 'app/pages/calculadoras.vue']],
+  ['filme', ['app/components/home/HomeFilmeCartao.vue']],
   ['topo-mobile', ['app/components/nu/NuHeader.vue']],
   ['menu', ['app/components/nu/topo/NuTopoMenu.vue']],
   ['preco-teto', ['app/pages/calculadora/preco-teto/index.vue']],
@@ -100,9 +109,10 @@ const FERRAMENTAS = [
   'app/pages/calculadora/planejamento.vue',
   'app/pages/calculadora/quanto-investir/index.vue',
   'app/pages/calculadora/quanto-investir/[scenario].vue',
-  'app/pages/calculadoras.vue',
-  'app/pages/rankings/index.vue',
-  'app/pages/ranking/[slug].vue',
+  // o hub das calculadoras saiu em 07/12/2026: o "Criar conta grátis" do topo azul
+  // é o do topo (de=topo, na lista acima); o do fim segue a folha (veja abaixo)
+  // os rankings saíram em 07/12/2026: no desenho novo (R1Rankings) o
+  // "Criar conta grátis" é o do topo azul (RankAzul, de=topo, na lista acima)
   'app/pages/setor/index.vue',
   'app/pages/setor/[slug].vue',
   'app/pages/tesouro/index.vue',
@@ -168,8 +178,6 @@ test('nenhum "Criar conta grátis" de ferramenta leva o visitante ao quiz; só o
 
 test('as ferramentas abrem a folha de conta com o gesto do assunto', () => {
   const GESTO: Record<string, string> = {
-    'app/pages/rankings/index.vue': 'resumo',
-    'app/pages/ranking/[slug].vue': 'resumo',
     'app/pages/setor/index.vue': 'resumo',
     'app/pages/setor/[slug].vue': 'resumo',
     'app/pages/tesouro/index.vue': 'resumo',

@@ -144,13 +144,16 @@ test('a tela antiga da carteira não desenha mais a logo da marca antiga', () =>
   // o losango do dia (HomeLosango) desenha o dia dentro da logo da Redentia: saiu do topo, e o que ele dizia está na linha do dia
   assert.doesNotMatch(tela, /<HomeLosango\b/)
   assert.match(tela, /\{\{ linhaDoDia \}\}\{\{ proventoNaLinha \}\}/)
-  // a "abertura em onda" (as quatro peças da logo antiga) só roda no topo enxuto, com `visao`.
-  // Ninguém monta o CarteiraAgora assim: a tela nova usa o CarteiraHeroi. Se alguém voltar a
-  // passar `visao`, a logo antiga volta a aparecer: troque a abertura antes.
-  const conteudo = ler('app/components/carteira/CarteiraContent.vue')
+  // a "abertura em onda" (as quatro peças da logo antiga) só roda no topo enxuto, com `visao` e sem `aberto`.
+  // A /carteira da moldura nova (K1Carteira, 07/12/2026) monta o CarteiraAgora uma vez, só com o gráfico e
+  // sempre `aberto`: a visão só entra no mock do dev (para o cartão não pedir as contas sem sessão), e com
+  // `aberto` o enxuto não liga. Se alguém tirar o `aberto`, a logo antiga volta a aparecer: troque a abertura antes.
+  assert.doesNotMatch(ler('app/components/carteira/CarteiraContent.vue'), /<CarteiraAgora\b/)
+  const conteudo = ler('app/components/carteira/k1/K1Carteira.vue')
   const montagem = conteudo.match(/<CarteiraAgora\b[^>]*>/g) ?? []
   assert.equal(montagem.length, 1)
-  assert.doesNotMatch(montagem[0]!, /:visao=/)
+  assert.match(montagem[0]!, /<CarteiraAgora aberto cartao so-grafico /)
+  assert.match(conteudo, /const visaoDoGrafico = computed\(\(\) => \(props\.mock && props\.visao/)
   // 24/11: a tela nova passou a usar o topo inteiro (`aberto`); o enxuto, e com ele a onda, só existe com `visao` e sem `aberto`
   assert.match(agora, /const enxuto = computed\(\(\) => !!props\.visao && !props\.aberto\)/)
 })

@@ -148,175 +148,218 @@ async function preencher() {
 }
 
 const exemploTeto = precoTetoBazin(1.2, YIELD_EXEMPLO_PERCENTUAL)
+
+// ——— site novo (07/12/2026, ZPrecoTeto/C5Calc) ———
+// O preço-teto desta conta vai grande no topo azul; o formulário fica no
+// cartão encaixado; a conversa logo abaixo. A conta é a mesma (precoTetoBazin).
+// Sem rendimentos no campo (o estado do HTML do servidor), o azul mostra o
+// pedido de sempre no lugar do número.
+definePageMeta({ azul: true, conversaPropria: true })
+const numeroDoAzul = computed(() => (teto.value != null
+  ? {
+      legenda: 'Preço-teto desta conta',
+      valor: dinheiro.format(teto.value),
+      selo: rendimentos.value != null && yieldDecimal.value != null ? `${numero.format(rendimentos.value)} ÷ ${decimal.format(yieldDecimal.value)} = ${dinheiro.format(teto.value)}` : undefined,
+      explica: distancia.value != null ? `${textoDistancia(distancia.value)} A distância descreve a régua com as premissas destes campos. Não é recomendação.` : undefined,
+    }
+  : null))
+const perguntaDoAzul = computed(() => (teto.value != null
+  ? `De onde vem o preço-teto de ${dinheiro.format(teto.value)}${ticker.value ? ` de ${ticker.value}` : ''}?`
+  : 'Como calcular o preço-teto de um FII?'))
+const contextoDoAzul = computed(() => contextoDaConta(
+  `preco-teto-fii-${ticker.value}-${rendimentosTexto.value}-${yieldTexto.value}`,
+  ticker.value ? `Preço-teto de ${ticker.value}` : 'Preço-teto de FII',
+  PRECO_TETO_FII_PATH,
+  [
+    `Calculadora de preço-teto de FII da Aportou: rendimentos de 12 meses por cota ${rendimentos.value != null ? dinheiro.format(rendimentos.value) : 'não informados'}, yield desejado ${yieldTexto.value}%, cotação ${cotacao.value != null ? dinheiro.format(cotacao.value) : 'não informada'}.`,
+    teto.value != null ? `Preço-teto desta conta: ${dinheiro.format(teto.value)}.` : '',
+  ],
+))
+const sugestoesDoAzul = [
+  { texto: 'Por que amortização fica fora da conta?' },
+  { texto: 'O que muda entre FII de tijolo e de papel?' },
+]
 </script>
 
 <template>
   <div class="ptf">
-    <NuPageHero
-      eyebrow="Calculadora"
-      subtitle="Preço-teto de um FII: rendimentos de 12 meses por cota divididos pelo yield que você escolher. O 6% começa no campo como exemplo."
+    <!-- ============ O preço-teto no azul, o formulário no cartão encaixado e a conversa (CalcPaginaAzul) ============ -->
+    <CalcPaginaAzul
+      section-id="calcule" :trilha="trilha" :numero="numeroDoAzul"
+      :pergunta="perguntaDoAzul" :contexto="contextoDoAzul" :sugestoes="sugestoesDoAzul"
+      titulo-conversa="Ficou com dúvida sobre o preço-teto? Pergunte."
     >
-      <template #trilha><NuTrilha :crumbs="trilha" /></template>
-      <template #title>{{ PRECO_TETO_FII_H1 }}</template>
-      <div class="ptf__atalhos">
-        <NuLinkSeta to="/calculadora/preco-teto">Calculadora de preço teto</NuLinkSeta>
-        <NuLinkSeta to="/planilha/preco-teto">Planilha de preço-teto</NuLinkSeta>
-        <NuLinkSeta to="/glossario/preco-teto-bazin">Verbete de Bazin</NuLinkSeta>
-      </div>
-    </NuPageHero>
-
-    <CalcBand tone="white" title="A fórmula.">
-      <CalcFormulaCard
-        :terms="[
-          { sym: 'Rendimentos', desc: 'Soma dos rendimentos de renda por cota, com data com nos últimos 12 meses. Amortização fica de fora.' },
-          { sym: 'Yield', desc: 'Yield mínimo desejado, em decimal. É parâmetro seu. O 6% (0,06) é um exemplo, não é recomendação.' },
-        ]"
-      >
-        preço-teto = rendimentos de 12 meses ÷ yield desejado
-      </CalcFormulaCard>
-      <div class="ptf__prosa">
-        <p>
-          A conta é a de Décio Bazin aplicada ao rendimento da cota: o preço em que esses rendimentos ainda equivalem ao yield que você escreveu.
-          {{ FONTE_BAZIN }}. O livro fixou 6% ao ano como piso. Esta página não fixa o percentual. O campo começa em {{ YIELD_EXEMPLO_PERCENTUAL }}% para o exemplo ficar visível, e aceita outro número.
-        </p>
-        <p>
-          O preço-teto é um parâmetro de estudo. Depende dos rendimentos e do yield que ficarem nos campos. Não é recomendação e não é promessa de rendimento.
-        </p>
-      </div>
-    </CalcBand>
-
-    <CalcBand tone="cream" title="Calcule.">
-      <template #dek>
-        <p>
-          O ticker é opcional. Quando a base responde, ela preenche os rendimentos de 12 meses e a cotação, com data e fonte. Os dois campos continuam editáveis.
-        </p>
+      <template #h1>{{ PRECO_TETO_FII_H1 }}</template>
+      <template #apoio>Calculadora · Preço-teto de um FII: rendimentos de 12 meses por cota divididos pelo yield que você escolher. O 6% começa no campo como exemplo.</template>
+      <template #numero-vazio>
+        <p class="ptf__rotulo ptf__rotulo--azul">Preço-teto desta conta</p>
+        <p class="ptf__teto ptf__teto--azul">Preencha os rendimentos e o yield.</p>
+      </template>
+      <template #lado>
+        <div class="ptf__atalhos">
+          <NuLinkSeta to="/calculadora/preco-teto" tom="claro">Calculadora de preço teto</NuLinkSeta>
+          <NuLinkSeta to="/planilha/preco-teto" tom="claro">Planilha de preço-teto</NuLinkSeta>
+          <NuLinkSeta to="/glossario/preco-teto-bazin" tom="claro">Verbete de Bazin</NuLinkSeta>
+        </div>
       </template>
 
-      <form class="ptf__form" @submit.prevent="preencher">
-        <label class="ptf__campo">
-          <span>Ticker do FII, opcional</span>
-          <input
-            v-model="ticker"
-            type="text"
-            maxlength="6"
-            autocapitalize="characters"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="Código da B3"
-          />
-        </label>
-        <div class="ptf__acoes">
-          <button class="ptf__botao" type="submit" :disabled="carregando">
-            {{ carregando ? 'Consultando a base…' : 'Preencher com a base' }}
-          </button>
+      <template #frase>
+        <!-- a fórmula (o primeiro H2 de sempre), fechada no alto do cartão -->
+        <CalcBand sanfona title="A fórmula.">
+          <CalcFormulaCard
+            :terms="[
+              { sym: 'Rendimentos', desc: 'Soma dos rendimentos de renda por cota, com data com nos últimos 12 meses. Amortização fica de fora.' },
+              { sym: 'Yield', desc: 'Yield mínimo desejado, em decimal. É parâmetro seu. O 6% (0,06) é um exemplo, não é recomendação.' },
+            ]"
+          >
+            preço-teto = rendimentos de 12 meses ÷ yield desejado
+          </CalcFormulaCard>
+          <div class="ptf__prosa">
+            <p>
+              A conta é a de Décio Bazin aplicada ao rendimento da cota: o preço em que esses rendimentos ainda equivalem ao yield que você escreveu.
+              {{ FONTE_BAZIN }}. O livro fixou 6% ao ano como piso. Esta página não fixa o percentual. O campo começa em {{ YIELD_EXEMPLO_PERCENTUAL }}% para o exemplo ficar visível, e aceita outro número.
+            </p>
+            <p>
+              O preço-teto é um parâmetro de estudo. Depende dos rendimentos e do yield que ficarem nos campos. Não é recomendação e não é promessa de rendimento.
+            </p>
+          </div>
+        </CalcBand>
+
+        <h2 class="ptf__h2">Calcule.</h2>
+        <p class="ptf__dek">
+          O ticker é opcional. Quando a base responde, ela preenche os rendimentos de 12 meses e a cotação, com data e fonte. Os dois campos continuam editáveis.
+        </p>
+
+        <form class="ptf__form" @submit.prevent="preencher">
+          <label class="ptf__campo">
+            <span>Ticker do FII, opcional</span>
+            <input
+              v-model="ticker"
+              type="text"
+              maxlength="6"
+              autocapitalize="characters"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Código da B3"
+            />
+          </label>
+          <div class="ptf__acoes">
+            <button class="ptf__botao" type="submit" :disabled="carregando">
+              {{ carregando ? 'Consultando a base…' : 'Preencher com a base' }}
+            </button>
+          </div>
+          <p v-if="aviso" class="ptf__aviso">{{ aviso }}</p>
+
+          <label class="ptf__campo">
+            <span>Rendimentos dos últimos 12 meses por cota (R$)</span>
+            <input v-model="rendimentosTexto" type="text" inputmode="decimal" autocomplete="off" placeholder="Informe o valor" />
+          </label>
+          <label class="ptf__campo">
+            <span>Cotação (R$), opcional, só para comparar</span>
+            <input v-model="cotacaoTexto" type="text" inputmode="decimal" autocomplete="off" placeholder="Informe a cotação" />
+          </label>
+          <label class="ptf__campo">
+            <span>Yield mínimo desejado (%). Parâmetro seu, não é recomendação. O {{ YIELD_EXEMPLO_PERCENTUAL }}% é exemplo.</span>
+            <input v-model="yieldTexto" type="text" inputmode="decimal" autocomplete="off" />
+          </label>
+        </form>
+      </template>
+
+      <template #depois>
+        <div v-if="leitura && rendimentoDaBase" class="ptf__prosa">
+          <p>
+            {{ leitura.nome ? `${leitura.nome} (${leitura.ticker})` : leitura.ticker }}:
+            {{ dinheiro.format(leitura.rendimentos12m) }} por cota em {{ leitura.eventos }} {{ leitura.eventos === 1 ? 'rendimento' : 'rendimentos' }} de renda, janela até {{ dataCurtaPt(leitura.hoje) }}.
+            {{ leitura.fonteRendimentos }}
+            A mesma soma está em <NuxtLink :to="`/dividendos/${leitura.ticker}`">/dividendos/{{ leitura.ticker }}</NuxtLink>.
+          </p>
+          <p v-if="leitura.amortizacao12m > 0">
+            Amortização na mesma janela: {{ dinheiro.format(leitura.amortizacao12m) }} por cota. Fica fora do preço-teto. {{ leitura.fonteRendimentos }}
+          </p>
+          <p v-if="cotacaoDaBase && leitura.fonteCotacao">
+            Cotação {{ dinheiro.format(leitura.cotacao!) }}, {{ leitura.fonteCotacao }}
+            A lista de /fiis usa a mesma base de cotação e de proventos.
+          </p>
         </div>
-        <p v-if="aviso" class="ptf__aviso">{{ aviso }}</p>
+        <div v-else class="ptf__prosa">
+          <p>
+            Sem ticker, ou depois de editar o campo, a conta usa o número que está escrito. Ela não completa com cotação nem rendimento de nenhum fundo.
+            Quando a leitura vem da base, a fonte dos rendimentos é a dos avisos de proventos da
+            <a :href="FONTE_B3" target="_blank" rel="noopener noreferrer">B3</a>,
+            pela data com, e a cotação cita Brapi (B3) com a data do pregão.
+            O texto desta página é de {{ dataCurtaPt(PRECO_TETO_FII_ATUALIZADO) }}. A data de um fundo só aparece depois que a base responde por ele.
+          </p>
+        </div>
+      </template>
+    </CalcPaginaAzul>
 
-        <label class="ptf__campo">
-          <span>Rendimentos dos últimos 12 meses por cota (R$)</span>
-          <input v-model="rendimentosTexto" type="text" inputmode="decimal" autocomplete="off" placeholder="Informe o valor" />
-        </label>
-        <label class="ptf__campo">
-          <span>Cotação (R$), opcional, só para comparar</span>
-          <input v-model="cotacaoTexto" type="text" inputmode="decimal" autocomplete="off" placeholder="Informe a cotação" />
-        </label>
-        <label class="ptf__campo">
-          <span>Yield mínimo desejado (%). Parâmetro seu, não é recomendação. O {{ YIELD_EXEMPLO_PERCENTUAL }}% é exemplo.</span>
-          <input v-model="yieldTexto" type="text" inputmode="decimal" autocomplete="off" />
-        </label>
-      </form>
+    <div class="cpa-corpo">
+      <div class="cpa-sanfonas">
+        <CalcBand sanfona title="Como calcular preço-teto de um FII.">
+          <ol class="ptf__passos">
+            <li>Some os rendimentos de renda por cota com data com nos últimos 12 meses. Amortização não entra. É a janela de /dividendos: de hoje menos 365 dias até hoje.</li>
+            <li>Escolha o yield mínimo desejado. O campo começa em {{ YIELD_EXEMPLO_PERCENTUAL }}% (0,06) como exemplo do piso de Bazin. O número da conta é o que você mantiver.</li>
+            <li>Divida os rendimentos pelo yield em decimal. Preço-teto = rendimentos ÷ yield.</li>
+            <li>Leia o resultado como parâmetro de estudo. Ele muda se o rendimento ou o yield mudarem. Não é recomendação.</li>
+          </ol>
+          <div class="ptf__prosa">
+            <p>
+              Exemplo hipotético, números redondos, não são de nenhum fundo.
+              Rendimentos de 12 meses: R$ 1,20. Yield desejado: {{ YIELD_EXEMPLO_PERCENTUAL }}%, isto é, 0,06.
+              Preço-teto = 1,20 ÷ 0,06 = {{ exemploTeto != null ? dinheiro.format(exemploTeto) : '' }}.
+              A mesma divisão, com o 6% fixo da régua clássica, está na
+              <NuxtLink to="/calculadora/preco-teto/bazin">página do método Bazin</NuxtLink>.
+              A <NuxtLink to="/planilha/preco-teto">planilha de preço-teto</NuxtLink> repete a fórmula ao lado de Graham e do método projetivo.
+            </p>
+          </div>
+        </CalcBand>
 
-      <div class="ptf__resultado">
-        <p class="ptf__rotulo">Preço-teto desta conta</p>
-        <p class="ptf__teto">{{ teto != null ? dinheiro.format(teto) : 'Preencha os rendimentos e o yield.' }}</p>
-        <p v-if="teto != null && rendimentos != null && yieldDecimal != null" class="ptf__conta">
-          {{ numero.format(rendimentos) }} ÷ {{ decimal.format(yieldDecimal) }} = {{ dinheiro.format(teto) }}
-        </p>
-        <p v-if="distancia != null" class="ptf__miudo">
-          {{ textoDistancia(distancia) }}
-          A distância descreve a régua com as premissas destes campos. Não é recomendação.
-        </p>
+        <CalcBand sanfona title="O que a conta não faz.">
+          <div class="ptf__prosa">
+            <p>
+              A conta olha os rendimentos já anunciados na janela. Não descreve o que o fundo vai distribuir depois, nem separa sozinha um rendimento que não se repete.
+            </p>
+            <p>
+              Dois fundos com a mesma soma e o mesmo yield recebem o mesmo preço-teto. Vacância, contrato, taxa e dívida ficam fora da divisão.
+            </p>
+            <p>
+              A fórmula de Graham, raiz de 22,5 × LPA × VPA, não entra aqui. Ela está na
+              <NuxtLink to="/calculadora/preco-teto/graham">página de Graham</NuxtLink>
+              e no <NuxtLink to="/glossario/graham">verbete de Graham</NuxtLink>.
+              O que é um fundo imobiliário está no <NuxtLink to="/glossario/fii">glossário</NuxtLink> e em <NuxtLink to="/fiis">/fiis</NuxtLink>.
+            </p>
+          </div>
+        </CalcBand>
       </div>
 
-      <div v-if="leitura && rendimentoDaBase" class="ptf__prosa">
-        <p>
-          {{ leitura.nome ? `${leitura.nome} (${leitura.ticker})` : leitura.ticker }}:
-          {{ dinheiro.format(leitura.rendimentos12m) }} por cota em {{ leitura.eventos }} {{ leitura.eventos === 1 ? 'rendimento' : 'rendimentos' }} de renda, janela até {{ dataCurtaPt(leitura.hoje) }}.
-          {{ leitura.fonteRendimentos }}
-          A mesma soma está em <NuxtLink :to="`/dividendos/${leitura.ticker}`">/dividendos/{{ leitura.ticker }}</NuxtLink>.
-        </p>
-        <p v-if="leitura.amortizacao12m > 0">
-          Amortização na mesma janela: {{ dinheiro.format(leitura.amortizacao12m) }} por cota. Fica fora do preço-teto. {{ leitura.fonteRendimentos }}
-        </p>
-        <p v-if="cotacaoDaBase && leitura.fonteCotacao">
-          Cotação {{ dinheiro.format(leitura.cotacao!) }}, {{ leitura.fonteCotacao }}
-          A lista de /fiis usa a mesma base de cotação e de proventos.
-        </p>
-      </div>
-      <div v-else class="ptf__prosa">
-        <p>
-          Sem ticker, ou depois de editar o campo, a conta usa o número que está escrito. Ela não completa com cotação nem rendimento de nenhum fundo.
-          Quando a leitura vem da base, a fonte dos rendimentos é a dos avisos de proventos da
-          <a :href="FONTE_B3" target="_blank" rel="noopener noreferrer">B3</a>,
-          pela data com, e a cotação cita Brapi (B3) com a data do pregão.
-          O texto desta página é de {{ dataCurtaPt(PRECO_TETO_FII_ATUALIZADO) }}. A data de um fundo só aparece depois que a base responde por ele.
-        </p>
-      </div>
+      <CalcPerguntas :items="PRECO_TETO_FII_FAQ">
+        <template #titulo>Perguntas frequentes.</template>
+      </CalcPerguntas>
 
+      <!-- o convite de conectar a carteira saiu de perto do resultado (n_num_calc, item 2) -->
       <CtaConectarCarteira
+        class="cpa-fim ptf__conectar"
         titulo="Compare com o que a sua carteira rendeu"
         corpo="Esta página calcula um preço-teto com as premissas dos campos. Conecte a carteira pelo Open Finance, só leitura, para ver o que os seus investimentos fizeram, com os seus números."
         to="/assinar?quiz=1&de=preco-teto"
       />
-    </CalcBand>
 
-    <CalcBand tone="white" title="Como calcular preço-teto de um FII.">
-      <ol class="ptf__passos">
-        <li>Some os rendimentos de renda por cota com data com nos últimos 12 meses. Amortização não entra. É a janela de /dividendos: de hoje menos 365 dias até hoje.</li>
-        <li>Escolha o yield mínimo desejado. O campo começa em {{ YIELD_EXEMPLO_PERCENTUAL }}% (0,06) como exemplo do piso de Bazin. O número da conta é o que você mantiver.</li>
-        <li>Divida os rendimentos pelo yield em decimal. Preço-teto = rendimentos ÷ yield.</li>
-        <li>Leia o resultado como parâmetro de estudo. Ele muda se o rendimento ou o yield mudarem. Não é recomendação.</li>
-      </ol>
-      <div class="ptf__prosa">
-        <p>
-          Exemplo hipotético, números redondos, não são de nenhum fundo.
-          Rendimentos de 12 meses: R$ 1,20. Yield desejado: {{ YIELD_EXEMPLO_PERCENTUAL }}%, isto é, 0,06.
-          Preço-teto = 1,20 ÷ 0,06 = {{ exemploTeto != null ? dinheiro.format(exemploTeto) : '' }}.
-          A mesma divisão, com o 6% fixo da régua clássica, está na
-          <NuxtLink to="/calculadora/preco-teto/bazin">página do método Bazin</NuxtLink>.
-          A <NuxtLink to="/planilha/preco-teto">planilha de preço-teto</NuxtLink> repete a fórmula ao lado de Graham e do método projetivo.
-        </p>
-      </div>
-    </CalcBand>
-
-    <CalcBand tone="cream" title="O que a conta não faz.">
-      <div class="ptf__prosa">
-        <p>
-          A conta olha os rendimentos já anunciados na janela. Não descreve o que o fundo vai distribuir depois, nem separa sozinha um rendimento que não se repete.
-        </p>
-        <p>
-          Dois fundos com a mesma soma e o mesmo yield recebem o mesmo preço-teto. Vacância, contrato, taxa e dívida ficam fora da divisão.
-        </p>
-        <p>
-          A fórmula de Graham, raiz de 22,5 × LPA × VPA, não entra aqui. Ela está na
-          <NuxtLink to="/calculadora/preco-teto/graham">página de Graham</NuxtLink>
-          e no <NuxtLink to="/glossario/graham">verbete de Graham</NuxtLink>.
-          O que é um fundo imobiliário está no <NuxtLink to="/glossario/fii">glossário</NuxtLink> e em <NuxtLink to="/fiis">/fiis</NuxtLink>.
-        </p>
-      </div>
-    </CalcBand>
-
-    <CalcBand tone="white" title="Perguntas frequentes.">
-      <div class="ptf__faq">
-        <NuFaqAccordion :items="PRECO_TETO_FII_FAQ" />
-      </div>
-    </CalcBand>
-
-    <NuVejaTambem :links="vejaTambem" />
+      <NuVejaTambem :links="vejaTambem" class="cpa-fim" />
+    </div>
   </div>
 </template>
 
 <style scoped>
+/* ——— site novo (07/12/2026): o cartão encaixado e o azul ——— */
+.ptf__h2 { margin: 28px 0 0; color: var(--nu-ink); font-size: 22px; font-weight: var(--nu-w-display); letter-spacing: -0.02em; }
+.ptf__dek { margin: 8px 0 18px; max-width: 720px; color: var(--nu-gray); font-size: 15px; line-height: 1.55; }
+.ptf__rotulo--azul.ptf__rotulo { color: var(--nu-azul-apoio); font-size: 15px; }
+.ptf__teto--azul.ptf__teto { color: var(--nu-white); font-size: clamp(26px, 3vw, 36px); }
+/* no cartão, o formulário e o texto ficam na coluna da esquerda (a régua do cartão) */
+.ptf__form.ptf__form, .ptf__prosa.ptf__prosa { margin-left: 0; margin-right: 0; }
+.ptf__atalhos--azul, .ptf :deep(.ptf__atalhos) { gap: 4px 20px; }
+.ptf__conectar { margin-top: 48px; max-width: 760px; }
+
 .ptf { background: var(--nu-page); overflow-wrap: anywhere; overflow-x: clip; max-width: 100%; min-width: 0; }
 .ptf :deep(.cfc),
 .ptf :deep(.cfc__formula),

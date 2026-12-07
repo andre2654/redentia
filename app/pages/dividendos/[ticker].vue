@@ -33,6 +33,8 @@
 const TICKER_RE = /^[A-Z][A-Z0-9]{3}\d{1,2}$/
 
 definePageMeta({
+  azul: true,
+  conversaPropria: true,
   middleware: [
     (to) => {
       const raw = String(to.params.ticker ?? '')
@@ -145,18 +147,39 @@ if (data.value) {
 // "Perguntar à IA" abre o painel do chat aqui mesmo (11/11/2026): a pergunta
 // mora no painel desde 02/11, e a /busca não é mais onde se conversa.
 const painel = useChatPainel()
+const { perfil } = useMoldura()
 </script>
 
 <template>
   <div v-if="data">
-    <!-- ============ Topo em duas colunas: o papel e a resposta direta à esquerda;
-         DY 12M, proventos, cotação e próximo pagamento no cartão carvão à direita ============ -->
-    <section class="dvt__topo" :class="{ 'dvt__topo--so': !div.hero.stats.length }">
-      <div class="dvt__topo-grade">
-        <div class="dvt__topo-texto">
-          <NuTrilha :crumbs="trilha" class="dvt__trilha" />
-          <NuEyebrow como="p">{{ div.hero.companyLine }}</NuEyebrow>
-          <h1 class="dvt__h1">Dividendos de {{ ticker }}.</h1>
+    <!-- ============ D1Dividendos (07/12/2026): o topo azul da moldura nova.
+         A trilha e os botões na linha de cima; o H1 pequeno (o texto de
+         sempre); o dividend yield como o número grande e os outros números
+         numa fileira (DividendosStats, variante azul); ao lado, a resposta
+         direta e a estrela "Seguir". Depois, a caixa de conversa encaixada. ============ -->
+    <NuAzul :rotulo="`Dividendos de ${ticker}`" topo-no-celular>
+      <template #linha-topo>
+        <nav aria-label="Você está em" class="dvt__trilha">
+          <template v-for="(p, i) in trilha" :key="p.path">
+            <span v-if="i > 0" aria-hidden="true" class="dvt__sep">›</span>
+            <NuxtLink v-if="i < trilha.length - 1" :to="p.path">{{ p.name }}</NuxtLink>
+            <span v-else aria-current="page" class="dvt__aqui">{{ p.name }}</span>
+          </template>
+        </nav>
+      </template>
+      <template v-if="perfil === 'visitante'" #acoes>
+        <NuxtLink to="/login" class="naz-botao">Entrar</NuxtLink>
+        <NuxtLink to="/assinar?quiz=1&de=topo" class="naz-botao naz-botao--branco">Criar conta grátis</NuxtLink>
+      </template>
+
+      <div class="dvt__cabeca">
+        <h1 class="dvt__h1 nu-t4-in">Dividendos de {{ ticker }}.</h1>
+        <p class="dvt__empresa nu-t4-in">{{ div.hero.companyLine }}</p>
+      </div>
+      <div class="dvt__azul-grade" :class="{ 'dvt__azul-grade--so': !div.hero.stats.length }">
+        <!-- o texto vem antes no código (ordem de leitura: a resposta e o Seguir),
+             e o CSS põe os números à esquerda, como o número do quadro -->
+        <div class="dvt__lado nu-t4-in" style="animation-delay: .45s">
           <p class="dvt__lead">{{ div.hero.sub }}</p>
           <p v-if="renamedFrom" class="dvt__renamed">{{ renamedFrom }} agora negocia como {{ ticker }}.</p>
           <!-- Seguir: estrela + retorno curto (client-only; SSR sempre "Seguir") -->
@@ -164,10 +187,20 @@ const painel = useChatPainel()
             <SeguirAtivo :ticker="ticker" :path="`/dividendos/${ticker}`" />
           </div>
         </div>
-        <DividendosStats v-if="div.hero.stats.length" :items="div.hero.stats" />
+        <DividendosStats v-if="div.hero.stats.length" :items="div.hero.stats" class="dvt__numeros" />
       </div>
-      <!-- Depois do cartão de números do topo e antes do resumo, do FAQ,
-           de "Continue a análise" e de "Veja também". O "Seguir" fica no hero. -->
+    </NuAzul>
+    <div class="dvt__conversa">
+      <NuConversa
+        encaixada
+        :contexto="{ rotulo: ticker, ticker }"
+        :exemplos="[`Quando ${ticker} paga o próximo provento?`, `Quanto ${ticker} pagou nos últimos 12 meses?`]"
+        :sugestoes="[{ texto: `Quando ${ticker} paga?`, ticker }, { texto: 'O que é a data com?', icone: 'calendario' }]"
+      />
+    </div>
+    <!-- Depois dos números do topo e antes do resumo, do FAQ,
+         de "Continue a análise" e de "Veja também". O "Seguir" fica no topo. -->
+    <section class="dvt__topo">
       <CtaConectarCarteira
         class="dvt__conectar"
         titulo="Veja esses proventos na sua carteira"
@@ -394,23 +427,31 @@ const painel = useChatPainel()
 </template>
 
 <style scoped>
-/* ——— o topo em duas colunas (2ª rodada da Aportou): como o topo do /asset ——— */
-/* o topo fica por cima da banda de baixo: a sombra do cartão carvão desce sem ser cortada */
-.dvt__topo {
-  position: relative; z-index: 1;
-  background: var(--nu-page); color: var(--nu-ink);
-  padding: clamp(40px, 4.6vw, 72px) var(--nu-coluna) clamp(40px, 4.6vw, 64px);
-}
-.dvt__topo-grade { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: clamp(32px, 3.4vw, 40px); }
+/* ——— D1Dividendos (07/12/2026): o topo azul ——— */
+.dvt__trilha { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: var(--nu-w-medio); color: var(--nu-azul-apoio); }
+.dvt__sep { color: var(--nu-blue-soft); }
+.dvt__aqui { color: var(--nu-white); }
+.dvt__cabeca { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin-top: 22px; }
+.dvt__h1 { margin: 0; font-size: 18px; font-weight: var(--nu-w-texto); color: var(--nu-white); letter-spacing: -0.005em; line-height: 1.3; }
+.dvt__empresa { margin: 0; font-size: 15px; color: var(--nu-azul-apoio); }
+.dvt__azul-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 24px 48px; align-items: end; margin-top: 14px; }
+.dvt__azul-grade--so { grid-template-columns: minmax(0, 640px); }
+.dvt__numeros { order: 1; min-width: 0; }
+.dvt__lado { order: 2; min-width: 0; padding-bottom: 10px; }
+.dvt__lead { margin: 0; color: var(--nu-white); font-size: 17px; font-weight: var(--nu-w-texto); line-height: 1.5; text-wrap: pretty; }
+.dvt__conversa { padding: 0 var(--nu-coluna); }
+/* o cartão de conectar fica logo abaixo da conversa, na coluna */
+.dvt__topo { position: relative; padding: clamp(28px, 3vw, 40px) var(--nu-coluna) clamp(40px, 4.6vw, 64px); }
 /* o creme do card vira a faixa, senão some no creme da página */
 .dvt__conectar { --nu-cream: var(--nu-band); min-width: 0; max-width: 100%; }
-.dvt__topo-texto { min-width: 0; animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both; }
-.dvt__trilha { margin: 0 0 8px; }
-.dvt__h1 { margin: 16px 0 0; font-size: clamp(40px, 4.8vw, 68px); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: .98; text-wrap: balance; }
-.dvt__lead { margin: 20px 0 0; max-width: 46ch; color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.45; text-wrap: pretty; }
-@media (min-width: 1080px) {
-  .dvt__topo-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(36px, 4.4vw, 72px); align-items: center; }
-  .dvt__topo--so .dvt__topo-grade { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1023px) {
+  .dvt__trilha { font-size: 13px; }
+  .dvt__cabeca { margin-top: 10px; }
+  .dvt__h1 { font-size: 15px; }
+  .dvt__empresa { font-size: 13px; }
+  .dvt__azul-grade, .dvt__azul-grade--so { grid-template-columns: minmax(0, 1fr); }
+  .dvt__lado { padding-bottom: 0; }
+  .dvt__lead { font-size: 15.5px; }
 }
 
 .dvt__band-body { margin-top: clamp(32px, 4vw, 48px); }
@@ -534,10 +575,12 @@ const painel = useChatPainel()
    SeguirAtivo quebra pra baixo do botão via flex-basis 100%) */
 .dvt__renamed {
   display: flex; width: fit-content; max-width: 100%; margin: 20px 0 0; padding: 8px 12px;
-  border-radius: var(--nu-r-tag); background: var(--nu-cream-2); color: var(--nu-gray-3);
+  border-radius: var(--nu-r-tag); background: rgba(255, 255, 255, .14); color: var(--nu-white);
   font-size: 13.5px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums;
 }
-.dvt__follow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 32px; }
+.dvt__follow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 20px; }
+/* a linha de retorno do Seguir sobre o azul */
+.dvt__follow :deep(.sga__msg--on) { color: var(--nu-white); }
 
 /* aviso honesto no lugar da tabela (histórico vazio ou indisponível) */
 .dvt__notice {
@@ -596,6 +639,5 @@ const painel = useChatPainel()
 @media (prefers-reduced-motion: reduce) {
   .dvt__card-link, .dvt__card-link-ir svg, .dvt__card-link-title, .dvt__par { transition: none; }
   .dvt__card-link:hover, .dvt__card-link:active, .dvt__card-link:hover .dvt__card-link-ir svg, .dvt__par:hover { transform: none; }
-  .dvt__topo-texto { animation: none; }
 }
 </style>

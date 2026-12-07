@@ -1,42 +1,37 @@
 <script setup lang="ts">
-// /busca: só busca (redesenho de 02/11/2026, "a tela de pesquisar mais
-// clara"). O chat saiu daqui para o painel que abre do lado de qualquer
-// página (useChatPainel, branch feat/chat-painel); a busca só entrega a
-// pergunta com abrir(q).
+// /busca (07/12/2026, quadros Y1Busca*: "buscar e perguntar são um campo só").
+// O topo azul curto da moldura (NuAzul) com "Buscar" e, encaixado na borda
+// dele, o campo com o anel da caixa de conversa. Embaixo, um cartão que muda
+// com o que se digita:
+//  - campo vazio (Y1BuscaVazio): buscas recentes, as maiores ações da B3,
+//    calculadoras e perguntas prontas (BuscaVazio);
+//  - digitando (Y1Busca): ativos com logo, preço e variação; depois
+//    calculadoras e "rankings e páginas" (o índice local de utils/buscaPaginas
+//    e as páginas do próprio ativo); a última linha é sempre "Perguntar à
+//    Aportou". À direita (no celular, no alto) a prévia do ativo marcado;
+//  - quando é uma pergunta (Y1BuscaPergunta): a pergunta vem primeiro, com o
+//    botão de enviar no campo, e embaixo o que há no site sobre o assunto;
+//  - nada casou (Y1BuscaSemResultado): a frase, os parecidos, a pergunta em
+//    destaque e por onde explorar.
+// Enter abre a linha marcada (com texto, a primeira já vem marcada); sem
+// resultado, o Enter pergunta. ↑↓ andam pela lista inteira e dão a volta;
+// Esc limpa; ⌘K (Ctrl+K) volta ao campo e seleciona o texto; '/' foca.
 //
-// Antes eram dois modos na mesma tela (busca e chat, ?chat=1 com drawer de
-// histórico), três entradas de chat acima do primeiro resultado, filtros numa
-// segunda faixa, resultados numa grade de três colunas sem ordem de leitura e
-// "sem resultados" numa linha cinza. Agora: campo e tipos no topo, uma coluna
-// de linhas na ordem em que as setas andam, e a pergunta como última linha.
+// Perguntar passa pelos portões de sempre (useChatPainel().perguntar): sem
+// conta, a folha de cadastro com a pergunta guardada; conta sem assinatura,
+// o quiz; quem assina, o painel da conversa abre e manda. A resposta NÃO
+// aparece dentro da busca: o quadro mostra a resposta no topo, mas responder
+// sem o painel pediria um endpoint novo, e responder ao visitante é decisão
+// em aberto do dono.
 //
-//  - ?q= preenche o campo e acompanha o que se digita (o voltar do navegador
-//    devolve a busca); ?tipo= é a pill; '/' foca; Esc limpa.
-//  - ?chat=1 (e ?chat=1&q=) abre o painel com a pergunta. É o contrato dos
-//    atalhos da carteira ("Novo aporte", "Rebalancear"). Chat exige login:
-//    anônimo vai para /login?redirect= com a rota inteira, no servidor.
-//  - ↑↓ andam pela lista inteira e dão a volta; Enter abre a linha marcada
-//    (com texto, a primeira já vem marcada).
-//  - 100% client: zero fetch no SSR (o índice baixa no onMounted).
-//
-// Robustez (11/11/2026): a resposta ao digitar fica à vista. A linha de
-// estado diz quantos resultados a busca achou (e é ela, não a lista inteira,
-// que o leitor de tela anuncia); o trecho digitado acende no nome de cada
-// linha; enquanto o índice da B3 ainda baixa, o lugar dos ativos é esqueleto
-// (a resposta parcial, de guias e teses, não finge ser a resposta inteira).
-// Vazio e erro têm frase e próximo passo ("Tentar de novo" recarrega). Os
-// links são o NuLinkSeta; o "Ver mais" é o NuLoadMore.
-import type { BuscaGrupo, BuscaItem, BuscaType } from '~/composables/useBuscaIndex'
+// ?q= preenche o campo e acompanha o que se digita (o voltar do navegador
+// devolve a busca). ?chat=1 (e ?chat=1&q=) abre o painel com a pergunta: o
+// contrato dos atalhos da carteira; anônimo vai para o login no servidor.
+// Fora do Google como sempre (noindex, follow). O índice dos ativos baixa no
+// cliente (onMounted); o resto do cartão vazio sai no HTML do servidor.
+import type { BuscaGrupo, BuscaItem } from '~/composables/useBuscaIndex'
 
-const VALID_TIPOS: BuscaType[] = ['todos', 'acoes', 'fiis', 'bdrs', 'etfs', 'eua', 'cripto', 'tesouro']
-// o estado vazio aponta para as páginas de mercado (2ª rodada da Aportou, 11/11/2026)
-const SUGESTOES = [
-  { rotulo: 'Rankings da B3', to: '/rankings' },
-  { rotulo: 'Setores', to: '/setor' },
-  { rotulo: 'Teses', to: '/teses' },
-  { rotulo: 'Tesouro Direto', to: '/tesouro' },
-  { rotulo: 'Notícias', to: '/noticias' },
-]
+definePageMeta({ azul: true, conversaPropria: true })
 
 usePageSeo({
   title: 'Busca',
@@ -48,87 +43,189 @@ usePageSeo({
 const route = useRoute()
 const router = useRouter()
 const { isAuthenticated } = useAuthState()
+const { perfil } = useMoldura()
+const linhaDoPregao = useLinhaDoPregao()
 const painel = useChatPainel()
 const index = useBuscaIndex()
 const recentes = useBuscaRecentes()
+const PAGINAS = indiceDePaginas()
 
 const linkDeChat = acaoDoLinkDeChat(route.query, route.fullPath, isAuthenticated.value)
 
 // com ?chat=1 o ?q= é a pergunta do painel, não a busca
 const qParam = route.query.q
 const q = ref(typeof qParam === 'string' && linkDeChat.tipo === 'nenhuma' ? qParam : '')
-// com ?q= na chegada a primeira linha já vem marcada, como ao digitar
-const ativo = ref(q.value.trim() ? 0 : -1)
-const campo = ref<{ focus: () => void } | null>(null)
-
-const tipo = computed<BuscaType>(() => {
-  const t = String(route.query.tipo ?? '')
-  return (VALID_TIPOS as string[]).includes(t) ? (t as BuscaType) : 'todos'
-})
+const campo = ref<{ focus: (selecionar?: boolean) => void } | null>(null)
+const agora = ref(0)
 
 const texto = computed(() => q.value.trim())
-const modo = computed<'busca' | 'tipo' | 'inicio'>(() =>
-  texto.value ? 'busca' : tipo.value !== 'todos' ? 'tipo' : 'inicio')
+const qn = computed(() => normBusca(texto.value).replace(/\s+/g, ''))
+const ehPergunta = computed(() => pareceUmaPergunta(texto.value))
 
-const resultado = computed(() => index.search(q.value, tipo.value))
-const browseVM = computed(() => index.browse(tipo.value))
-const maioresVM = computed(() => index.maiores())
+/* ——— o que a busca achou ——— */
 
-/** com filtro e nada achado: quantos o "Todos" acharia */
-const emTodos = computed(() =>
-  modo.value === 'busca' && tipo.value !== 'todos' && resultado.value.estado === 'vazio'
-    ? index.search(q.value, 'todos').total : 0)
+const resultado = computed(() => index.search(q.value, 'todos'))
+/**
+ * Os ativos: quando algum começa com o que foi digitado (ticker ou nome), só
+ * esses ("petr" acha PETR3 e PETR4, não quem tem "petro" no meio do nome);
+ * no máximo cinco, para a lista caber ao lado da prévia.
+ */
+const ativos = computed<BuscaItem[]>(() => {
+  const todos = resultado.value.grupos.find((g) => g.id === 'ativos')?.itens ?? []
+  const comeca = (a: BuscaItem) => a.titulo.toLowerCase().startsWith(qn.value) || normBusca(a.nome ?? '').replace(/\s+/g, '').startsWith(qn.value)
+  const fortes = todos.filter(comeca)
+  return (fortes.length ? fortes : todos).slice(0, 5)
+})
+
+/** o ativo da busca: o primeiro, se o texto é o começo do ticker ou do nome dele */
+const principal = computed<BuscaItem | null>(() => {
+  const a = ativos.value[0]
+  if (!a || qn.value.length < 3) return null
+  const nome = normBusca(a.nome ?? '').replace(/\s+/g, '')
+  return a.titulo.toLowerCase().startsWith(qn.value) || nome.startsWith(qn.value) ? a : null
+})
+
+/* ——— a pergunta ——— */
+
+const citados = computed(() => (ehPergunta.value ? index.citadosNaPergunta(texto.value) : []))
+
+/* ——— a prévia: o ativo marcado, senão o primeiro ——— */
+
+const ativo = ref(-1)
+/** a lista navegável (fora do computed dos grupos: a prévia depende dela e os grupos da prévia) */
+const navegaveis = ref<BuscaItem[]>([])
+/** a pergunta no alto ocupa o 0 no modo pergunta */
+const baseDaLista = computed(() => (texto.value && ehPergunta.value ? 1 : 0))
+const alvoDaPrevia = computed<BuscaItem | null>(() => {
+  const marcado = navegaveis.value[ativo.value - baseDaLista.value]
+  if (marcado?.tipo === 'ativo' && marcado.ticker) return marcado
+  return ehPergunta.value ? citados.value[0] ?? null : ativos.value[0] ?? null
+})
+const tickerDaPrevia = computed(() => {
+  const a = alvoDaPrevia.value
+  return a?.ticker && a.classe && a.classe !== 'CRYPTO' ? a.ticker : null
+})
+const { previa, estado: estadoDaPrevia } = useBuscaPrevia(tickerDaPrevia)
+const previaDe = (a: BuscaItem | null) => (a && previa.value?.ticker === a.ticker ? previa.value : null)
+
+/* ——— os grupos ——— */
+
+const LIMITE_CALC = 3
+const LIMITE_PAGINAS = 4
+
+function paginaItem(p: { id: string; titulo: string; sub: string; href: string; icone: string }): BuscaItem {
+  return { id: p.id, tipo: 'pagina', titulo: p.titulo, sub: p.sub, href: p.href, icone: p.icone }
+}
 
 const grupos = computed<BuscaGrupo[]>(() => {
-  if (modo.value === 'busca') return resultado.value.grupos
-  if (modo.value === 'tipo') return browseVM.value.itens.length ? [{ id: 'tipo', titulo: '', itens: browseVM.value.itens }] : []
-  const lista: BuscaGrupo[] = []
-  const rec = recentes.lista.value.map(index.aoVivo)
-  if (rec.length) lista.push({ id: 'recentes', titulo: 'Recentes', itens: rec })
-  lista.push(...maioresVM.value.grupos)
-  return lista
-})
-
-// o índice da B3 ainda baixando (o "maiores" só fica carregando por ele)
-const ativosPendentes = computed(() => maioresVM.value.estado === 'carregando')
-const TIPOS_DA_B3: BuscaType[] = ['todos', 'acoes', 'fiis', 'bdrs', 'etfs', 'eua']
-const carregando = computed(() => {
-  if (modo.value === 'busca') {
-    if (resultado.value.estado === 'carregando') return 4
-    // achou guia ou tese antes dos ativos chegarem: o lugar deles é esqueleto
-    return ativosPendentes.value && TIPOS_DA_B3.includes(tipo.value) ? 3 : 0
+  if (!texto.value) return []
+  if (ehPergunta.value) {
+    const c = citados.value[0]
+    const doAtivo = c ? paginasDoAtivo(c.ticker!, c.classe ?? '', previaDe(c)) : []
+    const vistos = new Set(doAtivo.map((p) => p.href))
+    const doAssunto: BuscaItem[] = []
+    for (const w of assuntosDaPergunta(texto.value)) {
+      for (const p of paginasQueCasam(w, PAGINAS, isAuthenticated.value)) {
+        if (vistos.has(p.href)) continue
+        vistos.add(p.href)
+        doAssunto.push(paginaItem(p))
+      }
+    }
+    const paginas = [...doAtivo.map(paginaItem), ...doAssunto].slice(0, 6)
+    return [
+      { id: 'ativos', titulo: 'Ativos na pergunta', itens: citados.value },
+      { id: 'paginas', titulo: 'Também sobre o assunto', itens: paginas },
+    ].filter((g) => g.itens.length)
   }
-  if (modo.value === 'tipo') return browseVM.value.estado === 'carregando' ? 8 : 0
-  return maioresVM.value.estado === 'carregando' ? 6 : 0
+  const p = principal.value
+  const doAtivo = p ? paginasDoAtivo(p.ticker!, p.classe ?? '', previaDe(p)) : []
+  const casadas = paginasQueCasam(texto.value, PAGINAS, isAuthenticated.value)
+  const calc = [...doAtivo.filter((x) => x.grupo === 'calculadora'), ...casadas.filter((x) => x.grupo === 'calculadora')]
+  const outras = [...doAtivo.filter((x) => x.grupo !== 'calculadora'), ...casadas.filter((x) => x.grupo !== 'calculadora')]
+  const resto = resultado.value.grupos.filter((g) => g.id !== 'ativos')
+  const teses = resto.find((g) => g.id === 'teses')?.itens ?? []
+  const guias = resto.find((g) => g.id === 'guias')?.itens ?? []
+  const tesouro = resto.find((g) => g.id === 'tesouro')?.itens ?? []
+  return [
+    { id: 'ativos', titulo: 'Ativos', itens: ativos.value },
+    { id: 'tesouro', titulo: 'Tesouro Direto', itens: tesouro },
+    { id: 'calculadoras', titulo: 'Calculadoras', itens: calc.slice(0, LIMITE_CALC).map(paginaItem) },
+    { id: 'paginas', titulo: 'Rankings e páginas', itens: [...outras.map(paginaItem), ...teses, ...guias].slice(0, LIMITE_PAGINAS) },
+  ].filter((g) => g.itens.length)
 })
 
-/** A linha de estado: quantos a busca achou. Vazio e erro já se leem na tela; aqui só para o leitor de tela. */
-const estado = computed<{ texto: string; visivel: boolean } | null>(() => {
-  if (modo.value !== 'busca') return null
-  const r = resultado.value
-  // com os ativos ainda chegando, a contagem é parcial: fica só para o leitor de tela (o esqueleto mostra que vem mais)
-  const parcial = ativosPendentes.value && TIPOS_DA_B3.includes(tipo.value)
-  if (r.estado === 'pronto') return { texto: `${r.total} ${r.total === 1 ? 'resultado' : 'resultados'} para “${texto.value}”`, visivel: !parcial }
-  if (r.estado === 'vazio') return { texto: `Nada encontrado para “${texto.value}”`, visivel: false }
-  if (r.estado === 'erro') return { texto: 'Não consegui carregar os ativos agora.', visivel: false }
-  return null
-})
-const erro = computed(() => (modo.value === 'busca' && resultado.value.estado === 'erro')
-  || (modo.value === 'tipo' && browseVM.value.estado === 'erro')
-  || (modo.value === 'inicio' && maioresVM.value.estado === 'erro' && !grupos.value.length))
-// o índice é baixado uma vez por visita: tentar de novo é recarregar a página (a busca segue na URL)
-function tentarDeNovo() { reloadNuxtApp() }
+const itensDaLista = computed(() => grupos.value.flatMap((g) => g.itens))
+const parecidos = computed(() => (texto.value && !ehPergunta.value && !itensDaLista.value.length && resultado.value.estado === 'vazio'
+  ? index.parecidos(texto.value) : { prefixo: '', itens: [] }))
 
-const itens = computed<BuscaItem[]>(() => grupos.value.flatMap((g) => g.itens))
-const pergunta = computed(() => (texto.value ? { texto: texto.value, logado: isAuthenticated.value } : null))
-const totalNav = computed(() => itens.value.length + (pergunta.value ? 1 : 0))
+type Modo = 'vazio' | 'resultados' | 'pergunta' | 'nada' | 'erro'
+const modo = computed<Modo>(() => {
+  if (!texto.value) return 'vazio'
+  if (ehPergunta.value) return 'pergunta'
+  if (itensDaLista.value.length || resultado.value.estado === 'carregando') return 'resultados'
+  return resultado.value.estado === 'erro' ? 'erro' : 'nada'
+})
+// o índice dos ativos ainda baixando: o lugar deles é esqueleto
+const carregandoAtivos = computed(() => resultado.value.estado === 'carregando' || index.maiores().estado === 'carregando')
+
+/* ——— o campo vazio ——— */
+
+const maiores = computed(() => index.maiores(6))
+const recentesVM = computed<BuscaItem[]>(() => recentes.lista.value.slice(0, 3).map((r) => {
+  const it = index.aoVivo(r)
+  const quando = diaRelativo(r.em, agora.value || Date.now())
+  if (r.tipo === 'pergunta') return { ...it, sub: quando ? `Pergunta feita ${quando}` : 'Pergunta feita aqui' }
+  if (r.tipo === 'ativo' && quando) return { ...it, sub: `Aberta ${quando}` }
+  return it
+}))
+const calcDoVazio = PAGINAS.filter((p) => p.grupo === 'calculadora').slice(0, 4).map(paginaItem)
+const perguntasProntas = computed(() => {
+  const base = sugestoesDaRota('/')
+  // a pergunta da carteira só para quem assina (quem não assina não vê carteira)
+  return perfil.value === 'assinante'
+    ? [base.find((s) => /carteira/i.test(s)) ?? '', ...base.filter((s) => !/carteira/i.test(s))].filter(Boolean).slice(0, 3)
+    : base.filter((s) => !/carteira/i.test(s)).slice(0, 3)
+})
+
+/* ——— a ordem das setas ——— */
+
+const totalNav = computed(() => {
+  if (modo.value === 'vazio') return recentesVM.value.length + maiores.value.grupos.flatMap((g) => g.itens).length + calcDoVazio.length + perguntasProntas.value.length
+  if (modo.value === 'nada') return parecidos.value.itens.length + 1
+  if (modo.value === 'erro') return 1
+  return baseDaLista.value + itensDaLista.value.length + (modo.value === 'resultados' ? 1 : 0)
+})
+watch(itensDaLista, (v) => { navegaveis.value = v }, { immediate: true })
 const ativoId = computed(() => (ativo.value >= 0 && ativo.value < totalNav.value ? `busca-op-${ativo.value}` : null))
 
-// texto novo marca a primeira linha (Enter já abre); sem texto, nada marcado
-watch([texto, tipo], () => { ativo.value = texto.value ? 0 : -1 })
-watch(totalNav, (n) => { if (ativo.value >= n) ativo.value = texto.value ? 0 : -1 })
+function marcacaoInicial(): number {
+  if (modo.value === 'vazio') return -1
+  if (modo.value === 'nada') return parecidos.value.itens.length
+  return 0
+}
+ativo.value = marcacaoInicial()
+watch([texto, modo], () => { ativo.value = marcacaoInicial() })
+watch(totalNav, (n) => { if (ativo.value >= n) ativo.value = marcacaoInicial() })
 
-/* ——— URL: ?q= acompanha o campo, ?tipo= é a pill ——— */
+const apoioDaPergunta = computed(() => (perfil.value === 'visitante'
+  ? 'Com a conta grátis, a Aportou responde na conversa.'
+  : 'A resposta abre ao lado, na conversa.'))
+
+/* ——— a linha de estado e o pé ——— */
+
+const estadoTexto = computed(() => {
+  const t = texto.value
+  if (modo.value === 'vazio') return 'Digite um ticker, como PETR4, ou escreva uma pergunta.'
+  if (modo.value === 'pergunta') return `Enter pergunta à Aportou: «${t}».`
+  if (modo.value === 'nada') return `Nada encontrado para «${t}». Enter pergunta à Aportou.`
+  if (modo.value === 'erro') return 'Não consegui carregar os ativos agora. Enter pergunta à Aportou.'
+  if (carregandoAtivos.value) return `Procurando «${t}»…`
+  const n = itensDaLista.value.length
+  return `${n} ${n === 1 ? 'resultado' : 'resultados'} para «${t}»`
+})
+const linhaDoPe = computed(() => [linhaDosPrecosDaBusca(index.dataDosPrecos()), 'A Aportou não recomenda compra ou venda.'].filter(Boolean).join(' '))
+
+/* ——— URL: ?q= acompanha o campo ——— */
 let qTimer: ReturnType<typeof setTimeout> | null = null
 watch(q, (v) => {
   if (qTimer) clearTimeout(qTimer)
@@ -136,40 +233,61 @@ watch(q, (v) => {
     const query = { ...route.query } as Record<string, any>
     if (v.trim()) query.q = v
     else delete query.q
+    delete query.tipo
     void router.replace({ query })
   }, 300)
 })
 
-function setTipo(t: BuscaType) {
-  index.resetBrowse()
-  const query = { ...route.query } as Record<string, any>
-  if (t === 'todos') delete query.tipo
-  else query.tipo = t
-  void router.replace({ query })
-  index.ensureType(t)
-}
-
 /* ——— ações ——— */
-function escolher(it: BuscaItem) {
+
+function escolher(it: BuscaItem, ev?: MouseEvent) {
+  if (it.tipo === 'pergunta') {
+    ev?.preventDefault()
+    perguntar(it.titulo)
+    return
+  }
   recentes.lembrar(it)
 }
 
-function abrirLinha(i: number) {
-  const it = itens.value[i]
-  if (it) {
-    escolher(it)
-    void navigateTo(it.href)
-  } else if (pergunta.value && i === itens.value.length) {
-    perguntar()
-  }
-}
-
-function perguntar() {
-  const p = texto.value
+function perguntar(t = texto.value) {
+  const p = t.trim()
   if (!p) return
-  // sem conta, a folha de cadastro com a pergunta; com conta, o painel
+  recentes.lembrarPergunta(p)
+  // sem conta, a folha de cadastro com a pergunta; conta sem assinatura, o quiz; quem assina, o painel
   painel.perguntar(p)
 }
+
+function irPara(it: BuscaItem) {
+  if (it.tipo === 'pergunta') { perguntar(it.titulo); return }
+  escolher(it)
+  void navigateTo(it.href)
+}
+
+function abrirLinha(i: number) {
+  if (i < 0) return
+  if (modo.value === 'vazio') {
+    const acoes = maiores.value.grupos.flatMap((g) => g.itens)
+    const lista: (BuscaItem | string)[] = [...recentesVM.value, ...acoes, ...calcDoVazio, ...perguntasProntas.value]
+    const x = lista[i]
+    if (typeof x === 'string') perguntar(x)
+    else if (x) irPara(x)
+    return
+  }
+  if (modo.value === 'nada') {
+    const x = parecidos.value.itens[i]
+    if (x) irPara(x)
+    else perguntar()
+    return
+  }
+  if (modo.value === 'erro') { perguntar(); return }
+  if (modo.value === 'pergunta' && i === 0) { perguntar(); return }
+  const x = itensDaLista.value[i - baseDaLista.value]
+  if (x) irPara(x)
+  else perguntar()
+}
+
+// o índice é baixado uma vez por visita: tentar de novo é recarregar a página (a busca segue na URL)
+function tentarDeNovo() { reloadNuxtApp() }
 
 function rolarAteAtivo() {
   nextTick(() => document.getElementById(`busca-op-${ativo.value}`)?.scrollIntoView({ block: 'nearest' }))
@@ -183,6 +301,7 @@ function onTecla(e: KeyboardEvent) {
     rolarAteAtivo()
   } else if (e.key === 'Enter') {
     if (ativo.value >= 0) { e.preventDefault(); abrirLinha(ativo.value) }
+    else if (texto.value) { e.preventDefault(); perguntar() }
   } else if (e.key === 'Escape') {
     e.preventDefault()
     e.stopPropagation()
@@ -198,6 +317,12 @@ function digitando(el: Element | null): boolean {
 }
 
 function onTeclaGlobal(e: KeyboardEvent) {
+  // ⌘K / Ctrl+K: a lateral leva à /busca; aqui, volta ao campo com o texto selecionado
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') {
+    e.preventDefault()
+    campo.value?.focus(true)
+    return
+  }
   if (e.defaultPrevented) return
   if (e.key === '/' && !digitando(document.activeElement)) {
     e.preventDefault()
@@ -208,9 +333,12 @@ function onTeclaGlobal(e: KeyboardEvent) {
 }
 
 onMounted(() => {
+  agora.value = Date.now()
   window.addEventListener('keydown', onTeclaGlobal)
   index.ensureUniverse()
   recentes.carregar()
+  // quem chega pela lateral ou pela lupa já pode digitar (no celular, sem abrir o teclado sozinho)
+  if (window.matchMedia('(min-width: 1024px)').matches) campo.value?.focus()
   if (linkDeChat.tipo === 'abrir') {
     painel.abrir(linkDeChat.pergunta || undefined)
     // tira chat e q da URL: um refresh não reenvia a pergunta
@@ -231,135 +359,182 @@ if (linkDeChat.tipo === 'login') {
 </script>
 
 <template>
-  <div class="bp">
-    <BuscaCampo
-      ref="campo"
-      v-model="q"
-      :tipo="tipo"
-      :ativo-id="ativoId"
-      :com-lista="totalNav > 0"
-      @update:tipo="setTipo"
-      @tecla="onTecla"
-    />
-
-    <section class="bp__corpo" :aria-busy="carregando > 0">
-      <!-- a linha de estado: o que a busca achou, a cada letra (é ela que o leitor de tela anuncia) -->
-      <p class="bp__estado" :class="{ 'nu-sr': !estado?.visivel }" role="status">{{ estado?.texto ?? '' }}</p>
-
-      <!-- tipo marcado, campo vazio: o cabeçalho da lista navegável -->
-      <div v-if="modo === 'tipo' && browseVM.estado !== 'erro'" class="bp__cab">
-        <h2 class="bp__cab-titulo">
-          {{ browseVM.titulo }}
-          <span v-if="browseVM.total" class="bp__cab-n">{{ browseVM.total }}</span>
-        </h2>
-        <NuLinkSeta v-if="browseVM.maisHref" :to="browseVM.maisHref" tom="tinta" class="bp__link">{{ browseVM.maisRotulo }}</NuLinkSeta>
+  <div class="bsc">
+    <NuAzul rotulo="Busca" :linha="false" :encaixe="false">
+      <div class="bsc__azul">
+        <div class="bsc__titulos">
+          <h1 class="bsc__h1 nu-t4-in">Buscar</h1>
+          <p class="bsc__chamada nu-t4-in" style="animation-delay: .15s">Ativos, calculadoras, rankings e guias. Ou uma pergunta.</p>
+        </div>
+        <span class="bsc__data">{{ linhaDoPregao }}</span>
       </div>
+    </NuAzul>
 
-      <!-- nada achado: frase e saída, antes da pergunta -->
-      <div v-if="modo === 'busca' && resultado.estado === 'vazio'" class="bp__vazio">
-        <h2 class="bp__vazio-titulo">Nada encontrado para “{{ texto }}”.</h2>
-        <p class="bp__vazio-txt">Confira a grafia ou busque pelo ticker, como PETR4.</p>
-        <NuBotaoSeta v-if="emTodos" variante="contorno" tamanho="m" class="bp__todos" @click="setTipo('todos')">
-          {{ emTodos === 1 ? 'Ver 1 resultado' : `Ver ${emTodos} resultados` }} em Todos
-        </NuBotaoSeta>
-        <!-- sugestões: por onde continuar quando a busca não achou -->
-        <p class="bp__sug-rotulo">Ou explore por aqui</p>
-        <ul class="bp__sug">
-          <li v-for="s in SUGESTOES" :key="s.to">
-            <NuxtLink :to="s.to" class="bp__sug-chip">{{ s.rotulo }}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></NuxtLink>
-          </li>
-        </ul>
-      </div>
-
-      <div v-else-if="erro" class="bp__erro">
-        <p class="bp__erro-t">Não consegui carregar os ativos agora. Tente de novo em instantes.</p>
-        <NuLinkSeta tom="tinta" class="bp__erro-b" @click="tentarDeNovo">Tentar de novo</NuLinkSeta>
-      </div>
-
-      <BuscaLista
-        :grupos="grupos"
-        :ativo="ativo"
-        :carregando="carregando"
-        :pergunta="pergunta"
-        :termo="modo === 'busca' ? texto : ''"
-        limpavel="recentes"
-        @escolher="escolher"
-        @perguntar="perguntar"
-        @marcar="ativo = $event"
-        @limpar="recentes.limpar()"
+    <div class="bsc__coluna">
+      <BuscaCampo
+        ref="campo"
+        v-model="q"
+        :ativo-id="ativoId"
+        :com-lista="totalNav > 0"
+        :pergunta="ehPergunta"
+        @tecla="onTecla"
+        @perguntar="perguntar()"
       />
 
-      <div v-if="modo === 'tipo' && browseVM.hasMore" class="bp__mais">
-        <NuLoadMore label="Ver mais" @more="index.showMore()" />
+      <p v-if="modo !== 'vazio'" class="bsc__estado bsc__estado--cel" aria-hidden="true">{{ estadoTexto }}</p>
+
+      <div class="bsc__corpo">
+        <BuscaVazio
+          v-if="modo === 'vazio'"
+          :recentes="recentesVM"
+          :acoes="maiores.grupos.flatMap((g) => g.itens)"
+          :carregando-acoes="maiores.estado === 'carregando'"
+          :calculadoras="calcDoVazio"
+          :perguntas="perguntasProntas"
+          :ativo="ativo"
+          @escolher="escolher"
+          @perguntar="perguntar"
+          @marcar="ativo = $event"
+          @limpar="recentes.limpar()"
+        />
+
+        <BuscaSemResultado
+          v-else-if="modo === 'nada'"
+          :texto="texto"
+          :parecidos="parecidos.itens"
+          :prefixo="parecidos.prefixo"
+          :ativo="ativo"
+          :apoio-da-pergunta="apoioDaPergunta"
+          @escolher="escolher"
+          @perguntar="perguntar()"
+          @marcar="ativo = $event"
+        />
+
+        <div v-else-if="modo === 'erro'" id="busca-lista" class="bsc__cartao bsc__erro" role="listbox" aria-label="Busca indisponível">
+          <p class="bsc__erro-t">Não consegui carregar os ativos agora. Tente de novo em instantes.</p>
+          <button type="button" class="bsc__erro-b" @click="tentarDeNovo">Tentar de novo</button>
+          <BuscaPerguntaCartao id="busca-op-0" :texto="texto" :apoio="apoioDaPergunta" :ativo="ativo === 0" @perguntar="perguntar()" @marcar="ativo = 0" />
+        </div>
+
+        <template v-else>
+          <!-- celular: o ativo da busca no cartão "Primeiro", no alto -->
+          <BuscaPrevia
+            v-if="alvoDaPrevia && modo === 'resultados'"
+            class="bsc__so-cel"
+            variante="cartao"
+            :item="ativos[0] ?? alvoDaPrevia"
+            :previa="previa"
+            :estado="estadoDaPrevia"
+            :termo="texto"
+            @abrir="escolher(ativos[0] ?? alvoDaPrevia)"
+          />
+          <div class="bsc__cartao" :class="{ 'bsc__cartao--previa': !!alvoDaPrevia }">
+            <BuscaLista
+              :grupos="grupos"
+              :ativo="ativo"
+              :base="baseDaLista"
+              :carregando="carregandoAtivos && !ativos.length && modo === 'resultados' ? 3 : 0"
+              :pergunta="modo === 'resultados' ? { texto, apoio: apoioDaPergunta } : null"
+              :termo="modo === 'resultados' ? texto : ''"
+              :so-no-computador="modo === 'resultados' ? ativos[0]?.id ?? null : null"
+              @escolher="escolher"
+              @perguntar="perguntar()"
+              @marcar="ativo = $event"
+            >
+              <template v-if="modo === 'pergunta'" #topo>
+                <div class="bsc__perg-topo">
+                  <BuscaPerguntaCartao id="busca-op-0" :texto="texto" :apoio="apoioDaPergunta" :ativo="ativo === 0" @perguntar="perguntar()" @marcar="ativo = 0" />
+                </div>
+              </template>
+            </BuscaLista>
+            <BuscaPrevia
+              v-if="alvoDaPrevia"
+              class="bsc__so-pc"
+              variante="lado"
+              :item="alvoDaPrevia"
+              :previa="previa"
+              :estado="estadoDaPrevia"
+              @abrir="escolher(alvoDaPrevia)"
+            />
+          </div>
+        </template>
       </div>
 
-      <p v-if="totalNav > 0" class="bp__dica" data-nu-hide aria-hidden="true">
-        <kbd>↑</kbd><kbd>↓</kbd> para navegar <span>·</span> <kbd>Enter</kbd> abre <span>·</span> <kbd>Esc</kbd> limpa
-      </p>
-    </section>
-
+      <div class="bsc__pe">
+        <p class="bsc__estado" role="status">{{ estadoTexto }}</p>
+        <p class="bsc__teclas" aria-hidden="true">
+          <span><kbd>↑</kbd><kbd>↓</kbd> andam</span>
+          <span><kbd>↵</kbd> {{ modo === 'pergunta' || modo === 'nada' ? 'pergunta' : 'abre' }}</span>
+          <span><kbd>Esc</kbd> limpa</span>
+        </p>
+      </div>
+      <p class="bsc__aviso">{{ linhaDoPe }}</p>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.bp__corpo {
-  display: flex; flex-direction: column;
-  padding: clamp(24px, 3.2vw, 40px) var(--nu-coluna) clamp(72px, 8vw, 128px);
-  background: var(--nu-page);
+.bsc {
+  /* as cores da busca: as que se repetem são tokens; a seta e o realce do texto achado são só daqui */
+  --bsc-tile: var(--nu-card);
+  --bsc-marcada: var(--nu-linha-marcada);
+  --bsc-painel: var(--nu-row-hover);
+  --bsc-chevron: #9A8F80;
+  --bsc-marca: #E3ECFF;
+  --bsc-cartao-fio: var(--nu-cartao-fio);
+  padding-bottom: 24px;
 }
-.bp__corpo > :not(.nu-sr) { width: 100%; max-width: 880px; }
+.bsc__azul { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; min-height: 108px; }
+.bsc__titulos { display: flex; flex-direction: column; gap: 8px; }
+.bsc__h1 { margin: 0; font-size: 30px; font-weight: var(--nu-w-texto); letter-spacing: -0.03em; line-height: 1.1; color: var(--nu-white); }
+.bsc__chamada { margin: 0; font-size: 15px; color: var(--nu-azul-apoio); }
+.bsc__data { font-size: 14px; color: var(--nu-azul-apoio); padding-top: 10px; white-space: nowrap; }
 
-/* a linha de estado: quantos a busca achou, discreta, logo acima da lista
-   (sem nada a dizer à vista, ela fica só para o leitor de tela: nunca some do DOM) */
-.bp__estado { margin: 0 0 16px; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
+.bsc__coluna { position: relative; z-index: 2; width: min(900px, calc(100% - 2 * var(--nu-coluna))); margin: -46px auto 0; }
+.bsc__corpo { margin-top: 16px; }
+.bsc__cartao {
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-m); box-shadow: var(--nu-cartao-sombra);
+  padding: 6px 10px 10px;
+}
+.bsc__cartao--previa { display: grid; grid-template-columns: minmax(0, 1fr) 350px; padding: 0; }
+.bsc__cartao--previa > :first-child { padding: 6px 10px 10px; }
+.bsc__perg-topo { padding: 14px 4px 4px; }
 
-.bp__cab {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap;
-  margin-bottom: 8px;
+.bsc__erro { padding: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.bsc__erro-t { margin: 0; font-size: 15px; color: var(--nu-gray); }
+.bsc__erro-b {
+  font: inherit; font-size: 14px; font-weight: var(--nu-w-medio); color: var(--nu-blue-text); background: none; border: 0; padding: 4px 0; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 4px;
 }
-.bp__cab-titulo {
-  margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo);
-}
-.bp__cab-n { margin-left: 6px; color: var(--nu-gray); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
-.bp__link { font-size: var(--nu-fs-md); white-space: nowrap; }
+.bsc__erro-b:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: 4px; }
 
-/* vazio e erro: a frase e o próximo passo; a troca de estado não pula */
-.bp__vazio { padding: 8px 0 32px; animation: nu-surgir var(--nu-dur-media) var(--nu-ease-cor) both; }
-.bp__vazio-titulo {
-  margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-h3); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-titulo); line-height: 1.05;
-  overflow-wrap: anywhere;
+.bsc__pe { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; padding: 0 6px; }
+.bsc__estado { margin: 0; font-size: 13.5px; color: var(--nu-gray); }
+.bsc__estado--cel { display: none; }
+.bsc__teclas { margin: 0; display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--nu-gray); flex: none; }
+.bsc__teclas span { display: flex; align-items: center; gap: 5px; }
+.bsc__teclas kbd {
+  font: inherit; font-size: 12px; font-weight: var(--nu-w-medio); line-height: 1; color: var(--nu-gray); background: var(--nu-white);
+  border-radius: 7px; padding: 3px 7px; box-shadow: 0 0 0 1px var(--nu-line-2), 0 1px 0 var(--nu-line-2);
 }
-.bp__vazio-txt { margin: 16px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.55; }
-.bp__todos { margin-top: 24px; }
-.bp__sug-rotulo { margin: 32px 0 0; color: var(--nu-ink); font-size: 13px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
-.bp__sug { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; }
-.bp__sug-chip {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: var(--nu-r-pill);
-  background: var(--nu-cream-2); color: var(--nu-ink); font-size: 14.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); white-space: nowrap;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
-}
-.bp__sug-chip svg { color: var(--nu-blue-text); transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
-.bp__sug-chip:hover { background: var(--nu-line-2); color: var(--nu-ink); }
-.bp__sug-chip:hover svg { transform: translateX(3px); }
-.bp__sug-chip:active { transform: scale(.98); }
-.bp__erro { margin: 0 0 24px; animation: nu-surgir var(--nu-dur-media) var(--nu-ease-cor) both; }
-.bp__erro-t { margin: 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.55; }
-.bp__erro-b { margin-top: 8px; font-size: var(--nu-fs-md); }
-.bp__mais { margin-top: 24px; }
+.bsc__aviso { margin: 26px 0 0; font-size: 12.5px; color: var(--nu-placeholder); }
+.bsc__so-cel { display: none; }
 
-.bp__dica {
-  margin: 32px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-texto);
-}
-@media (prefers-reduced-motion: reduce) {
-  .bp__vazio, .bp__erro { animation: none; }
-  .bp__sug-chip, .bp__sug-chip svg { transition: none; }
-  .bp__sug-chip:hover svg, .bp__sug-chip:active { transform: none; }
-}
-.bp__dica span { margin: 0 6px; }
-.bp__dica kbd {
-  display: inline-block; min-width: 22px; margin-right: 4px; padding: 1px 6px; text-align: center;
-  border: 1px solid var(--nu-line); border-radius: 6px;
-  font: inherit; font-weight: var(--nu-w-medio); color: var(--nu-gray-3);
+@media (max-width: 1023px) {
+  .bsc__azul { min-height: 0; padding-top: 4px; }
+  .bsc__h1 { font-size: 22px; font-weight: var(--nu-w-texto); }
+  .bsc__chamada, .bsc__data { display: none; }
+  .bsc__coluna { width: auto; margin: -28px 16px 0; }
+  .bsc__corpo { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .bsc__estado--cel { display: block; margin: 18px 4px 0; font-size: 13px; }
+  .bsc__cartao { border-radius: 22px; padding: 2px 6px 8px; }
+  .bsc__cartao--previa { display: block; }
+  .bsc__cartao--previa > :first-child { padding: 0; }
+  .bsc__so-pc { display: none; }
+  .bsc__so-cel { display: flex; }
+  .bsc__pe { margin-top: 0; }
+  .bsc__pe .bsc__estado { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .bsc__teclas { display: none; }
+  .bsc__aviso { margin: 16px 4px 0; font-size: 12.5px; }
 }
 </style>

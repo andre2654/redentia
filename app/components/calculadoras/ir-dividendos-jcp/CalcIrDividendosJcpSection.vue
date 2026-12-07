@@ -17,7 +17,7 @@ import { dinheiroFmt, qtdFmt } from '~/utils/quanto-rende'
 import { symbolShape } from '~/utils/tickerClass'
 import { TEXTO_ALIQUOTA_JCP } from '~/utils/dividendosBlocos'
 
-const props = defineProps<{ sectionId?: string }>()
+const props = defineProps<{ sectionId?: string; trilha: { name: string; path: string }[] }>()
 const route = useRoute()
 
 const hoje = spISODate()
@@ -229,10 +229,37 @@ function linhaQuando(l: { pagamento: string; dataCom: string }): string {
   if (l.pagamento) return `pagamento ${dataCurtaAgenda(l.pagamento)}`
   return l.dataCom ? `pagamento a definir · data com ${dataCurtaAgenda(l.dataCom)}` : 'sem data'
 }
+
+// ——— site novo (07/12/2026): o líquido vai grande no topo azul (CalcPaginaAzul) ———
+const numeroDoAzul = computed(() => ({
+  legenda: 'Líquido no mês, desta empresa',
+  valor: dinheiroFmt(resultado.value.liquido),
+  selo: resultado.value.dividendos.acimaDoLimite ? '10% sobre o total dos dividendos' : 'Dividendos sem retenção',
+  tom: (resultado.value.dividendos.acimaDoLimite ? 'falta' : 'ok') as 'falta' | 'ok',
+}))
+const perguntaDoAzul = computed(() => `Por que sobram ${dinheiroFmt(resultado.value.liquido)} de ${dinheiroFmt(dividendos.value + jcp.value)} recebidos?`)
+const contextoDoAzul = computed(() => contextoDaConta(
+  `ir-dividendos-jcp-${dividendos.value}-${jcp.value}`,
+  'IR sobre dividendos e JCP',
+  '/calculadora/ir-dividendos-jcp',
+  [
+    `Calculadora de IR sobre dividendos e JCP da Aportou: ${dinheiroFmt(dividendos.value)} em dividendos e ${dinheiroFmt(jcp.value)} em JCP de uma mesma empresa no mês.`,
+    `Líquido no mês ${dinheiroFmt(resultado.value.liquido)}. ${resultado.value.dividendos.acimaDoLimite ? 'Dividendos acima de R$ 50.000 no mês: retenção de 10% sobre o total.' : 'Dividendos sem retenção.'} JCP com retenção de 17,5%.`,
+  ],
+))
+const sugestoesDoAzul = [
+  { texto: 'O que muda com a regra dos R$ 50 mil?' },
+  { texto: 'Como o JCP aparece na declaração?' },
+]
 </script>
 
 <template>
-  <CalcConta :section-id="sectionId ?? 'ir-dividendos'">
+  <CalcPaginaAzul :section-id="sectionId ?? 'ir-dividendos'"
+    :trilha="trilha" :numero="numeroDoAzul"
+    :pergunta="perguntaDoAzul" :contexto="contextoDoAzul" :sugestoes="sugestoesDoAzul"
+  >
+    <template #h1><slot name="h1" /></template>
+    <template v-if="$slots.apoio" #apoio><slot name="apoio" /></template>
     <template #title>IR sobre dividendos e JCP</template>
     <template #frase>
       <CalcFrase>
@@ -244,15 +271,6 @@ function linhaQuando(l: { pagamento: string; dataCom: string }): string {
           :texto="dinheiroFmt(jcp)" prefixo="R$" :atalhos="atalhosJcp"
         /> em JCP de uma mesma empresa em <CalcFraseOpcao v-model="mes" rotulo="Mês do pagamento" :opcoes="mesesOpcoes" />.
       </CalcFrase>
-    </template>
-
-    <template #resultado>
-      <CalcNumero
-        legenda="Líquido no mês, desta empresa"
-        :valor="dinheiroFmt(resultado.liquido)"
-        :selo="resultado.dividendos.acimaDoLimite ? '10% sobre o total dos dividendos' : 'Dividendos sem retenção'"
-        :tom="resultado.dividendos.acimaDoLimite ? 'falta' : 'ok'"
-      />
     </template>
 
     <template #grafico>
@@ -341,7 +359,7 @@ function linhaQuando(l: { pagamento: string; dataCom: string }): string {
         <a :href="URL_LEI_15270" target="_blank" rel="noopener noreferrer">Lei 15.270/2025</a>.
       </p>
     </template>
-  </CalcConta>
+  </CalcPaginaAzul>
 </template>
 
 <style scoped>

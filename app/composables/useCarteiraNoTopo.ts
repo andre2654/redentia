@@ -19,6 +19,7 @@
 import type { PortfolioTodayApi } from '~/types/home'
 import { montarResumoDoDia, type ResumoDoDia } from '~/utils/diaDaCarteira'
 import { portfolioTotalValue } from '~/utils/portfolio'
+import { barraPorClasse, type FatiaDaClasse } from '~/utils/moldura'
 
 export type EstadoDaCarteiraNoTopo = 'parado' | 'carregando' | 'pronto' | 'sem'
 
@@ -27,6 +28,10 @@ interface CarteiraNoTopo {
   tickers: string[]
   /** o dia da carteira (o mesmo resumo da home); null sem posição */
   dia: ResumoDoDia | null
+  /** o patrimônio marcado a mercado do próprio /today (o cartão da lateral da moldura, 07/12/2026) */
+  total: number | null
+  /** a barra fina por classe do cartão do Patrimônio (só o que o /today precifica) */
+  classes: FatiaDaClasse[]
 }
 
 let emVoo: Promise<void> | null = null
@@ -49,9 +54,12 @@ export function useCarteiraNoTopo() {
       if (token.value !== t) return
       const posicoes = hoje?.positions ?? []
       if (!posicoes.length) { carteira.value = null; estado.value = 'sem'; return }
+      const total = portfolioTotalValue(null, hoje)
       carteira.value = {
         tickers: [...new Set(posicoes.map((p) => String(p.ticker ?? '').toUpperCase()).filter(Boolean))],
-        dia: montarResumoDoDia({ today: hoje, posicoes: [], total: portfolioTotalValue(null, hoje), ibov: null, income: null }),
+        dia: montarResumoDoDia({ today: hoje, posicoes: [], total, ibov: null, income: null }),
+        total: total > 0 ? total : null,
+        classes: barraPorClasse(posicoes),
       }
       estado.value = 'pronto'
     } catch {

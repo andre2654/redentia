@@ -296,6 +296,28 @@ export interface CarteiraPayload {
   resultado?: ResultadoDaCarteira | null
   /** proventos recebidos em 12 meses, em R$ (do /portfolio/income); null sem o dado */
   proventos12mValor?: number | null
+  /** a tabela da carteira (K1Carteira, 07/12/2026): uma linha por posição, com o dia, o preço médio e o banco */
+  ativos?: AtivoDaCarteira[]
+}
+
+/**
+ * Uma posição na tabela da /carteira (utils/carteiraTabela.ts): uma por banco,
+ * como o /portfolio devolve. Os números são crus (R$ e %); quem desenha formata.
+ */
+export interface AtivoDaCarteira {
+  ticker: string
+  nome: string
+  /** asset_class do /portfolio (STOCK, REIT, ETF, BDR, CRYPTO, TREASURY, FIXED_INCOME) */
+  classe: string
+  valor: number
+  quantidade: number
+  /** null sem preço médio no /portfolio */
+  precoMedio: number | null
+  /** o banco ou corretora da conexão; null quando o /portfolio não diz */
+  instituicao: string | null
+  /** o dia do /portfolio/today; null quando ele não precificou o papel (Tesouro, cripto) */
+  diaPct: number | null
+  diaValor: number | null
 }
 
 /**

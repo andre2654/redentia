@@ -467,3 +467,68 @@
   --nu-mapa-queda-claro: #EDAB9E;  /* a ponta clara do braço da queda (força 0) */
   --nu-mapa-queda: #AA2209;        /* queda de 5% ou mais */
 }
+
+/* ——— A moldura nova (07/12/2026): a lateral, o bloco azul e a caixa de conversa ———
+   Valores exatos dos quadros do canvas site-inteiro (ZHomeLogada, ZHomeVisitante,
+   T5Conversa, R1Rankings). Contrato em docs/aportou/moldura-nova.md. */
+:root {
+  /* a lateral creme do computador */
+  --nu-lateral: #F6EEE5;            /* fundo (= --nu-card, papel próprio) */
+  --nu-lateral-w: 264px;
+  --nu-lateral-fio: #E6D9C6;        /* fio da direita e divisores da lateral */
+  --nu-lateral-texto: #4B5563;      /* item do menu em repouso */
+  --nu-lateral-kbd: #F1E8DB;        /* fundo do ⌘K */
+  --nu-cartao-anel: 0 0 0 1px rgba(17, 24, 39, 0.06);                                     /* item aceso do menu, cartão pequeno */
+  --nu-cartao-sombra: 0 0 0 1px rgba(17, 24, 39, 0.06), 0 12px 32px -18px rgba(12, 21, 36, 0.18); /* cartões brancos da moldura */
+  --nu-r-cartao-m: 24px;            /* cartão de conteúdo dos quadros (Pede a sua atenção, Proventos) */
+  --nu-r-lateral: 16px;             /* cartão do Patrimônio e do convite */
+
+  /* o bloco azul de borda a borda */
+  --nu-azul-fundo: linear-gradient(135deg, #1039BD 0%, #3A63D8 45%, #2450CF 70%, #1640C2 100%);
+  --nu-azul-brilho: radial-gradient(closest-side, rgba(98, 200, 255, 0.38), rgba(98, 200, 255, 0));
+  --nu-azul-apoio: #C9DAFF;         /* data, chamada e legendas sobre o azul (= --nu-blue-pale) */
+  --nu-azul-alta: #8FF0B5;          /* o sinal e a variação de alta sobre o azul */
+  --nu-azul-queda: #FFB3B8;         /* o sinal e a variação de queda sobre o azul */
+  --nu-azul-botao: rgba(255, 255, 255, 0.13);
+  --nu-azul-botao-hover: rgba(255, 255, 255, 0.22);
+  --nu-azul-botao-fio: rgba(255, 255, 255, 0.25);
+  --nu-azul-tracejada: rgba(169, 196, 255, 0.7);
+  --nu-azul-sombra-numero: 0 18px 50px rgba(8, 24, 90, 0.35);
+  --nu-azul-sombra-etiqueta: 0 10px 24px -10px rgba(8, 24, 90, 0.55);
+  --nu-azul-sombra-chamada: 0 14px 30px -14px rgba(8, 24, 90, 0.7);
+  --nu-azul-ponto-brilho: 0 0 0 4px rgba(255, 255, 255, 0.22), 0 0 18px 4px rgba(201, 218, 255, 0.7);
+  --nu-azul-aviso: #D9973A;         /* o ponto âmbar de "pontos de atenção" */
+
+  /* a caixa de conversa (T5Conversa) */
+  --nu-conversa-fundo: linear-gradient(180deg, #FFFFFF 0%, #FFFDFA 100%);
+  --nu-conversa-contorno: rgba(12, 21, 36, 0.10);
+  --nu-conversa-anel: conic-gradient(from 0deg, rgba(98, 200, 255, 0) 0deg, rgba(98, 200, 255, 0) 232deg, #62C8FF 290deg, #2563EB 322deg, #EBC9A2 348deg, rgba(235, 201, 162, 0) 360deg);
+  --nu-conversa-brilho: conic-gradient(from 200deg, #2563EB, #62C8FF, #9AAE9B, #EBC9A2, #2563EB);
+  --nu-conversa-sombra: 0 1px 2px rgba(12, 24, 60, 0.06), 0 14px 30px -14px rgba(12, 28, 80, 0.26), 0 46px 80px -40px rgba(16, 57, 189, 0.5);
+  --nu-conversa-sombra-linha: 0 1px 2px rgba(12, 24, 60, 0.06), 0 10px 24px -12px rgba(12, 28, 80, 0.22), 0 30px 60px -36px rgba(16, 57, 189, 0.45);
+  --nu-conversa-foco: 0 0 0 4px rgba(37, 99, 235, 0.14);
+  --nu-conversa-fio: #ECE2D4;       /* botões redondos e o seletor de contexto */
+  --nu-conversa-chip: #FAF6F0;      /* fundo do seletor e do "Continuar no WhatsApp" */
+  --nu-r-conversa: 25px;            /* o anel; o miolo é 24 */
+  --nu-enviar-apagado: #EFE7DC;
+  --nu-enviar-apagado-tinta: #9C9384;
+  --nu-enviar-aceso: linear-gradient(180deg, #3B76F6, #2563EB);
+  --nu-enviar-sombra: 0 8px 18px -8px rgba(37, 99, 235, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --nu-parar-sombra: 0 0 0 4px rgba(17, 24, 39, 0.08);
+  --nu-whatsapp-fundo: #DDF2E3;     /* a bolinha verde do ícone (= --nu-green-bg) */
+  --nu-whatsapp-tinta: #18703A;
+  --nu-busca-anel: 0 0 0 3px rgba(37, 99, 235, 0.14);   /* o "Buscar ⌘K" aceso na /busca (Y1Busca) */
+
+  /* as cores que as telas do site novo repetiam em hex (07/12/2026) */
+  --nu-linha-marcada: #F3EBDF;      /* a linha escolhida de uma lista (busca, tabela da carteira) e o fio entre linhas */
+  --nu-cartao-fio: #EFE5D7;         /* o fio de dentro dos cartões brancos (cabeçalho de tabela, linhas da prévia) */
+  --nu-ciano: #62C8FF;              /* o ciano do anel da conversa, nas bolinhas da Aportou (gradiente com --nu-blue) */
+
+  /* As alturas que o header e a régua publicavam (--nuh-h, --nut-h): a moldura
+     nova não tem barra presa no topo (a lateral fica ao lado, e o topo fino do
+     celular rola com a página). Ficam em 0 para o que gruda (barras de seção,
+     âncoras) encostar no alto da tela. */
+  --nuh-h: 0px;
+  --nuh-h-normal: 0px;
+  --nut-h: 0px;
+}

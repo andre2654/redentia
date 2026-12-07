@@ -172,7 +172,7 @@ test('o middleware da página deixa o slug passar e o ticker continua 404', () =
   assert.match(pagina, /QuantoRendeValor/)
   const componente = ler('app/components/quanto-rende/QuantoRendeValor.vue')
   assert.match(componente, /usePageSeo\(/)
-  assert.match(componente, /NuFaqAccordion/)
+  assert.match(componente, /NuFaqAccordion|CalcPerguntas/)
   assert.doesNotMatch(componente, /noindex/)
   assert.doesNotMatch(componente, /melhor investimento/i)
   assert.match(componente, /Não é garantia de retorno futuro/)
