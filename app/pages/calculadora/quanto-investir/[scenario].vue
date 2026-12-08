@@ -53,7 +53,7 @@ const scenarios: Record<string, ScenarioConfig> = {
         h3: 'Estratégia para acumular R$ 1 milhão',
         paragraphs: [
           'Comece o quanto antes. Quem tem 25 anos pode atingir R$ 1 milhão com R$ 442/mês durante 30 anos. Quem espera os 35, precisa de R$ 745/mês por 25 anos. Aos 45 já são R$ 2.404/mês durante 15 anos, esforço bem maior. Cada década perdida triplica ou quadruplica o aporte mensal exigido.',
-          'Carteira diversificada com 60-70% renda variável (Bolsa Brasil, ETFs internacionais, FIIs) e 30-40% renda fixa (Tesouro IPCA+, CDBs prefixados longos) historicamente entrega 10-12% a.a. no longo prazo. Reinvista todos os dividendos e ajuste o aporte conforme sua renda cresce, manter aporte fixo por décadas é abrir mão do principal acelerador.',
+          'A conta usa 10% ao ano como premissa, e nenhuma aplicação garante essa taxa por 30 anos: renda variável oscila, e renda fixa acompanha juros que mudam. Rode a calculadora com taxas menores para ver a folga do plano. Dividendos reinvestidos e aporte que sobe com a renda encurtam o caminho, porque aumentam o valor que fica rendendo.',
         ],
       },
     ],
@@ -103,8 +103,8 @@ const scenarios: Record<string, ScenarioConfig> = {
       {
         h3: 'Onde alocar para R$ 100 mil em 5 anos',
         paragraphs: [
-          'Estratégia conservadora (recomendada): 70% Tesouro Selic ou CDB pós-fixado de banco médio com FGC, 20% Tesouro IPCA+ 2029 (proteção de inflação no horizonte exato), 10% LCI/LCA isenta de IR. Resultado esperado: 10-11% a.a. líquido após IR de 17,5-15% (alíquota cai com tempo).',
-          'Para horizonte de 5 anos evite alocação alta em renda variável. Crises podem cortar 30-50% do valor de mercado e você não tem tempo de esperar a recuperação. Se quiser aceitar algum risco moderado, limite ações e FIIs a 15-20% da carteira, complementando os 80-85% em renda fixa.',
+          'Em 5 anos, o tempo para se recuperar de uma queda é curto. Por isso metas desse prazo costumam ficar mais em renda fixa: títulos do Tesouro, CDBs cobertos pelo FGC e LCI/LCA, que são isentas de IR para a pessoa física. Na renda fixa tributada, o IR segue a tabela regressiva, de 22,5% até 180 dias a 15% acima de 720 dias.',
+          'Renda variável num prazo de 5 anos aumenta a chance de chegar à data com o patrimônio abaixo da meta: quedas de 30% ou mais já aconteceram na bolsa brasileira e levaram anos para se recuperar. Quanto da carteira fica em cada classe depende de quanta oscilação você aceita e não sai desta calculadora.',
         ],
       },
     ],
@@ -123,7 +123,7 @@ const scenarios: Record<string, ScenarioConfig> = {
       },
       {
         q: 'Onde investir pra juntar R$ 100 mil em 5 anos com segurança?',
-        a: 'Carteira conservadora: 70% Tesouro Selic ou CDBs pós-fixados de bancos médios com FGC, 20% Tesouro IPCA+ 2029, 10% LCI/LCA isentas. Evite ações e FIIs concentrados, volatilidade não compensa em prazo tão curto. Ouro físico ou criptos também não fazem sentido aqui.',
+        a: 'A calculadora não indica aplicações; ela mostra o aporte para a meta a uma taxa que você escolhe. Em 5 anos, a renda fixa é a classe que oscila menos: títulos do Tesouro, CDBs cobertos pelo FGC até R$ 250 mil por instituição e LCI/LCA. Ações, FIIs, ouro e cripto oscilam mais, e uma queda perto da data pode deixar o valor abaixo da meta.',
       },
       {
         q: 'Vale a pena fazer financiamento ao invés de juntar R$ 100 mil?',
@@ -154,8 +154,8 @@ const scenarios: Record<string, ScenarioConfig> = {
       {
         h3: 'Estratégia de investimento para entrada',
         paragraphs: [
-          'Como o horizonte é curto (3-5 anos típicos), a alocação deve ser quase totalmente em renda fixa de baixo risco. Sugestão: 60% Tesouro Selic (liquidez diária), 30% CDB pós-fixado de banco médio com FGC, 10% Tesouro IPCA+ 2026-2028 para travar parte da rentabilidade contra inflação imobiliária.',
-          'Lembre que custo do m² imóvel sobe junto com inflação, às vezes mais rápido que CDI. Se você está acumulando há 5+ anos sem comprar, recalcule a meta original, R$ 80 mil de hoje pode comprar imóvel menor que R$ 80 mil de 3 anos atrás. Tesouro IPCA+ ajuda a preservar o poder de compra contra inflação imobiliária específica.',
+          'O horizonte costuma ser curto (3 a 5 anos), e uma queda perto da data da compra atrasa o plano. Por isso o dinheiro da entrada costuma ficar em renda fixa: títulos pós-fixados do Tesouro e CDBs com liquidez seguem os juros do momento, e títulos atrelados ao IPCA acompanham a inflação, mas oscilam de preço se vendidos antes do vencimento.',
+          'Lembre que custo do m² imóvel sobe junto com inflação, às vezes mais rápido que CDI. Se você está acumulando há 5+ anos sem comprar, recalcule a meta original, R$ 80 mil de hoje pode comprar imóvel menor que R$ 80 mil de 3 anos atrás. A inflação dos imóveis nem sempre anda junto com o IPCA, então rever a meta de tempos em tempos evita surpresa.',
         ],
       },
     ],
@@ -262,7 +262,7 @@ const seed = {
 }
 
 // Data de atualização dinâmica (sinal de frescor pro Google — portado).
-const CONTENT_VERSION = '2026-05-01'
+const CONTENT_VERSION = '2026-12-08'
 const lastUpdated = new Date(CONTENT_VERSION)
 const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
 const lastUpdatedISO = lastUpdated.toISOString()

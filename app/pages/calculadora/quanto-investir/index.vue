@@ -52,7 +52,7 @@ watch(
 )
 
 // Data de atualização dinâmica (sinal de frescor — portado da página antiga).
-const CONTENT_VERSION = '2026-05-01'
+const CONTENT_VERSION = '2026-12-08'
 const lastUpdated = new Date(CONTENT_VERSION)
 const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
 const lastUpdatedISO = lastUpdated.toISOString().slice(0, 10)
@@ -90,15 +90,15 @@ const whyCards = [
 
 const reserveItems = [
   { strong: 'Quanto:', text: ' 6 a 12 meses de despesas mensais. Se você gasta R$ 4.000/mês, a reserva ideal fica entre R$ 24.000 e R$ 48.000.' },
-  { strong: 'Onde:', text: ' Tesouro Selic 2030 (zero risco de crédito, liquidez diária), CDB de banco grande com liquidez diária (~CDI, com cobertura do FGC até R$ 250 mil) ou conta remunerada (Nubank, Inter, C6 Bank rendendo ~100% do CDI).' },
+  { strong: 'Onde:', text: ' renda fixa com liquidez diária: títulos pós-fixados do Tesouro, que seguem a Selic, CDBs com resgate diário (cobertos pelo FGC até R$ 250 mil por instituição) ou contas remuneradas. O que pesa aqui é poder resgatar no mesmo dia sem perda.' },
   { strong: 'Por quê:', text: ' em uma emergência, vender ações ou FIIs em queda transforma perda contábil em perda real. Reserva líquida elimina esse risco.' },
   { strong: 'Exemplo prático:', text: ' família com R$ 4.000 de gasto mensal precisa de R$ 24.000 a R$ 48.000 em renda fixa de liquidez diária antes de começar a alocar em renda variável.' },
 ]
 
 const profileCards = [
-  { title: 'Conservador', body: '100% renda fixa pura. Tesouro Selic 2030 (rentabilidade ~Selic, liquidez diária), CDB de bancões com liquidez diária (~CDI), LCI/LCA (isentas de IR, prazo médio 90-720 dias).', note: 'Risco baixo, retorno esperado 10-13% a.a.' },
-  { title: 'Moderado', body: '60% renda fixa (Tesouro IPCA+ 2035, CDBs longos, fundos DI) + 30% FIIs (HGLG11, KNCR11) + 10% ações blue chip (ITUB4, ITSA4).', note: 'Risco médio, retorno esperado 10-12% a.a.' },
-  { title: 'Arrojado', body: '70% renda variável (ações, FIIs e ETFs como BOVA11) + 30% renda fixa para a reserva e oportunidades. Foco em horizonte de 10+ anos.', note: 'Risco alto, retorno histórico 12-15% a.a. com volatilidade.' },
+  { title: 'Conservador', body: 'Quem aceita pouca oscilação. A renda fixa é a classe que oscila menos: títulos do Tesouro, CDBs e LCI/LCA, que são isentas de IR para a pessoa física e têm prazo mínimo de resgate.', note: 'Oscila pouco; o risco é de crédito, de prazo e de a taxa não vencer a inflação.' },
+  { title: 'Moderado', body: 'Quem aceita alguma oscilação em troca de parte do dinheiro em renda variável. Costuma combinar renda fixa com FIIs e ações, em proporções que dependem do prazo da meta e da reserva já montada.', note: 'Oscila mais que a renda fixa pura; uma parte pode cair numa crise.' },
+  { title: 'Arrojado', body: 'Quem aceita oscilação forte, com a maior parte em renda variável: ações, FIIs e ETFs. Faz mais sentido quando o dinheiro não vai ser usado por muitos anos.', note: 'Oscila muito; quedas de 30% ou mais já aconteceram na bolsa brasileira.' },
 ]
 
 const cdbTesouroRows = [
@@ -118,7 +118,7 @@ const goalTermRows = [
 
 const incomeRows = [
   ['Mínimo viável', '10%', 'R$ 500', 'R$ 379 mil'],
-  ['Recomendado (50/30/20)', '20%', 'R$ 1.000', 'R$ 758 mil'],
+  ['Regra 50/30/20', '20%', 'R$ 1.000', 'R$ 758 mil'],
   ['Acelerado', '30%', 'R$ 1.500', 'R$ 1,1 milhão'],
   ['FIRE agressivo', '50%+', 'R$ 2.500+', 'R$ 1,9 milhão+'],
 ]
@@ -126,17 +126,17 @@ const incomeRows = [
 const howToSteps = [
   { title: 'Defina sua Meta Financeira', html: 'Quanto você quer ter ao final do prazo. Pode ser R$ 100 mil pra entrada de imóvel, R$ 1 milhão pra independência ou qualquer valor que faça sentido pro seu projeto de vida.' },
   { title: 'Defina o Prazo em Anos', html: 'Em quanto tempo você quer atingir a meta. Lembre que esticar o prazo reduz drasticamente o aporte exigido por causa do efeito exponencial dos juros compostos.' },
-  { title: 'Escolha a Taxa de Retorno', html: 'Use uma taxa realista. Renda fixa: 10-13% a.a. Carteira diversificada: 10-12% a.a. Bolsa pura: 12-15% a.a. (com volatilidade). Para metas de curto prazo, prefira taxas conservadoras.' },
+  { title: 'Escolha a Taxa de Retorno', html: 'A taxa é uma premissa sua, não uma promessa. Rode a conta com mais de uma taxa: a tabela de sensibilidade mostra quanto o aporte muda se o retorno vier menor. Taxas menores deixam a conta mais folgada.' },
   { title: 'Veja o Aporte Necessário', html: 'A calculadora retorna o valor exato que você precisa investir todo mês, mais a tabela de sensibilidade por taxa e os cenários alternativos (aumentar ou reduzir aporte, esticar prazo).' },
-  { title: 'Ajuste o Plano', html: 'Se o aporte não couber no orçamento, estenda o prazo, reduza a meta ou busque investimentos com maior retorno. Reaplique até encontrar a combinação realista.' },
+  { title: 'Ajuste o Plano', html: 'Se o aporte não couber no orçamento, estenda o prazo ou reduza a meta. Subir a taxa na conta reduz o aporte no papel, mas retorno maior vem com risco maior. Refaça até a combinação caber.' },
 ]
 
 const ageRows = [
-  ['20-25 anos', 'R$ 200 a R$ 500/mês', '10-15%', 'Reserva de emergência + começar Tesouro'],
+  ['20-25 anos', 'R$ 200 a R$ 500/mês', '10-15%', 'Reserva de emergência + primeiros aportes'],
   ['26-35 anos', 'R$ 500 a R$ 1.500/mês', '15-25%', 'R$ 100k a R$ 300k em 10 anos'],
   ['36-45 anos', 'R$ 1.500 a R$ 3.000/mês', '20-30%', 'R$ 500k a R$ 1M em 15 anos'],
   ['46-55 anos', 'R$ 3.000 a R$ 5.000/mês', '25-35%', 'R$ 1M a R$ 2M até a aposentadoria'],
-  ['56+ anos', 'Maximize', 'Migra pra renda fixa segura', 'Preservação + renda'],
+  ['56+ anos', 'Depende da meta', 'Depende da renda', 'Preservação + renda'],
 ]
 
 const tipCards = [
@@ -150,27 +150,27 @@ const tipCards = [
 
 const relatedRankings = [
   { to: '/ranking/maiores-valor-mercado', title: 'Blue chips por valor de mercado', sub: 'Maiores empresas listadas na B3' },
-  { to: '/ranking/buy-and-hold', title: 'Carteira Buy and Hold', sub: 'Score Redent pra horizonte longo' },
+  { to: '/ranking/buy-and-hold', title: 'Buy and Hold', sub: 'A nota de longo prazo, da maior para a menor' },
 ]
 
 // FAQs verbatim da página antiga (15). O FAQPage JSON-LD é emitido pelo
 // NuFaqAccordion — fonte única, mesmo padrão do app antigo.
 const faqItems = [
   { q: 'Quanto da minha renda devo investir por mês?', a: 'Regra 50/30/20: 50% necessidades, 30% desejos, 20% investimentos. Mínimo defensável é 10% da renda. Ideal é 20-30% para classe média construir patrimônio relevante. Quem busca FIRE (independência financeira antecipada) precisa chegar a 50-70% da renda. Se ganha R$ 5.000: investir R$ 500 (mínimo) a R$ 1.500 (ideal). Aumente o percentual conforme sua renda cresce.' },
-  { q: 'E se eu não conseguir investir o valor calculado pela calculadora?', a: 'Você tem 4 opções práticas: 1) Estender o prazo (mais tempo reduz drasticamente o aporte por causa dos juros compostos), 2) Reduzir a meta para algo mais realista, 3) Buscar investimentos com maior retorno (e mais risco), 4) Aumentar a renda com side hustles ou negociação salarial. Comece com o que conseguir, é melhor investir R$ 300/mês por 15 anos do que esperar "ter condições" pra investir R$ 1.000. O tempo perdido não volta.' },
+  { q: 'E se eu não conseguir investir o valor calculado pela calculadora?', a: 'Você tem 4 opções práticas: 1) Estender o prazo (mais tempo reduz drasticamente o aporte por causa dos juros compostos), 2) Reduzir a meta para algo mais realista, 3) Revisar a taxa usada, lembrando que retorno maior vem com risco maior, 4) Aumentar a renda com side hustles ou negociação salarial. Comece com o que conseguir, é melhor investir R$ 300/mês por 15 anos do que esperar "ter condições" pra investir R$ 1.000. O tempo perdido não volta.' },
   { q: 'Como o patrimônio atual influencia o aporte necessário?', a: 'O patrimônio que você já tem entra na fórmula como valor presente (PV) e é multiplicado pelos juros compostos durante o prazo. Quanto mais alto, menor o aporte mensal exigido. Exemplo: R$ 1 milhão em 20 anos a 10% a.a. exige R$ 1.321/mês começando do zero. Com R$ 50 mil já investidos, cai para R$ 853/mês. Com R$ 100 mil, cai para R$ 386/mês. Por isso quem começa cedo e nunca para tem vantagem desproporcional.' },
   { q: 'Qual a diferença entre meta nominal e meta ajustada pela inflação?', a: 'Meta nominal é o valor absoluto de R$ no futuro (ex: "quero R$ 1 milhão em 2046"). Meta ajustada pela inflação é o equivalente do poder de compra de hoje (ex: "quero conseguir comprar hoje o que R$ 1 milhão compra agora"). Para metas de longo prazo (20+ anos), sempre pense em ajustar pela inflação, R$ 1 milhão em 30 anos pode comprar o equivalente a R$ 300 mil hoje, dependendo da inflação acumulada.' },
   { q: 'Posso aumentar o aporte ao longo do tempo?', a: 'Sim, e é altamente recomendado. A calculadora padrão assume aporte fixo, mas a vida real envolve aumento de renda. Aumentar o aporte em 5% ao ano (acompanhando inflação + crescimento salarial) reduz o esforço inicial e ainda garante a meta. Estratégia prática: aumente o aporte na mesma proporção do seu aumento salarial. Se ganhou 10% a mais, invista 10% a mais.' },
   { q: 'Devo investir o 13º salário e bônus na meta?', a: 'Sim, sempre que possível. Aportes extras esporádicos (13º, PLR, restituição de IR, presentes) têm efeito desproporcional porque ficam aplicados o resto do prazo, ganhando juros compostos sobre tudo. Direcionar o 13º inteiro pra meta durante 20 anos pode reduzir o aporte mensal em 15-25%. Trate dinheiro extra como acelerador, não como diversão.' },
-  { q: 'Qual taxa de retorno usar no cálculo?', a: 'Depende do produto e prazo: Tesouro Selic e CDBs líquidos pagam ~CDI (12-13% a.a. em 2026). Tesouro IPCA+ paga IPCA + 6% a.a. (~10-12% nominal). Carteira diversificada (60% renda variável + 40% renda fixa) tende a 10-12% a.a. no longo prazo. Bolsa pura entrega 12-15% historicamente, mas com volatilidade alta. Para metas de curto prazo (até 3 anos), use 10% a.a. conservador. Para longo prazo (10+ anos) com renda variável, 11-12% a.a. é razoável.' },
+  { q: 'Qual taxa de retorno usar no cálculo?', a: 'A taxa é uma premissa, não uma garantia. Na renda fixa pós-fixada, ela acompanha a Selic e o CDI, que mudam com a política de juros. Em títulos atrelados à inflação, a taxa é IPCA mais um juro fixo na compra. Em renda variável, não existe taxa contratada: o retorno de um ano pode ser negativo. A calculadora usa 10% ao ano como ponto de partida; rode a conta com taxas menores para ver quanto o aporte sobe se o retorno vier abaixo do esperado.' },
   { q: 'Como esticar o prazo afeta o aporte mensal?', a: 'O efeito é exponencial e gigante. Para juntar R$ 1 milhão a 10% a.a.: em 10 anos o aporte é R$ 4.825/mês, em 15 anos cai pra R$ 2.404/mês (50% menos), em 20 anos cai pra R$ 1.321/mês (73% menos), em 30 anos cai pra R$ 442/mês (91% menos). Cada década adicional reduz o aporte em ~50%. Se você tem flexibilidade no prazo, esticar é o caminho mais barato pra qualquer meta.' },
   { q: 'Vale a pena começar com aporte pequeno?', a: 'Sim, sempre. Os primeiros R$ 100 ou R$ 200/mês criam o hábito, que é o mais importante. Em 5 anos você terá R$ 7.000-15.000 acumulados, o que já parece patrimônio de verdade e cria disciplina pra aumentar o aporte com tempo. Quem espera "ter condições" pra investir valor "que vale a pena" geralmente nunca começa. Aporte pequeno feito hoje supera aporte grande feito daqui a 5 anos.' },
   { q: 'Como a inflação corrói o valor da minha meta no futuro?', a: 'Com inflação de 4-5% a.a. (média histórica brasileira), R$ 1 milhão daqui a 20 anos vale aproximadamente R$ 380 mil em poder de compra de hoje. Em 30 anos, vale ~R$ 230 mil. Por isso, para metas de longo prazo, mire em valor inflado: se você quer "viver com R$ 5 mil/mês de hoje" daqui a 25 anos, precisa de R$ 12-15 mil/mês nominais, o que muda o tamanho da meta total.' },
   { q: 'Como compartilhar uma simulação específica desta calculadora?', a: 'Basta copiar a URL com os parâmetros: https://aportou.com.br/calculadora/quanto-investir?goal=1000000&years=20&rate=10 já abre a calculadora preenchida e calcula automaticamente. Útil pra mandar para o cônjuge, planejador financeiro ou salvar a meta nos favoritos do navegador.' },
-  { q: 'Quanto investir aos 30 anos?', a: 'Aos 30 anos, o ideal é investir 20-25% da renda mensal. Quem ganha R$ 5.000 deveria aportar R$ 1.000-1.250/mês. A 10% a.a. ao longo de 30 anos, isso vira R$ 2,3-2,9 milhões. Antes de investir, garanta reserva de emergência (6-12 meses de despesas) em Tesouro Selic ou CDB com liquidez diária.' },
-  { q: 'Qual a diferença entre renda fixa e renda variável?', a: 'Renda fixa tem rentabilidade contratada (Tesouro, CDB, LCI/LCA, fundos DI). O retorno é previsível, baixo risco, ideal pra reserva e curto prazo. Renda variável (ações, FIIs, ETFs) tem retorno incerto, maior risco, maior potencial. Carteira balanceada combina ambos: % de renda fixa = idade (30 anos = 30% RF, 60 anos = 60% RF) é uma regra clássica.' },
-  { q: 'Onde investir o aporte mensal?', a: 'Depende do perfil. Conservador: 100% renda fixa (Tesouro Selic, CDB liquidez diária, LCI/LCA). Moderado: 60% renda fixa + 30% FIIs + 10% ações. Arrojado: 70% renda variável + 30% renda fixa. Para todos: comece com a reserva de emergência em Tesouro Selic, depois alocação por perfil.' },
-  { q: 'Posso usar a mesma carteira a vida toda?', a: 'Não. A regra geral é diminuir gradualmente a renda variável conforme se aproxima dos objetivos. Aos 25-35 anos, 70-80% renda variável. 35-50 anos, 50-60% renda variável. 50+ anos, 30-40% renda variável. Próximo do uso (1-2 anos), migre tudo pra renda fixa segura pra evitar perdas em crises.' },
+  { q: 'Quanto investir aos 30 anos?', a: 'Aos 30 anos, o ideal é investir 20-25% da renda mensal. Quem ganha R$ 5.000 deveria aportar R$ 1.000-1.250/mês. A 10% a.a. ao longo de 30 anos, isso vira R$ 2,3-2,9 milhões. Antes de investir, a reserva de emergência (6-12 meses de despesas) costuma ficar em renda fixa com liquidez diária.' },
+  { q: 'Qual a diferença entre renda fixa e renda variável?', a: 'Renda fixa tem a regra de rentabilidade definida na aplicação (Tesouro, CDB, LCI/LCA, fundos DI). O retorno é mais previsível, e o risco é de crédito, de prazo e de inflação. Renda variável (ações, FIIs, ETFs) não tem retorno definido: pode subir ou cair, e oscila mais. Uma regra antiga do mercado põe a fatia de renda fixa igual à idade; é uma convenção, não uma conta feita para o seu caso.' },
+  { q: 'Onde investir o aporte mensal?', a: 'A calculadora não responde isso, e a Aportou não indica onde investir. O que ela mostra é quanto guardar por mês para uma meta, a uma taxa que você escolhe. A escolha das aplicações depende do prazo da meta, da reserva já montada e de quanto oscilação você aceita. Quem quer uma indicação para o seu caso pode procurar um profissional habilitado pela CVM.' },
+  { q: 'Posso usar a mesma carteira a vida toda?', a: 'O prazo até a meta muda com o tempo, e isso muda o risco. Quanto mais perto da data de usar o dinheiro, menos tempo uma queda da bolsa tem para se recuperar. Por isso é comum a parte em renda variável diminuir conforme a meta se aproxima. As proporções dependem de cada pessoa e não saem desta calculadora.' },
 ]
 
 const trilha = [
@@ -300,7 +300,7 @@ definePageMeta({ azul: true })
       </CalcSplit>
       <CalcBand sanfona title="Onde Investir o Aporte Mensal">
         <template #dek>
-          <p>Calcular o aporte é metade do trabalho. A outra metade é decidir onde alocar o dinheiro todo mês. A escolha depende do seu perfil de risco e do horizonte da meta. Veja a sugestão de carteira por perfil:</p>
+          <p>Calcular o aporte é metade do trabalho. A outra metade é decidir onde alocar o dinheiro todo mês, e essa decisão depende do seu perfil de risco e do horizonte da meta. Veja o que cada perfil costuma significar:</p>
         </template>
         <div class="qi__tiles">
           <div v-for="c in profileCards" :key="c.title" class="qi__tile">
@@ -319,7 +319,7 @@ definePageMeta({ azul: true })
             tone="cream"
             :columns="['Critério', 'Tesouro Direto', 'CDB']"
             :rows="cdbTesouroRows"
-            note="Conclusão prática: pra reserva de emergência, Tesouro Selic costuma ser a opção mais simples e barata. Pra prazos mais longos, CDB de bancões médios pode pagar 110-120% do CDI, batendo o Tesouro Selic mesmo descontando o IR. Diversificar entre os dois faz sentido em carteiras maiores, e LCI/LCA podem complementar pra aportes específicos por serem isentas de IR pra pessoa física."
+            note="Na prática, a diferença está no emissor e na garantia: o Tesouro tem o risco do governo federal, e o CDB tem o risco do banco, com o FGC cobrindo até R$ 250 mil por instituição. CDBs pagam percentuais do CDI que variam de banco para banco e de prazo para prazo. LCI e LCA são isentas de IR para a pessoa física, o que muda a comparação."
           />
         </div>
       </CalcBand>
@@ -341,7 +341,7 @@ definePageMeta({ azul: true })
       </CalcSplit>
       <CalcBand sanfona title="Tabela de Aporte Mensal por Meta e Prazo (Taxa 10% a.a.)">
         <template #dek>
-          <p>A referência rápida para metas comuns considerando 10% a.a. de retorno (próximo da média histórica do CDI somado a uma fatia de bolsa):</p>
+          <p>A referência rápida para metas comuns, com 10% ao ano de retorno como premissa da conta (não é uma taxa garantida):</p>
         </template>
         <div class="qi__band-body">
           <CalcTableCard alinhar-numeros
@@ -357,7 +357,7 @@ definePageMeta({ azul: true })
         <div class="qi__meta-grid">
           <div class="qi__meta-card">
             <h3 class="qi__meta-title">Reserva de Emergência</h3>
-            <p class="qi__meta-p">Meta: 3 a 12 meses de despesas. Para alguém com R$ 5 mil de gasto mensal, a reserva ideal é R$ 30 mil a R$ 60 mil. Por ser dinheiro de curto prazo, a calculadora costuma indicar aportes mais agressivos (R$ 800 a R$ 1.500/mês) em horizonte de 1 a 2 anos, em CDB de liquidez diária ou Tesouro Selic.</p>
+            <p class="qi__meta-p">Meta: 3 a 12 meses de despesas. Para alguém com R$ 5 mil de gasto mensal, a reserva ideal é R$ 30 mil a R$ 60 mil. Por ser dinheiro de curto prazo, o horizonte é de 1 a 2 anos, e o aporte sai mais alto (R$ 800 a R$ 1.500/mês nessa faixa). Como é dinheiro de emergência, costuma ficar em renda fixa com liquidez diária.</p>
           </div>
           <div class="qi__meta-card">
             <h3 class="qi__meta-title">Entrada de Imóvel</h3>
@@ -398,7 +398,7 @@ definePageMeta({ azul: true })
             :columns="['Idade', 'Aporte Sugerido', '% da Renda', 'Meta Realista']"
             :rows="ageRows"
             :accent-col="1"
-            note="O princípio é simples: quem começa cedo precisa investir menos por mês porque os juros compostos trabalham por mais tempo. Dos 20 aos 35 anos o foco é construir hábito e reserva. Dos 35 aos 55 é a década de maior acúmulo, quando renda profissional costuma estar no pico. Acima dos 56, prioridade muda pra preservação do patrimônio e geração de renda recorrente, reduzindo gradualmente a renda variável."
+            note="O princípio é simples: quem começa cedo precisa investir menos por mês porque os juros compostos trabalham por mais tempo. Dos 20 aos 35 anos o foco é construir hábito e reserva. Dos 35 aos 55 é a década de maior acúmulo, quando renda profissional costuma estar no pico. Acima dos 56, o prazo até usar o dinheiro fica mais curto, e uma queda da bolsa tem menos tempo para se recuperar."
           />
         </div>
       </CalcBand>
@@ -421,7 +421,7 @@ definePageMeta({ azul: true })
     <!-- ============ Rankings + outras calculadoras + E-E-A-T + CTA ============ -->
       <CalcBand secao class="cpa-fim" title="Rankings Relacionados">
         <template #dek>
-          <p>Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p>
+          <p>Listas atualizadas diariamente com os ativos da B3 ordenados por indicador.</p>
         </template>
         <ul class="nu-grade-cartoes qi__grade">
           <li v-for="r in relatedRankings" :key="r.to"><NuCartaoLink :to="r.to" :titulo="r.title" :texto="r.sub" tag="h3" /></li>
