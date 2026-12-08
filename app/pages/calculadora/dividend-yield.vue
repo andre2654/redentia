@@ -35,7 +35,7 @@
 // "calculadora/simulador de dividendos" é da acoes (bloco DONO DO CLUSTER lá).
 
 // Data de atualização dinâmica (sinal de frescor — portado da página antiga).
-const CONTENT_VERSION = '2026-10-20'
+const CONTENT_VERSION = '2026-12-08'
 const lastUpdated = new Date(CONTENT_VERSION)
 const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
 const lastUpdatedISO = lastUpdated.toISOString()
@@ -81,19 +81,19 @@ const dyTableRows = [
   ['ETFs de Dividendos', '6-9%', 'DIVO11, BOVA11 (parcial), FIND11, ETFs internacionais (MSTY com cuidado)'],
 ]
 
-// Tributação hoje (lista verbatim, com strong via v-html local confiável).
+// Tributação em 2026: Lei 15.270/2025 (art. 6º-A e 16-A da Lei 9.250/1995) e LC 224/2025, art. 8º.
 const taxTodayItems = [
-  '<strong>Dividendos de ações:</strong> isentos de IR pra pessoa física, sem limite de valor.',
-  '<strong>JCP (Juros sobre Capital Próprio):</strong> 15% retidos na fonte, mas a empresa abate como despesa e paga menos IR corporativo, então no agregado costuma valer mais.',
-  '<strong>FIIs (Fundos Imobiliários):</strong> dividendos isentos pra pessoa física desde que o FII tenha 50+ cotistas, seja listado em bolsa e o investidor possua menos de 10% das cotas.',
+  '<strong>Dividendos de ações:</strong> isentos de IR pra pessoa física até R$ 50.000 por mês pagos pela mesma empresa. Acima disso, desde 1º de janeiro de 2026, a empresa retém 10% na fonte sobre o total pago no mês (Lei 15.270/2025).',
+  '<strong>JCP (Juros sobre Capital Próprio):</strong> 17,5% retidos na fonte desde 1º de janeiro de 2026 (Lei Complementar 224/2025; eram 15% até 2025). A empresa abate o JCP como despesa e paga menos IR corporativo.',
+  '<strong>FIIs (Fundos Imobiliários):</strong> rendimentos isentos pra pessoa física desde que o FII tenha 100 cotistas ou mais, seja negociado em bolsa e o investidor possua menos de 10% das cotas (Lei 11.033/2004).',
   '<strong>Ganho de capital (vender mais caro do que comprou):</strong> 15% sobre o lucro acima de R$ 20.000/mês de vendas (ações). 20% pra FIIs, sem isenção.',
 ]
 
 const plChangesItems = [
-  'Alíquota efetiva (atual proposta: 10%; pode subir até 15% no Senado).',
-  'Faixa de isenção (atual proposta: R$ 50.000/mês; pode cair pra R$ 20.000 ou subir pra R$ 100.000).',
-  'Vigência (provável 2027 se aprovado em 2026; o texto exige noventena + anualidade).',
-  'Isenção pra FIIs e empresas tributadas pelo Simples Nacional permanece pelo texto atual, mas pode ser revisada em emendas.',
+  'A retenção é de 10% na fonte quando a mesma empresa paga mais de R$ 50.000 no mesmo mês à mesma pessoa física. A alíquota incide sobre o total pago no mês, não só sobre o que passa do limite.',
+  'Vários pagamentos da mesma empresa no mesmo mês são somados. O limite é por empresa: receber de várias empresas não soma.',
+  'Ficam fora da retenção os lucros apurados até 2025 com distribuição aprovada até 31 de dezembro de 2025, nas condições de transição da lei.',
+  'Quem soma mais de R$ 600.000 de rendimentos no ano entra na tributação mínima, apurada na declaração a partir de 2027. Rendimento de FII, poupança, LCI e LCA não entram nessa base.',
 ]
 
 const fiiItems = [
@@ -129,8 +129,8 @@ const faqItems = [
   { q: 'DY alto é sempre melhor?', a: 'Não. DY muito alto pode indicar três armadilhas: 1) Preço da ação caiu muito por algum problema na empresa (DY virou alto matematicamente, mas o ativo está em crise); 2) Dividendo extraordinário pontual que não vai se repetir (venda de ativo, distribuição de reserva); 3) Payout insustentável, empresa distribui mais do que deveria e vai cortar dividendo no próximo ciclo. Sempre verifique payout ratio, lucro recorrente e dívida líquida antes de comprar por DY alto.' },
   { q: 'O que é Payout Ratio e qual o ideal?', a: 'Payout é a porcentagem do lucro líquido que a empresa distribui em dividendos. Payout = (Dividendos ÷ Lucro Líquido) × 100. Para ações: 40-60% é o ideal (a empresa equilibra dividendos com reinvestimento no negócio). Para FIIs: 95% ou mais é obrigatório por lei (Lei 8.668/93). Payout acima de 80% em ação tradicional é um sinal de alerta, qualquer queda no lucro força um corte do dividendo.' },
   { q: 'Como projetar o Dividend Yield futuro?', a: 'Use a fórmula: DY Futuro = (LPA × Payout × (1 + Crescimento)^n) ÷ Preço Atual. Exemplo: ação a R$ 25, LPA de R$ 3, payout 50%, crescimento de 10% a.a. DY ano 1 = (3 × 1,1 × 0,5) ÷ 25 = 6,6%. DY ano 3 = (3 × 1,1³ × 0,5) ÷ 25 = 8%. DY ano 5 = (3 × 1,1⁵ × 0,5) ÷ 25 = 9,67%. Com crescimento consistente, o DY on cost dispara, é a "máquina de juros" do Bazin.' },
-  { q: 'Dividendos têm imposto de renda no Brasil?', a: 'Atualmente, dividendos de ações e FIIs são isentos de IR para pessoa física, é um dos grandes atrativos do mercado brasileiro. Atenção a duas exceções: 1) JCP (Juros sobre Capital Próprio) tem 15% de IR retido na fonte, mas ainda compensa porque a empresa abate como despesa e paga menos IR corporativo; 2) ganho de capital (vender mais caro do que comprou) tem IR de 15% sobre o lucro acima de R$ 20 mil/mês de vendas. Reformas tributárias podem mudar isso, sempre verifique a legislação vigente.' },
-  { q: 'Como ficará a tributação de dividendos a partir de 2026?', a: 'O PL 1.087/2025 propõe taxar dividendos pagos a pessoa física acima de R$ 50.000 por mês a 10% retidos na fonte. Investidores que recebem menos não seriam afetados. O PL foi aprovado na Câmara em 2025 e está sendo discutido no Senado. Se aprovado, a vigência mais provável é 2027. FIIs e dividendos pagos por empresas tributadas pelo Simples Nacional ficariam isentos pelo texto atual.' },
+  { q: 'Dividendos têm imposto de renda no Brasil?', a: 'Desde 1º de janeiro de 2026, dividendos de ações seguem isentos de IR para a pessoa física até R$ 50.000 por mês pagos pela mesma empresa. Acima disso, a empresa retém 10% na fonte sobre o total pago no mês (Lei 15.270/2025). Rendimentos de FIIs continuam isentos nas condições da lei. Dois casos pagam imposto: 1) JCP (Juros sobre Capital Próprio) tem 17,5% de IR retido na fonte desde 2026 (eram 15% até 2025); 2) ganho de capital na venda de ações paga 15% sobre o lucro quando as vendas do mês passam de R$ 20 mil. Regra tributária muda: confira a legislação vigente antes de decidir.' },
+  { q: 'Como ficou a tributação de dividendos em 2026?', a: 'A Lei 15.270/2025 vale desde 1º de janeiro de 2026. Quando a mesma empresa paga mais de R$ 50.000 no mesmo mês à mesma pessoa física, ela retém 10% na fonte sobre o total pago. Quem recebe menos que isso de cada empresa não tem retenção. Lucros apurados até 2025 com distribuição aprovada até 31 de dezembro de 2025 ficam fora, nas condições de transição da lei. Rendimentos de FIIs seguem isentos. Quem soma mais de R$ 600.000 de rendimentos no ano entra na tributação mínima, apurada na declaração a partir de 2027.' },
   { q: 'Qual a diferença entre FIIs de tijolo e FIIs de papel?', a: 'FIIs de tijolo investem em imóveis físicos (logística, lajes corporativas, shoppings, hospitais) e geram receita via aluguel. DY típico 8-10%, valor da cota oscila com o ciclo imobiliário. FIIs de papel investem em CRIs (Certificados de Recebíveis Imobiliários) e debêntures, recebem juros. DY típico 9-13%, mais correlacionado com Selic e CDI. Uma carteira diversificada costuma ter ambos.' },
   { q: 'Qual a diferença entre DY atual e DY on cost?', a: 'DY atual usa o preço de mercado de hoje. DY on cost usa o seu preço de compra. Exemplo: comprou ITUB4 a R$ 18 quando pagava R$ 1,20/ano. Hoje vale R$ 30 e paga R$ 1,80/ano. DY atual = 1,80÷30 = 6%. DY on cost = 1,80÷18 = 10%. O DY on cost é o seu retorno real e tende a crescer ao longo dos anos enquanto a empresa elevar dividendos. É a métrica que importa pra investidor de longo prazo.' },
   { q: 'DY de FII e DY de ação são comparáveis?', a: 'Em parte. Ambos calculam dividendos sobre preço, mas são instrumentos diferentes. FIIs distribuem aluguéis ou juros recebidos (pago mensalmente, payout ~95%). Ações distribuem parte do lucro corporativo (frequência variável, payout 30-60% típico). FII de papel se compara mais com renda fixa indexada (CDI, IPCA+), enquanto FII de tijolo se compara com aluguel real. Ações de blue chip pagadoras (Itaú, Cemig, Taesa) competem mais com FIIs no perfil de renda passiva. Use sempre DY líquido (após custos) e considere volatilidade.' },
@@ -277,7 +277,7 @@ definePageMeta({ azul: true })
         <div class="dy__prose">
           <p>Quando você reinveste os dividendos, cada pagamento compra mais cotas, que passam a pagar dividendos também. A projeção da calculadora aplica a taxa mensal equivalente ao DY anual, <strong>(1 + DY)<sup>1/12</sup> − 1</strong>, sobre o patrimônio acumulado mais os aportes do período.</p>
           <p>Uma escolha deliberada: a projeção considera <strong>apenas o reinvestimento dos dividendos</strong>. A valorização da cota não entra na conta. Projetar valorização transformaria a simulação em promessa de rendimento, e o preço de uma ação não é previsível. O número que sai é conservador de propósito: no mundo real, uma carteira de boas pagadoras tende a somar valorização a esse resultado, mas também pode ter cortes de dividendo que a conta não antecipa.</p>
-          <p>Duas coisas que a calculadora não desconta e você deve considerar: JCP tem 15% de imposto retido na fonte (dividendos e rendimentos de FII são isentos pra pessoa física hoje), e o DY médio de uma carteira real oscila ano a ano conforme o payout das empresas.</p>
+          <p>Duas coisas que a calculadora não desconta e você deve considerar: JCP tem 17,5% de imposto retido na fonte desde 2026 (dividendos de ações são isentos pra pessoa física até R$ 50 mil por mês da mesma empresa, e rendimentos de FII seguem isentos nas condições da lei), e o DY médio de uma carteira real oscila ano a ano conforme o payout das empresas.</p>
         </div>
       </CalcSplit>
       <CalcSplit sanfona>
@@ -312,10 +312,10 @@ definePageMeta({ azul: true })
       <CalcSplit sanfona>
         <template #title>Tributação de Dividendos no Brasil (Lei e Mudanças 2026)</template>
         <template #dek>
-          <p>A tributação de dividendos no Brasil sempre foi um diferencial competitivo: dividendos pagos por empresas listadas a pessoa física são isentos de Imposto de Renda. Essa regra está em discussão no Congresso desde 2025 e pode mudar nos próximos anos. Entender o cenário atual e o que está em tramitação ajuda você a planejar a carteira de dividendos sem ser pego de surpresa.</p>
+          <p>Até 2025, dividendos pagos por empresas a pessoa física eram isentos de Imposto de Renda, sem limite. Desde 1º de janeiro de 2026 vale a Lei 15.270/2025: a isenção continua até R$ 50.000 por mês pagos pela mesma empresa, e acima disso há retenção de 10% na fonte. O JCP passou de 15% para 17,5%. Veja como a regra ficou para ações, JCP e FIIs.</p>
         </template>
         <template #left>
-          <h3 class="dy__sub">Como funciona hoje (até 2025 / 2026)</h3>
+          <h3 class="dy__sub">Como funciona em 2026</h3>
         </template>
         <div class="dy__tile">
           <ul class="dy__list">
@@ -325,18 +325,18 @@ definePageMeta({ azul: true })
         </div>
       </CalcSplit>
       <CalcSplit sanfona title-tag="h3" size="sm">
-        <template #title>O que pode mudar (PL 1.087/2025)</template>
+        <template #title>O que mudou em 2026 (Lei 15.270/2025)</template>
         <template #dek>
-          <p>O Projeto de Lei 1.087/2025 propõe taxar dividendos pagos a pessoa física acima de R$ 50.000 por mês a 10% retidos na fonte. Pra investidor médio (R$ 5.000 a R$ 10.000/mês de dividendos), a probabilidade de ser afetado é baixa. O PL foi aprovado na Câmara em 2025 e está em apreciação no Senado em 2026. Caso aprovado sem grandes alterações, a vigência mais provável é 2027.</p>
+          <p>O Projeto de Lei 1.087/2025 virou a Lei 15.270/2025, em vigor desde 1º de janeiro de 2026. Dividendos pagos a pessoa física acima de R$ 50.000 por mês pela mesma empresa têm 10% retidos na fonte. Quem recebe de R$ 5.000 a R$ 10.000 por mês em dividendos fica longe do limite, que é contado empresa por empresa.</p>
         </template>
         <div class="dy__tile">
-          <h4 class="dy__h4 dy__h4--accent">O que pode mudar no texto final</h4>
+          <h4 class="dy__h4 dy__h4--accent">O que a lei diz</h4>
           <ul class="dy__list">
             <li v-for="(item, i) in plChangesItems" :key="i">{{ item }}</li>
           </ul>
         </div>
         <div class="dy__prose dy__prose--mt">
-          <p>Recomendação prática: planeje como se fosse implementar pra não ser pego de surpresa. Concentre parte da carteira em FIIs (isenção mantida), monitore o trâmite no Congresso e tenha em mente que mudanças tributárias do gênero costumam ser graduais (alíquota crescente, faixa de isenção, transição plurianual).</p>
+          <p>Na prática: some o que cada empresa paga a você por mês e compare com R$ 50.000. Abaixo disso, nada muda no dividendo. O JCP tem 17,5% retidos em qualquer valor. A compensação do imposto retido e a tributação mínima são apuradas na declaração anual: quem está perto dos limites precisa de conta individual, com contador.</p>
         </div>
       </CalcSplit>
       <CalcSplit sanfona title-tag="h3" size="sm">

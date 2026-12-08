@@ -96,7 +96,7 @@ const sections: MetSection[] = [
       { kind: 'subsection', title: 'Dividend yield', blocks: [
         { kind: 'p', text: [
           { text: 'DY = (Dividendos anuais por ação ÷ Preço da ação) × 100', bold: true },
-          { text: ', expresso em percentual. DY de mercado usa preço atual; DY on cost (yield sobre custo) usa o preço médio de aquisição informado pelo usuário. Considera proventos pagos nos últimos 12 meses (TTM, trailing twelve months), incluindo dividendos e JCP líquido (15% IR já descontado, conforme regra atual).' },
+          { text: ', expresso em percentual. DY de mercado usa preço atual; DY on cost (yield sobre custo) usa o preço médio de aquisição informado pelo usuário. Considera proventos pagos nos últimos 12 meses (TTM, trailing twelve months), incluindo dividendos e JCP líquido (17,5% de IR já descontado desde 2026; 15% até 2025).' },
         ] },
       ] },
       { kind: 'subsection', title: 'IR sobre ações', blocks: [
