@@ -49,5 +49,8 @@ test('AtivoNoite: o que o quadro não mostra fica em sanfonas fechadas, na ordem
   assert.match(mais, /<h2 class="an__h2">O que a Aportou vê\.<\/h2>/)
   assert.match(mais, /<h2 class="an__h2">\{\{ t \}\} no noticiário\.<\/h2>/)
   // a página põe a própria conversa e o topo azul
-  assert.match(ler('app/pages/asset/[ticker].vue'), /azul: true,\n  conversaPropria: true,/)
+  assert.match(ler('app/pages/asset/[ticker].vue'), /definePageMeta\(\{\n  azul: true,/)
+  // a conversa saiu da página (08/12/2026): o lançador do canto leva o papel e as perguntas prontas
+  assert.doesNotMatch(src, /<NuConversa/)
+  assert.match(src, /useChatDaPagina\(\(\) => \(\{\n  contexto: \{ rotulo: nome\.value, [^\n]*chat: contexto\.value \},\n  sugestoes: perguntas\.value\.slice\(0, 3\),/)
 })

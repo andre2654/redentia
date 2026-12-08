@@ -62,7 +62,9 @@ test('as calculadoras declaram a conversa própria e usam o topo azul', () => {
   ]
   for (const p of paginas) {
     const src = ler(p)
-    assert.match(src, /definePageMeta\(\{[\s\S]*?azul: true[\s\S]*?conversaPropria: true/, p)
+    assert.match(src, /definePageMeta\(\{[\s\S]*?azul: true/, p)
+    // a caixa em linha saiu (08/12/2026): a conversa mora no lançador do canto
+    assert.doesNotMatch(src, /<NuConversa|titulo-conversa/, p)
     assert.match(src, /:trilha="trilha"/, p)
     // o H1 é um só, no slot h1 do azul
     assert.equal(src.match(/<template #h1>/g)?.length ?? 0, 1, p)
@@ -70,8 +72,8 @@ test('as calculadoras declaram a conversa própria e usam o topo azul', () => {
   }
   const casca = ler('app/components/calc/CalcPaginaAzul.vue')
   assert.match(casca, /<h1 class="cpa__h1/)
-  assert.match(casca, /<NuConversa/)
+  assert.doesNotMatch(casca, /<NuConversa/)
   assert.match(casca, /<NuAzulNumero/)
-  // a pergunta entra no campo depois de montar (o servidor leva a mesma como exemplo)
-  assert.match(casca, /onMounted\(\(\) => \{\s*watch\(/)
+  // a pergunta escrita a partir do resultado vai para o campo do painel (rascunho), a conta anexada
+  assert.match(casca, /useChatDaPagina\(\(\) => \(\{\n  contexto: props\.contexto,\n  sugestoes: props\.sugestoes \?\? \[\],\n  rascunho: props\.pergunta,/)
 })

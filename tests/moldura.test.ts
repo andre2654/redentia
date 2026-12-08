@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
-  barraDoCelular, temConversaDeReserva, barraPorClasse, desenharLinha, estadoDoEnviar, gruposDoExplorar, itemAceso, linhaDoDiaNoCartao,
+  barraDoCelular, temLancadorDaConversa, barraPorClasse, desenharLinha, estadoDoEnviar, gruposDoExplorar, itemAceso, linhaDoDiaNoCartao,
   linhaDoIbov, linhaDoPregao, menuDaLateral, mensagemParaOWhatsapp, perfilDaMoldura, porcento, pontosDoIndice,
   quandoAtualizaramAsContas, reais, siglaDaInstituicao,
 } from '../app/utils/moldura.ts'
@@ -224,7 +224,30 @@ test('a lateral soma o patrimônio como a /carteira, e a sessão que troca recar
   assert.match(plugin, /window\.location\.(assign|reload)/)
 })
 
-test('a conversa de reserva: nas páginas de conteúdo, fora de entrar, assinar, buscar, conta e textos legais', () => {
-  for (const p of ['/calculadoras', '/guias/como-investir', '/glossario', '/fiis', '/setores', '/institucional/about', '/mcp']) assert.equal(temConversaDeReserva(p), true, p)
-  for (const p of ['/login', '/assinar', '/busca', '/conta', '/avisos', '/institucional/terms', '/institucional/privacy', '/institucional/cookies']) assert.equal(temConversaDeReserva(p), false, p)
+test('o lançador da conversa no canto: fora do Início e da Carteira, nunca onde a pessoa faz outra coisa', () => {
+  for (const p of ['/rankings', '/ranking/maiores-dividend-yield', '/dividendos/agenda', '/asset/PETR4', '/calculadora/preco-teto', '/calculadoras', '/guias/como-investir', '/glossario', '/tese/a-fibra-virou-alvo', '/teses', '/fiis', '/setores', '/institucional/about', '/mcp']) assert.equal(temLancadorDaConversa(p), true, p)
+  // o Início e a Carteira têm a caixa encaixada; a /conversa é a conversa; a /busca já é a pergunta
+  for (const p of ['/', '/carteira', '/carteira/', '/dev/carteira-k1', '/conversa', '/dev/conversa', '/busca', '/login', '/assinar', '/assinar/obrigado', '/conta', '/avisos', '/institucional/terms', '/institucional/privacy', '/institucional/cookies']) assert.equal(temLancadorDaConversa(p), false, p)
+  // a caixa em linha saiu das páginas e da moldura (08/12/2026)
+  const layout = ler('app/layouts/default.vue')
+  assert.doesNotMatch(layout, /<NuConversa/)
+  assert.match(layout, /<ClientOnly><ChatCanto \/><\/ClientOnly>/)
+  const caixa = ler('app/components/nu/NuConversa.vue')
+  assert.doesNotMatch(caixa, /variante\?:|ncv--linha/)
+})
+
+test('o lançador cresce até o painel só com transform e opacity, e leva o que a página registrou', () => {
+  const canto = ler('app/components/chat/ChatCanto.vue')
+  // a forma: as barras esticam, os cantos andam; nada além de transform e opacity
+  assert.match(canto, /quadros = de === 'pequeno' \? \[\{ transform: tr \}, \{ transform: 'none' \}\]/)
+  assert.doesNotMatch(canto, /\.animate\(\[\{ (width|height|top|left|right|bottom|clip-path|border-radius)/)
+  // os portões de sempre: o lançador só abre o painel (a pergunta passa pelo perguntar() do painel)
+  assert.match(canto, /painel\.anexar\(p\.contexto\.chat\)/)
+  assert.match(canto, /painel\.preencher\(p\.rascunho, true\)/)
+  assert.doesNotMatch(canto, /\$fetch|useFetch/)
+  // o painel: as sugestões e o chip da página; a entrada pela forma
+  const painel = ler('app/components/chat/ChatPainel.vue')
+  assert.match(painel, /sugestoesDaPagina\(daPagina\.value\)/)
+  assert.match(painel, /<Transition :name="entrada">/)
+  assert.match(painel, /\.cpn-morfo-enter-active \{ transition: opacity/)
 })

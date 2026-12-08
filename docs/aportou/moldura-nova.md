@@ -12,10 +12,10 @@ O dono aprovou o redesenho do site inteiro no canvas `site-inteiro` e mandou lev
 | `MolduraTopoCel` | celular (< 1024px) | 56px, rola com a página: marca, lupa, inicial (com sessão) ou "Criar conta"; na `/busca` os dois dão lugar a "Cancelar", que volta (Y1Busca_cel) |
 | `MolduraBarraCel` | celular | presa no pé, 64px + área segura: Início, Carteira (sem sessão: Calculadoras), Explorar, WhatsApp |
 | `MolduraExplorar` | celular | folha do Explorar: menu curto que não está na barra + os grupos Ferramentas e Informações do header antigo |
-| `NuConversa` de reserva | fim do conteúdo, antes do rodapé | só se a página não declarar `conversaPropria` (ver 4) |
+| `ChatCanto` | canto inferior direito, só no cliente | o lançador da conversa fora do Início e da Carteira (ver 4) |
 | `NuFooter` | dentro da coluna de conteúdo | o rodapé de sempre (os links que o Google segue) |
 
-Continuam montados: `ConsentBanner` (no alto da coluna), `NuSectionRail` (quem usa `useSectionRail`), `NuRecadoFaixa`, `CadastroFolha`, `NuRecado`, `NuConverse`, `ChatPainel`, `ChatSeletor`, `EspiarAtivo`, `AssinaturaQuiz`.
+Continuam montados: `ConsentBanner` (no alto da coluna), `NuSectionRail` (quem usa `useSectionRail`), `NuRecadoFaixa`, `CadastroFolha`, `NuRecado`, `NuConverse`, `ChatPainel`, `ChatSeletor`, `ChatCanto` (dentro de `<ClientOnly>`), `EspiarAtivo`, `AssinaturaQuiz`.
 
 Saíram do layout: `NuHeader`, `NuMarketTicker` e `ChatBarra`. Os arquivos ficaram no repositório (testes antigos ainda os leem); podem sair numa limpeza (a lista do que não tem mais uso em runtime está no relatório de 07/12/2026).
 
@@ -57,8 +57,8 @@ definePageMeta({ azul: true })   // no celular o topo fino vai por cima do azul,
     <template #lado>…texto e botões ao lado do número…</template>
     <template #linha><NuAzulLinha … /></template>
   </NuAzul>
-  <div style="padding: 0 var(--nu-coluna)"><NuConversa encaixada /></div>
 </template>
+<!-- a caixa encaixada (<NuConversa encaixada />) só no Início e na Carteira; nas outras, :encaixe="false" -->
 ```
 
 `NuAzul` (`components/nu/NuAzul.vue`)
@@ -82,32 +82,52 @@ Slots: `linha-topo`, `acoes`, `chamada`, `numero`, `lado`, default (abaixo do n�
 
 Animações: as dos quadros, em `base.css`, como classes globais com o mesmo tempo e curva: `.nu-t4-in`, `.nu-t4-num`, `.nu-t4-draw`, `.nu-t4-fade`, `.nu-t4-pop`, `.nu-t4-pulse`, `.nu-t4-glow`, `.nu-t4-tick` (os tracinhos que sobem do pé, a régua do R1Rankings), `.nu-cv-spin`, `.nu-cv-caret`, `.nu-cv-swap`, `.nu-cv-send`. O atraso vem de quem usa (`style="animation-delay: .45s"`). Todas param com `prefers-reduced-motion`. Tudo sai no HTML do servidor: nada de `v-revelar` nem IntersectionObserver dentro do azul.
 
-## 4. A caixa de conversa
+## 4. A conversa: a caixa no Início e na Carteira, o lançador no canto no resto (08/12/2026)
 
-A barra flutuante saiu. A conversa mora **dentro** da página, onde a página põe:
+O dono (08/12): "prefiro que nessas telas que não são a carteira nem o início o chat fique sempre no canto inferior direito e tenha uma animação para quando eu abrir o chat maior ou para quando clicar num ativo". A regra:
 
-- tela com azul: logo depois do `NuAzul`, `<NuConversa encaixada />` (caixa de duas linhas, 820px no máximo, centrada, subindo 56px sobre o azul; 36px no celular);
-- telas sem azul (R1Rankings, D1Dividendos): `<NuConversa variante="linha" :contexto="…" :exemplos="…" />`, uma linha de 56px na largura da coluna, depois da tabela principal, com uma sugestão ao lado;
-- A1Ativo e ZPrecoTeto: a caixa (`variante="caixa"`) logo abaixo do bloco de cima, com `:largura="768"` ou menos (o T5 pede de 616 a 768 nas telas sem azul).
+- **Início (`/`) e Carteira (`/carteira`, e a `/dev/carteira-k1`)**: `<NuConversa encaixada />` logo depois do `NuAzul` (caixa de duas linhas, 820px no máximo, centrada, subindo 56px sobre o azul; 36px no celular). Só eles usam o `encaixe` do `NuAzul`.
+- **Todas as outras páginas**: nenhuma caixa em linha. A conversa é o lançador do canto (`ChatCanto`, montado no layout). A variante `linha` da `NuConversa` e a conversa de reserva da moldura saíram. Os topos azuis dessas páginas usam `:encaixe="false"`.
+- **Sem lançador**: `/conversa` (a tela cheia), `/busca`, `/login`, `/assinar`, `/conta`, `/avisos`, os textos legais, e enquanto o quiz, a folha de conta ou o gate da assinatura estão abertos. A regra de rota: `temLancadorDaConversa(path)` (utils/moldura.ts).
 
-Quem põe a própria caixa declara `definePageMeta({ conversaPropria: true })`. Sem isso a moldura põe uma de reserva (`variante="linha"`, sugestões da rota) entre o conteúdo e o rodapé; ela some no login, no `/assinar` e na `/busca`.
+**O que a página oferece à conversa** ela registra no cliente, nunca no HTML (a borda cacheia):
 
-`NuConversa` (`components/nu/NuConversa.vue`)
+```ts
+useChatDaPagina(() => ({
+  contexto: { rotulo: 'Os rankings', icone: 'rankings', chat: { id, tipo, rotulo, texto, rota } }, // vai anexado ao abrir pelo lançador
+  sugestoes: ['O que é o Aportou Score?'],   // até 3, no vazio do painel (sem registro: as da rota)
+  rascunho: pergunta.value,                   // opcional: entra no campo sem enviar, só com o campo vazio
+}))
+```
+
+`CalcPaginaAzul` já registra (a conta, as sugestões e a pergunta escrita a partir do resultado), assim como `DividendosTopo` (prop `perguntas`), os rankings, a agenda, o ativo, a preço teto, a tese e o guia. O lançador só abre o painel: o envio passa pelos portões de sempre (`useChatPainel().perguntar`, no painel).
+
+**O lançador** (`components/chat/ChatCanto.vue`): no repouso, a pílula branca "Pergunte à Aportou" com a sombra de folha e a marca na ponta direita, a 16px do canto (as mesmas margens do cartão do ativo e da gaveta da carteira); o anel que gira e o brilho da caixa de conversa acendem no hover e no foco. No celular (< 1024px), só a bolinha de 52px, 16px acima da barra de baixo. Ele sobe acima de qualquer elemento marcado com `data-preso-no-pe` (o "Receber o resumo diário" da agenda do mês no celular): quem prende um botão no pé marca o elemento.
+
+**A coreografia** (só `transform` e `opacity`):
+
+- *Abrir*: uma forma branca sai do retângulo da pílula e vira o retângulo do painel em 340ms (`cubic-bezier(.32, .72, 0, 1)`, da família da `--nu-ease-saida`), ancorada no canto. A forma são duas barras que esticam e quatro cantos redondos que só andam: os cantos ficam redondos o caminho todo, sem elipse esticada. A pílula some em 120ms por cima dela; o conteúdo do painel entra por opacidade a partir de 180ms (`.cpn-morfo`). O foco vai ao campo (no computador; no celular o teclado não sobe sozinho).
+- *Fechar* (X ou Esc): o conteúdo some em 110ms e a forma volta do painel à pílula em 280ms (`--nu-ease-cor`); a pílula acende no fim e o foco volta a ela.
+- *Clicar num ativo* (o lançador no repouso): a janelinha (`EspiarAtivo`) cresce do canto (escala .94 → 1 a partir do canto inferior direito, 360ms, `--nu-ease-saida`) e, no mesmo tempo e curva, a pílula encolhe até a bolinha (o meio encolhe, a tampa esquerda anda até a direita, o texto sai) e sobe por trás do cartão até ficar 12px acima dele. Se o cartão não deixa lugar em cima, a bolinha fica à esquerda dele. Fechou o cartão, ela desce e volta a ser pílula. No celular a janelinha é a folha do pé: a bolinha sai enquanto ela está aberta.
+- *"Perguntar sobre X"*: o retângulo do cartão é a origem da forma (`useChatPainel().origem`): o cartão some num fade de 140ms por cima dela e a forma cresce até o painel, com o ativo anexado. Um elemento vira o outro; nada pisca.
+- *Com o painel aberto, clicar num ativo*: no computador o clique na página anexa o pedaço (o cursor mágico do `ChatSeletor`, como antes); um ativo citado dentro da conversa (ou num aparelho de toque) abre a janelinha à esquerda do painel (`direitaDoCartao`), com a mesma entrada do canto.
+- *Movimento reduzido*: sem forma; o painel e o cartão aparecem e somem num fade curto.
+- A gaveta do ativo na Carteira (`K1Gaveta`) mora no mesmo canto, mas a Carteira não tem lançador.
+
+`NuConversa` (`components/nu/NuConversa.vue`), para o Início, a Carteira e a /conversa
 
 | Prop | Padrão | |
 |---|---|---|
-| `variante` | `caixa` | `caixa` (duas linhas) ou `linha` (uma linha) |
 | `encaixada` | `false` | sobe sobre o pé do NuAzul |
 | `largura` | `820` | largura máxima da caixa (px) |
-| `contexto` | da rota | `{ rotulo, icone?, ticker?, chat? }`: o chip do seletor. `chat` (um `ContextoDoChat`) vai junto da pergunta enquanto ele estiver escolhido. Sem prop: o ticker da rota, senão "Mercado" |
+| `contexto` | da rota | `{ rotulo, icone?, ticker?, chat? }`: o chip do seletor. `chat` (um `ContextoDoChat`) vai junto da pergunta enquanto ele estiver escolhido |
 | `placeholder` | "Pergunte sobre o seu dinheiro" (assina) / "Pergunte à Aportou" | |
 | `exemplos` | `[]` | frases que trocam no campo vazio (até 3) |
-| `sugestoes` | da rota | `{ texto, ticker?, icone? }[]`; `false` tira. 3 na caixa, 1 na linha |
+| `sugestoes` | da rota | `{ texto, ticker?, icone? }[]`; `false` tira. Até 3, embaixo; no celular, fileira que rola na encaixada e pilha na solta |
 | `whatsapp` | `true` | "Continuar no WhatsApp" leva o que foi digitado (`linkDoWhatsapp`) |
-| `valor` | `''` | o texto do campo. `v-model:valor` deixa a página escrever e acompanhar o campo (a preço teto escreve a pergunta do resultado depois de montar); `:valor` sozinho é só o texto inicial |
-| `sugestoesNoCelular` | `fileira` na encaixada, `pilha` no resto | no celular, `pilha` põe uma sugestão por linha, do tamanho do texto (A1Ativo_cel, ZPrecoTeto_cel); `fileira` é uma linha que rola de lado (ZHomeLogada_cel, ZHomeVisitante_cel, D1Dividendos_cel). O ativo passa `pilha` mesmo encaixado |
+| `valor` | `''` | o texto do campo (`v-model:valor`) |
 
-Comportamento: enviar chama `useChatPainel().perguntar()` com os portões de sempre (sem conta → folha de conta com a pergunta guardada; conta sem assinatura → quiz, no ChatPainel; quem assina → o painel abre e manda). O botão fica apagado sem texto, aceso com texto e vira **parar** (`useNuChat().stop()`) enquanto a resposta chega. "Minha carteira" só aparece no seletor para quem assina, e é o padrão no Início e na `/carteira`. O "+" abre o painel para anexar um pedaço da página (o cursor mágico do `ChatSeletor`).
+Comportamento: enviar chama `useChatPainel().perguntar()` com os portões de sempre (sem conta → folha de conta com a pergunta guardada; conta sem assinatura → quiz, no ChatPainel; quem assina → o painel abre e manda). O botão fica apagado sem texto, aceso com texto e vira **parar** (`useNuChat().stop()`) enquanto a resposta chega. "Minha carteira" só aparece no seletor para quem assina, e é o padrão no Início e na `/carteira`. O "+" abre o painel para anexar um pedaço da página (o cursor mágico do `ChatSeletor`). O "Continuar no WhatsApp" segue dentro do painel (`ChatComposer`).
 
 ## 5. Tokens novos (tokens.css, bloco "A moldura nova")
 
@@ -130,7 +150,8 @@ O maximizar da janelinha de espiar (EspiarCapa) desenha o topo do `/asset` enqua
 - **Linha do dia da carteira** (ZHomeLogada): não há série intradiária da carteira na API; o Início de quem assina ficou sem linha. O de visitante usa o Ibovespa minuto a minuto (`useBolsaDoDia`). As marcas "Vale / Bradesco" da linha pedem a hora de cada movimento, que a API também não dá.
 - **"2 pontos de atenção"** no topo azul: o contador existe no motor de avisos (`useAvisoDaCarteira`), mas a página Início é de outra etapa; não entrou no Início mínimo.
 - **Anexar arquivo** (extrato, print, PDF): o chat não recebe arquivo. O "+" abre o painel para anexar um pedaço da página.
-- **Sugestões coladas ao campo no foco** (T5, estado 02): não entraram; as sugestões ficam embaixo (caixa) ou ao lado (linha).
+- **Sugestões coladas ao campo no foco** (T5, estado 02): não entraram; as sugestões ficam embaixo da caixa (e, fora do Início e da Carteira, no vazio do painel).
+- **Atalho de teclado para a conversa**: não havia nenhum (o ⌘K é da busca) e nenhum foi criado.
 - **Barra por classe**: vem do `GET /portfolio/today`, que não precifica toda a renda fixa; ela pode faltar na barra.
 - **Contas**: quando o `/portfolio/today` falha (rede, 401) o cartão diz "Conecte os seus bancos" igual a quem não tem carteira; não há como distinguir sem mais um pedido.
 - **"Mercado"** não tem página própria (o `/mercado` virou a home): o item leva a `/setor` e acende no ativo, nos setores, nos proventos, no Tesouro, nos fundos e nas notícias.

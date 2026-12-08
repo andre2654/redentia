@@ -517,12 +517,12 @@ const veja = linksVejaTambem({ pagina: 'preco-teto' })
    não muda. URL, title, description, H1, H2/H3 na mesma ordem, os textos, as
    16 perguntas, os JSON-LD, os links e AS CONTAS ficam iguais. O que muda é o
    visual: o resultado vira o número gigante no azul (com a régua "Hoje · Teto"),
-   a conversa vem logo abaixo da conta com a pergunta já escrita, o convite de
+   a conversa mora no lançador do canto com a pergunta já escrita, o convite de
    criar conta saiu de perto do resultado (fica o alerta numa linha) e os textos
    longos que o esboço não mostra ficam em sanfonas fechadas (<details>), cada
    uma com o mesmo H2 de antes. Nada do que segue faz conta nova: só escolhe
    qual dos números que a página já calcula vai grande. */
-definePageMeta({ azul: true, conversaPropria: true })
+definePageMeta({ azul: true })
 
 const { perfil } = useMoldura()
 
@@ -586,7 +586,7 @@ function abrirLista() {
 const PERGUNTAS_VISIVEIS = 7
 const todasAsPerguntas = ref(false)
 
-/* ————— a conversa, logo abaixo da conta ————— */
+/* ————— a conversa ————— */
 const pergunta = computed(() => perguntaDoTeto(activeTicker.value, price.value, destaque.value.valor, formatCurrency(destaque.value.valor)))
 const contextoDaConversa = computed(() => {
   const r = results.value
@@ -610,25 +610,14 @@ const contextoDaConversa = computed(() => {
     },
   }
 })
-const sugestoesDaConversa = computed(() => [
-  { texto: `De onde vêm os proventos de ${activeTicker.value}?`, ticker: activeTicker.value },
-  { texto: `E se ${activeTicker.value} pagar menos no ano que vem?`, ticker: activeTicker.value },
-])
-
-// "a pergunta já escrita a partir do resultado": o campo da NuConversa
-// (v-model:valor) recebe a pergunta depois de montar (o HTML do servidor leva a
-// mesma pergunta nos exemplos do campo vazio), e ela muda com a conta enquanto
-// a pessoa não escreveu outra coisa.
-const textoDaConversa = ref('')
-let perguntaEscrita = ''
-function escreverPergunta(q: string) {
-  if (textoDaConversa.value && textoDaConversa.value !== perguntaEscrita) return
-  textoDaConversa.value = q
-  perguntaEscrita = q
-}
-onMounted(() => {
-  watch(pergunta, escreverPergunta, { immediate: true })
-})
+// a conversa mora no lançador do canto (ChatCanto, 08/12/2026): a conta vai
+// anexada, e a pergunta escrita a partir do resultado entra no campo do painel
+// quando ele abre (sem enviar, só com o campo vazio); acompanha a conta.
+useChatDaPagina(() => ({
+  contexto: contextoDaConversa.value,
+  sugestoes: [`De onde vêm os proventos de ${activeTicker.value}?`, `E se ${activeTicker.value} pagar menos no ano que vem?`],
+  rascunho: pergunta.value,
+}))
 usePageSeo({
   title: 'Calculadora de Preço Teto 2026 - Grátis',
   // Description (06/12/2026, GSC): na busca "preço teto" a página fica em ~4,6
@@ -791,14 +780,6 @@ usePageSeo({
         </div>
       </section>
 
-      <!-- ============ A conversa, com a pergunta já escrita a partir do resultado ============ -->
-      <div class="ptz__conversa">
-        <p class="ptz__conversa-titulo">Ficou com dúvida sobre o teto? Pergunte.</p>
-        <NuConversa
-          v-model:valor="textoDaConversa" :largura="820" :contexto="contextoDaConversa"
-          :exemplos="[pergunta]" :sugestoes="sugestoesDaConversa"
-        />
-      </div>
 
       <!-- ============ Os papéis: a tabela das 48 (no HTML do servidor) e as populares ============
            Na ordem do HTML, as populares vêm antes (os H2 não mudam de ordem);
@@ -1248,7 +1229,7 @@ usePageSeo({
 <style scoped>
 /* ——— o desenho novo (ZPrecoTeto, 07/12/2026) ———
    Medidas do quadro (1440): azul de 498px, coluna de 1080, cartão da conta
-   encaixado 96px sobre o azul, raio 24, a conversa de 820 logo abaixo, as
+   encaixado 96px sobre o azul, raio 24, as
    seções a 96–112px uma da outra, títulos de 30/500 e corpo de 17px. */
 .ptz { padding-bottom: 8px; }
 .ptz__coluna { padding: 0 var(--nu-coluna); }
@@ -1342,10 +1323,6 @@ section.ptz__azul.naz { padding-bottom: 136px; }
 }
 .pt__method-margin { margin: 4px 0 0; color: var(--nu-gray-3); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .pt__method-formula { margin: 6px 0 0; color: var(--nu-gray); font-size: 12.5px; font-weight: 500; }
-
-/* a conversa logo abaixo da conta */
-.ptz__conversa { margin-top: 30px; }
-.ptz__conversa-titulo { margin: 0 0 18px; text-align: center; color: var(--nu-ink); font-size: 22px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; }
 
 /* títulos e deks das seções (30/500 e 17px do quadro) */
 .ptz__h2 { margin: 0; color: var(--nu-ink); font-size: 30px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; }
@@ -1520,8 +1497,7 @@ section.ptz__azul.naz { padding-bottom: 136px; }
   .ptz__desc { flex-basis: 100%; order: 3; }
   .ptz__grade { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .ptz__ativo :deep(.cfr) { font-size: 19px; }
-  .ptz__conversa-titulo { text-align: left; font-size: 20px; }
-  .ptz__papeis { margin-top: 64px; }
+    .ptz__papeis { margin-top: 64px; }
   .ptz__secao-cab { flex-direction: column; align-items: flex-start; gap: 8px; }
   .ptz__secao-cab .ptz__ver { display: none; }
   .ptz__h2 { font-size: 24px; }

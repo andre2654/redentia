@@ -75,12 +75,15 @@ usePageSeo({
 const painel = useChatPainel()
 // repasse (07/12/2026): a pergunta sobre o guia leva o guia junto (o chip no
 // campo), para a resposta partir do que a pessoa está lendo
-function perguntarSobreOGuia() {
-  painel.abrir(undefined, [{
-    id: `guia:${doc!.slug}`, tipo: 'guia', rotulo: rotuloCurto(`Guia · ${doc!.title}`),
-    texto: `Guia ${doc!.title}: ${doc!.dek}`, rota: `/guias/${doc!.slug}`,
-  }])
+const anexoDoGuia = {
+  id: `guia:${doc!.slug}`, tipo: 'guia', rotulo: rotuloCurto(`Guia · ${doc!.title}`),
+  texto: `Guia ${doc!.title}: ${doc!.dek}`, rota: `/guias/${doc!.slug}`,
 }
+function perguntarSobreOGuia() {
+  painel.abrir(undefined, [anexoDoGuia])
+}
+// o lançador da conversa no canto (ChatCanto, 08/12/2026) também leva o guia junto
+useChatDaPagina(() => ({ contexto: { rotulo: 'Este guia', icone: 'guias', chat: anexoDoGuia } }))
 </script>
 
 <template>

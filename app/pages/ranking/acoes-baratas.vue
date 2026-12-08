@@ -6,7 +6,7 @@
  *
  * Desenho novo (R1Rankings, 07/12/2026): o topo azul com o maior upside
  * teórico de Graham e a régua da lista, o seletor, as listas de Graham e de
- * Bazin na tabela calma (dez linhas, as 50 no HTML), a conversa, "Como a conta
+ * Bazin na tabela calma (dez linhas, as 50 no HTML), "Como a conta
  * é feita", as perguntas e "As listas" nos cartões dos irmãos. O texto e as
  * tabelas de antes (as cinco primeiras linhas com todas as colunas) seguem nas
  * sanfonas do fim.
@@ -27,7 +27,7 @@ import { nomeDaEmpresa } from '~/utils/nomeB3'
 import type { RankingRowApi } from '~/types/rankings'
 import type { LinhaCalma } from '~/utils/rankingCalmo'
 
-definePageMeta({ azul: true, conversaPropria: true })
+definePageMeta({ azul: true })
 
 const grahamMeta = RANKINGS['mais-baratas-graham']!
 const bazinMeta = RANKINGS['mais-baratas-bazin']!
@@ -94,6 +94,11 @@ const contexto = computed(() => ({
   },
 }))
 const listas = ACOES_BARATAS_LINKS.map((l) => ({ rotulo: l.title, resumo: l.sub, to: l.to }))
+// a conversa mora no lançador do canto (ChatCanto): as duas listas vão junto quando ela abre
+useChatDaPagina(() => ({
+  contexto: contexto.value,
+  sugestoes: ['O que é a fórmula de Graham?', ...(ACOES_BARATAS_FAQ[0] ? [ACOES_BARATAS_FAQ[0].q] : [])],
+}))
 const irmaos = irmaosDoRanking('acoes-baratas')
 </script>
 
@@ -130,11 +135,6 @@ const irmaos = irmaosDoRanking('acoes-baratas')
         </template>
       </RankCalma>
 
-      <NuConversa
-        class="abh__conversa" variante="linha" :contexto="contexto" placeholder="Pergunte sobre estas listas"
-        :exemplos="['Pergunte sobre estas listas', 'O que é a fórmula de Graham?']"
-        :sugestoes="ACOES_BARATAS_FAQ[0] ? [{ texto: ACOES_BARATAS_FAQ[0].q }] : false"
-      />
 
       <RankComo
         class="abh__bloco" titulo="Como a conta é feita"
@@ -181,7 +181,6 @@ const irmaos = irmaosDoRanking('acoes-baratas')
 }
 .abh__ir:hover { border-color: var(--nu-line); color: var(--nu-blue-text); }
 .abh__ir:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
-.abh__conversa { margin-top: 28px; }
 .abh__bloco { margin-top: 76px; }
 .abh__mais-titulo { margin-bottom: var(--nu-respiro-titulo); }
 .abh__dek { margin: 0 0 12px; }

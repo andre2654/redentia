@@ -29,11 +29,11 @@ definePageMeta({
       return navigateTo(`/login?redirect=${encodeURIComponent(to.fullPath)}`, { replace: true })
     },
     // A MOLDURA NOVA (07/12/2026): só a carteira de quem assina abre com o azul
-    // (K1Carteira). O layout lê `azul` e `conversaPropria` do meta da rota ANTES
+    // (K1Carteira). O layout lê `azul` do meta da rota ANTES
     // de a página montar, então a decisão sai aqui: o snapshot da assinatura e a
     // carteira são buscados na mesma chave do useAsyncData que a página usa
     // (a página reaproveita, sem pedir de novo). O muro, a carteira vazia e a
-    // espera da volta do checkout seguem sem o azul e com a conversa da moldura.
+    // espera da volta do checkout seguem sem o azul (e sem conversa: a Carteira não tem o lançador do canto).
     async (to) => {
       // a volta do checkout tem a tela de boas-vindas no alto: sem o azul
       if (voltouDoCheckout(to.query)) return
@@ -43,7 +43,6 @@ definePageMeta({
       const p = carteira.data.value
       const temCarteira = !!p && !p.semAssinatura && !p.unauthenticated && p.hero.state === 'patrimonio' && !!p.agora && !!p.ativos?.length
       to.meta.azul = temCarteira
-      to.meta.conversaPropria = temCarteira
     },
   ],
 })

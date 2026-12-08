@@ -11,7 +11,7 @@
 import { PATH_HUB, type HubAgenda } from '~/utils/agendaDividendos'
 import type { TopoAgenda } from '~/utils/agendaVisual'
 
-definePageMeta({ azul: true, conversaPropria: true })
+definePageMeta({ azul: true })
 
 const { data, error } = await useAsyncData(
   'agenda-dividendos',
@@ -78,6 +78,10 @@ const veja = [
 
 // a sanfona "Sobre esta agenda": o "+" vira "−" ao abrir
 const sobreAberto = ref(false)
+// a conversa mora no lançador do canto (ChatCanto): a agenda vai junto quando ela abre
+useChatDaPagina(() => ({
+  sugestoes: ['Quem paga dividendos este mês?', 'O que é a data com?', 'Quais fundos pagam este mês?'],
+}))
 </script>
 
 <template>
@@ -90,18 +94,10 @@ const sobreAberto = ref(false)
       :meses="[]"
       :topo="topo"
     />
-    <NuAzul v-else rotulo="Agenda de dividendos" topo-no-celular>
+    <NuAzul v-else rotulo="Agenda de dividendos" :encaixe="false" topo-no-celular>
       <template #linha-topo><NuxtLink to="/acoes-que-pagam-dividendos">Dividendos</NuxtLink> › Agenda</template>
       <h1 class="agh__h1">{{ hub.titulo }}</h1>
     </NuAzul>
-    <div class="agh__conversa">
-      <NuConversa
-        encaixada
-        :contexto="{ rotulo: 'Esta agenda', icone: 'mercado' }"
-        :exemplos="['Quem paga dividendos este mês?', 'O que muda entre data com e data ex?']"
-        :sugestoes="[{ texto: 'O que é a data com?', icone: 'calendario' }, { texto: 'Quais fundos pagam este mês?', icone: 'mercado' }]"
-      />
-    </div>
 
     <div class="agh__miolo">
       <section aria-labelledby="agh-meses">
@@ -147,7 +143,6 @@ const sobreAberto = ref(false)
 
 <style scoped>
 .agh__h1 { margin: 22px 0 0; font-size: 18px; font-weight: var(--nu-w-texto); color: var(--nu-azul-apoio); }
-.agh__conversa { padding: 0 var(--nu-coluna); }
 .agh__miolo { display: flex; flex-direction: column; padding: 44px var(--nu-coluna) 0; }
 .agh__h2 { margin: 0; }
 .agh__lead { margin: 8px 0 0; max-width: 720px; font-size: var(--nu-fs-secao-dek); line-height: 1.6; color: var(--nu-gray); }

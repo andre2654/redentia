@@ -12,7 +12,6 @@ const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,80}$/
 // abaixo. A conta é a mesma (contaTesouro).
 definePageMeta({
   azul: true,
-  conversaPropria: true,
   middleware: [
     (to) => {
       const raw = String(to.params.slug ?? '')
@@ -174,7 +173,6 @@ if (data.value) {
     <CalcPaginaAzul
       section-id="aplique" :trilha="trilha" :numero="numeroDoAzul"
       :pergunta="perguntaDoAzul" :contexto="contextoDoAzul" :sugestoes="sugestoesDoAzul"
-      titulo-conversa="Ficou com dúvida sobre o título? Pergunte."
     >
       <template #h1>Quanto rende o {{ titulo.nome }}.</template>
       <template #apoio>Tesouro Direto · {{ `Taxa de hoje: ${titulo.taxaRotulo}. ${titulo.fonteTaxa}` }}</template>

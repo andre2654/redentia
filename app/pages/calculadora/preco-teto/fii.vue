@@ -154,7 +154,7 @@ const exemploTeto = precoTetoBazin(1.2, YIELD_EXEMPLO_PERCENTUAL)
 // cartão encaixado; a conversa logo abaixo. A conta é a mesma (precoTetoBazin).
 // Sem rendimentos no campo (o estado do HTML do servidor), o azul mostra o
 // pedido de sempre no lugar do número.
-definePageMeta({ azul: true, conversaPropria: true })
+definePageMeta({ azul: true })
 const numeroDoAzul = computed(() => (teto.value != null
   ? {
       legenda: 'Preço-teto desta conta',
@@ -187,7 +187,6 @@ const sugestoesDoAzul = [
     <CalcPaginaAzul
       section-id="calcule" :trilha="trilha" :numero="numeroDoAzul"
       :pergunta="perguntaDoAzul" :contexto="contextoDoAzul" :sugestoes="sugestoesDoAzul"
-      titulo-conversa="Ficou com dúvida sobre o preço-teto? Pergunte."
     >
       <template #h1>{{ PRECO_TETO_FII_H1 }}</template>
       <template #apoio>Calculadora · Preço-teto de um FII: rendimentos de 12 meses por cota divididos pelo yield que você escolher. O 6% começa no campo como exemplo.</template>

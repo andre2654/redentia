@@ -14,9 +14,11 @@ import { priceByMethod, metrics } from '~/utils/preco-teto'
 import { linhaDiferencaPrecoTeto } from '~/utils/preco-teto-diferenca'
 
 const { slug } = defineProps<{ slug: string }>()
-// site novo (07/12/2026): o topo azul (o definePageMeta com azul e conversaPropria mora no [metodo].vue)
+// site novo (07/12/2026): o topo azul (o definePageMeta com azul mora no [metodo].vue)
 const { perfil } = useMoldura()
 const m = PRECO_TETO_METODOS[slug]!
+// a conversa mora no lançador do canto (ChatCanto, 08/12/2026): a pergunta sobre o método vai pronta no vazio do painel
+useChatDaPagina(() => ({ sugestoes: [`Como funciona a conta do ${m.h1.split(':')[0]}?`] }))
 
 const CONTENT_VERSION = '2026-08-03'
 const lastUpdatedISO = m.atualizado ?? CONTENT_VERSION
@@ -179,15 +181,6 @@ usePageSeo({
       </template>
     </CalcConta>
 
-    <!-- a conversa logo abaixo da conta (site novo) -->
-    <div class="ptm__conversa">
-      <p class="ptm__conversa-titulo">Ficou com dúvida sobre o teto? Pergunte.</p>
-      <NuConversa
-        :largura="820" :contexto="{ rotulo: 'Esta conta', icone: 'calculadoras' }"
-        :exemplos="[`Como funciona a conta do ${m.h1.split(':')[0]}?`]" :sugestoes="false"
-      />
-    </div>
-
     <div id="depois-da-calculadora">
     <section class="ptm__body">
       <article v-for="s in m.sections" :id="s.id" :key="s.h2" class="ptm__block">
@@ -255,16 +248,13 @@ section.ptm__azul.naz { padding-bottom: 136px; }
 }
 /* o cartão da conta sobe sobre a borda do azul */
 section.ptm__conta.cco { position: relative; z-index: 2; margin-top: -96px; padding-top: 0; padding-inline: var(--nu-coluna); background: transparent; }
-.ptm__conversa { padding: 0 var(--nu-coluna) 24px; margin-top: -24px; }
-.ptm__conversa-titulo { margin: 0 0 18px; text-align: center; color: var(--nu-ink); font-size: 22px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; }
 @media (max-width: 1023px) {
   section.ptm__azul.naz { padding-bottom: 72px; }
   .ptm__h1 { margin-top: 10px; font-size: 14px; }
   .ptm__lead { font-size: 13.5px; margin-bottom: 12px; }
   .ptm__formula { max-width: 100%; font-size: 14px; }
   section.ptm__conta.cco { margin-top: -56px; }
-  .ptm__conversa-titulo { text-align: left; font-size: 20px; }
-}
+  }
 /* a fórmula no corpo: o painel creme do canvas */
 .ptm__body .ptm__formula { display: block; max-width: 68ch; margin-top: 18px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 /* o título de seção do canvas: 30px, 500 */

@@ -37,11 +37,9 @@ import AtivoNoite from '~/components/ativo/AtivoNoite.vue'
 // Fora disso → 404 antes de qualquer fetch.
 
 // Moldura nova (A1Ativo, 07/12/2026): o topo é o bloco azul (no celular o
-// topo fino vai por cima dele) e a página põe a própria caixa de conversa,
-// encaixada no pé do azul (AtivoNoite).
+// topo fino vai por cima dele). A conversa mora no lançador do canto (ChatCanto).
 definePageMeta({
   azul: true,
-  conversaPropria: true,
   middleware: [
     (to) => {
       const raw = String(to.params.ticker ?? '')

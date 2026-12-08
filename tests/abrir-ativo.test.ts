@@ -171,8 +171,8 @@ test('a linha da janelinha guarda a série (em ordem, sem preço vazio) para a c
 test('a capa: o topo azul do /asset no lugar dele, a linha se desenhando, o brilho e o progresso', () => {
   const capa = ler('app/components/espiar/EspiarCapa.vue')
   // o mesmo NuAzul do TopoAzul (compacto, a trilha no celular) e a mesma conta do gráfico
-  assert.match(capa, /<NuAzul rotulo="Carregando o ativo" compacto topo-no-celular/)
-  assert.match(ler('app/components/ativo/topo/TopoAzul.vue'), /<NuAzul :rotulo="`Cotação de \$\{t\}`" compacto topo-no-celular/)
+  assert.match(capa, /<NuAzul rotulo="Carregando o ativo" compacto :encaixe="false" topo-no-celular/)
+  assert.match(ler('app/components/ativo/topo/TopoAzul.vue'), /<NuAzul :rotulo="`Cotação de \$\{t\}`" compacto :encaixe="false" topo-no-celular/)
   assert.match(capa, /caminhosDoGrafico\(serie, \[\], w, h\)/)
   assert.match(capa, /<TopoPreco :valor="partes\.numero" \/>/)
   // o desenho: stroke-dashoffset no tempo e na curva de entrada; o brilho só depois dele

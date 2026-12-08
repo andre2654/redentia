@@ -5,8 +5,8 @@
 //  1. o topo azul (TopoAzul): o H1, o preço, a variação, a distância até o
 //     teto de Bazin, o "Seguir" e a linha de borda a borda com a mira, o
 //     arrasto que mede, os períodos e o teclado de sempre;
-//  2. a caixa de conversa encaixada no pé do azul, com o papel no seletor e
-//     duas perguntas prontas embaixo;
+//  2. a conversa mora no lançador do canto (ChatCanto, 08/12/2026): o papel vai
+//     anexado e as perguntas prontas aparecem no vazio do painel;
 //  3. os três cartões: preço teto, proventos de 12 meses, números do dia;
 //  4. sobre a empresa, indicadores, histórico de proventos (por ano e por
 //     data com) com a conta do teto, e as perguntas com as empresas do setor e
@@ -20,7 +20,6 @@
 // os links internos são os de antes; scripts/seo-paridade-ativo.mjs confere.
 // A barra de seções que grudava saiu com o desenho novo (não era conteúdo).
 import type { AtivoDirecaoVM } from '~/composables/useAtivoDirecao'
-import type { SugestaoDaConversa } from '~/components/nu/NuConversa.vue'
 import AcaoEtfXray from '~/components/acao/AcaoEtfXray.vue'
 import AcaoFundInfo from '~/components/acao/AcaoFundInfo.vue'
 import CadeiaRazao from '~/components/ativo/cadeia/CadeiaRazao.vue'
@@ -34,16 +33,11 @@ const nome = computed(() => a.value.hero.companyLine.replace(` · ${t.value}`, '
 // as seções do editorial depois da primeira (que é o "Sobre" do desenho novo)
 const restoDoEditorial = computed(() => a.value.editorial?.sections.slice(1) ?? [])
 
-// a conversa: o papel no seletor, as perguntas prontas embaixo (até três, as do topo de antes) e três exemplos no campo vazio
-const sugestoes = computed<SugestaoDaConversa[]>(() => perguntas.value.slice(0, 3).map((texto) => ({ texto, ticker: t.value })))
-const exemplos = computed(() => {
-  const ex: string[] = []
-  if (a.value.dividends) ex.push(`Quanto ${a.value.kind === 'fii' ? `o ${t.value}` : `a ${nome.value}`} pagou por ${a.value.kind === 'fii' ? 'cota' : 'ação'} nos últimos 5 anos`)
-  ex.push(`O que mexe com o preço de ${t.value}`)
-  if (a.value.precoTeto) ex.push(`Como se calcula o preço teto de ${t.value}`)
-  return ex.slice(0, 3)
-})
-const contextoConversa = computed(() => ({ rotulo: nome.value, ticker: a.value.kind === 'crypto' ? undefined : t.value, chat: contexto.value }))
+// a conversa (o lançador do canto): o papel anexado e as perguntas prontas (até três, as do topo de antes)
+useChatDaPagina(() => ({
+  contexto: { rotulo: nome.value, ticker: a.value.kind === 'crypto' ? undefined : t.value, chat: contexto.value },
+  sugestoes: perguntas.value.slice(0, 3),
+}))
 
 // o "Veja também" do quadro leva o simulador quando ele cobre o papel
 const vejaTambem = computed(() => {
@@ -73,9 +67,6 @@ const fonte = computed(() => {
     </div>
 
     <div class="an__coluna">
-      <div class="an__conversa">
-        <NuConversa encaixada sugestoes-no-celular="pilha" :contexto="contextoConversa" :sugestoes="sugestoes" :exemplos="exemplos" />
-      </div>
 
       <AtivoCartoes :a="a" :t="t" :var12="var12" :linhas="linhas" class="an__cartoes" />
 
@@ -168,9 +159,8 @@ const fonte = computed(() => {
 <style scoped>
 .an { background: var(--nu-page); }
 .an__coluna { padding: 0 var(--nu-coluna) 56px; }
-/* a caixa sobe sobre o pé do azul (encaixada: o NuConversa já faz o -56/-36) */
-.an__conversa { position: relative; z-index: 2; }
-.an__cartoes { margin-top: 34px; }
+/* os cartões logo depois do azul (a conversa saiu para o lançador do canto) */
+.an__cartoes { margin-top: 48px; }
 .an__secoes { display: flex; flex-direction: column; gap: 80px; margin-top: 80px; }
 .an__sec { border-top: 1px solid var(--nu-lateral-fio); padding-top: 40px; scroll-margin-top: 16px; }
 
@@ -214,7 +204,7 @@ const fonte = computed(() => {
 .an__aviso { flex: none; }
 
 @media (max-width: 1023px) {
-  .an__cartoes { margin-top: 24px; }
+  .an__cartoes { margin-top: 32px; }
   .an__secoes { gap: 56px; margin-top: 56px; }
   .an__sec { padding-top: 32px; }
   .an__perguntas { grid-template-columns: minmax(0, 1fr); gap: 48px; }

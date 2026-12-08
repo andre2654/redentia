@@ -48,7 +48,7 @@ const exemploProjetivo = precoTetoProjetivo(3.3, YIELD_EXEMPLO_PERCENTUAL)
 // A página não tem conta própria: o "resultado" é o arquivo. No azul, no lugar
 // do número, os dois downloads; o cartão encaixado traz o "Baixar a planilha"
 // de sempre; a conversa logo abaixo. As fórmulas ficam em sanfonas fechadas.
-definePageMeta({ azul: true, conversaPropria: true })
+definePageMeta({ azul: true })
 const contextoDoAzul = contextoDaConta('planilha-preco-teto', 'Planilha de preço-teto', PLANILHA_PRECO_TETO_PATH, [
   'Planilha de preço-teto da Aportou, em CSV e .xlsx, com três contas: Bazin (rendimentos de 12 meses ÷ yield desejado), Graham (raiz de 22,5 × LPA × VPA) e projetivo (DPA projetado ÷ yield desejado).',
 ])
@@ -64,7 +64,6 @@ const sugestoesDoAzul = [
     <CalcPaginaAzul
       section-id="baixar" :trilha="trilha" :numero="null"
       pergunta="Como uso a planilha de preço-teto?" :contexto="contextoDoAzul" :sugestoes="sugestoesDoAzul"
-      titulo-conversa="Ficou com dúvida sobre a planilha? Pergunte."
     >
       <template #h1>{{ PLANILHA_PRECO_TETO_H1 }}</template>
       <template #apoio>Planilha · Três contas de preço-teto, em CSV e em .xlsx, para preencher com as suas premissas. O arquivo não traz ticker.</template>

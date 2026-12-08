@@ -4,7 +4,7 @@
 //
 // Desenho novo (R1Rankings, 07/12/2026): o topo azul com o DY do 1º e a
 // régua dos fundos, o seletor, as duas listas na tabela calma (DY e volume),
-// a conversa, "Como as listas são feitas", as perguntas e os irmãos. O texto
+// "Como as listas são feitas", as perguntas e os irmãos. O texto
 // de antes continua todo na página: o subtítulo e os critérios em "Como", os
 // atalhos e a lista de cada fundo (com dividendos, quanto rende e o ativo,
 // RecorteLista) nas sanfonas do fim.
@@ -25,7 +25,7 @@ import {
   FIIS_RANK_TITLE,
 } from '~/content/seo/rankings-fiis'
 
-definePageMeta({ azul: true, conversaPropria: true })
+definePageMeta({ azul: true })
 
 const vazio = {
   dy: recorteDyFiis(null),
@@ -154,6 +154,11 @@ const contexto = computed(() => ({
     texto: `Rankings de FIIs por dividend yield de 12 meses: ${linhasDy.value.slice(0, 10).map((l, i) => `${i + 1}º ${l.ticker} ${l.valor}`).join('; ')}.`,
   },
 }))
+// a conversa mora no lançador do canto (ChatCanto): a lista vai junto quando ela abre
+useChatDaPagina(() => ({
+  contexto: contexto.value,
+  sugestoes: [...(primeiro.value ? [`Por que ${primeiro.value.nome} está em 1º?`] : []), FIIS_RANK_FAQ[2]!.q],
+}))
 const irmaos = irmaosDoRanking('fiis')
 </script>
 
@@ -188,11 +193,6 @@ const irmaos = irmaosDoRanking('fiis')
         </section>
       </template>
 
-      <NuConversa
-        class="rkf__conversa" variante="linha" :contexto="contexto" placeholder="Pergunte sobre estes FIIs"
-        :exemplos="['Pergunte sobre estes FIIs', ...(primeiro ? [`Por que ${primeiro.nome} está em 1º?`] : [])]"
-        :sugestoes="[{ texto: FIIS_RANK_FAQ[2]!.q }]"
-      />
 
       <RankComo
         class="rkf__bloco" titulo="Como as listas são feitas"
@@ -233,7 +233,6 @@ const irmaos = irmaosDoRanking('fiis')
 .rkf__h2 { margin: 0; padding: 14px 0; font-size: 17px; font-weight: var(--nu-w-forte); letter-spacing: -0.01em; line-height: 1.3; color: var(--nu-ink); }
 .rkf__vazio { padding: 8px 24px 20px; background: var(--nu-white); border-radius: 20px; box-shadow: var(--nu-cartao-sombra); }
 .rkf__vazio p { margin: 0; color: var(--nu-gray); font-size: 15px; line-height: 1.55; }
-.rkf__conversa { margin-top: 28px; }
 .rkf__bloco { margin-top: 76px; }
 .rkf__mais-titulo { margin-bottom: var(--nu-respiro-titulo); }
 .rkf__mais-cartao :deep(.rsf__corpo > p) { margin: 0 0 4px; }

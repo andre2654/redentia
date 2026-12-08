@@ -12,7 +12,6 @@ const TICKER_RE = /^[A-Z][A-Z0-9]{3}\d{1,2}$/
 // conta da lei e as perguntas ficam embaixo (a conta em sanfona fechada).
 definePageMeta({
   azul: true,
-  conversaPropria: true,
   middleware: [
     (to) => {
       // A mesma lista de app/utils/quanto-rende-valor.ts. O middleware extraído
@@ -190,7 +189,6 @@ if (data.value) {
     <CalcPaginaAzul
       section-id="aplique" :trilha="trilha" :numero="numeroDoAzul"
       :pergunta="perguntaDoAzul" :contexto="contextoDoAzul" :sugestoes="sugestoesDoAzul"
-      titulo-conversa="Ficou com dúvida sobre os proventos? Pergunte."
     >
       <template #h1>Quanto rende {{ ticker }}.</template>
       <template #apoio>{{ `${qr.nome} · ${ticker}` }}. {{ `Os ${kind} dos últimos 12 meses aplicados a um valor, no preço de hoje.` }}</template>

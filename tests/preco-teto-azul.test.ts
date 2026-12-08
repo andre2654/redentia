@@ -52,7 +52,7 @@ test('a página guarda o que o Google lê: title, H1 e o "Ver as 48" fechado no 
   assert.match(pagina, /<h1 class="ptz__h1 nu-t4-in">\n\s*Calculadora de Preço Teto e Preço Justo:\n\s*<em>Graham, Bazin, P\/L e VPA\.<\/em>/)
   assert.match(pagina, /<details ref="listaRef" class="ptz__mais"/)
   assert.match(pagina, /ACOES_BUSCADAS\.slice\(VISIVEIS\)/)
-  assert.match(pagina, /definePageMeta\(\{ azul: true, conversaPropria: true \}\)/)
+  assert.match(pagina, /definePageMeta\(\{ azul: true \}\)/)
   // a conta é a de sempre: computeAll do utils/preco-teto.ts
   assert.match(pagina, /computeAll\(\{/)
 })

@@ -11,9 +11,14 @@
 // Diálogo NÃO modal: a página atrás continua viva (rolar, clicar em outro
 // ativo troca o conteúdo). Esc fecha e o foco volta ao link de origem.
 //
-// Com o painel do chat: a janelinha anda para a esquerda dele e os dois ficam
-// lado a lado no canto (o "Perguntar sobre X" abre o painel com o ativo
-// anexado, e a pessoa lê os números enquanto escreve). Sem espaço para os
+// O lançador da conversa (ChatCanto, 08/12/2026) mora no mesmo canto: quando a
+// janelinha abre ele vira a bolinha logo acima dela, e o "Perguntar sobre X"
+// transforma o cartão no painel (a forma cresce do retângulo dele; o cartão
+// some por cima, com o ativo anexado).
+//
+// Com o painel do chat já aberto, clicar num ativo: a janelinha anda para a
+// esquerda dele e os dois ficam lado a lado no canto (a pessoa lê os números
+// enquanto escreve), entrando do canto como sempre. Sem espaço para os
 // dois (abaixo de ~860px), a janelinha dá lugar ao painel: o ativo já foi
 // junto como anexo. No computador, a barra do chat vem para baixo do cartão,
 // na largura dele, e pergunta sobre o ativo (dono, 12/11/2026: "deixar o input
@@ -157,9 +162,22 @@ function onKey(e: KeyboardEvent) {
   espiar.fechar()
 }
 
-/* ——— as ações ——— */
+/* ——— as ações ———
+   "Perguntar sobre X" (08/12/2026): o cartão vira o painel. O retângulo dele é a
+   origem da forma que cresce até o painel (ChatCanto); o cartão some num fade
+   curto por cima dela, sem o caminho de sair, e o ativo vai anexado. */
+const recolhendo = ref(false)
 function perguntar() {
-  if (contexto.value) painel.abrir(undefined, [contexto.value])
+  const ctx = contexto.value
+  if (!ctx) return
+  const el = cartao.value
+  if (el && !calmo()) {
+    const r = el.getBoundingClientRect()
+    painel.origem.value = { x: r.left, y: r.top, w: r.width, h: r.height, raio: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 28 }
+    recolhendo.value = true
+    espiar.fechar(false)
+  }
+  painel.abrir(undefined, [ctx])
 }
 function carteira() {
   if (isAuthenticated.value) { void navigateTo('/carteira'); return }
@@ -324,7 +342,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Transition name="esp">
+  <Transition :name="recolhendo ? 'esp-recolhe' : 'esp'" @after-leave="recolhendo = false">
     <section
       v-if="aberto"
       ref="cartao"
@@ -465,11 +483,17 @@ onBeforeUnmount(() => {
 }
 .esp:focus-visible { box-shadow: var(--nu-shadow-float), 0 0 0 3px var(--nu-blue-30); }
 
-/* chegar: sobe 16px com fade (o que chega); sair: o inverso, rápido */
-.esp-enter-active { transition: opacity var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-lenta) var(--entra); }
+/* chegar: cresce do canto inferior direito (a família do lançador da conversa,
+   ChatCanto: o mesmo tempo e a mesma curva com que a pílula sobe para dar o
+   lugar); sair: volta para o canto, rápido */
+.esp { transform-origin: 100% 100%; }
+.esp-enter-active { transition: opacity 200ms var(--nu-ease-cor), transform 360ms var(--entra); }
 .esp-leave-active { transition: opacity var(--nu-dur-rapida) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-cor); }
-.esp-enter-from { opacity: 0; transform: translateY(16px) scale(.98); }
-.esp-leave-to { opacity: 0; transform: translateY(8px); }
+.esp-enter-from { opacity: 0; transform: translateY(10px) scale(.94); }
+.esp-leave-to { opacity: 0; transform: translateY(6px) scale(.97); }
+/* virando o painel ("Perguntar sobre X"): só o fade, por cima da forma que cresce */
+.esp-recolhe-leave-active { transition: opacity 140ms var(--nu-ease-cor); }
+.esp-recolhe-leave-to { opacity: 0; }
 
 /* a troca entre esqueleto, erro e dado: um fade curto, sem pulo */
 .esp-troca-enter-active, .esp-troca-leave-active { transition: opacity var(--nu-dur-media) var(--nu-ease-cor); }
@@ -561,15 +585,18 @@ onBeforeUnmount(() => {
     display: block; position: absolute; top: 8px; left: 50%; width: 36px; height: 5px; margin-left: -18px;
     border-radius: var(--nu-r-pill); background: var(--nu-line);
   }
+  .esp { transform-origin: 50% 100%; }
   .esp-enter-from, .esp-leave-to { opacity: 1; transform: translateY(100%); }
   .esp-enter-active { transition: transform var(--nu-dur-lenta) var(--entra); }
   .esp-leave-active { transition: transform var(--nu-dur-media) var(--nu-ease-cor); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .esp, .esp-enter-active, .esp-leave-active, .esp-troca-enter-active, .esp-troca-leave-active,
+  .esp, .esp-troca-enter-active, .esp-troca-leave-active,
   .esp__icone { transition: none; }
-  .esp-enter-from, .esp-leave-to { transform: none; }
+  /* sem movimento: a troca seca, com um fade curto */
+  .esp-enter-active, .esp-leave-active { transition: opacity 150ms linear; }
+  .esp-enter-from, .esp-leave-to { transform: none; opacity: 0; }
 }
 </style>
 

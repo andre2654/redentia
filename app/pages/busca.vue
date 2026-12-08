@@ -31,7 +31,7 @@
 // cliente (onMounted); o resto do cartão vazio sai no HTML do servidor.
 import type { BuscaGrupo, BuscaItem } from '~/composables/useBuscaIndex'
 
-definePageMeta({ azul: true, conversaPropria: true })
+definePageMeta({ azul: true })
 
 usePageSeo({
   title: 'Busca',

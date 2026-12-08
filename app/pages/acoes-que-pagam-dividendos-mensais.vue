@@ -15,7 +15,7 @@ import {
 import { dataCurtaDividendo, resultadoVazio, type ResultadoAcoesDividendos } from '~/utils/acoesDividendos'
 import { spISODate } from '~/utils/format'
 
-definePageMeta({ azul: true, conversaPropria: true })
+definePageMeta({ azul: true })
 
 const { data } = await useAsyncData(
   'acoes-dividendos',
@@ -76,7 +76,7 @@ usePageSeo({
         { to: '/calculadora/ir-dividendos-jcp', rotulo: 'IR sobre dividendos e JCP' },
         { to: '/guias/acoes-fiis-dividendos-todo-mes', rotulo: 'Guia de dividendos todo mês' },
       ]"
-      :conversa="{ exemplos: ['Quais ações pagam todo mês?', 'Pagar em muitos meses quer dizer pagar mais?'], sugestoes: [{ texto: 'Como montar renda todo mês?', icone: 'guias' }, { texto: 'Quem paga neste mês?', icone: 'calendario' }] }"
+      :perguntas="['Quais ações pagam todo mês?', 'Como montar renda todo mês?', 'Quem paga neste mês?']"
     />
 
     <CalcBand tone="white" title="Pagamento em 10 meses ou mais">

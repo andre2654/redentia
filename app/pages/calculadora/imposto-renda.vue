@@ -145,7 +145,7 @@ usePageSeo({
 // Site novo (07/12/2026, ZPrecoTeto/C5Calc): o resultado vai grande no topo azul,
 // a conta encaixada na borda, a conversa logo abaixo; os textos longos em
 // sanfonas fechadas com os mesmos H2 (o texto inteiro segue no HTML).
-definePageMeta({ azul: true, conversaPropria: true })
+definePageMeta({ azul: true })
 </script>
 
 <template>

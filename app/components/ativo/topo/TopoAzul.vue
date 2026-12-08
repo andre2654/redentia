@@ -6,8 +6,8 @@
 // branca de ponta a ponta com a tracejada do teto.
 // O gráfico é o AtivoGrafico de sempre (tom 'azul'): a mira, o arrasto que
 // mede entre dois pontos, os períodos e o teclado continuam iguais, e o preço
-// grande acompanha a mira como no TopoBolsa. A caixa de conversa encaixa no pé
-// do azul (AtivoNoite).
+// grande acompanha a mira como no TopoBolsa. A conversa mora no lançador do canto
+// (ChatCanto): o azul não reserva o pé para ela.
 // O que o topo antigo tinha e não está no esboço continua aqui, sem mudar o
 // HTML do servidor: a troca de código ("EMBR3 agora negocia como EMBJ3"), a
 // posição de quem tem o papel, o compartilhar, a legenda contra o IBOV e a
@@ -84,7 +84,7 @@ async function compartilhar() {
 </script>
 
 <template>
-  <NuAzul :rotulo="`Cotação de ${t}`" compacto topo-no-celular class="taz" :class="{ 'taz--da-capa': daCapa }">
+  <NuAzul :rotulo="`Cotação de ${t}`" compacto :encaixe="false" topo-no-celular class="taz" :class="{ 'taz--da-capa': daCapa }">
     <template #linha-topo>
       <nav aria-label="Você está em" class="taz__trilha">
         <NuxtLink to="/">Início</NuxtLink>

@@ -238,7 +238,7 @@ const scenarios: Record<string, ScenarioConfig> = {
 
 // remount por cenário (key = fullPath): SEO, FAQPage e seed sempre frescos
 // mesmo em navegação client-side entre cenários irmãos.
-definePageMeta({ azul: true, conversaPropria: true, key: (route) => route.fullPath })
+definePageMeta({ azul: true, key: (route) => route.fullPath })
 
 const route = useRoute()
 const slug = String(route.params.scenario || '')

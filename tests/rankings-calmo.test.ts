@@ -86,7 +86,9 @@ test('as páginas: o H1 de sempre, a tabela calma, o texto de antes nas sanfonas
   assert.match(slug, /copy\.educationalSections/)
   assert.match(slug, /copy\.crossLinks/)
   assert.match(slug, /<NuFaqAccordion :items="copy\.faqItems"/)
-  assert.match(slug, /conversaPropria: true/)
+  // a conversa mora no lançador do canto: o ranking vai junto, a caixa em linha saiu
+  assert.doesNotMatch(slug, /<NuConversa|conversaPropria/)
+  assert.match(slug, /useChatDaPagina\(\(\) => \(\{\n  contexto: contextoDaConversa\.value,/)
   assert.doesNotMatch(slug, /Criar conta grátis/)
   // as 50 linhas no HTML: a tabela calma esconde com v-show (não v-if) o que passa de dez
   const calma = ler('app/components/ranking/RankCalma.vue')

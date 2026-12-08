@@ -117,7 +117,7 @@ test('Y1Busca: a pergunta passa pelos portões do painel e não é respondida na
   const pagina = ler('app/pages/busca.vue')
   assert.match(pagina, /painel\.perguntar\(p\)/)
   assert.ok(!/\$fetch\(['"`]\/api\/chat/.test(pagina), 'a busca não chama o chat por conta própria')
-  assert.match(pagina, /definePageMeta\(\{ azul: true, conversaPropria: true \}\)/)
+  assert.match(pagina, /definePageMeta\(\{ azul: true \}\)/)
   // o portão da carteira: a pergunta da carteira só para quem assina
   assert.match(pagina, /perfil\.value === 'assinante'/)
 })
