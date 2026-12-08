@@ -37,6 +37,11 @@ export interface StockSimulation {
   chartData: StockChartPoint[]
   periodYears: number
   dividendsHistory: StockDividendEvent[]
+  /** Primeiro pregão que a conta usou (AAAA-MM-DD). */
+  inicio: string
+  /** Começo pedido: o último pregão menos `periodYears` anos (AAAA-MM-DD). Quando
+   *  o histórico do ativo começa depois disso, `inicio` vem depois de `inicioPedido`. */
+  inicioPedido: string
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -74,7 +79,8 @@ export function cleanDividends(data: any): { date: any; value: any; type: any }[
     .map((d: any) => ({
       date: d.payment_date || d.date || d.approved_date || d.last_date_prior,
       value: d.value || d.amount || d.rate || d.value_cash,
-      type: d.type_description || d.type || d.label,
+      // a API devolve a chave com um espaço no fim, "label " (medido em 08/12/2026)
+      type: d.type_description || d.type || d.label || d['label '],
     }))
     .filter((d) => d.value !== undefined && d.value !== null)
     .reverse()
@@ -245,10 +251,30 @@ export function simulateStock(
       chartData,
       periodYears,
       dividendsHistory,
+      inicio: String(firstPrice.price_at).slice(0, 10),
+      inicioPedido: startDate.toISOString().slice(0, 10),
     }
   } catch {
     return null
   }
+}
+
+// O histórico guardado começa em abril de 2021 (medido em 08/12/2026). Quem pede
+// mais anos do que existe recebe a conta desde o primeiro pregão guardado: a
+// frase diz isso, em vez de deixar "há 10 anos" valer por 5 anos e meio.
+// Devolve a frase (com espaço na frente) ou '' quando a conta cobre o pedido.
+export function avisoDeHistoricoCurto(validos: Pick<StockSimulation, 'ticker' | 'inicio' | 'inicioPedido'>[]): string {
+  const FOLGA_MS = 10 * 24 * 3600 * 1000 // feriado e fim de semana no começo pedido
+  const curtos = validos.filter((v) => Date.parse(v.inicio) - Date.parse(v.inicioPedido) > FOLGA_MS)
+  if (!curtos.length) return ''
+  const porData = new Map<string, string[]>()
+  for (const v of curtos) porData.set(v.inicio, [...(porData.get(v.inicio) ?? []), v.ticker])
+  const grupos = [...porData].map(([iso, tickers]) => ({
+    nomes: tickers.length > 1 ? `${tickers.slice(0, -1).join(', ')} e ${tickers[tickers.length - 1]}` : tickers[0]!,
+    data: iso.split('-').reverse().join('/'),
+  }))
+  if (grupos.length === 1) return ` O histórico de ${grupos[0]!.nomes} começa em ${grupos[0]!.data}, e a conta começa nesse dia.`
+  return ` O histórico começa depois do período pedido: ${grupos.map((g) => `${g.nomes} em ${g.data}`).join('; ')}. A conta de cada um começa nesse dia.`
 }
 
 /** Porte da agregação de chartData multi-ticker (calculateStockReturn). */

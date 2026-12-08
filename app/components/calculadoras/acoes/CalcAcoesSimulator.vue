@@ -49,7 +49,7 @@ function lerHistorico(ticker: string): Promise<Historico | null> {
 // &tickers= (e o fragmento #tickers= de /asset e /dividendos).
 // Matemática EXATA em ./stock-math (porte do server antigo).
 import { brl } from '~/components/calc/compound-math'
-import { mergeChartData, simulateStock, type StockSimulation } from './stock-math'
+import { avisoDeHistoricoCurto, mergeChartData, simulateStock, type StockSimulation } from './stock-math'
 
 interface AssetItem {
   id: string
@@ -284,7 +284,7 @@ const numero = computed(() => {
     valor: brl(r.finalValue),
     selo: `${pct(r.return)} sobre ${brl(r.totalInvested)} investidos`,
     tom: r.return >= 0 ? ('ok' as const) : ('falta' as const),
-    explica: `Você teria posto ${brl(r.totalInvested)}${proventos}.${semReinvestir}${divididos}${ignorados}`,
+    explica: `Você teria posto ${brl(r.totalInvested)}${proventos}.${semReinvestir}${divididos}${ignorados}${avisoDeHistoricoCurto(c.validos)}`,
   }
 })
 
