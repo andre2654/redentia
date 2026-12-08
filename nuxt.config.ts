@@ -185,6 +185,9 @@ export default defineNuxtConfig({
     // Os avisos (a tela do "Escolher avisos" do WhatsApp): pessoal, noindex,
     // e o link assinado vem no fragmento, que nunca chega ao servidor.
     '/avisos': { headers: { 'cache-control': 'private, no-store' } },
+    // O link de conexão do WhatsApp (08/12/2026): o token está no endereço. Fora de cache e sem Referer
+    // (nenhum link que a pessoa abrir daqui leva o token junto). A página lê o link só no cliente.
+    '/conectar/**': { headers: { 'cache-control': 'private, no-store', 'referrer-policy': 'no-referrer' } },
     // /noticias, /asset/**, /tesouro(/**), /dividendos/**, /guias(/**),
     // /glossario(/**), /tese/**, /teses, /calculadoras e /mcp: cache público
     // por request em server/middleware/cache-sessao.ts.

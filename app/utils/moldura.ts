@@ -109,6 +109,8 @@ export function temLancadorDaConversa(path: string): boolean {
   if (p === '/conversa' || p === '/dev/conversa' || p === '/busca') return false
   if (p === '/login' || p === '/assinar' || p.startsWith('/assinar/')) return false
   if (p === '/conta' || p.startsWith('/conta/') || p === '/avisos') return false
+  // o link de conexão do WhatsApp: uma ação só (a página nem usa o layout; isto é a guarda da regra)
+  if (p.startsWith('/conectar/') || p === '/dev/conectar') return false
   return !/^\/institucional\/(terms|privacy|cookies)$/.test(p)
 }
 
