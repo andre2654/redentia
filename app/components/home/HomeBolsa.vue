@@ -177,11 +177,11 @@ function irParaNewsletter(e: MouseEvent) {
 </script>
 
 <template>
-  <section v-contexto-chat="{ id: 'bolsa:hoje', tipo: 'bolsa', rotulo: 'A bolsa hoje' }" class="hbo" aria-labelledby="hbo-titulo">
+  <section v-contexto-chat="{ id: 'bolsa:hoje', tipo: 'bolsa', rotulo: 'A bolsa hoje' }" class="hbo nu-secao nu-secao--bloco" aria-labelledby="hbo-titulo">
     <!-- o topo: a frase da bolsa à esquerda e a deixa à direita, na mesma altura -->
     <div class="hbo__topo">
       <div v-revelar class="hbo__titulos" :class="{ 'hbo__titulos--lendo': fase === 'lendo' }">
-        <NuEyebrow v-if="textos" como="p" sobre="escuro" class="hbo__rotulo" :class="{ 'hbo__rotulo--aberta': aoVivo }">{{ textos.sobrelinha }}</NuEyebrow>
+        <NuEyebrow v-if="textos" como="p" class="hbo__rotulo" :class="{ 'hbo__rotulo--aberta': aoVivo }">{{ textos.sobrelinha }}</NuEyebrow>
         <!-- lido: o título vira o da leitura, para não ficarem dois títulos na tela -->
         <Transition name="hbo-troca" mode="out-in" @after-enter="focarTitulo">
           <div v-if="fase === 'lido'" key="lido">
@@ -193,8 +193,8 @@ function irParaNewsletter(e: MouseEvent) {
             <p v-if="explicacao" class="hbo__sub">{{ explicacao }}</p>
             <!-- a frase ainda chegando (a busca do servidor falhou e o navegador tenta de novo): duas linhas da altura dela -->
             <span v-else class="hbo__sub-sk" aria-hidden="true">
-              <NuSkeleton tone="navy" variant="line" width="min(560px, 92%)" height="calc(var(--sub) * .82)" radius="chip" />
-              <NuSkeleton tone="navy" variant="line" width="min(360px, 60%)" height="calc(var(--sub) * .82)" radius="chip" />
+              <NuSkeleton variant="line" width="min(560px, 92%)" height="calc(var(--sub) * .82)" radius="chip" />
+              <NuSkeleton variant="line" width="min(360px, 60%)" height="calc(var(--sub) * .82)" radius="chip" />
             </span>
           </div>
         </Transition>
@@ -204,7 +204,7 @@ function irParaNewsletter(e: MouseEvent) {
           <template v-if="fase === 'antes'"><strong>Parece confuso?</strong> A Aportou deixa mais simples.</template>
           <template v-else>Lendo <strong>{{ contadores.minutos }}</strong> minutos, <strong>{{ contadores.mercados }}</strong> mercados e <strong>{{ contadores.empresas }}</strong> empresas.</template>
         </p>
-        <NuBotaoSeta v-if="fase === 'antes'" variante="creme" tamanho="m" class="hbo__ler-dia" @click="lerODia">Deixar simples</NuBotaoSeta>
+        <NuBotaoSeta v-if="fase === 'antes'" variante="contorno" tamanho="m" class="hbo__ler-dia" @click="lerODia">Deixar simples</NuBotaoSeta>
       </div>
     </div>
 
@@ -218,9 +218,9 @@ function irParaNewsletter(e: MouseEvent) {
         <div v-if="fase === 'lido' && (briefingLoading || cartoes.length)" class="hbo__simples" role="region" aria-labelledby="hbo-titulo">
           <ol class="hbo__itens">
             <li v-for="i in (cartoes.length ? 0 : 3)" :key="`sk${i}`" class="hbo__item">
-              <NuSkeleton tone="navy" variant="line" width="40px" height="40px" radius="pill" />
-              <NuSkeleton tone="navy" variant="line" width="70%" height="28px" radius="chip" style="margin-top: 16px" />
-              <NuSkeleton tone="navy" variant="line" width="110px" height="12px" radius="chip" style="margin-top: 12px" />
+              <NuSkeleton variant="line" width="40px" height="40px" radius="pill" />
+              <NuSkeleton variant="line" width="70%" height="28px" radius="chip" style="margin-top: 16px" />
+              <NuSkeleton variant="line" width="110px" height="12px" radius="chip" style="margin-top: 12px" />
             </li>
             <li v-for="(c, i) in cartoes" :key="i" v-contexto-chat="{ id: `bolsa:leitura:${i}`, tipo: 'bolsa', rotulo: rotuloCurto(c.titulo || c.rotulo, 30), texto: [c.titulo, c.rotulo].filter(Boolean).join('\n') }" class="hbo__item">
               <span class="hbo__item-seta" :class="c.sobe ? 'hbo__item-seta--sobe' : 'hbo__item-seta--cai'" aria-hidden="true">
@@ -231,10 +231,10 @@ function irParaNewsletter(e: MouseEvent) {
             </li>
           </ol>
           <div class="hbo__simples-acoes">
-            <NuBotaoSeta v-if="cartoes.length" ref="gatilho" variante="creme" tamanho="m" aria-haspopup="dialog" :aria-expanded="aberto" @click="aberto = true">Ler o resumo do dia</NuBotaoSeta>
+            <NuBotaoSeta v-if="cartoes.length" ref="gatilho" variante="carvao" tamanho="m" aria-haspopup="dialog" :aria-expanded="aberto" @click="aberto = true">Ler o resumo do dia</NuBotaoSeta>
             <!-- as ações secundárias: o link com seta da base, claro sobre o carvão -->
-            <NuLinkSeta tom="claro" seta="voltar" class="hbo__link" @click="fase = 'antes'">Ver o gráfico de novo</NuLinkSeta>
-            <NuLinkSeta v-if="receber" href="#newsletter" tom="claro" class="hbo__link" @click="irParaNewsletter">Receber toda sexta por e-mail</NuLinkSeta>
+            <NuLinkSeta seta="voltar" class="hbo__link" @click="fase = 'antes'">Ver o gráfico de novo</NuLinkSeta>
+            <NuLinkSeta v-if="receber" href="#newsletter" class="hbo__link" @click="irParaNewsletter">Receber toda sexta por e-mail</NuLinkSeta>
           </div>
         </div>
       </div>
@@ -267,15 +267,17 @@ function irParaNewsletter(e: MouseEvent) {
 </template>
 
 <style scoped>
-/* a seção carvão da home: a coluna de 1.240 px e o ritmo de seção do sistema */
-.hbo { background: var(--nu-ink); padding: clamp(72px, 8vw, 128px) var(--nu-coluna); }
+/* Segunda passada (08/12/2026): a bolsa do dia sai do painel carvão. A seção é a de dados da página (o título de
+   30 à esquerda, o rótulo sem caixa alta) e o gráfico mora no cartão branco do canvas. */
+.hbo { padding-inline: var(--nu-coluna); }
+.hbo__mercado { padding: clamp(20px, 2.6vw, 28px); border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
 /* a sobrelinha é o eyebrow da marca; com a bolsa aberta, o texto fica verde */
-.hbo__rotulo--aberta { color: var(--nu-green-soft); }
+.hbo__rotulo--aberta { color: var(--nu-green-text); }
 .hbo__frase {
-  margin: 18px 0 0; color: var(--nu-white); font-size: var(--nu-fs-h2);
-  font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02;
+  margin: 8px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-secao);
+  font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15;
 }
-.hbo__sub { margin: 16px 0 0; max-width: 62ch; color: var(--nu-on-dark); font-size: clamp(17px, 1.4vw, 19px); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.5; font-variant-numeric: tabular-nums; text-wrap: pretty; }
+.hbo__sub { margin: 16px 0 0; max-width: 62ch; color: var(--nu-gray-3); font-size: clamp(17px, 1.4vw, 19px); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.5; font-variant-numeric: tabular-nums; text-wrap: pretty; }
 .hbo__sub-sk { --sub: clamp(17px, 1.4vw, 19px); display: flex; flex-direction: column; gap: calc(var(--sub) * .68); margin-top: 16px; padding: calc(var(--sub) * .34) 0; }
 .hbo__frase:focus { outline: none; }
 /* lendo: o topo dá um passo atrás, os olhos vão para o gráfico */
@@ -304,10 +306,10 @@ function irParaNewsletter(e: MouseEvent) {
 .hbo__item:nth-child(2) { animation-delay: 180ms; }
 .hbo__item:nth-child(3) { animation-delay: 240ms; }
 .hbo__item-seta { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--nu-r-pill); }
-.hbo__item-seta--sobe { color: var(--nu-green-soft); background: color-mix(in srgb, var(--nu-green-soft) 16%, transparent); }
-.hbo__item-seta--cai { color: var(--nu-red-soft); background: color-mix(in srgb, var(--nu-red-soft) 16%, transparent); }
-.hbo__item-rotulo { display: block; margin-top: 12px; color: var(--nu-on-dark-2); font-size: 13.5px; font-weight: var(--nu-w-medio); text-transform: uppercase; letter-spacing: var(--nu-ls-caixa); }
-.hbo__item-titulo { display: block; margin-top: 16px; color: var(--nu-white); font-size: clamp(22px, 2.2vw, 28px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.1; text-wrap: balance; }
+.hbo__item-seta--sobe { color: var(--nu-green-text); background: var(--nu-green-bg); }
+.hbo__item-seta--cai { color: var(--nu-red-text); background: var(--nu-red-bg); }
+.hbo__item-rotulo { display: block; margin-top: 12px; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-medio);; }
+.hbo__item-titulo { display: block; margin-top: 16px; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; text-wrap: balance; }
 /* as ações no fim do quadro, centradas: a pílula e os links com seta */
 .hbo__simples-acoes { padding-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 12px 32px; flex-wrap: wrap; font-size: 15.5px; animation: hbo-entra var(--nu-dur-entrada) var(--nu-ease-saida) 300ms backwards; }
 
@@ -315,37 +317,38 @@ function irParaNewsletter(e: MouseEvent) {
 .hbo__topo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px 48px; }
 .hbo__titulos { min-width: 0; }
 .hbo__deixa { display: flex; flex-direction: column; align-items: flex-end; gap: 16px; max-width: 340px; text-align: right; }
-.hbo__deixa-txt { margin: 0; color: var(--nu-on-dark); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.4; font-variant-numeric: tabular-nums; text-wrap: balance; }
-.hbo__deixa-txt strong { color: var(--nu-white); font-weight: var(--nu-w-forte); }
+.hbo__deixa-txt { margin: 0; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.4; font-variant-numeric: tabular-nums; text-wrap: balance; }
+.hbo__deixa-txt strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 .hbo__mercado-rotulo--fora { visibility: hidden; }
-.hbo__mercado-rotulo { margin: 0; color: var(--nu-on-dark-2); font-size: 13.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
+.hbo__mercado-rotulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio);; }
 
 /* o dia no mercado: três cartões do fechamento da IA */
 .hbo__dia { margin-top: clamp(40px, 4.6vw, 56px); }
 .hbo__dia-titulo:focus { outline: none; }
 /* o resumo da leitura entra de baixo para cima */
 @keyframes hbo-entra { from { opacity: 0; transform: translateY(12px); } }
-.hbo__dia-titulo { margin: 0; color: var(--nu-white); font-size: var(--nu-fs-h3); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-titulo); line-height: 1.05; }
-.hbo__dia-meta { margin: 12px 0 0; color: var(--nu-on-dark); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); }
+.hbo__dia-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.hbo__dia-meta { margin: 12px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); }
 .hbo__dia-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
 @media (max-width: 900px) { .hbo__dia-grade { grid-template-columns: 1fr; } }
-/* o cartão carvão do contrato, um tom acima da seção, com o fio escuro */
+/* o cartão branco do canvas */
 .hbo__dia-cartao {
   display: flex; flex-direction: column; padding: clamp(24px, 2.4vw, 28px);
-  border-radius: var(--nu-r-card); background: var(--nu-dark-chip); box-shadow: inset 0 0 0 1px var(--nu-dark-line);
+  border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
 }
-.hbo__dia-rotulo { color: var(--nu-on-dark-2); font-size: 13.5px; font-weight: var(--nu-w-medio); text-transform: uppercase; letter-spacing: var(--nu-ls-caixa); }
-.hbo__dia-stat, .hbo__dia-titulo-cartao { padding-top: 16px; color: var(--nu-white); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.05; }
+.hbo__dia-rotulo { color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-medio);; }
+.hbo__dia-stat, .hbo__dia-titulo-cartao { padding-top: 16px; color: var(--nu-ink); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-titulo); line-height: 1.05; }
 /* o número grande vai no peso de exibição (a partir de ~36 px o tamanho faz a hierarquia) */
-.hbo__dia-stat { font-size: var(--nu-fs-h2); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); font-variant-numeric: tabular-nums; }
+.hbo__dia-stat { font-size: 40px; font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); font-variant-numeric: tabular-nums; }
 .hbo__dia-titulo-cartao { font-size: clamp(22px, 2.2vw, 28px); line-height: 1.1; }
-.hbo__dia-texto { margin: 12px 0 0; color: var(--nu-on-dark); font-size: 16.5px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.5; }
-.hbo__dia-texto :deep(.hte__termo) { color: var(--nu-white); }
+.hbo__dia-texto { margin: 12px 0 0; color: var(--nu-gray-3); font-size: 16.5px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.5; }
+.hbo__dia-texto :deep(.hte__termo) { color: var(--nu-ink); }
 
 /* abaixo de 1000 px o resumo vem embaixo do gráfico, que encolhe */
 @media (max-width: 999px) {
   /* no celular a deixa desce para baixo do gráfico: primeiro se vê o mercado, depois o botão */
   .hbo { display: flex; flex-direction: column; }
+  .hbo__mercado { padding: 16px; }
   .hbo__topo { display: contents; }
   .hbo__mercado { order: 1; }
   .hbo__deixa { order: 2; margin-top: 18px; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; max-width: none; text-align: left; }

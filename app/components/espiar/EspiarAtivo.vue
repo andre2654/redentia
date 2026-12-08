@@ -447,7 +447,7 @@ onBeforeUnmount(() => {
             </div>
           </dl>
 
-          <div v-if="vm.porQue" class="esp__porque">
+          <div v-if="vm.porQue" class="nu-painel esp__porque">
             <p class="esp__rotulo">{{ vm.porQue.titulo }}</p>
             <p class="esp__porque-texto">{{ vm.porQue.texto }}</p>
             <p class="esp__fonte"><MarcaCorte :largura="14" />Leitura da Aportou<template v-if="vm.porQue.fonte"> · {{ vm.porQue.fonte }}</template></p>
@@ -475,13 +475,13 @@ onBeforeUnmount(() => {
   position: fixed; z-index: 48; right: 16px; bottom: 20px;
   width: min(384px, calc(100vw - 32px)); max-height: calc(100dvh - 32px);
   display: flex; flex-direction: column; overflow: hidden;
-  background: var(--nu-white); color: var(--nu-ink); border-radius: var(--nu-r-card);
-  box-shadow: var(--nu-shadow-float);
+  background: var(--nu-white); color: var(--nu-ink); border-radius: var(--nu-r-cartao-g);
+  box-shadow: var(--nu-cartao-sombra-folha);
   /* com o painel do chat abrindo, a janelinha muda de lugar: a curva de troca */
   transition: right var(--nu-dur-lenta) var(--nu-ease-troca), bottom var(--nu-dur-lenta) var(--nu-ease-troca);
   outline: none;
 }
-.esp:focus-visible { box-shadow: var(--nu-shadow-float), 0 0 0 3px var(--nu-blue-30); }
+.esp:focus-visible { box-shadow: var(--nu-cartao-sombra-folha), 0 0 0 3px var(--nu-blue-30); }
 
 /* chegar: cresce do canto inferior direito (a família do lançador da conversa,
    ChatCanto: o mesmo tempo e a mesma curva com que a pílula sobe para dar o
@@ -519,14 +519,14 @@ onBeforeUnmount(() => {
 }
 /* o alvo de toque tem 44px; o círculo, 36 */
 .esp__icone::after { content: ''; position: absolute; inset: -4px; }
-.esp__icone:hover { background: var(--nu-cream-2); color: var(--nu-ink); }
+.esp__icone:hover { background: var(--nu-row-hover); color: var(--nu-ink); }
 .esp__icone:active { transform: scale(.92); }
 .esp__icone:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 1px; }
 
 /* ——— corpo ——— */
 .esp__corpo { padding: 16px 20px 20px; overflow-y: auto; overscroll-behavior: contain; }
 .esp__preco-linha { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 0; }
-.esp__preco { font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.esp__preco { font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-titulo); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .esp__tri--baixo { transform: rotate(180deg); }
 .esp__quando { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
 
@@ -549,14 +549,14 @@ onBeforeUnmount(() => {
 
 .esp__nums {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px;
-  margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid var(--nu-line-2);
+  margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid var(--nu-cartao-fio);
 }
 .esp__num { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.esp__num dt { color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-texto); line-height: 1.3; }
+.esp__num dt { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.3; }
 .esp__num dd { margin: 0; font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-texto); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.esp__porque { margin-top: 16px; padding: 12px 16px; border-radius: var(--nu-r-tile); background: var(--nu-page); }
-.esp__rotulo { margin: 0; color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
+.esp__porque { margin-top: 16px; padding: 12px 16px; }
+.esp__rotulo { margin: 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); }
 .esp__porque-texto { margin: 8px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5; font-variant-numeric: tabular-nums; }
 .esp__fonte { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-texto); }
 .esp__sk-texto { margin-top: 16px; }
@@ -576,7 +576,7 @@ onBeforeUnmount(() => {
 @media (max-width: 640px) {
   .esp {
     left: 0; right: 0 !important; bottom: 0 !important; width: 100%; max-height: 84dvh;
-    border-radius: var(--nu-r-card-lg) var(--nu-r-card-lg) 0 0; padding-bottom: env(safe-area-inset-bottom);
+    border-radius: var(--nu-r-cartao-g) var(--nu-r-cartao-g) 0 0; padding-bottom: env(safe-area-inset-bottom);
     transition: transform var(--nu-dur-lenta) var(--mola);
   }
   .esp--arrastando { transition: none; }

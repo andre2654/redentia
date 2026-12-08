@@ -25,7 +25,7 @@
 // do sistema (--nu-w-medio, 600; eram 700 escritos à mão), e o topo do desenho
 // se dissolve (uma máscara de 10%): o 1% de caminhos mais altos passava da
 // borda de cima e o leque terminava num teto reto, como uma caixa.
-const props = withDefaults(defineProps<{ caminhos?: number; tom?: 'preto' | 'carvao' }>(), { caminhos: 2000, tom: 'preto' })
+const props = withDefaults(defineProps<{ caminhos?: number; tom?: 'preto' | 'carvao' | 'claro' }>(), { caminhos: 2000, tom: 'preto' })
 
 const MESES = 60
 const caixa = ref<HTMLElement | null>(null)
@@ -88,6 +88,17 @@ function cores(el: HTMLElement) {
   const fonte = v('--nu-font', 'system-ui, sans-serif')
   // o peso de rótulo do sistema (o canvas não lê var(): o valor vem do token)
   const peso = v('--nu-w-medio', '600')
+  // 'claro' (08/12/2026): o leque no painel creme do cartão branco (a sanfona da home sem painel carvão)
+  if (props.tom === 'claro') {
+    return {
+      verde: v('--nu-green-text', 'green'),
+      vermelho: v('--nu-red-text', 'red'),
+      texto: v('--nu-ink', 'black'),
+      sub: v('--nu-gray', 'gray'),
+      fonte,
+      peso,
+    }
+  }
   if (props.tom === 'carvao') {
     return {
       verde: v('--nu-green-soft', 'lime'),
@@ -295,7 +306,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="caixa" class="hlq" :class="{ 'hlq--carvao': tom === 'carvao' }" aria-hidden="true">
+  <div ref="caixa" class="hlq" :class="{ 'hlq--carvao': tom === 'carvao', 'hlq--claro': tom === 'claro' }" aria-hidden="true">
     <canvas ref="tela" class="hlq__tela" />
   </div>
 </template>
@@ -303,6 +314,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .hlq { position: relative; width: 100%; aspect-ratio: 16 / 10; background: var(--nu-agora-bg); }
 .hlq--carvao { background: var(--nu-ink); }
+.hlq--claro { background: transparent; }
 /* o topo se dissolve: os caminhos mais altos somem no céu em vez de baterem num teto reto */
 .hlq__tela {
   position: absolute; inset: 0; width: 100%; height: 100%; display: block;

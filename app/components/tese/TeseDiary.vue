@@ -125,10 +125,7 @@ const modalBlocks = computed<NuDayBlock[]>(() => {
       <p class="nu-secao__rotulo">Diário da tese</p>
       <h2 class="nu-secao__titulo tdi__h2">O que mudou.</h2>
       <p class="nu-secao__dek tdi__meta">{{ diary.metaLine }}</p>
-      <p class="tdi__sig">
-        <MarcaCorte :largura="20" />
-        <span>Estudo gerado pela IA na revalidação diária da tese.</span>
-      </p>
+      <p class="tdi__sig">Estudo gerado pela IA na revalidação diária da tese.</p>
     </div>
 
     <div class="tdi__miolo nu-cartao-b" :class="{ 'tdi__locked': !isAuthenticated }" :aria-hidden="!isAuthenticated || undefined">
@@ -191,8 +188,7 @@ const modalBlocks = computed<NuDayBlock[]>(() => {
 .tdi__cab { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .tdi__h2 { margin: 0; }
 .tdi__meta { margin: 0; max-width: 34ch; }
-.tdi__sig { display: flex; align-items: flex-start; gap: 10px; margin: 8px 0 0; max-width: 34ch; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.5; }
-.tdi__sig :deep(.mkc) { margin-top: 2px; }
+.tdi__sig { margin: 8px 0 0; max-width: 34ch; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.5; }
 
 .tdi__miolo { min-width: 0; padding: clamp(16px, 2vw, 24px); }
 /* embaçado (visitante): o diário fica atrás do cadastro, sem clique */
@@ -276,12 +272,13 @@ const modalBlocks = computed<NuDayBlock[]>(() => {
 <style>
 .tdl-titulo { display: block; margin-bottom: 16px; color: var(--nu-ink); font-size: clamp(20px, 2vw, 23px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.3; text-wrap: pretty; }
 .tdl-ativos { display: block; margin-top: 4px; }
-.tdl-ativo { display: block; padding: 16px 0; border-top: 1px solid var(--nu-line-2); }
+.tdl-ativo { display: block; padding: 16px 0; border-top: 1px solid var(--nu-cartao-fio); }
 .tdl-ativo:first-child { border-top: 0; padding-top: 4px; }
 .tdl-ativo-topo { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
-.tdl-ticker { display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border-radius: var(--nu-r-tag); background: var(--nu-ink); color: var(--nu-white); font-size: 13.5px; font-weight: var(--nu-w-forte); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+/* o ticker e o selo vêm em HTML (o estudo é montado em texto): as medidas do NuTicker e do NuSelo (pílula, sem letra espaçada) */
+.tdl-ticker { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: var(--nu-r-pill); background: var(--nu-ink); color: var(--nu-white); font-size: 13px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
 .tdl-nome { color: var(--nu-gray); font-size: 14.5px; font-weight: var(--nu-w-medio); }
-.tdl-selo { display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px; margin-left: auto; border-radius: var(--nu-r-tag); font-size: 13.5px; font-weight: var(--nu-w-medio); line-height: 1.2; }
+.tdl-selo { display: inline-flex; align-items: center; min-height: 26px; padding: 0 11px; margin-left: auto; border-radius: var(--nu-r-pill); font-size: 13px; font-weight: var(--nu-w-medio); line-height: 1.2; }
 .tdl-selo--verde { background: var(--nu-green-bg); color: var(--nu-green-text); }
 .tdl-selo--azul { background: var(--nu-blue-bg); color: var(--nu-blue-text); }
 .tdl-selo--vermelho { background: var(--nu-red-bg); color: var(--nu-red-text); }
@@ -289,9 +286,9 @@ const modalBlocks = computed<NuDayBlock[]>(() => {
 .tdl-avaliacao { display: block; margin-top: 10px; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); line-height: 1.45; }
 .tdl-porque { display: block; margin-top: 4px; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.6; }
 /* as fontes: uma lista com fio, o título e a origem, a seta de "abre fora" */
-.tdl-fontes { display: block; margin-top: 4px; border-top: 1px solid var(--nu-line-2); }
+.tdl-fontes { display: block; margin-top: 4px; border-top: 1px solid var(--nu-cartao-fio); }
 .tdl-fonte {
-  display: flex; align-items: center; gap: 16px; min-height: 44px; padding: 12px 0; border-bottom: 1px solid var(--nu-line-2);
+  display: flex; align-items: center; gap: 16px; min-height: 44px; padding: 12px 0; border-bottom: 1px solid var(--nu-cartao-fio);
   color: var(--nu-ink); text-decoration: none;
   transition: color var(--nu-dur-media) var(--nu-ease-cor);
 }

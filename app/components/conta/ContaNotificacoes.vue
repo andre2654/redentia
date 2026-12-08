@@ -16,10 +16,15 @@
 // "Avisos" (a pergunta da pessoa: o que me mandam e por onde). Conta sem
 // assinatura não vê os avisos da carteira (não há carteira; veto do dono de
 // 07/12/2026): só o resumo diário, que é do mercado.
+import type { MeResponse } from '~/types/auth'
+import type { PluggyConnection } from '~/types/pluggy'
+import type { McpStatus } from '~/composables/useMcp'
 import { TOPICOS_CARTEIRA, type TopicoCarteira } from '~/utils/avisosCanais'
 import { semQuebraNoReal } from '~/utils/carteiraVisao'
 
-const { data: me } = await useMe()
+// só o /dev/conta fornece (dados de exemplo para a foto, sem API); em produção é null
+const exemplo = inject<{ me?: MeResponse, conexoes?: PluggyConnection[], mcp?: McpStatus } | null>('conta:exemplo', null)
+const { data: me } = exemplo?.me ? { data: ref<MeResponse | null>(exemplo.me) } : await useMe()
 const { prefs, save, hydrate } = useBriefingPrefs()
 const assinatura = useAssinatura()
 // os avisos da carteira só para quem assina; até o snapshot chegar, o esqueleto
@@ -70,7 +75,7 @@ const em = computed({
 
         <div class="nt__channels">
           <div class="nt__ch nu-painel">
-            <span class="nt__ch-ic nt__ch-ic--wa" aria-hidden="true">
+            <span class="nt__ch-ic nu-icone nu-icone--verde" aria-hidden="true">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.4 0-1 .1-3.3-.9-2.8-1.2-4.5-4-4.6-4.2-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.1c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.5c-.2.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.2.1.4.1.6-.1l.7-.9c.2-.2.4-.2.6-.1l1.9.9c.3.1.4.2.5.3.1.3.1.8-.1 1.3z" /></svg>
             </span>
             <div class="nt__ch-txt">
@@ -81,7 +86,7 @@ const em = computed({
           </div>
 
           <div class="nt__ch nu-painel">
-            <span class="nt__ch-ic nt__ch-ic--mail" aria-hidden="true">
+            <span class="nt__ch-ic nu-icone nu-icone--azul" aria-hidden="true">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
             </span>
             <div class="nt__ch-txt">
@@ -142,9 +147,6 @@ const em = computed({
 
 .nt__channels { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
 .nt__ch { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 12px 16px; }
-.nt__ch-ic { flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
-.nt__ch-ic--wa { background: var(--nu-green-bg); color: var(--nu-green-text); }
-.nt__ch-ic--mail { background: var(--nu-blue-bg); color: var(--nu-blue-text); }
 .nt__ch-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .nt__ch-name { color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); }
 .nt__ch-meta { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -163,8 +165,6 @@ const em = computed({
 .nt__aviso-c--off { color: var(--nu-gray); cursor: not-allowed; }
 /* sobre o creme do painel o esqueleto padrão quase some: um tom acima, com o mesmo brilho */
 .nt__aviso-ch :deep(.nusk) { --esq: color-mix(in srgb, var(--nu-ink) 9%, var(--nu-painel)); background-image: linear-gradient(100deg, var(--esq) 25%, var(--nu-white) 50%, var(--esq) 75%); }
-/* o interruptor desligado, sobre o creme: o trilho um tom acima para não sumir */
-.nt :deep(.ntg:not(.ntg--on)) { background: var(--nu-line); }
 .nt__dica { margin: 12px 0 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.45; }
 .nt__erro { margin: 12px 0 0; color: var(--nu-amber-text); font-size: 13px; font-weight: var(--nu-w-medio); line-height: 1.45; }
 /* no celular, um canal por linha (o nome à esquerda, o interruptor à direita), como no resumo diário */

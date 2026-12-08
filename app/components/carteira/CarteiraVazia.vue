@@ -294,7 +294,7 @@ const tituloConvite = computed(() => (primeiro.value ? `Agora, conecte ${bancoCo
 <style scoped>
 .cvz {
   background: var(--nu-page);
-  padding: clamp(48px, 7vw, 96px) max(clamp(20px, 5.5vw, 80px), calc((100% - 1240px) / 2)) clamp(40px, 5vw, 64px);
+  padding: var(--nu-respiro-topo) var(--nu-coluna) var(--nu-respiro-pe);
   animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) backwards;
 }
 /* debaixo do céu das boas-vindas: o cartão sobe 110px por cima do azul */
@@ -314,7 +314,7 @@ const tituloConvite = computed(() => (primeiro.value ? `Agora, conecte ${bancoCo
 .cvz__previa-t { font-size: 17px; font-weight: var(--nu-w-medio); }
 .cvz__previa-d { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
 .cvz__previa-ossos { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
-.cvz__previa-total { display: block; width: 38%; height: 40px; border-radius: 12px; background: var(--nu-line-2); }
+.cvz__previa-total { display: block; width: 38%; height: 40px; border-radius: var(--nu-r-tag); background: var(--nu-line-2); }
 .cvz__previa-barra { display: flex; gap: 3px; height: 6px; }
 .cvz__previa-barra > span { display: block; height: 6px; border-radius: var(--nu-r-pill); background: var(--nu-line-2); }
 .cvz__previa-barra > span:nth-child(1) { width: 62%; background: var(--nu-blue-bg); }
@@ -322,8 +322,8 @@ const tituloConvite = computed(() => (primeiro.value ? `Agora, conecte ${bancoCo
 .cvz__previa-barra > span:nth-child(3) { width: 10%; }
 .cvz__previa-barra > span:nth-child(4) { width: 9%; }
 .cvz__previa-linha { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
-.cvz__previa-linha + .cvz__previa-linha { border-top: 1px solid var(--nu-band); }
-.cvz__previa-logo { width: 34px; height: 34px; flex: none; border-radius: 27%; background: var(--nu-line-2); }
+.cvz__previa-linha + .cvz__previa-linha { border-top: 1px solid var(--nu-cartao-fio); }
+.cvz__previa-logo { width: 34px; height: 34px; flex: none; border-radius: var(--nu-r-tag); background: var(--nu-line-2); }
 .cvz__previa-txt { flex: 1; display: flex; flex-direction: column; gap: 6px; }
 .cvz__previa-txt > span { display: block; height: 11px; width: 46%; border-radius: var(--nu-r-pill); background: var(--nu-line-2); }
 .cvz__previa-txt > span + span { width: 24%; height: 9px; }
@@ -334,9 +334,9 @@ const tituloConvite = computed(() => (primeiro.value ? `Agora, conecte ${bancoCo
   border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); color: var(--nu-ink); text-decoration: none;
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
-a.cvz__ajuda:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-float); }
+a.cvz__ajuda:hover { transform: translateY(-2px); box-shadow: var(--nu-cartao-sombra-hover); }
 a.cvz__ajuda:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.cvz__ajuda-t { font-size: 19px; font-weight: var(--nu-w-medio); line-height: 1.25; }
+.cvz__ajuda-t { font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); line-height: 1.25; }
 .cvz__ajuda-d { color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.45; }
 .cvz__ajuda-link { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; color: var(--nu-blue-text); font-size: 15px; font-weight: var(--nu-w-medio); }
 .cvz__socorro-icone { display: grid; place-items: center; width: 33px; height: 33px; flex: none; border-radius: 50%; background: var(--nu-green-bg); color: var(--nu-green-text); }
@@ -355,7 +355,7 @@ a.cvz__ajuda:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 
 }
 .cvz__de-novo:hover { color: var(--nu-ink); }
 .cvz__de-novo:disabled { cursor: default; opacity: .6; }
-.cvz__de-novo:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: 4px; }
+.cvz__de-novo:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: var(--nu-r-tag); }
 .cvz__nota { display: flex; align-items: flex-start; gap: 8px; max-width: 560px; margin: 18px 0 0; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.45; }
 .cvz__nota svg { flex: none; margin-top: 2px; color: var(--nu-gray); }
 .cvz__codigo { margin: 14px 0 0; max-width: 560px; color: var(--nu-placeholder); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.45; }
@@ -369,14 +369,14 @@ a.cvz__ajuda:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 
 /* os ossos no creme do painel, sobre o cartão branco (a identidade de 07/12/2026) */
 .cvz__osso {
   --osso: var(--nu-painel-fio);
-  display: block; height: 16px; border-radius: 10px;
+  display: block; height: 16px; border-radius: var(--nu-r-tag);
   background: linear-gradient(100deg, var(--osso) 25%, var(--nu-white) 50%, var(--osso) 75%);
   background-size: 200% 100%; animation: nu-shimmer 1.5s ease-in-out infinite;
 }
 .cvz__osso--eyebrow { width: 28%; height: 12px; }
-.cvz__osso--total { width: 56%; height: 40px; border-radius: 14px; }
+.cvz__osso--total { width: 56%; height: 40px; border-radius: var(--nu-r-cartao-p); }
 .cvz__osso--barra { width: 100%; height: 12px; margin: 6px 0 4px; }
-.cvz__osso--linha { width: 100%; height: 44px; border-radius: 14px; }
+.cvz__osso--linha { width: 100%; height: 44px; border-radius: var(--nu-r-cartao-p); }
 
 @media (max-width: 900px) {
   .cvz__fila { flex-direction: column; }

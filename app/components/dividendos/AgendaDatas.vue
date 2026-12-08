@@ -101,7 +101,7 @@ const conta = computed(() => {
 .agds__ponto--vazio { background: var(--nu-white); border: 2px solid var(--nu-ink); box-sizing: border-box; }
 .agds__rot { font-size: 13px; color: var(--nu-gray-3); }
 .agds__dia { font-size: 17px; font-weight: var(--nu-w-forte); letter-spacing: -0.01em; }
-.agds__conta { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--nu-band); font-size: 15px; line-height: 1.55; color: var(--nu-gray-3); }
+.agds__conta { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--nu-cartao-fio); font-size: 15px; line-height: 1.55; color: var(--nu-gray-3); }
 .agds__link {
   display: inline-flex; align-items: center; gap: 2px; margin-top: 14px; font-size: 14px; font-weight: var(--nu-w-forte);
   color: var(--nu-ink); text-decoration: none; border-radius: 6px;

@@ -80,7 +80,7 @@ test('cada formulário declara a origem do aceite', () => {
   assert.doesNotMatch(ler('../app/pages/guias/index.vue'), /NuNewsletterBand/)
   // o rodapé do site é o NuFooterAportou (o NuFooter só passa as colunas e a assinatura)
   assert.match(ler('../app/components/nu/NuFooterAportou.vue'), /<NuNewsletterForm class="nfa__news-form" origem="rodape" \/>/)
-  assert.match(ler('../app/components/nu/NuFooter.vue'), /<NuFooterAportou :colunas="COLUMNS" :assinatura="assinaturaNoRodape" \/>/)
+  assert.match(ler('../app/components/nu/NuFooter.vue'), /<NuFooterAportou :colunas="COLUMNS" :assinatura="assinaturaNoRodape" :variante="props\.variante" \/>/)
   // o convite antes do rodapé saiu (02/11/2026): a newsletter fica só no rodapé
   assert.doesNotMatch(ler('../app/layouts/default.vue'), /<NuNewsletterConvite/)
   assert.match(ler('../app/components/calc/CalcCapturaTeto.vue'), /useNewsletter\('bloco'\)/)

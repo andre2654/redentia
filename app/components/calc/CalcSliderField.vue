@@ -170,7 +170,7 @@ function cancel() {
    medidas de box nos estados (borda 1.5px sempre reservada) → sem pulo. */
 .csf__value {
   display: inline-flex; align-items: center; gap: 7px;
-  margin: 0; padding: 3px 11px; border: 1.5px solid transparent; border-radius: 10px;
+  margin: 0; padding: 3px 11px; border: 1.5px solid transparent; border-radius: var(--nu-r-chip);
   background: var(--nu-white-75);
   font-family: inherit; color: var(--nu-ink);
   font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; line-height: 1.15;
@@ -221,14 +221,18 @@ button.csf__value:hover .csf__edit-ic, button.csf__value:focus-visible .csf__edi
 
 /* os atalhos do painel do selo: creme, o escolhido em carvão */
 .csf__chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+/* segunda passada (08/12/2026): os atalhos são o chip único do site (.nu-pilula--contorno):
+   32px, branco com o fio creme; o escolhido em carvão */
 .csf__chip {
-  min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--nu-r-pill); cursor: pointer;
-  background: var(--nu-cream-2); color: var(--nu-gray-3); white-space: nowrap;
-  font-family: inherit; font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); font-variant-numeric: tabular-nums;
+  position: relative; min-height: 32px; padding: 0 14px; border: 0; border-radius: var(--nu-r-pill); cursor: pointer;
+  background: var(--nu-white); color: var(--nu-ink); box-shadow: inset 0 0 0 1px var(--nu-cartao-fio); white-space: nowrap;
+  font-family: inherit; font-size: 13.5px; font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
+  transition: box-shadow var(--nu-dur-media) var(--nu-ease-cor), background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
-.csf__chip:hover { background: var(--nu-line-2); color: var(--nu-ink); }
+.csf__chip::before { content: ''; position: absolute; inset: -6px 0; }
+@media (hover: hover) { .csf__chip:hover { box-shadow: inset 0 0 0 1px var(--nu-botao-contorno-hover); } }
 .csf__chip:active { transform: scale(.97); }
-.csf__chip--active, .csf__chip--active:hover { background: var(--nu-ink); color: var(--nu-white); }
+.csf__chip:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
+.csf__chip--active, .csf__chip--active:hover { background: var(--nu-ink); color: var(--nu-white); box-shadow: none; }
 </style>

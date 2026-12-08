@@ -3,7 +3,12 @@
 // (aceita name + celular direto, sem PIN). E-mail read-only: a troca passa pela
 // verificação por código (fluxo separado, fora deste PR). CPF fica de fora: o
 // backend não tem (decisão do dono 2026-07-14).
-const { data: me, refresh } = await useMe()
+// só o /dev/conta fornece (dados de exemplo para a foto, sem API); em produção é null
+import type { MeResponse } from '~/types/auth'
+import type { PluggyConnection } from '~/types/pluggy'
+import type { McpStatus } from '~/composables/useMcp'
+const exemplo = inject<{ me?: MeResponse, conexoes?: PluggyConnection[], mcp?: McpStatus } | null>('conta:exemplo', null)
+const { data: me, refresh } = exemplo?.me ? { data: ref<MeResponse | null>(exemplo.me), refresh: async () => {} } : await useMe()
 const { authFetch } = useApi()
 const { setSession, token } = useAuthState()
 
@@ -116,7 +121,7 @@ function relativeTimePt(iso: string): string {
 .pf__actions { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; margin-top: 24px; }
 .pf__meta { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); }
 
-@media (max-width: 620px) {
+@media (max-width: 640px) {
   .pf__grid { grid-template-columns: 1fr; }
   .pf__save { width: 100%; }
 }

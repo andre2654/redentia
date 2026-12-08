@@ -9,8 +9,7 @@
 //  - `carvao` (padrão): a ação forte que não é compra, sobre o branco ("Seguir
 //    a PETR4" do canvas, .nu-botao--carvao);
 //  - `contorno`: a secundária sobre o branco (.nu-botao--contorno).
-// Seguindo, todas viram o mesmo estado: o azul claro com a estrela cheia (ou o
-// check, no marcador de tese), sem sombra. Tamanhos m (48px) e p (40px).
+// Seguindo, todas viram o mesmo estado: o azul claro com o sino cheio, sem sombra. Tamanhos m (48px) e p (40px).
 const props = withDefaults(defineProps<{
   following: boolean
   labelOff?: string
@@ -35,10 +34,9 @@ const label = computed(() => {
     type="button" class="nfb nu-botao" :class="[`nu-botao--${tamanho}`, `nu-botao--${variante}`, `nfb--${variante}`, { 'nfb--on': following }]"
     :aria-pressed="following" :aria-busy="pending || undefined" @click="$emit('toggle')"
   >
-    <svg v-if="icon === 'star'" class="nfb__ico" viewBox="0 0 24 24" :fill="following ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.3l2.63 5.52 6.07.77-4.45 4.2 1.13 6.02L12 16.9l-5.38 2.91 1.13-6.02-4.45-4.2 6.07-.77z" /></svg>
-    <svg v-else-if="icon === 'sino'" class="nfb__ico nfb__ico--sino" viewBox="0 0 24 24" :fill="following ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
-    <svg v-else-if="!following" class="nfb__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-4.5L5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
-    <svg v-else class="nfb__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>
+    <!-- segunda passada (08/12/2026): "Seguir" usa o sino em todo lugar (ativo e tese); a prop `icon`
+         segue aceita e só decide o texto padrão ("Acompanhar tese" no bookmark) -->
+    <svg class="nfb__ico nfb__ico--sino" viewBox="0 0 24 24" :fill="following ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
     {{ label }}
   </button>
 </template>

@@ -184,7 +184,7 @@ onMounted(() => medir('muro_visto', { origem: origem('muro'), pendente: String(!
 @media (max-width: 1160px) { .amu__coluna { padding-inline: var(--nu-coluna); } }
 
 .amu__cartao {
-  overflow: hidden; border-radius: 24px; background: var(--nu-white);
+  overflow: hidden; border-radius: var(--nu-r-cartao-g); background: var(--nu-white);
   box-shadow: 0 0 0 1px var(--nu-ink-04), 0 14px 30px -14px color-mix(in srgb, var(--nu-navy) 26%, transparent), 0 46px 80px -40px color-mix(in srgb, var(--nu-blue-deep) 45%, transparent);
   animation: amu-entra .9s var(--nu-ease-saida) .3s both;
 }
@@ -215,12 +215,12 @@ onMounted(() => medir('muro_visto', { origem: origem('muro'), pendente: String(!
 .amu__garantia { display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
 .amu__garantia svg { flex: none; color: var(--nu-green-text); }
 a.amu__garantia:hover { color: var(--nu-ink); }
-a.amu__garantia:focus-visible { outline: 2px solid var(--nu-blue); outline-offset: 3px; border-radius: 4px; }
+a.amu__garantia:focus-visible { outline: 2px solid var(--nu-blue); outline-offset: 3px; border-radius: var(--nu-r-tag-p); }
 .amu__so-cel { display: none; }
 
 /* os números: quatro no esboço, três que o produto cumpre hoje */
 .amu__faz {
-  margin-top: 28px; padding: 30px 2px; border-radius: 24px; background: var(--nu-white);
+  margin-top: 28px; padding: 30px 2px; border-radius: var(--nu-r-cartao-g); background: var(--nu-white);
   box-shadow: 0 0 0 1px var(--nu-ink-04), 0 12px 32px -18px color-mix(in srgb, var(--nu-navy) 18%, transparent);
 }
 .amu__faz-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -261,7 +261,7 @@ a.amu__garantia:focus-visible { outline: 2px solid var(--nu-blue); outline-offse
   .amu__so-pc { display: none; }
   .amu__so-cel { display: inline; }
 
-  .amu__faz { margin-top: 16px; padding: 4px 18px; border-radius: 22px; }
+  .amu__faz { margin-top: 16px; padding: 4px 18px; border-radius: var(--nu-r-cartao-g); }
   .amu__faz-h { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; margin: 14px 0 2px; font-size: 17px; font-weight: var(--nu-w-medio); }
   .amu__nums { flex-direction: column; }
   .amu__num { flex-direction: row; gap: 14px; padding: 16px 0; }

@@ -269,21 +269,22 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
 .cms__corpo :deep(ol > li::marker) { color: var(--nu-blue-text); font-weight: var(--nu-w-medio); }
 .cms__corpo :deep(strong) { font-weight: var(--nu-w-medio); }
 .cms__corpo :deep(a) { color: var(--nu-blue-text); font-weight: var(--nu-w-medio); text-decoration: underline; text-underline-offset: 2px; }
-/* a tabela do markdown: cabeçalho em caixa alta sobre um fio, linhas com fio leve */
+/* a tabela do markdown, no desenho da .nu-tabela--p (segunda passada): cabeçalho 13/600 cinza em sentença,
+   linhas de 48 com o fio do cartão, números tabulares */
 .cms__corpo :deep(.md-table) { overflow-x: auto; margin: 0 0 12px; }
 .cms__corpo :deep(table) { border-collapse: collapse; min-width: 100%; }
 .cms__corpo :deep(th) {
-  text-align: left; color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio);
-  letter-spacing: .1em; text-transform: uppercase; padding: 4px 14px 8px 0; white-space: nowrap;
-  border-bottom: 1px solid var(--nu-line);
+  text-align: left; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio);
+  padding: 4px 16px 10px 0; white-space: nowrap;
+  border-bottom: 1px solid var(--nu-painel-fio);
 }
 .cms__corpo :deep(td) {
-  font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.45; padding: 9px 14px 9px 0;
-  border-top: 1px solid var(--nu-line-2); font-variant-numeric: tabular-nums; vertical-align: top;
+  font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.45; padding: 13px 16px 13px 0;
+  border-top: 1px solid var(--nu-cartao-fio); font-variant-numeric: tabular-nums; vertical-align: top;
 }
 .cms__corpo :deep(tbody tr:first-child td) { border-top: 0; }
 .cms__corpo :deep(th:last-child), .cms__corpo :deep(td:last-child) { padding-right: 0; }
-.cms__corpo :deep(code) { background: var(--nu-cream); border-radius: 6px; padding: 1px 6px; font-size: var(--nu-fs-sm); }
+.cms__corpo :deep(code) { background: var(--nu-painel); border-radius: var(--nu-r-tag-p); padding: 1px 6px; font-size: var(--nu-fs-sm); }
 .cms__corpo :deep(:last-child) { margin-bottom: 0; }
 
 /* a palavra surgindo do desfoque (a keyframe está em base.css) */

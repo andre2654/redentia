@@ -79,7 +79,7 @@ const estado = computed(() => (pensandoVazio.value ? 'Pensando' : pensandoMeio.v
 .cfi__selo { display: flex; justify-content: center; margin: 6px 0 2px; }
 .cfi__selo span {
   padding: 4px 12px; border-radius: var(--nu-r-pill); background: var(--nu-lateral-kbd);
-  color: var(--nu-gray); font-size: 12.5px; font-weight: var(--nu-w-medio); line-height: 1.4;
+  color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); line-height: 1.4;
 }
 .cfi__sk { display: flex; flex-direction: column; gap: 14px; padding-top: 22px; }
 .cfi__sk-eu { align-self: flex-end; }

@@ -157,10 +157,9 @@ defineExpose({ crescer, sumir })
       <!-- o mesmo NuAzul do TopoAzul (compacto, a trilha no celular): o azul cai onde a página desenha -->
       <NuAzul rotulo="Carregando o ativo" compacto :encaixe="false" topo-no-celular class="esc__azul">
         <template #linha-topo>
-          <span class="esc__trilha">Início
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6" /></svg>
-            <span class="esc__aqui">{{ nome }}</span>
-          </span>
+          <div class="esc__trilha">
+            <NuMigalha sobre="azul" :itens="[{ rotulo: 'Início', to: '/' }, { rotulo: nome }]" />
+          </div>
         </template>
 
         <template #numero>
@@ -241,12 +240,10 @@ defineExpose({ crescer, sumir })
 
 /* ——— as medidas do TopoAzul (.taz__*): a capa cai onde a página desenha ——— */
 .esc__trilha { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: var(--nu-w-medio); color: var(--nu-azul-apoio); }
-.esc__trilha svg { color: var(--nu-blue-pale); flex: none; }
-.esc__aqui { color: var(--nu-white); }
 .esc__num { display: flex; flex-direction: column; min-width: 0; }
 .esc__h1 { margin: 4px 0 0; font-size: 18px; font-weight: var(--nu-w-medio); letter-spacing: -0.005em; line-height: 1.35; }
 .esc__preco-linha { display: flex; align-items: center; gap: 22px; margin-top: 18px; }
-.esc__logo { flex: none; box-shadow: 0 0 0 1px color-mix(in srgb, var(--nu-white) 35%, transparent), var(--nu-azul-sombra-etiqueta); border-radius: 15px; }
+.esc__logo { flex: none; box-shadow: 0 0 0 1px color-mix(in srgb, var(--nu-white) 35%, transparent), var(--nu-azul-sombra-logo); border-radius: 15px; }
 .esc__preco { margin: 0; display: flex; align-items: flex-start; line-height: .86; font-weight: var(--nu-w-medio); color: var(--nu-white); white-space: nowrap; }
 .esc__moeda { font-size: clamp(26px, 4.45cqi, 48px); letter-spacing: -0.03em; margin-top: 10px; margin-right: 12px; }
 .esc__preco :deep(.tpr) { font-size: clamp(68px, 11.5cqi, 124px); letter-spacing: -0.045em; }

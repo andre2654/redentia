@@ -171,7 +171,7 @@ const titulo = (v: Ponta, c: Ponta, l: LigacaoDaCadeia | null) =>
 
 <style scoped>
 /* a matriz mora num cartão creme (a seção é a faixa quente); o cobalto marca o que é da carteira */
-.ccm { --ccm-az: var(--nu-blue); padding: clamp(14px, 2vw, 28px) clamp(10px, 2vw, 28px) clamp(16px, 2vw, 24px); border-radius: var(--nu-r-card); background: var(--nu-page); box-shadow: var(--nu-shadow-quente); --cel: 52px; --rot: 168px; --sep: 10px; --ease: var(--nu-ease-saida); --mola: var(--nu-ease-saida); max-width: 1080px; margin: 0 auto; position: relative; }
+.ccm { --ccm-az: var(--nu-blue); padding: clamp(14px, 2vw, 28px) clamp(10px, 2vw, 28px) clamp(16px, 2vw, 24px); border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); --cel: 52px; --rot: 168px; --sep: 10px; --ease: var(--nu-ease-saida); --mola: var(--nu-ease-saida); max-width: 1080px; margin: 0 auto; position: relative; }
 .ccm__rolo { display: flex; justify-content: center; }
 .ccm__grade {
   display: grid;

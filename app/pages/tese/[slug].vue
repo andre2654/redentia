@@ -72,8 +72,7 @@ const { isAuthenticated } = useAuthState()
 // riscos e o fecho mostram o mesmo estado).
 const { following, pending, toggle: acompanhar } = useThesisFollow(() => slug)
 
-// "Perguntar à IA": abre o painel do chat com a tese anexada, sem pergunta
-const painel = useChatPainel()
+// a tese vai anexada à conversa do canto (useChatDaPagina, abaixo)
 const anexoDaTese = computed(() => {
   const t = tese.value
   return {
@@ -82,12 +81,6 @@ const anexoDaTese = computed(() => {
     rota: `/tese/${slug}`,
   }
 })
-function perguntar(pergunta?: string) {
-  const anexo = [anexoDaTese.value]
-  // a pergunta pronta passa pelos portões de sempre (sem conta → folha de conta com a pergunta guardada)
-  if (pergunta) painel.perguntar(pergunta, anexo)
-  else painel.abrir(undefined, anexo)
-}
 // repasse (07/12/2026, n_f_FTeses): a tese abre com o que mudou na última
 // revisão e duas perguntas prontas. O título do estudo mais novo só vai para
 // quem entrou (o diário do visitante é trancado); a data vai para todos.
@@ -98,6 +91,7 @@ const ultimoEstudo = computed(() => {
 })
 const perguntasProntas = ['O que mudou na última revisão desta tese?', 'O que pode dar errado nesta tese?']
 // o lançador da conversa no canto (ChatCanto, 08/12/2026): a tese vai anexada e as perguntas prontas no vazio do painel
+// (segunda passada: elas saíram do topo da página; só moram aqui)
 useChatDaPagina(() => ({ contexto: { rotulo: 'Esta tese', icone: 'teses', chat: anexoDaTese.value }, sugestoes: perguntasProntas }))
 
 // os três vereditos (título e corpo separados); no seed do design, que não os
@@ -135,10 +129,11 @@ useSectionRail(() => {
   return secoes.length > 1 ? secoes : []
 }, { pageLabel: 'Nesta tese' })
 
-// um convite só: quando o cartão "Tese completa" do visitante (o da lista de
-// ativos, que aparece com mais de 2 ativos) é a última coisa antes do fecho, o
-// painel azul não repete o pedido logo embaixo
+// um convite só (segunda passada): quando o muro "Tese completa" do visitante
+// aparece (a lista de ativos com mais de 2), ele é o azul da tela; o fecho não
+// repete o "Criar conta grátis" e fica só com o aviso
 const totalDeAtivos = computed(() => tese.value.ativos?.length || tese.value.evalSection?.cards.length || 0)
+// o mesmo de antes: o H2 "Acompanhe esta tese." só sai quando a página não tem mais nada depois do muro
 const painelNoFecho = computed(() => isAuthenticated.value || !(totalDeAtivos.value > 2 && !temDiario.value && !temRiscos.value))
 
 const origin = useSiteOrigin()
@@ -179,8 +174,8 @@ usePageSeo({
   <div>
     <TeseTopo
       :hero="tese.hero" :numbers="tese.numbers" :slug="slug" :launch-label="tese.launchLabel ?? null"
-      :following="following" :pending="pending" :ultimo="temDiario ? ultimoEstudo : null" :perguntas="perguntasProntas"
-      @acompanhar="acompanhar" @perguntar="perguntar"
+      :following="following" :pending="pending" :ultimo="temDiario ? ultimoEstudo : null"
+      @acompanhar="acompanhar"
     />
 
     <TeseIdeia v-if="temIdeia" :editorial="tese.editorial" :verdicts="verdicts" :trancado="!isAuthenticated" />
@@ -203,7 +198,6 @@ usePageSeo({
     <TeseRiscos
       v-if="temRiscos"
       :risks-html="riscosDoRelatorio" :risco="risco" :monitoring="tese.monitoring ?? null" :trancado="!isAuthenticated"
-      :following="following" :pending="pending" @acompanhar="acompanhar"
     />
 
     <!-- O relatório completo (campo `report`, nullable), recolhido. Só existe
@@ -211,7 +205,7 @@ usePageSeo({
          não recebe o relatório (fica atrás do cadastro). -->
     <TeseReport v-if="temRelatorio" :report="tese.report!" />
 
-    <TeseFecho :following="following" :pending="pending" :visitante="!isAuthenticated" :painel="painelNoFecho" @acompanhar="acompanhar" />
+    <TeseFecho :following="following" :pending="pending" :visitante="!isAuthenticated" :slug="slug" :painel="painelNoFecho" @acompanhar="acompanhar" />
   </div>
 </template>
 

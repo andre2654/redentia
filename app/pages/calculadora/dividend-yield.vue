@@ -231,14 +231,13 @@ definePageMeta({ azul: true })
         <template #dek>
           <p>Veja na hora o DY dos ativos mais buscados e os cenários on cost mais comuns. Basta clicar e a calculadora carrega já preenchida.</p>
         </template>
-        <div class="dy__scenarios">
-          <NuxtLink v-for="s in popularScenarios" :key="s.label" :to="s.to" class="dy__scenario">
-            <span class="dy__scenario-label">{{ s.label }}</span>
-            <span class="dy__scenario-sub">{{ s.sub }}</span>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes nu-grade-cartoes--p dy__grade">
+          <li v-for="s in popularScenarios" :key="s.label">
+            <NuCartaoLink :to="s.to" :titulo="s.label" :texto="s.sub" tamanho="p" />
+          </li>
+        </ul>
       </CalcBand>
-      <div class="cpa-sanfonas">
+      <div class="cpa-sanfonas csf-lista">
       <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
       <CalcSplit sanfona>
         <template #title>Simulador de dividend yield grátis e online</template>
@@ -364,7 +363,7 @@ definePageMeta({ azul: true })
       <CalcPerguntas :items="faqItems">
         <template #titulo>Perguntas Frequentes sobre Dividend Yield</template>
       </CalcPerguntas>
-      <div class="cpa-sanfonas">
+      <div class="cpa-sanfonas csf-lista">
       <!-- ============ Termos do glossário (link interno — ver o cabeçalho de
            CalcGlossaryLinks.vue pro número que motivou) ============ -->
       <CalcBand sanfona title="Termos usados neste cálculo">
@@ -381,42 +380,18 @@ definePageMeta({ azul: true })
         <template #dek>
           <p>Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p>
         </template>
-        <div class="dy__grid-cards">
-          <NuxtLink v-for="r in relatedRankings" :key="r.to" :to="r.to" class="dy__card-link">
-            <h3 class="dy__card-link-title">{{ r.title }}</h3>
-            <p class="dy__card-p">{{ r.sub }}</p>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes dy__grade">
+          <li v-for="r in relatedRankings" :key="r.to"><NuCartaoLink :to="r.to" :titulo="r.title" :texto="r.sub" tag="h3" /></li>
+        </ul>
       </CalcBand>
       <CalcBand secao class="cpa-fim" title="Outras Ferramentas">
-        <div class="dy__grid-cards">
+        <ul class="nu-grade-cartoes dy__grade">
           <!-- A dona de "calculadora/simulador de dividendos" (bloco DONO DO
                CLUSTER em pages/calculadora/acoes.vue), com a âncora dela. -->
-          <NuxtLink to="/calculadora/acoes" class="dy__card-link">
-            <h3 class="dy__card-link-title">Simulador de Dividendos</h3>
-            <p class="dy__card-p">Quanto uma ação teria rendido com dividendos reinvestidos</p>
-          </NuxtLink>
-          <NuxtLink to="/calculadora/planejamento" class="dy__card-link">
-            <h3 class="dy__card-link-title">Planejamento Patrimonial</h3>
-            <p class="dy__card-p">Carteira com foco em dividendos</p>
-          </NuxtLink>
-          <NuxtLink to="/calculadora/preco-teto" class="dy__card-link">
-            <h3 class="dy__card-link-title">Preço Teto</h3>
-            <p class="dy__card-p">Veja se a ação está barata</p>
-          </NuxtLink>
-        </div>
-
-        <aside class="dy__eeat">
-          <p class="dy__eeat-title">Metodologia revisada pela equipe de análise da Aportou</p>
-          <p class="dy__eeat-p">
-            Cálculos baseados nas fórmulas clássicas de avaliação por dividendos (DY = Dividendos ÷ Preço, DY on cost = Dividendos ÷ Preço de Compra) e referenciam a metodologia de Décio Bazin e Luiz Barsi para análise de pagadoras de dividendos no mercado brasileiro. Os tickers exibidos vêm da B3 em tempo real via API oficial.
-          </p>
-          <p class="dy__eeat-small">
-            Fontes: <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow" class="dy__link">B3 (Brasil, Bolsa, Balcão)</a>,
-            <a href="https://www.cvm.gov.br" target="_blank" rel="noopener nofollow" class="dy__link">CVM</a>,
-            <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow" class="dy__link">Banco Central do Brasil</a>.
-          </p>
-        </aside>
+          <li><NuCartaoLink to="/calculadora/acoes" titulo="Simulador de Dividendos" texto="Quanto uma ação teria rendido com dividendos reinvestidos" tag="h3" /></li>
+          <li><NuCartaoLink to="/calculadora/planejamento" titulo="Planejamento Patrimonial" texto="Carteira com foco em dividendos" tag="h3" /></li>
+          <li><NuCartaoLink to="/calculadora/preco-teto" titulo="Preço Teto" texto="Veja se a ação está barata" tag="h3" /></li>
+        </ul>
       </CalcBand>
       <NuVejaTambem class="cpa-fim" :links="veja" />
     <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
@@ -428,25 +403,21 @@ definePageMeta({ azul: true })
         :secundario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=dividend-yield' }"
       />
 
-      <!-- o pé: o eyebrow antigo, os chips e a data (texto de sempre) -->
+      <!-- o pé (segunda passada, 08/12/2026): fio, a metodologia e a data; os chips saíram -->
       <footer class="cpa-pe">
-        <CalcMetaStrip
-          label="Calculadora · Dividend Yield"
-          :chips="['100% gratuito', 'Renda mensal em reais', 'Ações e FIIs', 'DY on cost + projeção']"
-          :updated="lastUpdatedText"
-        />
+        <CalcMetaStrip :updated="lastUpdatedText">
+          <span class="calc-pe-linha calc-pe-linha--forte">Metodologia revisada pela equipe de análise da Aportou</span>
+          <span class="calc-pe-linha">Cálculos baseados nas fórmulas clássicas de avaliação por dividendos (DY = Dividendos ÷ Preço, DY on cost = Dividendos ÷ Preço de Compra) e referenciam a metodologia de Décio Bazin e Luiz Barsi para análise de pagadoras de dividendos no mercado brasileiro. Os tickers exibidos vêm da B3 em tempo real via API oficial.</span>
+          <span class="calc-pe-linha">Fontes: <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow">B3 (Brasil, Bolsa, Balcão)</a>,
+            <a href="https://www.cvm.gov.br" target="_blank" rel="noopener nofollow">CVM</a>,
+            <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central do Brasil</a>.</span>
+        </CalcMetaStrip>
       </footer>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* ——— tipografia compartilhada (classes do exemplar jc__, mesmos valores) ——— */
-.dy__h4 { margin: 0 0 8px; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
-/* robustez (11/11/2026): título de cartão que não é link fica em carvão (azul é o que se clica ou se mexe) */
-.dy__h4--accent { color: var(--nu-ink); }
-.dy__link { text-decoration: underline; }
-.dy__link:hover { color: var(--nu-blue-text); }
 
 /* ——— prosa da coluna direita (bandas split do design) ——— */
 .dy__prose p {
@@ -459,35 +430,7 @@ definePageMeta({ azul: true })
 
 /* ——— sub-heading dentro da coluna esquerda do split ——— */
 .dy__sub { margin: clamp(24px, 3vw, 34px) 0 0; color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: -.3px; }
-
-/* ——— corpo de banda centrada (card 1080 do design) ——— */
-.dy__band-body { margin-top: clamp(30px, 4vw, 48px); }
-
-/* ——— cenários populares ——— */
-.dy__scenarios {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 10px; margin-top: clamp(24px, 3.5vw, 36px);
-}
-.dy__scenario {
-  background: var(--nu-white); box-shadow: var(--nu-shadow-branco); border-radius: var(--nu-r-tile); padding: 16px 18px;
-  display: flex; flex-direction: column; gap: 3px;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.dy__scenario:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.dy__scenario:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-.dy__scenario:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.dy__scenario-label { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: -.1px; }
-.dy__scenario-sub { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
-
-/* ——— tiles (cards do conteúdo; creme em banda branca, branco em banda creme) ——— */
-.dy__tile { background: var(--nu-cream); border-radius: var(--nu-r-panel); padding: 24px; }
-.cbd--cream .dy__tile,
-.csp--cream .dy__tile { background: var(--nu-white); }
-.dy__card-p { margin: 6px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
 .dy__card-p--mt { margin-top: 12px; }
-.dy__list { margin: 8px 0 0; padding-left: 18px; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.7; }
-.dy__list li + li { margin-top: 8px; }
-.dy__list :deep(strong) { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
 
 /* ——— fórmula (exemplo centrado abaixo do card) ——— */
 .dy__formula-block { margin-top: 22px; }
@@ -496,30 +439,20 @@ definePageMeta({ azul: true })
 .dy__formula-example p strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
 .dy__formula-accent { color: var(--nu-blue-text) !important; font-weight: var(--nu-w-medio) !important; margin-top: 4px !important; font-variant-numeric: tabular-nums; }
 
-/* ——— cards-link (rankings / outras ferramentas) ——— */
-.dy__grid-cards {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 16px; margin-top: clamp(30px, 4vw, 48px);
-  /* 1080 cabe os 3 cards (3 × 320 + gaps) numa linha só */
-  max-width: 1080px; margin-left: auto; margin-right: auto;
-}
-.dy__card-link {
-  background: var(--nu-cream); box-shadow: var(--nu-shadow-quente); border-radius: var(--nu-r-panel); padding: 26px;
-  display: flex; flex-direction: column; gap: 6px;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.cbd--cream .dy__card-link { background: var(--nu-white); }
-.dy__card-link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.dy__card-link:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-.dy__card-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.dy__card-link-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
-
-/* ——— pills / E-E-A-T / CTA ——— */
-.dy__eeat {
-  background: var(--nu-white); border-radius: var(--nu-r-card-lg);
-  padding: clamp(24px, 3vw, 36px); margin: clamp(44px, 6vw, 72px) auto 0; max-width: 980px;
-}
-.dy__eeat-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
-.dy__eeat-p { margin: 10px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.65; }
-.dy__eeat-small { margin: 12px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
+/* ——— segunda passada (08/12/2026): o corpo nas peças da base ———
+   Cartões de link: NuCartaoLink na .nu-grade-cartoes. Blocos dentro das
+   sanfonas: o painel creme (nada de cartão dentro do cartão). Cenários e
+   exemplos à vista: o cartão branco com o H3 dentro. A metodologia desceu ao pé. */
+.dy__grade { margin-top: var(--nu-respiro-titulo); }
+.dy__band-body { margin-top: var(--nu-respiro-titulo); }
+.dy__h4 { margin: 0 0 6px; color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.35; }
+.dy__h4--accent { color: var(--nu-ink); }
+.dy__tile { padding: 20px 22px; background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.dy__card-p { margin: 4px 0 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; }
+.dy__list { margin: 8px 0 0; padding-left: 18px; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.65; }
+.dy__list strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
+.dy__ex-card .dy__list + .dy__result-box { margin-top: 16px; }
+.calc-pe-linha { display: block; }
+.calc-pe-linha + .calc-pe-linha { margin-top: 4px; }
+.calc-pe-linha--forte { color: var(--nu-gray-3); font-weight: var(--nu-w-medio); }
 </style>

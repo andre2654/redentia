@@ -172,12 +172,12 @@ const hov = computed(() => {
 }
 .nperf__endpill {
   position: absolute; right: 16px; transform: translateY(calc(-100% - 12px));
-  background: var(--nu-cream); border-radius: 14px; padding: 9px 15px;
+  background: var(--nu-cream); border-radius: var(--nu-r-cartao-p); padding: 9px 15px;
   white-space: nowrap; box-shadow: var(--nu-shadow-chart-pill);
 }
 .nperf__endpill-label {
-  display: block; color: var(--nu-navy-55); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio);
-  letter-spacing: .5px; text-transform: uppercase;
+  /* segunda passada (08/12/2026): o rótulo em sentença, sem caixa alta espaçada */
+  display: block; color: var(--nu-navy-55); font-size: 13px; font-weight: var(--nu-w-medio);
 }
 .nperf__endpill-val {
   display: block; color: var(--nu-navy); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte);

@@ -8,16 +8,16 @@
 // perto da tela (não mais com nu-fade no mount, que rodava fora da vista).
 import type { AcaoFundInfoVM } from '~/types/acao'
 
-defineProps<{ info: AcaoFundInfoVM; eyebrow?: string }>()
+defineProps<{ info: AcaoFundInfoVM; eyebrow?: string; embutido?: boolean }>()
 const sobre = useSobreDoContexto()
 </script>
 
 <template>
-  <section v-contexto-chat="{ id: `fundo:${sobre}`, tipo: 'grafico', rotulo: rotuloComSobre('O fundo', sobre) }" class="afi">
+  <section v-contexto-chat="{ id: `fundo:${sobre}`, tipo: 'grafico', rotulo: rotuloComSobre('O fundo', sobre) }" class="afi" :class="{ 'afi--embutido': embutido }">
     <div class="afi__cols">
       <div v-revelar class="afi__left">
         <NuEyebrow v-if="eyebrow" como="p" class="afi__eyebrow">{{ eyebrow }}</NuEyebrow>
-        <h2 class="afi__title">{{ info.heading[0] }}<br>{{ info.heading[1] }}</h2>
+        <h2 class="afi__title">{{ info.heading[0] }}<br class="afi__quebra"> {{ info.heading[1] }}</h2>
         <div class="afi__sub">{{ info.sub }}</div>
       </div>
       <div v-revelar class="afi__rows">
@@ -28,17 +28,14 @@ const sobre = useSobreDoContexto()
 </template>
 
 <style scoped>
-.afi {
-  background: var(--nu-page);
-  padding: clamp(72px, 8vw, 128px) var(--nu-coluna);
-}
-.afi__cols { display: flex; gap: clamp(32px, 5vw, 80px); align-items: flex-start; flex-wrap: wrap; }
-.afi__left { flex: 1 1 300px; min-width: min(280px, 100%); }
-.afi__eyebrow { margin-bottom: 16px; }
-.afi__title {
-  margin: 0; color: var(--nu-ink); font-size: clamp(38px, 4.8vw, 62px);
-  font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02;
-}
-.afi__sub { color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.5; margin-top: 16px; }
-.afi__rows { flex: 1.2 1 380px; min-width: min(320px, 100%); }
+/* segunda passada (08/12/2026): sem faixa; título de bloco (20/600) numa linha */
+.afi { padding: var(--nu-respiro-bloco) var(--nu-coluna); }
+.afi--embutido { padding: 8px 0 32px; }
+.afi__cols { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 24px 64px; align-items: start; }
+.afi__eyebrow { margin-bottom: 12px; }
+.afi__title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.afi__quebra { display: none; }
+.afi__sub { margin-top: 12px; color: var(--nu-gray); font-size: var(--nu-fs-md); line-height: 1.5; }
+.afi__rows { min-width: 0; }
+@media (max-width: 1023px) { .afi__cols { grid-template-columns: minmax(0, 1fr); } }
 </style>

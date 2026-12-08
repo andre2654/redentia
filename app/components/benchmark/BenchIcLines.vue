@@ -126,7 +126,7 @@ const resumo = computed(() => `IC de Spearman de cada IA, ${props.labels.length 
 </template>
 
 <style scoped>
-.bic { background: var(--nu-navy); border-radius: var(--nu-r-panel); padding: clamp(20px, 2.6vw, 32px); container-type: inline-size; }
+.bic { background: var(--nu-navy); border-radius: var(--nu-r-cartao-g); padding: clamp(20px, 2.6vw, 32px); container-type: inline-size; }
 /* a grade tem calha própria à esquerda: o rótulo não atropela o começo das linhas */
 .bic { --calha: 52px; }
 .bic__plot { position: relative; height: clamp(240px, 30vw, 340px); margin: 8px 0 0 var(--calha); cursor: crosshair; touch-action: pan-y; }
@@ -166,7 +166,7 @@ const resumo = computed(() => `IC de Spearman de cada IA, ${props.labels.length 
   position: absolute; top: 4px; z-index: 3; width: 230px; pointer-events: none;
   background: var(--nu-cream); border-radius: var(--nu-r-tile); padding: 10px 14px; box-shadow: var(--nu-shadow-chart-tip);
 }
-.bic__tip-data { color: var(--nu-navy-55); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); text-transform: uppercase; letter-spacing: .4px; }
+.bic__tip-data { color: var(--nu-navy-55); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); }
 .bic__tip-lista { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
 .bic__tip-lista li { display: flex; align-items: center; gap: 8px; color: var(--nu-navy); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
 .bic__tip-lista i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex-shrink: 0; }

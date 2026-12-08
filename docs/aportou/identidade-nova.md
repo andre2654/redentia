@@ -139,14 +139,214 @@ O de sempre (`--nu-ease-saida`, `--nu-dur-media`): hover em 280ms, apertar em 16
 
 ## 9. Arquivos de base (só o agente de base edita)
 
-- `app/assets/css/tokens.css` (o bloco "A identidade nova") e `app/assets/css/base.css` (o bloco "A identidade nova": `.nu-botao`, `.nu-link-sublinhado`, `.nu-cartao-b`, `.nu-painel`, `.nu-fio`, `.nu-secao*`, `.nu-tabela`, `.nu-campo`, `.nu-pilula`)
-- `app/components/nu/`: `NuBotaoSeta`, `NuLinkSeta`, `NuPillButton`, `NuSelo`, `NuSkeleton`, `NuMais`, `NuAcordeao`, `NuFaqAccordion`, `NuSectionHeading`, `NuCtaBanner`, `NuNewsletterForm`, `NuVejaTambem`, `NuEyebrow`, `NuFollowButton`
-- os topos azuis: `app/components/leitura/LeituraTopo.vue`, `app/components/ranking/MercadoAzul.vue`, `app/components/calc/CalcPaginaAzul.vue`; o fecho `app/components/ranking/MercadoFecho.vue`
-- `app/components/calc/`: `CalcBand`, `CalcSplit`, `CalcTableCard`, `CalcFormulaCard`, `CalcMetaStrip`, `CalcPerguntas`
+- `app/assets/css/tokens.css` (os blocos "A identidade nova" e "A segunda passada") e `app/assets/css/base.css` (os blocos "A identidade nova" e "A segunda passada": `.nu-botao`, `.nu-link-sublinhado`, `.nu-cartao-b*`, `.nu-painel`, `.nu-fio`, `.nu-secao*`, `.nu-tabela*`, `.nu-tabela-rola`, `.nu-grade*`, `.nu-pares`, `.nu-grade-cartoes`, `.nu-campo*`, `.nu-check`, `.nu-slider`, `.nu-pilula*`, `.nu-prosa`, `.nu-codigo`, `.nu-kbd`, `.nu-icone`)
+- `app/components/nu/`: `NuBotaoSeta`, `NuLinkSeta`, `NuPillButton`, `NuSelo`, `NuSkeleton`, `NuMais`, `NuAcordeao`, `NuFaqAccordion`, `NuSecaoFaq`, `NuSectionHeading`, `NuCtaBanner`, `NuNewsletterForm`, `NuVejaTambem`, `NuEyebrow`, `NuFollowButton`, `NuToggle`, `NuTrilho`, `NuSegmentado`, `NuFiltro`, `NuTabelaCartao`, `NuPeMeta`, `NuCartaoLink`, `NuLinhaLink`, `NuMigalha`, `NuArtigoTopo`, `NuPassos`, `NuCodigo`, `NuFolha`, `NuBarra`, `NuLegenda`, `NuTicker`, `NuFaixaMarca`, `NuPerformanceChart`, `NuFooter`, `NuFooterAportou`, `rodape/`
+- os topos azuis: `app/components/leitura/LeituraTopo.vue`, `app/components/ranking/MercadoAzul.vue`, `app/components/calc/CalcPaginaAzul.vue` (e o bloco global `.cpa-*`); o fecho `app/components/ranking/MercadoFecho.vue`
+- `app/components/calc/`: `CalcBand`, `CalcSplit`, `CalcTableCard` (alias do `NuTabelaCartao`), `CalcFormulaCard`, `CalcMetaStrip` (desenha o `NuPeMeta`), `CalcPerguntas`
 - `app/components/ranking/tabela-mercado.css`
 - `app/components/cta/CtaConectarCarteira.vue`
-- `app/components/assinatura/AssinaturaBotao.vue`, `AssinaturaCobranca.vue`
+- `app/components/assinatura/AssinaturaCobranca.vue` (o `AssinaturaBotao.vue` foi apagado em 08/12: ninguém usava)
+- `app/components/consent/**`, `app/layouts/default.vue`, `app/utils/rodape.ts`, `app/utils/data-do-pe.ts`, `app/types/moldura.d.ts`
 
 ## 10. Como pedir uma mudança de base
 
 Resolva no seu componente (uma classe local que use os tokens) e escreva no relatório: a peça, o que falta, a tela e a foto. O agente de base junta os pedidos.
+
+## 11. Segunda passada (08/12/2026): uma língua só
+
+Os cinco auditores (calculadoras, ativo, mercado, leitura, início e telas logadas) pediram ~70 peças; elas viraram as poucas abaixo. Tudo está exposto, com os estados, em `/dev/pecas` (só no dev). Compatibilidade: as props e classes antigas seguem aceitas; onde o desenho mudou sozinho, está dito.
+
+### 11.1 Mudou sozinho (sem a página trocar nada)
+
+| Peça | O que mudou |
+|---|---|
+| `NuSelo` | é a pílula da `.nu-pilula`: m 26px/13px, p 22px/12px, raio pílula, sem letra espaçada (nem no `carvao`). Mesmas props (`tom`, `tamanho`, `ponto`, `sobre`, `corrido`, `como`) |
+| `CalcTableCard` | é o `NuTabelaCartao` com os nomes antigos. Número à direita por padrão (`alinharNumeros` não precisa mais); `accentCol` virou coluna forte em **tinta 600** (o azul saiu); a nota vai no pé do cartão; no celular é linha de lista (11.2b): `columns` aceita `{ rotulo, celular }`, `matriz` para a projeção ano a ano |
+| `CalcMetaStrip` | desenha o `NuPeMeta`: fio + legenda + "Atualizado em dd/mm/aaaa". `label` e `chips` são aceitos e **não desenham nada**; `updated` ("30 de abril de 2026") vira 30/04/2026. Novas: `atualizado`, `voltar`, `voltarRotulo`, slot (a fonte) |
+| `CalcPerguntas` | o "Perguntar à IA" saiu; o corte segue `visiveis` (era fixo em 7) |
+| `CalcPaginaAzul` | `.cpa-corpo` com 72 no fim (não encosta mais no rodapé); 1ª seção a 96; cartão da conta com a sombra do token e raio 24 / respiro 20 no celular; gráfico no `.nu-painel`; fios `--nu-cartao-fio`; hover das fichas pelo token; `.cpa-cartoes` com 2 ou 4 itens vira 2 colunas |
+| `NuTrilho` (= `NuSegmentado`) | o C5: trilho `--nu-lateral` com fio `--nu-painel-fio`, a escolhida BRANCA com `--nu-cartao-sombra` e letra carvão; m 36px/14px, p 32px/13,5px (toque de 44 garantido); no `largo` a opção nunca corta o rótulo (o trilho rola). `tom="escuro"` igual |
+| `NuFollowButton` | o ícone é sempre o sino (a prop `icon` só decide o texto padrão) |
+| `NuEyebrow`, `.nu-eyebrow` | sem caixa alta: 14px 600 em sentença, com o corte |
+| `NuSectionHeading eyebrow` | sai como `.nu-secao__rotulo` (14/600 azul, sem bandeirinha) |
+| `NuFaixaMarca`, `NuPerformanceChart` | rótulos sem caixa alta; raio do balão 16 |
+| `NuToggle` | o interruptor único (não existe `NuInterruptor`): só token, anel de foco |
+| `MercadoFecho` | respiro 32 (era 40) |
+| `CtaConectarCarteira` | cartão branco de raio 24 com a sombra do token (era a caixa creme) |
+| `tabela-mercado.css` | converge para a `.nu-tabela`: cabeçalho `--nu-tabela-cabeca`, linhas de 56 exatas, célula 15px tinta, `#` à direita, hover `--nu-row-hover`, sem letra espaçada no celular |
+| `NuFooterAportou` | títulos de coluna 14px 600 sem caixa alta; 4 colunas fixas (2 no celular); a coluna "Legal" foi para a linha do pé (mesmos links, mesma ordem, + "Preferências de cookies"); newsletter: cartão raio 24, título 30, rótulo "Toda sexta" sem caixa alta, campo escuro com o botão BRANCO |
+| `NuNewsletterForm` | prop `sobre` (`escuro` padrão: botão branco; `azul`: o de antes) |
+| `ConsentBanner`, `ConsentPreferencias` | na régua da coluna (`--nu-coluna`), fundo `--nu-page`, fio `--nu-cartao-fio`; a bandeirinha saiu |
+| Layout | rodapé por página (11.10) |
+
+### 11.2 Tabela: `NuTabelaCartao` + `.nu-tabela`
+
+Um cartão de tabela no site. Dois modos:
+
+```vue
+<!-- dados: a peça monta a tabela -->
+<NuTabelaCartao titulo="Os últimos 12 meses" apoio="Proventos por ação." :colunas="['Data com', 'Tipo', 'Valor']"
+  :linhas="linhas" :rodape="['Total', '', 'R$ 4,12']" :visiveis="12" :forte="2" nota="Fonte: B3." />
+
+<!-- a sua tabela (linha clicável, ativo com logo, variação) -->
+<NuTabelaCartao :visiveis="10" :total="itens.length" v-model:aberta="aberta" rotulo-mais="Ver as 50 ações">
+  <template #topo>pergunta · <NuFiltro … /></template>
+  <template #default="{ escondida }">
+    <table class="nu-tabela nu-tabela--presa">
+      <thead><tr><th scope="col" class="nu-tabela__pos">#</th><th scope="col">Ativo</th><th scope="col" class="nu-tabela__num">DY</th><th scope="col" class="nu-tabela__num">Dia</th></tr></thead>
+      <tbody>
+        <tr v-for="(l, i) in itens" v-show="!escondida(i)" :key="l.t" class="nu-tabela__clicavel">
+          <td class="nu-tabela__pos">{{ i + 1 }}</td>
+          <th scope="row"><NuxtLink :to="`/asset/${l.t}`" class="nu-tabela__ativo nu-tabela__esticado"><NuAssetLogo … :size="32" /><span class="nu-tabela__ativo-texto"><span class="nu-tabela__ativo-nome">{{ l.nome }}</span><span class="nu-tabela__ativo-codigo">{{ l.t }}</span></span></NuxtLink></th>
+          <td class="nu-tabela__num nu-tabela__principal">{{ l.dy }}<span class="nu-tabela__sub">pago em 20/11</span></td>
+          <td class="nu-tabela__num nu-tabela__var--alta">+1,39%</td>
+        </tr>
+      </tbody>
+    </table>
+  </template>
+  <template #pe>Ações. Atualizado depois de cada pregão.</template>
+</NuTabelaCartao>
+```
+
+Props: `titulo`, `apoio`, `tituloTag` (h2 · **h3** · h4 · p), `nota`, `colunas` (texto ou `{ rotulo, num?, forte?, celular?, rotuloCel? }`, ver 11.2b), `linhas`, `rodape`, `numeros` (`'auto'` padrão: coluna em que toda célula começa com número ou R$ vai à direita; `true`; `false`), `forte` (índice, tinta 600), `destaque` (índice, fundo azul claro), `visiveis`, `total` (modo 2), `aberta` (v-model), `mais` (o botão "Ver os N", padrão sim), `rotuloMais`, `rotuloMenos`, `densa` (48), `presa` (padrão sim; só entre 641 e 760), `matriz` (11.2b), `solto` (sem cartão: dentro de sanfona), `carregando` (esqueleto 44/56 ou 48), `linhasEsqueleto`, `colunasEsqueleto`, `ocupada` (troca de filtro: esmaece, aria-busy), `cartoesNoCelular` (o `cards-mobile` de antes; até 640, para tabela de texto), `rotuloTabela`, `contexto` (o chip do chat por linha, modo 1). Slots: `topo`, `acao` (à direita do título), default (`{ escondida }`), `pe`. **As linhas escondidas continuam no HTML** (`v-show`).
+
+Classes (`base.css`), além das de antes (`__num`, `__fraco`, `__marcada`, `caption`):
+`.nu-tabela__pos` (#, 13 cinza, à direita, 44px) · `.nu-tabela__ativo` + `__ativo-texto`, `__ativo-nome`, `__ativo-codigo` · `.nu-tabela__principal` (16/600) · `.nu-tabela__sub` (2ª linha 13 cinza) · `.nu-tabela__var--alta|--queda|--zero` (**variação é texto colorido, nunca selo cheio**) · `.nu-tabela__links` · `.nu-tabela__destaque` · `.nu-tabela__tom--alta-1|2|3`, `--queda-1|2|3`, `--zero`, `--atencao` (calor) · `tr.nu-tabela__clicavel` + `.nu-tabela__esticado` (o link da linha cobre a linha) · `tr.nu-tabela__grupo` (o dia da agenda, 40px creme) · `tfoot` / `tr.nu-tabela__total` (soma em 600) · `.nu-tabela__barra > i` (110×4) · `.nu-tabela--densa` (48) · `.nu-tabela--rente` (sem respiro das pontas) · `.nu-tabela--p` (densa + rente: chat, avisos) · `.nu-tabela--chave-valor` (rótulo `th scope=row` cinza, valor à direita) · `.nu-tabela--presa` ou `.nu-tabela__presa` (1ª coluna presa entre 641 e 760; no celular só na matriz) · `.nu-tabela--matriz` · `.nu-tabela__so-desk` · `.nu-tabela__so-cel` · `.nu-tabela__elastica` · `.nu-tabela__quebra` (11.2b) · `.nu-tabela-rola` (invólucro que rola com sombra de borda; ponha `tabindex="0" role="region" aria-label`).
+
+Sem `<table>` (linhas que são botão, a `K1Tabela`): `.nu-grade` com `--nu-grade-colunas`, `.nu-grade__cabeca`, `__grupo`, `__linha` (button; `--marcada` ou `aria-current="true"` = creme + 3px cobalto), `__num`; use `role="table"/"row"/"cell"`.
+Pares rótulo/valor (a ficha, os Números da PETR4, o `dl` do Tesouro): `<dl class="nu-pares">` com `<div><dt/><dd/></div>`; `--compacta` (40), `--2` (duas colunas), `.nu-pares__total`.
+`MercadoEsqueleto`: use `<NuTabelaCartao carregando :linhas-esqueleto="10" :colunas-esqueleto="5" />`.
+
+### 11.2b A tabela no celular (≤ 640): linha de lista, não planilha
+
+No celular uma tabela é uma **lista do iPhone**: à esquerda quem é (o ativo: nome em cima, código embaixo, com reticências; ou o rótulo da linha: a data, o título do Tesouro em até duas linhas); **à direita, sempre inteira, a métrica principal**, e embaixo dela, em cinza 13px, uma segunda informação (variação, preço, data do pregão, "pago em 21 dez 2026"). **Nada rola de lado.** O cabeçalho mostra só os rótulos das colunas que ficaram; o conteúdo fica a 16 da borda do cartão. Medido em 390 com playwright em todas as rotas de tabela: `scrollWidth = clientWidth` e folga ≥ 16 à direita (a tabela de medidas está no relatório de 08/12).
+
+Como marcar (o dado continua no HTML do servidor; esconder é CSS):
+
+| Papel da coluna | Na sua `<table>` (modo 2) | No `NuTabelaCartao` com dados (modo 1) / `CalcTableCard` |
+|---|---|---|
+| **o rótulo da linha** (encolhe, reticências) | `<th scope="row">` (é a elástica sozinho); se a 1ª coluna é `td`, `.nu-tabela__elastica` | a 1ª coluna |
+| **a métrica principal** (à direita, inteira) | `td.nu-tabela__num.nu-tabela__principal` | a coluna que fica |
+| **a segunda linha** (dobra) | na célula de cima: `<span class="nu-tabela__sub nu-tabela__so-cel">…</span>`; a coluna de origem leva `.nu-tabela__so-desk` (no `th` e no `td`) | `{ rotulo, celular: n, rotuloCel: 'pago em' }`: o valor desce para a 2ª linha da coluna `n` |
+| **só no computador** | `.nu-tabela__so-desk` no `th` e no `td` | `{ rotulo, celular: 'some' }` |
+| número que pode quebrar | `.nu-tabela__quebra` | (não) |
+| ação no fim (o sino da agenda) | fica, coluna estreita com 16 de respiro | (não) |
+
+Regra prática: uma métrica à direita, no máximo uma segunda linha de cada lado; o resto vai para `so-desk`. Links de linha ("Dividendos · Ativo") saem no celular: o link do ativo cobre a linha.
+
+**Quando rolar (`matriz`)**: só quando a tabela é uma matriz em que todas as colunas importam e nenhuma dá para dobrar: a projeção ano a ano (juros compostos, "R$ 500 por mês"), o cenário × prazo do quanto rende, o mapa de calor do benchmark. Marque `matriz` no `NuTabelaCartao` (ou `CalcTableCard`) **e** `.nu-tabela--matriz` na sua `<table>`: no celular ela rola dentro do cartão com a 1ª coluna presa e um véu branco na borda direita (some quando a rolagem chega ao fim). Dimensione as colunas para o estado inicial mostrar colunas inteiras.
+**Tabela de texto** (metodologia, juros simples × compostos): `cartoesNoCelular`, um cartão por linha com o rótulo acima do valor.
+**Comparativo de marcas** (o MCP: pergunta × 4 respostas): no celular cada linha vira um bloco, a pergunta em cima e as respostas numa fileira de 4 com o rótulo de cada uma (`data-rotulo` + `td::before`), a coluna destaque no azul claro; nada rola (`pages/mcp.vue`).
+
+Não faça: rolagem lateral em ranking, agenda, lista de dividendos, FIIs, JCP, setores, Tesouro, preço teto, movimentações (todas são lista); `min-width` local em tabela de lista (a base zera com `!important` no celular); `position: sticky` local na 1ª coluna (era o "ativo preso" de antes: a base só prende na matriz); negrito na data: o `th scope="row"` é 500 (600 só no nome de ativo e na soma).
+
+### 11.3 Pé de conteúdo: `NuPeMeta`
+
+O único pé e a única nota de fonte/aviso do site (o pedido `NuFonte`/`NuRodapeFonte`). Fio `--nu-cream-line`, 24 até o texto, 13,5px cinza; a fonte à esquerda (até 720), "Atualizado em dd/mm/aaaa" à direita, alinhados pela base; no celular empilha.
+
+```vue
+<NuPeMeta :atualizado="lastUpdated" voltar="/calculadora/quanto-investir" voltar-rotulo="Calculadora de aporte mensal">
+  Cálculos baseados na regra dos 4%. Fontes: <a href="…">Banco Central</a>.
+</NuPeMeta>
+<NuPeMeta :fontes="['Cotação: B3, pregão de 07/12/2026.', 'Proventos: avisos da B3.']" aviso fim regua />
+<NuPeMeta quieto>Ações. Atualizado depois de cada pregão.</NuPeMeta>
+```
+
+Props: `atualizado` (Date, ISO, "30/04/2026" ou "30 de abril de 2026"), `prefixo` ("Atualizado em"; "Preços do pregão de"), `fontes` (uma por linha), `aviso` (true = "Conteúdo educativo. Não é recomendação de compra ou venda." numa linha própria; ou o seu texto), `voltar` + `voltarRotulo`, `links` (`{ rotulo, to }[]`, sublinhados), `quieto` (sem fio, sem margem), `regua` (põe `padding-inline: var(--nu-coluna)`), `fim` (72 até o rodapé escuro), `como` (div; `footer`). Margem de cima 48 (a sua classe vence). Nas calculadoras, a metodologia (o `ap__eeat`, o `.cpa-nota`) desce para o slot do pé.
+
+### 11.4 Cartão que é link: `NuCartaoLink`, `.nu-cartao-b--link`, `.nu-grade-cartoes`
+
+```vue
+<ul class="nu-grade-cartoes">
+  <li v-for="c in outras" :key="c.to"><NuCartaoLink :to="c.to" :titulo="c.titulo" :texto="c.texto" tag="h3" /></li>
+</ul>
+```
+
+`NuCartaoLink`: `to`/`href`, `titulo`, `texto` (ou `sub`), `tag` (**span** padrão; passe `h3` onde já era H3), `tamanho` (`m` padrão: raio 16, 20×22, título 17; `p`: 16×18, título 15), `acao` ("Abrir" azul com a seta no pé; sem ela, o chevron à direita), `externo`. Slots `icone`, default. Hover sobe 2px com `--nu-cartao-sombra-hover`, seta anda 3px, foco no anel.
+`.nu-grade-cartoes`: as colunas seguem o número de itens (1, 2, 3 numa linha; 4 em 2×2; 5–6 em 3; 7–8 em 4; 9+ em 3); 2 colunas abaixo de 1024, 1 abaixo de 640 (também o `--2`; o corte de 640 perdia para o de 1024 por especificidade até 08/12); vão 12 (16 no celular); `margin: 0` (o vão vem do `.nu-secao__cabeca`). `--2` força 2; `--p` = quantos couberem (240 mín., para cenários).
+À mão: `.nu-cartao-b .nu-cartao-b--link` (+ `.nu-cartao-b__seta` no svg de 18px).
+
+### 11.5 Veja também: `NuVejaTambem` + `NuLinhaLink`
+
+```vue
+<NuVejaTambem forma="grade" titulo="Outros rankings" nivel="h2" :itens="[{ titulo, texto, to }]" />
+<NuVejaTambem forma="linha" :itens="[{ titulo: 'Juros compostos', to: '/calculadora/juros-compostos' }]" />
+<NuVejaTambem forma="lista" :links="veja" :visiveis="6" :colunas="2" />
+<NuVejaTambem :links="veja" />   <!-- sem forma e com links: a lista de antes (AtivoVejaTambem), igual -->
+```
+
+Props: `itens` (`{ titulo, texto?, to, icone? }`), `links` (formato antigo), `forma` (grade · linha · lista), `titulo` ("Veja também"), `nivel` (**p** padrão; `h2`/`h3` onde o título é de SEO), `dek`, `visiveis` e `colunas` (lista; com `nivel="h2"` o título sai no tamanho de seção, `.nu-secao__titulo` 30/24, como na grade), `tag` (do título de cada cartão na grade), `regua` (padrão sim: margem da coluna e respiro de bloco; `false` dentro de uma seção que já tem a régua; o `.cpa-corpo` já anula a margem).
+`NuLinhaLink`: `to`, `rotulo`, `apoio`, `icone` (calc · cal · sobe · barras · papel; traço de 16px sem quadradinho), `auto` (escolhe pelo destino), slot `icone` (logo). 52px, fio em cima; empilhe num `<ul>`.
+
+### 11.6 Seletores: `NuSegmentado` (= `NuTrilho`) e `NuFiltro`
+
+- **Segmentado** para modo, período, aba e valores prontos de calculadora: `<NuSegmentado v-model="modo" :opcoes="[{ valor, rotulo, contagem? }]" rotulo="Ver por" tamanho="m|p" />` (API do `NuTrilho`: `tom`, `largo`, `papel="tablist"`, `idBase`, `ocupado`). Rola de lado quando não cabe.
+- **Filtro** para filtrar uma lista (Todos · Ações · FIIs), atalhos (papéis populares, "E se…", atalhos do slider) e a fileira de rankings: `<NuFiltro v-model="f" :opcoes="[{ valor, rotulo, contagem?, to?, desabilitada? }]" rotulo="Tipo" />`; `como="link"` (com `to`; a atual leva `aria-current="page"`); sem `v-model` (`modelValue` null) nenhuma acende (atalhos) e o evento `escolher` avisa; `rola` (padrão: no celular rola e sangra até a borda); slot `fim`. À mão: `.nu-pilula.nu-pilula--contorno` (32px; `aria-pressed="true"`, `aria-current="page"` ou `--ativa` = carvão).
+
+### 11.7 Sanfona e FAQ
+
+- `NuAcordeao`: novas `nivel` (h2 · h3 · h4 · p, o mesmo que `como`), `sub` (ou slot `sub`: a linha cinza de 14px), `cartao` (o item num cartão branco, raio 24, 4×28). O "+" é sempre o `NuMais` (creme, 32).
+- `NuFaqAccordion`: novas `visiveis` + `abertas` (as outras perguntas ficam no HTML, escondidas), `nivelPergunta` (div · h3 · h4). Link dentro da resposta: `{ q, a, link: { texto, to } }` (o trecho `link.texto` de `a` vira link; o FAQPage leva o texto igual). Pergunta sempre 18/600: **não repinte por `:deep`**.
+- `NuSecaoFaq` (a seção de perguntas do site; troca os cinco formatos):
+  ```vue
+  <NuSecaoFaq titulo="Perguntas frequentes" dek="…" :itens="faq" :visiveis="7" lado />
+  ```
+  Props: `titulo` (ou slot), `tag` (h2 · h3), `dek` (ou slot), `rotulo`, `itens`, `visiveis` ("Ver as N perguntas" com `aria-expanded`), `lado` (título à esquerda 320px no computador, como as calculadoras), `schema`, `regua`, `primeira` (96 em cima), `nivelPergunta`. **Sem botão de conversa** em nenhuma peça (as perguntas prontas vão em `useChatDaPagina`).
+
+### 11.8 Fechos
+
+- `MercadoFecho` (o fecho de toda página: mercado, tese, MCP, como funciona): novas `rotulo` (`eyebrow` segue), `link` (`secondary` segue), `aviso` (13px cinza), `variante` do botão (`azul` · `carvao` quando a tela já tem o seu azul), slot `lado` (logos). Respiro 32. Desde 08/12: a chamada pode ser uma ação, `{ label, acao: () => … }` (botão, não destino: a simulação usa para "Gerar resumo" e "Gerar PDF"), `tituloTag` (h2 · h3 · p, quando a frase não é título de SEO) e `respiro="bloco"` (72 em cima, nada embaixo, nas telas de dados).
+  ```vue
+  <MercadoFecho rotulo="Teses" :primary="{ label: 'Ver as teses', to: '/teses' }" :link="{ label: 'Como estudamos', to: '/metodologia' }" aviso="Tese é estudo, não recomendação.">
+    <template #title>…</template><template #subtitle>…</template>
+  </MercadoFecho>
+  ```
+- `NuCtaBanner variante="quieta"`: sem a pílula azul; "Abrir" em azul de texto com a seta (o cartão inteiro segue sendo o link).
+- `CtaConectarCarteira`: já é o cartão branco; API igual.
+
+### 11.9 Campos
+
+`.nu-campo` (48) · `.nu-campo--p` (40, alinha com `.nu-botao--p`) · `.nu-campo--area` (raio 20, 140 de altura) · `.nu-campo--select` (no `<select>`: o chevron da base) · `[readonly]` / `.nu-campo--leitura` (painel creme, sem hover) · `:disabled` · moeda: `<label class="nu-campo-moeda"><span class="nu-campo-moeda__prefixo">R$</span><input class="nu-campo" …></label>` · `.nu-check` (checkbox 22, marcado cobalto) · interruptor: `NuToggle` · `<input type="range" class="nu-slider" :style="{ '--nu-slider-p': pct + '%' }">` (o preenchido em cobalto até o valor; no Firefox vem sozinho).
+
+### 11.10 Rodapé por página
+
+`definePageMeta({ rodape: 'enxuto' })` (só a linha legal sobre o creme: ©, CNPJ, Privacidade, Cookies, Termos, Preferências de cookies) ou `rodape: false`. Sem declarar, vale a rota (`utils/rodape.ts`, `rodapeDaPagina`): `/conversa` e `/assinar` (que tem o pé próprio) sem rodapé; `/carteira`, `/conta`, `/avisos`, `/simulacao`, `/dev/carteira-k1` enxuto; o resto completo. `<NuFooter variante="enxuto" />` também existe solto.
+
+### 11.11 Leitura
+
+- `.nu-prosa`: a coluna de artigo (720, `--nu-fs-prosa` 17/1,65 `--nu-gray-3`); `h2` na escala da seção (56 em cima), `h3` 20/600, listas com marcador cinza, links com o sublinhado `--nu-blue-soft`, `code`, `hr`, figura/cartão filho a 28. **Não muda o texto nem o nível dos títulos**: só a forma.
+- `NuMigalha`: `:itens="[{ rotulo, to? }]"` (ou `:crumbs` no formato `{ name, path }`), `sobre="creme|azul"`; chevron 14px; o último é a página (`aria-current`). Serve no `#linha-topo` do `NuAzul` (o pedido `NuAzulTrilha`). O `NuTrilha` de antes continua existindo (CalcPaginaAzul, preço teto); página nova usa a `NuMigalha`.
+- `NuArtigoTopo`: `migalha`, `titulo` (o `h1`, em `--nu-fs-artigo`), `dek`, `meta` ("Atualizado em… · 13 min de leitura"), `regua`; slots `titulo`, `dek`, `autor`, `lado`. Fecha com o `.nu-fio` na régua.
+- `NuPassos`: `:passos="[{ titulo?, texto? }]"`, `ativo` (índice cobalto com halo), `direcao` (vertical · horizontal), `tag` (span · h3 · h4), `html` (texto com `<strong>`), slot `passo`. Desenho da `AssinaturaCobranca`, ponto de 28 com o número. Substitui o `NuStepsTimeline`.
+- `NuCodigo`: `linhas`, `rotulo`, `copiar` ("Copiar" → "Copiado"), `texto`. Uma linha que rola, nunca quebra o host. No texto: `.nu-codigo`.
+- `.nu-kbd` (tecla 22px), `.nu-kbd--sobre-azul`.
+- Tokens: `--nu-fs-artigo` (34 a 52), `--nu-fs-prosa` (17), `--nu-prosa-w` (720), `--nu-fs-legenda` (13,5).
+
+### 11.12 Outras peças
+
+- `NuFolha` (casca de modal): `v-model:aberta`, `titulo` (h2 30px; ou slot), `apoio`, `largura` (640), `fecharNoVeu`; slots default e `pe`. Foco preso, Esc, rola por dentro; no celular é a folha do pé. Só no cliente (Teleport).
+- `NuBarra`: `valor`, `maximo`, `tom` (carvao 55% · azul · ambar · verde), `altura` (6), `largura`, `fatias` (`{ valor, cor, rotulo }`, a barra segmentada), `rotulo` (role="img").
+- `NuLegenda`: `:itens="[{ rotulo, cor, valor?, traco?: 'cheio'|'tracejado'|'pontilhado' }]"`, `sobre`.
+- `NuTicker`: `codigo`, `to`, `tom` (carvao · neutro · alta ▲ · queda ▼), `tamanho` (m 24 · p 20). O "+5" é `tom="neutro"`.
+- `NuBotaoSeta`: slot `icone` (18px antes do rótulo; use com `sem-seta`).
+- `.nu-icone` (40px, raio 8; `--azul`, `--verde`), `.nu-secao__rotulo--cinza`, `.nu-secao__mais--p` (14px), `.nu-pilula--carvao`.
+- Tokens novos: `--nu-cartao-sombra-hover`, `--nu-azul-sombra-logo`, `--nu-kbd-sobre-azul`, `--nu-tabela-sombra-borda`, a escala do calor `--nu-escala-alta-1/2/3`, `--nu-escala-queda-1/2/3`, `--nu-escala-zero` (a letra carvão lê em todos). Em 08/12 a escala desceu um degrau (o passo 1 sumia sobre o creme do benchmark): alta `#D4EDDB · #B5DFC1 · #91CFA3`, queda `#F8E2DD · #F2C9C1 · #EAADA1`.
+
+### 11.13 Respiro vertical (a regra)
+
+| Onde | Token | Computador / celular |
+|---|---|---|
+| do topo (azul ou artigo) à 1ª seção | `--nu-respiro-topo` (`.nu-secao--primeira`) | 96 / 56 |
+| entre seções de leitura, calculadora, institucional | `--nu-respiro-secao` (`.nu-secao`) | 112 / 64 |
+| entre blocos de páginas de dados (mercado, ativo, carteira) | `--nu-respiro-bloco` (`.nu-secao--bloco`) | 72 / 48 |
+| do último bloco ao rodapé escuro | `--nu-respiro-pe` (`.nu-fim-do-corpo`, `NuPeMeta fim`) | 72 / 56 |
+| título → conteúdo | `--nu-respiro-titulo` | 20 |
+
+### 11.14 O que não entrou (e o que fazer)
+
+- **Selo cheio de variação** em tabela: não. Texto colorido (`.nu-tabela__var--*`).
+- **`NuFaqAccordion icone="seta"`**: recusado; um "+" só.
+- **Linha empilhada de duas fileiras no celular** (`empilha`): recusado como peça própria. Desde 08/12 a linha de lista (11.2b) faz o papel: a 2ª linha de cada lado é o `.nu-tabela__sub`; a rolagem com a 1ª coluna presa ficou só para a matriz.
+- **`NuBarrasAno`**, **`NuNumerosLinha`**, **`NuAutor`**, **`NuStatCard`/`NuTickerChip`** e o resto das peças que só uma área usa: faça local, com os tokens (ou refaça a peça de `nu/` que só a sua área usa, fora da seção 9).
+- **Props no `NuAzul` para o `K1Azul`**: falta a lista; mande-a no relatório.
+- **Topo azul do título do Tesouro**: monte com `NuAzul` + `NuAzulNumero` + `NuMigalha sobre="azul"` (como o `TopoAzul`); não há variante nova.

@@ -229,8 +229,8 @@ test('um pedido só do motor: a /carteira provê o futuro e a seção dos 5 anos
   assert.match(dado, /export function proverCarteiraFuturo\(\): FuturoDaCarteira \{\n  const f = criarCarteiraFuturo\(\)\n  provide\(CHAVE_DO_FUTURO, f\)/)
   assert.match(dado, /export function useCarteiraFuturo\(\): FuturoDaCarteira \{\n  return inject\(CHAVE_DO_FUTURO, null\) \?\? criarCarteiraFuturo\(\)/)
   assert.equal((dado.match(/onMounted\(carregar\)/g) ?? []).length, 1)
-  const pagina = ler('app/components/carteira/visao/CarteiraVisao.vue')
-  assert.match(pagina, /if \(!mock\.value\) proverCarteiraFuturo\(\)/)
+  const pagina = ler('app/components/carteira/k1/K1Carteira.vue')
+  assert.match(pagina, /if \(!props\.mock\) proverCarteiraFuturo\(\)/)
   assert.match(ler('app/components/carteira/CarteiraFuturo.vue'), /= useCarteiraFuturo\(\)/)
 })
 

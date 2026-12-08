@@ -42,11 +42,11 @@ usePageSeo({
       :lead="`Classificação do cadastro de ativos em ${SETORES_LISTA_DATA_PT}. Entra segmento com pelo menos cinco empresas, uma classe por empresa. A lista não é recomendação.`"
     />
 
-    <section class="szh__grade-wrap">
-      <p class="szh__fonte">
+    <section class="szh__grade-wrap nu-secao--primeira">
+      <NuPeMeta quieto class="szh__fonte">
         Contagens do cadastro de {{ SETORES_LISTA_DATA_PT }} (campo industry_category). O setor amplo continua em
         <NuxtLink to="/setor">/setor</NuxtLink>.
-      </p>
+      </NuPeMeta>
       <div v-revelar="{ alvo: 'filhos', passo: 60 }" class="szh__grade">
         <NuxtLink v-for="s in SETORES_LISTA" :key="s.slug" :to="`/setores/${s.slug}`" class="szh__card">
           <div class="szh__card-top">
@@ -71,14 +71,9 @@ usePageSeo({
 </template>
 
 <style scoped>
-.szh__grade-wrap { padding: 40px var(--nu-coluna) 16px; }
-.szh__fonte {
-  margin: 0 0 16px;
-  max-width: 68ch;
-  color: var(--nu-gray-3);
-  font-size: 15px;
-  line-height: 1.5;
-}
+/* segunda passada (08/12/2026): a 1ª seção a um respiro de topo do azul; a fonte é o NuPeMeta quieto */
+.szh__grade-wrap { padding: 0 var(--nu-coluna); }
+.szh__fonte { margin: 0 0 var(--nu-respiro-titulo); }
 .szh__fonte a {
   color: var(--nu-blue-text);
   font-weight: var(--nu-w-medio);

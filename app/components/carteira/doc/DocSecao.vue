@@ -15,9 +15,9 @@ defineProps<{ titulo: string; idTitulo: string }>()
 </template>
 
 <style scoped>
-.dsc { position: relative; padding: var(--cvi-v, 56px) var(--cvi-g, 32px); container: secao / inline-size; scroll-margin-top: calc(var(--nuh-h, 76px) + 56px); }
-.dsc::before { content: ''; position: absolute; top: 0; left: var(--cvi-g, 32px); right: var(--cvi-g, 32px); height: 1px; background: var(--nu-line-2); }
-.dsc__t { margin: 0; color: var(--nu-ink); font-size: 26px; line-height: 1.2; font-weight: var(--nu-w-display); letter-spacing: -0.02em; }
-.dsc__frase { margin: 14px 0 0; max-width: 820px; color: var(--nu-ink); font-size: 17.5px; font-weight: 400; line-height: 1.7; font-variant-numeric: tabular-nums; }
-.dsc__corpo { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
+/* uma seção dentro da sanfona da carteira: título de bloco 20/600, a frase em 15 cinza, o conteúdo a 20 */
+.dsc { position: relative; padding: 24px 0 0; container: secao / inline-size; scroll-margin-top: 56px; }
+.dsc__t { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); line-height: 1.3; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; }
+.dsc__frase { margin: 8px 0 0; max-width: 760px; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.6; font-variant-numeric: tabular-nums; }
+.dsc__corpo { display: flex; flex-direction: column; gap: 12px; margin-top: var(--nu-respiro-titulo, 20px); }
 </style>

@@ -276,20 +276,18 @@ const sugestoesDoAzul = [
     <template #grafico>
       <div class="irj__quadro">
         <h3 class="irj__quadro-titulo">O que fica e o que é retido</h3>
-        <div class="irj__dupla">
-          <dl class="irj__campos">
-            <div class="irj__campo irj__campo--nome"><dt>Dividendos</dt><dd /></div>
-            <div class="irj__campo"><dt>Bruto</dt><dd>{{ dinheiroFmt(resultado.dividendos.bruto) }}</dd></div>
-            <div class="irj__campo"><dt>Retenção</dt><dd>{{ dinheiroFmt(resultado.dividendos.retencao) }}</dd></div>
-            <div class="irj__campo"><dt>Líquido</dt><dd>{{ dinheiroFmt(resultado.dividendos.liquido) }}</dd></div>
-          </dl>
-          <dl class="irj__campos">
-            <div class="irj__campo irj__campo--nome"><dt>JCP</dt><dd>17,5%</dd></div>
-            <div class="irj__campo"><dt>Bruto</dt><dd>{{ dinheiroFmt(resultado.jcp.bruto) }}</dd></div>
-            <div class="irj__campo"><dt>Retenção</dt><dd>{{ dinheiroFmt(resultado.jcp.retencao) }}</dd></div>
-            <div class="irj__campo"><dt>Líquido</dt><dd>{{ dinheiroFmt(resultado.jcp.liquido) }}</dd></div>
-          </dl>
-        </div>
+        <!-- segunda passada (08/12/2026): uma tabela só no painel (eram duas caixas
+             brancas de fio tracejado dentro do painel creme) -->
+        <table class="nu-tabela nu-tabela--p irj__tabela">
+          <thead>
+            <tr><th scope="col"><span class="nu-sr-only">Valor</span></th><th scope="col" class="nu-tabela__num">Dividendos</th><th scope="col" class="nu-tabela__num">JCP 17,5%</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Bruto</th><td class="nu-tabela__num">{{ dinheiroFmt(resultado.dividendos.bruto) }}</td><td class="nu-tabela__num">{{ dinheiroFmt(resultado.jcp.bruto) }}</td></tr>
+            <tr><th scope="row">Retenção</th><td class="nu-tabela__num">{{ dinheiroFmt(resultado.dividendos.retencao) }}</td><td class="nu-tabela__num">{{ dinheiroFmt(resultado.jcp.retencao) }}</td></tr>
+            <tr class="nu-tabela__total"><th scope="row">Líquido</th><td class="nu-tabela__num">{{ dinheiroFmt(resultado.dividendos.liquido) }}</td><td class="nu-tabela__num">{{ dinheiroFmt(resultado.jcp.liquido) }}</td></tr>
+          </tbody>
+        </table>
       </div>
     </template>
 
@@ -337,20 +335,12 @@ const sugestoesDoAzul = [
       </div>
       <p v-else-if="estado === 'formato'" class="irj__nota irj__nota--solta">Esse código não tem o formato de um ticker da B3.</p>
 
-      <div class="irj__links">
-        <NuxtLink to="/jcp" class="irj__link">
-          <span class="irj__link-titulo">JCP</span>
-          <span class="irj__link-texto">O que são os juros sobre capital próprio e por que o imposto já sai na fonte.</span>
-        </NuxtLink>
-        <NuxtLink :to="dividendosHref" class="irj__link">
-          <span class="irj__link-titulo">Dividendos de {{ ticker || 'PETR4' }}</span>
-          <span class="irj__link-texto">Histórico, data com e o valor por ação na página de proventos.</span>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/imposto-renda" class="irj__link">
-          <span class="irj__link-titulo">IR sobre ações</span>
-          <span class="irj__link-texto">Swing trade, day trade e o DARF da venda. Outra conta, outra regra.</span>
-        </NuxtLink>
-      </div>
+      <!-- os três caminhos em linhas com fio (eram três cartões com sombra dentro do cartão) -->
+      <ul class="irj__links">
+        <li><NuLinhaLink to="/jcp" rotulo="JCP" apoio="O que são os juros sobre capital próprio e por que o imposto já sai na fonte." icone="papel" /></li>
+        <li><NuLinhaLink :to="dividendosHref" :rotulo="`Dividendos de ${ticker || 'PETR4'}`" apoio="Histórico, data com e o valor por ação na página de proventos." icone="cal" /></li>
+        <li><NuLinhaLink to="/calculadora/imposto-renda" rotulo="IR sobre ações" apoio="Swing trade, day trade e o DARF da venda. Outra conta, outra regra." icone="calc" /></li>
+      </ul>
       <p class="irj__fontes">
         {{ TEXTO_ALIQUOTA_JCP }}
         Fonte:
@@ -373,21 +363,14 @@ const sugestoesDoAzul = [
 .irj__ticker:focus { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 .irj__ticker::placeholder { color: color-mix(in srgb, var(--nu-blue-text) 45%, transparent); text-transform: none; }
 
-.irj__quadro { padding: 12px 12px 10px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
-.irj__quadro-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: -0.02em; }
-.irj__dupla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 10px; }
-.irj__campos { margin: 0; padding: 2px 12px; border-radius: var(--nu-r-tile); background: var(--nu-white); }
-.irj__campo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; padding: 5px 0; border-top: 1px dashed var(--nu-line); }
-.irj__campo dt, .irj__campo dd { min-width: 0; }
-.irj__campo:first-child { border-top: 0; }
-.irj__campo dt { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
-.irj__campo dd { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-forte); text-align: right; font-variant-numeric: tabular-nums; }
-.irj__campo--nome dt { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
-.irj__campo--total {
-  margin-top: 8px; padding: 2px 2px 0; border-top: 0;
-  color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte);
-}
-.irj__campo--total strong { font-variant-numeric: tabular-nums; }
+/* o #grafico do CalcPaginaAzul já é o .nu-painel: o quadro não desenha outro por dentro */
+.irj__quadro { padding: 4px 2px 0; }
+.irj__quadro-titulo { margin: 0; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; }
+.irj__tabela { margin-top: 6px; }
+.irj__tabela :is(th, td) { background: transparent; }
+.irj__tabela thead th { background: transparent; border-bottom-color: var(--nu-painel-fio); }
+.irj__tabela tbody :is(th, td) { border-top-color: var(--nu-painel-fio); }
+.irj__tabela tbody th { color: var(--nu-gray); font-weight: var(--nu-w-texto); }
 .irj__nota { margin: 12px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.55; }
 .irj__nota--solta { margin-top: 18px; }
 .irj__preencher {
@@ -403,31 +386,17 @@ const sugestoesDoAzul = [
 .irj__avisos { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .irj__aviso {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px;
-  padding: 12px 14px; border-radius: var(--nu-r-tile); background: var(--nu-white); box-shadow: var(--nu-shadow-branco);
+  padding: 12px 14px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
 }
 .irj__aviso-nome { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-forte); min-width: 0; }
 .irj__aviso-valor { color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
 
-.irj__links {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-  gap: 12px; margin-top: 22px;
-}
-.irj__link {
-  display: flex; flex-direction: column; gap: 4px; min-width: 0;
-  padding: 16px 18px; border-radius: var(--nu-r-tile); background: var(--nu-white); box-shadow: var(--nu-shadow-branco);
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida);
-}
-.irj__link:hover { transform: translateY(-2px); }
-.irj__link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.irj__link-titulo { color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); }
-.irj__link-texto { color: var(--nu-gray-2); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.45; }
+.irj__links { list-style: none; margin: 22px 0 0; padding: 0; }
 .irj__fontes { margin: 16px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55; }
 .irj__fontes a { color: var(--nu-blue-text); font-weight: var(--nu-w-medio); text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 640px) {
-  .irj__quadro { padding: 16px; }
-  .irj__campos { padding: 2px 12px; }
-  .irj__campo { gap: 10px; }
+  .irj__quadro { padding: 0; }
   .irj__aviso-valor { text-align: left; }
 }
 </style>

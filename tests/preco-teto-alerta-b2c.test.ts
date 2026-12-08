@@ -70,6 +70,7 @@ test('o banner final do hub abre o quiz, no mesmo padrão do topo', () => {
   // site novo (07/12/2026, ZPrecoTeto): o alerta numa linha no azul, com o número
   // que está grande (a média, por padrão); a newsletter mais embaixo, sem o alerta
   assert.match(hub, /<CalcCapturaTeto :ticker="activeTicker" :alvo="destaque\.disponivel \? destaque\.valor : null" :newsletter="false" linha \/>/)
-  assert.match(hub, /<CalcCapturaTeto :ticker="activeTicker" :alvo="null" :alerta="false"/)
+  // segunda passada (08/12/2026): a newsletter repetida do corpo saiu (o rodapé já tem a mesma)
+  assert.doesNotMatch(hub, /<CalcCapturaTeto :ticker="activeTicker" :alvo="null" :alerta="false"/)
   assert.doesNotMatch(hub, /de=preco-teto-resultado/)
 })

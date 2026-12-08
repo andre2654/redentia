@@ -247,20 +247,12 @@ if (data.value) {
 
       <section class="cpa-secao cpa-fim">
         <h2 class="cpa-h2">Continue a leitura.</h2>
-        <div class="cpa-cartoes">
-          <NuxtLink :to="`/dividendos/${ticker}`" class="cpa-cartao">
-            <h3 class="cpa-cartao__titulo">Dividendos de {{ ticker }}</h3>
-            <p class="cpa-cartao__sub">Histórico, datas e o dividend yield na página de proventos.</p>
-            <span class="qr-page__link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-          </NuxtLink>
-          <NuxtLink :to="`/asset/${ticker}`" class="cpa-cartao">
-            <h3 class="cpa-cartao__titulo">Página de {{ ticker }}</h3>
-            <p class="cpa-cartao__sub">Cotação, fundamentos e o histórico de proventos no ativo.</p>
-            <span class="qr-page__link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes">
+          <li><NuCartaoLink :to="`/dividendos/${ticker}`" :titulo="`Dividendos de ${ticker}`" texto="Histórico, datas e o dividend yield na página de proventos." tag="h3" acao="Abrir" /></li>
+          <li><NuCartaoLink :to="`/asset/${ticker}`" :titulo="`Página de ${ticker}`" texto="Cotação, fundamentos e o histórico de proventos no ativo." tag="h3" acao="Abrir" /></li>
+        </ul>
       </section>
-      <NuVejaTambem :links="veja" class="cpa-fim" />
+      <NuVejaTambem forma="lista" :links="veja" :colunas="2" :visiveis="8" class="cpa-fim" />
     </div>
   </div>
 </template>
@@ -271,7 +263,7 @@ if (data.value) {
   border-radius: var(--nu-r-pill); background: var(--nu-azul-botao); box-shadow: inset 0 0 0 1px var(--nu-azul-botao-fio);
   color: var(--nu-white); font-size: 13.5px; font-weight: var(--nu-w-medio);
 }
-.qr-page__h2 { margin: 0; color: var(--nu-ink); font-size: 22px; font-weight: var(--nu-w-display); letter-spacing: -0.02em; }
+.qr-page__h2 { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
 .qr-page__dek { margin: 8px 0 0; max-width: 760px; color: var(--nu-gray); font-size: 15px; line-height: 1.55; }
 .qr-page__painel.qr { max-width: none; margin-top: 20px; }
 .qr-page__prose { max-width: 72ch; }
@@ -285,7 +277,4 @@ if (data.value) {
 }
 .qr-page__prose a:hover { text-decoration-color: currentColor; }
 .qr-page__faq-nota { margin: 0; color: var(--nu-gray); font-size: 13.5px; line-height: 1.5; }
-.qr-page__link-ir { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--nu-blue-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
-.qr-page__link-ir svg { transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
-.cpa-cartao:hover .qr-page__link-ir svg { transform: translateX(3px); }
 </style>

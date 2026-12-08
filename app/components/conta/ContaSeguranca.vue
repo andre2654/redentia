@@ -8,7 +8,12 @@
 // "Senha alterada há X" é CONDICIONAL: depende da coluna password_changed_at,
 // que ainda não está em prod (drift git↔backend a reconciliar). O v-if deixa a
 // linha aparecer sozinha e em segurança quando o backend passar a devolvê-la.
-const { data: me } = await useMe()
+// só o /dev/conta fornece (dados de exemplo para a foto, sem API); em produção é null
+import type { MeResponse } from '~/types/auth'
+import type { PluggyConnection } from '~/types/pluggy'
+import type { McpStatus } from '~/composables/useMcp'
+const exemplo = inject<{ me?: MeResponse, conexoes?: PluggyConnection[], mcp?: McpStatus } | null>('conta:exemplo', null)
+const { data: me } = exemplo?.me ? { data: ref<MeResponse | null>(exemplo.me) } : await useMe()
 const { authFetch } = useApi()
 
 const u = computed(() => me.value?.user ?? null)
@@ -123,7 +128,7 @@ function relativeTimePt(iso: string): string {
     <div class="sg-block">
       <h3 class="sg-block__title">Sessão atual</h3>
       <div class="sg-session nu-painel">
-        <span class="sg-session__ic" aria-hidden="true">
+        <span class="sg-session__ic nu-icone nu-icone--azul" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
         </span>
         <div class="sg-session__txt">
@@ -149,17 +154,12 @@ function relativeTimePt(iso: string): string {
 .sg-div { margin: 28px 0; }
 
 .sg-session { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 16px 18px; }
-.sg-session__ic {
-  flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px;
-  background: var(--nu-blue-bg); color: var(--nu-blue-text);
-  display: inline-flex; align-items: center; justify-content: center;
-}
 .sg-session__txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .sg-session__dev { color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); }
 .sg-session__sub { display: inline-flex; align-items: center; gap: 8px; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); }
 .sg-session__sub::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--nu-green); box-shadow: 0 0 0 3px var(--nu-green-tint); }
 
-@media (max-width: 620px) {
+@media (max-width: 640px) {
   .sg-grid { grid-template-columns: 1fr; }
   .sg-save { width: 100%; }
 }

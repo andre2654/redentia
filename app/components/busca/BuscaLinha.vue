@@ -92,7 +92,7 @@ const seta = computed(() => (props.item.dir === 'down' ? '▼' : '▲'))
       <span v-if="props.item.pct" class="bln__pct" :class="props.item.dir === 'down' ? 'bln__pct--down' : 'bln__pct--up'">{{ seta }} {{ props.item.pct }}</span>
     </span>
     <BuscaIcone v-else-if="!ehAtivo" nome="chevron" :tamanho="16" class="bln__seta" />
-    <kbd v-if="props.ativo && ehAtivo" class="bln__kbd" aria-hidden="true">↵</kbd>
+    <kbd v-if="props.ativo && ehAtivo" class="nu-kbd bln__kbd" aria-hidden="true">↵</kbd>
   </NuxtLink>
 </template>
 
@@ -133,10 +133,7 @@ const seta = computed(() => (props.item.dir === 'down' ? '▼' : '▲'))
 .bln__pct--down { color: var(--nu-red-text); }
 .bln__seta { color: var(--bsc-chevron); transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
 .bln:hover .bln__seta, .bln--ativo .bln__seta { transform: translateX(2px); }
-.bln__kbd {
-  margin-left: 4px; font: inherit; font-size: 12px; font-weight: var(--nu-w-medio); line-height: 1; color: var(--nu-gray);
-  background: var(--nu-white); border-radius: 7px; padding: 3px 7px; box-shadow: 0 0 0 1px var(--nu-line-2), 0 1px 0 var(--nu-line-2);
-}
+.bln__kbd { margin-left: 4px; }
 @media (max-width: 1023px) {
   .bln { gap: 12px; min-height: 56px; padding: 8px 12px; }
   .bln__kbd { display: none; }

@@ -96,20 +96,18 @@ const notaDoPe = computed(() => {
         <NuSkeleton v-for="i in 3" :key="i" width="100%" height="176px" radius="card" />
       </div>
 
-      <p v-if="notaDoPe" class="hct__pe">
-        <span>{{ notaDoPe }}<template v-if="aberta"> A {{ MARCA.nome }} não é corretora e não recomenda compra ou venda.</template></span>
-      </p>
+      <!-- o pé de conteúdo do site (NuPeMeta): o mesmo da carteira, do login e da /assinar -->
+      <NuPeMeta v-if="notaDoPe" quieto class="hct__pe">{{ notaDoPe }}<template v-if="aberta"> A {{ MARCA.nome }} não é corretora e não recomenda compra ou venda.</template></NuPeMeta>
     </div>
   </div>
 </template>
 
 <style scoped>
-.hct__corpo { padding: 26px var(--nu-coluna) 40px; } /* 26px: das sugestões da conversa aos cartões, como no quadro */
-.hct__esq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.hct__pe { display: flex; justify-content: flex-end; margin: 24px 0 0; font-size: 13px; color: var(--nu-gray); text-align: right; }
+.hct__corpo { padding: 26px var(--nu-coluna) var(--nu-respiro-pe); } /* 26px: das sugestões da conversa aos cartões, como no quadro */
+.hct__esq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.hct__pe { margin-top: var(--nu-respiro-bloco); }
 @media (max-width: 1023px) {
   .hct__corpo { padding-top: 20px; padding-bottom: 24px; }
   .hct__esq { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .hct__pe { justify-content: flex-start; text-align: left; }
 }
 </style>

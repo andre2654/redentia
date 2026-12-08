@@ -16,7 +16,13 @@ const props = withDefaults(defineProps<{
   origem?: OrigemNewsletter
   /** bloco do celular ou cartão do computador; só no evento do GA4 */
   formato?: FormatoConvite | null
-}>(), { placeholder: 'Seu melhor e-mail', cta: 'Assinar', origem: 'bloco', formato: null })
+  /**
+   * o fundo em volta (segunda passada, 08/12/2026): escuro (padrão; o rodapé
+   * carvão) põe o botão BRANCO, porque o azul é do passo principal da tela ·
+   * azul: o botão azul de antes (para um fundo claro em volta da pílula)
+   */
+  sobre?: 'escuro' | 'azul'
+}>(), { placeholder: 'Seu melhor e-mail', cta: 'Assinar', origem: 'bloco', formato: null, sobre: 'escuro' })
 const emit = defineEmits<{ assinou: []; jaAssinante: [] }>()
 
 // a sessão que a moldura desenhou (useMoldura): igual no servidor e na hidratação
@@ -39,7 +45,7 @@ watch(jaAssina, (v) => {
 </script>
 
 <template>
-  <div class="nnf">
+  <div class="nnf" :class="{ 'nnf--escuro': props.sobre === 'escuro' }">
     <p v-if="etapa === 'ok'" class="nnf__ok" role="status">{{ confirmacao }}</p>
     <p v-else-if="jaAssina" class="nnf__ok" role="status">Você já recebe O mercado da semana{{ emailDaConta ? ` em ${emailDaConta}` : '' }}, toda sexta.</p>
     <template v-else-if="isAuthenticated && !pronto" />
@@ -96,6 +102,14 @@ watch(jaAssina, (v) => {
   cursor: pointer; white-space: nowrap; transition: background var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
 .nnf__cta:hover { background: var(--nu-botao-azul-hover); }
+/* sobre o carvão: a pílula vira o campo escuro com o fio do chip, e o botão é BRANCO
+   (o azul fica para o passo principal da tela) */
+.nnf--escuro .nnf__pill { background: var(--nu-ink); box-shadow: inset 0 0 0 1px var(--nu-dark-chip-line); }
+.nnf--escuro .nnf__pill:focus-within { box-shadow: inset 0 0 0 1px var(--nu-dark-chip-line), 0 0 0 3px var(--nu-blue-on-dark); }
+.nnf--escuro .nnf__input, .nnf--escuro .nnf__conta { color: var(--nu-creme); }
+.nnf--escuro .nnf__input::placeholder { color: var(--nu-on-dark-2); opacity: 1; }
+.nnf--escuro .nnf__cta { background: var(--nu-white); color: var(--nu-ink); box-shadow: var(--nu-botao-sombra-branco); }
+.nnf--escuro .nnf__cta:hover { background: var(--nu-creme); }
 .nnf__cta:active { transform: scale(.98); }
 .nnf__cta:disabled { opacity: .6; cursor: default; }
 .nnf__legal { margin: 12px 0 0; color: var(--nu-cream-text-70); font-size: var(--nu-fs-xs); font-weight: 500; line-height: 1.5; }

@@ -60,8 +60,9 @@ test('o hub pinta os selos da régua e o título indexável fica', () => {
   assert.match(pagina, /pt__method--positive/)
   assert.match(pagina, /pt__method--neutral/)
   assert.match(pagina, /pt__method--negative/)
-  assert.match(pagina, /pt__method--positive \.pt__method-badge \{ background: var\(--nu-green-bg\)/)
-  assert.match(pagina, /pt__method--negative \.pt__method-badge \{ background: var\(--nu-red-bg\)/)
+  // segunda passada (08/12/2026): a situação é texto na cor (sem selo cheio)
+  assert.match(pagina, /pt__method--positive \.pt__method-badge \{ color: var\(--nu-green-text\)/)
+  assert.match(pagina, /pt__method--negative \.pt__method-badge \{ color: var\(--nu-red-text\)/)
   // site novo (07/12/2026): o selo mora no azul, ao lado do número, com o mesmo texto
   assert.match(pagina, /\{\{ `Posição em relação ao teto: \$\{results\.consensus\.recommendation\}` \}\}/)
   assert.match(pagina, /está 12% abaixo do teto médio/)

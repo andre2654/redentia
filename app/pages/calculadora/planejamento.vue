@@ -191,14 +191,13 @@ definePageMeta({ azul: true })
         <template #dek>
           <p>Veja na hora a carteira sugerida e o tempo até a meta dos cenários mais buscados, basta clicar e a simulação carrega já preenchida.</p>
         </template>
-        <div class="pl__scenarios">
-          <NuxtLink v-for="s in popularScenarios" :key="s.label" :to="s.to" class="pl__scenario">
-            <span class="pl__scenario-label">{{ s.label }}</span>
-            <span class="pl__scenario-sub">{{ s.sub }}</span>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes nu-grade-cartoes--p pl__grade">
+          <li v-for="s in popularScenarios" :key="s.label">
+            <NuCartaoLink :to="s.to" :titulo="s.label" :texto="s.sub" tamanho="p" />
+          </li>
+        </ul>
       </CalcBand>
-      <div class="cpa-sanfonas">
+      <div class="cpa-sanfonas csf-lista">
       <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
       <CalcSplit sanfona>
         <template #title>Simulador de Planejamento Patrimonial grátis e online</template>
@@ -248,9 +247,9 @@ definePageMeta({ azul: true })
       <!-- ============ Estratégias (banda creme, cards brancos com título h3) ============ -->
       <CalcBand sanfona title="Estratégias de Planejamento">
         <div class="pl__ex-grid">
-          <div>
+          <div class="pl__ex-card">
             <h3 class="pl__ex-title">Maior Rentabilidade</h3>
-            <div class="pl__ex-card">
+            <div class="pl__ex-corpo">
               <h4 class="pl__h4 pl__h4--positive">
                 Para quem: Investidores com tolerância a risco e horizonte longo (10+ anos)
               </h4>
@@ -267,9 +266,9 @@ definePageMeta({ azul: true })
               </ul>
             </div>
           </div>
-          <div>
+          <div class="pl__ex-card">
             <h3 class="pl__ex-title">Maior Segurança</h3>
-            <div class="pl__ex-card">
+            <div class="pl__ex-corpo">
               <h4 class="pl__h4 pl__h4--accent">
                 Para quem: Investidores conservadores ou próximos de usar o dinheiro (5-10 anos)
               </h4>
@@ -291,9 +290,9 @@ definePageMeta({ azul: true })
       <!-- ============ Exemplos de metas (banda branca, cards creme com título h3) ============ -->
       <CalcBand sanfona title="Exemplos de Metas e Resultados">
         <div class="pl__ex-grid">
-          <div>
+          <div class="pl__ex-card">
             <h3 class="pl__ex-title">Exemplo 1: Aposentadoria Antecipada</h3>
-            <div class="pl__ex-card">
+            <div class="pl__ex-corpo">
               <h4 class="pl__h4">João, 30 anos - Meta: R$ 1 milhão</h4>
               <ul class="pl__list">
                 <li>Aporte mensal: R$ 2.000</li>
@@ -307,9 +306,9 @@ definePageMeta({ azul: true })
               </div>
             </div>
           </div>
-          <div>
+          <div class="pl__ex-card">
             <h3 class="pl__ex-title">Exemplo 2: Entrada de Imóvel</h3>
-            <div class="pl__ex-card">
+            <div class="pl__ex-corpo">
               <h4 class="pl__h4">Maria, 25 anos - Meta: R$ 150.000</h4>
               <ul class="pl__list">
                 <li>Aporte mensal: R$ 1.500</li>
@@ -323,9 +322,9 @@ definePageMeta({ azul: true })
               </div>
             </div>
           </div>
-          <div>
+          <div class="pl__ex-card">
             <h3 class="pl__ex-title">Exemplo 3: Renda Passiva para Aposentadoria</h3>
-            <div class="pl__ex-card">
+            <div class="pl__ex-corpo">
               <h4 class="pl__h4">Carlos, 45 anos - Meta: R$ 800.000</h4>
               <ul class="pl__list">
                 <li>Aporte mensal: R$ 3.000</li>
@@ -373,7 +372,7 @@ definePageMeta({ azul: true })
       <CalcPerguntas :items="faqItems">
         <template #titulo>Perguntas Frequentes</template>
       </CalcPerguntas>
-      <div class="cpa-sanfonas">
+      <div class="cpa-sanfonas csf-lista">
       <!-- ============ Dicas (banda branca, tiles creme) ============ -->
       <CalcBand sanfona title="Dicas para Executar Seu Planejamento">
         <div class="pl__tiles">
@@ -398,24 +397,15 @@ definePageMeta({ azul: true })
         <template #dek>
           <p>Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p>
         </template>
-        <div class="pl__grid-cards">
-          <NuxtLink v-for="r in relatedRankings" :key="r.to" :to="r.to" class="pl__card-link">
-            <h3 class="pl__card-link-title">{{ r.title }}</h3>
-            <p class="pl__card-p">{{ r.sub }}</p>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes pl__grade">
+          <li v-for="r in relatedRankings" :key="r.to"><NuCartaoLink :to="r.to" :titulo="r.title" :texto="r.sub" tag="h3" /></li>
+        </ul>
       </CalcBand>
       <CalcBand secao class="cpa-fim" title="Outras Ferramentas">
-        <div class="pl__grid-cards">
-          <NuxtLink to="/calculadora/juros-compostos" class="pl__card-link">
-            <h3 class="pl__card-link-title">Calculadora de Juros Compostos</h3>
-            <p class="pl__card-p">Simule investimentos com taxas fixas</p>
-          </NuxtLink>
-          <NuxtLink to="/calculadora/acoes" class="pl__card-link">
-            <h3 class="pl__card-link-title">Simulador de Ações</h3>
-            <p class="pl__card-p">Analise histórico real de ativos da B3</p>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes pl__grade">
+          <li><NuCartaoLink to="/calculadora/juros-compostos" titulo="Calculadora de Juros Compostos" texto="Simule investimentos com taxas fixas" tag="h3" /></li>
+          <li><NuCartaoLink to="/calculadora/acoes" titulo="Simulador de Ações" texto="Analise histórico real de ativos da B3" tag="h3" /></li>
+        </ul>
       </CalcBand>
     <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
       <CalcFaixaCta
@@ -426,23 +416,15 @@ definePageMeta({ azul: true })
         :secundario="{ label: 'Ver mais guias', to: '/guias' }"
       />
 
-      <!-- o pé: o eyebrow antigo, os chips e a data (texto de sempre) -->
+      <!-- o pé (segunda passada, 08/12/2026): fio, a metodologia e a data; os chips saíram -->
       <footer class="cpa-pe">
-        <CalcMetaStrip
-          label="Calculadora · Planejamento Patrimonial"
-          :chips="['100% gratuito', 'Cálculo instantâneo', 'Carteira sugerida com pesos', 'Dados históricos reais B3']"
-          :updated="lastUpdatedText"
-        />
+        <CalcMetaStrip :updated="lastUpdatedText" />
       </footer>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* ——— tipografia compartilhada ——— */
-.pl__h4 { margin: 0 0 8px; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
-/* robustez (11/11/2026): título de cartão que não é link fica em carvão (azul é o que se clica ou se mexe) */
-.pl__h4--accent { color: var(--nu-ink); }
 .pl__h4--positive { color: var(--nu-green-text); }
 .pl__h4--negative { color: var(--nu-red-text); }
 
@@ -456,75 +438,39 @@ definePageMeta({ azul: true })
 
 /* ——— sub-heading dentro da coluna esquerda do split ——— */
 .pl__sub { margin: clamp(24px, 3vw, 34px) 0 0; color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: -.3px; }
-
-/* ——— corpo de banda centrada (card 1080 do design) ——— */
-.pl__band-body { margin-top: clamp(30px, 4vw, 48px); }
-
-/* ——— cenários populares ——— */
-.pl__scenarios {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 10px; margin-top: clamp(24px, 3.5vw, 36px);
-}
-.pl__scenario {
-  background: var(--nu-white); box-shadow: var(--nu-shadow-branco); border-radius: var(--nu-r-tile); padding: 16px 18px;
-  display: flex; flex-direction: column; gap: 3px;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.pl__scenario:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.pl__scenario:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-.pl__scenario:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.pl__scenario-label { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: -.1px; }
-.pl__scenario-sub { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
-
-/* ——— tiles (grid de cards pequenos, mesma família do exemplar) ——— */
-.pl__tiles {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px; margin-top: clamp(30px, 4vw, 48px);
-  max-width: 1080px; margin-left: auto; margin-right: auto;
-}
 .pl__tiles--split {
   grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   max-width: none; margin-top: 0;
 }
 .pl__prose + .pl__tiles { margin-top: clamp(20px, 3vw, 28px); }
-.pl__tile { background: var(--nu-cream); border-radius: var(--nu-r-panel); padding: 24px; }
-/* regra .cbd--cream: tile branco em banda creme (":global(x) y" compila errado
-   neste setup — descendente é dropado — então fica o descendente scoped puro,
-   que casa porque só o último elemento do seletor recebe o data-v). */
-.cbd--cream .pl__tile { background: var(--nu-white); }
-.pl__card-p { margin: 6px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
 .pl__card-p--strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); margin-top: 14px; }
-.pl__list { margin: 8px 0 0; padding-left: 18px; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.7; }
 .pl__list--plain { list-style: none; padding-left: 0; }
-.pl__result-box { background: var(--nu-blue-tint); border-radius: var(--nu-r-input); padding: 14px 16px; margin-top: 14px; }
-.pl__result-main { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); }
 .pl__result-sub { margin: 4px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
 
-/* ——— ex-grid (cards com título h3 acima, família dos exemplos do exemplar) ——— */
-.pl__ex-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
-  gap: 18px; margin-top: clamp(30px, 4vw, 48px);
-  max-width: 1080px; margin-left: auto; margin-right: auto;
-}
-.pl__ex-title { margin: 0 0 14px; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
-.pl__ex-card { background: var(--nu-cream); border-radius: var(--nu-r-panel); padding: 26px; }
-.cbd--cream .pl__ex-card { background: var(--nu-white); }
-
-/* ——— cards-link (rankings / outras ferramentas) ——— */
-.pl__grid-cards {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 16px; margin-top: clamp(30px, 4vw, 48px);
-  max-width: 980px; margin-left: auto; margin-right: auto;
-}
-.pl__card-link {
-  background: var(--nu-cream); box-shadow: var(--nu-shadow-quente); border-radius: var(--nu-r-panel); padding: 26px;
-  display: flex; flex-direction: column; gap: 6px;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.cbd--cream .pl__card-link { background: var(--nu-white); }
-.pl__card-link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.pl__card-link:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-.pl__card-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.pl__card-link-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
-
+/* ——— segunda passada (08/12/2026): o corpo nas peças da base ———
+   Cartões de link: NuCartaoLink na .nu-grade-cartoes. Blocos dentro das
+   sanfonas: o painel creme (nada de cartão dentro do cartão). Cenários e
+   exemplos à vista: o cartão branco com o H3 dentro. A metodologia desceu ao pé. */
+.pl__grade { margin-top: var(--nu-respiro-titulo); }
+.pl__band-body { margin-top: var(--nu-respiro-titulo); }
+.pl__h4 { margin: 0 0 6px; color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.35; }
+.pl__h4--accent { color: var(--nu-ink); }
+.pl__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: var(--nu-respiro-titulo); }
+.pl__tile { padding: 20px 22px; background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.pl__card-p { margin: 4px 0 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; }
+.pl__list { margin: 8px 0 0; padding-left: 18px; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.65; }
+.pl__list strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
+.pl__ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; margin-top: var(--nu-respiro-titulo); align-items: stretch; }
+.pl__ex-card { display: flex; flex-direction: column; padding: 24px; background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra); }
+.csf-lista .pl__ex-card { background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.pl__ex-corpo { display: flex; flex-direction: column; flex: 1; }
+.pl__ex-title { margin: 0 0 12px; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.pl__result-box { margin-top: 16px; padding: 14px 16px; background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.pl__ex-card .pl__result-box { margin-top: auto; }
+.pl__ex-card .pl__list + .pl__result-box { margin-top: 16px; }
+.pl__result-main { margin: 0; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; font-variant-numeric: tabular-nums; }
+.calc-pe-linha { display: block; }
+.calc-pe-linha + .calc-pe-linha { margin-top: 4px; }
+.calc-pe-linha--forte { color: var(--nu-gray-3); font-weight: var(--nu-w-medio); }
+@media (max-width: 640px) { .pl__tiles { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -292,21 +292,15 @@ useHead({ link: [{ rel: 'prev', href: '/calculadora/juros-compostos' }] })
         <div class="cpa-dek">
           <p>Compare diferentes simulações lado a lado, basta clicar e a calculadora carrega já preenchida com os valores do cenário.</p>
         </div>
-        <div class="cpa-fichas">
-          <NuxtLink
-            v-for="rel in relatedScenarios"
-            :key="rel.slug"
-            :to="`/calculadora/juros-compostos/${rel.slug}`"
-            class="cpa-ficha"
-          >
-            <span class="cpa-ficha__titulo">{{ rel.h1 }}</span>
-            <span class="cpa-ficha__sub">{{ rel.preview }}</span>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes nu-grade-cartoes--p jcs__grade">
+          <li v-for="rel in relatedScenarios" :key="rel.slug">
+            <NuCartaoLink :to="`/calculadora/juros-compostos/${rel.slug}`" :titulo="rel.h1" :texto="rel.preview" tamanho="p" />
+          </li>
+        </ul>
       </section>
 
       <!-- ============ O texto do cenário: fechado, com o mesmo H2 e os mesmos H3 ============ -->
-      <div class="cpa-sanfonas">
+      <div class="cpa-sanfonas csf-lista">
         <CalcSplit sanfona>
           <template #title>{{ scenario.eduH2 }}</template>
           <div class="jcs__prose">
@@ -332,57 +326,15 @@ useHead({ link: [{ rel: 'prev', href: '/calculadora/juros-compostos' }] })
         :secundario="{ label: 'Voltar para a calculadora', to: '/calculadora/juros-compostos' }"
       />
 
-      <!-- o pé: o que morava no topo do cenário (o selo, a data, a volta e os selos dos números) -->
-      <footer class="cpa-pe jcs__pe">
-        <p class="jcs__eyebrow">Cenário · Juros Compostos</p>
-        <div class="jcs__status">
-          <span class="jcs__live"><span class="jcs__live-dot" /> Simulador ao vivo</span>
-          <span aria-hidden="true">·</span>
-          <span>Atualizado {{ lastUpdatedText }}</span>
-          <span aria-hidden="true">·</span>
-          <NuxtLink to="/calculadora/juros-compostos" class="jcs__back">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-            Calculadora de Juros Compostos
-          </NuxtLink>
-        </div>
-        <ul class="jcs__chips">
-          <li v-for="badge in scenario.badges" :key="badge.label">
-            <span class="jcs__chip-dot" :style="badge.color ? { background: badge.color } : undefined" />
-            {{ badge.label }}
-          </li>
-        </ul>
+      <!-- o pé (segunda passada, 08/12/2026): fio, a volta à calculadora e a data; os selos saíram -->
+      <footer class="cpa-pe">
+        <CalcMetaStrip :updated="lastUpdatedText" voltar="/calculadora/juros-compostos" voltar-rotulo="Calculadora de Juros Compostos" />
       </footer>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* ——— o pé do cenário: o selo, a data, a volta e os números do cenário ——— */
-.jcs__pe { display: flex; flex-direction: column; gap: 12px; padding-top: 24px; border-top: 1px solid var(--nu-cream-line); }
-.jcs__eyebrow { margin: 0; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-medio); }
-.jcs__status {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto);
-}
-.jcs__live { display: inline-flex; align-items: center; gap: 8px; color: var(--nu-ink); font-weight: var(--nu-w-medio); }
-.jcs__live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--nu-green); flex-shrink: 0; }
-.jcs__back {
-  display: inline-flex; align-items: center; gap: 9px;
-  background: var(--nu-white); color: var(--nu-ink); box-shadow: inset 0 0 0 1px var(--nu-line);
-  border-radius: var(--nu-r-pill); min-height: 44px; padding: 0 20px;
-  font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio);
-  transition: box-shadow var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
-}
-.jcs__back:hover { box-shadow: inset 0 0 0 1.5px var(--nu-ink); color: var(--nu-ink); }
-.jcs__back:active { transform: scale(.98); }
-.jcs__back:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
-.jcs__chips { list-style: none; display: flex; gap: 8px; flex-wrap: wrap; margin: 0; padding: 0; }
-.jcs__chips li {
-  display: inline-flex; align-items: center; gap: 8px;
-  background: var(--nu-cream-2); border-radius: var(--nu-r-tag);
-  padding: 6px 11px; color: var(--nu-ink); font-size: 13.5px; font-weight: var(--nu-w-medio);
-}
-.jcs__chip-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--nu-blue); flex-shrink: 0; }
 
 /* ——— a prosa do cenário, dentro da sanfona ——— */
 .jcs__prose p {
@@ -393,4 +345,6 @@ useHead({ link: [{ rel: 'prev', href: '/calculadora/juros-compostos' }] })
 .jcs__sub { margin: clamp(24px, 3vw, 34px) 0 0; color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: -.3px; }
 .jcs__sub + p { margin-top: 10px; }
 .jcs__prose > div:first-child .jcs__sub { margin-top: 0; }
+/* segunda passada (08/12/2026): os outros cenários são o NuCartaoLink na grade; o vão vem do título */
+.jcs__grade { margin-top: var(--nu-respiro-titulo); }
 </style>

@@ -35,7 +35,6 @@ const props = withDefaults(defineProps<{
 }>(), { studiesCount: 0, hasReport: false })
 // o sujeito do chip do chat (proverSobreDoContexto na página)
 const sobre = useSobreDoContexto()
-const painel = useChatPainel()
 
 const { isAuthenticated } = useAuthState()
 const route = useRoute()
@@ -128,10 +127,6 @@ const textoDoContexto = (l: TeseLinhaVM) => [
   l.porque.inicio ? `Por que está na tese: ${l.porque.inicio}` : '',
 ].filter(Boolean).join('\n')
 const contextoDe = (l: TeseLinhaVM) => ({ id: `tese-ativo:${sobre}:${l.ticker}`, tipo: 'tese', rotulo: rotuloCurto(`${l.ticker} na tese`), texto: textoDoContexto(l) })
-// abre o painel do chat com o ativo anexado, sem pergunta: a pessoa escreve
-function perguntar(l: TeseLinhaVM) {
-  painel.abrir(undefined, [{ ...contextoDe(l), rota: route.path }])
-}
 </script>
 
 <template>
@@ -146,13 +141,13 @@ function perguntar(l: TeseLinhaVM) {
 
     <div v-revelar="{ alvo: 'filhos' }" class="tat__lista">
       <template v-for="(l, i) in visiveis" :key="l.ticker">
-        <TeseAtivoLinha v-if="!trancada(i)" :linha="l" :indice="i" :contexto="contextoDe(l)" @perguntar="perguntar(l)" />
+        <TeseAtivoLinha v-if="!trancada(i)" :linha="l" :indice="i" :contexto="contextoDe(l)" />
         <!-- trancada (visitante): o código, o nome e o papel, com o cadeado -->
         <div v-else class="tat__trancada">
           <span class="tat__t-id">
             <NuAssetLogo :ticker="l.ticker" :letter="l.ticker.charAt(0) || '?'" tile-bg="var(--nu-cream-2)" tile-fg="var(--nu-ink)" :size="44" :radius="14" />
             <span class="tat__t-quem">
-              <span class="tat__t-nomes"><span class="tat__t-ticker">{{ l.ticker }}</span><span class="tat__t-nome">{{ l.name }}</span></span>
+              <span class="tat__t-nomes"><NuTicker :codigo="l.ticker" tom="neutro" /><span class="tat__t-nome">{{ l.name }}</span></span>
               <span v-if="l.role" class="tat__t-papel">{{ l.role }}</span>
             </span>
           </span>
@@ -204,18 +199,14 @@ function perguntar(l: TeseLinhaVM) {
 .tat__trancada {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 16px clamp(16px, 2vw, 24px); border-radius: var(--nu-r-cartao-p);
-  background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
+  background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
 }
 .tat__t-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .tat__t-quem { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .tat__t-nomes { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.tat__t-ticker {
-  display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border-radius: var(--nu-r-tag);
-  background: var(--nu-gray); color: var(--nu-white); font-size: 13.5px; font-weight: var(--nu-w-forte); letter-spacing: .04em;
-}
 .tat__t-nome { color: var(--nu-gray-3); font-size: 17px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
 .tat__t-papel { color: var(--nu-gray); font-size: 14.5px; font-weight: var(--nu-w-texto); line-height: 1.35; }
-.tat__cadeado { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--nu-white); color: var(--nu-gray-3); }
+.tat__cadeado { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--nu-painel); color: var(--nu-gray-3); }
 
 /* ——— o convite do visitante: o cartão branco do canvas (o azul é o passo da tela) ——— */
 .tat__gate { margin-top: 12px; }
@@ -241,6 +232,6 @@ function perguntar(l: TeseLinhaVM) {
 }
 .tat__gate-list { padding: 24px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
 .tat__gate-list li { display: flex; align-items: flex-start; gap: 12px; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.4; }
-.tat__gate-list svg { color: var(--nu-green-text); flex-shrink: 0; margin-top: 1px; }
+.tat__gate-list svg { color: var(--nu-blue); flex-shrink: 0; margin-top: 1px; }
 .tat__gate-list b { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 </style>

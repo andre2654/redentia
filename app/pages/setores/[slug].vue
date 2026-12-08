@@ -100,47 +100,51 @@ usePageSeo({
       </p>
     </MercadoAzul>
 
-    <section class="sz__corpo">
-      <h2 class="nu-secao__titulo sz__h2">Ativos do segmento</h2>
-      <p class="sz__nota">
-        {{ entry.empresas.length }} ativos no cadastro de {{ SETORES_LISTA_DATA_PT }}.
-        A cotação é o preço do pregão (market_price, com price_date).
-        O DY de 12 meses é o dividend yield do cadastro fundamentalista (key_statistics.dividend_yield, com updated_at).
-        Sem data, a célula fica em branco.
-      </p>
+    <section class="sz__corpo nu-secao--primeira" aria-labelledby="sz-lista">
+      <h2 id="sz-lista" class="nu-secao__titulo sz__h2">Ativos do segmento</h2>
 
-      <div class="sz__tabela-wrap">
-        <table class="sz__tabela">
+      <!-- segunda passada (08/12/2026): a tabela do site (NuTabelaCartao + .nu-tabela):
+           o ativo com o nome em cima e o código embaixo, os números à direita com a data
+           na 2ª linha, as páginas em links quietos; no celular a 1ª coluna fica presa e o
+           resto rola dentro do cartão. A nota da fonte é o pé do cartão (o mesmo texto). -->
+      <NuTabelaCartao :rotulo-tabela="`Ativos do segmento ${nomeTitulo}`">
+        <table class="nu-tabela nu-tabela--presa sz__tabela">
           <thead>
             <tr>
               <th scope="col">Ativo</th>
-              <th scope="col">Cotação</th>
-              <th scope="col">DY 12 meses</th>
-              <th scope="col">Páginas</th>
+              <th scope="col" class="nu-tabela__num">Cotação</th>
+              <th scope="col" class="nu-tabela__num nu-tabela__so-desk">DY 12 meses</th>
+              <th scope="col" class="nu-tabela__so-desk">Páginas</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="l in linhas" :key="l.ticker">
-              <td data-label="Ativo">
-                <span class="sz__nome">{{ l.nome }}</span>
-                <span class="sz__ticker">{{ l.ticker }}</span>
-              </td>
-              <td data-label="Cotação">
+              <th scope="row">
+                <span class="nu-tabela__ativo">
+                  <NuAssetLogo :ticker="l.ticker" :letter="l.ticker.charAt(0)" tile-bg="var(--nu-cream-2)" tile-fg="var(--nu-ink)" :size="32" :radius="10" decorativo />
+                  <span class="nu-tabela__ativo-texto">
+                    <span class="nu-tabela__ativo-nome">{{ l.nome }}</span>
+                    <span class="nu-tabela__ativo-codigo">{{ l.ticker }}</span>
+                  </span>
+                </span>
+              </th>
+              <td class="nu-tabela__num">
                 <template v-if="l.preco && l.precoData">
-                  <span class="sz__num">{{ l.preco }}</span>
-                  <span class="sz__data">pregão {{ l.precoData }}</span>
+                  {{ l.preco }}
+                  <span class="nu-tabela__sub" :class="{ 'nu-tabela__so-desk': l.dy && l.dyData }">pregão {{ l.precoData }}</span>
+                  <span v-if="l.dy && l.dyData" class="nu-tabela__sub nu-tabela__so-cel">DY {{ l.dy }}</span>
                 </template>
-                <span v-else class="sz__vazio">sem data</span>
+                <span v-else class="nu-tabela__fraco">sem data</span>
               </td>
-              <td data-label="DY 12 meses">
+              <td class="nu-tabela__num nu-tabela__so-desk">
                 <template v-if="l.dy && l.dyData">
-                  <span class="sz__num">{{ l.dy }}</span>
-                  <span class="sz__data">leitura {{ l.dyData }}</span>
+                  {{ l.dy }}
+                  <span class="nu-tabela__sub">leitura {{ l.dyData }}</span>
                 </template>
-                <span v-else class="sz__vazio">sem data</span>
+                <span v-else class="nu-tabela__fraco">sem data</span>
               </td>
-              <td data-label="Páginas">
-                <span class="sz__links">
+              <td class="nu-tabela__so-desk">
+                <span class="nu-tabela__links">
                   <NuxtLink :to="`/asset/${l.ticker}`">Ativo</NuxtLink>
                   <NuxtLink :to="`/dividendos/${l.ticker}`">Dividendos</NuxtLink>
                   <NuxtLink :to="`/quanto-rende/${l.ticker}`">Quanto rende</NuxtLink>
@@ -149,7 +153,13 @@ usePageSeo({
             </tr>
           </tbody>
         </table>
-      </div>
+        <template #pe>
+          {{ entry.empresas.length }} ativos no cadastro de {{ SETORES_LISTA_DATA_PT }}.
+          A cotação é o preço do pregão (market_price, com price_date).
+          O DY de 12 meses é o dividend yield do cadastro fundamentalista (key_statistics.dividend_yield, com updated_at).
+          Sem data, a célula fica em branco.
+        </template>
+      </NuTabelaCartao>
     </section>
 
     <MercadoFecho
@@ -167,62 +177,10 @@ usePageSeo({
 /* repasse da identidade (07/12/2026): o topo é o azul curto (MercadoAzul); o setor amplo vai embaixo, no azul */
 .sz__amplo { margin: 0; color: var(--nu-azul-apoio); font-size: 15px; }
 .sz__amplo a { color: var(--nu-white); font-weight: var(--nu-w-medio); text-decoration: underline; text-underline-offset: 3px; }
-.sz__corpo { padding: 40px var(--nu-coluna) clamp(32px, 4vw, 48px); }
-.sz__h2 { margin: 0; }
-.sz__nota {
-  margin: 8px 0 var(--nu-respiro-titulo);
-  max-width: 78ch;
-  color: var(--nu-gray);
-  font-size: 15px;
-  line-height: 1.5;
-}
-/* a tabela calma do canvas: cartão branco, cabeçalho de 44px quase branco em 13px 600 sem caixa alta */
-.sz__tabela-wrap {
-  background: var(--nu-white);
-  border-radius: var(--nu-r-cartao-g);
-  box-shadow: var(--nu-cartao-sombra);
-  overflow: clip;
-}
-.sz__tabela { width: 100%; border-collapse: collapse; }
-.sz__tabela th, .sz__tabela td {
-  padding: 14px 24px;
-  text-align: left;
-  vertical-align: top;
-  border-bottom: 1px solid var(--nu-cartao-fio);
-}
-.sz__tabela th {
-  height: 44px; padding-top: 0; padding-bottom: 0; vertical-align: middle;
-  background: var(--nu-tabela-cabeca);
-  border-bottom-color: var(--nu-painel-fio);
-  color: var(--nu-gray);
-  font-size: 13px;
-  font-weight: var(--nu-w-medio);
-}
-.sz__tabela tr:last-child td { border-bottom: 0; }
-.sz__nome, .sz__num { display: block; color: var(--nu-ink); font-weight: var(--nu-w-medio); }
-.sz__num { font-variant-numeric: tabular-nums; }
-.sz__ticker, .sz__data, .sz__vazio { display: block; margin-top: 2px; color: var(--nu-gray); font-size: 13px; }
-.sz__links { display: flex; flex-wrap: wrap; gap: 8px 12px; }
-.sz__links a {
-  color: var(--nu-blue-text);
-  font-weight: var(--nu-w-medio);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  overflow-wrap: anywhere;
-}
-@media (max-width: 720px) {
-  .sz__tabela thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .sz__tabela, .sz__tabela tbody, .sz__tabela tr, .sz__tabela td { display: block; width: auto; }
-  .sz__tabela tr { padding: 8px 0 12px; border-bottom: 1px solid var(--nu-cartao-fio); }
-  .sz__tabela tr:last-child { border-bottom: 0; }
-  .sz__tabela td { border-bottom: 0; padding: 8px 20px; }
-  .sz__tabela td::before {
-    content: attr(data-label);
-    display: block;
-    margin-bottom: 4px;
-    color: var(--nu-gray-3);
-    font-size: 13px;
-    font-weight: var(--nu-w-medio);
-  }
-}
+/* segunda passada (08/12/2026): a 1ª seção a um respiro de topo do azul, na régua da coluna */
+.sz__corpo { padding-inline: var(--nu-coluna); }
+.sz__h2 { margin: 0 0 var(--nu-respiro-titulo); }
+.sz__tabela .nu-tabela__ativo-nome { max-width: 260px; }
+.sz__tabela td { white-space: nowrap; }
+@media (max-width: 760px) { .sz__tabela .nu-tabela__ativo-nome { max-width: 132px; } }
 </style>

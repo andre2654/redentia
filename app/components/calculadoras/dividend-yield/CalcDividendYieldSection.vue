@@ -827,7 +827,7 @@ const sugestoesDoAzul = [
 }
 .dys__marca::after { content: ''; width: 2px; height: 14px; margin-top: 4px; border-radius: 2px; background: var(--nu-blue); }
 .dys__marca-txt {
-  padding: 4px 9px; border-radius: var(--nu-r-tag); background: var(--nu-blue); color: var(--nu-white);
+  padding: 4px 9px; border-radius: var(--nu-r-pill); background: var(--nu-blue); color: var(--nu-white);
   font-size: var(--nu-fs-sm); font-weight: var(--nu-w-forte); white-space: nowrap; font-variant-numeric: tabular-nums;
 }
 .dys__marca-txt small { margin-left: 4px; font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); opacity: .85; }

@@ -93,7 +93,7 @@ const tk = computed(() => {
     <dl v-else-if="variante === 'lado' && (p?.teto || p?.renda12 || p?.proximo)" class="bpv__numeros">
       <div v-if="p?.teto" class="bpv__linha">
         <dt>Preço teto</dt>
-        <dd>{{ p.teto.valor }} <span v-if="p.teto.distancia" class="bpv__chip" :class="{ 'bpv__chip--abaixo': p.teto.abaixo }">{{ p.teto.distancia }}</span></dd>
+        <dd>{{ p.teto.valor }} <NuSelo v-if="p.teto.distancia" :tom="p.teto.abaixo ? 'verde' : 'neutro'" tamanho="p" class="bpv__chip">{{ p.teto.distancia }}</NuSelo></dd>
       </div>
       <div v-if="p?.renda12" class="bpv__linha"><dt>Proventos em 12 meses</dt><dd>{{ p.renda12 }}</dd></div>
       <div v-if="p?.proximo" class="bpv__linha"><dt>Próximo provento</dt><dd>{{ p.proximo.valor }} em {{ p.proximo.dia }}</dd></div>
@@ -115,7 +115,7 @@ const tk = computed(() => {
     <div v-if="variante === 'lado'" class="bpv__vao" />
     <NuxtLink :to="props.item.href" data-sem-espiar class="bpv__abrir" @click="emit('abrir', $event)">
       Abrir a {{ ticker }}
-      <kbd v-if="variante === 'lado'" class="bpv__kbd" aria-hidden="true">↵</kbd>
+      <kbd v-if="variante === 'lado'" class="nu-kbd nu-kbd--sobre-azul" aria-hidden="true">↵</kbd>
       <BuscaIcone v-else nome="seta" :tamanho="16" />
     </NuxtLink>
   </section>
@@ -158,8 +158,7 @@ const tk = computed(() => {
 .bpv__linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 40px; border-top: 1px solid var(--bsc-cartao-fio); }
 .bpv__linha dt { color: var(--nu-gray); }
 .bpv__linha dd { margin: 0; font-weight: var(--nu-w-forte); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.bpv__chip { font-size: 12.5px; color: var(--nu-gray); background: var(--nu-band); border-radius: 999px; padding: 2px 8px; margin-left: 4px; font-weight: var(--nu-w-texto); }
-.bpv__chip--abaixo { color: var(--nu-green-text); background: var(--nu-green-bg); }
+.bpv__chip { margin-left: 4px; }
 
 .bpv__quadros { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 0; }
 .bpv__quadro { background: var(--bsc-painel); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
@@ -172,14 +171,13 @@ const tk = computed(() => {
 .bpv__abrir {
   height: 48px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 10px;
   background: var(--nu-enviar-aceso); color: var(--nu-white); font-size: 15px; font-weight: var(--nu-w-medio);
-  box-shadow: 0 10px 22px -10px rgba(37, 99, 235, .8), inset 0 1px 0 rgba(255, 255, 255, .25);
+  box-shadow: var(--nu-botao-sombra-m);
   transition: filter var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
 .bpv--cartao .bpv__abrir { margin-top: 14px; gap: 8px; }
 .bpv__abrir:hover { color: var(--nu-white); filter: brightness(1.06); }
 .bpv__abrir:active { transform: scale(.98); }
 .bpv__abrir:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.bpv__kbd { font: inherit; font-size: 12px; font-weight: var(--nu-w-medio); line-height: 1; color: var(--nu-white); background: rgba(255, 255, 255, .18); border-radius: 7px; padding: 3px 7px; }
 @media (prefers-reduced-motion: reduce) {
   .bpv__abrir { transition: none; }
   .bpv__abrir:active { transform: none; }

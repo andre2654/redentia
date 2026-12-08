@@ -5,16 +5,23 @@
 // o corte gigante. O cartão inteiro continua sendo o link (título, subtítulo e
 // destino iguais); a pílula azul é o desenho do botão, com o rótulo `acao`
 // ("Abrir", por padrão). Ao passar o ponteiro o cartão sobe 2px e a seta anda.
-withDefaults(defineProps<{ title: string; subtitle: string; to: string; acao?: string }>(), { acao: 'Abrir' })
+// SEGUNDA PASSADA (08/12/2026): `variante="quieta"` para o fecho que convive com
+// outro azul na tela: sem a pílula azul, o rótulo da ação em azul de texto com a
+// seta (o cartão inteiro continua sendo o link).
+withDefaults(defineProps<{ title: string; subtitle: string; to: string; acao?: string; variante?: 'azul' | 'quieta' }>(), { acao: 'Abrir', variante: 'azul' })
 </script>
 
 <template>
-  <NuxtLink :to="to" class="ncb nu-cartao-b">
+  <NuxtLink :to="to" class="ncb nu-cartao-b" :class="{ 'ncb--quieta': variante === 'quieta' }">
     <span class="ncb__main">
       <span class="ncb__title">{{ title }}</span>
       <span class="ncb__sub">{{ subtitle }}</span>
     </span>
-    <span class="nu-botao nu-botao--m ncb__botao" aria-hidden="true">
+    <span v-if="variante === 'quieta'" class="ncb__acao" aria-hidden="true">
+      {{ acao }}
+      <svg class="nu-cartao-b__seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </span>
+    <span v-else class="nu-botao nu-botao--m ncb__botao" aria-hidden="true">
       {{ acao }}
       <svg class="nu-botao__seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
     </span>
@@ -36,8 +43,10 @@ a.ncb.ncb { text-decoration: none; color: var(--nu-ink); }
 .ncb__title { display: block; font-size: clamp(22px, 2.4vw, 26px); font-weight: var(--nu-w-display); letter-spacing: -0.025em; line-height: 1.2; text-wrap: balance; }
 .ncb__sub { display: block; color: var(--nu-gray); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.5; }
 .ncb__botao { flex: none; pointer-events: none; }
+.ncb__acao { flex: none; display: inline-flex; align-items: center; gap: 8px; color: var(--nu-blue-text); font-size: 15.5px; font-weight: var(--nu-w-medio); }
 @media (hover: hover) {
-  .ncb:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+  .ncb:hover { transform: translateY(-2px); box-shadow: var(--nu-cartao-sombra-hover); }
+  .ncb:hover .nu-cartao-b__seta { transform: translateX(3px); }
   .ncb:hover .ncb__botao { background: var(--nu-botao-azul-hover); }
   .ncb:hover .nu-botao__seta { transform: translateX(3px); }
 }

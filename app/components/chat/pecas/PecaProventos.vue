@@ -87,7 +87,7 @@ const rotulo = computed(() => {
   display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
 }
 .ppr__dia { color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); }
-.ppr__mes { margin-top: 2px; color: var(--nu-gray); font-size: 10.5px; font-weight: var(--nu-w-medio); }
+.ppr__mes { margin-top: 2px; color: var(--nu-gray); font-size: 12px; font-weight: var(--nu-w-medio); }
 .ppr__ativo { flex: 1; min-width: 0; color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-forte); letter-spacing: 0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ppr__fim { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .ppr__valor { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-forte); white-space: nowrap; }

@@ -230,10 +230,13 @@ const sugestoesDoAzul = [
         </p>
 
         <form class="ptf__form" @submit.prevent="preencher">
-          <label class="ptf__campo">
+          <!-- segunda passada (08/12/2026): o ticker e o botão na mesma linha; os campos são o .nu-campo -->
+          <div class="ptf__linha">
+          <label class="ptf__campo ptf__campo--ticker">
             <span>Ticker do FII, opcional</span>
             <input
               v-model="ticker"
+              class="nu-campo"
               type="text"
               maxlength="6"
               autocapitalize="characters"
@@ -243,23 +246,24 @@ const sugestoesDoAzul = [
             />
           </label>
           <div class="ptf__acoes">
-            <button class="ptf__botao" type="submit" :disabled="carregando">
+            <button class="ptf__botao nu-botao nu-botao--m nu-botao--carvao" type="submit" :disabled="carregando">
               {{ carregando ? 'Consultando a base…' : 'Preencher com a base' }}
             </button>
+          </div>
           </div>
           <p v-if="aviso" class="ptf__aviso">{{ aviso }}</p>
 
           <label class="ptf__campo">
             <span>Rendimentos dos últimos 12 meses por cota (R$)</span>
-            <input v-model="rendimentosTexto" type="text" inputmode="decimal" autocomplete="off" placeholder="Informe o valor" />
+            <input v-model="rendimentosTexto" class="nu-campo" type="text" inputmode="decimal" autocomplete="off" placeholder="Informe o valor" />
           </label>
           <label class="ptf__campo">
             <span>Cotação (R$), opcional, só para comparar</span>
-            <input v-model="cotacaoTexto" type="text" inputmode="decimal" autocomplete="off" placeholder="Informe a cotação" />
+            <input v-model="cotacaoTexto" class="nu-campo" type="text" inputmode="decimal" autocomplete="off" placeholder="Informe a cotação" />
           </label>
           <label class="ptf__campo">
             <span>Yield mínimo desejado (%). Parâmetro seu, não é recomendação. O {{ YIELD_EXEMPLO_PERCENTUAL }}% é exemplo.</span>
-            <input v-model="yieldTexto" type="text" inputmode="decimal" autocomplete="off" />
+            <input v-model="yieldTexto" class="nu-campo" type="text" inputmode="decimal" autocomplete="off" />
           </label>
         </form>
       </template>
@@ -293,7 +297,7 @@ const sugestoesDoAzul = [
     </CalcPaginaAzul>
 
     <div class="cpa-corpo">
-      <div class="cpa-sanfonas">
+      <div class="cpa-sanfonas csf-lista">
         <CalcBand sanfona title="Como calcular preço-teto de um FII.">
           <ol class="ptf__passos">
             <li>Some os rendimentos de renda por cota com data com nos últimos 12 meses. Amortização não entra. É a janela de /dividendos: de hoje menos 365 dias até hoje.</li>
@@ -344,6 +348,10 @@ const sugestoesDoAzul = [
       />
 
       <NuVejaTambem :links="vejaTambem" class="cpa-fim" />
+      <!-- o pé único (segunda passada, 08/12/2026): fio e a data da página -->
+      <footer class="cpa-pe">
+        <CalcMetaStrip :atualizado="PRECO_TETO_FII_ATUALIZADO" />
+      </footer>
     </div>
   </div>
 </template>
@@ -393,45 +401,12 @@ const sugestoesDoAzul = [
   min-width: 0;
 }
 .ptf__campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 100%; }
-.ptf__campo span {
-  color: var(--nu-gray-2);
-  font-size: 13px;
-  font-weight: var(--nu-w-medio);
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-.ptf__campo input {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  /* repasse da identidade (07/12/2026): o campo do canvas, pílula de 48 com o fio creme */
-  min-height: 48px;
-  border: 1px solid var(--nu-botao-contorno);
-  border-radius: var(--nu-r-pill);
-  background: var(--nu-white);
-  color: var(--nu-ink);
-  font-size: 16px;
-  line-height: 1.3;
-  padding: 12px 18px;
-}
-.ptf__acoes { display: flex; flex-wrap: wrap; gap: 12px; min-width: 0; }
-.ptf__botao {
-  appearance: none;
-  border: 0;
-  border-radius: 999px;
-  background: var(--nu-ink);
-  color: var(--nu-white);
-  font-size: 16px;
-  font-weight: var(--nu-w-medio);
-  line-height: 1.2;
-  min-height: 44px;
-  padding: 12px 18px;
-  max-width: 100%;
-  cursor: pointer;
-}
-.ptf__botao:disabled { opacity: 0.6; cursor: progress; }
-.ptf__botao:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.ptf__campo span { color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); line-height: 1.4; overflow-wrap: anywhere; }
+.ptf__campo .nu-campo { width: 100%; min-width: 0; box-sizing: border-box; }
+/* o ticker e o botão na mesma linha, alinhados pela base do campo */
+.ptf__linha { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; min-width: 0; }
+.ptf__campo--ticker { flex: 1 1 220px; }
+.ptf__acoes { display: flex; flex: none; min-width: 0; }
 .ptf__aviso {
   margin: 0;
   color: var(--nu-gray-3);

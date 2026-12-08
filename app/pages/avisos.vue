@@ -9,15 +9,20 @@
 //
 // A identidade nova (07/12/2026, docs/aportou/identidade-nova.md): o rótulo
 // azul sem caixa alta em cima do título, os avisos em cartões brancos pequenos
-// (.nu-cartao-b--p), os canais em pílulas que acendem no azul e o Salvar como o
+// (.nu-cartao-b--p), os canais no mesmo interruptor da /conta (NuToggle, 08/12/2026) e o Salvar como o
 // único botão azul da tela. Os estados de link vencido, sem sessão e erro ficam
 // no cartão branco grande, cada um com o próximo passo.
-import { AVISOS_DA_TELA, CANAIS, alternar, ligado, type AvisoDaTela, type Canal } from '~/utils/avisosDaTela'
+import { AVISOS_DA_TELA, CANAIS, alternar, ligado, type AvisoDaTela, type Canal, type PrefsDaTela } from '~/utils/avisosDaTela'
 
 const tela = useAvisosDaTela()
 const { estado, prefs, podeWhatsapp, nome, erroAoSalvar, peloLink } = tela
 
-onMounted(() => { void tela.carregar() })
+// só o /dev/avisos fornece (as preferências de exemplo, sem link nem API); em produção é null
+const exemplo = inject<{ prefs: PrefsDaTela, podeWhatsapp: boolean, nome: string } | null>('avisos:exemplo', null)
+onMounted(() => {
+  if (exemplo) { prefs.value = exemplo.prefs; podeWhatsapp.value = exemplo.podeWhatsapp; nome.value = exemplo.nome; estado.value = 'pronto'; return }
+  void tela.carregar()
+})
 
 function tocar(aviso: AvisoDaTela, canal: Canal) {
   if (canal === 'whatsapp' && !podeWhatsapp.value) return
@@ -53,8 +58,8 @@ useHead({ meta: [{ name: 'referrer', content: 'no-referrer' }] })
             <NuSkeleton width="176px" height="14px" radius="chip" />
           </div>
           <div class="av__canais">
-            <NuSkeleton width="92px" height="36px" radius="pill" />
-            <NuSkeleton width="74px" height="36px" radius="pill" />
+            <NuSkeleton width="124px" height="30px" radius="pill" />
+            <NuSkeleton width="104px" height="30px" radius="pill" />
           </div>
         </li>
       </ul>
@@ -67,16 +72,19 @@ useHead({ meta: [{ name: 'referrer', content: 'no-referrer' }] })
               <span class="av__quando">{{ a.quando }}</span>
             </div>
             <div class="av__canais" role="group" :aria-label="`${a.nome}: por onde chega`">
-              <button
-                v-for="c in CANAIS" :key="c.id" type="button" class="av__canal"
-                :class="{ 'av__canal--on': ligado(prefs, a, c.id), 'av__canal--off': c.id === 'whatsapp' && !podeWhatsapp }"
-                :aria-pressed="ligado(prefs, a, c.id)"
-                :disabled="(c.id === 'whatsapp' && !podeWhatsapp) || estado === 'salvando'"
-                :aria-label="`${a.nome} por ${c.nome}`"
-                @click="tocar(a, c.id)"
+              <!-- o mesmo interruptor da /conta (NuToggle): o azul da tela é só o "Salvar" -->
+              <label
+                v-for="c in CANAIS" :key="c.id" class="av__canal"
+                :class="{ 'av__canal--off': c.id === 'whatsapp' && !podeWhatsapp }"
               >
-                {{ c.nome }}
-              </button>
+                <span>{{ c.nome }}</span>
+                <NuToggle
+                  :model-value="ligado(prefs, a, c.id)"
+                  :disabled="(c.id === 'whatsapp' && !podeWhatsapp) || estado === 'salvando'"
+                  :aria-label="`${a.nome} por ${c.nome}`"
+                  @update:model-value="tocar(a, c.id)"
+                />
+              </label>
             </div>
           </li>
         </ul>
@@ -122,7 +130,7 @@ useHead({ meta: [{ name: 'referrer', content: 'no-referrer' }] })
 
 <style scoped>
 /* Uma coluna estreita no creme da página (o quadro 2 é a tela do celular), na régua da moldura:
-   os cartões brancos pequenos do canvas (raio 16), os canais em pílulas que acendem no cobalto, a
+   os cartões brancos pequenos do canvas (raio 16), os canais no interruptor da /conta (NuToggle; segunda passada, 08/12/2026), a
    nota em legenda e o Salvar na largura da coluna. */
 .av { background: var(--nu-page); padding: 64px var(--nu-coluna) 96px; }
 .av__col { max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; }
@@ -144,22 +152,11 @@ useHead({ meta: [{ name: 'referrer', content: 'no-referrer' }] })
 .av__nome { color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; }
 .av__quando { color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); line-height: 1.4; }
 
-.av__canais { flex-shrink: 0; display: flex; align-items: center; gap: 6px; }
-/* a pílula tem 36px de altura; o alvo de toque chega a 44px pela área invisível em volta */
-.av__canal {
-  position: relative; min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--nu-r-pill);
-  background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); color: var(--nu-gray-3);
-  font-family: inherit; font-size: 14px; font-weight: var(--nu-w-medio); white-space: nowrap;
-  cursor: pointer;
-  transition: background var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), box-shadow var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
-}
-.av__canal::before { content: ''; position: absolute; inset: -4px -3px; }
-.av__canal:hover:not(:disabled) { background: var(--nu-row-hover); color: var(--nu-ink); }
-.av__canal:active:not(:disabled) { transform: scale(0.97); }
-.av__canal:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
-.av__canal--on, .av__canal--on:hover:not(:disabled) { background: var(--nu-blue); box-shadow: none; color: var(--nu-white); }
-.av__canal--off { color: var(--nu-gray); cursor: not-allowed; opacity: 0.6; }
-.av__canal:disabled:not(.av__canal--off) { cursor: progress; }
+.av__canais { flex-shrink: 0; display: flex; align-items: center; }
+/* cada canal: o nome e o interruptor da base (o mesmo da /conta), alvo de toque de 44 */
+.av__canais { gap: 16px; }
+.av__canal { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); white-space: nowrap; cursor: pointer; }
+.av__canal--off { color: var(--nu-gray); cursor: not-allowed; }
 
 .av__nota { margin: 14px 4px 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.45; }
 .av__nota + .av__nota { margin-top: 6px; }
@@ -187,7 +184,7 @@ useHead({ meta: [{ name: 'referrer', content: 'no-referrer' }] })
   .av__aviso { padding: 20px; }
 }
 /* no celular estreito, o nome em cima e os canais embaixo, na largura toda */
-@media (max-width: 380px) {
+@media (max-width: 560px) {
   .av__cartao { flex-direction: column; align-items: stretch; }
   .av__canais { justify-content: flex-start; }
 }

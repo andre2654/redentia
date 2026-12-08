@@ -15,7 +15,7 @@ defineProps<{
   <div class="cese">
     <ul v-if="itens.length" class="cese__lista" aria-label="E se você mudar a conta">
       <li class="cese__rotulo" aria-hidden="true">E se…</li>
-      <NuSelo v-for="i in itens" :key="i.texto" como="li" class="cese__capsula">{{ i.texto }} <b>{{ i.valor }}</b></NuSelo>
+      <li v-for="i in itens" :key="i.texto" class="nu-pilula nu-pilula--contorno cese__capsula">{{ i.texto }} <b>{{ i.valor }}</b></li>
     </ul>
     <!-- o que a calculadora mostra a mais, entre as cápsulas e o aviso (a carteira do planejamento) -->
     <slot />
@@ -24,17 +24,20 @@ defineProps<{
 </template>
 
 <style scoped>
+/* segunda passada (08/12/2026): à esquerda, na régua do cartão; o rótulo em
+   sentença (sem caixa alta); as cápsulas são o chip único do site
+   (.nu-pilula--contorno, 32px) com o resultado em 600 tabular */
 .cese__lista {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
   margin: 0; padding: 0; list-style: none;
 }
-.cese__rotulo { margin-right: 4px; color: var(--nu-ink); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
-/* o selo neutro: a situação em cinza, o resultado em carvão (tabular) */
-.cese__capsula { --nsl-tinta: var(--nu-gray-3); gap: 6px; font-weight: var(--nu-w-texto); }
-.cese__capsula b { color: var(--nu-ink); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
-.cese__aviso { margin: 16px 0 0; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); text-align: center; }
+.cese__rotulo { margin-right: 4px; color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); }
+.cese__capsula { gap: 6px; color: var(--nu-gray-3); font-weight: var(--nu-w-texto); cursor: default; }
+.cese__capsula:hover { box-shadow: inset 0 0 0 1px var(--nu-cartao-fio); color: var(--nu-gray-3); }
+.cese__capsula:active { transform: none; }
+.cese__capsula b { color: var(--nu-ink); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
+.cese__aviso { margin: 16px 0 0; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); }
 @media (max-width: 640px) {
-  .cese__lista { justify-content: flex-start; gap: 8px; }
   .cese__rotulo { width: 100%; }
 }
 </style>

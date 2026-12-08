@@ -107,7 +107,8 @@ test('a 2036 ganha o link de volta e o hub aponta para o guia, sem trocar o titl
   assert.match(slug, /title: titulo\.value\.seo\.title/)
   assert.doesNotMatch(slug, /tesouro-reserva\.vue/)
   const hub = ler('app/pages/tesouro/index.vue')
-  assert.match(hub, /to="\/tesouro\/tesouro-reserva"/)
+  // segunda passada (08/12/2026): o cartão é um item do NuVejaTambem (`to: '/tesouro/tesouro-reserva'`)
+  assert.match(hub, /to(?:="|: ')\/tesouro\/tesouro-reserva["']/)
   assert.match(hub, /Como funciona o Tesouro Reserva/)
 })
 

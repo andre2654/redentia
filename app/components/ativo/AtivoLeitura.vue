@@ -13,7 +13,6 @@ import type { AcaoAiVM } from '~/types/acao'
 import { deveRevelar, REVELACAO } from '~/utils/revelar'
 
 const props = defineProps<{ ticker: string; ai: AcaoAiVM }>()
-const emit = defineEmits<{ conversar: [] }>()
 const ctxScore = computed(() => props.ai.score
   ? { id: `score:${props.ticker}`, tipo: 'grafico', rotulo: `Aportou Score ${props.ticker}`, texto: [`Aportou Score de ${props.ticker}: ${props.ai.score.score100}/100 (${props.ai.score.pill.text})`, ...props.ai.score.subScores.map((s) => `${s.name}: ${s.value}`)].join('\n') }
   : null)
@@ -49,7 +48,7 @@ onBeforeUnmount(() => obsTrilho?.disconnect())
 <template>
   <div v-revelar="{ alvo: 'filhos' }" class="ale">
     <p class="ale__sub">Análise gerada pela IA da Aportou{{ ai.updatedLabel ? ` · ${ai.updatedLabel}` : '' }}</p>
-    <div class="ale__cols">
+    <div class="nu-cartao-b ale__cols">
       <div v-if="ai.score" v-contexto-chat="ctxScore" class="ale__col">
         <p class="ale__r">Aportou Score <NuSelo :tom="tomDoSelo(ai.score.pill.variant)" class="ale__pill">{{ ai.score.pill.text }}</NuSelo></p>
         <p class="ale__num">{{ ai.score.score100 }}<span class="ale__num-max">/100</span></p>
@@ -80,31 +79,29 @@ onBeforeUnmount(() => obsTrilho?.disconnect())
         <p class="ale__r">Leitura da IA</p>
         <p class="ale__lado ale__lado--pro">Pontos fortes</p>
         <ul class="ale__itens">
-          <li v-for="(p, i) in ai.read.pros" :key="i"><span class="ale__marca ale__marca--pro" aria-hidden="true" />{{ p }}</li>
+          <li v-for="(p, i) in ai.read.pros" :key="i">{{ p }}</li>
         </ul>
         <p class="ale__lado ale__lado--con">Pontos de atenção</p>
         <ul class="ale__itens">
-          <li v-for="(c, i) in ai.read.cons" :key="i"><span class="ale__marca ale__marca--con" aria-hidden="true" />{{ c }}</li>
+          <li v-for="(c, i) in ai.read.cons" :key="i">{{ c }}</li>
         </ul>
       </div>
     </div>
-    <!-- na captura: o preventDefault chega antes do clique do RouterLink (senão ele levava à /busca com o painel aberto) -->
-    <NuBotaoSeta to="/busca" variante="carvao" tamanho="m" class="ale__chat" @click.capture.prevent="emit('conversar')">Conversar sobre {{ ticker }} com a IA</NuBotaoSeta>
   </div>
 </template>
 
 <style scoped>
-/* Aportou (11/11/2026): rótulo em caixa alta espaçada, número em 800, selo de
-   raio 8 e fios de 1,5px. As três colunas e o conteúdo são os de antes. */
+/* segunda passada (08/12/2026): as três colunas num cartão branco da base, com o
+   fio entre elas; os pontos fortes e de atenção sem bolinha colorida (o título já
+   diz o lado); sem o botão de conversa (o lançador do canto leva o papel). */
 .ale__sub { margin: 0; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); }
-.ale__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 0; margin-top: 24px; }
-.ale__col { padding: 24px 32px 24px 0; border-top: 1px solid var(--nu-painel-fio); }
-.ale__col + .ale__col { padding-left: 32px; border-left: 1px solid var(--nu-line-2); }
-@media (max-width: 860px) { .ale__col + .ale__col { padding-left: 0; border-left: 0; } }
+.ale__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 0; margin-top: 16px; padding: 4px 28px; }
+.ale__col { padding: 24px 28px 24px 0; }
+.ale__col + .ale__col { padding-left: 28px; border-left: 1px solid var(--nu-cartao-fio); }
+.ale__col:last-child { padding-right: 0; }
+@media (max-width: 860px) { .ale__cols { padding: 4px 20px; } .ale__col, .ale__col + .ale__col { padding: 20px 0; border-left: 0; } .ale__col + .ale__col { border-top: 1px solid var(--nu-cartao-fio); } }
 /* repasse (07/12/2026): o rótulo do canvas, 14px 600 cinza, sem caixa alta espaçada */
 .ale__r { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); }
-/* o selo dentro do rótulo em caixa alta: a letra dele volta ao normal */
-.ale__pill { text-transform: none; }
 .ale__num { margin: 12px 0 0; color: var(--nu-ink); font-size: clamp(40px, 4vw, 56px); font-weight: var(--nu-w-display); letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 .ale__num--up { color: var(--nu-green-text); }
 .ale__num-max { margin-left: 6px; color: var(--nu-gray); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-medio); letter-spacing: 0; }
@@ -112,14 +109,14 @@ onBeforeUnmount(() => obsTrilho?.disconnect())
 .ale__fill { display: block; height: 100%; border-radius: inherit; background: var(--nu-blue); transform-origin: 0 50%; }
 .ale__subs { margin: 16px 0 0; }
 .ale__subs div, .ale__alvos div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; }
-.ale__subs div + div { border-top: 1px solid var(--nu-line-2); }
+.ale__subs div + div { border-top: 1px solid var(--nu-cartao-fio); }
 .ale__subs dt { color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
 .ale__subs dd { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
 .ale__linha { margin: 8px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
 .ale__faixa { position: relative; height: 10px; margin-top: 20px; border-radius: var(--nu-r-pill); background: var(--nu-line-2); }
 .ale__faixa-f { position: absolute; top: 0; bottom: 0; border-radius: inherit; background: var(--nu-green-bg); box-shadow: inset 0 0 0 1.5px var(--nu-green); }
 .ale__faixa-alvo { position: absolute; top: 50%; width: 3px; height: 20px; border-radius: 2px; background: var(--nu-green); transform: translate(-50%, -50%); }
-.ale__faixa-hoje { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: var(--nu-ink); box-shadow: 0 0 0 3px var(--nu-page); transform: translate(-50%, -50%); }
+.ale__faixa-hoje { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: var(--nu-ink); box-shadow: 0 0 0 3px var(--nu-white); transform: translate(-50%, -50%); }
 .ale__alvos { display: flex; justify-content: space-between; gap: 8px; margin: 12px 0 0; }
 .ale__alvos div { flex-direction: column-reverse; gap: 2px; padding: 0; }
 .ale__alvos div:nth-child(2) { text-align: center; }
@@ -131,9 +128,5 @@ onBeforeUnmount(() => obsTrilho?.disconnect())
 .ale__lado--pro { color: var(--nu-green-text); }
 .ale__lado--con { color: var(--nu-amber-text); }
 .ale__itens { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.ale__itens li { display: flex; gap: 12px; color: var(--nu-gray-3); font-size: 15.5px; font-weight: var(--nu-w-texto); line-height: 1.45; }
-.ale__marca { flex-shrink: 0; width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; }
-.ale__marca--pro { background: var(--nu-green); }
-.ale__marca--con { background: var(--nu-amber); }
-.ale__chat { margin-top: 32px; }
+.ale__itens li { display: block; color: var(--nu-gray-3); font-size: 15.5px; font-weight: var(--nu-w-texto); line-height: 1.45; }
 </style>

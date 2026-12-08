@@ -205,9 +205,8 @@ const contexto = computed(() => ({
 
 <style scoped>
 .cmu {
-  background: var(--nu-band);
-  padding: var(--cvi-v, clamp(64px, 7vw, 100px)) var(--cvi-g, clamp(20px, 5.5vw, 80px));
-  scroll-margin-top: calc(var(--nuh-h, 76px) + 56px);
+  padding: 8px 0 0;
+  scroll-margin-top: 56px;
   overflow: hidden;
 }
 .cmu__cabeca { max-width: 860px; }
@@ -282,4 +281,15 @@ const contexto = computed(() => ({
 @media (prefers-reduced-motion: reduce) {
   .cmu__frase--revelando .cmu__palavra, .cmu__cobertura--revelando { animation: none; }
 }
+
+/* A identidade nova (08/12/2026; antes vinha por :deep da K1Carteira): dentro da sanfona "No mundo" (que já tem o
+   título), sem faixa bege nem rótulo em caixa alta; a frase é título de bloco; a lista no painel creme */
+.cmu__eyebrow { display: none; }
+.cmu__frase { margin: 0; max-width: 820px; font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.cmu__realce { color: var(--nu-blue-text); }
+.cmu__nota { margin-top: 8px; font-size: 15px; }
+.cmu__cobertura { margin-top: 8px; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); }
+.cmu__corpo { margin-top: 24px; align-items: start; }
+.cmu__lado { border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+@container doc (max-width: 860px) { .cmu__corpo { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -71,7 +71,7 @@ test('a página é o hub, com sitemap, llms, cache e link a partir de um hub exi
   assert.match(ler('server/utils/site-pages.ts'), /FIIS_PATH/)
   assert.match(ler('server/routes/llms.txt.ts'), /\$\{o\}\/fiis/)
   assert.match(ler('server/middleware/cache-sessao.ts'), /'\/fiis': QUINZE_MIN/)
-  assert.match(rankings, /to="\/fiis"/)
+  assert.match(rankings, /to(="|: ')\/fiis["']/)
   assert.match(ler('app/components/nu/NuFooter.vue'), /to: '\/fiis'/)
   assert.match(ler('app/utils/topo.ts'), /to: '\/fiis'/)
   assert.match(ler('server/data/sitemap-semente.ts'), /\/fiis</)

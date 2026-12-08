@@ -45,9 +45,7 @@ const id = useId()
 .cfl__label { color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); }
 .cfl__box { position: relative; display: flex; align-items: center; }
 .cfl__box:has(.cfl__trailing) .cfl__input { padding-right: 110px; }
-.cfl__box--ro .cfl__input { background: var(--nu-painel); border-color: var(--nu-painel-fio); color: var(--nu-gray); cursor: default; }
-.cfl__box--ro .cfl__input:hover { border-color: var(--nu-painel-fio); }
-.cfl__box--ro .cfl__input:focus { outline-color: var(--nu-painel-fio); border-color: var(--nu-painel-fio); }
+/* somente leitura: o desenho é o da base (.nu-campo[readonly], painel creme sem hover) */
 .cfl__trailing { position: absolute; right: 16px; display: inline-flex; align-items: center; }
 .cfl__hint { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.45; }
 </style>

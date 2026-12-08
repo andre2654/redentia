@@ -79,7 +79,7 @@ usePageSeo({
 </script>
 
 <template>
-  <div>
+  <div :class="{ 'nu-fim-do-corpo': isAuthenticated }">
     <!-- ============ O topo azul das páginas de mercado (MercadoAzul): trilha, H1 e lead de sempre ============ -->
     <MercadoAzul
       rotulo="Tesouro Direto"
@@ -88,22 +88,22 @@ usePageSeo({
       lead="As taxas e os preços de todos os títulos públicos, atualizados diariamente com os dados do Tesouro Nacional. Clique em um título pra ver o histórico completo."
     />
 
-    <!-- ============ Toolbar + tabela ============ -->
-    <section class="tsh__body">
-      <header class="tsh__toolbar">
-        <div class="tsh__toolbar-meta">
+    <!-- ============ A lista: o cabeçalho da seção, o filtro por indexador e a tabela ============ -->
+    <section class="tsh__body nu-secao--primeira" aria-labelledby="tsh-lista">
+      <div class="nu-secao__cabeca">
+        <div>
           <p class="nu-secao__rotulo">Lista completa</p>
           <!-- enquanto a lista chega, o número é um traço; sem lista (erro, vazio), a linha sai: quem explica é o estado -->
-          <p v-if="chegando || count" class="tsh__toolbar-count"><NuSkeleton v-if="chegando" inline variant="line" width="40px" height="20px" radius="pill" /><template v-else>{{ count }}</template> {{ count === 1 ? 'título' : 'títulos' }} · ordenados por vencimento</p>
+          <p v-if="chegando || count" id="tsh-lista" class="nu-secao__titulo tsh__count"><NuSkeleton v-if="chegando" inline variant="line" width="40px" height="24px" radius="pill" /><template v-else>{{ count }}</template> {{ count === 1 ? 'título' : 'títulos' }} · ordenados por vencimento</p>
         </div>
-        <!-- o filtro por indexador: o trilho das páginas de mercado (segura a escolha enquanto a lista chega) -->
-        <NuTrilho :opcoes="pillItems" :model-value="activePill" :ocupado="pending" rotulo="Filtrar por indexador" @update:model-value="onPill" />
-      </header>
+      </div>
+      <!-- o filtro por indexador: a pílula de filtro do site (NuFiltro) -->
+      <NuFiltro :opcoes="pillItems" :model-value="activePill" rotulo="Filtrar por indexador" class="tsh__filtro" @update:model-value="onPill(String($event))" />
 
       <!-- a troca de estado entra num fade curto (o que sai, sai na hora) -->
       <Transition name="tsh-troca">
         <!-- loading é sempre esqueleto (contrato da Aportou): a forma da tabela -->
-        <MercadoEsqueleto v-if="chegando" key="esqueleto" :colunas="4" :posicao="false" :logo="false" rotulo="Carregando as taxas" />
+        <NuTabelaCartao v-if="chegando" key="esqueleto" carregando :linhas-esqueleto="10" :colunas-esqueleto="5" />
         <MercadoEstado v-else-if="unavailable" key="erro" tipo="erro" titulo="Taxas indisponíveis agora.">
           O conteúdo abaixo continua valendo.
           <template #acao><NuLinkSeta @click="tentarDeNovo">Tentar de novo</NuLinkSeta></template>
@@ -111,7 +111,7 @@ usePageSeo({
         <MercadoEstado v-else-if="empty" key="vazio" titulo="Nenhum título nesse filtro no momento.">
           <template #acao><NuLinkSeta @click="setIndexer('todos')">Ver todos os títulos</NuLinkSeta></template>
         </MercadoEstado>
-        <TesouroTable v-else key="tabela" :rows="rows" :ocupada="pending" />
+        <TesouroTable v-else key="tabela" :rows="rows" :ocupada="pending" :visiveis="20" />
       </Transition>
 
       <p v-revelar class="tsh__answer">
@@ -123,8 +123,8 @@ usePageSeo({
     </section>
 
     <!-- ============ Educacional curto ============ -->
-    <CalcSplit tone="white">
-      <template #title>Como ler as taxas do Tesouro Direto</template>
+    <section class="tsh__bloco nu-secao--bloco tsh__split" aria-labelledby="tsh-como">
+      <h2 id="tsh-como" class="nu-secao__titulo tsh__split-titulo">Como ler as taxas do Tesouro Direto</h2>
       <div class="tsh__prose">
         <p>
           <strong>Tesouro IPCA+</strong> rende a inflação oficial mais um juro real fixo (ex.: IPCA + 8,43% ao ano).
@@ -144,28 +144,17 @@ usePageSeo({
           da tabela é garantida pra quem carrega o título até a data de vencimento.
         </p>
       </div>
-    </CalcSplit>
+    </section>
 
     <!-- ============ Ferramentas relacionadas ============ -->
-    <CalcBand tone="cream" title="Ferramentas relacionadas">
-      <div v-revelar="{ alvo: 'filhos', passo: 60 }" class="tsh__grid-cards">
-        <NuxtLink to="/tesouro/tesouro-reserva" class="tsh__card-link">
-          <h3 class="tsh__card-link-title">Como funciona o Tesouro Reserva</h3>
-          <p class="tsh__card-link-desc">Guia do título: rendimento de 100% da Selic, imposto, liquidez e a diferença para o Tesouro Selic.</p>
-          <span class="tsh__card-link-ir">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg></span>
-        </NuxtLink>
-        <NuxtLink to="/ranking/tesouro-direto" class="tsh__card-link">
-          <h3 class="tsh__card-link-title">Ranking do Tesouro Direto</h3>
-          <p class="tsh__card-link-desc">Os títulos ordenados pela maior taxa de hoje, em uma lista só.</p>
-          <span class="tsh__card-link-ir">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg></span>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/juros-compostos" class="tsh__card-link">
-          <h3 class="tsh__card-link-title">Calculadora de juros compostos</h3>
-          <p class="tsh__card-link-desc">Simule quanto rende um aporte mensal na taxa do título que você escolher.</p>
-          <span class="tsh__card-link-ir">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg></span>
-        </NuxtLink>
-      </div>
-    </CalcBand>
+    <NuVejaTambem
+      forma="grade" titulo="Ferramentas relacionadas" nivel="h2" tag="h3"
+      :itens="[
+        { titulo: 'Como funciona o Tesouro Reserva', texto: 'Guia do título: rendimento de 100% da Selic, imposto, liquidez e a diferença para o Tesouro Selic.', to: '/tesouro/tesouro-reserva' },
+        { titulo: 'Ranking do Tesouro Direto', texto: 'Os títulos ordenados pela maior taxa de hoje, em uma lista só.', to: '/ranking/tesouro-direto' },
+        { titulo: 'Calculadora de juros compostos', texto: 'Simule quanto rende um aporte mensal na taxa do título que você escolher.', to: '/calculadora/juros-compostos' },
+      ]"
+    />
 
     <!-- ============ Fecho (só deslogado): o cartão branco com o botão azul (MercadoFecho) ============ -->
     <MercadoFecho
@@ -180,65 +169,24 @@ usePageSeo({
 </template>
 
 <style scoped>
-/* Aportou (11/11/2026): o corpo corre sobre o creme da página, a tabela é um
-   cartão branco; mesma família do /ranking. O conteúdo é o de antes.
-   Robustez (11/11/2026): a margem é a da coluna (--nu-coluna), o movimento e a
-   cor por token; a lista tem esqueleto com a forma dela, vazio e erro com o
-   próximo passo, e a troca de indexador deixa a lista de antes esmaecida. */
-.tsh__body {
-  background: var(--nu-page);
-  /* o respiro do topo azul até o primeiro bloco (identidade-nova.md, seção 3) */
-  padding: clamp(48px, 6vw, 72px) var(--nu-coluna) clamp(72px, 8vw, 128px);
-  display: flex; flex-direction: column; gap: 24px;
-  animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) 60ms both;
-}
-.tsh__toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.tsh__toolbar-meta { display: flex; flex-direction: column; gap: 8px; }
-.tsh__toolbar-count {
-  margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio);
-  font-variant-numeric: tabular-nums; letter-spacing: var(--nu-ls-titulo); line-height: 1.1;
-}
+/* Segunda passada (08/12/2026): a lista abre a um respiro de topo do azul, com
+   o cabeçalho de seção da base (o rótulo e a contagem, os textos de antes), o
+   filtro por indexador na pílula do site (NuFiltro) e a tabela do site
+   (TesouroTable no NuTabelaCartao: as primeiras 20 linhas à vista, as outras no
+   HTML). Os blocos seguintes a um respiro de bloco, na régua da coluna. */
+.tsh__body, .tsh__bloco { padding-inline: var(--nu-coluna); }
+.tsh__body { display: flex; flex-direction: column; animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) 60ms both; }
+.tsh__body > .nu-secao__cabeca { margin-bottom: 16px; }
+.tsh__count { font-variant-numeric: tabular-nums; }
+.tsh__filtro { margin-bottom: var(--nu-respiro-titulo); }
 /* a troca de estado (esqueleto → tabela, erro → tabela) entra num fade curto */
 .tsh-troca-enter-active { animation: nu-surgir var(--nu-dur-media) var(--nu-ease-cor); }
-.tsh__answer {
-  margin: 8px 0 0; max-width: 76ch;
-  color: var(--nu-gray-3); font-size: clamp(16px, 1.4vw, 18px); font-weight: var(--nu-w-texto); line-height: 1.6;
-}
+.tsh__answer { margin: 24px 0 0; max-width: 72ch; color: var(--nu-gray-3); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.6; }
 
-/* ——— prosa educacional (mesma família das calculadoras/rankings) ——— */
-.tsh__prose p {
-  margin: 0 0 16px; color: var(--nu-gray-3); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.6;
-}
+/* ——— prosa educacional: o título à esquerda, o texto à direita (como o CalcSplit) ——— */
+.tsh__split { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 24px 72px; align-items: start; }
+.tsh__prose p { margin: 0 0 16px; max-width: 72ch; color: var(--nu-gray-3); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.6; }
 .tsh__prose p:last-child { margin-bottom: 0; }
 .tsh__prose strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
-
-/* ——— ferramentas relacionadas: o cartão inteiro é o clique ——— */
-.tsh__grid-cards {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 12px; margin-top: var(--nu-respiro-titulo);
-}
-/* repasse da identidade (07/12/2026): o cartão branco pequeno do canvas, na régua da coluna */
-.tsh__card-link {
-  background: var(--nu-white); border-radius: var(--nu-r-cartao-p); padding: 20px 22px 16px; box-shadow: var(--nu-cartao-sombra);
-  display: flex; flex-direction: column; gap: 8px; -webkit-tap-highlight-color: transparent;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.tsh__card-link:active { transform: scale(.995); transition-duration: var(--nu-dur-rapida); }
-.tsh__card-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.tsh__card-link-title { margin: 0; color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; transition: color var(--nu-dur-rapida) var(--nu-ease-cor); }
-.tsh__card-link-desc { margin: 0; color: var(--nu-gray-3); font-size: 14.5px; font-weight: var(--nu-w-texto); line-height: 1.5; }
-/* o "Abrir →" fala como o NuLinkSeta (o cartão já é o link) */
-.tsh__card-link-ir {
-  display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 8px;
-  color: var(--nu-blue-text); font-size: 14.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto);
-}
-.tsh__card-link-ir svg { width: 16px; height: 16px; flex: none; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
-@media (hover: hover) {
-  .tsh__card-link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-  .tsh__card-link:hover .tsh__card-link-title { color: var(--nu-blue-text); }
-  .tsh__card-link:hover .tsh__card-link-ir svg { transform: translateX(3px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tsh__card-link:hover, .tsh__card-link:active, .tsh__card-link:hover .tsh__card-link-ir svg { transform: none; }
-}
+@media (max-width: 1023px) { .tsh__split { grid-template-columns: minmax(0, 1fr); } }
 </style>

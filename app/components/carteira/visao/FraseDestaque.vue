@@ -13,5 +13,5 @@ const p = computed(() => partesDaFrase(props.texto))
 </template>
 
 <style scoped>
-.cfr { color: var(--nu-blue); font-weight: inherit; }
+.cfr { color: var(--nu-blue-text); font-weight: inherit; }
 </style>

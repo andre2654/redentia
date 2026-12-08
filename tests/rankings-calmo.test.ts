@@ -94,9 +94,9 @@ test('as páginas: o H1 de sempre, a tabela calma, o texto de antes nas sanfonas
   const calma = ler('app/components/ranking/RankCalma.vue')
   assert.match(calma, /v-show="aberta \|\| i < visiveis"/)
   assert.doesNotMatch(calma, /IntersectionObserver/)
-  // o seletor é feito de links de verdade
+  // o seletor é feito de links de verdade (o NuFiltro como link, segunda passada)
   const seletor = ler('app/components/ranking/RankSeletor.vue')
-  assert.match(seletor, /<NuxtLink\s+v-for="p in pilulas"/)
+  assert.match(seletor, /<NuFiltro como="link" :opcoes="pilulas"/)
   assert.match(seletor, /<details ref="mais"/)
   // o "Criar conta grátis" do topo azul abre o quiz (de=topo)
   assert.match(ler('app/components/ranking/RankAzul.vue'), /to="\/assinar\?quiz=1&de=topo" class="naz-botao naz-botao--branco">Criar conta grátis/)

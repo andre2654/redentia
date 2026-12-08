@@ -33,9 +33,9 @@ const rotulo = computed(() => `${props.peca.titulo}: ${props.peca.itens.map((i) 
 .ptp__item:last-child { padding-bottom: 0; }
 /* o trilho que liga um passo ao próximo */
 .ptp__item:not(:last-child)::before {
-  content: ''; position: absolute; left: 9px; top: 20px; bottom: 2px; width: 2px; border-radius: 1px; background: var(--nu-line-2);
+  content: ''; position: absolute; left: 9px; top: 20px; bottom: 2px; width: 2px; border-radius: 1px; background: var(--nu-painel-fio);
 }
 .ptp__marca { position: absolute; left: 3px; top: 3px; }
-.ptp__quando { color: var(--nu-blue-text); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; line-height: 1.5; }
+.ptp__quando { color: var(--nu-blue-text); font-size: 13px; font-weight: var(--nu-w-medio); line-height: 1.5; }
 .ptp__texto { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.45; overflow-wrap: break-word; }
 </style>

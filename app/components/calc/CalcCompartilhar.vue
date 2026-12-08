@@ -42,7 +42,7 @@ onBeforeUnmount(() => { if (volta) clearTimeout(volta) })
 </script>
 
 <template>
-  <button type="button" class="ccp" :class="{ 'ccp--feito': copiado }" :aria-label="copiado ? 'Link copiado' : 'Compartilhar'" @click="compartilhar">
+  <button type="button" class="ccp nu-botao nu-botao--m nu-botao--contorno" :class="{ 'ccp--feito': copiado }" :aria-label="copiado ? 'Link copiado' : 'Compartilhar'" @click="compartilhar">
     <span class="ccp__icones" aria-hidden="true">
       <svg class="ccp__icone" :class="{ 'ccp__icone--on': !copiado }" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
       <svg class="ccp__icone" :class="{ 'ccp__icone--on': copiado }" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
@@ -55,19 +55,10 @@ onBeforeUnmount(() => { if (volta) clearTimeout(volta) })
 </template>
 
 <style scoped>
-/* a segunda ação do cartão: o contorno carvão de 1,5px (sinal de interação), 48px como o salvar */
-.ccp {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px;
-  border: 0; border-radius: var(--nu-r-pill); cursor: pointer; white-space: nowrap;
-  background: var(--nu-white); color: var(--nu-ink); box-shadow: inset 0 0 0 1.5px var(--nu-ink);
-  font: inherit; font-size: 15.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto);
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), box-shadow var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
-}
-.ccp:hover { background: var(--nu-row-hover); }
-.ccp:active { transform: scale(.98); }
-.ccp--feito, .ccp--feito:hover { color: var(--nu-green-text); background: var(--nu-white); box-shadow: inset 0 0 0 1.5px var(--nu-green-text); }
-.ccp:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
+/* segunda passada (08/12/2026): o contorno da base (.nu-botao--contorno, fio
+   creme, 48px); aqui só a troca de ícone e rótulo do "Link copiado" */
+.ccp { gap: 8px; }
+.ccp--feito, .ccp--feito:hover { color: var(--nu-green-text); }
 /* os ícones e os rótulos na mesma célula: troca com fade, sem mudar a largura */
 .ccp__icones, .ccp__texto { display: inline-grid; }
 /* quem sai some rápido; quem entra vem logo depois (sem as duas palavras uma sobre a outra) */

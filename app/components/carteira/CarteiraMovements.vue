@@ -46,102 +46,70 @@ const opcoesDoFiltro = computed(() => TABS.map((t) => {
   return { valor: t as string, rotulo: t, contagem: want ? pool.value.filter((e) => e.badge === want).length : pool.value.length }
 }))
 // o tipo de cada operação no selo da base: provento verde, compra azul, venda âmbar
-const TOM_DO_TIPO: Record<CarteiraMovementVM['badge'], 'verde' | 'azul' | 'ambar'> = { Provento: 'verde', Compra: 'azul', Venda: 'ambar' }
+// o selo do imposto da venda (o único selo da linha; o tipo vai em texto)
+const TOM_DO_SELO: Record<SeloImposto, 'verde' | 'azul' | 'ambar' | 'neutro'> = { isento: 'verde', pago: 'azul', a_conferir: 'ambar', custo_desconhecido: 'neutro', sem_venda: 'neutro' }
 </script>
 
 <template>
-  <section v-contexto-chat="{ id: 'carteira:movimentacoes', tipo: 'carteira', rotulo: 'Movimentações' }" v-revelar="{ alvo: 'filhos' }" class="cmv">
+  <!-- A identidade nova (08/12/2026): a tabela da base (.nu-tabela) no lugar da lista em faixa bege. Cabeçalho
+       "Data · Operação · Valor" sem caixa alta; o tipo vai em texto na linha de baixo; selo só para o imposto
+       da venda (NuSelo âmbar); o filtro no trilho da base; "Ver extrato completo" no link de seção. -->
+  <section v-contexto-chat="{ id: 'carteira:movimentacoes', tipo: 'carteira', rotulo: 'Movimentações' }" class="cmv" aria-labelledby="cmv-t">
     <div class="cmv__head">
-      <h2 class="cmv__title">Movimentações.</h2>
-      <NuTrilho v-model="tab" :opcoes="opcoesDoFiltro" rotulo="Filtrar as movimentações" largo="celular" class="cmv__filtro" />
-    </div>
-    <div class="cmv__sub">
-      {{ periodLabel }} · {{ saldoLabel }}
-      <span class="cmv__saldo" :class="`cmv__saldo--${movements.saldoDir}`">{{ saldoMasked }}</span>
-      · {{ countLabel }}
-    </div>
-    <div class="cmv__list">
-      <!-- o cabeçalho da tabela, em caixa alta espaçada (cada linha já se lê sozinha no leitor de tela) -->
-      <p v-if="rows.length" class="cmv__cab" aria-hidden="true"><span>Data</span><span>Operação</span><span>Valor</span></p>
-      <div v-for="e in rows" :key="e.key" v-contexto-chat="{ id: `carteira:mov:${e.key}`, tipo: 'posicao', rotulo: `${e.badge} ${e.ticker} ${e.d}/${e.m}` }" class="cmv__row">
-        <span class="cmv__date-tile">
-          <span class="cmv__date-d">{{ e.d }}</span>
-          <span class="cmv__date-m">{{ e.m }}</span>
-        </span>
-        <NuAssetLogo :ticker="e.ticker" :letter="e.letter" :tile-bg="e.tileBg" :tile-fg="e.tileFg" :size="48" :radius="14" />
-        <span class="cmv__main">
-          <span class="cmv__ticker-row">
-            <span class="cmv__ticker">{{ e.ticker }}</span>
-            <NuSelo :tom="TOM_DO_TIPO[e.badge]" tamanho="p">{{ e.badge }}</NuSelo>
-            <!-- o selo do imposto da venda: contorno, com o ponto na cor do selo (não briga com o tipo) -->
-            <NuSelo v-if="seloDe(e)" tom="contorno" tamanho="p" ponto class="cmv__selo" :class="`cmv__selo--${seloDe(e)}`">{{ SELO[seloDe(e)!] }}</NuSelo>
-          </span>
-          <span class="cmv__desc">{{ e.sub }}</span>
-        </span>
-        <span class="cmv__val" :class="{ 'cmv__val--pos': e.valRaw >= 0 }">{{ maskVal(e) }}</span>
+      <div>
+        <h2 id="cmv-t" class="cmv__title">Movimentações.</h2>
+        <p class="cmv__sub">
+          {{ periodLabel }} · {{ saldoLabel }}
+          <span class="cmv__saldo" :class="`cmv__saldo--${movements.saldoDir}`">{{ saldoMasked }}</span>
+          · {{ countLabel }}
+        </p>
       </div>
-      <div v-if="!rows.length" class="cmv__empty">Nenhuma operação nesse filtro em {{ periodLabel.toLowerCase() }}.</div>
+      <NuTrilho v-model="tab" :opcoes="opcoesDoFiltro" rotulo="Filtrar as movimentações" tamanho="p" largo="celular" class="cmv__filtro" />
     </div>
-    <NuBotaoSeta v-if="hasMore && !expanded" variante="carvao" tamanho="m" class="cmv__more" @click="expanded = true">Ver extrato completo</NuBotaoSeta>
+    <div v-if="rows.length" class="nu-tabela-rola cmv__rola" tabindex="0" role="region" aria-label="Movimentações">
+      <table class="nu-tabela nu-tabela--rente cmv__tabela">
+        <thead>
+          <tr><th scope="col" class="cmv__c-data nu-tabela__so-desk">Data</th><th scope="col">Operação</th><th scope="col" class="nu-tabela__num">Valor</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="e in rows" :key="e.key" v-contexto-chat="{ id: `carteira:mov:${e.key}`, tipo: 'posicao', rotulo: `${e.badge} ${e.ticker} ${e.d}/${e.m}` }">
+            <td class="cmv__c-data nu-tabela__so-desk">{{ e.d }} {{ e.m.toLowerCase() }}</td>
+            <th scope="row">
+              <span class="nu-tabela__ativo">
+                <NuAssetLogo :ticker="e.ticker" :letter="e.letter" tile-bg="var(--nu-painel)" tile-fg="var(--nu-ink)" :size="32" :radius="8" decorativo />
+                <span class="nu-tabela__ativo-texto">
+                  <span class="nu-tabela__ativo-nome cmv__ticker-row">
+                    {{ e.ticker }}
+                    <NuSelo v-if="seloDe(e)" :tom="TOM_DO_SELO[seloDe(e)!]" tamanho="p" class="cmv__selo">{{ SELO[seloDe(e)!] }}</NuSelo>
+                  </span>
+                  <span class="nu-tabela__ativo-codigo">{{ e.badge }} · {{ e.sub }}</span>
+                </span>
+              </span>
+            </th>
+            <td class="nu-tabela__num cmv__val" :class="{ 'nu-tabela__var--alta': e.valRaw >= 0 }">{{ maskVal(e) }}<span class="nu-tabela__sub nu-tabela__so-cel">{{ e.d }} {{ e.m.toLowerCase() }}</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p v-else class="cmv__empty">Nenhuma operação nesse filtro em {{ periodLabel.toLowerCase() }}.</p>
+    <button v-if="hasMore && !expanded" type="button" class="nu-secao__mais nu-secao__mais--p cmv__more" :aria-expanded="false" @click="expanded = true">Ver extrato completo</button>
   </section>
 </template>
 
 <style scoped>
-.cmv {
-  background: var(--nu-page);
-  padding: var(--cvi-v, clamp(64px, 7vw, 100px)) var(--cvi-g, clamp(20px, 5.5vw, 80px));
-}
-/* o trilho do filtro sobre a página: um tom abaixo do creme, para o trilho não sumir */
-.cmv__filtro { --ntr-trilho: color-mix(in srgb, var(--nu-ink) 6%, var(--nu-page)); }
-.cmv__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; flex-wrap: wrap; }
-.cmv__title {
-  margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-h2);
-  font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02;
-}
-.cmv__sub { color: var(--nu-gray); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); margin-top: 14px; }
-.cmv__saldo--up { color: var(--nu-green-text); font-weight: var(--nu-w-forte); }
-.cmv__saldo--down { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
-/* as operações num cartão quente, com fios de 1,5px */
-.cmv__list { margin-top: 26px; padding: clamp(6px, 1vw, 12px) clamp(18px, 2.4vw, 28px); border-radius: var(--nu-r-card); background: var(--nu-band); box-shadow: var(--nu-shadow-quente); }
-.cmv__cab { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 16px; margin: 0; padding: 14px 0 10px; color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
-.cmv__cab span:first-child { text-align: center; }
-/* "Operação" começa onde começa o código do ativo (depois do quadrado do logo) */
-.cmv__cab span:nth-child(2) { padding-left: 64px; }
-.cmv__cab span:last-child { text-align: right; }
-.cmv__row { display: flex; align-items: center; gap: 16px; padding: 15px 10px; margin: 0 -10px; border-top: 1px solid var(--nu-line); border-radius: 0; transition: background var(--nu-dur-media) var(--nu-ease-cor); }
-.cmv__row:hover { background: var(--nu-cream-2); }
-.cmv__date-tile {
-  width: 48px; height: 48px; flex-shrink: 0; border-radius: var(--nu-r-chip);
-  background: var(--nu-cream-2); display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-}
-.cmv__date-d { color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); line-height: 1; }
-.cmv__date-m { color: var(--nu-gray); font-size: 9px; font-weight: var(--nu-w-forte); letter-spacing: .5px; margin-top: 2px; }
-.cmv__main { flex: 1; min-width: 0; overflow: hidden; }
-.cmv__ticker-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
-.cmv__ticker { color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); white-space: nowrap; }
-/* o ponto do selo do imposto na cor de cada estado (a variável do NuSelo) */
-.cmv__selo--isento { --nsl-ponto: var(--nu-green); }
-.cmv__selo--pago { --nsl-ponto: var(--nu-blue); }
-.cmv__selo--a_conferir, .cmv__selo--custo_desconhecido { --nsl-ponto: var(--nu-amber); }
-.cmv__desc {
-  display: block; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); margin-top: 3px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.cmv__val { color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); white-space: nowrap; font-variant-numeric: tabular-nums; flex-shrink: 0; }
-.cmv__val--pos { color: var(--nu-green-text); }
-.cmv__empty { color: var(--nu-gray); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); padding: 22px 0; }
-.cmv__more { margin-top: 24px; }
-/* no celular (07/11/2026): com a data, a logo e o valor na mesma linha, sobravam
-   59 px para o ticker em 375 (o GOLD11 saía cortado). O ticker e os selos ganham
-   a largura toda; a descrição e o valor descem para a segunda linha. */
-@media (max-width: 640px) {
-  .cmv__row { display: grid; grid-template-columns: 48px 48px minmax(0, 1fr) auto; grid-template-areas: 'd l t t' 'd l s v'; align-items: center; column-gap: 12px; row-gap: 2px; }
-  .cmv__date-tile { grid-area: d; }
-  .cmv__row > :nth-child(2) { grid-area: l; }
-  .cmv__main { display: contents; }
-  .cmv__ticker-row { grid-area: t; }
-  .cmv__desc { grid-area: s; margin-top: 0; }
-  .cmv__val { grid-area: v; }
-}
+.cmv { padding: 32px 0 0; border-top: 1px solid var(--nu-cartao-fio); margin-top: 24px; }
+.cmv__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
+.cmv__title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.cmv__sub { margin: 8px 0 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
+.cmv__saldo { font-weight: var(--nu-w-medio); color: var(--nu-ink); }
+.cmv__saldo--up { color: var(--nu-green-text); }
+.cmv__saldo--down { color: var(--nu-red-text); }
+.cmv__filtro { flex: none; }
+.cmv__rola { margin-top: var(--nu-respiro-titulo, 20px); }
+.cmv__c-data { width: 88px; color: var(--nu-gray); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cmv__ticker-row { display: inline-flex; align-items: center; gap: 8px; }
+.cmv__val { white-space: nowrap; font-weight: var(--nu-w-medio); }
+.cmv__empty { margin: 20px 0 0; color: var(--nu-gray); font-size: 15px; }
+.cmv__more { margin-top: 16px; }
+/* celular (≤ 640): linha de lista; a data desce para baixo do valor */
 </style>

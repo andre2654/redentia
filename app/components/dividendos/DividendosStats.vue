@@ -13,6 +13,8 @@ const props = defineProps<{ items: AcaoStatRow[] }>()
 const sobre = useSobreDoContexto()
 const heroi = computed(() => props.items[0] ?? null)
 const demais = computed(() => props.items.slice(1))
+// as colunas seguem o total (nada de casa vazia na fileira): até 4 numa linha; 5 a 8 em duas fileiras iguais
+const colunas = computed(() => { const n = demais.value.length; return n <= 4 ? n : Math.ceil(n / 2) })
 const contexto = (s: AcaoStatRow) => ({ id: `dividendos:${sobre.value}:${s.l}`, tipo: 'proventos', rotulo: rotuloComSobre(s.l, sobre.value), texto: `${s.l}${sobre.value ? ` (${sobre.value})` : ''}: ${s.v}${s.fonte ? ` · ${s.fonte}` : ''}` })
 </script>
 
@@ -22,7 +24,7 @@ const contexto = (s: AcaoStatRow) => ({ id: `dividendos:${sobre.value}:${s.l}`, 
       <NuAzulNumero tag="p" :valor="heroi.v" :rotulo="`${heroi.l}: ${heroi.v}`" class="dvs__num" />
       <span class="dvs__heroi-l">{{ heroi.l }}<template v-if="heroi.fonte"> · <span class="dvs__fonte">{{ heroi.fonte }}</span></template></span>
     </div>
-    <div v-if="demais.length" class="dvs__grid">
+    <div v-if="demais.length" class="dvs__grid" :style="{ '--dvs-n': colunas }" :class="{ 'dvs__grid--impar': demais.length % 2 === 1 }">
       <div v-for="(s, i) in demais" :key="s.l" v-contexto-chat="contexto(s)" class="dvs__card" :style="{ animationDelay: `${0.7 + i * 0.09}s` }">
         <span class="dvs__label">{{ s.l }}</span>
         <span class="dvs__value" :class="{ 'dvs__value--green': s.accent === 'green' }">{{ s.v }}</span>
@@ -38,8 +40,8 @@ const contexto = (s: AcaoStatRow) => ({ id: `dividendos:${sobre.value}:${s.l}`, 
 .dvs__num.nan { font-size: clamp(64px, 8.6vw, 124px); font-weight: var(--nu-w-medio); margin-left: -4px; }
 .dvs__heroi-l { font-size: 15px; font-weight: var(--nu-w-medio); color: var(--nu-azul-apoio); }
 .dvs__grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 16px 24px;
-  padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .35);
+  display: grid; grid-template-columns: repeat(var(--dvs-n, 3), minmax(0, 1fr)); gap: 16px 24px;
+  padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--nu-white) 35%, transparent);
 }
 .dvs__card { display: flex; flex-direction: column; gap: 4px; min-width: 0; animation: nu-t4pop .5s cubic-bezier(.2, .8, .2, 1) both; }
 .dvs__label { color: var(--nu-azul-apoio); font-size: 13.5px; font-weight: var(--nu-w-medio); }
@@ -51,6 +53,8 @@ const contexto = (s: AcaoStatRow) => ({ id: `dividendos:${sobre.value}:${s.l}`, 
 .dvs__fonte { color: var(--nu-azul-apoio); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-texto); line-height: 1.4; opacity: .9; }
 @media (max-width: 1023px) {
   .dvs__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* total ímpar: o último ocupa a fileira inteira (sem a casa vazia) */
+  .dvs__grid--impar > :last-child { grid-column: 1 / -1; }
   .dvs__value { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .dvs__card { animation: none; } }

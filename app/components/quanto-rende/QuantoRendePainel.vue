@@ -9,6 +9,8 @@
 // saiu. O resultado é o painel creme do canvas dentro do cartão branco da
 // página (o "Dados que a Aportou puxou" da ZPrecoTeto), o primeiro número em
 // cobalto; o rótulo "O resultado" e os textos são os de sempre.
+// Segunda passada (08/12/2026): o campo é a .nu-campo-moeda da base (48px, o foco da
+// base); os números em tinta; as fontes juntas no pé do painel, sem repetir.
 import { lerValorBr, valorQuantoRende, dinheiroFmt, VALOR_PADRAO } from '~/utils/quanto-rende'
 import type { OpcaoDoTrilho } from '~/components/nu/NuTrilho.vue'
 
@@ -22,7 +24,11 @@ const sobre = useSobreDoContexto()
 const emit = defineEmits<{ 'update:modelValue': [v: number] }>()
 
 const texto = ref(dinheiroFmt(props.modelValue).replace(/^R\$\s*/, ''))
-const atalhos: OpcaoDoTrilho<number>[] = [1000, 5000, 10_000, 100_000].map((a) => ({ valor: a, rotulo: dinheiroFmt(a) }))
+// rótulos curtos ("R$ 100 mil"): o trilho cabe na coluna sem cortar o último
+const curto = (a: number) => (a >= 1000 ? `R$ ${a / 1000} mil` : dinheiroFmt(a))
+const atalhos: OpcaoDoTrilho<number>[] = [1000, 5000, 10_000, 100_000].map((a) => ({ valor: a, rotulo: curto(a) }))
+// a fonte de cada número uma vez só, no pé do painel (cada uma repetia a de cima)
+const fontes = computed(() => [...new Set(props.cards.map((c) => c.fonte).flatMap((f) => f.split(/(?<=\.)\s+(?=Fonte:)/)).map((f) => f.trim()).filter(Boolean))])
 
 function aplicar(bruto: number) {
   const n = valorQuantoRende(bruto)
@@ -45,11 +51,11 @@ function aoSair() {
     <div class="qr__entrada">
       <div class="qr__campo">
         <label class="qr__rotulo" for="quanto-rende-valor">Valor</label>
-        <div class="qr__linha">
-          <span class="qr__prefixo" aria-hidden="true">R$</span>
+        <label class="nu-campo-moeda qr__linha">
+          <span class="nu-campo-moeda__prefixo" aria-hidden="true">R$</span>
           <input
             id="quanto-rende-valor"
-            class="qr__input"
+            class="nu-campo qr__input"
             :value="texto"
             inputmode="decimal"
             autocomplete="off"
@@ -59,8 +65,8 @@ function aoSair() {
             @blur="aoSair"
             @keydown.enter.prevent="aoSair"
           >
-        </div>
-        <NuTrilho :opcoes="atalhos" :model-value="modelValue" tamanho="p" rotulo="Valores prontos" class="qr__atalhos" @update:model-value="aplicar" />
+        </label>
+        <NuTrilho :opcoes="atalhos" :model-value="modelValue" tamanho="p" rotulo="Valores prontos" largo class="qr__atalhos" @update:model-value="aplicar" />
       </div>
       <p class="qr__aviso">{{ aviso }}</p>
       <div v-if="$slots.default" class="qr__notas"><slot /></div>
@@ -74,61 +80,41 @@ function aoSair() {
         <Transition name="qr-n" mode="out-in">
           <p :key="c.valor" class="qr__card-valor">{{ c.valor }}</p>
         </Transition>
-        <p class="qr__card-fonte">{{ c.fonte }}</p>
       </article>
+      <p v-for="f in fontes" :key="f" class="qr__card-fonte">{{ f }}</p>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* Aportou (11/11/2026): o campo é o da marca (56px, borda 1,5px, raio 16, foco
-   cobalto de 3px) e os atalhos são chips de 44px. 2ª rodada: a ferramenta em
-   duas colunas, o valor à esquerda e os números no cartão carvão com a faixa
-   da marca à direita (empilha no celular, sem rolagem lateral). */
 .qr {
   max-width: 1080px; margin: clamp(28px, 4vw, 40px) auto 0;
   display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 3vw, 36px); align-items: start;
 }
 @media (min-width: 900px) { .qr { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); column-gap: clamp(32px, 4vw, 56px); } }
 .qr__entrada { min-width: 0; }
-.qr__campo { max-width: 520px; }
-.qr__rotulo { display: block; margin: 0 0 8px; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); }
-.qr__linha {
-  display: flex; align-items: center; gap: 10px; min-height: 56px; cursor: text;
-  background: var(--nu-white); border: 1px solid var(--nu-botao-contorno); border-radius: var(--nu-r-pill);
-  padding: 0 8px 0 20px; min-width: 0; transition: border-color var(--nu-dur-media) var(--nu-ease-cor), box-shadow var(--nu-dur-media) var(--nu-ease-cor);
-}
-/* a borda sob o ponteiro: o token da base (o segundo valor só vale enquanto ele não resolve) */
-.qr__linha:hover { border-color: var(--nu-borda-campo-hover, color-mix(in srgb, var(--nu-ink) 45%, var(--nu-borda-campo))); }
-.qr__prefixo { flex: 0 0 auto; color: var(--nu-gray); font-size: 18px; font-weight: var(--nu-w-medio); }
-.qr__input {
-  flex: 1 1 auto; min-width: 0; width: 100%;
-  border: 0; background: transparent; color: var(--nu-ink);
-  font: inherit; font-size: 20px; font-weight: var(--nu-w-forte); letter-spacing: -.02em;
-  font-variant-numeric: tabular-nums; padding: 10px 12px 10px 0;
-}
-.qr__input:focus, .qr__input:focus-visible { outline: none; }
-.qr__linha:focus-within { outline: 3px solid var(--nu-blue); outline-offset: 1px; border-color: var(--nu-blue); }
-.qr__atalhos { margin-top: 12px; }
+.qr__campo { max-width: 520px; min-width: 0; }
+.qr__rotulo { display: block; margin: 0 0 8px; color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); }
+.qr__input { width: 100%; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
+.qr__atalhos { margin-top: 12px; max-width: 100%; }
 
-.qr__cards { min-width: 0; padding: 22px 24px 8px; }
+.qr__cards { min-width: 0; padding: 20px 24px; }
 .qr__cards-rotulo { margin: 0 0 4px; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); }
-.qr__card { padding: 16px 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.qr__card { padding: 14px 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .qr__card + .qr__card { border-top: 1px solid var(--nu-painel-fio); }
-.qr__card-rotulo { margin: 0; color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); line-height: 1.35; }
+.qr__card-rotulo { margin: 0; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); line-height: 1.35; }
 .qr__card-valor {
   margin: 0; color: var(--nu-ink); font-size: clamp(26px, 2.6vw, 34px); font-weight: var(--nu-w-display);
-  letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
 }
-.qr__card:first-of-type .qr__card-valor { color: var(--nu-blue-text); }
-.qr__card-fonte { margin: 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.45; overflow-wrap: anywhere; }
-@media (max-width: 1023px) { .qr__cards { padding: 18px 18px 6px; } }
+.qr__card-fonte { margin: 0; padding-top: 12px; border-top: 1px solid var(--nu-painel-fio); color: var(--nu-gray); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.qr__card-fonte + .qr__card-fonte { padding-top: 4px; border-top: 0; }
+@media (max-width: 1023px) { .qr__cards { padding: 16px 20px; } }
 /* o número que muda: sai e volta com um fade curto (rápido o bastante para quem digita) */
 .qr-n-enter-active, .qr-n-leave-active { transition: opacity var(--nu-dur-rapida) var(--nu-ease-cor); }
 .qr-n-enter-from, .qr-n-leave-to { opacity: 0; }
 .qr__aviso { margin: 24px 0 0; color: var(--nu-ink); font-size: 13.5px; font-weight: var(--nu-w-medio); line-height: 1.5; max-width: 72ch; }
 .qr__notas { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-.qr__notas :deep(p) { margin: 0; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); line-height: 1.5; max-width: 72ch; overflow-wrap: anywhere; }
-@media (prefers-reduced-motion: reduce) { .qr__linha, .qr-n-enter-active, .qr-n-leave-active { transition: none; } }
+.qr__notas :deep(p) { margin: 0; color: var(--nu-gray); font-size: 13.5px; line-height: 1.5; max-width: 72ch; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .qr-n-enter-active, .qr-n-leave-active { transition: none; } }
 </style>

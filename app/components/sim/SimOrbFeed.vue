@@ -51,8 +51,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer) })
 }
 .sof__slide--static { animation: none; }
 .sof__eyebrow {
-  color: var(--nu-white-75); font-size: 10px; font-weight: var(--nu-w-forte);
-  letter-spacing: var(--nu-ls-caixa); text-transform: uppercase;
+  color: var(--nu-white-75); font-size: 13px; font-weight: var(--nu-w-medio);
 }
 .sof__line {
   margin: 0; color: var(--nu-white); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); line-height: 1.4;

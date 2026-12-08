@@ -155,7 +155,7 @@ async function social() {
   text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
 }
 .cnp__link:hover { color: var(--nu-blue-text); }
-.cnp__link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: 4px; }
+.cnp__link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: var(--nu-r-tag-p); }
 .cnp__erro { margin: 0; color: var(--nu-red-text); font-size: 14px; font-weight: var(--nu-w-medio); line-height: 1.45; }
 /* o código: as seis casas do /login */
 .cnp__codigo { display: flex; flex-direction: column; gap: 10px; }

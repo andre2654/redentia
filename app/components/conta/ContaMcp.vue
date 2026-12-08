@@ -11,6 +11,11 @@
 // aparece com a chave em claro, e gerar abre o wizard de conexão
 // (McpConexaoModal) no lugar do antigo JSON de configuração (direção do dono
 // 2026-08-25).
+import type { MeResponse } from '~/types/auth'
+import type { PluggyConnection } from '~/types/pluggy'
+import type { McpStatus } from '~/composables/useMcp'
+// só o /dev/conta fornece (dados de exemplo para a foto, sem API); em produção é null
+const exemplo = inject<{ me?: MeResponse, conexoes?: PluggyConnection[], mcp?: McpStatus } | null>('conta:exemplo', null)
 const { status, plainKey, hydrate, rotate, setEnabled, setPermissions, busy, loading } = useMcp()
 
 // GET /me/mcp falhou → sem estado de erro, o card ficava num "gere sua chave"
@@ -21,7 +26,10 @@ async function load() {
   loadFailed.value = false
   try { await hydrate() } catch { loadFailed.value = true }
 }
-onMounted(load)
+onMounted(() => {
+  if (exemplo?.mcp) { status.value = exemplo.mcp; return }
+  void load()
+})
 
 // Enquanto o GET /me/mcp está em voo, status=null lê como "sem chave" — um
 // clique no toggle nessa janela cairia no rotate() e MATARIA a chave real do
@@ -120,10 +128,10 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
 
     <div class="mcp__head">
       <div class="mcp__head-txt">
-        <h2 class="mcp__title">Aportou MCP <span class="nu-pilula nu-pilula--azul mcp__novo">Novo</span></h2>
+        <h2 class="mcp__title">Aportou MCP <NuSelo tom="azul" tamanho="p">Novo</NuSelo></h2>
         <p class="mcp__desc">Conecte sua carteira, o mercado e as teses ao seu assistente de IA. Pergunte sobre seus investimentos direto no Claude, ChatGPT ou Cursor: a Aportou responde com os seus dados.</p>
       </div>
-      <button type="button" class="msw" :class="{ 'msw--on': mcpOn }" role="switch" :aria-checked="mcpOn" aria-label="Ativar Aportou MCP" @click="onToggleMain"><span class="msw__knob" /></button>
+      <NuToggle :model-value="mcpOn" aria-label="Ativar Aportou MCP" class="mcp__liga" @update:model-value="onToggleMain" />
     </div>
 
     <div class="mcp__apps">
@@ -142,7 +150,7 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
 
       <template v-else-if="hasKey">
         <div class="mcp__key-row">
-          <code class="mcp__key" data-clarity-mask="true">{{ tokenText }}</code>
+          <input class="mcp__key nu-campo nu-campo--leitura" readonly :value="tokenText" aria-label="Sua chave de acesso" data-clarity-mask="true">
           <button v-if="plainKey" type="button" class="mcp__reveal nu-botao nu-botao--p nu-botao--contorno" @click="reveal = !reveal">{{ reveal ? 'Ocultar' : 'Revelar' }}</button>
           <!-- sem a chave em claro (depois do reload), copiar copiaria o mascarado — some -->
           <button v-if="plainKey" type="button" class="mcp__copy nu-botao nu-botao--p nu-botao--carvao" :class="{ 'mcp__copy--done': copiedToken }" @click="copyToken">{{ copiedToken ? 'Copiado' : 'Copiar' }}</button>
@@ -170,35 +178,35 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
           <div class="mcp__perm-name">Carteira</div>
           <div class="mcp__perm-desc">Posições, saldo e proventos, somente leitura.</div>
         </div>
-        <button type="button" class="msw" :class="{ 'msw--on': perms.carteira }" role="switch" :aria-checked="perms.carteira" aria-label="Permissão carteira" @click="onTogglePerm('carteira')"><span class="msw__knob" /></button>
+        <NuToggle :model-value="perms.carteira" aria-label="Permissão carteira" @update:model-value="onTogglePerm('carteira')" />
       </div>
       <div class="mcp__perm">
         <div class="mcp__perm-txt">
           <div class="mcp__perm-name">Mercado</div>
           <div class="mcp__perm-desc">Cotações, busca de ativos e placar do mercado.</div>
         </div>
-        <button type="button" class="msw" :class="{ 'msw--on': perms.mercado }" role="switch" :aria-checked="perms.mercado" aria-label="Permissão mercado" @click="onTogglePerm('mercado')"><span class="msw__knob" /></button>
+        <NuToggle :model-value="perms.mercado" aria-label="Permissão mercado" @update:model-value="onTogglePerm('mercado')" />
       </div>
       <div class="mcp__perm">
         <div class="mcp__perm-txt">
           <div class="mcp__perm-name">Teses</div>
           <div class="mcp__perm-desc">Teses que você acompanha e a convicção atual.</div>
         </div>
-        <button type="button" class="msw" :class="{ 'msw--on': perms.teses }" role="switch" :aria-checked="perms.teses" aria-label="Permissão teses" @click="onTogglePerm('teses')"><span class="msw__knob" /></button>
+        <NuToggle :model-value="perms.teses" aria-label="Permissão teses" @update:model-value="onTogglePerm('teses')" />
       </div>
       <div class="mcp__perm">
         <div class="mcp__perm-txt">
           <div class="mcp__perm-name">Notícias e pesquisa</div>
           <div class="mcp__perm-desc">Notícias analisadas e relatórios da Aportou.</div>
         </div>
-        <button type="button" class="msw" :class="{ 'msw--on': perms.news }" role="switch" :aria-checked="perms.news" aria-label="Permissão notícias e pesquisa" @click="onTogglePerm('news')"><span class="msw__knob" /></button>
+        <NuToggle :model-value="perms.news" aria-label="Permissão notícias e pesquisa" @update:model-value="onTogglePerm('news')" />
       </div>
       <div v-if="hasCenarios" class="mcp__perm">
         <div class="mcp__perm-txt">
           <div class="mcp__perm-name">Cenários e projeções</div>
           <div class="mcp__perm-desc">O motor de projeções da Aportou roda dentro da sua IA: dólar, Selic, bolsa, petróleo e inflação sobre a carteira que você descrever na conversa. Vem desligado; ligue se quiser usar.</div>
         </div>
-        <button type="button" class="msw" :class="{ 'msw--on': perms.cenarios }" role="switch" :aria-checked="!!perms.cenarios" aria-label="Permissão cenários e projeções" @click="onTogglePerm('cenarios')"><span class="msw__knob" /></button>
+        <NuToggle :model-value="!!perms.cenarios" aria-label="Permissão cenários e projeções" @update:model-value="onTogglePerm('cenarios')" />
       </div>
     </div>
 
@@ -232,7 +240,6 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
 .mcp__head { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .mcp__head-txt { flex: 1 1 280px; max-width: 620px; min-width: 0; }
 .mcp__title { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
-.mcp__novo { height: 22px; padding: 0 9px; font-size: 12px; }
 .mcp__desc { margin: 6px 0 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.5; }
 
 .mcp__apps { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
@@ -242,7 +249,7 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
   font-size: 14px; font-weight: var(--nu-w-medio); padding: 0 14px 0 8px; border-radius: var(--nu-r-pill);
 }
 .mcp__app-ic {
-  width: 24px; height: 24px; border-radius: 7px; background: var(--nu-white); overflow: hidden;
+  width: 24px; height: 24px; border-radius: var(--nu-r-tag-p); background: var(--nu-white); overflow: hidden;
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .mcp__app-img { width: 100%; height: 100%; object-fit: contain; padding: 3px; display: block; }
@@ -250,12 +257,8 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
 .mcp__panel { padding: 20px; margin-top: 20px; }
 .mcp__panel-label, .mcp__perms-label { color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); }
 .mcp__key-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-.mcp__key {
-  flex: 1; min-width: 200px; min-height: 44px; display: flex; align-items: center;
-  background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); color: var(--nu-ink);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; font-weight: var(--nu-w-texto);
-  padding: 0 16px; border-radius: 12px; letter-spacing: .3px; overflow-x: auto; white-space: nowrap;
-}
+/* a chave: o campo da base em leitura (painel creme, pílula de 48), em letra de código */
+.mcp__key { flex: 1; min-width: 200px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; text-overflow: ellipsis; }
 .mcp__copy--done, .mcp__copy--done:hover { background: var(--nu-green-text); }
 .mcp__key-foot { display: flex; align-items: center; gap: 6px 16px; margin-top: 8px; flex-wrap: wrap; }
 .mcp__regen {
@@ -283,20 +286,7 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
 
 .mcp__docs { margin: 16px 0 0; font-size: 15px; }
 
-/* o interruptor: o mesmo desenho do NuToggle (verde ligado, o fio creme desligado), 52x30 */
-.msw {
-  position: relative; flex-shrink: 0; width: 52px; height: 30px; border: none; cursor: pointer;
-  border-radius: var(--nu-r-pill); padding: 0; background: var(--nu-line); transition: background var(--nu-dur-media) var(--nu-ease-cor);
-}
-/* o alvo de toque chega a 44px sem mexer no desenho */
-.msw::after { content: ''; position: absolute; inset: -7px 0; }
-.msw--on { background: var(--nu-green); }
-.msw__knob {
-  position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--nu-white);
-  box-shadow: 0 1px 3px var(--nu-ink-30); transition: transform var(--nu-dur-media) var(--nu-ease-cor);
-}
-.msw--on .msw__knob { transform: translateX(22px); }
-.msw:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
+.mcp__liga { flex-shrink: 0; }
 
 @media (max-width: 640px) {
   .mcp { padding: 20px; }

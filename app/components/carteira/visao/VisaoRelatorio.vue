@@ -76,18 +76,18 @@ watch(() => route.hash, abrirNaAncora)
   <div class="vrl__raiz">
     <!-- o cartão que abre o relatório: o vivo da base (.nu-cartao--vivo) com o "+" que gira (NuMais 36) -->
     <section v-revelar class="can" :class="{ 'can--aberta': aberta }">
-      <button type="button" class="can__botao nu-cartao nu-cartao--vivo" :aria-expanded="aberta" aria-controls="vrl-conteudo" @click="alternar">
+      <button type="button" class="can__botao" :aria-expanded="aberta" aria-controls="vrl-conteudo" @click="alternar">
         <span class="can__textos">
           <span class="can__titulo">{{ aberta ? 'Esconder o relatório' : 'Ver o relatório completo' }}</span>
           <span class="can__sub">{{ partes }}</span>
         </span>
-        <NuMais :tamanho="36" :aberto="aberta" class="can__mais" />
+        <NuMais :tamanho="32" :aberto="aberta" class="can__mais" />
       </button>
     </section>
 
     <div v-if="aberta" id="vrl-conteudo" class="vrl__conteudo">
       <section class="vrl" aria-labelledby="vrl-titulo" :aria-busy="estado === 'carregando'" data-clarity-mask="true">
-        <NuEyebrow>Relatório da carteira</NuEyebrow>
+        <p class="nu-secao__rotulo vrl__rotulo">Relatório da carteira</p>
 
         <!-- carregando: o esqueleto na forma do relatório -->
         <div v-if="estado === 'carregando' || estado === 'fechado'" class="vrl__esq" aria-hidden="true">
@@ -132,7 +132,7 @@ watch(() => route.hash, abrirNaAncora)
           </div>
 
           <div v-for="g in grupos" :key="g.pilar.chave" class="vrl__grupo">
-            <h3 class="vrl__h3">{{ g.pilar.nome }}<NuSelo v-if="g.pilar.nota != null" tom="carvao">nota {{ g.pilar.nota }}</NuSelo></h3>
+            <h3 class="vrl__h3">{{ g.pilar.nome }}<NuSelo v-if="g.pilar.nota != null" tom="neutro">nota {{ g.pilar.nota }}</NuSelo></h3>
             <ul class="vrl__inds">
               <li v-for="i in g.indicadores" :key="i.chave" class="vrl__ind">
                 <span class="vrl__ind-n">{{ i.nome }}</span>
@@ -183,17 +183,17 @@ watch(() => route.hash, abrirNaAncora)
 <style scoped>
 /* fechado: o mesmo botão-cartão da análise completa (CarteiraAnalise) */
 .vrl__raiz { scroll-margin-top: calc(var(--nuh-h, 76px) + 56px); }
-.can { background: var(--nu-page); padding: 0 var(--cvi-g, clamp(20px, 5.5vw, 80px)) var(--cvi-v, clamp(64px, 7vw, 100px)); scroll-margin-top: calc(var(--nuh-h, 76px) + 56px); }
+.can { scroll-margin-top: 56px; }
 /* o cartão, a sombra, o hover (sobe 2px), o apertado e o foco são da base (.nu-cartao--vivo); aqui o fundo da faixa e a caixa */
 .can__botao {
-  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px;
-  background: var(--nu-band); border: none; font-family: inherit; text-align: left;
-  padding: clamp(20px, 2.6vw, 28px) clamp(24px, 3vw, 32px);
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 12px;
+  padding: 18px 22px; border: 0; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
+  color: var(--nu-ink); font-family: inherit; text-align: left; cursor: pointer; transition: background-color var(--nu-dur-media) var(--nu-ease-cor);
 }
+.can__botao:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 .can__botao:hover .can__titulo { color: var(--nu-blue-text); }
-.can__botao:hover .can__mais { background: var(--nu-blue); }
 .can__textos { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.can__titulo { color: var(--nu-ink); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); transition: color var(--nu-dur-media) var(--nu-ease-cor); }
+.can__titulo { color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; transition: color var(--nu-dur-media) var(--nu-ease-cor); }
 .can__sub { color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); }
 /* a seta no círculo carvão de 44px, que gira ao abrir */
 /* abrir é uma troca de estado: o conteúdo chega com o fade curto (280ms), sem esperar a rolagem */
@@ -201,42 +201,41 @@ watch(() => route.hash, abrirNaAncora)
 .vrl__sec { scroll-margin-top: calc(var(--nuh-h, 76px) + 56px); }
 
 /* aberto: no idioma de "Quanto ele te paga" */
-.vrl { background: var(--nu-band); padding: var(--cvi-v, clamp(64px, 7vw, 100px)) var(--cvi-g, clamp(20px, 5.5vw, 80px)); scroll-margin-top: calc(var(--nuh-h, 76px) + 56px); }
-.vrl__frase { margin: 18px 0 0; max-width: 900px; color: var(--nu-ink); font-size: var(--nu-fs-h2-sm); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.04; font-variant-numeric: tabular-nums; text-wrap: balance; }
-.vrl__sub { margin: 16px 0 0; max-width: 760px; color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); line-height: 1.45; font-variant-numeric: tabular-nums; }
+.vrl { padding: 32px 0 0; margin-top: 24px; border-top: 1px solid var(--nu-cartao-fio); scroll-margin-top: 56px; }
+.vrl__rotulo { margin: 0; }
+.vrl__frase { margin: 8px 0 0; max-width: 820px; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; font-variant-numeric: tabular-nums; text-wrap: balance; }
+.vrl__sub { margin: 8px 0 0; max-width: 760px; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; font-variant-numeric: tabular-nums; }
 .vrl__curto { margin-left: 8px; vertical-align: 2px; }
 .vrl__curto-x { margin: 8px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
 .vrl__tentar { margin-top: 24px; }
 
 /* a nota e os 4 pilares no cartão carvão: é o momento de destaque do relatório */
-.vrl__nota { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 56px); margin: clamp(26px, 3.4vw, 40px) 0 0; padding: clamp(22px, 2.8vw, 34px); box-sizing: border-box; border-radius: var(--nu-r-card); background: var(--nu-ink); box-shadow: var(--nu-shadow-escuro); }
-.vrl__nota-n { display: grid; grid-template-columns: auto auto; align-items: baseline; justify-content: start; column-gap: 10px; margin: 0; color: var(--nu-on-dark); font-variant-numeric: tabular-nums; }
-.vrl__nota-n b { color: var(--nu-white); font-size: clamp(72px, 8vw, 112px); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: .9; }
-.vrl__nota-n span { font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-medio); }
-.vrl__nota-n small { grid-column: 1 / -1; margin-top: 10px; color: var(--nu-on-dark-2); font-size: 13.5px; font-weight: var(--nu-w-medio); }
+.vrl__nota { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 48px); margin: 24px 0 0; padding: 24px; box-sizing: border-box; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.vrl__nota-n { display: grid; grid-template-columns: auto auto; align-items: baseline; justify-content: start; column-gap: 8px; margin: 0; color: var(--nu-gray); font-variant-numeric: tabular-nums; }
+.vrl__nota-n b { color: var(--nu-ink); font-size: 56px; font-weight: var(--nu-w-display); letter-spacing: -0.04em; line-height: 1; }
+.vrl__nota-n span { font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); }
+.vrl__nota-n small { grid-column: 1 / -1; margin-top: 8px; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); }
 .vrl__pilares { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px clamp(20px, 3vw, 40px); list-style: none; margin: 0; padding: 0; }
 .vrl__pilar { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.vrl__p-n { color: var(--nu-on-dark); font-size: 15px; font-weight: var(--nu-w-medio); }
-.vrl__p-v { color: var(--nu-white); font-size: var(--nu-fs-h3); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1; font-variant-numeric: tabular-nums; }
-.vrl__p-v--sem { color: var(--nu-on-dark-2); }
-.vrl__barra { display: block; height: 8px; border-radius: var(--nu-r-pill); background: var(--nu-line-2); overflow: hidden; }
-.vrl__pilar .vrl__barra { background: var(--nu-dark-chip-line); }
-.vrl__pilar .vrl__barra i { background: var(--nu-blue-on-dark); }
+.vrl__p-n { color: var(--nu-gray-3); font-size: 14px; font-weight: var(--nu-w-medio); }
+.vrl__p-v { color: var(--nu-ink); font-size: 24px; font-weight: var(--nu-w-medio); letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.vrl__p-v--sem { color: var(--nu-gray); }
+.vrl__barra { display: block; height: 6px; border-radius: var(--nu-r-pill); background: var(--nu-painel-fio); overflow: hidden; }
 .vrl__barra i { display: block; height: 100%; border-radius: inherit; background: var(--nu-blue); transform-origin: left; animation: vrl-cresce var(--nu-dur-entrada) var(--nu-ease-saida) .1s both; }
 @keyframes vrl-cresce { from { transform: scaleX(0); } }
 
 /* cada pilar num cartão creme, com a nota num selo carvão */
-.vrl__grupo { margin-top: clamp(14px, 1.6vw, 20px); box-sizing: border-box; padding: clamp(20px, 2.6vw, 30px) clamp(20px, 2.6vw, 30px) clamp(10px, 1.4vw, 16px); border-radius: var(--nu-r-card); background: var(--nu-page); box-shadow: var(--nu-shadow-quente); }
-.vrl__h3 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); }
+.vrl__grupo { margin-top: 12px; box-sizing: border-box; padding: 20px 24px 8px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.vrl__h3 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; }
 
 .vrl__inds { list-style: none; margin: 10px 0 0; padding: 0; }
 .vrl__ind {
   display: grid; grid-template-columns: minmax(0, 1.6fr) 96px minmax(0, 1fr) 150px auto; grid-template-areas: 'n v b nota como' 'prova prova prova prova prova';
-  align-items: center; gap: 0 16px; padding: 13px 0; border-top: 1px solid var(--nu-line); font-variant-numeric: tabular-nums;
+  align-items: center; gap: 0 16px; padding: 13px 0; border-top: 1px solid var(--nu-painel-fio); font-variant-numeric: tabular-nums;
 }
 .vrl__ind:first-child { border-top: 0; }
 .vrl__ind-n { grid-area: n; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
-.vrl__ind-v { grid-area: v; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); text-align: right; white-space: nowrap; }
+.vrl__ind-v { grid-area: v; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-medio); text-align: right; white-space: nowrap; }
 .vrl__ind-v--cinza { color: var(--nu-gray); }
 .vrl__ind-b { grid-area: b; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); white-space: nowrap; }
 .vrl__ind-nota { grid-area: nota; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
@@ -250,19 +249,19 @@ watch(() => route.hash, abrirNaAncora)
 .vrl__como:hover { color: var(--nu-blue-text); }
 /* a conta (NuDobra): só o lugar na grade */
 .vrl__dobra { grid-area: prova; }
-.vrl__prova { margin-top: 8px; padding: 12px 16px; border-radius: var(--nu-r-chip); background: var(--nu-band); }
+.vrl__prova { margin-top: 8px; padding: 12px 16px; border-radius: var(--nu-r-tag); background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
 .vrl__prova p { margin: 0; max-width: 80ch; color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); line-height: 1.55; }
 .vrl__prova .vrl__prova-c { margin-top: 6px; color: var(--nu-gray-3); font-weight: var(--nu-w-texto); }
 
-.vrl__bench { margin-top: clamp(14px, 1.6vw, 20px); box-sizing: border-box; padding: clamp(20px, 2.6vw, 30px); border-radius: var(--nu-r-card); background: var(--nu-page); box-shadow: var(--nu-shadow-quente); }
+.vrl__bench { margin-top: 12px; box-sizing: border-box; padding: 20px 24px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
 .vrl__bench-x { margin: 10px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); line-height: 1.5; font-variant-numeric: tabular-nums; }
-.vrl__comp { display: flex; gap: 4px; height: 26px; margin-top: 14px; border-radius: 15px; overflow: hidden; }
-.vrl__comp span { display: block; height: 100%; border-radius: 6px; }
+.vrl__comp { display: flex; gap: 3px; height: 10px; margin-top: 14px; border-radius: var(--nu-r-pill); overflow: hidden; }
+.vrl__comp span { display: block; height: 100%; }
 .vrl__comp-l { display: flex; flex-wrap: wrap; gap: 6px 20px; list-style: none; margin: 10px 0 0; padding: 0; }
 .vrl__comp-l li { display: inline-flex; align-items: center; gap: 8px; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
 .vrl__comp-l i { width: 12px; height: 12px; border-radius: 50%; }
-.vrl__comp-l b { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
-.vrl__notas { margin: 14px 0 0; padding: 0 0 0 18px; color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-texto); line-height: 1.6; }
+.vrl__comp-l b { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
+.vrl__notas { margin: 14px 0 0; padding: 0 0 0 18px; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.6; }
 
 .vrl__esq { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; max-width: 1100px; }
 .vrl__esq-sub { max-width: 640px; }

@@ -29,11 +29,11 @@ async function copiar() {
         <span class="gp-valor">{{ barra.valorTexto }}</span>
       </div>
     </div>
-    <p class="gp-fonte">{{ grafico.fonte }}</p>
-    <p class="gp-data">{{ grafico.dataTexto }}</p>
-    <p class="gp-nota">{{ grafico.nota }}</p>
-    <p class="gp-aviso">{{ AVISO }}</p>
-    <p class="gp-marca">aportou.com.br</p>
+    <!-- a fonte, a data, a nota e o aviso: o pé de conteúdo do site (NuPeMeta), uma legenda quieta -->
+    <NuPeMeta class="gp-pe" :aviso="AVISO">
+      {{ grafico.fonte }} {{ grafico.nota }}
+      <span class="gp-marca">{{ grafico.dataTexto }} · aportou.com.br</span>
+    </NuPeMeta>
     <div class="gp-acoes">
       <a class="nu-botao nu-botao--p nu-botao--contorno gp-baixar" :href="grafico.pngPath" download>Baixar PNG</a>
     </div>
@@ -76,10 +76,9 @@ h2 {
 .gp-valor { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gp-trilho { display: block; width: 100%; min-width: 0; height: 12px; border-radius: var(--nu-r-pill); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); overflow: hidden; }
 .gp-fill { display: block; height: 100%; border-radius: var(--nu-r-pill); background: var(--nu-blue); }
-.gp-fonte, .gp-data, .gp-nota, .gp-aviso, .gp-marca { margin: 12px 0 0; max-width: 68ch; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.5; }
-.gp-fonte { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--nu-cartao-fio); }
-.gp-aviso, .gp-marca { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
-.gp-acoes { margin-top: 20px; }
+.gp-pe { margin-top: 24px; }
+.gp-marca { display: block; margin-top: 4px; }
+.gp-acoes { margin-top: 24px; }
 .gp-embed { margin-top: 20px; }
 .gp-embed-rotulo { margin: 0 0 8px; color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); }
 .gp-code {

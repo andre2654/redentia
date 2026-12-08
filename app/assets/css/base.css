@@ -94,10 +94,12 @@ a:hover { color: inherit; }
 
 /* O eyebrow da marca: o corte azul do "t" + caixa alta espaçada. Classe global
    para quem não usa o componente NuEyebrow. */
+/* Segunda passada (08/12/2026): sem caixa alta espaçada. O canvas quase não usa;
+   o eyebrow é o corte + o rótulo em 14px 600, em sentença. */
 .nu-eyebrow {
   display: flex; align-items: center; gap: 10px; margin: 0;
-  font-size: var(--nu-fs-marca); font-weight: var(--nu-w-medio); letter-spacing: 0.2em;
-  text-transform: uppercase; color: var(--nu-ink); line-height: 1.3;
+  font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto);
+  color: var(--nu-ink); line-height: 1.3;
 }
 .nu-eyebrow--claro { color: var(--nu-white); }
 
@@ -314,7 +316,8 @@ a:hover { color: inherit; }
 .nu-tabela th, .nu-tabela td { padding: 0 24px; height: 56px; text-align: left; font-size: 15px; color: var(--nu-ink); border-top: 1px solid var(--nu-cartao-fio); }
 .nu-tabela thead th { height: 44px; background: var(--nu-tabela-cabeca); border-top: 0; border-bottom: 1px solid var(--nu-painel-fio); color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); white-space: nowrap; }
 .nu-tabela thead + tbody tr:first-child > * { border-top: 0; }
-.nu-tabela tbody th { font-weight: var(--nu-w-medio); }
+/* o rótulo da linha (a data, o ano, o tipo) no peso do texto: 600 só no nome de ativo e na soma */
+.nu-tabela tbody th { font-weight: var(--nu-w-texto); }
 .nu-tabela .nu-tabela__num { text-align: right; }
 .nu-tabela .nu-tabela__fraco { color: var(--nu-gray); }
 .nu-tabela tr.nu-tabela__marcada > * { background: var(--nu-linha-marcada); }
@@ -344,3 +347,340 @@ a:hover { color: inherit; }
 .nu-pilula { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: var(--nu-r-pill); background: var(--nu-ink); color: var(--nu-white); font-size: 13px; font-weight: var(--nu-w-medio); white-space: nowrap; }
 .nu-pilula--azul { background: var(--nu-blue); }
 .nu-pilula--claro { background: var(--nu-band); color: var(--nu-ink); }
+.nu-pilula--carvao { background: var(--nu-ink); color: var(--nu-white); }
+
+/* ——— A segunda passada (08/12/2026): uma língua só ———
+   Guia: docs/aportou/identidade-nova.md, seção 11. Cada classe aqui juntou
+   pedidos de duas ou mais áreas (calculadoras, ativo, mercado, leitura, início
+   e telas logadas). As peças Vue de base usam estas mesmas classes por dentro. */
+
+/* ·· seção ·· */
+/* o rótulo acima do título em cinza (o A1 usa os dois: azul na seção de marca, cinza na de dados) */
+.nu-secao__rotulo--cinza { color: var(--nu-gray); }
+/* o "Ver as 9 ›" dentro de cartão: um passo menor */
+.nu-secao__mais--p { min-height: 36px; font-size: 14px; }
+.nu-secao__mais--p::after { width: 14px; height: 14px; }
+/* a 1ª seção depois do topo (azul ou do artigo): 96, não 112 */
+.nu-secao--primeira { margin-top: var(--nu-respiro-topo); }
+/* páginas de dados (mercado, ativo, carteira): blocos a 72 */
+.nu-secao--bloco { margin-top: var(--nu-respiro-bloco); }
+/* o fim do corpo: o último bloco não encosta no rodapé escuro */
+.nu-fim-do-corpo { padding-bottom: var(--nu-respiro-pe); }
+
+/* ·· tabela: o resto do vocabulário ·· */
+/* posição (#): 13px cinza, tabular, à direita, numa coluna estreita */
+.nu-tabela .nu-tabela__pos { width: 44px; padding-right: 0; text-align: right; color: var(--nu-gray); font-size: 13px; font-variant-numeric: tabular-nums; }
+.nu-tabela .nu-tabela__pos + * { padding-left: 16px; }
+/* o ativo: logo de 32 + nome em cima (15/500) + código embaixo (13 cinza); o link abraça os três */
+.nu-tabela__ativo { display: inline-flex; align-items: center; gap: 12px; min-width: 0; max-width: 100%; vertical-align: middle; color: var(--nu-ink); border-radius: var(--nu-r-tag); }
+.nu-tabela__ativo > :first-child:not(.nu-tabela__ativo-texto) { flex: none; }
+.nu-tabela__ativo-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nu-tabela__ativo-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.25; }
+.nu-tabela__ativo-codigo { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); line-height: 1.2; font-variant-numeric: tabular-nums; }
+a.nu-tabela__ativo:hover .nu-tabela__ativo-nome { color: var(--nu-blue-text); }
+/* a métrica principal (a que a pessoa veio ver): 16/600 tinta */
+.nu-tabela .nu-tabela__principal { color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); }
+/* a segunda linha dentro da célula: data do pregão, valor do último pagamento */
+.nu-tabela__sub { display: block; margin-top: 2px; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.3; }
+/* variação: texto colorido, sem selo cheio (o que a Apple faz em Ações) */
+.nu-tabela__var--alta, .nu-tabela .nu-tabela__var--alta { color: var(--nu-green-text); font-weight: var(--nu-w-medio); }
+.nu-tabela__var--queda, .nu-tabela .nu-tabela__var--queda { color: var(--nu-red-text); font-weight: var(--nu-w-medio); }
+.nu-tabela__var--zero, .nu-tabela .nu-tabela__var--zero { color: var(--nu-gray); font-weight: var(--nu-w-medio); }
+/* links quietos dentro da linha ("Dividendos", "Preço teto") */
+.nu-tabela__links { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
+.nu-tabela__links a { color: var(--nu-gray); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: color var(--nu-dur-media) var(--nu-ease-cor), text-decoration-color var(--nu-dur-media) var(--nu-ease-cor); }
+.nu-tabela__links a:hover { color: var(--nu-ink); text-decoration-color: currentColor; }
+/* a coluna destacada (o comparativo do MCP, "Montante final"): fundo azul claro e o cabeçalho azul */
+.nu-tabela .nu-tabela__destaque { background: var(--nu-blue-bg); color: var(--nu-blue-text); font-weight: var(--nu-w-medio); }
+.nu-tabela thead .nu-tabela__destaque { background: var(--nu-blue-bg); color: var(--nu-blue-text); }
+/* célula de calor (a escala de tokens.css: 1 claro, 3 forte; a letra fica carvão) */
+.nu-tabela .nu-tabela__tom--alta, .nu-tabela .nu-tabela__tom--alta-2 { background: var(--nu-escala-alta-2); }
+.nu-tabela .nu-tabela__tom--alta-1 { background: var(--nu-escala-alta-1); }
+.nu-tabela .nu-tabela__tom--alta-3 { background: var(--nu-escala-alta-3); }
+.nu-tabela .nu-tabela__tom--queda, .nu-tabela .nu-tabela__tom--queda-2 { background: var(--nu-escala-queda-2); }
+.nu-tabela .nu-tabela__tom--queda-1 { background: var(--nu-escala-queda-1); }
+.nu-tabela .nu-tabela__tom--queda-3 { background: var(--nu-escala-queda-3); }
+.nu-tabela .nu-tabela__tom--atencao { background: var(--nu-amber-bg); }
+.nu-tabela .nu-tabela__tom--zero { background: var(--nu-escala-zero); }
+/* a linha que é link: a linha inteira acende; o link de dentro (.nu-tabela__esticado) cobre a linha */
+.nu-tabela tr.nu-tabela__clicavel { position: relative; cursor: pointer; transition: background-color var(--nu-dur-rapida) var(--nu-ease-cor); }
+@media (hover: hover) { .nu-tabela tr.nu-tabela__clicavel:hover > * { background-color: var(--nu-row-hover); } }
+.nu-tabela tr.nu-tabela__clicavel:has(:focus-visible) > * { background-color: var(--nu-row-hover); }
+.nu-tabela tr.nu-tabela__clicavel:active > * { background-color: var(--nu-linha-marcada); }
+.nu-tabela__esticado::after { content: ''; position: absolute; inset: 0; }
+.nu-tabela__esticado:focus-visible { outline: none; }
+.nu-tabela__esticado:focus-visible::after { outline: 3px solid var(--nu-blue); outline-offset: -3px; border-radius: 4px; }
+/* o grupo (o dia da agenda): 40px no creme do painel, 14/600, a ação à direita */
+.nu-tabela tr.nu-tabela__grupo > * { height: 40px; background: var(--nu-painel); color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); border-top: 1px solid var(--nu-painel-fio); }
+/* a soma no pé (tfoot): 600, o fio do painel em cima */
+.nu-tabela tfoot td, .nu-tabela tfoot th, .nu-tabela tr.nu-tabela__total > * { font-weight: var(--nu-w-medio); border-top: 1px solid var(--nu-painel-fio); }
+/* a barrinha da linha (a fatia do ranking): 110x4 */
+.nu-tabela__barra { display: inline-block; vertical-align: middle; width: 110px; height: 4px; border-radius: var(--nu-r-pill); background: var(--nu-cream-2); overflow: hidden; }
+.nu-tabela__barra > i { display: block; height: 100%; border-radius: inherit; background: color-mix(in srgb, var(--nu-ink) 55%, transparent); }
+/* densa: linhas de 48 (a agenda do D1, o chat, os avisos) */
+.nu-tabela--densa td, .nu-tabela--densa tbody th { height: 48px; }
+/* rente: sem o respiro das pontas (a tabela fora do cartão, alinhada ao texto) */
+.nu-tabela--rente th:first-child, .nu-tabela--rente td:first-child { padding-left: 0; }
+.nu-tabela--rente th:last-child, .nu-tabela--rente td:last-child { padding-right: 0; }
+.nu-tabela--rente thead th { background: transparent; }
+/* a compacta do chat e dos avisos = densa + rente */
+.nu-tabela--p td, .nu-tabela--p tbody th { height: 48px; }
+.nu-tabela--p th:first-child, .nu-tabela--p td:first-child { padding-left: 0; }
+.nu-tabela--p th:last-child, .nu-tabela--p td:last-child { padding-right: 0; }
+.nu-tabela--p thead th { background: transparent; }
+/* chave e valor: duas colunas, sem cabeçalho; o rótulo cinza, o valor à direita */
+.nu-tabela--chave-valor th, .nu-tabela--chave-valor td { height: 48px; }
+.nu-tabela--chave-valor tbody th { color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); }
+.nu-tabela--chave-valor td { text-align: right; font-weight: var(--nu-w-medio); }
+@media (max-width: 640px) { .nu-tabela .nu-tabela__pos { width: 32px; } .nu-tabela .nu-tabela__pos + * { padding-left: 10px; } }
+
+/* a tabela que rola de lado: a sombra de borda aparece só onde ainda tem
+   coluna escondida (o fundo "local" cobre a sombra quando a rolagem chega à
+   ponta: CSS puro, sai igual do servidor). Rola pelo teclado: tabindex="0". */
+.nu-tabela-rola {
+  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  background:
+    linear-gradient(to right, var(--nu-white) 30%, transparent) left center / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--nu-white) 30%, transparent) right center / 32px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, var(--nu-tabela-sombra-borda), transparent) left center / 14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--nu-tabela-sombra-borda), transparent) right center / 14px 100% no-repeat scroll;
+}
+.nu-tabela-rola::-webkit-scrollbar { display: none; }
+.nu-tabela-rola:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -3px; border-radius: var(--nu-r-cartao-g); }
+/* a 1ª coluna presa: entre 641 e 760 na tabela --presa; no celular (≤ 640) só na
+   matriz (a lista não rola, então não tem o que prender) */
+@media (min-width: 641px) and (max-width: 760px) {
+  .nu-tabela-rola .nu-tabela__presa, .nu-tabela-rola .nu-tabela--presa > * > tr > :first-child {
+    position: sticky; left: 0; z-index: 1; background-color: var(--nu-white);
+    box-shadow: inset -1px 0 0 var(--nu-cartao-fio);
+  }
+  .nu-tabela-rola .nu-tabela--presa thead tr > :first-child, .nu-tabela-rola thead .nu-tabela__presa { background-color: var(--nu-tabela-cabeca); }
+}
+@media (max-width: 640px) {
+  .nu-tabela-rola .nu-tabela--matriz .nu-tabela__presa, .nu-tabela-rola .nu-tabela--matriz > * > tr > :first-child {
+    position: sticky; left: 0; z-index: 1; background-color: var(--nu-white);
+    box-shadow: inset -1px 0 0 var(--nu-cartao-fio);
+  }
+  .nu-tabela-rola .nu-tabela--matriz thead tr > :first-child { background-color: var(--nu-tabela-cabeca); }
+  .nu-tabela-rola .nu-tabela--matriz tfoot tr > :first-child { background-color: var(--nu-white); }
+}
+
+/* ·· a tabela no celular (≤ 640): a LINHA DE LISTA ··
+   Uma lista do iPhone, não uma planilha: à esquerda o ativo ou o rótulo (a
+   célula elástica: o `th scope="row"`, nome em cima, código embaixo, com
+   reticências), à direita a métrica principal inteira, com a 2ª informação
+   embaixo em cinza (.nu-tabela__sub). Nada rola de lado. Cada coluna decide:
+     .nu-tabela__so-desk   some no celular (a célula e o rótulo do cabeçalho;
+                           o dado fica no HTML, o Google segue lendo)
+     .nu-tabela__so-cel    só no celular: a dobra (a coluna escondida que desce
+                           para a 2ª linha de outra célula, em .nu-tabela__sub)
+     .nu-tabela__elastica  a célula que encolhe (quando não é o th scope=row)
+     .nu-tabela__quebra    uma célula de número que pode quebrar em duas linhas
+   A matriz (projeção ano a ano, comparativo, metodologia: todas as colunas
+   importam) leva .nu-tabela--matriz: rola dentro do .nu-tabela-rola com a 1ª
+   coluna presa e a sombra na borda direita. */
+.nu-tabela .nu-tabela__so-cel { display: none; }
+@media (max-width: 640px) {
+  .nu-tabela:not(.nu-tabela--matriz) { min-width: 0 !important; }
+  .nu-tabela .nu-tabela__so-desk { display: none !important; }
+  .nu-tabela .nu-tabela__so-cel { display: block; }
+  .nu-tabela .nu-tabela__so-cel:is(span):not(.nu-tabela__sub) { display: inline; }
+  /* as colunas de dado na largura do número (sem quebrar); a elástica fica com o resto */
+  .nu-tabela:not(.nu-tabela--matriz) :is(th, td) { width: 1%; white-space: nowrap; }
+  .nu-tabela:not(.nu-tabela--matriz) :is(tbody, tfoot) th[scope="row"],
+  .nu-tabela:not(.nu-tabela--matriz) .nu-tabela__elastica { width: 100%; max-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  .nu-tabela:not(.nu-tabela--matriz) :is(tbody, tfoot) th[scope="row"] .nu-tabela__ativo-nome,
+  .nu-tabela:not(.nu-tabela--matriz) .nu-tabela__elastica .nu-tabela__ativo-nome { max-width: 100%; }
+  .nu-tabela:not(.nu-tabela--matriz) .nu-tabela__quebra { white-space: normal; }
+  /* o rótulo da coluna elástica não empurra a coluna (fica com reticências se faltar lugar) */
+  .nu-tabela:not(.nu-tabela--matriz) thead th { overflow: hidden; text-overflow: ellipsis; }
+  /* a linha de grupo (o dia da agenda) é uma linha só: o rótulo à esquerda, a ação inteira à direita */
+  .nu-tabela:not(.nu-tabela--matriz) tr.nu-tabela__grupo > * { white-space: nowrap; }
+  /* a matriz: a sombra da borda um pouco mais forte, para dizer que rola */
+  .nu-tabela-rola:has(> .nu-tabela--matriz), .nu-tabela-rola:has(.nu-tabela--matriz) {
+    background:
+      linear-gradient(to right, var(--nu-white) 30%, transparent) left center / 32px 100% no-repeat local,
+      linear-gradient(to left, var(--nu-white) 30%, transparent) right center / 32px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, var(--nu-tabela-sombra-borda), transparent) left center / 18px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, var(--nu-tabela-sombra-borda), transparent) right center / 18px 100% no-repeat scroll;
+  }
+}
+
+/* a tabela em grade (linhas que são botão, ou que não cabem em <table>: a
+   K1Tabela da carteira). As colunas vêm de quem usa: --nu-grade-colunas. */
+.nu-grade { --nu-grade-colunas: minmax(0, 1fr); display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
+.nu-grade__cabeca, .nu-grade__grupo, .nu-grade__linha {
+  display: grid; grid-template-columns: var(--nu-grade-colunas); align-items: center; column-gap: 16px;
+  padding: 0 24px; text-align: left;
+}
+.nu-grade__cabeca { min-height: 44px; background: var(--nu-tabela-cabeca); border-bottom: 1px solid var(--nu-painel-fio); color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); }
+.nu-grade__grupo { min-height: 50px; background: var(--nu-row-hover); color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); border-top: 1px solid var(--nu-cartao-fio); }
+.nu-grade__linha {
+  position: relative; width: 100%; min-height: 56px; margin: 0; border: 0; border-top: 1px solid var(--nu-cartao-fio);
+  background: none; color: var(--nu-ink); font: inherit; font-size: 15px; cursor: pointer;
+  transition: background-color var(--nu-dur-rapida) var(--nu-ease-cor);
+}
+.nu-grade__cabeca + .nu-grade__linha, .nu-grade__cabeca + .nu-grade__grupo { border-top: 0; }
+@media (hover: hover) { .nu-grade__linha:hover { background: var(--nu-row-hover); } }
+.nu-grade__linha:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -3px; }
+.nu-grade__linha[aria-current="true"], .nu-grade__linha--marcada { background: var(--nu-linha-marcada); box-shadow: inset 3px 0 0 var(--nu-blue); }
+.nu-grade__num { text-align: right; justify-self: end; }
+@media (max-width: 640px) { .nu-grade__cabeca, .nu-grade__grupo, .nu-grade__linha { padding: 0 16px; column-gap: 10px; } }
+
+/* pares rótulo e valor (os Números da PETR4, a ficha do fundo, o Tesouro, a janelinha):
+   <dl class="nu-pares"><div><dt>Variação no dia</dt><dd class="nu-tabela__var--alta">+0,96%</dd></div>…</dl> */
+.nu-pares { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 32px; font-variant-numeric: tabular-nums; }
+.nu-pares > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; border-top: 1px solid var(--nu-cartao-fio); }
+.nu-pares > div:first-child { border-top: 0; }
+.nu-pares dt { color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); }
+.nu-pares dd { margin: 0; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); text-align: right; }
+.nu-pares--compacta > div { min-height: 40px; }
+.nu-pares--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nu-pares--2 > div:nth-child(2) { border-top: 0; }
+.nu-pares > div.nu-pares__total { border-top-color: var(--nu-painel-fio); }
+.nu-pares__total dt, .nu-pares__total dd { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
+@media (max-width: 640px) { .nu-pares--2 { grid-template-columns: minmax(0, 1fr); } .nu-pares--2 > div:nth-child(2) { border-top: 1px solid var(--nu-cartao-fio); } }
+
+/* ·· cartão que é link ·· */
+/* sobe 2px com a sombra erguida, afunda ao apertar, foco no anel de 3px; a seta anda 3px */
+.nu-cartao-b--link {
+  display: block; color: var(--nu-ink); text-decoration: none; cursor: pointer;
+  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
+}
+a.nu-cartao-b--link, a.nu-cartao-b--link:hover { color: var(--nu-ink); text-decoration: none; }
+@media (hover: hover) {
+  .nu-cartao-b--link:hover { transform: translateY(-2px); box-shadow: var(--nu-cartao-sombra-hover); }
+  .nu-cartao-b--link:hover .nu-cartao-b__seta { transform: translateX(3px); }
+}
+.nu-cartao-b--link:active { transform: scale(.995); transition-duration: var(--nu-dur-rapida); }
+.nu-cartao-b--link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.nu-cartao-b__seta { flex: none; display: block; width: 18px; height: 18px; color: var(--nu-blue-text); transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
+@media (prefers-reduced-motion: reduce) { .nu-cartao-b--link:hover, .nu-cartao-b--link:active, .nu-cartao-b--link:hover .nu-cartao-b__seta { transform: none; } }
+
+/* a grade de cartões sem órfão: as colunas seguem o número de itens
+   (1, 2 e 3 numa linha; 4 em 2x2; 5 e 6 em 3; 7 e 8 em 4; 9 ou mais em 3).
+   Vão de 12 (16 no celular). --p: muitos cartões pequenos, quantos couberem. */
+.nu-grade-cartoes { display: grid; grid-template-columns: repeat(var(--nu-grade-n, 3), minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.nu-grade-cartoes > * { min-width: 0; }
+.nu-grade-cartoes:has(> :only-child) { --nu-grade-n: 1; }
+.nu-grade-cartoes:has(> :nth-child(2):last-child) { --nu-grade-n: 2; }
+.nu-grade-cartoes:has(> :nth-child(4):last-child) { --nu-grade-n: 2; }
+.nu-grade-cartoes:has(> :nth-child(7):last-child), .nu-grade-cartoes:has(> :nth-child(8):last-child) { --nu-grade-n: 4; }
+.nu-grade-cartoes--2 { --nu-grade-n: 2 !important; }
+.nu-grade-cartoes--p { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+.nu-grade-cartoes > .nu-cartao-b--link, .nu-grade-cartoes > li > .nu-cartao-b--link { height: 100%; }
+@media (max-width: 1023px) { .nu-grade-cartoes:not(.nu-grade-cartoes--p):not(:has(> :only-child)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* no celular, 1 coluna (o seletor repete o :not do de cima para vencer pela ordem, não pela especificidade) */
+@media (max-width: 640px) { .nu-grade-cartoes { gap: 16px; } .nu-grade-cartoes:not(.nu-grade-cartoes--p), .nu-grade-cartoes:not(.nu-grade-cartoes--p):not(:has(> :only-child)), .nu-grade-cartoes.nu-grade-cartoes--2 { grid-template-columns: minmax(0, 1fr); } }
+
+/* ·· pílulas ·· */
+/* a pílula de filtro (NuFiltro): 32px, branca, fio creme; a escolhida, carvão.
+   Também para os papéis populares, o "E se…" e os atalhos do slider: UM chip por tela. */
+.nu-pilula--contorno {
+  height: 32px; padding: 0 14px; gap: 6px; background: var(--nu-white); color: var(--nu-ink);
+  box-shadow: inset 0 0 0 1px var(--nu-cartao-fio); font-size: 13.5px; font-weight: var(--nu-w-texto);
+  font-family: inherit; border: 0; cursor: pointer; text-decoration: none;
+  transition: box-shadow var(--nu-dur-media) var(--nu-ease-cor), background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
+}
+.nu-pilula--contorno b, .nu-pilula--contorno strong { font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .nu-pilula--contorno:hover { box-shadow: inset 0 0 0 1px var(--nu-botao-contorno-hover); color: var(--nu-ink); } }
+.nu-pilula--contorno:active { transform: scale(.97); }
+.nu-pilula--contorno:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
+.nu-pilula--contorno[aria-pressed="true"], .nu-pilula--contorno[aria-current="page"], .nu-pilula--contorno.nu-pilula--ativa {
+  background: var(--nu-ink); color: var(--nu-white); box-shadow: none; font-weight: var(--nu-w-medio);
+}
+.nu-pilula--contorno[aria-pressed="true"]:hover, .nu-pilula--contorno[aria-current="page"]:hover { color: var(--nu-white); }
+.nu-pilula--contorno:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ·· campos ·· */
+/* o pequeno: 40px, alinhado ao .nu-botao--p (o <select> da carteira no celular) */
+.nu-campo--p { height: 40px; padding: 0 16px; font-size: 16px; }
+/* a área de texto: raio 20, 140 de altura mínima */
+.nu-campo--area { height: auto; min-height: 140px; padding: 14px 20px; border-radius: 20px; line-height: 1.5; resize: vertical; }
+/* o <select>: o chevron da base, sem a seta do navegador */
+.nu-campo--select {
+  -webkit-appearance: none; appearance: none; padding-right: 44px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234B5563' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 18px center; background-size: 16px 16px;
+}
+/* só leitura: o creme do painel, sem hover */
+.nu-campo[readonly], .nu-campo--leitura { background: var(--nu-painel); border-color: var(--nu-painel-fio); color: var(--nu-gray-3); cursor: default; }
+.nu-campo[readonly]:hover { border-color: var(--nu-painel-fio); }
+.nu-campo:disabled { background: var(--nu-painel); color: var(--nu-gray); cursor: not-allowed; }
+/* o prefixo de moeda ("R$") dentro da pílula:
+   <label class="nu-campo-moeda"><span class="nu-campo-moeda__prefixo">R$</span><input class="nu-campo" …></label> */
+.nu-campo-moeda { position: relative; display: block; }
+.nu-campo-moeda__prefixo { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--nu-gray); font-size: 16px; font-weight: var(--nu-w-medio); pointer-events: none; }
+.nu-campo-moeda > .nu-campo { padding-left: 50px; font-variant-numeric: tabular-nums; }
+.nu-campo-moeda > .nu-campo--p { padding-left: 44px; }
+.nu-campo-moeda:has(.nu-campo--p) .nu-campo-moeda__prefixo { left: 16px; }
+/* a caixa de marcar: 22px, raio 6, fio creme; marcada em cobalto com o check branco */
+.nu-check {
+  -webkit-appearance: none; appearance: none; flex: none; width: 22px; height: 22px; margin: 0;
+  border-radius: var(--nu-r-tag-p); background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno);
+  display: inline-grid; place-content: center; cursor: pointer; vertical-align: middle;
+  transition: background-color var(--nu-dur-rapida) var(--nu-ease-cor), box-shadow var(--nu-dur-rapida) var(--nu-ease-cor);
+}
+.nu-check::before {
+  content: ''; width: 12px; height: 12px; background: var(--nu-white); transform: scale(0);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform var(--nu-dur-rapida) var(--nu-ease-saida);
+}
+.nu-check:hover { box-shadow: inset 0 0 0 1px var(--nu-botao-contorno-hover); }
+.nu-check:checked { background: var(--nu-blue); box-shadow: none; }
+.nu-check:checked::before { transform: scale(1); }
+.nu-check:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
+.nu-check:disabled { opacity: .45; cursor: not-allowed; }
+/* o controle deslizante (<input type="range" class="nu-slider">): trilho fino, o
+   preenchido em cobalto até o valor (--nu-slider-p: 0% a 100%, de quem usa),
+   polegar branco de 24 com a sombra do cartão */
+.nu-slider {
+  --nu-slider-p: 50%;
+  -webkit-appearance: none; appearance: none; width: 100%; height: 24px; margin: 0; background: transparent; cursor: pointer;
+}
+.nu-slider::-webkit-slider-runnable-track { height: 4px; border-radius: var(--nu-r-pill); background: linear-gradient(to right, var(--nu-blue) var(--nu-slider-p), var(--nu-painel-fio) var(--nu-slider-p)); }
+.nu-slider::-moz-range-track { height: 4px; border-radius: var(--nu-r-pill); background: var(--nu-painel-fio); }
+.nu-slider::-moz-range-progress { height: 4px; border-radius: var(--nu-r-pill); background: var(--nu-blue); }
+.nu-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -10px; border-radius: 50%; background: var(--nu-white); box-shadow: var(--nu-cartao-sombra-folha); transition: transform var(--nu-dur-rapida) var(--nu-ease-saida); }
+.nu-slider::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--nu-white); box-shadow: var(--nu-cartao-sombra-folha); }
+.nu-slider:active::-webkit-slider-thumb { transform: scale(1.08); }
+.nu-slider:focus-visible { outline: none; }
+.nu-slider:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
+.nu-slider:focus-visible::-moz-range-thumb { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
+
+/* ·· leitura ·· */
+/* o corpo de artigo: uma coluna de 720, 17/1,65 cinza escuro; títulos na escala das seções */
+.nu-prosa { max-width: var(--nu-prosa-w); color: var(--nu-gray-3); font-size: var(--nu-fs-prosa); font-weight: var(--nu-w-texto); line-height: 1.65; }
+.nu-prosa > * { margin-top: 0; margin-bottom: 0; }
+.nu-prosa > * + * { margin-top: 18px; }
+.nu-prosa strong, .nu-prosa b { color: var(--nu-ink); }
+.nu-prosa a { color: var(--nu-blue-text); font-weight: var(--nu-w-medio); text-decoration: underline; text-decoration-color: var(--nu-blue-soft); text-decoration-thickness: 1.5px; text-underline-offset: 3px; transition: text-decoration-color var(--nu-dur-media) var(--nu-ease-cor); }
+.nu-prosa a:hover { color: var(--nu-blue-text); text-decoration-color: currentColor; }
+.nu-prosa h2 { margin-top: 56px; margin-bottom: 0; color: var(--nu-ink); font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; scroll-margin-top: 32px; }
+.nu-prosa h3 { margin-top: 36px; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; scroll-margin-top: 32px; }
+.nu-prosa h2 + *, .nu-prosa h3 + * { margin-top: 16px; }
+.nu-prosa ul, .nu-prosa ol { padding-left: 1.6em; }
+.nu-prosa li + li { margin-top: 8px; }
+.nu-prosa li::marker { color: var(--nu-gray); font-variant-numeric: tabular-nums; }
+.nu-prosa ol li::marker { font-weight: var(--nu-w-medio); }
+.nu-prosa table { width: 100%; }
+.nu-prosa figure, .nu-prosa .nu-cartao-b, .nu-prosa .nu-painel { margin-top: 28px; }
+.nu-prosa code { padding: 2px 6px; border-radius: var(--nu-r-tag-p); background: var(--nu-painel); color: var(--nu-ink); font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: .92em; }
+.nu-prosa hr { height: 1px; border: 0; background: var(--nu-cartao-fio); margin: 40px 0; }
+@media (max-width: 640px) { .nu-prosa { font-size: 16px; } .nu-prosa h2 { margin-top: 44px; } }
+/* o código no meio do texto (fora da prosa) */
+.nu-codigo { padding: 2px 6px; border-radius: var(--nu-r-tag-p); background: var(--nu-painel); color: var(--nu-ink); font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: .92em; }
+/* a tecla (⌘K, Esc, ↵) */
+.nu-kbd {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px;
+  border-radius: var(--nu-r-tag-p); background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-cartao-fio), 0 1px 0 var(--nu-cartao-fio);
+  color: var(--nu-gray); font-family: inherit; font-size: 12px; font-weight: var(--nu-w-medio); line-height: 1;
+}
+.nu-kbd--sobre-azul { background: var(--nu-kbd-sobre-azul); box-shadow: none; color: var(--nu-white); }
+
+/* ·· ícone no quadradinho (a conta, "O que é a Aportou"): 40px, raio 8 ·· */
+.nu-icone { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--nu-r-tag); background: var(--nu-painel); color: var(--nu-ink); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.nu-icone > svg { width: 20px; height: 20px; }
+.nu-icone--azul { background: var(--nu-blue-bg); color: var(--nu-blue-text); box-shadow: none; }
+.nu-icone--verde { background: var(--nu-green-bg); color: var(--nu-green-text); box-shadow: none; }

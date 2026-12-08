@@ -13,15 +13,21 @@
 // O que a página pode declarar (definePageMeta):
 //   azul: true            a página abre com o NuAzul: no celular o topo fino vai
 //                         por cima dele, em branco (o azul sobe até o alto)
+//   rodape: 'enxuto'      só a linha legal (telas logadas e noindex); false: sem
+//                         rodapé (a conversa em tela cheia). Sem declarar, vale a
+//                         rota (utils/rodape.ts: rodapeDaPagina)
 // Lido da rota (route.meta), que existe antes do layout desenhar: o HTML do
 // servidor e a hidratação saem iguais. O que a página oferece à conversa (o
 // contexto, as perguntas prontas) ela registra no cliente: useChatDaPagina.
 //
 // Faixa contextual (PR-R6): as páginas que declaram seções (useSectionRail)
 // continuam com o rail de seções, agora no alto da coluna de conteúdo.
+import { rodapeDaPagina } from '~/utils/rodape'
+
 const railSections = useState<RailState | null>('nu:section-rail', () => null)
 const route = useRoute()
 const sobreAzul = computed(() => route.meta.azul === true)
+const rodape = computed(() => rodapeDaPagina(route.path, route.meta.rodape))
 </script>
 
 <template>
@@ -45,7 +51,7 @@ const sobreAzul = computed(() => route.meta.azul === true)
       <!-- O rodapé fica dentro da coluna: ele carrega os links que o Google
            segue (calculadoras, recursos, empresa). Sem o convite da newsletter
            antes dele (02/11/2026, dono: "já tem no footer"). -->
-      <NuFooter />
+      <NuFooter v-if="rodape" :variante="rodape" />
     </div>
     <MolduraBarraCel />
     <!-- Sem modal de anúncio: o NuMcpPromo (o pop-up que abria 5 s depois de

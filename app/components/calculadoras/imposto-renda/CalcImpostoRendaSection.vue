@@ -374,24 +374,27 @@ const sugestoesDoAzul = [
 .irs__dica { margin: 10px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.5; }
 
 /* o DARF, como um comprovante, na coluna do gráfico: rótulo à esquerda, valor à direita */
-.irs__darf { padding: 20px 22px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
-.irs__darf-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -0.02em; }
+/* o #grafico do CalcPaginaAzul já é o .nu-painel: o DARF não desenha outro painel por dentro */
+.irs__darf { padding: 6px 4px; }
+.irs__darf-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; }
 .irs__darf--zero .irs__darf-titulo { color: var(--nu-green-text); }
-.irs__campos { margin: 12px 0 0; padding: 2px 16px; border-radius: var(--nu-r-tile); background: var(--nu-white); }
-.irs__campo { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px dashed var(--nu-line); }
+/* segunda passada (08/12/2026): as linhas direto no painel, fio sólido (era uma caixa branca com fio tracejado dentro do painel) */
+.irs__campos { margin: 8px 0 0; }
+.irs__campo { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--nu-painel-fio); }
 .irs__campo:first-child { border-top: 0; }
 .irs__campo dt { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
-.irs__campo dd { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); text-align: right; font-variant-numeric: tabular-nums; }
+.irs__campo dd { margin: 0; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); text-align: right; font-variant-numeric: tabular-nums; }
 /* o valor a pagar: o número que importa no comprovante, em carvão (azul é o que se mexe na frase) */
 .irs__campo-valor { font-size: var(--nu-fs-lg) !important; }
 .irs__como { margin: 12px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.55; }
 .irs__como strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
 
 /* as regras, embaixo das cápsulas */
-.irs__regras { max-width: 1080px; margin: clamp(28px, 3.4vw, 40px) auto 0; }
-.irs__regras-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: -0.02em; text-align: center; }
-.irs__regras-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px; margin-top: 18px; }
-.irs__regras-grade > div { padding: 18px 20px; border-radius: var(--nu-r-cartao-p); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
-.irs__regra-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); }
+.irs__regras { margin-top: 24px; }
+.irs__regras-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.irs__regras-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; margin-top: 16px; }
+/* os três itens no painel creme (eram cartões com sombra dentro do cartão da conta) */
+.irs__regras-grade > div { padding: 18px 20px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.irs__regra-titulo { margin: 0; color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); }
 .irs__regra-texto { margin: 6px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55; }
 </style>

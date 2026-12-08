@@ -1,75 +1,59 @@
 <script setup lang="ts">
 // Lista de um recorte (FIIs ou small caps). Cada linha leva a dividendos,
 // quanto rende e o ativo. O número e a data já vêm formatados do recorte.
+// Segunda passada (08/12/2026): era uma pilha de cartões creme com o rótulo
+// de cada número repetido em cada linha; virou a tabela do site (a mesma do
+// ranking): o rótulo uma vez no cabeçalho, número à direita, os três links na
+// última coluna. Mora dentro da sanfona: `solto` (sem cartão dentro do cartão).
+// No celular (≤ 640) é linha de lista: o 1º número à direita, o 2º embaixo dele;
+// os outros e os links ficam no HTML, só no computador.
 import type { LinhaPublicada } from '~/utils/rankingsRecorte'
 
-defineProps<{
+const props = defineProps<{
   itens: LinhaPublicada[]
 }>()
+/** os rótulos dos números (os mesmos em toda linha do recorte) */
+const rotulos = computed(() => props.itens[0]?.numeros.map((n) => n.rotulo) ?? [])
 </script>
 
 <template>
-  <ol v-if="itens.length" class="rcl">
-    <li v-for="item in itens" :key="item.ticker" class="rcl__item">
-      <div class="rcl__quem">
-        <NuxtLink :to="`/asset/${item.ticker}`" class="rcl__nome">
-          <NuAssetLogo :ticker="item.ticker" :letter="item.ticker.charAt(0)" tile-bg="var(--nu-cream-2)" tile-fg="var(--nu-ink)" :size="36" :radius="10" />
-          <span>
-            <span class="rcl__ticker">{{ item.ticker }}</span>
-            <span class="rcl__empresa">{{ item.nome }}</span>
-          </span>
-        </NuxtLink>
-      </div>
-      <dl class="rcl__nums">
-        <div v-for="n in item.numeros" :key="n.rotulo">
-          <dt>{{ n.rotulo }}</dt>
-          <dd>{{ n.valor }}</dd>
-        </div>
-      </dl>
-      <nav class="rcl__ir" :aria-label="`Páginas de ${item.ticker}`">
-        <NuxtLink :to="`/dividendos/${item.ticker}`">Dividendos</NuxtLink>
-        <NuxtLink :to="`/quanto-rende/${item.ticker}`">Quanto rende</NuxtLink>
-        <NuxtLink :to="`/asset/${item.ticker}`">Ativo</NuxtLink>
-      </nav>
-    </li>
-  </ol>
+  <NuTabelaCartao v-if="itens.length" solto rotulo-tabela="A lista completa do recorte" class="rcl">
+    <table class="nu-tabela rcl__tabela">
+      <thead>
+        <tr>
+          <th scope="col">Ativo</th>
+          <th v-for="(r, j) in rotulos" :key="r" scope="col" class="nu-tabela__num" :class="{ 'nu-tabela__so-desk': j > 0 }">{{ r }}</th>
+          <th scope="col" class="nu-tabela__so-desk">Páginas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="item in itens" :key="item.ticker">
+          <th scope="row" class="rcl__ativo">
+            <NuxtLink :to="`/asset/${item.ticker}`" class="nu-tabela__ativo">
+              <NuAssetLogo :ticker="item.ticker" :letter="item.ticker.charAt(0)" tile-bg="var(--nu-cream-2)" tile-fg="var(--nu-ink)" :size="32" :radius="10" />
+              <span class="nu-tabela__ativo-texto">
+                <span class="nu-tabela__ativo-nome">{{ item.nome || item.ticker }}</span>
+                <span class="nu-tabela__ativo-codigo">{{ item.ticker }}</span>
+              </span>
+            </NuxtLink>
+          </th>
+          <td v-for="(n, j) in item.numeros" :key="n.rotulo" class="nu-tabela__num" :class="j > 0 ? 'nu-tabela__so-desk' : 'nu-tabela__principal'">{{ n.valor }}<span v-if="j === 0 && item.numeros[1]" class="nu-tabela__sub nu-tabela__so-cel">{{ item.numeros[1].valor }}</span></td>
+          <td class="nu-tabela__so-desk">
+            <nav class="nu-tabela__links" :aria-label="`Páginas de ${item.ticker}`">
+              <NuxtLink :to="`/dividendos/${item.ticker}`">Dividendos</NuxtLink>
+              <NuxtLink :to="`/quanto-rende/${item.ticker}`">Quanto rende</NuxtLink>
+              <NuxtLink :to="`/asset/${item.ticker}`">Ativo</NuxtLink>
+            </nav>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </NuTabelaCartao>
 </template>
 
 <style scoped>
-.rcl {
-  list-style: none; margin: 20px auto 0; padding: 0; max-width: 980px;
-  display: flex; flex-direction: column; gap: 12px;
-}
-.rcl__item {
-  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr); gap: 12px 20px;
-  align-items: center; min-width: 0; background: var(--nu-card); border-radius: var(--nu-r-panel);
-  padding: 16px 18px; box-shadow: var(--nu-shadow-quente);
-}
-.rcl__quem, .rcl__nums div { min-width: 0; }
-.rcl__nome {
-  display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--nu-ink); text-decoration: none;
-}
-.rcl__nome > span { display: flex; flex-direction: column; min-width: 0; }
-.rcl__ticker { color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-forte); letter-spacing: 0.04em; }
-.rcl__empresa {
-  color: var(--nu-gray-3); font-size: 13.5px; font-weight: var(--nu-w-texto); line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-.rcl__nome:hover .rcl__ticker { color: var(--nu-blue-text); }
-.rcl__nome:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; border-radius: 8px; }
-.rcl__nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; margin: 0; }
-.rcl__nums dt { color: var(--nu-gray); font-size: 12px; font-weight: var(--nu-w-texto); line-height: 1.3; }
-.rcl__nums dd {
-  margin: 2px 0 0; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio);
-  font-variant-numeric: tabular-nums; line-height: 1.3; overflow-wrap: anywhere;
-}
-.rcl__ir { display: flex; flex-wrap: wrap; gap: 8px 16px; grid-column: 1 / -1; }
-.rcl__ir a {
-  color: var(--nu-blue-text); font-size: 14px; font-weight: var(--nu-w-medio); text-decoration: underline;
-  text-underline-offset: 3px; line-height: 1.4;
-}
-.rcl__ir a:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-@media (max-width: 900px) {
-  .rcl__item { grid-template-columns: minmax(0, 1fr); }
-}
+.rcl { margin-top: 20px; }
+.rcl__tabela { min-width: 640px; }
+.rcl__tabela .nu-tabela__links { flex-wrap: nowrap; white-space: nowrap; }
+.rcl__tabela .nu-tabela__ativo-nome { max-width: 220px; }
 </style>

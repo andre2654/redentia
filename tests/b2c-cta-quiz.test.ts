@@ -91,9 +91,10 @@ const QUIZ_PERMITIDO = new Map([
   // a preço teto (ZPrecoTeto), as páginas por papel e por método e o hub das calculadoras: idem
   // o topo azul curto das páginas de leitura (LeituraTopo, 07/12/2026: teses, guias, notícias, glossário, mcp): idem
   // o topo azul curto das páginas de mercado sem esboço (MercadoAzul: setores, segmentos, FIIs, gráficos): idem
+  // o topo azul do título do Tesouro (TesouroHero, segunda passada de 08/12/2026): idem
   // O NuHeader, o NuTopoMenu e o NuBriefingModal saíram na limpeza de 07/12/2026; a pílula
   // do celular (MolduraTopoCel, de=topo-mobile) diz só "Criar conta" e tem teste próprio abaixo.
-  ['topo', ['app/components/ativo/topo/TopoAzul.vue', 'app/components/calc/CalcPaginaAzul.vue', 'app/components/calc/CalcPrecoTetoMetodo.vue', 'app/components/calc/CalcPrecoTetoTicker.vue', 'app/components/dividendos/AgendaAzul.vue', 'app/components/dividendos/DividendosTopo.vue', 'app/components/home/HomeAzul.vue', 'app/components/home/HomeConviteCel.vue', 'app/components/leitura/LeituraTopo.vue', 'app/components/moldura/MolduraConvite.vue', 'app/components/ranking/MercadoAzul.vue', 'app/components/ranking/RankAzul.vue', 'app/pages/calculadora/preco-teto/index.vue', 'app/pages/calculadoras.vue']],
+  ['topo', ['app/components/ativo/topo/TopoAzul.vue', 'app/components/calc/CalcPaginaAzul.vue', 'app/components/calc/CalcPrecoTetoMetodo.vue', 'app/components/calc/CalcPrecoTetoTicker.vue', 'app/components/dividendos/AgendaAzul.vue', 'app/components/dividendos/DividendosTopo.vue', 'app/components/home/HomeAzul.vue', 'app/components/home/HomeConviteCel.vue', 'app/components/leitura/LeituraTopo.vue', 'app/components/moldura/MolduraConvite.vue', 'app/components/ranking/MercadoAzul.vue', 'app/components/ranking/RankAzul.vue', 'app/components/tesouro/TesouroHero.vue', 'app/pages/calculadora/preco-teto/index.vue', 'app/pages/calculadoras.vue']],
   ['filme', ['app/components/home/HomeFilmeCartao.vue']],
   ['preco-teto', ['app/pages/calculadora/preco-teto/index.vue']],
 ])
@@ -219,7 +220,9 @@ test('Entrar, Seguir e Criar alerta continuam no /login, e o topo e a preço tet
   assert.match(ler('app/components/tese/TeseAtivos.vue'), /:to="loginTo"[^>]*>Já tenho conta/)
   const fecho = ler('app/components/tese/TeseFecho.vue')
   assert.match(fecho, /@click="emit\('acompanhar'\)"/)
-  assert.match(fecho, /visitante \? 'Criar conta grátis'/)
+  // segunda passada (08/12/2026): o fecho do visitante é o MercadoFecho, com "Criar conta grátis" no /login
+  assert.match(fecho, /:primary="\{ label: 'Criar conta grátis', to: paraEntrar \}"/)
+  assert.match(fecho, /\/login\?redirect=/)
   assert.doesNotMatch(semComentarios(fecho), /\/assinar\?quiz=1/)
   const seguir = ler('app/composables/useWatchlist.ts')
   assert.match(seguir, /seguir=1/)

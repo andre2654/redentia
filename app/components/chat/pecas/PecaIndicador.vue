@@ -97,7 +97,7 @@ const rotulo = computed(() => {
 .pin__linhas { margin: 14px 0 0; padding: 0; list-style: none; }
 .pin__linha {
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 0;
-  border-top: 1px solid var(--nu-line-2); font-size: var(--nu-fs-sm); line-height: 1.4;
+  border-top: 1px solid var(--nu-cartao-fio); font-size: var(--nu-fs-sm); line-height: 1.4;
 }
 .pin__linha--icone { align-items: center; padding: 7px 0; }
 .pin__icone { flex: none; width: 40px; height: 40px; display: grid; place-items: center; }

@@ -29,6 +29,8 @@ function clicar() {
 
 <template>
   <div class="ccc">
+    <!-- segunda passada (08/12/2026): o fecho branco do canvas (cartão de raio 24 com a
+         sombra do token), no lugar da caixa creme com borda -->
     <div class="ccc__bloco">
       <div class="ccc__copy">
         <p class="ccc__titulo">{{ titulo }}</p>
@@ -54,11 +56,10 @@ function clicar() {
   gap: 14px;
   min-width: 0;
   max-width: 100%;
-  background: var(--nu-cream);
-  border-radius: 18px;
-  /* identidade nova (07/12/2026): o fio de 1px por dentro, como os painéis do canvas */
-  box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
-  padding: 16px 18px;
+  padding: 20px;
+  background: var(--nu-white);
+  border-radius: var(--nu-r-cartao-g);
+  box-shadow: var(--nu-cartao-sombra);
 }
 .ccc__copy { min-width: 0; }
 .ccc__titulo,
@@ -68,15 +69,15 @@ function clicar() {
 }
 .ccc__titulo {
   color: var(--nu-ink);
-  font-size: var(--nu-fs-md);
+  font-size: var(--nu-fs-cartao);
   font-weight: var(--nu-w-medio);
   letter-spacing: -0.01em;
   line-height: 1.3;
 }
 .ccc__texto {
   margin-top: 6px;
-  color: var(--nu-gray-2);
-  font-size: var(--nu-fs-sm);
+  color: var(--nu-gray);
+  font-size: 15px;
   font-weight: var(--nu-w-texto);
   line-height: 1.5;
 }
@@ -100,7 +101,7 @@ function clicar() {
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 28px;
     align-items: center;
-    padding: 20px 20px 20px 22px;
+    padding: 24px 28px;
   }
 }
 </style>

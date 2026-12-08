@@ -111,12 +111,12 @@ const MAIS_BUSCADAS = [
         </nav>
       </div>
       <h3 class="hso__h3">Preço teto das ações mais buscadas</h3>
-      <ul class="hso__chips">
+      <!-- o mesmo cartão que é link do site (NuCartaoLink), o das "Ferramentas abertas" da sanfona -->
+      <ul class="hso__chips nu-grade-cartoes">
         <li v-for="a in MAIS_BUSCADAS" :key="a.ticker">
-          <NuxtLink :to="`/calculadora/preco-teto/${a.ticker}`" class="hso__chip" :aria-label="`Preço teto de ${a.ticker}, ${a.nome}`">
-            <NuAssetLogo :ticker="a.ticker" :letter="a.ticker.charAt(0)" tile-bg="var(--nu-band)" tile-fg="var(--nu-ink)" :size="30" :radius="8" decorativo />
-            <span class="hso__chip-t"><b>{{ a.ticker }}</b><span>{{ a.nome }}</span></span>
-          </NuxtLink>
+          <NuCartaoLink :to="`/calculadora/preco-teto/${a.ticker}`" :titulo="a.ticker" :texto="a.nome" tamanho="p" :aria-label="`Preço teto de ${a.ticker}, ${a.nome}`">
+            <template #icone><NuAssetLogo :ticker="a.ticker" :letter="a.ticker.charAt(0)" tile-bg="var(--nu-painel)" tile-fg="var(--nu-ink)" :size="32" :radius="8" decorativo /></template>
+          </NuCartaoLink>
         </li>
       </ul>
     </section>
@@ -174,29 +174,19 @@ const MAIS_BUSCADAS = [
 .hso__pontos { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; }
 .hso__ponto { display: flex; align-items: flex-start; gap: 16px; padding: 18px 0; }
 .hso__ponto + .hso__ponto { border-top: 1px solid var(--nu-cream-2); }
-.hso__icone { width: 40px; height: 40px; flex: none; border-radius: 12px; background: var(--nu-band); color: var(--nu-ink); display: flex; align-items: center; justify-content: center; }
-.hso__icone--p { width: 30px; height: 30px; border-radius: 9px; }
+/* o quadradinho de ícone do site (.nu-icone): painel creme com o fio, raio 8 */
+.hso__icone { width: 40px; height: 40px; flex: none; border-radius: var(--nu-r-tag); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); color: var(--nu-ink); display: flex; align-items: center; justify-content: center; }
+.hso__icone--p { width: 32px; height: 32px; }
 .hso__ponto-t { margin: 1px 0 3px; font-size: 16.5px; font-weight: var(--nu-w-medio); }
 .hso__ponto-d { margin: 0; font-size: 15px; line-height: 1.5; color: var(--nu-gray); }
 
 .hso__grupos { margin-top: 30px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
 .hso__grupo { display: flex; flex-direction: column; }
-.hso__grupo-t { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 16px; font-weight: var(--nu-w-medio); color: var(--nu-ink); border-radius: 8px; align-self: flex-start; }
+.hso__grupo-t { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 16px; font-weight: var(--nu-w-medio); color: var(--nu-ink); border-radius: var(--nu-r-tag); align-self: flex-start; }
 .hso__grupo-t:hover { text-decoration: underline; text-underline-offset: 3px; }
 .hso__links { list-style: none; margin: 8px 0 0; padding: 0; }
-.hso__link { display: block; padding: 7px 0; font-size: 15px; line-height: 1.35; color: var(--nu-gray); border-radius: 6px; transition: color var(--nu-dur-media) var(--nu-ease-cor); }
+.hso__link { display: block; padding: 7px 0; font-size: 15px; line-height: 1.35; color: var(--nu-gray); border-radius: var(--nu-r-tag-p); transition: color var(--nu-dur-media) var(--nu-ease-cor); }
 .hso__link:hover { color: var(--nu-ink); text-decoration: underline; text-underline-offset: 3px; }
-.hso__chips { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
-.hso__chip {
-  display: flex; align-items: center; gap: 10px; height: 52px; box-sizing: border-box; padding: 0 14px 0 10px; border-radius: 16px;
-  background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); color: var(--nu-ink);
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida);
-}
-.hso__chip:hover { transform: translateY(-2px); }
-.hso__chip:active { transform: scale(.98); }
-.hso__chip-t { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
-.hso__chip-t b { font-size: 14.5px; font-weight: var(--nu-w-medio); }
-.hso__chip-t span { font-size: 13px; color: var(--nu-gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .hso__faq { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 80px; align-items: start; }
 .hso__faq-dek { margin: 14px 0 0; max-width: 320px; font-size: 16px; line-height: 1.62; color: var(--nu-gray); }
@@ -204,26 +194,26 @@ const MAIS_BUSCADAS = [
 .hso__pergunta { border-top: 1px solid var(--nu-cream-3); }
 .hso__pergunta summary, .hso__mais summary {
   display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; cursor: pointer; list-style: none;
-  font-size: 16.5px; font-weight: var(--nu-w-medio); line-height: 1.35; border-radius: 8px;
+  font-size: 16.5px; font-weight: var(--nu-w-medio); line-height: 1.35; border-radius: var(--nu-r-tag);
 }
 .hso__pergunta summary::-webkit-details-marker, .hso__mais summary::-webkit-details-marker { display: none; }
 .hso__pergunta summary h3 { margin: 0; font: inherit; }
 .hso__pergunta summary:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
 .hso__pergunta p { margin: 0 0 22px; max-width: 640px; font-size: 15.5px; line-height: 1.6; color: var(--nu-gray); }
 .hso__seta {
-  width: 30px; height: 30px; flex: none; border-radius: var(--nu-r-pill); background: var(--nu-band); color: var(--nu-ink);
+  width: 32px; height: 32px; flex: none; border-radius: var(--nu-r-pill); background: var(--nu-painel); color: var(--nu-ink);
   display: flex; align-items: center; justify-content: center; transition: transform var(--nu-dur-media) var(--nu-ease-saida), background-color var(--nu-dur-media) var(--nu-ease-cor);
 }
 details[open] > summary .hso__seta { transform: rotate(180deg); }
-summary:hover .hso__seta { background: var(--nu-cream-2); }
+summary:hover .hso__seta { background: var(--nu-linha-marcada); }
 
 .hso__mais { border-top: 1px solid var(--nu-cream-3); border-bottom: 1px solid var(--nu-cream-3); }
 .hso__mais summary { color: var(--nu-gray); }
 .hso__mais summary:hover { color: var(--nu-ink); }
-/* as seções de antes usam a margem da coluna (--nu-coluna) por dentro; aqui elas já estão na coluna,
-   então a margem vira um respiro curto, e cada seção vira um bloco de cantos redondos */
-.hso__mais-corpo { --nu-coluna: clamp(16px, 3vw, 32px); display: flex; flex-direction: column; gap: 12px; padding-bottom: 24px; }
-.hso__mais-corpo > :deep(section) { border-radius: var(--nu-r-cartao-m); overflow: hidden; }
+/* Segunda passada (08/12/2026): as seções de antes já estão na coluna, então a margem delas (--nu-coluna) zera
+   aqui dentro; cada uma é uma seção de dados da página (.nu-secao--bloco: 72 entre elas), sem painel de fundo */
+.hso__mais-corpo { --nu-coluna: 0px; display: flex; flex-direction: column; padding-bottom: var(--nu-respiro-bloco); }
+.hso__mais-corpo > :deep(.nu-secao:first-of-type) { margin-top: 24px; }
 .hso__antes { padding: 8px 0 12px; }
 
 .hso a:focus-visible, .hso summary:focus-visible { outline: 2px solid var(--nu-blue); outline-offset: 2px; }
@@ -236,10 +226,6 @@ summary:hover .hso__seta { background: var(--nu-cream-2); }
   .hso__dek { font-size: 16px; }
   .hso__grupos { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .hso__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; margin-top: 4px; }
-  .hso__chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hso__pergunta summary { font-size: 15.5px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hso__chip, .hso__chip:hover { transform: none; }
 }
 </style>

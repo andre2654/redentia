@@ -86,11 +86,14 @@ const subDaOperacao = (o: MesHistorico['operacoes'][number]) =>
 <template>
   <section class="vim" aria-labelledby="vim-titulo" data-clarity-mask="true">
     <!-- a resposta e o cartão das vendas entram ao rolar, um depois do outro (v-revelar) -->
-    <div v-revelar="{ alvo: 'filhos', passo: 90 }" class="vim__grade">
+    <!-- o título em cima das duas colunas: elas começam juntas embaixo dele (08/12/2026) -->
+    <div class="vim__cabeca">
+      <p class="nu-secao__rotulo">Imposto</p>
+      <h2 id="vim-titulo" class="vim__frase"><FraseDestaque :texto="frase" /></h2>
+      <p v-if="sub" class="vim__sub">{{ sub }}</p>
+    </div>
+    <div class="vim__grade">
     <div class="vim__texto">
-    <NuEyebrow>Imposto</NuEyebrow>
-    <h2 id="vim-titulo" class="vim__frase"><FraseDestaque :texto="frase" /></h2>
-    <p v-if="sub" class="vim__sub">{{ sub }}</p>
 
     <!-- o mês atual, um grupo por linha -->
     <ul v-if="completos.length" class="vim__grupos">
@@ -139,6 +142,7 @@ const subDaOperacao = (o: MesHistorico['operacoes'][number]) =>
     <div class="vim__cartao">
     <h3 class="vim__h3">Vendas na bolsa, mês a mês</h3>
     <p class="vim__dica">Abra um mês com vendas para ver as operações.</p>
+    <div class="vim__meses-rola">
     <ol class="vim__meses">
       <li v-for="m in meses" :key="m.mes">
         <button
@@ -152,6 +156,7 @@ const subDaOperacao = (o: MesHistorico['operacoes'][number]) =>
         </button>
       </li>
     </ol>
+    </div>
     <ul class="vim__legenda" aria-label="Os selos">
       <li v-for="s in legenda.filter((x) => x !== 'sem_venda')" :key="s"><i class="vim__k" :class="`vim__k--${s}`" aria-hidden="true" />{{ SELO[s] }}</li>
     </ul>
@@ -179,7 +184,7 @@ const subDaOperacao = (o: MesHistorico['operacoes'][number]) =>
 </template>
 
 <style scoped>
-.vim { background: var(--nu-page); padding: var(--cvi-v, clamp(64px, 7vw, 100px)) var(--cvi-g, clamp(20px, 5.5vw, 80px)); scroll-margin-top: calc(var(--nuh-h, 76px) + 56px); }
+.vim { padding: 40px 0 0; scroll-margin-top: 56px; }
 .vim__frase { margin: 18px 0 0; max-width: 900px; color: var(--nu-ink); font-size: var(--nu-fs-h2-sm); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.04; font-variant-numeric: tabular-nums; text-wrap: balance; }
 .vim__sub { margin: 16px 0 0; max-width: 760px; color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); line-height: 1.45; font-variant-numeric: tabular-nums; }
 
@@ -266,7 +271,7 @@ const subDaOperacao = (o: MesHistorico['operacoes'][number]) =>
 
 
 @media (max-width: 640px) {
-  .vim__meses { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 10px; }
+  .vim__meses { min-width: 520px; }
   .vim__mes { grid-template-rows: 64px auto; }
   .vim__ops { padding: 14px 14px 4px; }
   .vim__ops-l li, .vim__ops-cab { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; }
@@ -275,4 +280,26 @@ const subDaOperacao = (o: MesHistorico['operacoes'][number]) =>
   .vim__vendido, .vim__imposto, .vim__fica, .vim__ops { animation: none; }
   .vim__mes { transition: none; }
 }
+
+/* A identidade nova (08/12/2026; antes vinha por :deep da K1Carteira): o rótulo azul e a frase de 30 em cima, as
+   duas colunas embaixo; grupos e vendas nos cartões brancos do canvas, as operações e o DARF no painel creme */
+.vim__cabeca { display: flex; flex-direction: column; gap: 8px; margin-bottom: var(--nu-respiro-titulo, 20px); }
+.vim__cabeca .nu-secao__rotulo { margin: 0; }
+.vim__frase { margin: 0; max-width: 820px; font-size: var(--nu-fs-secao); letter-spacing: -0.03em; line-height: 1.15; }
+.vim__frase :deep(.cfr) { color: var(--nu-blue-text); }
+.vim__sub { margin: 0; max-width: 760px; color: var(--nu-gray); font-size: var(--nu-fs-secao-dek); line-height: 1.6; }
+.vim__h3 { color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; text-transform: none; }
+.vim__cartao { padding: 24px 28px; border: 0; border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
+.vim__grupos { margin-top: 0; padding: 4px 28px; border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
+.vim__grupo { padding: 18px 0; border-top-color: var(--nu-cartao-fio); }
+.vim__grupo:first-child { padding-top: 22px; }
+.vim__g-n, .vim__g-v, .vim__darf-t, .vim__darf-v { font-weight: var(--nu-w-medio); }
+.vim__trilho { height: 8px; gap: 3px; }
+.vim__ops { border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.vim__ops-cab { font-size: 13px; letter-spacing: 0; text-transform: none; }
+.vim__darf { margin-top: 12px; padding: 16px 20px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.vim__mes--on, .vim__mes--on:not(:disabled):hover, .vim__mes:not(:disabled):hover { background: var(--nu-painel); }
+.vim__meses-rola { overflow-x: auto; scrollbar-width: none; }
+@media (min-width: 1080px) { .vim__grade { align-items: start; } }
+@media (max-width: 860px) { .vim__grade { grid-template-columns: minmax(0, 1fr); } }
 </style>

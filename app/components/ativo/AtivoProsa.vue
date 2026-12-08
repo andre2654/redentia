@@ -26,8 +26,7 @@ defineProps<{ ticker: string; secoes: AcaoEditorialVM['sections'] }>()
 </template>
 
 <style scoped>
-.aps__bloco + .aps__bloco { margin-top: clamp(40px, 4.4vw, 56px); }
-.aps__h2 { margin: 0; color: var(--nu-ink); font-size: var(--a-h2, var(--nu-fs-h3)); font-weight: var(--a-h2-peso, var(--nu-w-display)); letter-spacing: var(--nu-ls-display); line-height: 1.08; text-wrap: balance; }
-.aps__p { margin: 16px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.6; }
-@media (max-width: 560px) { .aps__p { font-size: var(--nu-fs-md); } }
+.aps__bloco + .aps__bloco { margin-top: 40px; }
+.aps__h2 { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; text-wrap: balance; }
+.aps__p { margin: 12px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.6; }
 </style>

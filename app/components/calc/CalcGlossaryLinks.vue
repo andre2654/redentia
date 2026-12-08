@@ -22,46 +22,14 @@ const terms = computed(() =>
 </script>
 
 <template>
-  <div v-if="terms.length" class="cgl">
-    <NuxtLink v-for="t in terms" :key="t.slug" :to="`/glossario/${t.slug}`" class="cgl__item">
-      <span class="cgl__term">{{ t.term }}</span>
-      <span class="cgl__short">{{ t.short }}</span>
-    </NuxtLink>
-  </div>
+  <!-- segunda passada (08/12/2026): o cartão de link da base, na grade sem órfão -->
+  <ul v-if="terms.length" class="cgl nu-grade-cartoes">
+    <li v-for="t in terms" :key="t.slug">
+      <NuCartaoLink :to="`/glossario/${t.slug}`" :titulo="t.term" :texto="t.short" tamanho="p" />
+    </li>
+  </ul>
 </template>
 
 <style scoped>
-.cgl {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
-  gap: 14px;
-}
-.cgl__item {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: 20px 22px;
-  background: var(--nu-white);
-  border: 1px solid var(--nu-line);
-  border-radius: var(--nu-r-panel);
-  text-decoration: none;
-  transition: border-color .2s, transform .25s var(--nu-ease-saida), box-shadow .25s var(--nu-ease-saida);
-}
-.cgl__item:hover {
-  border-color: var(--nu-ink);
-  transform: translateY(-2px);
-  box-shadow: var(--nu-shadow-card);
-}
-.cgl__term {
-  color: var(--nu-blue-text);
-  font-size: var(--nu-fs-md);
-  font-weight: var(--nu-w-forte);
-  letter-spacing: -.2px;
-}
-.cgl__short {
-  color: var(--nu-gray-3);
-  font-size: var(--nu-fs-sm);
-  font-weight: 500;
-  line-height: 1.5;
-}
+.cgl { list-style: none; padding: 0; }
 </style>

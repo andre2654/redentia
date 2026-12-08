@@ -190,7 +190,7 @@ onBeforeUnmount(clearAll)
 /* ——— janela ——— */
 .mhd__win {
   position: absolute; inset: 0;
-  background: var(--nu-white); border-radius: var(--nu-r-panel);
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-g);
   box-shadow: var(--nu-shadow-branco);
   display: flex; flex-direction: column; overflow: hidden;
   opacity: 0; transform: scale(.94) translateY(10px);

@@ -25,9 +25,11 @@ export interface OpcaoDoTrilho<V extends string | number = string | number> {
  * Props
  *   opcoes    { valor, rotulo, contagem?, desabilitada?, extenso?, controla? }[]
  *   modelValue / v-model   o valor da escolhida (string ou número; o tipo vem das opções)
- *   tom       claro (padrão): trilho --nu-cream-2, a escolhida carvão com letra branca ·
+ *   tom       claro (padrão; o C5Calc, segunda passada 08/12/2026): trilho creme da lateral com
+ *             o fio do painel, a escolhida BRANCA com a sombra do cartão e a letra carvão ·
  *             escuro (sobre o carvão): trilho --nu-dark-chip, a escolhida --nu-creme com letra carvão
- *   tamanho   m (padrão): opção de 44px, 14,5px · p: opção de 36px, 13,5px (o toque segue com 44px)
+ *   tamanho   m (padrão): opção de 36px, 14px · p: opção de 32px, 13,5px (o toque segue com 44px)
+ * Também se chama NuSegmentado (o mesmo componente).
  *   rotulo    o nome do grupo para o leitor de tela (aria-label); ou passe aria-labelledby
  *   largo     true: ocupa a largura (desconta a margem) e divide igual · 'celular': só até 760px
  *   papel     radiogroup (padrão: uma escolha, aria-checked) · tablist (abas que trocam
@@ -243,14 +245,14 @@ function teclar(e: KeyboardEvent) {
 <style scoped>
 .ntr {
   /* as cores (tom claro). Para o fundo em volta que pede outro trilho, quem usa põe --ntr-trilho */
-  --ntr-fundo: var(--nu-cream-2); --ntr-fio: transparent; --ntr-pilula: var(--nu-ink);
-  --ntr-tinta: var(--nu-gray-3); --ntr-tinta-hover: var(--nu-ink); --ntr-tinta-on: var(--nu-white);
-  --ntr-n: var(--nu-gray); --ntr-n-on: var(--nu-on-dark-2);
+  --ntr-fundo: var(--nu-lateral); --ntr-fio: var(--nu-painel-fio); --ntr-pilula: var(--nu-white); --ntr-pilula-sombra: var(--nu-cartao-sombra);
+  --ntr-tinta: var(--nu-gray); --ntr-tinta-hover: var(--nu-ink); --ntr-tinta-on: var(--nu-ink);
+  --ntr-n: var(--nu-gray); --ntr-n-on: var(--nu-gray);
   --ntr-hover: color-mix(in srgb, var(--nu-ink) 6%, transparent);
   --ntr-aperto: color-mix(in srgb, var(--nu-ink) 11%, transparent);
   --ntr-foco: var(--nu-blue);
   /* as medidas (tamanho m) */
-  --ntr-h: 44px; --ntr-px: 18px; --ntr-fs: 14.5px; --ntr-in: 4px;
+  --ntr-h: 36px; --ntr-px: 16px; --ntr-fs: 14px; --ntr-in: 3px;
 }
 /* a caixa do trilho em :where (especificidade zero): a classe de quem usa sempre vence no
    layout (display, largura, margem), sem depender da ordem em que o CSS chega */
@@ -262,9 +264,9 @@ function teclar(e: KeyboardEvent) {
   -webkit-tap-highlight-color: transparent;
 }
 .ntr::-webkit-scrollbar { display: none; }
-.ntr--p { --ntr-h: 36px; --ntr-px: 14px; --ntr-fs: 13.5px; }
+.ntr--p { --ntr-h: 32px; --ntr-px: 13px; --ntr-fs: 13.5px; }
 .ntr--escuro {
-  --ntr-fundo: var(--nu-dark-chip); --ntr-fio: var(--nu-dark-chip-line); --ntr-pilula: var(--nu-creme);
+  --ntr-fundo: var(--nu-dark-chip); --ntr-fio: var(--nu-dark-chip-line); --ntr-pilula: var(--nu-creme); --ntr-pilula-sombra: none;
   --ntr-tinta: var(--nu-on-dark); --ntr-tinta-hover: var(--nu-white); --ntr-tinta-on: var(--nu-ink);
   --ntr-n: var(--nu-on-dark-2); --ntr-n-on: var(--nu-gray);
   --ntr-hover: color-mix(in srgb, var(--nu-white) 8%, transparent);
@@ -298,8 +300,8 @@ function teclar(e: KeyboardEvent) {
   border: 0; border-radius: var(--nu-r-pill); background: transparent; color: var(--ntr-tinta); cursor: pointer;
   transition: color var(--nu-dur-media) var(--nu-ease-cor), background-color var(--nu-dur-media) var(--nu-ease-cor);
 }
-/* no tamanho p o desenho tem 36px e o toque, 44px (o respiro do trilho também é da opção) */
-.ntr--p .ntr__op::before { content: ''; position: absolute; inset: calc(var(--ntr-in) * -1) 0; }
+/* o desenho tem 36px (32 no p) e o toque, 44px (o respiro do trilho também é da opção) */
+.ntr__op::before { content: ''; position: absolute; inset: calc((var(--ntr-h) - 44px) / 2) 0; }
 .ntr__n { color: var(--ntr-n); transition: color var(--nu-dur-media) var(--nu-ease-cor); }
 .ntr__op:hover:not(:disabled) { color: var(--ntr-tinta-hover); background-color: var(--ntr-hover); }
 .ntr__op:active:not(:disabled) { background-color: var(--ntr-aperto); transition-duration: var(--nu-dur-rapida); }
@@ -310,13 +312,13 @@ function teclar(e: KeyboardEvent) {
 .ntr__op:focus-visible { outline: 3px solid var(--ntr-foco); outline-offset: -3px; }
 
 /* antes do JS medir (o HTML do servidor): a escolhida pinta o próprio fundo, no lugar exato do indicador */
-.ntr:not(.ntr--medido) .ntr__op--on, .ntr:not(.ntr--medido) .ntr__op--on:hover { background-color: var(--ntr-pilula); color: var(--ntr-tinta-on); }
+.ntr:not(.ntr--medido) .ntr__op--on, .ntr:not(.ntr--medido) .ntr__op--on:hover { background-color: var(--ntr-pilula); color: var(--ntr-tinta-on); box-shadow: var(--ntr-pilula-sombra); }
 .ntr:not(.ntr--medido) .ntr__op--on .ntr__n { color: var(--ntr-n-on); }
 
 /* o indicador: acima das opções (a letra branca é a do espelho) e sem roubar o clique */
 .ntr__pilula {
   position: absolute; z-index: 2; top: var(--ntr-in); left: 0; width: 0; height: var(--ntr-h);
-  border-radius: var(--nu-r-pill); background: var(--ntr-pilula); overflow: hidden; pointer-events: none; visibility: hidden;
+  border-radius: var(--nu-r-pill); background: var(--ntr-pilula); box-shadow: var(--ntr-pilula-sombra); overflow: hidden; pointer-events: none; visibility: hidden;
   transition: transform var(--nu-dur-lenta) var(--nu-ease-troca), width var(--nu-dur-lenta) var(--nu-ease-troca);
 }
 .ntr--medido .ntr__pilula { visibility: visible; }
@@ -336,5 +338,7 @@ function teclar(e: KeyboardEvent) {
   -webkit-mask-image: linear-gradient(90deg, transparent, var(--nu-ink) 36px, var(--nu-ink) calc(100% - 36px), transparent);
   mask-image: linear-gradient(90deg, transparent, var(--nu-ink) 36px, var(--nu-ink) calc(100% - 36px), transparent);
 }
-@media (max-width: 560px) { .ntr--m:not(.ntr--largo, .ntr--largo-celular) { --ntr-px: 15px; } }
+@media (max-width: 560px) { .ntr--m:not(.ntr--largo, .ntr--largo-celular) { --ntr-px: 14px; } }
+/* no largo a opção nunca corta o rótulo: o trilho rola de lado (com as pontas esmaecidas) */
+.ntr--largo .ntr__op, .ntr--largo-celular .ntr__op { min-width: max-content; }
 </style>

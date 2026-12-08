@@ -105,6 +105,7 @@ const expandido = ref<string | null>(null)
 const estaAberto = (a: Aviso) => unico.value || expandido.value === a.id
 function alternar(id: string) { expandido.value = expandido.value === id ? null : id }
 const ROTULO: Record<Aviso['gravidade'], string> = { alta: 'Pede atenção', media: 'Vale olhar', info: 'Bom saber', bom: 'Boa notícia' }
+const TOM_DA_GRAVIDADE: Record<Aviso['gravidade'], 'vermelho' | 'ambar' | 'azul' | 'verde'> = { alta: 'vermelho', media: 'ambar', info: 'azul', bom: 'verde' }
 const CONTA_CURTA = 6
 const comoAberto = ref<Set<string>>(new Set())
 const provaVisivel = (a: Aviso) => a.prova.length <= CONTA_CURTA || comoAberto.value.has(a.id)
@@ -287,15 +288,17 @@ function agir(a: Aviso, acao: AcaoAviso) {
         <ul v-if="todos.length" class="cav__lista" :class="{ 'cav__lista--unico': unico }">
           <li v-for="a in todos" :id="`cav-${a.id}`" :key="a.id" class="cav__item" :class="[`cav__item--${a.gravidade}`, { 'cav__item--aberto': estaAberto(a) }]">
             <p class="cav__tipo">
-              <i aria-hidden="true" />{{ ROTULO[a.gravidade] }}
-              <NuSelo v-if="a.estado === 'novo'" tom="azul" tamanho="p" class="cav__novo">Novo</NuSelo>
+              <!-- um selo só por aviso (a gravidade, com o ponto); "novo" e o prazo vão em texto cinza -->
+              <NuSelo :tom="TOM_DA_GRAVIDADE[a.gravidade]" tamanho="p" ponto>{{ ROTULO[a.gravidade] }}</NuSelo>
+              <span v-if="a.estado === 'novo'" class="cav__novo">Novo</span>
               <span v-if="a.prazo" class="cav__prazo">{{ a.prazo }}</span>
             </p>
             <h2 v-if="unico" :id="idTitulo" class="cav__h2 cav__h2--aviso"><FraseDestaque :texto="naTela(a.titulo)" /></h2>
             <button v-else type="button" class="cav__linha" :aria-expanded="estaAberto(a)" @click="alternar(a.id)">
               <span class="cav__t"><FraseDestaque :texto="naTela(a.titulo)" /></span>
               <span v-if="a.emJogo" class="cav__v">{{ semValor(a.emJogo) }}</span>
-              <NuMais :tamanho="28" :aberto="estaAberto(a)" class="cav__seta" />
+              <!-- aberto, o "+" sai (girado ele virava um segundo "×" ao lado do fechar da folha); o botão segue com aria-expanded -->
+              <NuMais v-if="!estaAberto(a)" :tamanho="28" class="cav__seta" />
             </button>
 
             <div v-if="estaAberto(a)" class="cav__det">
@@ -470,7 +473,7 @@ function agir(a: Aviso, acao: AcaoAviso) {
 .cav__card {
   position: relative; isolation: isolate; width: min(720px, 92vw); max-height: 86vh; overflow: auto; box-sizing: border-box; overscroll-behavior: contain;
   /* a folha do canvas (07/12/2026, identidade-nova.md): branca, raio 28, a sombra longa das folhas */
-  background: var(--nu-white); border-radius: 28px; padding: 32px 40px; box-shadow: var(--nu-cartao-sombra-folha);
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-g); padding: 32px; box-shadow: var(--nu-cartao-sombra-folha);
   animation: nu-subir var(--nu-dur-lenta) var(--nu-ease-saida) backwards;
 }
 .cav__card:focus { outline: none; }
@@ -492,11 +495,8 @@ function agir(a: Aviso, acao: AcaoAviso) {
 .cav__item { position: relative; padding: 18px 0 16px; border-top: 1px solid var(--nu-cartao-fio); scroll-margin: 24px; }
 .cav__lista--unico .cav__item { padding-top: 0; border-top: 0; }
 .cav__tipo { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0; color: var(--nu-gray-3); font-size: 13px; font-weight: var(--nu-w-medio); letter-spacing: 0; text-transform: none; }
-.cav__tipo i { width: 8px; height: 8px; border-radius: 50%; background: var(--nu-gray); }
-.cav__item--alta .cav__tipo i { background: var(--nu-red-text); }
-.cav__item--media .cav__tipo i { background: var(--nu-amber); }
-.cav__item--info .cav__tipo i { background: var(--nu-blue); }
-.cav__item--bom .cav__tipo i { background: var(--nu-green); }
+.cav__novo { color: var(--nu-blue-text); }
+.cav__novo + .cav__prazo::before { content: '· '; }
 .cav__prazo { color: var(--nu-gray); font-weight: var(--nu-w-medio); letter-spacing: 0; text-transform: none; }
 .cav__linha { display: flex; align-items: baseline; gap: 16px; width: 100%; min-height: 44px; margin-top: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .cav__linha:focus-visible { outline-offset: 3px; border-radius: 6px; }
@@ -642,7 +642,7 @@ function agir(a: Aviso, acao: AcaoAviso) {
 @keyframes cavsobe { from { transform: translateY(100%); } to { transform: none; } }
 @media (max-width: 640px) {
   .cav { padding: 0; align-items: flex-end; }
-  .cav__card { width: 100%; max-height: 90vh; max-height: 90dvh; border-radius: var(--nu-r-card-lg) var(--nu-r-card-lg) 0 0; padding: 12px 20px calc(20px + env(safe-area-inset-bottom)); animation: cavsobe var(--nu-dur-lenta) var(--nu-ease-saida); }
+  .cav__card { width: 100%; max-height: 90vh; max-height: 90dvh; border-radius: var(--nu-r-cartao-g) var(--nu-r-cartao-g) 0 0; padding: 12px 20px calc(20px + env(safe-area-inset-bottom)); animation: cavsobe var(--nu-dur-lenta) var(--nu-ease-saida); }
   .cav__alca { display: block; width: 40px; height: 4px; margin: 0 auto 14px; border-radius: 2px; background: var(--nu-line); }
   .cav__h2 { margin-top: 16px; font-size: var(--nu-fs-2xl); }
   .cav__h2--aviso { font-size: var(--nu-fs-h3); }

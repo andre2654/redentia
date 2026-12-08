@@ -93,14 +93,14 @@ const barPct = (n: EtfXrayTreeNodeVM) =>
 .axt__row { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
 
 .axt__chev {
-  position: relative; flex-shrink: 0; width: 24px; height: 24px; border: none; border-radius: var(--nu-r-tag);
-  background: var(--nu-cream-2); color: var(--nu-gray-3); cursor: pointer;
+  position: relative; flex-shrink: 0; width: 24px; height: 24px; border: none; border-radius: 50%;
+  background: var(--nu-card); color: var(--nu-gray-3); cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-lenta) var(--nu-ease-troca);
 }
 /* o desenho tem 24px e o toque, 44 */
 .axt__chev::after { content: ''; position: absolute; inset: -10px; }
-.axt__chev:hover { background: var(--nu-line-2); color: var(--nu-ink); }
+.axt__chev:hover { background: var(--nu-band); color: var(--nu-ink); }
 .axt__chev--open { transform: rotate(90deg); }
 .axt__children { animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; }
 .axt__dot { flex-shrink: 0; width: 24px; text-align: center; }
@@ -112,8 +112,8 @@ const barPct = (n: EtfXrayTreeNodeVM) =>
 .axt__note { color: var(--nu-gray-tag); font-style: normal; font-weight: var(--nu-w-medio); }
 .axt__note::before { content: ' · '; }
 
-.axt__bar { flex: 1; height: 6px; border-radius: 999px; background: var(--nu-sand-2); overflow: hidden; }
-.axt__fill { height: 100%; border-radius: 999px; background: var(--nu-blue); }
+.axt__bar { flex: 1; height: 6px; border-radius: var(--nu-r-pill); background: var(--nu-painel-fio); overflow: hidden; }
+.axt__fill { height: 100%; border-radius: var(--nu-r-pill); background: var(--nu-blue); }
 
 .axt__pcts { flex-shrink: 0; min-width: 118px; text-align: right; display: flex; flex-direction: column; }
 .axt__pct { color: var(--nu-ink); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
@@ -126,7 +126,7 @@ const barPct = (n: EtfXrayTreeNodeVM) =>
   transition: color var(--nu-dur-media) var(--nu-ease-cor), background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--nu-ease-saida);
 }
 .axt__go::after { content: ''; position: absolute; inset: -9px; }
-.axt__go:hover { color: var(--nu-blue-text); background: var(--nu-cream-2); transform: translateX(2px); }
+.axt__go:hover { color: var(--nu-blue-text); background: var(--nu-row-hover); transform: translateX(2px); }
 .axt__go:active { transform: scale(.92); }
 .axt__go-spacer { flex-shrink: 0; width: 26px; }
 @media (prefers-reduced-motion: reduce) {

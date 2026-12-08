@@ -79,7 +79,7 @@ async function sair() {
 .mex__topo { display: flex; align-items: center; justify-content: space-between; flex: none; height: 56px; padding: 0 8px 0 20px; border-bottom: 1px solid var(--nu-lateral-fio); }
 .mex__titulo { margin: 0; font-size: 17px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; }
 .mex__fechar { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--nu-ink); display: grid; place-items: center; cursor: pointer; }
-.mex__fechar:hover { background: var(--nu-band); }
+.mex__fechar:hover { background: var(--nu-row-hover); }
 .mex__fechar:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -2px; }
 .mex__rolo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px calc(24px + env(safe-area-inset-bottom)); }
 .mex__busca {
@@ -94,7 +94,7 @@ async function sair() {
 }
 .mex__item:hover { color: var(--nu-ink); }
 .mex__item:hover .mex__seta { transform: translateX(2px); color: var(--nu-ink); }
-.mex__item:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: 8px; }
+.mex__item:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: var(--nu-r-tag); }
 .mex__item-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .mex__item-nome { font-size: 16px; font-weight: var(--nu-w-medio); display: flex; align-items: center; gap: 8px; }
 .mex__item-desc { font-size: 13px; line-height: 1.35; color: var(--nu-lateral-texto); }

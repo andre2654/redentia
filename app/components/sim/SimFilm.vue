@@ -42,14 +42,14 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 .sfm__steps { display: flex; flex-direction: column; gap: 13px; min-height: 132px; }
 .sfm__step {
   display: inline-flex; align-items: center; gap: 12px;
-  color: var(--nu-on-dark); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto);
+  color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto);
   opacity: 0; transform: translateY(8px);
   transition: opacity var(--nu-dur-lenta) var(--nu-ease-saida), transform var(--nu-dur-lenta) var(--nu-ease-saida);
 }
 .sfm__step--on { opacity: 1; transform: none; }
-.sfm__check { width: 20px; color: var(--nu-green-soft); flex-shrink: 0; }
+.sfm__check { width: 20px; color: var(--nu-green-text); flex-shrink: 0; }
 /* o passo em curso: os três pontos de "respondendo" da marca (nunca spinner) */
-.sfm__pontos { display: inline-flex; justify-content: center; gap: 3px; width: 20px; flex-shrink: 0; color: var(--nu-blue-on-dark); }
+.sfm__pontos { display: inline-flex; justify-content: center; gap: 3px; width: 20px; flex-shrink: 0; color: var(--nu-blue); }
 .sfm__pontos i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: nu-ponto 1.2s infinite; }
 .sfm__pontos i:nth-child(2) { animation-delay: .2s; }
 .sfm__pontos i:nth-child(3) { animation-delay: .4s; }

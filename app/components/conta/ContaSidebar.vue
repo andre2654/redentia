@@ -95,7 +95,7 @@ function go(e: MouseEvent, id: string) {
 .csb__item:hover .csb__icon,
 .csb__item--active .csb__icon { color: var(--nu-ink); }
 
-@media (max-width: 860px) {
+@media (max-width: 1023px) {
   .csb { flex-direction: row; overflow-x: auto; gap: 6px; padding: 2px 0 6px; scrollbar-width: none; overscroll-behavior-x: contain; }
   .csb::-webkit-scrollbar { display: none; }
   .csb__item { flex-shrink: 0; padding: 0 16px; border-radius: var(--nu-r-pill); }

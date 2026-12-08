@@ -66,7 +66,7 @@ async function sair() {
 <style scoped>
 .mps { position: relative; }
 .mps__botao {
-  display: flex; align-items: center; gap: 10px; width: 100%; padding: 4px 8px; border: 0; border-radius: 12px; background: transparent;
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 4px 8px; border: 0; border-radius: var(--nu-r-chip); background: transparent;
   cursor: pointer; font: inherit; color: var(--nu-ink); text-align: left;
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor);
 }
@@ -82,11 +82,11 @@ async function sair() {
   transform-origin: 50% 100%;
 }
 .mps__item {
-  display: flex; align-items: center; width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent;
+  display: flex; align-items: center; width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: var(--nu-r-chip); background: transparent;
   font: inherit; font-size: 14px; font-weight: var(--nu-w-medio); color: var(--nu-ink); text-align: left; cursor: pointer;
   transition: background-color var(--nu-dur-rapida) var(--nu-ease-cor);
 }
-.mps__item:hover { background: var(--nu-band); color: var(--nu-ink); }
+.mps__item:hover { background: var(--nu-row-hover); color: var(--nu-ink); }
 .mps__item:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -3px; }
 .mps__item--sair, .mps__item--sair:hover { color: var(--nu-red-text); }
 .mps__item--sair:hover { background: var(--nu-red-bg); }

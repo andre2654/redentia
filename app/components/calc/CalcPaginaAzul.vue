@@ -169,7 +169,8 @@ section.cpa__azul.naz { padding-bottom: 136px; }
 .cpa__cartao {
   position: relative; z-index: 2; margin-top: -96px; padding: 24px 28px;
   background: var(--nu-white); border-radius: var(--nu-r-cartao-m);
-  box-shadow: 0 0 0 1px rgba(17, 24, 39, .06), 0 18px 40px -20px rgba(12, 28, 80, .35), 0 40px 80px -50px rgba(16, 57, 189, .45);
+  /* o cartão que sobe sobre o azul: a sombra do token (segunda passada, B8) */
+  box-shadow: var(--nu-cartao-sombra-azul);
   animation-delay: .25s;
 }
 .cpa__grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 24px 48px; align-items: start; }
@@ -181,9 +182,10 @@ section.cpa__azul.naz { padding-bottom: 136px; }
 .cpa__frase :deep(.cfr) { font-size: clamp(22px, 2.3vw, 30px); line-height: 1.6; }
 .cpa__topo { flex: none; }
 .cpa__acoes { margin-top: auto; }
-.cpa__grafico { min-width: 0; padding: 14px 16px 10px; border-radius: 16px; background: var(--nu-page); }
-.cpa__premissas { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--nu-line-2); }
-.cpa__depois { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--nu-line-2); }
+/* o gráfico no painel creme de dentro do cartão (.nu-painel); os fios do cartão são o .nu-fio */
+.cpa__grafico { min-width: 0; padding: 14px 16px 10px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.cpa__premissas { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--nu-cartao-fio); }
+.cpa__depois { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--nu-cartao-fio); }
 
 
 @media (max-width: 1180px) {
@@ -202,7 +204,7 @@ section.cpa__azul.naz { padding-bottom: 136px; }
   .cpa__selo, .cpa__selo--longo { font-size: 20px; }
   .cpa__explica { font-size: 13.5px; }
   .cpa__lado { width: 100%; }
-  .cpa__cartao { margin-top: -56px; padding: 16px 14px 18px; border-radius: 22px; }
+  .cpa__cartao { margin-top: -56px; padding: 20px; border-radius: var(--nu-r-cartao-g); }
   .cpa__cabeca { flex-direction: column-reverse; gap: 10px; }
   .cpa__frase :deep(.cfr) { font-size: 22px; line-height: 1.7; }
   .cpa__topo { align-self: flex-end; }
@@ -216,7 +218,8 @@ section.cpa__azul.naz { padding-bottom: 136px; }
    em sanfonas fechadas (CalcBand/CalcSplit com `sanfona`, os mesmos H2), as
    perguntas no cartão branco, as outras calculadoras e o pé com a fonte.
    As medidas são as da preço teto (ptz__*). */
-.cpa-corpo { display: flex; flex-direction: column; padding: 0 var(--nu-coluna); }
+/* o fim do corpo não encosta no rodapé escuro (segunda passada, B8: era 0) */
+.cpa-corpo { display: flex; flex-direction: column; padding: 0 var(--nu-coluna) var(--nu-respiro-pe); }
 .cpa-corpo > * { min-width: 0; }
 .cpa-sanfonas { margin-top: 64px; border-top: 1px solid var(--nu-cream-line); }
 .cpa-secao { margin-top: 88px; }
@@ -226,14 +229,17 @@ section.cpa__azul.naz { padding-bottom: 136px; }
 .cpa-dek p { margin: 0; }
 .cpa-dek a { color: var(--nu-blue-text); font-weight: var(--nu-w-medio); text-decoration: underline; text-underline-offset: 3px; }
 
-/* os cenários e atalhos: fichas brancas pequenas */
+/* a 1ª seção depois do cartão da conta: 96 (B8) */
+.cpa-corpo > .cpa-secao:first-child, .cpa-corpo > .cpa-sanfonas:first-child { margin-top: var(--nu-respiro-topo); }
+
+/* os cenários e atalhos: fichas brancas pequenas (página nova: NuCartaoLink tamanho="p") */
 .cpa-fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 10px; margin-top: 20px; }
 .cpa-ficha {
   display: flex; flex-direction: column; gap: 3px; padding: 14px 18px; border-radius: 16px;
   background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); color: var(--nu-ink);
   transition: box-shadow var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
-.cpa-ficha:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(17, 24, 39, .08), 0 16px 36px -18px rgba(12, 21, 36, .26); }
+.cpa-ficha:hover { transform: translateY(-1px); box-shadow: var(--nu-cartao-sombra-hover); }
 .cpa-ficha:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 .cpa-ficha__titulo { font-size: 15px; font-weight: var(--nu-w-medio); line-height: 1.3; }
 .cpa-ficha__sub { color: var(--nu-gray); font-size: 13.5px; line-height: 1.4; }
@@ -246,14 +252,16 @@ section.cpa__azul.naz { padding-bottom: 136px; }
 .cpa-faq__cartao .nfa { border-top: 0; }
 .cpa-faq__cartao .nfa__item:last-child { border-bottom: 0; }
 
-/* rankings e outras calculadoras: os cartões brancos pequenos do quadro */
+/* rankings e outras calculadoras: os cartões brancos pequenos do quadro (página nova:
+   NuCartaoLink dentro de .nu-grade-cartoes, que não deixa órfão) */
 .cpa-cartoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+@media (min-width: 1024px) { .cpa-cartoes:has(> :nth-child(2):last-child), .cpa-cartoes:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .cpa-cartao {
   display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; border-radius: 16px;
   background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); color: var(--nu-ink);
   transition: box-shadow var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
-.cpa-cartao:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(17, 24, 39, .08), 0 16px 36px -18px rgba(12, 21, 36, .26); }
+.cpa-cartao:hover { transform: translateY(-1px); box-shadow: var(--nu-cartao-sombra-hover); }
 .cpa-cartao:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 .cpa-cartao__titulo { margin: 0; font-size: 16px; font-weight: var(--nu-w-medio); line-height: 1.3; }
 .cpa-cartao__sub { margin: 0; color: var(--nu-gray); font-size: 13.5px; line-height: 1.45; }
@@ -266,7 +274,8 @@ section.cpa__azul.naz { padding-bottom: 136px; }
 .cpa-nota a { text-decoration: underline; }
 .cpa-nota a:hover { color: var(--nu-blue-text); }
 .cpa-pe { display: flex; flex-direction: column; gap: 12px; margin-top: 48px; }
-.cpa-pe .cms.cms { padding: 12px 0 18px; background: transparent; }
+/* o pé (CalcMetaStrip = NuPeMeta): dentro do corpo, a régua e o respiro do fim são do corpo */
+.cpa-pe .cms.cms { margin-top: 0; padding: 0; background: transparent; }
 .cpa-pe__fonte { margin: 0; padding-top: 24px; border-top: 1px solid var(--nu-cream-line); color: var(--nu-gray); font-size: 13.5px; line-height: 1.5; }
 
 /* as peças de sempre que trazem a própria margem lateral: dentro do corpo, a

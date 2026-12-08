@@ -11,6 +11,9 @@
 // caractere); as duas escolhas (Consolidada/Árvore, 12 meses/90 dias) são o
 // NuTrilho, com a pílula que desliza; as leituras são o NuSelo; a linha que
 // leva ao ativo ganha a seta discreta no lugar do círculo azul.
+// Segunda passada (08/12/2026): a casca é a NuFolha (branca, raio 24, sombra de folha,
+// título de seção); rótulos sem caixa alta; setores em português; as barras azuis
+// como as da página; sem travessão no texto.
 import type { AcaoEtfXrayVM, AcaoTag, EtfXrayMatrix } from '~/types/acao'
 import type { OpcaoDoTrilho } from '~/components/nu/NuTrilho.vue'
 
@@ -23,30 +26,21 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: [] }>()
 
-const cardRef = ref<HTMLElement | null>(null)
-useModalA11y(cardRef, toRef(props, 'open'))
-const titleId = useId()
+// a casca é a NuFolha da base (véu, foco preso, Esc, rola por dentro, folha do pé no celular)
+const aberta = computed({ get: () => props.open, set: (v: boolean) => { if (!v) emit('close') } })
 
-function onKey(e: KeyboardEvent) {
-  if (e.key === 'Escape') emit('close')
+// os setores chegam em inglês (a classificação da fonte): a tela fala português
+const SETORES: Record<string, string> = {
+  'Financial Services': 'Financeiro', Financial: 'Financeiro', Financials: 'Financeiro',
+  Energy: 'Energia', Utilities: 'Utilidade pública', 'Basic Materials': 'Materiais básicos', Materials: 'Materiais básicos',
+  Industrials: 'Indústria', 'Consumer Defensive': 'Consumo não cíclico', 'Consumer Staples': 'Consumo não cíclico',
+  'Consumer Cyclical': 'Consumo cíclico', 'Consumer Discretionary': 'Consumo cíclico', Healthcare: 'Saúde', 'Health Care': 'Saúde',
+  Technology: 'Tecnologia', 'Information Technology': 'Tecnologia', 'Communication Services': 'Comunicações',
+  'Real Estate': 'Imobiliário', Other: 'Outros', Others: 'Outros',
 }
-
-watch(() => props.open, (open) => {
-  if (import.meta.server) return
-  document.documentElement.style.overflow = open ? 'hidden' : ''
-  if (open) {
-    document.addEventListener('keydown', onKey)
-    nextTick(() => cardRef.value?.focus())
-  } else {
-    document.removeEventListener('keydown', onKey)
-  }
-})
-
-onBeforeUnmount(() => {
-  if (import.meta.server) return
-  document.removeEventListener('keydown', onKey)
-  document.documentElement.style.overflow = ''
-})
+// seis cores distintas (a paleta de cinco repetia o azul no sexto setor)
+const CORES = ['var(--nu-alloc-stock)', 'var(--nu-alloc-fixed)', 'var(--nu-alloc-crypto)', 'var(--nu-alloc-fii)', 'var(--nu-alloc-cash)', 'var(--nu-sand)']
+const setores = computed(() => props.modal.sectorBar.map((s, i) => ({ ...s, label: SETORES[s.label] ?? s.label, color: CORES[i % CORES.length]! })))
 
 const period = ref<'12m' | '90d'>('12m')
 const PERIODOS: OpcaoDoTrilho<'12m' | '90d'>[] = [{ valor: '12m', rotulo: '12 meses' }, { valor: '90d', rotulo: '90 dias' }]
@@ -90,45 +84,24 @@ const nfCell = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximu
 </script>
 
 <template>
-  <Teleport to="body">
-    <Transition name="axm">
-    <div v-if="open" class="axm" @click="emit('close')">
-      <div ref="cardRef" class="axm__card" role="dialog" aria-modal="true" :aria-labelledby="titleId" tabindex="-1" @click.stop>
-        <div class="axm__head">
-          <div>
-            <div class="axm__eyebrow">Raio-X do ETF · Aportou</div>
-            <h4 :id="titleId" class="axm__title">{{ ticker }} por dentro</h4>
-            <div class="axm__date">{{ asOfLabel }}</div>
-          </div>
-          <button type="button" class="axm__close" aria-label="Fechar" @click="emit('close')">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
-        </div>
+  <NuFolha v-model:aberta="aberta" :titulo="`${ticker} por dentro`" :apoio="asOfLabel" :largura="760">
 
         <div v-if="modal.warnings.length" class="axm__warnings">
           <div v-for="w in modal.warnings" :key="w" class="axm__warning">{{ w }}</div>
         </div>
 
-        <div class="axm__divider" />
-
-        <div v-if="modal.sectorBar.length || modal.assetsAll.length" class="axm__block">
+        <div v-if="setores.length || modal.assetsAll.length" class="axm__block">
           <div class="axm__corr-head">
             <div class="axm__lbl">No fim, onde seu dinheiro está</div>
             <NuTrilho v-if="hasTree" v-model="view" :opcoes="VISTAS" tamanho="p" rotulo="Como ver a exposição" />
           </div>
-          <template v-if="modal.sectorBar.length">
-            <div class="axm__bar">
-              <span v-for="s in modal.sectorBar" :key="s.label" class="axm__bar-seg" :style="{ width: `${s.pct}%`, background: s.color }" />
-            </div>
-            <div class="axm__legend">
-              <span v-for="s in modal.sectorBar" :key="s.label" class="axm__legend-item">
-                <span class="axm__legend-dot" :style="{ background: s.color }" />{{ s.label }} <b>{{ s.pctLabel }}</b>
-              </span>
-            </div>
+          <template v-if="setores.length">
+            <NuBarra :fatias="setores.map((s) => ({ valor: s.pct, cor: s.color, rotulo: s.label }))" :altura="10" class="axm__bar" />
+            <NuLegenda :itens="setores.map((s) => ({ rotulo: s.label, cor: s.color, valor: s.pctLabel }))" class="axm__legend" />
           </template>
 
           <template v-if="view === 'consolidada' || !hasTree">
-            <div class="axm__viewsub">{{ modal.assetsAll.length }} ativos finais, já ponderados pela transparência — fundo dentro de fundo vira o peso real de cada papel.</div>
+            <div class="axm__viewsub">{{ modal.assetsAll.length }} ativos finais, já ponderados pela transparência: fundo dentro de fundo vira o peso real de cada papel.</div>
             <div v-if="modal.assetsAll.length" class="axm__rows axm__scroll">
               <component
                 :is="a.ticker ? 'a' : 'div'"
@@ -141,20 +114,18 @@ const nfCell = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximu
                 <span class="axm__row-rank">{{ a.rank }}</span>
                 <span class="axm__row-name">
                   <b v-if="a.ticker">{{ a.ticker }}</b>
-                  <span class="axm__row-sub">{{ a.name }}</span>
+                  <span v-if="a.name !== a.ticker" class="axm__row-sub">{{ a.name }}</span>
                   <span v-for="v in a.via" :key="v" class="axm__via">via {{ v }}</span>
                 </span>
-                <span class="axm__row-bar"><span class="axm__row-fill axm__row-fill--exp" :style="{ width: `${(a.pct / maxAssetPct) * 100}%` }" /></span>
+                <span class="axm__row-bar"><span class="axm__row-fill" :style="{ width: `${(a.pct / maxAssetPct) * 100}%` }" /></span>
                 <span class="axm__row-pct">{{ a.pctLabel }}</span>
-                <span v-if="a.ticker" class="axm__go" aria-hidden="true">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg>
-                </span>
+                <svg v-if="a.ticker" class="axm__go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
               </component>
             </div>
           </template>
 
           <template v-else>
-            <div class="axm__viewsub">{{ modal.tree.length }} posições diretas — abra os fundos pra descer de nível. O peso forte é a fração do pai; o "% do ETF" é quanto chega de verdade no seu bolso.</div>
+            <div class="axm__viewsub">{{ modal.tree.length }} posições diretas. Abra os fundos pra descer de nível. O peso forte é a fração do pai; o "% do ETF" é quanto chega de verdade no seu bolso.</div>
             <div class="axm__scroll">
               <AcaoEtfXrayTree :nodes="modal.tree" :max-eff="maxTreeEff" />
             </div>
@@ -200,140 +171,70 @@ const nfCell = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximu
           <NuStatList :rows="modal.fundInfoRows" />
         </div>
 
-        <div class="axm__foot">
-          <button type="button" class="axm__done" @click="emit('close')">Fechar</button>
-        </div>
-      </div>
-    </div>
-    </Transition>
-  </Teleport>
+    <template #pe>
+      <NuBotaoSeta tamanho="p" variante="contorno" sem-seta @click="emit('close')">Fechar</NuBotaoSeta>
+    </template>
+  </NuFolha>
 </template>
 
 <style scoped>
-.axm {
-  position: fixed; inset: 0; z-index: 9999;
-  background: var(--nu-veu);
-  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-  display: flex; align-items: center; justify-content: center;
-  padding: 32px;
-  animation: nu-surgir var(--nu-dur-media) var(--nu-ease-cor);
-}
-.axm__card {
-  width: min(760px, 94vw); max-height: 88vh; overflow: auto; overscroll-behavior: contain;
-  background: var(--nu-page); border-radius: var(--nu-r-card-lg);
-  padding: 40px; box-shadow: var(--nu-shadow-float);
-  animation: nu-subir var(--nu-dur-lenta) var(--nu-ease-saida);
-}
-/* fechar: o inverso, rápido */
-.axm-leave-active, .axm-leave-active .axm__card { transition: opacity var(--nu-dur-rapida) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-cor); }
-.axm-leave-to { opacity: 0; }
-.axm-leave-to .axm__card { opacity: 0; transform: translateY(8px) scale(.985); }
-.axm__card:focus { outline: none; }
-.axm__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
-.axm__eyebrow { color: var(--nu-ink); font-size: 13px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
-.axm__title { margin: 8px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-h3); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.05; }
-.axm__date { margin-top: 8px; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); }
-.axm__close {
-  flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; border: none;
-  background: var(--nu-cream-2); color: var(--nu-ink);
-  cursor: pointer; display: flex; align-items: center; justify-content: center;
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
-}
-.axm__close:hover { background: var(--nu-line-2); }
-.axm__close:active { transform: scale(.92); }
-.axm__divider { height: 1px; background: var(--nu-line-2); margin: 24px 0; }
+/* segunda passada (08/12/2026): a casca é a NuFolha; aqui só o miolo */
+.axm__warnings { display: flex; flex-direction: column; gap: 8px; }
+.axm__warning { padding: 12px 16px; border-radius: var(--nu-r-cartao-p); background: var(--nu-amber-bg); color: var(--nu-amber-text); font-size: 14px; font-weight: var(--nu-w-medio); line-height: 1.5; }
 
-.axm__warnings { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; }
-.axm__warning {
-  background: var(--nu-amber-bg); color: var(--nu-amber-text);
-  font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); line-height: 1.5; padding: 12px 16px; border-radius: var(--nu-r-chip);
-}
+.axm__block + .axm__block, .axm__warnings + .axm__block { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--nu-cartao-fio); }
+.axm__lbl { color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); }
+.axm__bar { margin-top: 14px; }
+.axm__legend { margin-top: 12px; }
 
-.axm__block { margin-top: 32px; }
-.axm__lbl { color: var(--nu-ink); font-size: 13px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
-
-.axm__bar { display: flex; height: 26px; border-radius: 15px; overflow: hidden; gap: 4px; margin-top: 14px; }
-.axm__bar-seg { height: 100%; border-radius: 5px; }
-.axm__legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; }
-.axm__legend-item { display: inline-flex; align-items: center; gap: 7px; color: var(--nu-gray-2); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
-.axm__legend-item b { color: var(--nu-ink); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
-.axm__legend-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
-
-.axm__rows { margin-top: 10px; }
-.axm__viewsub { margin-top: 8px; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.5; }
-/* Lista longa rola dentro do próprio bloco — o card do modal não vira um poço. */
+.axm__viewsub { margin-top: 12px; color: var(--nu-gray); font-size: 13.5px; line-height: 1.5; }
+/* lista longa rola dentro do bloco: a folha não vira um poço */
 .axm__scroll { position: relative; isolation: isolate; max-height: 420px; overflow-y: auto; overscroll-behavior: contain; padding: 0 10px 0 8px; margin: 12px -8px 0; }
-.axm__row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 0; border-top: 1px solid var(--nu-line-2); text-decoration: none; }
+.axm__row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; border-top: 1px solid var(--nu-cartao-fio); color: inherit; text-decoration: none; }
 .axm__row--link::before {
-  content: ''; position: absolute; inset: 2px -8px; z-index: -1; border-radius: var(--nu-r-tag); background: var(--nu-cream-2);
+  content: ''; position: absolute; inset: 2px -8px; z-index: -1; border-radius: 12px; background: var(--nu-row-hover);
   opacity: 0; transition: opacity var(--nu-dur-media) var(--nu-ease-cor);
 }
 .axm__row--link:hover::before, .axm__row--link:focus-visible::before { opacity: 1; }
 .axm__row--link:focus-visible { outline: none; }
-.axm__row--link:focus-visible::before { box-shadow: 0 0 0 3px var(--nu-blue); }
+.axm__row--link:focus-visible::before { outline: 3px solid var(--nu-blue); }
 .axm__row--link:hover .axm__row-name b { color: var(--nu-blue-text); }
-.axm__row-rank { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); width: 24px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.axm__row-rank { width: 24px; flex-shrink: 0; color: var(--nu-gray); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
 .axm__row-name { flex: 1.3; min-width: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.axm__row-name b { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); transition: color var(--nu-dur-media) var(--nu-ease-cor); }
-.axm__row-sub { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-.axm__via {
-  background: var(--nu-sand-2); color: var(--nu-gray-tag); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio);
-  padding: 2px 8px; border-radius: var(--nu-r-tag); white-space: nowrap;
-}
-.axm__row-type { color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); width: 104px; flex-shrink: 0; }
-.axm__row-bar { flex: 1; height: 5px; background: var(--nu-sand-2); border-radius: var(--nu-r-pill); overflow: hidden; min-width: 56px; }
-.axm__row-fill { display: block; height: 100%; background: var(--nu-blue); border-radius: var(--nu-r-pill); }
-.axm__row-fill--exp { background: var(--nu-alloc-fixed); }
-.axm__row-pct { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); min-width: 58px; text-align: right; font-variant-numeric: tabular-nums; }
-/* a seta discreta: a linha leva ao ativo (fica cobalto e anda no hover) */
-.axm__go {
-  width: 24px; height: 24px; flex-shrink: 0; color: var(--nu-gray);
-  display: flex; align-items: center; justify-content: center;
-  transition: color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--nu-ease-saida);
-}
-.axm__row--link:hover .axm__go, .axm__row--link:focus-visible .axm__go { color: var(--nu-blue-text); transform: translateX(3px); }
+.axm__row-name b { color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); transition: color var(--nu-dur-media) var(--nu-ease-cor); }
+.axm__row-sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--nu-gray); font-size: 13.5px; }
+.axm__via { padding: 0 8px; border-radius: var(--nu-r-pill); background: var(--nu-painel); color: var(--nu-gray); font-size: 12px; font-weight: var(--nu-w-medio); white-space: nowrap; }
+.axm__row-type { width: 104px; flex-shrink: 0; color: var(--nu-gray); font-size: 12px; font-weight: var(--nu-w-medio); }
+.axm__row-bar { flex: 1; height: 6px; min-width: 56px; overflow: hidden; border-radius: var(--nu-r-pill); background: var(--nu-painel-fio); }
+.axm__row-fill { display: block; height: 100%; border-radius: var(--nu-r-pill); background: var(--nu-blue); }
+.axm__row-pct { min-width: 58px; color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); text-align: right; font-variant-numeric: tabular-nums; }
+.axm__go { flex-shrink: 0; color: var(--nu-gray); transition: color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--nu-ease-saida); }
+.axm__row--link:hover .axm__go, .axm__row--link:focus-visible .axm__go { color: var(--nu-blue-text); transform: translateX(2px); }
 
 .axm__corr-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-
 .axm__corr { margin-top: 12px; }
-.axm__corr-row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 0; border-top: 1px solid var(--nu-line-2); }
-.axm__corr-selo { flex: none; min-width: 104px; justify-content: center; }
-.axm__corr-sym { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); width: 68px; flex-shrink: 0; }
-.axm__corr-track { position: relative; flex: 1; height: 8px; background: var(--nu-sand-2); border-radius: var(--nu-r-pill); }
-.axm__corr-mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: var(--nu-sand); border-radius: 1px; }
+.axm__corr-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; border-top: 1px solid var(--nu-cartao-fio); }
+.axm__corr-selo { flex: none; }
+.axm__corr-sym { width: 68px; flex-shrink: 0; color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); }
+.axm__corr-track { position: relative; flex: 1; height: 6px; background: var(--nu-painel-fio); border-radius: var(--nu-r-pill); }
+.axm__corr-mid { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; background: var(--nu-sand); border-radius: 1px; }
 .axm__corr-fill { position: absolute; top: 0; bottom: 0; background: var(--nu-green); border-radius: var(--nu-r-pill); }
 .axm__corr-fill--neg { background: var(--nu-red); }
-.axm__corr-val { color: var(--nu-ink); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
+.axm__corr-val { width: 46px; color: var(--nu-ink); font-size: 13px; font-weight: var(--nu-w-medio); text-align: right; font-variant-numeric: tabular-nums; }
 .axm__corr-val--neg { color: var(--nu-red-text); }
 
+/* a matriz: mapa de calor (cada célula pinta pela correlação), num invólucro que rola */
 .axm__matrix-scroll { overflow-x: auto; margin-top: 14px; }
-.axm__matrix { border-collapse: separate; border-spacing: 3px; min-width: 560px; }
-.axm__matrix th { color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); text-align: center; padding: 5px 6px; white-space: nowrap; }
+.axm__matrix { border-collapse: separate; border-spacing: 3px; min-width: 560px; font-variant-numeric: tabular-nums; }
+.axm__matrix th { padding: 5px 6px; color: var(--nu-gray); font-size: 12px; font-weight: var(--nu-w-medio); text-align: center; white-space: nowrap; }
 .axm__matrix tbody th { text-align: right; }
-.axm__matrix td {
-  font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); text-align: center; padding: 8px 6px;
-  border-radius: 8px; font-variant-numeric: tabular-nums; min-width: 50px;
-}
-
-.axm__foot { display: flex; justify-content: flex-end; margin-top: 28px; }
-.axm__done {
-  background: var(--nu-ink); color: var(--nu-white); border: none; border-radius: var(--nu-r-pill);
-  min-height: 48px; padding: 0 24px; font: inherit; font-size: 15.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); cursor: pointer;
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
-}
-.axm__done:hover { background: var(--nu-ink-hover); }
-.axm__done:active { transform: scale(.98); }
-
+.axm__matrix td { min-width: 50px; padding: 8px 6px; border-radius: 8px; font-size: 12px; font-weight: var(--nu-w-medio); text-align: center; }
 
 @media (max-width: 760px) {
-  .axm { padding: 16px; }
-  .axm__card { padding: 32px 24px 24px; }
   .axm__row-type { display: none; }
-  .axm__corr-selo { min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .axm, .axm__card { animation: none; }
-  .axm__row--link::before, .axm__go, .axm__close, .axm__done { transition: none; }
+  .axm__row--link::before, .axm__go { transition: none; }
   .axm__row--link:hover .axm__go { transform: none; }
 }
 </style>

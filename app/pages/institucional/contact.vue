@@ -72,9 +72,10 @@ usePageSeo({
 // Title antigo já traz a marca + cauda de SEO — opt-out do sufixo global (igual /login).
 useHead({ titleTemplate: null })
 
-// "Perguntar à IA" abre o painel do chat aqui mesmo (11/11/2026): a pergunta
-// mora no painel desde 02/11, e a /busca não é mais onde se conversa.
-const painel = useChatPainel()
+// Segunda passada (08/12/2026): o "Perguntar à IA" saiu da página (a conversa
+// mora no lançador do canto, identidade-nova.md §7c); a página registra o que
+// oferece ao lançador.
+useChatDaPagina(() => ({ sugestoes: ['Como conecto a minha corretora?', 'Meus dados estão seguros?'] }))
 </script>
 
 <template>
@@ -99,7 +100,8 @@ const painel = useChatPainel()
               <svg v-else width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>
             </div>
             <div class="ctc__channel-label">{{ c.label }}</div>
-            <a v-if="c.href" :href="c.href" class="ctc__channel-value ctc__channel-value--link">{{ c.value }}</a>
+            <!-- o e-mail quebra só depois do @, nunca no meio do domínio -->
+            <a v-if="c.href" :href="c.href" class="ctc__channel-value ctc__channel-value--link">{{ c.value.split('@')[0] }}@<wbr>{{ c.value.split('@')[1] }}</a>
             <div v-else class="ctc__channel-value">{{ c.value }}</div>
           </div>
         </div>
@@ -107,19 +109,12 @@ const painel = useChatPainel()
       </div>
     </section>
 
-    <!-- FAQ — seção padrão das outras telas (mesmo bloco do /mercado) -->
-    <section v-revelar class="cfq">
-      <div class="cfq__cols">
-        <div class="cfq__left">
-          <NuSectionHeading eyebrow="Dúvidas">Ficou com alguma<br>dúvida?</NuSectionHeading>
-          <div class="cfq__copy">Respostas para as principais dúvidas sobre a Aportou. Se preferir, pergunte direto à nossa IA.</div>
-          <NuBotaoSeta variante="carvao" tamanho="m" class="cfq__cta" @click="painel.abrir()">Perguntar à IA</NuBotaoSeta>
-        </div>
-        <div class="cfq__right">
-          <NuFaqAccordion :items="faqs" />
-        </div>
-      </div>
-    </section>
+    <!-- FAQ: a seção de perguntas do site (NuSecaoFaq), ao lado como nas
+         calculadoras; o título e o texto de antes, sem botão de conversa -->
+    <NuSecaoFaq v-revelar class="cfq" rotulo="Dúvidas" :itens="faqs" lado regua>
+      <template #titulo>Ficou com alguma<br class="cfq__br"> dúvida?</template>
+      <template #dek>Respostas para as principais dúvidas sobre a Aportou. Se preferir, pergunte direto à nossa IA.</template>
+    </NuSecaoFaq>
   </div>
 </template>
 
@@ -131,7 +126,7 @@ const painel = useChatPainel()
    chegar (v-revelar), o e-mail com o sublinhado que escurece; tudo em token. */
 .ctc {
   background: var(--nu-page);
-  padding: clamp(32px, 4.4vw, 56px) var(--nu-coluna) var(--nu-respiro-secao);
+  padding: var(--nu-respiro-topo) var(--nu-coluna) 0;
   animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) var(--nu-passo-cascata) both;
 }
 .ctc__inner { max-width: 760px; }
@@ -162,25 +157,17 @@ const painel = useChatPainel()
   background: var(--nu-blue-bg); color: var(--nu-blue-text); margin-bottom: 16px;
 }
 .ctc__channel-label { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); }
-.ctc__channel-value { margin-top: 6px; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); line-height: 1.35; overflow-wrap: anywhere; }
+.ctc__channel-value { margin-top: 6px; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); line-height: 1.35; overflow-wrap: normal; word-break: normal; }
 .ctc__channel-value--link {
-  display: inline-block; color: var(--nu-blue-text);
+  display: inline-block; color: var(--nu-blue-text); font-size: 15.5px;
   text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; text-decoration-color: var(--nu-blue-soft);
   transition: color var(--nu-dur-media) var(--nu-ease-cor), text-decoration-color var(--nu-dur-media) var(--nu-ease-cor);
 }
 .ctc__channel-value--link:hover { color: var(--nu-blue-hover); text-decoration-color: currentColor; }
 
-/* FAQ — sem a faixa bege: título à esquerda, o cartão do FAQ à direita, no
-   creme da página e na régua da coluna */
-.cfq {
-  background: var(--nu-page);
-  padding: 0 var(--nu-coluna) var(--nu-respiro-secao);
-}
-.cfq__cols { display: flex; gap: clamp(28px, 5vw, 64px); align-items: flex-start; flex-wrap: wrap; }
-.cfq__left { flex: 1 1 300px; min-width: min(280px, 100%); }
-.cfq__copy { color: var(--nu-gray); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.6; margin-top: 12px; max-width: 420px; }
-.cfq__cta { margin-top: 24px; }
-.cfq__right { flex: 1.6 1 480px; min-width: min(340px, 100%); }
+/* FAQ: a seção do site (NuSecaoFaq lado), na régua; 112 depois do contato e 112 até o rodapé */
+.cfq { padding-bottom: var(--nu-respiro-secao); }
+@media (max-width: 1023px) { :deep(.cfq__br) { display: none; } }
 
 /* ——— computador: a conversa de um lado (a frase e os canais), o formulário
    do outro, na coluna da página. A ordem no HTML é a de sempre. ——— */

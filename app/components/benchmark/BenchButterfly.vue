@@ -49,7 +49,7 @@ const { el, revealClass } = useReveal()
 .bbf__head, .bbf__row { display: grid; grid-template-columns: 1fr minmax(120px, 180px) 1fr; align-items: center; gap: 14px; }
 .bbf__head { color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); padding-bottom: 8px; }
 .bbf__head-l { text-align: right; }
-.bbf__dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 8px -1px; }
+.bbf__dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 8px -1px; }
 .bbf__dot--bad { background: var(--nu-red); }
 .bbf__dot--good { background: var(--nu-blue); }
 

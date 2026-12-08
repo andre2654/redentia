@@ -261,14 +261,13 @@ definePageMeta({ azul: true })
         <template #dek>
           <p>Veja na hora o patrimônio necessário e o aporte mensal pra cada cenário, basta clicar e a simulação carrega já preenchida.</p>
         </template>
-        <div class="ap__scenarios">
-          <NuxtLink v-for="s in popularScenarios" :key="s.label" :to="s.to" class="ap__scenario">
-            <span class="ap__scenario-label">{{ s.label }}</span>
-            <span class="ap__scenario-sub">{{ s.sub }}</span>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes nu-grade-cartoes--p ap__grade">
+          <li v-for="s in popularScenarios" :key="s.label">
+            <NuCartaoLink :to="s.to" :titulo="s.label" :texto="s.sub" tamanho="p" />
+          </li>
+        </ul>
       </CalcBand>
-      <div class="cpa-sanfonas">
+      <div class="cpa-sanfonas csf-lista">
       <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
       <CalcSplit sanfona>
         <template #title>Simulador de Aposentadoria grátis e online</template>
@@ -358,7 +357,7 @@ definePageMeta({ azul: true })
         <div class="ap__band-body">
           <CalcTableCard alinhar-numeros
             tone="white"
-            :columns="['Renda mensal', 'Renda anual', 'Patrimônio (4%)', 'Aporte 25 anos (10% a.a.)']"
+            :columns="['Renda mensal', { rotulo: 'Renda anual', celular: 'some' }, 'Patrimônio (4%)', { rotulo: 'Aporte 25 anos (10% a.a.)', celular: 2, rotuloCel: 'aporte' }]"
             :rows="wealthRows"
             :accent-col="2"
             note="Note como o Lean FIRE (R$ 3-5 mil/mês) é viável com aporte de R$ 700-1.200/mês durante 25 anos. Já o Fat FIRE (R$ 20 mil/mês) exige R$ 4.500/mês de aporte, geralmente só viável com renda alta."
@@ -368,21 +367,21 @@ definePageMeta({ azul: true })
       </div>
       <CalcBand secao title="Cenários Reais de Aposentadoria">
         <div class="ap__ex-grid">
-          <div v-for="sc in realScenarios" :key="sc.h3">
+          <div v-for="sc in realScenarios" :key="sc.h3" class="nu-cartao-b ap__ex-card">
             <h3 class="ap__ex-title">{{ sc.h3 }}</h3>
-            <div class="ap__ex-card">
+            <div>
               <h4 class="ap__h4">Perfil</h4>
               <ul class="ap__list">
                 <li v-for="(item, i) in sc.profile" :key="i">{{ item }}</li>
               </ul>
-              <div class="ap__result-box">
+              <div class="nu-painel ap__result-box">
                 <p class="ap__result-main">{{ sc.result }}</p>
               </div>
             </div>
           </div>
         </div>
       </CalcBand>
-      <div class="cpa-sanfonas">
+      <div class="cpa-sanfonas csf-lista">
       <!-- ============ Como usar (anatomia EXATA do design: banda creme + card branco de steps) ============ -->
       <CalcBand sanfona title="Como Usar a Calculadora de Aposentadoria">
         <div class="ap__band-body"><CalcSteps :steps="howToSteps" /></div>
@@ -408,7 +407,7 @@ definePageMeta({ azul: true })
       <CalcPerguntas :items="faqItems">
         <template #titulo>Perguntas Frequentes sobre Aposentadoria</template>
       </CalcPerguntas>
-      <div class="cpa-sanfonas">
+      <div class="cpa-sanfonas csf-lista">
       <!-- ============ Dicas (texto verbatim) ============ -->
       <CalcBand sanfona title="Dicas para Acelerar sua Aposentadoria">
         <div class="ap__tiles">
@@ -424,37 +423,18 @@ definePageMeta({ azul: true })
         <template #dek>
           <p>Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p>
         </template>
-        <div class="ap__grid-cards">
-          <NuxtLink v-for="r in relatedRankings" :key="r.to" :to="r.to" class="ap__card-link">
-            <h3 class="ap__card-link-title">{{ r.title }}</h3>
-            <p class="ap__card-p">{{ r.sub }}</p>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes ap__grade">
+          <li v-for="r in relatedRankings" :key="r.to">
+            <NuCartaoLink :to="r.to" :titulo="r.title" :texto="r.sub" tag="h3" />
+          </li>
+        </ul>
       </CalcBand>
       <CalcBand secao class="cpa-fim" title="Outras Calculadoras">
-        <div class="ap__grid-cards">
-          <NuxtLink to="/calculadora/quanto-investir" class="ap__card-link">
-            <h3 class="ap__card-link-title">Quanto Investir por Mês</h3>
-            <p class="ap__card-p">Calcule o aporte para suas metas</p>
-          </NuxtLink>
-          <NuxtLink to="/calculadora/juros-compostos" class="ap__card-link">
-            <h3 class="ap__card-link-title">Juros Compostos</h3>
-            <p class="ap__card-p">Simule a evolução do patrimônio</p>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes ap__grade">
+          <li><NuCartaoLink to="/calculadora/quanto-investir" titulo="Quanto Investir por Mês" texto="Calcule o aporte para suas metas" tag="h3" /></li>
+          <li><NuCartaoLink to="/calculadora/juros-compostos" titulo="Juros Compostos" texto="Simule a evolução do patrimônio" tag="h3" /></li>
+        </ul>
 
-        <aside class="ap__eeat">
-          <p class="ap__eeat-title">Metodologia revisada pela equipe de análise da Aportou</p>
-          <p class="ap__eeat-p">
-            Cálculos baseados na regra dos 4% do Trinity Study (1998), na fórmula de anuidade dos juros compostos e em médias históricas do mercado brasileiro (CDI, Ibovespa, IPCA, INPC, INSS). Projeções consideram capitalização mensal, ajuste pela inflação anual e duas fases (acumulação e fruição) com retornos distintos.
-          </p>
-          <p class="ap__eeat-small">
-            Fontes: <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow" class="ap__link">Banco Central do Brasil</a>,
-            <a href="https://www.gov.br/inss" target="_blank" rel="noopener nofollow" class="ap__link">INSS</a>,
-            <a href="https://www.ibge.gov.br" target="_blank" rel="noopener nofollow" class="ap__link">IBGE</a>,
-            <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow" class="ap__link">B3</a>.
-          </p>
-        </aside>
       </CalcBand>
     <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
       <CalcFaixaCta
@@ -466,114 +446,76 @@ definePageMeta({ azul: true })
       />
 
       <!-- o pé: o eyebrow antigo, os chips e a data (texto de sempre) -->
+      <!-- o pé (segunda passada, 08/12/2026): a metodologia desce para o pé; os chips sairam -->
       <footer class="cpa-pe">
-        <CalcMetaStrip
-          label="Calculadora · Aposentadoria"
-          :chips="['100% gratuito', 'Cálculo instantâneo', 'Regra dos 4% e FIRE', 'Link compartilhável']"
-          :updated="lastUpdatedText"
-        />
+      <CalcMetaStrip :updated="lastUpdatedText">
+        <span class="ap__pe-linha ap__pe-linha--forte">Metodologia revisada pela equipe de análise da Aportou</span>
+        <span class="ap__pe-linha">
+            Cálculos baseados na regra dos 4% do Trinity Study (1998), na fórmula de anuidade dos juros compostos e em médias históricas do mercado brasileiro (CDI, Ibovespa, IPCA, INPC, INSS). Projeções consideram capitalização mensal, ajuste pela inflação anual e duas fases (acumulação e fruição) com retornos distintos.
+        </span>
+        <span class="ap__pe-linha">
+            Fontes: <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central do Brasil</a>,
+            <a href="https://www.gov.br/inss" target="_blank" rel="noopener nofollow">INSS</a>,
+            <a href="https://www.ibge.gov.br" target="_blank" rel="noopener nofollow">IBGE</a>,
+            <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow">B3</a>.
+        </span>
+      </CalcMetaStrip>
       </footer>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* ——— tipografia compartilhada ——— */
-.ap__h4 { margin: 0 0 8px; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
-/* robustez (11/11/2026): título de cartão que não é link fica em carvão (azul é o que se clica ou se mexe) */
+/* Segunda passada (08/12/2026): o corpo nas peças da base. Os cartões de link são
+   o NuCartaoLink na .nu-grade-cartoes; os blocos dentro das sanfonas são o
+   .nu-painel (nada de cartão dentro do cartão); os cenários reais são o cartão
+   branco com o H3 dentro; a metodologia desceu para o pé. */
+.ap__h4 { margin: 0 0 6px; color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.35; }
 .ap__h4--accent { color: var(--nu-ink); }
-.ap__link { text-decoration: underline; }
-.ap__link:hover { color: var(--nu-blue-text); }
 
-/* ——— prosa da coluna direita (bandas split do design) ——— */
-.ap__prose p {
-  margin: 0 0 16px; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto);
-  line-height: 1.7;
-}
+/* a prosa da coluna direita das sanfonas */
+.ap__prose p { margin: 0 0 16px; color: var(--nu-gray-3); font-size: 16px; font-weight: var(--nu-w-texto); line-height: 1.65; }
 .ap__prose p:last-child { margin-bottom: 0; }
-.ap__prose strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
+.ap__prose strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 .ap__prose--push { margin-top: 20px; }
+.ap__band-body { margin-top: var(--nu-respiro-titulo); }
 
-/* ——— corpo de banda centrada (card 1080 do design) ——— */
-.ap__band-body { margin-top: clamp(30px, 4vw, 48px); }
+/* a grade de cartões de link: o vão vem do título (20) */
+.ap__grade { margin-top: var(--nu-respiro-titulo); }
 
-/* ——— cenários populares ——— */
-.ap__scenarios {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 10px; margin-top: clamp(24px, 3.5vw, 36px);
-}
-.ap__scenario {
-  background: var(--nu-white); box-shadow: var(--nu-shadow-branco); border-radius: var(--nu-r-tile); padding: 16px 18px;
-  display: flex; flex-direction: column; gap: 3px;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.ap__scenario:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.ap__scenario:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-.ap__scenario:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.ap__scenario-label { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: -.1px; }
-.ap__scenario-sub { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
+/* os blocos dentro das sanfonas: o painel creme, duas colunas (sem órfão) */
+.ap__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: var(--nu-respiro-titulo); }
+.ap__tiles--two { margin-top: 0; }
+.ap__tile { padding: 20px 22px; background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.ap__tile--push { margin-top: 20px; }
+.ap__card-p { margin: 4px 0 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; }
+.ap__card-small { margin: 12px 0 0; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); line-height: 1.55; }
+.ap__list { margin: 8px 0 0; padding-left: 18px; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.65; }
+.ap__list strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 
-/* ——— tiles (grid de cards pequenos, mesma família do hub) ——— */
-.ap__tiles {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px; margin-top: clamp(30px, 4vw, 48px);
-  max-width: 1080px; margin-left: auto; margin-right: auto;
-}
-.ap__tiles--two {
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-  max-width: none; margin-top: 0;
-}
-.ap__tile { background: var(--nu-cream); border-radius: var(--nu-r-panel); padding: 24px; }
-.cbd--cream .ap__tile { background: var(--nu-white); }
-.csp--cream .ap__tile { background: var(--nu-white); }
-.ap__tile--push { margin-top: 22px; }
-.ap__card-p { margin: 6px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
-.ap__card-small { margin: 12px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.6; }
-.ap__list { margin: 8px 0 0; padding-left: 18px; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.7; }
-.ap__list strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
-.ap__result-box { background: var(--nu-blue-tint); border-radius: var(--nu-r-input); padding: 14px 16px; margin-top: 14px; }
-.ap__result-main { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55; font-variant-numeric: tabular-nums; }
-
-/* ——— exemplos da fórmula (coluna direita do split) ——— */
+/* a fórmula e os exemplos */
 .ap__examples { margin-top: 18px; }
-.ap__examples p {
-  margin: 10px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto);
-  line-height: 1.65;
-}
-.ap__examples strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
+.ap__examples p { margin: 10px 0 0; color: var(--nu-gray-3); font-size: 16px; font-weight: var(--nu-w-texto); line-height: 1.6; }
+.ap__examples strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 
-/* ——— cenários reais (cards na banda, regra tile creme/branco) ——— */
-.ap__ex-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
-  gap: 18px; margin-top: clamp(30px, 4vw, 48px);
-  max-width: 1080px; margin-left: auto; margin-right: auto;
-}
-.ap__ex-title { margin: 0 0 14px; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
-.ap__ex-card { background: var(--nu-cream); border-radius: var(--nu-r-panel); padding: 26px; }
-.cbd--cream .ap__ex-card { background: var(--nu-white); }
+/* cenários reais: o cartão branco com o H3 dentro e o resultado no painel */
+.ap__ex-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: var(--nu-respiro-titulo); align-items: stretch; }
+.ap__ex-card { display: flex; flex-direction: column; padding: 24px; }
+.ap__ex-card > div { display: flex; flex-direction: column; flex: 1; }
+.ap__ex-title { margin: 0 0 14px; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.ap__result-box { margin-top: auto; padding: 14px 16px; }
+.ap__list + .ap__result-box { margin-top: 16px; }
+.ap__result-main { margin: 0; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; font-variant-numeric: tabular-nums; }
 
-/* ——— cards-link (rankings / outras calculadoras) ——— */
-.ap__grid-cards {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 16px; margin-top: clamp(30px, 4vw, 48px);
-  max-width: 980px; margin-left: auto; margin-right: auto;
-}
-.ap__card-link {
-  background: var(--nu-white); box-shadow: var(--nu-shadow-branco); border-radius: var(--nu-r-panel); padding: 26px;
-  display: flex; flex-direction: column; gap: 6px;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.ap__card-link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.ap__card-link:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-.ap__card-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.ap__card-link-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
+/* o pé: cada parte da metodologia numa linha */
+.ap__pe-linha { display: block; }
+.ap__pe-linha + .ap__pe-linha { margin-top: 4px; }
+.ap__pe-linha--forte { color: var(--nu-gray-3); font-weight: var(--nu-w-medio); }
 
-/* ——— pills / E-E-A-T / CTA ——— */
-.ap__eeat {
-  background: var(--nu-white); border-radius: var(--nu-r-card-lg);
-  padding: clamp(24px, 3vw, 36px); margin: clamp(44px, 6vw, 72px) auto 0; max-width: 980px;
+@media (max-width: 1023px) {
+  .ap__ex-grid { grid-template-columns: minmax(0, 1fr); }
 }
-.ap__eeat-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
-.ap__eeat-p { margin: 10px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.65; }
-.ap__eeat-small { margin: 12px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
+@media (max-width: 640px) {
+  .ap__tiles { grid-template-columns: minmax(0, 1fr); }
+}
 </style>

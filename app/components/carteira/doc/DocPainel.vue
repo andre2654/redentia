@@ -12,7 +12,9 @@ defineProps<{ rotulo: string }>()
 </template>
 
 <style scoped>
-.dpn { padding: 24px clamp(18px, 4cqi, 30px) 20px; border-radius: 14px; background: var(--nu-band); min-width: 0; }
-.dpn__cab { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 12px; color: var(--nu-gray); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+/* o painel creme dentro do cartão branco (.nu-painel, identidade-nova §1): rótulo 14/600 cinza, sem caixa alta */
+.dpn { padding: 20px 24px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); min-width: 0; }
+.dpn__cab { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); }
 .dpn__cols { display: flex; flex: none; }
+@media (max-width: 640px) { .dpn { padding: 16px; } }
 </style>

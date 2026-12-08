@@ -125,7 +125,7 @@ usePageSeo({
       </div>
 
       <div v-if="showLoadMore" class="nof__more">
-        <NuLoadMore label="Carregar mais notícias" :busy="loadingMore" @more="loadMore" />
+        <NuBotaoSeta variante="contorno" tamanho="m" sem-seta :loading="loadingMore" @click="loadMore">Carregar mais notícias</NuBotaoSeta>
       </div>
     </section>
   </div>

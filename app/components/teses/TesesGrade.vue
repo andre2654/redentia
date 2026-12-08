@@ -7,9 +7,9 @@
 // vira um feed vertical, com a barra rolando de lado.
 //
 // 2ª rodada da Aportou (11/11/2026): o cartão conversa com a tela de tese nova.
-// Os mesmos selos de raio 8 (NuSelo): convicção em azul, o retorno desde o
-// lançamento em verde ou vermelho, o nº de ativos em carvão; os papéis em
-// etiqueta carvão (os três primeiros) e "+N"; a capa só quando a tese tem
+// Segunda passada (08/12/2026): sem selo no corpo do cartão. A convicção e o
+// retorno desde o lançamento numa linha de texto (o retorno no tom); o nº de
+// ativos em texto e os papéis no NuTicker (os três primeiros) e "+N" neutro; a capa só quando a tese tem
 // imagem; no pé o desenho da convicção, a última mudança e "Abrir tese". Tipo e
 // ordem usam o trilho da base (NuTrilho, a pílula que desliza). Campo vazio não
 // vira selo. Os dados, os filtros, a ordem e os links são os de antes.
@@ -119,23 +119,25 @@ const maisPapeis = (t: TeseVitrineVM) => Math.max(0, t.tickers.length - QUANTOS_
       <template #titulo>Ideias que a Aportou acompanha.</template>
     </LeituraTopo>
 
-    <!-- a barra que gruda -->
+    <!-- a lista: a barra gruda só enquanto a grade está na tela (solta quando ela acaba) -->
+    <div class="tgr__lista">
+    <!-- a barra que gruda: o tipo e a ordem no segmentado da base; "mudou em 30 dias"
+         é liga/desliga, a pílula de filtro (.nu-pilula--contorno) que vira carvão -->
     <div class="tgr__barra">
       <div class="tgr__barra-in">
         <div class="tgr__chips">
           <NuTrilho v-model="tipo" class="tgr__trilho" :opcoes="tiposDoTrilho" rotulo="Filtrar teses por tipo" />
-          <span class="tgr__sep" aria-hidden="true" />
           <button
-            type="button" class="tgr__chip" :class="{ 'tgr__chip--on': recentes }" :aria-pressed="recentes"
+            type="button" class="nu-pilula nu-pilula--contorno tgr__chip" :aria-pressed="recentes"
             :disabled="estado !== 'pronto'" @click="recentes = !recentes"
-          >Mudou em 30 dias<span v-if="estado === 'pronto'" class="tgr__chip-n">{{ contagem.recentes }}</span></button>
+          >Mudou em 30 dias<b v-if="estado === 'pronto'" class="tgr__chip-n">{{ contagem.recentes }}</b></button>
         </div>
         <div class="tgr__ordem">
           <span id="tgr-ordem" class="tgr__ordem-r">Ordem</span>
           <NuTrilho v-model="ordem" class="tgr__seg" :opcoes="ordensDoTrilho" rotulo="Ordenar as teses" />
           <label class="tgr__select">
             <span class="tgr__sr">Ordenar por</span>
-            <select v-model="ordem">
+            <select v-model="ordem" class="nu-campo nu-campo--p nu-campo--select">
               <option v-for="o in ORDENS" :key="o.id" :value="o.id" :disabled="o.id === 'mudanca' && estado !== 'pronto'">{{ o.rotulo }}</option>
             </select>
           </label>
@@ -150,7 +152,7 @@ const maisPapeis = (t: TeseVitrineVM) => Math.max(0, t.tickers.length - QUANTOS_
       <!-- no celular a ordem desce para cá: a barra fica só com os filtros -->
       <label class="tgr__select tgr__select--m">
         <span class="tgr__sr">Ordenar por</span>
-        <select v-model="ordem">
+        <select v-model="ordem" class="nu-campo nu-campo--p nu-campo--select">
           <option v-for="o in ORDENS" :key="o.id" :value="o.id" :disabled="o.id === 'mudanca' && estado !== 'pronto'">{{ o.rotulo }}</option>
         </select>
       </label>
@@ -164,10 +166,11 @@ const maisPapeis = (t: TeseVitrineVM) => Math.max(0, t.tickers.length - QUANTOS_
             <NuSkeleton variant="line" width="140px" height="12px" />
             <NuSkeleton variant="text" :lines="2" last-width="60%" height="22px" class="tgr__sk-nome" />
             <NuSkeleton variant="text" :lines="2" last-width="80%" height="13px" class="tgr__sk-frase" />
-            <span class="tgr__selos"><NuSkeleton variant="line" width="150px" height="30px" radius="8px" /><NuSkeleton variant="line" width="120px" height="30px" radius="8px" /></span>
+            <span class="tgr__meta"><NuSkeleton variant="line" width="70%" height="14px" /></span>
+            <span class="tgr__papeis"><NuSkeleton variant="line" width="64px" height="24px" radius="999px" /><NuSkeleton variant="line" width="64px" height="24px" radius="999px" /></span>
             <span class="tgr__pe">
-              <NuSkeleton variant="line" width="120px" height="30px" radius="8px" />
-              <NuSkeleton variant="line" width="92px" height="14px" />
+              <NuSkeleton variant="line" width="140px" height="24px" radius="8px" />
+              <NuSkeleton variant="line" width="80px" height="14px" />
             </span>
           </span>
         </span>
@@ -183,28 +186,28 @@ const maisPapeis = (t: TeseVitrineVM) => Math.max(0, t.tickers.length - QUANTOS_
             <span class="tgr__topo-l">
               <span class="tgr__tema">{{ t.tema }}<span class="tgr__ponto" aria-hidden="true">·</span>{{ t.tipo === 'estrategia' ? 'Estratégia' : 'Grande ideia' }}</span>
               <NuSelo v-if="t.seguindo" tom="verde" ponto class="tgr__seguindo">Seguindo</NuSelo>
-              <span v-else-if="seusNaTese(t).length" class="nu-pilula nu-pilula--azul tgr__seu">{{ seusNaTese(t)[0] }} é seu</span>
+              <NuSelo v-else-if="seusNaTese(t).length" tom="azul" class="tgr__seu">{{ seusNaTese(t)[0] }} é seu</NuSelo>
             </span>
             <span class="tgr__nome">{{ t.titulo }}</span>
             <span class="tgr__frase">{{ t.frase }}</span>
-            <span v-if="t.conviccao != null || extras[t.slug]?.retorno" class="tgr__selos">
-              <NuSelo v-if="t.conviccao != null" tom="azul">Convicção {{ t.conviccao }} de 100</NuSelo>
-              <NuSelo v-if="extras[t.slug]?.retorno" :tom="extras[t.slug]!.retorno!.queda ? 'vermelho' : 'verde'">{{ extras[t.slug]!.retorno!.texto }}</NuSelo>
+            <!-- a convicção e o retorno em texto (sem selo), um por linha: o número em tinta, o retorno no tom -->
+            <span v-if="t.conviccao != null || extras[t.slug]?.retorno" class="tgr__meta">
+              <span v-if="t.conviccao != null">Convicção <b>{{ t.conviccao }} de 100</b></span>
+              <span v-if="extras[t.slug]?.retorno" :class="extras[t.slug]!.retorno!.queda ? 'tgr__ret--queda' : 'tgr__ret--alta'">{{ extras[t.slug]!.retorno!.texto }}</span>
             </span>
-            <!-- o que tem dentro: quantos ativos (selo carvão) e os primeiros papéis em etiqueta -->
+            <!-- o que tem dentro: quantos ativos (texto) e os primeiros papéis no NuTicker; o "+N" é o neutro -->
             <span v-if="extras[t.slug]?.ativos || t.tickers.length" class="tgr__papeis">
-              <NuSelo v-if="extras[t.slug]?.ativos" tom="carvao">{{ extras[t.slug]!.ativos }} {{ extras[t.slug]!.ativos === 1 ? 'ativo' : 'ativos' }}</NuSelo>
-              <span v-if="extras[t.slug]?.ativos && t.tickers.length" class="tgr__fio" aria-hidden="true" />
-              <span v-for="(tk, k) in t.tickers.slice(0, QUANTOS_PAPEIS)" :key="tk" class="tgr__tk" :class="{ 'tgr__tk--3': k === 2 }">{{ tk }}</span>
+              <span v-if="extras[t.slug]?.ativos" class="tgr__ativos">{{ extras[t.slug]!.ativos }} {{ extras[t.slug]!.ativos === 1 ? 'ativo' : 'ativos' }}</span>
+              <NuTicker v-for="(tk, k) in t.tickers.slice(0, QUANTOS_PAPEIS)" :key="tk" :codigo="tk" :class="{ 'tgr__tk--3': k === 2 }" />
               <!-- no cartão estreito cabem dois papéis: o "+N" conta o terceiro -->
-              <span v-if="maisPapeis(t)" class="tgr__tk tgr__tk--mais tgr__tk--larga">+{{ maisPapeis(t) }}</span>
-              <span v-if="maisPapeis(t) || t.tickers.length > 2" class="tgr__tk tgr__tk--mais tgr__tk--estreita">+{{ maisPapeis(t) + (t.tickers.length > 2 ? 1 : 0) }}</span>
+              <NuTicker v-if="maisPapeis(t)" :codigo="`+${maisPapeis(t)}`" tom="neutro" class="tgr__tk--larga" />
+              <NuTicker v-if="maisPapeis(t) || t.tickers.length > 2" :codigo="`+${maisPapeis(t) + (t.tickers.length > 2 ? 1 : 0)}`" tom="neutro" class="tgr__tk--estreita" />
             </span>
             <span class="tgr__pe">
               <span class="tgr__evol">
                 <span v-if="t.serie || estado === 'esperando'" class="tgr__conv-linha">
-                  <TesesConviccaoLinha v-if="t.serie" :serie="t.serie" :altura="30" :largura="120" />
-                  <NuSkeleton v-else variant="line" width="100%" height="30px" radius="8px" />
+                  <TesesConviccaoLinha v-if="t.serie" :serie="t.serie" :altura="24" :largura="96" />
+                  <NuSkeleton v-else variant="line" width="100%" height="24px" radius="8px" />
                 </span>
                 <span class="tgr__mudou">
                   <template v-if="t.mudancaFrase">{{ t.mudancaFrase }}</template>
@@ -228,6 +231,7 @@ const maisPapeis = (t: TeseVitrineVM) => Math.max(0, t.tickers.length - QUANTOS_
         <NuBotaoSeta variante="carvao" tamanho="m" class="tgr__vazio-b" @click="tentarDeNovo">Tentar de novo</NuBotaoSeta>
       </template>
     </div>
+    </div>
   </div>
 </template>
 
@@ -236,7 +240,9 @@ const maisPapeis = (t: TeseVitrineVM) => Math.max(0, t.tickers.length - QUANTOS_
    da página com a barra de filtros do R1Rankings (pílula carvão ligada, branca
    com fio desligada) e o cartão branco do canvas (raio 24, a sombra de base).
    O conteúdo, os filtros, a ordem e os links são os de antes. */
-.tgr { --lado: var(--nu-coluna); background: var(--nu-page); padding-bottom: var(--nu-respiro-secao); }
+.tgr { --lado: var(--nu-coluna); background: var(--nu-page); }
+/* a barra gruda dentro da lista: quando a grade acaba, ela solta (não cobre o FAQ) */
+.tgr__lista { position: relative; }
 
 .tgr__barra-in, .tgr__conta { animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) 180ms both; }
 .tgr__grade { animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) 240ms both; }
@@ -251,33 +257,16 @@ const maisPapeis = (t: TeseVitrineVM) => Math.max(0, t.tickers.length - QUANTOS_
 .tgr__barra-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px var(--lado) 12px; }
 .tgr__chips { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .tgr__trilho { flex: none; }
-/* "mudou em 30 dias" é liga/desliga, não uma escolha do trilho: a pílula branca com fio que vira carvão (R1Rankings) */
-.tgr__chip {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--nu-r-pill);
-  background: var(--nu-white); color: var(--nu-ink); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno); font: inherit; font-size: 14.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); white-space: nowrap;
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
-}
-.tgr__chip:hover:not(:disabled) { background: var(--nu-painel); }
-.tgr__chip:active:not(:disabled) { transform: scale(.98); }
-.tgr__chip--on, .tgr__chip--on:hover:not(:disabled) { background: var(--nu-ink); color: var(--nu-white); font-weight: var(--nu-w-medio); box-shadow: none; }
+/* "mudou em 30 dias" é liga/desliga: a pílula de filtro da base (.nu-pilula--contorno), carvão quando ligada */
+.tgr__chip { flex: none; height: 36px; }
+.tgr__chip[aria-pressed="true"] { background: var(--nu-ink); color: var(--nu-white); box-shadow: none; }
 .tgr__chip:disabled { opacity: .4; cursor: not-allowed; }
-.tgr__chip-n { color: var(--nu-gray); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
-.tgr__chip--on .tgr__chip-n { color: var(--nu-on-dark-2); }
-.tgr__sep { flex-shrink: 0; width: 1.5px; height: 22px; margin: 0 4px; background: var(--nu-line); }
+.tgr__chip-n { color: var(--nu-gray); }
+.tgr__chip[aria-pressed="true"] .tgr__chip-n { color: var(--nu-on-dark-2); }
 .tgr__ordem { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 .tgr__ordem-r { color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); }
 .tgr__select { display: none; position: relative; }
-.tgr__select select {
-  appearance: none; height: 44px; padding: 0 36px 0 16px; border: 0; border-radius: var(--nu-r-pill);
-  background: var(--nu-white); color: var(--nu-ink); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno); font: inherit; font-size: 14.5px; font-weight: var(--nu-w-medio); cursor: pointer;
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor);
-}
-.tgr__select select:hover { background: var(--nu-painel); }
-.tgr__select::after {
-  content: ''; position: absolute; right: 16px; top: 50%; width: 7px; height: 7px; margin-top: -6px; pointer-events: none;
-  border-right: 2px solid var(--nu-ink); border-bottom: 2px solid var(--nu-ink); transform: rotate(45deg);
-}
+.tgr__select select { width: auto; padding-right: 40px; }
 .tgr__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .tgr__conta { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px var(--lado) 0; }
@@ -288,11 +277,16 @@ const maisPapeis = (t: TeseVitrineVM) => Math.max(0, t.tickers.length - QUANTOS_
 /* ——— a grade ——— */
 .tgr__grade {
   list-style: none; margin: 16px 0 0; padding: 0 var(--lado);
-  /* no máximo três colunas (1440 e 1024), duas no tablet, uma no celular */
+  /* três colunas (1440 e 1024), duas no tablet, uma no celular. Sem órfão: se a
+     última fileira tem um cartão só, ele ocupa a linha inteira, deitado (capa à esquerda) */
   --gap: 16px;
-  display: grid; gap: var(--gap);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(280px, calc((100% - 2 * var(--gap)) / 3))), 1fr));
+  display: grid; gap: var(--gap); grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+.tgr__item { min-width: 0; }
+.tgr__item:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
+.tgr__item:last-child:nth-child(3n+1) .tgr__cartao { flex-direction: row; }
+.tgr__item:last-child:nth-child(3n+1) .tgr__capa { flex: 0 0 calc((100% - 2 * var(--gap)) / 3 + var(--gap)); aspect-ratio: auto; min-height: 100%; }
+.tgr__item:last-child:nth-child(3n+1) .tgr__corpo { justify-content: center; }
 /* o cartão branco do canvas (.nu-cartao-b): raio 24 e a sombra de base em
    repouso; sob o ponteiro sobe 2px e ganha a sombra erguida; apertado, afunda;
    o anel de foco abraça o cartão */
@@ -331,27 +325,25 @@ const maisPapeis = (t: TeseVitrineVM) => Math.max(0, t.tickers.length - QUANTOS_
   margin-top: 8px; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.5;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-/* os selos da tela de tese (raio 8): convicção, retorno, ativos */
-.tgr__selos { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
-/* os papéis: etiqueta carvão, os primeiros e "+N" */
-.tgr__papeis { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
-.tgr__tk {
-  display: inline-flex; align-items: center; min-height: 28px; padding: 0 8px; border-radius: var(--nu-r-tag);
-  background: var(--nu-ink); color: var(--nu-white); font-size: 13px; font-weight: var(--nu-w-forte); letter-spacing: .03em; font-variant-numeric: tabular-nums;
-}
-.tgr__tk--mais { background: var(--nu-cream-2); color: var(--nu-ink); letter-spacing: 0; }
+/* a convicção e o retorno: uma linha de texto (o número em tinta, o retorno no tom) */
+.tgr__meta { display: flex; flex-direction: column; gap: 2px; margin-top: 16px; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); line-height: 1.4; font-variant-numeric: tabular-nums; }
+.tgr__meta b { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
+.tgr__ret--alta { color: var(--nu-green-text); font-weight: var(--nu-w-medio); }
+.tgr__ret--queda { color: var(--nu-red-text); font-weight: var(--nu-w-medio); }
+/* os papéis: quantos ativos em texto, os primeiros no NuTicker e o "+N" neutro */
+.tgr__papeis { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+.tgr__ativos { margin-right: 4px; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
 .tgr__tk--estreita { display: none; }
-.tgr__fio { flex: none; width: 1.5px; height: 18px; margin: 0 2px; background: var(--nu-line); }
-/* o que vier logo antes do pé (os papéis, ou os selos sem papéis) abre o respiro */
-.tgr__corpo > :nth-last-child(2) { margin-bottom: 18px; }
+/* o que vier logo antes do pé (os papéis, ou a meta sem papéis) abre o respiro */
+.tgr__corpo > :nth-last-child(2) { margin-bottom: 20px; }
 /* o pé: o desenho da convicção e a última mudança; a seta que abre */
 .tgr__pe {
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
-  margin-top: auto; padding-top: 14px; border-top: 1px solid var(--nu-cartao-fio); min-height: 62px;
+  margin-top: auto; padding-top: 14px; border-top: 1px solid var(--nu-cartao-fio); min-height: 54px;
 }
-.tgr__evol { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.tgr__conv-linha { flex: none; display: block; width: 84px; height: 30px; color: var(--nu-blue); }
-.tgr__mudou { min-width: 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.35; font-variant-numeric: tabular-nums; }
+.tgr__evol { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.tgr__conv-linha { flex: none; display: block; width: 56px; height: 24px; color: var(--nu-blue); }
+.tgr__mudou { min-width: 0; overflow: hidden; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; text-overflow: ellipsis; }
 .tgr__abrir { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--nu-blue-text); font-size: 14.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); white-space: nowrap; }
 .tgr__abrir svg { transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
 .tgr__cartao:hover .tgr__abrir svg { transform: translateX(3px); }
@@ -377,14 +369,24 @@ const maisPapeis = (t: TeseVitrineVM) => Math.max(0, t.tickers.length - QUANTOS_
   .tgr__chips .tgr__trilho { max-width: none; overflow: visible; }
   .tgr__ordem { display: none; }
   .tgr__conta .tgr__select { display: block; }
-  .tgr__conta .tgr__select select { background: transparent; box-shadow: inset 0 0 0 1px var(--nu-line); }
-  .tgr__chip { padding: 0 16px; }
   .tgr__nome { font-size: 18px; }
+  /* a fileira que rola esmaece na borda direita */
+  .tgr__chips { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
 }
 /* cartão estreito (celular, duas colunas no tablet): cabem dois papéis e o "+N" conta o terceiro */
 @container tese (max-width: 372px) {
   .tgr__tk--3, .tgr__tk--larga { display: none; }
   .tgr__tk--estreita { display: inline-flex; }
+}
+@media (max-width: 1023px) {
+  .tgr__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tgr__item:last-child:nth-child(3n+1) { grid-column: auto; }
+  .tgr__item:last-child:nth-child(3n+1) .tgr__cartao { flex-direction: column; }
+  .tgr__item:last-child:nth-child(3n+1) .tgr__capa { flex: none; aspect-ratio: 16 / 9; min-height: 0; }
+  .tgr__item:last-child:nth-child(2n+1) { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .tgr__grade { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
   .tgr__conta-rev { display: none; }
@@ -392,8 +394,8 @@ const maisPapeis = (t: TeseVitrineVM) => Math.max(0, t.tickers.length - QUANTOS_
   .tgr__capa { aspect-ratio: 2 / 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tgr__barra-in, .tgr__conta, .tgr__grade, .tgr__vazio, .tgr__cartao, .tgr__nome, .tgr__capa-img, .tgr__barra, .tgr__chip, .tgr__abrir svg, .tgr__select select { animation: none; transition: none; }
-  .tgr__cartao:hover, .tgr__cartao:active, .tgr__chip:active, .tgr__cartao:hover .tgr__abrir svg { transform: none; }
+  .tgr__barra-in, .tgr__conta, .tgr__grade, .tgr__vazio, .tgr__cartao, .tgr__nome, .tgr__capa-img, .tgr__barra, .tgr__abrir svg { animation: none; transition: none; }
+  .tgr__cartao:hover, .tgr__cartao:active, .tgr__cartao:hover .tgr__abrir svg { transform: none; }
   /* a capa segue recortada (o zoom esconde o selo desenhado na imagem), sem crescer */
   .tgr__cartao:hover .tgr__capa-img { transform: scale(1.14); }
 }

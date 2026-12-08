@@ -122,7 +122,7 @@ onBeforeUnmount(clearAll)
 
 .mid__win {
   position: relative; overflow: hidden;
-  background: var(--nu-white); border-radius: var(--nu-r-panel);
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-g);
   box-shadow: var(--nu-shadow-branco);
   display: flex; flex-direction: column;
 }

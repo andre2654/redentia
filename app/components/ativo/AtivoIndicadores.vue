@@ -83,18 +83,28 @@ const tomDoSelo = (v: AcaoTag['variant']) => (v === 'green' ? 'verde' : v === 'a
 
     <div class="ain__caixa" @mouseleave="aberto = null">
       <ul ref="lista" v-revelar="{ alvo: 'filhos' }" class="ain__lista">
-        <li
-          v-for="(c, i) in metricas" :key="c.label"
-          v-contexto-chat="{ id: `metrica:${sobre}:${c.label}`, tipo: 'grafico', rotulo: rotuloComSobre(c.label, sobre), texto: [`${c.label}${sobre ? ` (${sobre})` : ''}: ${c.value}`, c.tag?.text].filter(Boolean).join('\n') }"
-          class="ain__m" :class="{ 'ain__m--on': aberto === i, 'ain__m--recua': aberto != null && aberto !== i }"
-          tabindex="0" :aria-describedby="aberto === i ? 'ain-balao' : undefined"
-          @mouseenter="abrir(i, $event.currentTarget)" @focus="abrir(i, $event.currentTarget)" @blur="fechar(i)"
-          @keydown.escape="aberto = null"
-        >
-          <span class="ain__m-l">{{ c.label }}</span>
-          <span class="ain__m-v">{{ c.value }}</span>
-          <NuSelo v-if="c.tag" :tom="tomDoSelo(c.tag.variant)" class="ain__m-selo">{{ c.tag.text }}</NuSelo>
-        </li>
+        <template v-for="(c, i) in metricas" :key="c.label">
+          <!-- a grade: o mesmo cartão da grade "Indicadores" do topo (AtivoIndicadorCartao), com o selo no pé -->
+          <AtivoIndicadorCartao
+            v-if="forma === 'grade'" tag="li" :rotulo="c.label" :valor="c.value"
+            v-contexto-chat="{ id: `metrica:${sobre}:${c.label}`, tipo: 'grafico', rotulo: rotuloComSobre(c.label, sobre), texto: [`${c.label}${sobre ? ` (${sobre})` : ''}: ${c.value}`, c.tag?.text].filter(Boolean).join('\n') }"
+            class="ain__m" :class="{ 'ain__m--on': aberto === i, 'ain__m--recua': aberto != null && aberto !== i }"
+            tabindex="0" :aria-describedby="aberto === i ? 'ain-balao' : undefined"
+            @mouseenter="abrir(i, $event.currentTarget)" @focus="abrir(i, $event.currentTarget)" @blur="fechar(i)"
+            @keydown.escape="aberto = null"
+          >
+            <NuSelo v-if="c.tag" :tom="tomDoSelo(c.tag.variant)" tamanho="p">{{ c.tag.text }}</NuSelo>
+          </AtivoIndicadorCartao>
+          <li
+            v-else
+            v-contexto-chat="{ id: `metrica:${sobre}:${c.label}`, tipo: 'grafico', rotulo: rotuloComSobre(c.label, sobre), texto: [`${c.label}${sobre ? ` (${sobre})` : ''}: ${c.value}`, c.tag?.text].filter(Boolean).join('\n') }"
+            class="ain__m" tabindex="0"
+          >
+            <span class="ain__m-l">{{ c.label }}</span>
+            <span class="ain__m-v">{{ c.value }}</span>
+            <NuSelo v-if="c.tag" :tom="tomDoSelo(c.tag.variant)" class="ain__m-selo">{{ c.tag.text }}</NuSelo>
+          </li>
+        </template>
       </ul>
       <div
         v-if="atual && forma === 'grade'" id="ain-balao" role="tooltip" class="ain__balao"
@@ -145,29 +155,22 @@ const tomDoSelo = (v: AcaoTag['variant']) => (v === 'green' ? 'verde' : v === 'a
 .ain--tabela .ain__m-l { color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
 .ain--tabela .ain__m-v { color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; text-align: right; }
 .ain--tabela .ain__m .ain__m-selo { justify-self: end; }
-/* grade: o cartão branco sobre a banda (um plano só); o hover levanta o tile e os outros recuam */
+/* grade (segunda passada, 08/12/2026): o cartão é o AtivoIndicadorCartao, o mesmo da grade do topo;
+   aqui só o estado do balão (o cartão aceso sobe 2px, os outros recuam) */
 .ain--grade .ain__lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 720px) { .ain--grade .ain__lista { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 1000px) { .ain--grade .ain__lista { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
-.ain--grade .ain__m {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px; border-radius: var(--nu-r-tile);
-  background: var(--nu-white); box-shadow: var(--nu-shadow-branco);
-  transition: transform var(--nu-dur-media) var(--mola), box-shadow var(--nu-dur-media) var(--mola), opacity var(--nu-dur-media) var(--nu-ease-cor);
-}
-.ain--grade .ain__m--on { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+@media (min-width: 1000px) { .ain--grade .ain__lista { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ain--grade .ain__m { cursor: help; transition: transform var(--nu-dur-media) var(--mola), box-shadow var(--nu-dur-media) var(--mola), opacity var(--nu-dur-media) var(--nu-ease-cor); }
+.ain--grade .ain__m--on { transform: translateY(-2px); box-shadow: var(--nu-cartao-sombra-hover); }
 .ain--grade .ain__m--recua { opacity: .62; }
-.ain--grade .ain__m:focus-visible { box-shadow: 0 0 0 3px var(--nu-blue), var(--nu-shadow-card); }
-.ain--grade .ain__m-l { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); transition: color var(--nu-dur-media) var(--nu-ease-cor); }
-.ain--grade .ain__m--on .ain__m-l { color: var(--nu-blue-text); }
-.ain--grade .ain__m-v { color: var(--nu-ink); font-size: clamp(24px, 2.2vw, 30px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.1; font-variant-numeric: tabular-nums; }
-.ain--grade .ain__m-selo { margin-top: 4px; }
-@media (max-width: 480px) { .ain--grade .ain__m { padding: 20px; } }
+.ain--grade .ain__m:focus-visible { box-shadow: 0 0 0 3px var(--nu-blue), var(--nu-cartao-sombra); }
+.ain--grade .ain__m--on :deep(.aic__r) { color: var(--nu-blue-text); }
 
 /* o balão do indicador: carvão, flutuando (fio + sombra de flutuar), entra subindo 4px */
 .ain__balao {
   position: absolute; z-index: 5; transform: translateY(calc(-100% - 12px)); pointer-events: auto;
-  padding: 16px; border-radius: var(--nu-r-chip); background: var(--nu-ink); color: var(--nu-white);
-  box-shadow: 0 0 0 1px var(--nu-dark-chip-line), var(--nu-shadow-float);
+  padding: 16px; border-radius: var(--nu-r-cartao-p); background: var(--nu-ink); color: var(--nu-white);
+  box-shadow: var(--nu-cartao-sombra-folha);
   animation: ain-entra var(--nu-dur-media) var(--nu-ease-saida) both;
 }
 @keyframes ain-entra { from { opacity: 0; translate: 0 4px; } }

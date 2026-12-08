@@ -32,7 +32,7 @@ const pilares = computed(() => (r.value?.pilares ?? []).filter((p) => p.nota != 
       <ul class="vnt__pilares">
         <li v-for="p in pilares" :key="p.chave" class="vnt__pilar">
           <span class="vnt__nome">{{ p.nome }}</span>
-          <span class="vnt__trilho" aria-hidden="true"><i :style="{ width: `${Math.max(0, Math.min(100, p.nota ?? 0))}%` }" /></span>
+          <NuBarra :valor="Math.max(0, Math.min(100, p.nota ?? 0))" :maximo="100" tom="azul" aria-hidden="true" class="vnt__trilho" />
           <span class="vnt__n">{{ Math.round(p.nota ?? 0) }}</span>
         </li>
       </ul>
@@ -41,11 +41,9 @@ const pilares = computed(() => (r.value?.pilares ?? []).filter((p) => p.nota != 
 </template>
 
 <style scoped>
-.vnt__nota { color: var(--nu-ink); font-size: 26px; font-weight: var(--nu-w-display); letter-spacing: -0.02em; line-height: 1; text-transform: none; }
+.vnt__nota { color: var(--nu-ink); font-size: 30px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1; }
 .vnt__pilares { margin: 0; padding: 0; list-style: none; }
-.vnt__pilar { display: grid; grid-template-columns: minmax(96px, 150px) minmax(0, 1fr) 40px; align-items: center; gap: 16px; min-height: 46px; font-variant-numeric: tabular-nums; }
-.vnt__nome { font-size: 16px; }
-.vnt__trilho { display: block; height: 6px; border-radius: 3px; background: var(--nu-line-2); overflow: hidden; }
-.vnt__trilho i { display: block; height: 6px; border-radius: 3px; background: var(--nu-blue); }
-.vnt__n { font-size: 16px; font-weight: var(--nu-w-display); text-align: right; }
+.vnt__pilar { display: grid; grid-template-columns: minmax(96px, 150px) minmax(0, 1fr) 40px; align-items: center; gap: 16px; min-height: 44px; font-variant-numeric: tabular-nums; }
+.vnt__nome { font-size: 15px; }
+.vnt__n { font-size: 15px; font-weight: var(--nu-w-medio); text-align: right; }
 </style>

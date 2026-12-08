@@ -113,128 +113,75 @@ const selo = computed(() => {
 </script>
 
 <template>
-  <section v-if="cartoes.length" class="hrk" aria-labelledby="hrk-titulo">
-    <div v-revelar="{ alvo: 'filhos' }" class="hrk__cabeca">
-      <NuEyebrow como="p">A B3 em fila</NuEyebrow>
-      <h2 id="hrk-titulo" class="hrk__titulo">Os rankings.</h2>
-      <p class="hrk__sub">Quem mais sobe e cai no pregão, em tempo real, e os rankings da bolsa inteira.</p>
-      <!-- o estado da bolsa: o selo verde com o ponto ao vivo; fechada, o selo de contorno (metadado) -->
-      <p v-if="selo" class="hrk__selo">
-        <NuSelo :tom="selo.vivo ? 'verde' : 'contorno'" ponto>{{ selo.texto }}</NuSelo><span>{{ selo.detalhe }}</span>
-      </p>
+  <!-- Segunda passada (08/12/2026): a seção de dados da página (título de 30 à esquerda, o rótulo sem caixa
+       alta), cada ranking num cartão branco com a .nu-tabela compacta (a linha inteira é o link, a variação do
+       dia em texto colorido, nunca selo cheio) e o cartão azul dos "N rankings" virou o "Ver todos" da seção.
+       O H2, os H3, os textos e os links são os mesmos. -->
+  <section v-if="cartoes.length" class="hrk nu-secao nu-secao--bloco" aria-labelledby="hrk-titulo">
+    <div class="nu-secao__cabeca">
+      <div class="hrk__cabeca">
+        <p class="nu-secao__rotulo">A B3 em fila</p>
+        <h2 id="hrk-titulo" class="nu-secao__titulo">Os rankings.</h2>
+        <p class="nu-secao__dek">Quem mais sobe e cai no pregão, em tempo real, e os rankings da bolsa inteira.</p>
+        <p v-if="selo" class="hrk__selo">
+          <NuSelo :tom="selo.vivo ? 'verde' : 'neutro'" tamanho="p" :ponto="selo.vivo">{{ selo.texto }}</NuSelo><span>{{ selo.detalhe }}</span>
+        </p>
+      </div>
+      <NuxtLink to="/rankings" class="nu-secao__mais" :aria-label="`Ver todos os rankings: ${totalDeRankings} rankings da bolsa, de dividendos a preço justo, atualizados todo dia.`">Ver todos os rankings</NuxtLink>
     </div>
 
-    <div v-revelar="{ alvo: 'filhos' }" class="hrk__grade">
+    <div class="hrk__grade">
       <article
         v-for="c in cartoes" :key="c.slug"
         v-contexto-chat="{ id: `ranking:${c.slug}`, tipo: 'ranking', rotulo: rotuloCurto(`Ranking · ${c.titulo}`), texto: [c.titulo, c.sub, ...c.linhas.map((l, i) => `${i + 1}. ${l.ticker} (${l.nome}): ${l.valor}`)].filter(Boolean).join('\n') }"
-        class="hrk__cartao"
+        class="hrk__cartao nu-cartao-b"
       >
         <h3 class="hrk__nome">{{ c.titulo }}</h3>
         <p class="hrk__cartao-sub">{{ c.sub }}</p>
-        <ol class="hrk__linhas">
-          <li v-for="(l, i) in c.linhas" :key="l.ticker">
-            <NuxtLink :to="`/asset/${l.ticker}`" class="hrk__linha">
-              <span class="hrk__pos">{{ i + 1 }}</span>
-              <!-- o logo de cada empresa (pedido do dono, 11/11/2026); sem logo, a letra -->
-              <NuAssetLogo :ticker="l.ticker" :letter="l.ticker.charAt(0)" tile-bg="var(--nu-cream-2)" tile-fg="var(--nu-ink)" :size="40" :radius="12" class="hrk__logo" />
-              <span class="hrk__id">
-                <span class="hrk__empresa">{{ l.nome }}</span>
-                <span class="hrk__ticker">{{ l.ticker }}</span>
-              </span>
-              <!-- a variação do dia é o selo da marca; os números dos rankings da bolsa, texto tabular -->
-              <NuSelo v-if="l.tom" :tom="l.tom === 'down' ? 'vermelho' : 'verde'" class="hrk__valor hrk__valor--selo">{{ l.valor }}</NuSelo>
-              <span v-else class="hrk__valor">{{ l.valor }}</span>
-            </NuxtLink>
-          </li>
-        </ol>
+        <table class="nu-tabela nu-tabela--p hrk__tabela">
+          <caption class="nu-sr-only">{{ c.titulo }}</caption>
+          <tbody>
+            <tr v-for="(l, i) in c.linhas" :key="l.ticker" class="nu-tabela__clicavel">
+              <td class="nu-tabela__pos">{{ i + 1 }}</td>
+              <th scope="row">
+                <NuxtLink :to="`/asset/${l.ticker}`" class="nu-tabela__ativo nu-tabela__esticado">
+                  <NuAssetLogo :ticker="l.ticker" :letter="l.ticker.charAt(0)" tile-bg="var(--nu-painel)" tile-fg="var(--nu-ink)" :size="32" :radius="8" decorativo />
+                  <span class="nu-tabela__ativo-texto"><span class="nu-tabela__ativo-nome">{{ l.nome }}</span><span class="nu-tabela__ativo-codigo">{{ l.ticker }}</span></span>
+                </NuxtLink>
+              </th>
+              <td class="nu-tabela__num" :class="l.tom ? (l.tom === 'down' ? 'nu-tabela__var--queda' : 'nu-tabela__var--alta') : 'nu-tabela__principal'">{{ l.valor }}</td>
+            </tr>
+          </tbody>
+        </table>
         <p class="hrk__pe"><NuLinkSeta :to="destino(c)">{{ c.ver }}</NuLinkSeta></p>
       </article>
-
-      <!-- todos os rankings: o painel azul da marca -->
-      <NuxtLink to="/rankings" class="hrk__cartao hrk__todos">
-        <MarcaCorte class="hrk__todos-corte nu-corte-fundo" :largura="300" cor="var(--nu-white)" />
-        <span class="hrk__todos-num">{{ totalDeRankings }}</span>
-        <span class="hrk__todos-txt">rankings da bolsa, de dividendos a preço justo, atualizados todo dia.</span>
-        <!-- o cartão inteiro é o link: o rótulo desenha o NuLinkSeta claro (a seta de 16 px que anda e o sublinhado do hover) -->
-        <span class="hrk__todos-ver">
-          <span class="hrk__todos-ver-t">Ver todos os rankings</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg>
-        </span>
-      </NuxtLink>
     </div>
+    <p class="hrk__total">{{ totalDeRankings }} rankings da bolsa, de dividendos a preço justo, atualizados todo dia.</p>
   </section>
 </template>
 
 <style scoped>
-/* a faixa quente da marca: a coluna de 1.240 px e o ritmo de seção do sistema */
-.hrk { background: var(--nu-band); padding: clamp(72px, 8vw, 128px) var(--nu-coluna); }
-.hrk__titulo { margin: 18px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-h2); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02; }
-.hrk__sub { margin: 20px 0 0; max-width: 620px; color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.45; text-wrap: pretty; }
-/* o estado da bolsa: o selo e, ao lado, de quando são os números (a legenda) */
-.hrk__selo { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 24px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); }
-
-.hrk__grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: clamp(40px, 4.4vw, 56px); }
-@media (max-width: 1100px) { .hrk__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .hrk__grade { grid-template-columns: 1fr; } }
-/* o cartão branco sobre a faixa: a sombra de cartão branco (fio de 1 px e camadas que quase não se veem) */
-.hrk__cartao { display: flex; flex-direction: column; padding: 24px 24px 20px; border-radius: var(--nu-r-card); background: var(--nu-white); box-shadow: var(--nu-shadow-branco); }
-.hrk__nome { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); }
-.hrk__cartao-sub { margin: 4px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); }
-.hrk__linhas { list-style: none; margin: 16px 0 0; padding: 0; }
-.hrk__logo { flex: none; }
-/* a linha: um fio reto de 1 px em cima, alinhado com o texto do cartão; sob o
-   ponteiro, o fundo com o raio concêntrico (o do cartão menos os 14 px até a
-   beira do fundo) e os dois fios em volta dele somem */
-.hrk__linha {
-  position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 10px; margin: 0 -10px;
-  border-radius: calc(var(--nu-r-card) - 14px); color: var(--nu-ink);
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor);
+.hrk { padding-inline: var(--nu-coluna); }
+.hrk__cabeca { display: flex; flex-direction: column; gap: 8px; }
+.hrk__selo { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin: 4px 0 0; color: var(--nu-gray); font-size: 13px; }
+.hrk__grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+/* sem órfão: no computador cada cartão ocupa 2 das 6 colunas (três por linha); com 5, os dois primeiros (altas e
+   baixas) ocupam 3 */
+@media (min-width: 1101px) {
+  .hrk__grade { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .hrk__cartao { grid-column: span 2; }
+  .hrk__grade:has(> :nth-child(5):last-child) > :nth-child(-n + 2),
+  .hrk__grade:has(> :nth-child(4):last-child) > *,
+  .hrk__grade:has(> :nth-child(2):last-child) > * { grid-column: span 3; }
 }
-.hrk__linha::before {
-  content: ''; position: absolute; top: 0; left: 10px; right: 10px; height: 1px; background: var(--nu-line-2);
-  pointer-events: none; transition: opacity var(--nu-dur-media) var(--nu-ease-cor);
-}
-.hrk__linhas > li:first-child .hrk__linha::before { opacity: 0; }
-.hrk__linha:hover { background: var(--nu-row-hover); color: var(--nu-ink); }
-.hrk__linha:hover::before, .hrk__linhas > li:hover + li .hrk__linha::before { opacity: 0; }
-.hrk__linha:active { background: color-mix(in srgb, var(--nu-ink) 5%, var(--nu-row-hover)); transition-duration: var(--nu-dur-rapida); }
-.hrk__pos { width: 16px; flex: none; color: var(--nu-gray); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
-.hrk__id { flex: 1; min-width: 0; }
-.hrk__empresa { display: block; font-size: 16.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hrk__ticker { display: block; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); letter-spacing: .04em; }
-.hrk__valor { flex: none; font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
-/* a variação do dia: o NuSelo (o peso e a altura dele) */
-.hrk__valor--selo { font-size: 14px; font-weight: var(--nu-w-medio); }
-/* o "Ver todos" no pé do cartão (o NuLinkSeta tem o alvo de 44 px por dentro) */
-.hrk__pe { margin: auto 0 0; padding-top: 16px; font-size: var(--nu-fs-md); }
-/* o cartão de todos os rankings: o painel azul, o convite; sobe 2 px e ganha a sombra no hover */
-.hrk__todos {
-  position: relative; isolation: isolate; overflow: hidden; justify-content: flex-start; gap: 8px;
-  background: var(--nu-grad-cobalto); color: var(--nu-white); box-shadow: none;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.hrk__todos:hover { color: var(--nu-white); transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.hrk__todos:active { transform: scale(.995); transition-duration: var(--nu-dur-rapida); }
-.hrk__todos:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-/* posição e tamanho são da classe global .nu-corte-fundo (sempre no canto de cima à esquerda) */
-.hrk__todos-corte { z-index: -1; opacity: .08; }
-.hrk__todos-num { font-size: clamp(46px, 5.2vw, 68px); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1; }
-.hrk__todos-txt { max-width: 28ch; color: var(--nu-blue-on-blue); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.4; }
-.hrk__todos-ver {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: auto; padding-top: 16px;
-  color: var(--nu-white); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto);
-}
-.hrk__todos-ver-t {
-  text-decoration-line: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px;
-  text-decoration-color: transparent; transition: text-decoration-color var(--nu-dur-media) var(--nu-ease-cor);
-}
-.hrk__todos-ver svg { flex: none; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
-.hrk__todos:hover .hrk__todos-ver-t { text-decoration-color: currentColor; }
-.hrk__todos:hover .hrk__todos-ver svg { transform: translateX(3px); }
-
-@media (prefers-reduced-motion: reduce) {
-  .hrk__todos, .hrk__todos-ver svg, .hrk__linha { transition: none; }
-  .hrk__todos:hover, .hrk__todos:active { transform: none; }
-}
+.hrk__cartao { display: flex; flex-direction: column; min-width: 0; padding: 24px; }
+.hrk__nome { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.hrk__cartao-sub { margin: 4px 0 8px; color: var(--nu-gray); font-size: 13px; line-height: 1.45; }
+.hrk__tabela .nu-tabela__pos { width: 20px; padding-right: 8px; }
+.hrk__tabela :is(th, td) { height: 52px; }
+.hrk__tabela .nu-tabela__ativo-nome { max-width: 150px; }
+.hrk__tabela .nu-tabela__num { white-space: nowrap; }
+.hrk__pe { margin: auto 0 0; padding-top: 16px; }
+.hrk__total { margin: 16px 0 0; color: var(--nu-gray); font-size: 13.5px; }
+@media (max-width: 640px) { .hrk__grade { grid-template-columns: minmax(0, 1fr); } .hrk__cartao { padding: 20px; } }
 </style>

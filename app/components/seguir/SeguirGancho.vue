@@ -86,39 +86,37 @@ const pronto = computed(() => (comEmail.value
 
 <style scoped>
 .sgg {
-  border-radius: var(--nu-r-card); padding: clamp(24px, 3vw, 32px);
+  border-radius: var(--nu-r-cartao-g); padding: 24px;
   max-width: 760px; animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both;
 }
-/* sobre o painel creme o cartão é branco; sobre a página, é o cartão creme da marca */
-.sgg--on-cream { background: var(--nu-white); margin-top: 32px; box-shadow: var(--nu-shadow-branco); }
-.sgg--on-white { background: var(--nu-band); box-shadow: var(--nu-shadow-quente); }
+/* segunda passada (08/12/2026): sobre o creme, o cartão branco da base; sobre o branco, o painel creme */
+.sgg--on-cream { background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
+.sgg--on-white { background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); border-radius: var(--nu-r-cartao-p); }
 
 .sgg__head { display: flex; align-items: flex-start; gap: 14px; }
 .sgg__icon {
-  width: 38px; height: 38px; flex-shrink: 0; border-radius: var(--nu-r-chip);
+  width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--nu-blue-bg); color: var(--nu-blue);
 }
 .sgg__title {
-  margin: 0; color: var(--nu-ink); font-size: clamp(17px, 1.6vw, 20px);
-  font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.3; padding-top: 6px;
+  margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-cartao);
+  font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; padding-top: 5px;
 }
 
-.sgg__chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.sgg__chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .sgg__chip {
   display: inline-flex; align-items: center; gap: 8px; border: none; cursor: pointer;
-  border-radius: var(--nu-r-pill); min-height: 44px; padding: 0 16px; font-size: 15px; font-weight: var(--nu-w-forte); letter-spacing: 0.02em;
+  border-radius: var(--nu-r-pill); min-height: 40px; padding: 0 16px; font-size: 14px; font-weight: var(--nu-w-medio);
   font-variant-numeric: tabular-nums; color: var(--nu-ink); -webkit-tap-highlight-color: transparent;
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor),
     transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
-.sgg--on-cream .sgg__chip { background: var(--nu-cream-2); }
+.sgg--on-cream .sgg__chip { background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno); }
 /* o chip branco sobre o cartão quente: a sombra de cartão branco */
-.sgg--on-white .sgg__chip { background: var(--nu-white); box-shadow: var(--nu-shadow-branco); }
+.sgg--on-white .sgg__chip { background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno); }
 /* sob o ponteiro, o chip escurece um tom e sobe 2 px */
-.sgg--on-cream .sgg__chip:hover { background: color-mix(in srgb, var(--nu-ink) 6%, var(--nu-cream-2)); }
-.sgg--on-white .sgg__chip:hover { box-shadow: var(--nu-shadow-card); }
-.sgg__chip:hover { transform: translateY(-2px); }
+.sgg__chip:hover { background: var(--nu-row-hover); }
 .sgg .sgg__chip--on { background: var(--nu-blue-bg); color: var(--nu-blue-text); }
 .sgg .sgg__chip--on:hover { background: color-mix(in srgb, var(--nu-blue) 18%, var(--nu-blue-bg)); }
 .sgg__chip[aria-busy='true'] { cursor: progress; }
@@ -129,7 +127,7 @@ const pronto = computed(() => (comEmail.value
 
 .sgg__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; flex-wrap: wrap; }
 .sgg__prog { display: inline-flex; align-items: center; gap: 6px; }
-.sgg__seg { width: 30px; height: 6px; border-radius: var(--nu-r-pill); background: var(--nu-line-2); transition: background-color var(--nu-dur-lenta) var(--nu-ease-cor); }
+.sgg__seg { width: 30px; height: 6px; border-radius: var(--nu-r-pill); background: var(--nu-painel-fio); transition: background-color var(--nu-dur-lenta) var(--nu-ease-cor); }
 .sgg--on-white .sgg__seg { background: var(--nu-line); }
 .sgg .sgg__seg--on { background: var(--nu-blue); }
 .sgg__count { margin-left: 6px; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
@@ -144,7 +142,7 @@ const pronto = computed(() => (comEmail.value
 .sgg__later:hover { color: var(--nu-ink); text-decoration-color: currentColor; }
 .sgg__later:active { opacity: .72; }
 
-.sgg__done { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--nu-ink); font-size: clamp(16px, 1.5vw, 18px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-texto); line-height: 1.4; }
+.sgg__done { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); line-height: 1.4; }
 .sgg__check {
   width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;

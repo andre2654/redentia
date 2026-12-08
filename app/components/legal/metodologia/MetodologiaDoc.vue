@@ -8,6 +8,8 @@
 // ROBUSTEZ (11/11/2026): o mesmo documento do LegalDoc (coluna do site, títulos
 // com ritmo, seções que entram ao chegar); a tabela com o cabeçalho em caixa alta
 // pequena (--nu-ls-caixa), números tabulares e tudo em token.
+// Segunda passada (08/12/2026): a tabela é o NuTabelaCartao (cabeçalho sem caixa
+// alta; no celular um cartão por linha, é tabela de texto); o aviso, um cartão branco.
 import type { LegalBlock } from '~/types/legal'
 
 /** Tabela simples (cabeçalho + linhas de células string) — só a §5 usa. */
@@ -46,30 +48,22 @@ const isTable = (b: MetBlock): b is MetTable => b.kind === 'table'
           <LegalBlocks :blocks="intro" lede />
         </div>
 
-        <section v-for="(sec, si) in sections" :key="sec.id" v-revelar>
+        <section v-for="(sec, si) in sections" :key="sec.id" v-revelar class="met-doc__secao">
           <h2 :id="sec.id" class="met-doc__h2" :class="{ 'met-doc__h2--first': si === 0 && !intro?.length }">{{ sec.title }}</h2>
 
-          <!-- §7: disclaimer no box com borda azul -->
-          <div v-if="sec.callout" class="met-doc__callout">
+          <!-- §7: o aviso num cartão branco (era o painel creme solto no creme) -->
+          <div v-if="sec.callout" class="nu-cartao-b met-doc__callout">
             <LegalBlocks :blocks="(sec.blocks as LegalBlock[])" />
           </div>
 
           <!-- demais seções: prosa via shared LegalBlocks, tabela custom no meio -->
           <template v-for="(b, bi) in sec.blocks" v-else :key="bi">
-            <div v-if="isTable(b)" class="met-doc__tablewrap">
-              <table class="met-doc__table">
-                <thead>
-                  <tr>
-                    <th v-for="(h, hi) in b.head" :key="hi" scope="col">{{ h }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(row, ri) in b.rows" :key="ri">
-                    <td v-for="(cell, ci) in row" :key="ci">{{ cell }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <!-- a tabela de §5 no cartão de tabela da base: cabeçalho 44, linhas de
+                 56, a 1ª coluna presa no celular e o resto rolando dentro do cartão -->
+            <NuTabelaCartao
+              v-if="isTable(b)" class="met-doc__tabela" :colunas="b.head" :linhas="b.rows" :numeros="false" cartoes-no-celular
+              rotulo-tabela="Atualização de dados"
+            />
             <LegalBlocks v-else :blocks="[b]" />
           </template>
         </section>
@@ -81,66 +75,42 @@ const isTable = (b: MetBlock): b is MetTable => b.kind === 'table'
 </template>
 
 <style scoped>
-/* espelha a casca do shared legal/LegalDoc.vue: o creme da página + coluna 820px */
+/* Segunda passada (08/12/2026): a mesma casca do LegalDoc e do guia (índice de
+   250 + o artigo na largura da .nu-prosa, terminando na régua da direita); a
+   tabela é o NuTabelaCartao; o aviso de §7 é um cartão branco. */
 .met-doc {
   background: var(--nu-page);
-  padding: clamp(32px, 4.4vw, 56px) var(--nu-coluna) var(--nu-respiro-secao);
+  padding: clamp(32px, 4.4vw, 48px) var(--nu-coluna) var(--nu-respiro-secao);
   animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) var(--nu-passo-cascata) both;
 }
-.met-doc__cols { display: flex; gap: clamp(40px, 5vw, 72px); align-items: flex-start; }
-.met-doc__cols--toc { justify-content: flex-start; }
-/* documento de leitura: coluna de ~720px (a tabela e o box usam a mesma) */
-.met-doc__article { flex: 1; min-width: 0; max-width: 720px; }
-.met-doc__article--narrow { margin-left: auto; margin-right: auto; }
+.met-doc__cols { display: flex; gap: 40px; align-items: flex-start; }
+.met-doc__cols--toc { justify-content: space-between; }
+.met-doc__article { flex: 0 1 var(--nu-prosa-w); min-width: 0; max-width: var(--nu-prosa-w); }
+.met-doc__article--narrow { flex: 1 1 auto; }
 
-.met-doc__intro { margin-bottom: clamp(12px, 2vw, 20px); }
+.met-doc__intro { margin-bottom: 8px; }
 
 .met-doc__h2 {
-  margin: clamp(40px, 4.5vw, 56px) 0 0; color: var(--nu-ink);
+  margin: 56px 0 0; color: var(--nu-ink);
   font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display);
   letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance;
   scroll-margin-top: 32px;
 }
 .met-doc__h2--first { margin-top: 0; }
 
-/* tabela de atualização (§5): a tabela calma do canvas no cartão branco */
-.met-doc__tablewrap {
-  margin: 22px 0 0; overflow-x: auto; background: var(--nu-white);
-  border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra);
-}
-.met-doc__table {
-  width: 100%; border-collapse: collapse; font-size: var(--nu-fs-md);
-  min-width: 520px;
-}
-.met-doc__table th,
-.met-doc__table td {
-  padding: 16px 20px; text-align: left; vertical-align: top;
-  border-bottom: 1px solid var(--nu-cartao-fio);
-}
-.met-doc__table tbody tr:last-child td { border-bottom: 0; }
-.met-doc__table th {
-  height: 44px; padding-top: 12px; padding-bottom: 12px; vertical-align: middle;
-  background: var(--nu-tabela-cabeca); border-bottom-color: var(--nu-painel-fio);
-  color: var(--nu-gray); font-weight: var(--nu-w-medio); font-size: 13px;
-}
-.met-doc__table td {
-  color: var(--nu-gray-3); font-weight: var(--nu-w-texto); line-height: 1.55;
-  font-variant-numeric: tabular-nums;
-}
-.met-doc__table td:first-child { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
+.met-doc__tabela { margin-top: 28px; }
+/* uma tabela de texto (não de números): a célula que quebra em várias linhas
+   começa no alto e respira, em vez de centrar espremida nos 56 */
+.met-doc__tabela :deep(tbody th), .met-doc__tabela :deep(tbody td) { height: auto; padding-top: 16px; padding-bottom: 16px; vertical-align: top; line-height: 1.5; }
 
-/* box de disclaimer educacional (§7): o painel creme do canvas */
-.met-doc__callout {
-  margin-top: 20px; padding: clamp(20px, 2.6vw, 24px);
-  background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
-  border-radius: var(--nu-r-cartao-p);
-}
+/* o aviso educacional (§7): cartão branco da base, respiro 28 */
+.met-doc__callout { margin-top: 20px; padding: 28px; }
 .met-doc__callout :deep(.lgb__p:first-child) { margin-top: 0; }
 
-@media (max-width: 760px) {
-  .met-doc__table { font-size: var(--nu-fs-sm); }
-  .met-doc__table th,
-  .met-doc__table td { padding: 11px 13px; }
+@media (max-width: 640px) {
+  .met-doc__h2 { margin-top: 44px; }
+  .met-doc__h2--first { margin-top: 0; }
+  .met-doc__callout { padding: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .met-doc { animation: none; } }
 </style>

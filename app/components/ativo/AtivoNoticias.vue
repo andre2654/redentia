@@ -37,7 +37,7 @@ const tomDe = (dir: string) => (dir === 'down' ? 'vermelho' : dir === 'up' ? 've
         </NuxtLink>
       </li>
     </ul>
-    <p class="ano__todas"><NuLinkSeta to="/noticias" tom="tinta">Ver todas as notícias</NuLinkSeta></p>
+    <p class="ano__todas"><NuxtLink to="/noticias" class="nu-secao__mais">Ver todas as notícias</NuxtLink></p>
   </div>
 </template>
 
@@ -47,7 +47,7 @@ const tomDe = (dir: string) => (dir === 'down' ? 'vermelho' : dir === 'up' ? 've
 .ano__dest::before { inset: -12px -14px; }
 .ano__meta { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
 .ano__fonte { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); }
-.ano__titulo { color: var(--nu-ink); font-size: var(--nu-fs-h3); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.1; text-wrap: balance; transition: color var(--nu-dur-media) var(--nu-ease-cor); }
+.ano__titulo { color: var(--nu-ink); font-size: 22px; font-weight: var(--nu-w-medio); letter-spacing: -0.02em; line-height: 1.25; text-wrap: balance; transition: color var(--nu-dur-media) var(--nu-ease-cor); }
 .ano__dest:hover .ano__titulo { color: var(--nu-blue-text); }
 .ano__dek {
   max-width: 64ch; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.55;
@@ -57,21 +57,21 @@ const tomDe = (dir: string) => (dir === 'down' ? 'vermelho' : dir === 'up' ? 've
 .ano--compacta .ano__titulo { font-size: var(--nu-fs-xl); }
 .ano--compacta .ano__dek { font-size: var(--nu-fs-sm); -webkit-line-clamp: 3; }
 .ano__linhas { list-style: none; margin: 24px 0 0; padding: 0; }
-.ano__linha { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 16px 32px 16px 0; border-top: 1px solid var(--nu-line-2); color: inherit; -webkit-tap-highlight-color: transparent; }
+.ano__linha { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 16px 32px 16px 0; border-top: 1px solid var(--nu-cartao-fio); color: inherit; -webkit-tap-highlight-color: transparent; }
 /* o hover: um fundo claro que vaza um pouco da coluna, a tinta azul e a seta que chega */
 .ano__linha::before, .ano__dest::before {
-  content: ''; position: absolute; inset: 2px -14px; z-index: -1; border-radius: var(--nu-r-chip); background: var(--nu-cream-2);
+  content: ''; position: absolute; inset: 2px -14px; z-index: -1; border-radius: 12px; background: var(--nu-row-hover);
   opacity: 0; transition: opacity var(--nu-dur-media) var(--nu-ease-cor);
 }
 .ano__linha:hover::before, .ano__linha:focus-visible::before, .ano__dest:hover::before, .ano__dest:focus-visible::before { opacity: 1; }
 .ano__linha:focus-visible, .ano__dest:focus-visible { outline: none; }
-.ano__linha:active::before, .ano__dest:active::before { background: var(--nu-line-2); }
+.ano__linha:active::before, .ano__dest:active::before { background: var(--nu-linha-marcada); }
 .ano__linha:focus-visible::before, .ano__dest:focus-visible::before { box-shadow: 0 0 0 3px var(--nu-blue); }
 .ano__seta { position: absolute; right: 4px; top: 50%; color: var(--nu-blue-text); opacity: 0; transform: translate(-8px, -50%); transition: opacity var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--nu-ease-saida); }
 .ano__linha:hover .ano__seta, .ano__linha:focus-visible .ano__seta { opacity: 1; transform: translate(0, -50%); }
 .ano__l-t { color: var(--nu-ink); font-size: 17px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); line-height: 1.35; transition: color var(--nu-dur-media) var(--nu-ease-cor); }
 .ano__linha:hover .ano__l-t { color: var(--nu-blue-text); }
 .ano__l-m { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; }
-.ano__todas { margin: 16px 0 0; font-size: var(--nu-fs-md); }
+.ano__todas { margin: 8px 0 0; }
 @media (prefers-reduced-motion: reduce) { .ano__linha::before, .ano__dest::before, .ano__seta, .ano__titulo, .ano__l-t { transition: none; } }
 </style>

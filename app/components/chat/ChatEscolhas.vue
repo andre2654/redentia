@@ -53,25 +53,27 @@ function escolher(texto: string) {
 .ces { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-left: 40px; }
 .ces--lista { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 6px; }
 
-/* os botões: pílula de contorno cobalto (a ação que a IA oferece; a continuação é a creme) */
+/* os botões (segunda passada, 08/12/2026: um desenho só, no painel e na tela cheia, o do X1Chat): a pílula
+   branca de fio creme, a tinta carvão; o hover acende o fio cobalto; a escolhida é o azul cheio; as que
+   ficaram para trás, a areia apagada */
 .ces__botao {
   min-height: 44px; max-width: 100%; padding: 8px 18px; border: 0; border-radius: var(--nu-r-pill); cursor: pointer;
-  background: var(--nu-white); box-shadow: inset 0 0 0 1.5px var(--nu-blue);
-  color: var(--nu-blue-text); font: inherit; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); line-height: 1.3;
+  background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno);
+  color: var(--nu-ink); font: inherit; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); line-height: 1.3;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; animation-delay: calc(var(--k) * var(--nu-passo-cascata));
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), box-shadow var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
-.ces__botao:hover:not(:disabled) { background: var(--nu-blue); color: var(--nu-white); }
+.ces__botao:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--nu-blue); color: var(--nu-blue-text); }
 .ces__botao:active:not(:disabled) { transform: scale(.98); }
 .ces__botao--escolhido, .ces__botao--escolhido:disabled { background: var(--nu-blue); color: var(--nu-white); box-shadow: none; }
 
 /* a lista: pílulas empilhadas, o rótulo e a descrição numa linha */
-.ces__chamada { margin: 0 0 2px 4px; color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
+.ces__chamada { margin: 0 0 2px 4px; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); }
 .ces__item {
-  min-height: 44px; width: 100%; padding: 8px 16px; border: 0; border-radius: 22px; cursor: pointer; text-align: left;
+  min-height: 44px; width: 100%; padding: 8px 16px; border: 0; border-radius: var(--nu-r-cartao-p); cursor: pointer; text-align: left;
   display: flex; flex-direction: column; justify-content: center; gap: 1px;
-  background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-line-2);
+  background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno);
   color: var(--nu-ink); font: inherit;
   animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; animation-delay: calc(var(--k) * var(--nu-passo-cascata));
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), box-shadow var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);

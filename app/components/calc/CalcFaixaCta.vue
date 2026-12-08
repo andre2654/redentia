@@ -74,7 +74,7 @@ const BENEFICIOS = [
         <NuBotaoSeta :to="'to' in primario ? primario.to : undefined" :variante="compacta ? 'carvao' : 'azul'" tamanho="m" @click="clicar(primario)">{{ primario.label }}</NuBotaoSeta>
         <NuLinkSeta :to="'to' in secundario ? secundario.to : undefined" class="cft__link" @click="clicar(secundario)">{{ secundario.label }}</NuLinkSeta>
       </div>
-      <ul class="cft__beneficios" aria-label="O que a conta dá">
+      <ul v-if="!compacta" class="cft__beneficios" aria-label="O que a conta dá">
         <li v-for="b in BENEFICIOS" :key="b.texto" class="cft__beneficio">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path v-for="d in b.d" :key="d" :d="d" /></svg>
           {{ b.texto }}
@@ -103,15 +103,15 @@ const BENEFICIOS = [
 .cft__acoes { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .cft__link { font-size: 15px; }
 
-/* o que a conta dá: pílulas claras no pé do cartão, depois do fio */
+/* o que a conta dá (segunda passada, 08/12/2026): uma linha quieta de ícone e texto,
+   sem pílula, só no convite do fim (a compacta não repete) */
 .cft__beneficios {
-  grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 24px 0 0; list-style: none;
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; padding: 24px 0 0; list-style: none;
   border-top: 1px solid var(--nu-cartao-fio);
 }
 .cft__beneficio {
-  display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 13px; border-radius: var(--nu-r-pill);
-  background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
-  color: var(--nu-ink); font-size: 13.5px; font-weight: var(--nu-w-medio); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 24px;
+  color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); white-space: nowrap;
 }
 .cft__beneficio svg { color: var(--nu-blue-text); }
 

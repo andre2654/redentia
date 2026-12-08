@@ -353,12 +353,12 @@ const temSobre = !!copy.answerFirst
 
       <!-- ============ o texto de sempre, em sanfonas fechadas ============ -->
       <section class="rks__bloco rks__mais" aria-label="Mais sobre este ranking">
-        <p class="nu-secao__titulo rks__mais-titulo">Mais sobre este ranking</p>
+        <div class="nu-secao__cabeca"><p class="nu-secao__titulo">Mais sobre este ranking</p></div>
         <div class="rsf-cartao rks__mais-cartao">
           <RankSanfona v-if="temSobre" titulo="Sobre a lista">
             <p>{{ meta.lead }}</p>
             <div v-if="meta.chips.length" class="rks__chips">
-              <NuSelo v-for="c in meta.chips" :key="c" tom="contorno" tamanho="p">{{ c }}</NuSelo>
+              <NuSelo v-for="c in meta.chips" :key="c" tamanho="p">{{ c }}</NuSelo>
             </div>
           </RankSanfona>
 
@@ -366,7 +366,7 @@ const temSobre = !!copy.answerFirst
             <RankTesouroTable v-if="isTesouro" :rows="tesouroRows" />
             <RankTable
               v-else :rows="rows" :columns="columns" :change-label="meta.changeLabel"
-              :breakdown="isScore" :primary="meta.primaryMetric" :ocupada="pending"
+              :breakdown="isScore" :primary="meta.primaryMetric" :ocupada="pending" solto
             />
           </RankSanfona>
 
@@ -379,7 +379,7 @@ const temSobre = !!copy.answerFirst
                 <p>{{ s.body }}</p>
               </div>
             </div>
-            <p v-if="copy.methodologyFormula" class="rks__formula"><code>{{ copy.methodologyFormula }}</code></p>
+            <p v-if="copy.methodologyFormula" class="nu-painel rks__formula"><code>{{ copy.methodologyFormula }}</code></p>
           </RankSanfona>
 
           <!-- seções educacionais -->
@@ -412,32 +412,30 @@ const temSobre = !!copy.answerFirst
 </template>
 
 <style scoped>
-/* o corpo do quadro: a coluna de 1080, 28px do azul ao seletor, 16 até a
-   tabela e 76 entre os blocos (a conversa mora no lançador do canto) */
+/* o corpo: a coluna de 1080; do azul ao seletor meio bloco, e entre os blocos
+   o respiro de páginas de dados (--nu-respiro-bloco, 72/48) */
 .rks { background: var(--nu-page); }
-.rks__corpo { display: flex; flex-direction: column; padding: 28px var(--nu-coluna) clamp(56px, 6vw, 80px); }
+.rks__corpo { display: flex; flex-direction: column; padding: calc(var(--nu-respiro-bloco) / 2) var(--nu-coluna) var(--nu-respiro-pe); }
 .rks__lista { margin-top: 16px; display: flex; flex-direction: column; gap: 16px; }
-.rks__bloco { margin-top: 76px; }
+.rks__bloco { margin-top: var(--nu-respiro-bloco); }
 .rks__seguir { margin: 0; font-size: 16px; }
 .rks-troca-enter-active { animation: nu-surgir var(--nu-dur-media) var(--nu-ease-cor); }
 
 /* o cabeçalho do cartão do DY: a pergunta e a agenda */
-.rks__pergunta { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: var(--nu-w-texto); color: var(--nu-ink); }
-.rks__sino { flex: none; width: 34px; height: 34px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--nu-blue) 10%, var(--nu-white)); color: var(--nu-blue); }
+.rks__pergunta { flex: 1 1 240px; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: var(--nu-w-texto); color: var(--nu-ink); }
+.rks__sino { flex: none; width: 32px; height: 32px; border-radius: var(--nu-r-pill); display: flex; align-items: center; justify-content: center; background: var(--nu-blue-bg); color: var(--nu-blue-text); }
 /* o botão da agenda: o azul da tela (.nu-botao--p), com o calendário antes do rótulo */
 .rks__agenda { flex: none; }
 
 /* "Mais sobre este ranking": as sanfonas num cartão branco */
-.rks__mais-titulo { margin-bottom: var(--nu-respiro-titulo); }
 .rks__mais-cartao :deep(.rsf__corpo p) { margin: 0 0 14px; }
 .rks__mais-cartao :deep(.rsf__corpo p:last-child) { margin-bottom: 0; }
 .rks__chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
-.rks__mais-cartao :deep(.rkt), .rks__mais-cartao :deep(.rtt) { max-width: none; }
 .rks__h3 { margin: 22px 0 8px; color: var(--nu-ink); font-size: 17px; font-weight: var(--nu-w-forte); letter-spacing: -0.01em; line-height: 1.25; }
 .rks__prose .rks__h3:first-child { margin-top: 0; }
 .rks__ul { margin: 0 0 14px; padding-left: 22px; }
 .rks__ul li { margin: 0 0 6px; }
-.rks__ul li::marker { color: var(--nu-blue); }
+.rks__ul li::marker { color: var(--nu-gray); }
 .rks__prose-link {
   color: var(--nu-blue-text); font-weight: var(--nu-w-medio);
   text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
@@ -448,20 +446,13 @@ const temSobre = !!copy.answerFirst
 .rks__ferramentas li { display: flex; flex-direction: column; gap: 2px; }
 .rks__ferramentas span { color: var(--nu-gray); font-size: 14.5px; }
 .rks__steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 20px 28px; margin-top: 8px; }
-.rks__step { padding-top: 14px; border-top: 2px solid var(--nu-ink); }
+.rks__step { padding-top: 14px; border-top: 1px solid var(--nu-cartao-fio); }
 .rks__step .rks__h3 { margin-top: 0; }
-.rks__formula code {
-  display: inline-block; background: var(--nu-ink); border-radius: 12px; padding: 12px 18px; color: var(--nu-white);
-  font-family: inherit; font-size: 15px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums;
-}
+.rks__formula { padding: 14px 20px; }
+.rks__formula code { color: var(--nu-ink); font-family: inherit; font-size: 15px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
 
-@media (max-width: 1023px) {
-  .rks__corpo { padding-top: 16px; }
-  .rks__bloco { margin-top: 56px; }
-}
 @media (max-width: 760px) {
-  .rks__agenda { --nb-h: 44px; }
-  .rks__pergunta { font-size: 16.5px; }
+  .rks__agenda { flex: 1 1 100%; justify-content: center; }
   .rks__sino { display: none; }
 }
 </style>

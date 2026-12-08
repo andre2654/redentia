@@ -56,39 +56,31 @@ const opcoesTema = computed(() => [
 
     <div class="ggr__barra">
       <div class="ggr__barra-in">
-        <label class="ggr__busca">
-          <span class="ggr__sr">Buscar nos guias</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-          <input v-model="termo" type="search" placeholder="Buscar nos guias" autocomplete="off" enterkeyhint="search">
-          <button v-if="termo" type="button" class="ggr__busca-x" aria-label="Limpar a busca" @click="termo = ''">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
-        </label>
         <NuTrilho v-model="tema" :opcoes="opcoesTema" tamanho="p" rotulo="Filtrar por tema" class="ggr__temas" />
       </div>
     </div>
 
-    <p class="ggr__conta" aria-live="polite">
-      {{ visiveis.length === total ? `${total} guias` : `${visiveis.length} de ${total} guias` }}<span v-if="b.atualizadoEm" class="ggr__conta-rev"> · revistos até {{ b.atualizadoEm }}</span>
-    </p>
+    <div class="ggr__conta">
+      <p class="ggr__conta-t" aria-live="polite">
+        {{ visiveis.length === total ? `${total} guias` : `${visiveis.length} de ${total} guias` }}<span v-if="b.atualizadoEm" class="ggr__conta-rev"> · revistos até {{ b.atualizadoEm }}</span>
+      </p>
+      <label class="ggr__busca">
+        <span class="ggr__sr">Buscar nos guias</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        <input v-model="termo" type="search" class="nu-campo nu-campo--p ggr__campo" placeholder="Buscar nos guias" autocomplete="off" enterkeyhint="search">
+        <button v-if="termo" type="button" class="ggr__busca-x" aria-label="Limpar a busca" @click="termo = ''">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </label>
+    </div>
 
     <TransitionGroup v-if="visiveis.length" tag="ul" name="ggr-cartao" class="ggr__grade" :class="{ 'ggr__grade--mexeu': mexeu }">
       <li v-for="g in visiveis" :key="g.chave">
-        <NuxtLink v-contexto-chat="contexto(g)" :to="g.to" class="ggr__cartao">
-          <span class="ggr__sobre">
-            <span class="ggr__sobre-e"><NuSelo>{{ g.temaRotulo }}</NuSelo><span class="ggr__tempo">{{ g.minutos }} min<span class="ggr__tempo-l"> de leitura</span></span></span>
-            <NuSelo v-if="g === b.destaque" tom="azul">Mais novo</NuSelo>
-          </span>
-          <span class="ggr__nome">{{ g.titulo }}</span>
-          <span class="ggr__frase">{{ g.linha }}</span>
-          <span v-if="g.secoes.length" class="ggr__sumario">
-            <span v-for="(s, i) in g.secoes.slice(0, SUMARIO)" :key="s" class="ggr__sumario-i"><span class="ggr__sumario-n">{{ i + 1 }}</span><span class="ggr__sumario-s">{{ s }}</span></span>
-          </span>
-          <span class="ggr__pe">
-            <span>{{ g.secoes.length }} seções<template v-if="g.mesAno"> · {{ g.mesAno }}</template></span>
-            <span class="ggr__seta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
-          </span>
-        </NuxtLink>
+        <GuiasCard
+          v-contexto-chat="contexto(g)" :to="g.to" :title="g.titulo" :tema="g.temaRotulo" :minutes="g.minutos"
+          :frase="g.linha" :sumario="g.secoes.slice(0, SUMARIO)" :novo="g === b.destaque"
+          :pe="`${g.secoes.length} seções${g.mesAno ? ` · ${g.mesAno}` : ''}`"
+        />
       </li>
     </TransitionGroup>
     <div v-else class="ggr__vazio">
@@ -106,6 +98,9 @@ const opcoesTema = computed(() => [
 /* Repasse (07/12/2026): o topo é o azul curto (LeituraTopo); abaixo, o creme
    com a barra (busca na pílula de campo, temas no trilho) e o cartão branco do
    canvas. A estrutura (busca, temas, grade) e os links são os de antes. */
+/* Segunda passada (08/12/2026): o trilho de temas ganha a linha inteira (não
+   corta mais "Cripto"); a busca desce para a linha da contagem, no campo de
+   base; o cartão é o GuiasCard (o mesmo do "Continue lendo"). */
 .ggr { --g: var(--nu-coluna); background: var(--nu-page); padding-bottom: var(--nu-respiro-secao); }
 
 /* ——— a barra que gruda no alto da tela (a moldura nova não tem barra presa) ——— */
@@ -114,25 +109,21 @@ const opcoesTema = computed(() => [
   background: color-mix(in srgb, var(--nu-page) 90%, transparent);
   -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
 }
-.ggr__barra-in { display: flex; align-items: center; gap: 12px; padding: 24px var(--g) 12px; }
-.ggr__busca {
-  /* a busca cede primeiro (até 200px): em 1440 os temas cabem todos na coluna */
-  position: relative; display: flex; align-items: center; flex: 0 1000 300px; min-width: 200px; height: 44px; padding: 0 12px 0 16px; gap: 9px;
-  border-radius: var(--nu-r-pill); background: var(--nu-white); color: var(--nu-gray);
-  box-shadow: inset 0 0 0 1px var(--nu-botao-contorno);
-  transition: box-shadow var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor);
-}
-.ggr__busca:hover { box-shadow: inset 0 0 0 1.5px var(--nu-gray); }
-.ggr__busca:focus-within { color: var(--nu-ink); box-shadow: inset 0 0 0 1.5px var(--nu-blue), 0 0 0 3px var(--nu-blue-tint); }
-.ggr__busca > svg { width: 16px; height: 16px; flex-shrink: 0; }
-.ggr__busca input {
-  flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; outline: none; color: var(--nu-ink);
-  font: inherit; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio);
-}
-.ggr__busca input::placeholder { color: var(--nu-gray); font-weight: var(--nu-w-texto); }
-.ggr__busca input::-webkit-search-cancel-button { display: none; }
+.ggr__barra-in { padding: 24px var(--g) 12px; }
+/* os temas (NuTrilho): a linha inteira; rolam por dentro quando não cabem */
+.ggr__temas { max-width: 100%; }
+.ggr__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* a contagem à esquerda e a busca à direita, na linha de baixo da barra */
+.ggr__conta { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding: 4px var(--g) 0; }
+.ggr__conta-t { margin: 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
+/* a busca: o campo de base (.nu-campo--p, 40px) com a lupa por dentro */
+.ggr__busca { position: relative; display: flex; align-items: center; flex: 0 1 280px; min-width: 200px; color: var(--nu-gray); }
+.ggr__busca > svg { position: absolute; left: 16px; width: 16px; height: 16px; pointer-events: none; }
+.ggr__campo { padding-left: 40px; padding-right: 40px; font-size: var(--nu-fs-sm); }
+.ggr__campo::-webkit-search-cancel-button { display: none; }
 .ggr__busca-x {
-  position: relative; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-right: -4px;
+  position: absolute; right: 6px; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
   border: 0; border-radius: 50%; background: var(--nu-cream-2); color: var(--nu-ink); cursor: pointer;
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
   animation: nu-surgir var(--nu-dur-media) var(--nu-ease-cor) both;
@@ -142,16 +133,11 @@ const opcoesTema = computed(() => [
 .ggr__busca-x:hover { background: var(--nu-line); }
 .ggr__busca-x:active { transform: scale(.9); }
 .ggr__busca-x svg { width: 12px; height: 12px; }
-/* os temas (NuTrilho): ocupam o resto da linha e rolam por dentro quando não cabem */
-.ggr__temas { flex: 0 1 auto; min-width: 0; }
-.ggr__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-.ggr__conta { margin: 0; padding: 4px var(--g) 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
 
 /* ——— a grade ——— */
 .ggr__grade {
   list-style: none; margin: 16px 0 0; padding: 0 var(--g);
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr)); gap: 16px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr)); gap: 12px;
 }
 /* a primeira fileira chega com a página, em cascata de 60ms (só na chegada) */
 .ggr__grade:not(.ggr__grade--mexeu) > li:nth-child(-n+3) { animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; }
@@ -162,53 +148,20 @@ const opcoesTema = computed(() => [
 .ggr-cartao-move { transition: transform var(--nu-dur-lenta) var(--nu-ease-troca); }
 .ggr-cartao-enter-active { transition: opacity var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-lenta) var(--nu-ease-saida); }
 .ggr-cartao-enter-from { opacity: 0; transform: translateY(8px); }
-.ggr__cartao {
-  display: flex; flex-direction: column; height: 100%; padding: 24px 24px 20px; border-radius: var(--nu-r-cartao-g);
-  background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); color: inherit; -webkit-tap-highlight-color: transparent;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-@media (hover: hover) { .ggr__cartao:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); } }
-.ggr__cartao:active { transform: scale(.995); transition-duration: var(--nu-dur-rapida); }
-.ggr__cartao:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.ggr__sobre { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
-.ggr__sobre-e { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
-.ggr__tempo { white-space: nowrap; }
-.ggr__nome { margin-top: 16px; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; text-wrap: balance; }
-.ggr__frase { margin-top: 8px; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.ggr__sumario { display: flex; flex-direction: column; margin-top: 18px; padding: 4px 16px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
-.ggr__sumario-i {
-  display: flex; gap: 12px; padding: 10px 0; color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.4;
-}
-.ggr__sumario-s { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.ggr__sumario-i + .ggr__sumario-i { border-top: 1px solid var(--nu-painel-fio); }
-.ggr__sumario-n { flex-shrink: 0; width: 12px; color: var(--nu-blue-text); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
-.ggr__pe {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 18px;
-  color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums;
-}
-/* a seta simples (sem a bolinha, identidade-nova §7), azul como o "Abrir tese" */
-.ggr__seta { display: inline-flex; align-items: center; color: var(--nu-blue-text); }
-.ggr__seta svg { width: 18px; height: 18px; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
-.ggr__cartao:hover .ggr__seta svg { transform: translateX(3px); }
-
 .ggr__vazio { padding: 40px var(--g) 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; }
 .ggr__vazio p { margin: 0; }
 .ggr__vazio .ggr__limpar { margin-top: 12px; }
 
 @media (max-width: 900px) {
-  .ggr__barra-in { flex-direction: column; align-items: stretch; gap: 8px; padding: 16px var(--g) 8px; }
-  .ggr__busca { flex: 0 0 auto; }
-  .ggr__temas { align-self: flex-start; max-width: 100%; }
+  .ggr__barra-in { padding: 16px var(--g) 8px; }
+  .ggr__busca { flex: 1 1 100%; }
 }
 @media (max-width: 560px) {
   .ggr__conta-rev { display: none; }
-  /* no celular o cartão é tema, título e uma linha: o sumário fica no guia */
-  .ggr__sumario { display: none; }
-  .ggr__cartao { padding: 22px 20px 18px; }
-  .ggr__tempo-l { display: none; }
+  .ggr__grade { gap: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ggr__grade > li, .ggr__vazio, .ggr__busca-x { animation: none; }
-  .ggr__cartao, .ggr__barra, .ggr__seta, .ggr__seta svg, .ggr-cartao-move, .ggr-cartao-enter-active { transition: none; }
+  .ggr__barra, .ggr-cartao-move, .ggr-cartao-enter-active { transition: none; }
 }
 </style>

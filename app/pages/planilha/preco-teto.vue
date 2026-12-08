@@ -90,10 +90,12 @@ const sugestoesDoAzul = [
           <a class="ppt__arquivo" :href="PLANILHA_XLSX_PATH" download>
             <span class="ppt__arquivo-nome">preco-teto.xlsx</span>
             <span class="ppt__arquivo-nota">Fórmulas ativas. Células de entrada vazias e uma coluna de exemplo hipotético.</span>
+            <span class="ppt__arquivo-baixar nu-botao nu-botao--p nu-botao--contorno" aria-hidden="true">Baixar</span>
           </a>
           <a class="ppt__arquivo" :href="PLANILHA_CSV_PATH" download>
             <span class="ppt__arquivo-nome">preco-teto.csv</span>
             <span class="ppt__arquivo-nota">A mesma tabela. Se o Excel em português não calcular o CSV, use o .xlsx.</span>
+            <span class="ppt__arquivo-baixar nu-botao nu-botao--p nu-botao--contorno" aria-hidden="true">Baixar</span>
           </a>
         </div>
         <div class="ppt__prosa">
@@ -106,7 +108,7 @@ const sugestoesDoAzul = [
     </CalcPaginaAzul>
 
     <div class="cpa-corpo">
-      <div class="cpa-sanfonas">
+      <div class="cpa-sanfonas csf-lista">
     <CalcBand sanfona title="Bazin.">
           <CalcFormulaCard
             tone="white"
@@ -188,13 +190,17 @@ const sugestoesDoAzul = [
       </CalcPerguntas>
 
       <NuVejaTambem :links="vejaTambem" class="cpa-fim" />
+      <!-- o pé único (segunda passada, 08/12/2026): fio e a data da página -->
+      <footer class="cpa-pe">
+        <CalcMetaStrip :atualizado="PLANILHA_PRECO_TETO_ATUALIZADO" />
+      </footer>
     </div>
   </div>
 </template>
 
 <style scoped>
 /* ——— site novo (07/12/2026): o azul e o cartão encaixado ——— */
-.ppt__h2 { margin: 0; color: var(--nu-ink); font-size: 22px; font-weight: var(--nu-w-display); letter-spacing: -0.02em; }
+.ppt__h2 { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; }
 .ppt__dek { margin: 8px 0 0; max-width: 720px; color: var(--nu-gray); font-size: 15px; line-height: 1.55; }
 .ppt__azul-baixar { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 .ppt__azul-botao.naz-botao { height: 52px; padding: 0 24px; font-size: 16px; }
@@ -209,45 +215,35 @@ const sugestoesDoAzul = [
 .ppt :deep(.nph__sub) { overflow-wrap: anywhere; max-width: 100%; }
 .ppt__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; max-width: 720px; }
 .ppt__atalhos :deep(.nls) { margin: 0; max-width: 100%; }
+/* segunda passada (08/12/2026): os dois arquivos são duas linhas no painel, com o
+   fio entre elas e o "Baixar" de contorno à direita (eram dois painéis com borda) */
 .ppt__baixar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  max-width: 980px;
-  margin: clamp(24px, 3vw, 32px) auto 0;
-  min-width: 0;
+  display: flex; flex-direction: column; max-width: 980px; margin: 24px 0 0; min-width: 0;
+  padding: 4px 20px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
 }
 .ppt__arquivo {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  max-width: 100%;
-  /* repasse da identidade (07/12/2026): o painel creme dentro do cartão branco */
-  background: var(--nu-painel);
-  border-radius: var(--nu-r-cartao-p);
-  padding: 20px 22px;
-  box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
-  color: var(--nu-ink);
-  text-decoration: none;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'nome baixar' 'nota baixar';
+  align-items: center; gap: 2px 20px; min-width: 0; padding: 16px 0; color: var(--nu-ink); text-decoration: none;
 }
-.ppt__arquivo-nome {
-  color: var(--nu-blue-text);
-  font-size: clamp(18px, 1.5vw, 21px);
-  font-weight: var(--nu-w-forte);
-  letter-spacing: var(--nu-ls-titulo);
-  overflow-wrap: anywhere;
-}
-.ppt__arquivo-nota {
-  color: var(--nu-gray-3);
-  font-size: var(--nu-fs-md);
-  font-weight: var(--nu-w-texto);
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
+.ppt__arquivo + .ppt__arquivo { border-top: 1px solid var(--nu-painel-fio); }
+.ppt__arquivo:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: 8px; }
+.ppt__arquivo-nome { grid-area: nome; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); overflow-wrap: anywhere; }
+.ppt__arquivo-nota { grid-area: nota; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.45; overflow-wrap: anywhere; }
+.ppt__arquivo-baixar { grid-area: baixar; pointer-events: none; }
+@media (hover: hover) { .ppt__arquivo:hover .ppt__arquivo-baixar { background: var(--nu-row-hover); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno-hover); } }
+.ppt__prosa { margin-left: 0; margin-right: 0; }
+
+.ppt { background: var(--nu-page); overflow-wrap: anywhere; overflow-x: clip; max-width: 100%; min-width: 0; }
+.ppt :deep(.cfc),
+.ppt :deep(.cfc__formula),
+.ppt :deep(.cfc__desc) { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.ppt :deep(.nph__title),
+.ppt :deep(.nph__sub) { overflow-wrap: anywhere; max-width: 100%; }
+.ppt__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; max-width: 720px; }
+.ppt__atalhos :deep(.nls) { margin: 0; max-width: 100%; }
 .ppt__prosa {
   max-width: 72ch;
-  margin: clamp(24px, 3vw, 32px) auto 0;
+  margin: 20px 0 0;
   color: var(--nu-gray-3);
   font-size: var(--nu-fs-md);
   font-weight: var(--nu-w-texto);
@@ -263,7 +259,5 @@ const sugestoesDoAzul = [
   overflow-wrap: anywhere;
 }
 .ppt__faq { max-width: 760px; margin: clamp(24px, 3vw, 32px) auto 0; min-width: 0; }
-@media (min-width: 800px) {
-  .ppt__baixar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+
 </style>

@@ -171,9 +171,10 @@ usePageSeo({
   ],
 })
 
-// "Perguntar à IA" abre o painel do chat aqui mesmo (11/11/2026): a pergunta
-// mora no painel desde 02/11, e a /busca não é mais onde se conversa.
-const painel = useChatPainel()
+// Segunda passada (08/12/2026): o "Perguntar à IA" saiu (a conversa mora no
+// lançador do canto, identidade-nova §7c); as perguntas prontas vão para o painel.
+useChatDaPagina(() => ({ sugestoes: faqItems.value.slice(0, 3).map((f) => f.q) }))
+const continuar = computed(() => crossLinks.value.map((l) => ({ titulo: l.title, texto: l.desc, to: l.href })))
 
 // ————— estados da lista (robustez, 11/11/2026) —————
 // o esqueleto só enquanto a lista chega (navegação no cliente; o servidor manda a tabela pronta)
@@ -183,7 +184,6 @@ function tentarDeNovo() { void refreshNuxtData(`setor-${entry!.ptSlug}`) }
 
 // a tabela calma: as 10 maiores à mostra, as outras num toque (todas no HTML do servidor)
 const LISTA_VISIVEL = 10
-const listaAberta = ref(false)
 </script>
 
 <template>
@@ -210,7 +210,7 @@ const listaAberta = ref(false)
     </RankAzul>
 
     <!-- ============ Corpo (a tabela calma: 10 à mostra, as 50 no HTML) ============ -->
-    <section class="sts__body">
+    <section class="sts__body nu-secao--primeira">
       <header class="nu-secao__cabeca sts__toolbar">
         <div>
           <p class="nu-secao__rotulo">Ativos do setor</p>
@@ -221,7 +221,7 @@ const listaAberta = ref(false)
       <!-- a troca de estado entra num fade curto (o que sai, sai na hora) -->
       <Transition name="sts-troca">
         <!-- loading é sempre esqueleto (contrato da Aportou): a forma da tabela -->
-        <MercadoEsqueleto v-if="chegando" key="esqueleto" :colunas="3" rotulo="Carregando o setor" />
+        <NuTabelaCartao v-if="chegando" key="esqueleto" carregando :linhas-esqueleto="10" :colunas-esqueleto="5" />
         <MercadoEstado v-else-if="unavailable" key="erro" tipo="erro" titulo="Dados indisponíveis agora.">
           O conteúdo abaixo continua valendo.
           <template #acao><NuLinkSeta @click="tentarDeNovo">Tentar de novo</NuLinkSeta></template>
@@ -229,14 +229,12 @@ const listaAberta = ref(false)
         <MercadoEstado v-else-if="empty" key="vazio" titulo="Nenhum ativo com dados pra esse setor no momento.">
           <template #acao><NuLinkSeta to="/setor">Ver os outros setores</NuLinkSeta></template>
         </MercadoEstado>
-        <div v-else key="tabela" class="sts__lista" :class="{ 'sts__lista--curta': !listaAberta && rows.length > LISTA_VISIVEL }">
-          <RankTable id="sts-lista" :rows="rows" :columns="['change', 'marketCap']" primary="marketCap" />
-          <button
-            v-if="rows.length > LISTA_VISIVEL" type="button" class="nu-secao__mais sts__ver"
-            :aria-expanded="listaAberta" aria-controls="sts-lista" @click="listaAberta = !listaAberta"
-          >
-            {{ listaAberta ? `Ver só as ${LISTA_VISIVEL} maiores` : `Ver as ${rows.length} empresas` }}
-          </button>
+        <div v-else key="tabela" class="sts__lista">
+          <!-- o "Ver as N empresas" fica no pé do cartão (o RankTable com visiveis); as outras linhas seguem no HTML -->
+          <RankTable
+            id="sts-lista" :rows="rows" :columns="['change', 'marketCap']" primary="marketCap"
+            :visiveis="LISTA_VISIVEL" :rotulo-mais="`Ver as ${rows.length} empresas`" :rotulo-menos="`Ver só as ${LISTA_VISIVEL} maiores`"
+          />
         </div>
       </Transition>
 
@@ -263,25 +261,11 @@ const listaAberta = ref(false)
       </div>
     </CalcSplit>
 
-    <!-- ============ Ferramentas relacionadas ============ -->
-    <CalcBand tone="cream" title="Continue explorando">
-      <div v-revelar="{ alvo: 'filhos', passo: 60 }" class="sts__grid-cards">
-        <NuxtLink v-for="link in crossLinks" :key="link.href" :to="link.href" class="sts__card-link">
-          <h3 class="sts__card-link-title">{{ link.title }}</h3>
-          <p class="sts__card-link-desc">{{ link.desc }}</p>
-          <span class="sts__card-link-ir">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg></span>
-        </NuxtLink>
-      </div>
-    </CalcBand>
+    <!-- ============ Ferramentas relacionadas (segunda passada: o NuVejaTambem em grade) ============ -->
+    <NuVejaTambem forma="grade" titulo="Continue explorando" nivel="h2" tag="h3" :itens="continuar" />
 
-    <!-- ============ FAQ ============ -->
-    <CalcSplit tone="cream" wide>
-      <template #title>Perguntas frequentes sobre o setor {{ entry.name.toLowerCase() }}</template>
-      <template #left>
-        <NuBotaoSeta variante="carvao" tamanho="m" class="sts__pill" @click="painel.abrir()">Perguntar à IA</NuBotaoSeta>
-      </template>
-      <NuFaqAccordion :items="faqItems" surface="white" />
-    </CalcSplit>
+    <!-- ============ FAQ (NuSecaoFaq: o título, o cartão das perguntas e o FAQPage) ============ -->
+    <NuSecaoFaq :titulo="`Perguntas frequentes sobre o setor ${entry.name.toLowerCase()}`" :itens="faqItems" regua class="nu-secao--bloco" />
 
     <!-- ============ Fecho: o cartão branco com o botão azul (MercadoFecho) ============ -->
     <MercadoFecho
@@ -316,11 +300,9 @@ const listaAberta = ref(false)
 
 /* a lista: 10 linhas à mostra; o resto fica no HTML e abre no toque */
 .sts__lista { display: flex; flex-direction: column; gap: 8px; }
-.sts__lista--curta :deep(.rkt__row:nth-child(n+11)) { display: none; }
-.sts__ver { align-self: flex-start; }
 
 .sts__body {
-  padding: 40px var(--nu-coluna) 0;
+  padding: 0 var(--nu-coluna);
   display: flex; flex-direction: column; gap: 16px;
 }
 
@@ -344,35 +326,4 @@ const listaAberta = ref(false)
 }
 .sts__prose-link:hover { text-decoration-color: currentColor; }
 
-/* ——— ferramentas relacionadas: o cartão inteiro é o clique ——— */
-.sts__grid-cards {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 12px; margin-top: clamp(32px, 4vw, 48px);
-}
-.sts__card-link {
-  background: var(--nu-white); border-radius: var(--nu-r-cartao-g); padding: 24px 24px 20px; box-shadow: var(--nu-cartao-sombra);
-  display: flex; flex-direction: column; gap: 8px; -webkit-tap-highlight-color: transparent;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.sts__card-link:active { transform: scale(.995); transition-duration: var(--nu-dur-rapida); }
-.sts__card-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.sts__card-link-title { margin: 0; color: var(--nu-ink); font-size: 17px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-titulo); transition: color var(--nu-dur-rapida) var(--nu-ease-cor); }
-.sts__card-link-desc { margin: 0; color: var(--nu-gray-3); font-size: 14.5px; font-weight: var(--nu-w-texto); line-height: 1.5; }
-/* o "Abrir →" fala como o NuLinkSeta (o cartão já é o link) */
-.sts__card-link-ir {
-  display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 8px;
-  color: var(--nu-blue-text); font-size: 14.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto);
-}
-.sts__card-link-ir svg { width: 16px; height: 16px; flex: none; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
-@media (hover: hover) {
-  .sts__card-link:hover { transform: translateY(-2px); }
-  .sts__card-link:hover .sts__card-link-title { color: var(--nu-blue-text); }
-  .sts__card-link:hover .sts__card-link-ir svg { transform: translateX(3px); }
-}
-
-/* ——— a pílula da IA no FAQ ——— */
-.sts__pill { margin-top: 32px; }
-@media (prefers-reduced-motion: reduce) {
-  .sts__card-link:hover, .sts__card-link:active, .sts__card-link:hover .sts__card-link-ir svg { transform: none; }
-}
 </style>

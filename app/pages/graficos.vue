@@ -45,11 +45,12 @@ usePageSeo({
 <style scoped>
 /* repasse da identidade (07/12/2026): sem hex nem faixas alternadas; cada
    gráfico é um cartão branco na coluna da moldura */
-.gr { overflow-wrap: break-word; padding-bottom: 16px; }
+.gr { overflow-wrap: break-word; padding-bottom: var(--nu-respiro-pe); }
 .gr-aviso, .gr-vazio {
-  margin: 0; padding: 32px var(--nu-coluna) 0;
+  margin: 0; padding: calc(var(--nu-respiro-bloco) / 2) var(--nu-coluna) 0;
   color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-medio); line-height: 1.5;
 }
 .gr-vazio { padding-bottom: 72px; font-weight: var(--nu-w-texto); }
-.gr-banda { padding: 0 var(--nu-coluna); margin-top: 24px; }
+.gr-banda { padding: 0 var(--nu-coluna); margin-top: var(--nu-respiro-titulo); }
+.gr-banda + .gr-banda { margin-top: var(--nu-respiro-bloco); }
 </style>

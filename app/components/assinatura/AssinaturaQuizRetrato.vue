@@ -242,7 +242,7 @@ const rotuloDaFigura = computed(() => ({
 
 .aqr__barras { display: flex; align-items: flex-end; gap: 8px; }
 .aqr__barra-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 116px; }
-.aqr__barra { width: 100%; border-radius: 6px 6px 2px 2px; background: var(--nu-blue-soft); transform-origin: 50% 100%; animation: aqr-barra var(--nu-dur-lenta) var(--nu-ease-saida) backwards; }
+.aqr__barra { width: 100%; border-radius: var(--nu-r-tag-p) var(--nu-r-tag-p) 2px 2px; background: var(--nu-blue-soft); transform-origin: 50% 100%; animation: aqr-barra var(--nu-dur-lenta) var(--nu-ease-saida) backwards; }
 .aqr__barra--agora { background: var(--nu-blue); }
 .aqr__mes { color: var(--nu-placeholder); font-size: var(--nu-fs-xs); }
 @keyframes aqr-barra { from { transform: scaleY(0); } }
@@ -279,7 +279,7 @@ const rotuloDaFigura = computed(() => ({
 
 .aqr__aviso-col { width: 300px; flex: none; display: flex; flex-direction: column; gap: 10px; }
 .aqr__aviso-rotulo { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
-.aqr__aviso { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 18px; background: var(--nu-card); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.aqr__aviso { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--nu-r-cartao-p); background: var(--nu-card); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
 .aqr__aviso-icone { flex: none; }
 .aqr__aviso-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .aqr__aviso-topo { display: flex; justify-content: space-between; gap: 8px; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); }
@@ -298,7 +298,7 @@ const rotuloDaFigura = computed(() => ({
   .aqr__rotulo--pe { padding: 0; text-align: left; }
   .aqr__grande { font-size: 44px; }
   .aqr__barras { gap: 4px; }
-  .aqr__mes { font-size: 10px; }
+  .aqr__mes { font-size: 11px; }
   .aqr__lista-topo { font-size: var(--nu-fs-md); }
 }
 @media (prefers-reduced-motion: reduce) { .aqr__barra { animation: none; } }

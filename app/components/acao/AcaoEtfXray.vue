@@ -16,74 +16,72 @@
 // toda linha; os cartões de custo são o branco, sem subir (não são clicáveis);
 // as leituras são o NuSelo; "Ver a carteira completa" e a matriz abrem pelo
 // NuLinkSeta; cada banda entra com o v-revelar (não mais com nu-fade no mount).
+// Segunda passada (08/12/2026): o bloco mora numa sanfona do /asset. Sem faixa nem
+// respiro de faixa; o 1º H2 ("Dentro do ETF.") fica no HTML só para o leitor de tela
+// quando `embutido` (a sanfona já diz "Dentro do ETF"); a barra é a NuBarra com a
+// NuLegenda; a data da carteira é texto de meta (não chip); rótulos sem caixa alta.
 import type { AcaoEtfXrayVM, AcaoTag } from '~/types/acao'
 
-defineProps<{ ticker: string; xray: AcaoEtfXrayVM; eyebrow?: string }>()
+defineProps<{ ticker: string; xray: AcaoEtfXrayVM; eyebrow?: string; embutido?: boolean }>()
 
 const open = ref(false)
 const tomDoSelo = (v: AcaoTag['variant']) => (v === 'green' ? 'verde' : v === 'amber' ? 'ambar' : 'neutro')
 </script>
 
 <template>
-  <div>
-    <section v-contexto-chat="{ id: `etf-dentro:${ticker}`, tipo: 'grafico', rotulo: `Dentro do ${ticker}` }" class="axb axb--white">
+  <div class="axb-raiz" :class="{ 'axb-raiz--embutido': embutido }">
+    <section v-contexto-chat="{ id: `etf-dentro:${ticker}`, tipo: 'grafico', rotulo: `Dentro do ${ticker}` }" class="axb">
       <div class="axb__cols">
         <div v-revelar class="axb__left">
           <NuEyebrow v-if="eyebrow" como="p">{{ eyebrow }}</NuEyebrow>
-          <h2 class="axb__title">Dentro<br>do ETF.</h2>
+          <h2 class="axb__title" :class="{ 'nu-sr-only': embutido }">Dentro<br class="axb__quebra"> do ETF.</h2>
           <div class="axb__sub">{{ xray.subLine }}</div>
-          <div class="axb__badges">
-            <NuSelo tom="contorno">{{ xray.asOfLabel }}</NuSelo>
-            <NuSelo v-if="xray.stale" tom="ambar" ponto>Mais de 3 meses</NuSelo>
-          </div>
+          <p class="axb__meta">
+            {{ xray.asOfLabel }}
+            <NuSelo v-if="xray.stale" tom="ambar" tamanho="p" ponto>Mais de 3 meses</NuSelo>
+          </p>
         </div>
 
         <div v-revelar class="axb__content">
-          <div v-if="xray.compBar.length" class="axb__bar">
-            <span v-for="s in xray.compBar" :key="s.label" class="axb__bar-seg" :style="{ width: `${s.pct}%`, background: s.color }" />
-          </div>
-          <div v-if="xray.compBar.length" class="axb__legend">
-            <span v-for="s in xray.compBar" :key="s.label" class="axb__legend-item">
-              <span class="axb__legend-dot" :style="{ background: s.color }" />{{ s.label }} <b>{{ s.pctLabel }}</b>
-            </span>
-          </div>
+          <template v-if="xray.compBar.length">
+            <NuBarra :fatias="xray.compBar.map((s) => ({ valor: s.pct, cor: s.color, rotulo: s.label }))" :altura="10" />
+            <NuLegenda :itens="xray.compBar.map((s) => ({ rotulo: s.label, cor: s.color, valor: s.pctLabel }))" class="axb__legend" />
+          </template>
 
-          <div class="axb__rows">
-            <component
-              :is="h.ticker ? 'a' : 'div'"
-              v-for="h in xray.top"
-              :key="h.rank"
-              v-bind="h.ticker ? { href: `/asset/${h.ticker}` } : {}"
-              v-contexto-chat="h.ticker ? null : { id: `etf-posicao:${ticker}:${h.rank}`, tipo: 'posicao', rotulo: rotuloCurto(`${h.name} no ${ticker}`), texto: `${h.rank}º maior posição do ${ticker}: ${h.name}, ${h.pctLabel}` }"
-              class="axb__row"
-              :class="{ 'axb__row--link': h.ticker }"
-            >
-              <span class="axb__row-rank">{{ h.rank }}</span>
-              <span class="axb__row-name">
-                <b v-if="h.ticker">{{ h.ticker }}</b>
-                <span class="axb__row-sub">{{ h.name }}</span>
-              </span>
-              <span class="axb__row-bar"><span class="axb__row-fill" :style="{ width: `${(h.pct / Math.max(xray.top[0]?.pct ?? 1, 0.01)) * 100}%` }" /></span>
-              <span class="axb__row-pct">{{ h.pctLabel }}</span>
-              <span v-if="h.ticker" class="axb__go" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg>
-              </span>
-              <span v-else class="axb__go axb__go--vazio" aria-hidden="true" />
-            </component>
-          </div>
+          <ul class="axb__rows">
+            <li v-for="h in xray.top" :key="h.rank">
+              <component
+                :is="h.ticker ? 'a' : 'div'"
+                v-bind="h.ticker ? { href: `/asset/${h.ticker}` } : {}"
+                v-contexto-chat="h.ticker ? null : { id: `etf-posicao:${ticker}:${h.rank}`, tipo: 'posicao', rotulo: rotuloCurto(`${h.name} no ${ticker}`), texto: `${h.rank}º maior posição do ${ticker}: ${h.name}, ${h.pctLabel}` }"
+                class="axb__row"
+                :class="{ 'axb__row--link': h.ticker }"
+              >
+                <span class="axb__row-rank">{{ h.rank }}</span>
+                <span class="axb__row-name">
+                  <b v-if="h.ticker">{{ h.ticker }}</b>
+                  <span v-if="!h.ticker || h.name !== h.ticker" class="axb__row-sub">{{ h.name }}</span>
+                </span>
+                <NuBarra :valor="h.pct" :maximo="Math.max(xray.top[0]?.pct ?? 1, 0.01)" tom="azul" class="axb__row-bar" />
+                <span class="axb__row-pct">{{ h.pctLabel }}</span>
+                <svg v-if="h.ticker" class="axb__go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                <span v-else class="axb__go" aria-hidden="true" />
+              </component>
+            </li>
+          </ul>
 
           <div class="axb__foot">
             <span v-if="xray.moreCount > 0" class="axb__more-label">+ {{ xray.moreCount }} posições menores</span>
-            <NuLinkSeta @click="open = true">Ver a carteira completa</NuLinkSeta>
+            <button type="button" class="nu-secao__mais nu-secao__mais--p" @click="open = true">Ver a carteira completa</button>
           </div>
         </div>
       </div>
     </section>
 
-    <section v-if="xray.feeCards.length || xray.pageCorr.length" v-contexto-chat="{ id: `etf-custo:${ticker}`, tipo: 'grafico', rotulo: `Custo do ${ticker}` }" class="axb axb--cream">
+    <section v-if="xray.feeCards.length || xray.pageCorr.length" v-contexto-chat="{ id: `etf-custo:${ticker}`, tipo: 'grafico', rotulo: `Custo do ${ticker}` }" class="axb axb--custo">
       <div class="axb__cols">
         <div v-revelar class="axb__left">
-          <h2 class="axb__title">O custo e<br>o movimento.</h2>
+          <h2 class="axb__title">O custo e<br class="axb__quebra"> o movimento.</h2>
           <div class="axb__sub">A taxa que sai da cota todo dia, e o que o fundo realmente diversifica.</div>
         </div>
 
@@ -92,11 +90,11 @@ const tomDoSelo = (v: AcaoTag['variant']) => (v === 'green' ? 'verde' : v === 'a
             <div
               v-for="c in xray.feeCards" :key="c.label"
               v-contexto-chat="{ id: `etf-taxa:${ticker}:${c.label}`, tipo: 'grafico', rotulo: rotuloCurto(`${c.label} ${ticker}`), texto: [`${c.label} (${ticker}): ${c.value}`, c.tag?.text].filter(Boolean).join('\n') }"
-              class="axb__card"
+              class="nu-cartao-b nu-cartao-b--p axb__card"
             >
               <div class="axb__card-label">{{ c.label }}</div>
               <div class="axb__card-value">{{ c.value }}</div>
-              <NuSelo v-if="c.tag" :tom="tomDoSelo(c.tag.variant)" class="axb__card-selo">{{ c.tag.text }}</NuSelo>
+              <NuSelo v-if="c.tag" :tom="tomDoSelo(c.tag.variant)" tamanho="p" class="axb__card-selo">{{ c.tag.text }}</NuSelo>
               <div v-if="c.label.startsWith('Em 10 anos')" class="axb__card-note">só de taxa, sem juros compostos</div>
             </div>
           </div>
@@ -120,7 +118,7 @@ const tomDoSelo = (v: AcaoTag['variant']) => (v === 'green' ? 'verde' : v === 'a
                 <NuSelo :tom="tomDoSelo(r.tag.variant)" tamanho="p" class="axb__corr-selo">{{ r.tag.text }}</NuSelo>
               </div>
             </div>
-            <p class="axb__mais"><NuLinkSeta @click="open = true">Matriz completa e exposição por setor</NuLinkSeta></p>
+            <p class="axb__mais"><button type="button" class="nu-secao__mais nu-secao__mais--p" @click="open = true">Matriz completa e exposição por setor</button></p>
           </template>
         </div>
       </div>
@@ -131,88 +129,71 @@ const tomDoSelo = (v: AcaoTag['variant']) => (v === 'green' ? 'verde' : v === 'a
 </template>
 
 <style scoped>
-/* a mesma coluna de 1240px do resto da página do ativo */
-.axb { padding: clamp(72px, 8vw, 128px) var(--nu-coluna); }
-/* Aportou: não existe faixa branca de ponta a ponta. A 1ª banda é o creme da
-   página; a 2ª, a faixa quente (branco é só o cartão) */
-.axb--white { background: var(--nu-page); }
-.axb--cream { background: var(--nu-band); }
-.axb__cols { display: flex; gap: clamp(32px, 5vw, 80px); align-items: flex-start; flex-wrap: wrap; }
-.axb__left { flex: 1 1 300px; min-width: min(280px, 100%); display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
-/* o eyebrow e o título a 16px; o título e o texto de apoio, a 16 também */
-.axb__title {
-  margin: 0; color: var(--nu-ink); font-size: clamp(38px, 4.8vw, 58px);
-  font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02;
-}
-.axb__sub { color: var(--nu-gray-3); font-size: clamp(16px, 1.4vw, 18px); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.5; }
-.axb__badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.axb__content { flex: 1.35 1 420px; min-width: min(340px, 100%); }
+/* segunda passada (08/12/2026): sem faixa (o bloco mora na coluna da página ou numa
+   sanfona), título de bloco numa linha (20/600), as linhas com o fio da base, os
+   cartões de custo no cartão pequeno, rótulos em 15/600 sem caixa alta */
+.axb { padding: var(--nu-respiro-bloco) var(--nu-coluna); }
+.axb-raiz--embutido .axb { padding: 8px 0 32px; }
+.axb-raiz--embutido .axb--custo { padding-top: 32px; border-top: 1px solid var(--nu-cartao-fio); }
+.axb__cols { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 24px 64px; align-items: start; }
+.axb__left { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; min-width: 0; }
+.axb__title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.axb__quebra { display: none; }
+.axb__sub { color: var(--nu-gray); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.5; }
+.axb__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0; color: var(--nu-gray); font-size: 13px; }
+.axb__content { min-width: 0; }
+.axb__legend { margin-top: 12px; }
 
-.axb__bar { display: flex; height: 26px; border-radius: 15px; overflow: hidden; gap: 4px; }
-.axb__bar-seg { height: 100%; border-radius: 5px; }
-.axb__legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; }
-.axb__legend-item { display: inline-flex; align-items: center; gap: 8px; color: var(--nu-gray-2); font-size: 13.5px; font-weight: var(--nu-w-texto); }
-.axb__legend-item b { color: var(--nu-ink); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
-.axb__legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-
-.axb__rows { position: relative; isolation: isolate; margin-top: 16px; }
+.axb__rows { list-style: none; margin: 16px 0 0; padding: 0; position: relative; isolation: isolate; border-bottom: 1px solid var(--nu-cartao-fio); }
 .axb__row {
-  position: relative; display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px 0; border-top: 1px solid var(--nu-line-2);
-  text-decoration: none; -webkit-tap-highlight-color: transparent;
+  position: relative; display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px 0; border-top: 1px solid var(--nu-cartao-fio);
+  color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent;
 }
-/* a linha que leva ao ativo acende inteira (um fundo que vaza um pouco da coluna); a seta fica cobalto e anda */
 .axb__row--link::before {
-  content: ''; position: absolute; inset: 3px -10px; z-index: -1; border-radius: var(--nu-r-tag); background: var(--nu-cream-2);
-  opacity: 0; transition: opacity var(--nu-dur-media) var(--nu-ease-cor), background-color var(--nu-dur-rapida) var(--nu-ease-cor);
+  content: ''; position: absolute; inset: 2px -8px; z-index: -1; border-radius: 12px; background: var(--nu-row-hover);
+  opacity: 0; transition: opacity var(--nu-dur-media) var(--nu-ease-cor);
 }
 .axb__row--link:hover::before, .axb__row--link:focus-visible::before { opacity: 1; }
-.axb__row--link:active::before { background: var(--nu-line-2); }
 .axb__row--link:hover .axb__row-name b { color: var(--nu-blue-text); }
 .axb__row--link:focus-visible { outline: none; }
-.axb__row--link:focus-visible::before { box-shadow: 0 0 0 3px var(--nu-blue); }
-.axb__row-rank { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); width: 22px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.axb__row--link:focus-visible::before { outline: 3px solid var(--nu-blue); }
+.axb__row-rank { width: 20px; flex-shrink: 0; color: var(--nu-gray); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
 .axb__row-name { flex: 1.1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
-.axb__row-name b { color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); transition: color var(--nu-dur-media) var(--nu-ease-cor); }
-.axb__row-sub { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.axb__row-bar { flex: 1; height: 6px; background: var(--nu-line-2); border-radius: var(--nu-r-pill); overflow: hidden; min-width: 70px; }
-.axb__row-fill { display: block; height: 100%; background: var(--nu-blue); border-radius: var(--nu-r-pill); }
-.axb__row-pct { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); min-width: 60px; text-align: right; font-variant-numeric: tabular-nums; }
-/* a seta discreta: diz que a linha abre o ativo sem pintar a coluna de azul */
-.axb__go {
-  width: 24px; height: 24px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--nu-gray);
-  transition: color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--nu-ease-saida);
-}
-.axb__row--link:hover .axb__go, .axb__row--link:focus-visible .axb__go { color: var(--nu-blue-text); transform: translateX(3px); }
+.axb__row-name b { color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); transition: color var(--nu-dur-media) var(--nu-ease-cor); }
+.axb__row-sub { color: var(--nu-gray); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.axb__row-bar { flex: 1; min-width: 70px; }
+.axb__row-pct { min-width: 60px; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); text-align: right; font-variant-numeric: tabular-nums; }
+.axb__go { width: 16px; flex-shrink: 0; color: var(--nu-gray); transition: color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--nu-ease-saida); }
+.axb__row--link:hover .axb__go, .axb__row--link:focus-visible .axb__go { color: var(--nu-blue-text); transform: translateX(2px); }
 
-.axb__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; flex-wrap: wrap; font-size: var(--nu-fs-sm); }
-.axb__more-label { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
-.axb__mais { margin: 16px 0 0; font-size: var(--nu-fs-sm); }
+.axb__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 4px; flex-wrap: wrap; }
+.axb__more-label { color: var(--nu-gray); font-size: 14px; }
+.axb__mais { margin: 4px 0 0; }
 
-/* os cartões de custo: o branco sobre a faixa; não são clicáveis, então não sobem */
-.axb__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; }
-.axb__card { background: var(--nu-white); border-radius: var(--nu-r-panel); padding: 24px; box-shadow: var(--nu-shadow-branco); }
-.axb__card-label { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
-.axb__card-value { color: var(--nu-ink); font-size: clamp(26px, 2.4vw, 34px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); margin-top: 12px; font-variant-numeric: tabular-nums; }
-.axb__card-selo { margin-top: 12px; }
-.axb__card-note { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); margin-top: 12px; }
+.axb__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 12px; }
+.axb__card { padding: 20px; display: flex; flex-direction: column; align-items: flex-start; }
+.axb__card-label { color: var(--nu-gray); font-size: 14px; }
+.axb__card-value { margin-top: 6px; color: var(--nu-ink); font-size: 28px; font-weight: var(--nu-w-texto); letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.axb__card-selo { margin-top: 10px; }
+.axb__card-note { margin-top: 8px; color: var(--nu-gray); font-size: 13px; }
 
-.axb__lbl { color: var(--nu-ink); font-size: 13px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; margin-top: 32px; }
-.axb__note { color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); line-height: 1.55; margin: 12px 0 0; max-width: 620px; }
+.axb__lbl { margin-top: 32px; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); }
+.axb__note { margin: 12px 0 0; max-width: 620px; color: var(--nu-gray); font-size: 13.5px; line-height: 1.55; }
 
 .axb__corr { margin-top: 8px; }
-.axb__corr-row { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 8px 0; border-top: 1px solid var(--nu-line-2); }
-.axb__corr-sym { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); width: 74px; flex-shrink: 0; }
-.axb__corr-selo { flex: none; min-width: 112px; justify-content: center; }
-.axb__corr-track { position: relative; flex: 1; height: 10px; background: var(--nu-line-2); border-radius: var(--nu-r-pill); }
-.axb__corr-mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: var(--nu-sand); border-radius: 1px; }
+.axb__corr-row { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 8px 0; border-top: 1px solid var(--nu-cartao-fio); }
+.axb__corr-sym { width: 74px; flex-shrink: 0; color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); }
+.axb__corr-selo { flex: none; }
+.axb__corr-track { position: relative; flex: 1; height: 6px; background: var(--nu-painel-fio); border-radius: var(--nu-r-pill); }
+.axb__corr-mid { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; background: var(--nu-sand); border-radius: 1px; }
 .axb__corr-fill { position: absolute; top: 0; bottom: 0; background: var(--nu-green); border-radius: var(--nu-r-pill); }
 .axb__corr-fill--neg { background: var(--nu-red); }
-.axb__corr-val { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
+.axb__corr-val { width: 48px; color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); text-align: right; font-variant-numeric: tabular-nums; }
 .axb__corr-val--neg { color: var(--nu-red-text); }
 
-@media (max-width: 700px) {
+@media (max-width: 1023px) {
+  .axb__cols { grid-template-columns: minmax(0, 1fr); }
   .axb__row-bar { min-width: 46px; }
-  .axb__corr-selo { min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .axb__row--link::before, .axb__go, .axb__row-name b { transition: none; }
