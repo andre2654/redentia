@@ -13,7 +13,7 @@ import {
 } from '~/content/seo/acoes-dividendos'
 import { spISODate } from '~/utils/format'
 
-definePageMeta({ azul: true, conversaPropria: true })
+definePageMeta({ azul: true })
 import {
   passaNoFiltro,
   resultadoVazio,
@@ -109,7 +109,7 @@ const faixasDy = [
         { to: '/calculadora/ir-dividendos-jcp', rotulo: 'IR sobre dividendos e JCP' },
         { to: '/ranking/maiores-dividend-yield', rotulo: 'Ranking de dividend yield' },
       ]"
-      :conversa="{ exemplos: ['Quais ações pagaram em mais meses?', 'DY alto é sempre bom?'], sugestoes: [{ texto: 'O que é dividend yield?', icone: 'rankings' }, { texto: 'Quando sai o próximo provento?', icone: 'calendario' }] }"
+      :perguntas="['Quais ações pagaram em mais meses?', 'O que é dividend yield?', 'Quando sai o próximo provento?']"
     />
 
     <CalcBand tone="white" title="Ranking por dividend yield de 12 meses">

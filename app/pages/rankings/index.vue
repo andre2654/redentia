@@ -6,7 +6,7 @@
 // Desenho novo (R1Rankings, 07/12/2026): o mesmo desenho das páginas de
 // ranking. O topo azul traz a maior nota do Aportou Score e a régua das 50
 // notas; o seletor (links de verdade) com o filtro de classe ao lado; o
-// Aportou Score na tabela calma (dez linhas, as 50 no HTML); a conversa; e os
+// Aportou Score na tabela calma (dez linhas, as 50 no HTML); e os
 // rankings por tema, em cartões que são links. As prévias de três linhas por
 // cartão saíram: chegavam só depois de rolar (IntersectionObserver), fora do
 // HTML do servidor; o nome e a descrição de cada ranking ficaram.
@@ -14,7 +14,7 @@ import type { RankingClasse, RankingMeta, RankingRowApi } from '~/types/rankings
 import { RANKINGS, RANKING_TEMAS } from '~/content/rankings/registry'
 import { nomeDaEmpresa } from '~/utils/nomeB3'
 
-definePageMeta({ azul: true, conversaPropria: true })
+definePageMeta({ azul: true })
 
 const route = useRoute()
 const router = useRouter()
@@ -153,6 +153,8 @@ const contexto = computed(() => ({
     texto: `Rankings da B3. Aportou Score: ${linhas.value.slice(0, 10).map((l, i) => `${i + 1}º ${l.ticker} ${l.valor}`).join('; ')}.`,
   },
 }))
+// a conversa mora no lançador do canto (ChatCanto): os rankings vão junto quando ela abre
+useChatDaPagina(() => ({ contexto: contexto.value, sugestoes: ['O que é o Aportou Score?', 'Quais ações pagam mais proventos?'] }))
 </script>
 
 <template>
@@ -192,11 +194,6 @@ const contexto = computed(() => ({
         </template>
       </RankCalma>
 
-      <NuConversa
-        class="rkh__conversa" variante="linha" :contexto="contexto" placeholder="Pergunte sobre os rankings"
-        :exemplos="['Pergunte sobre os rankings', 'Quais ações pagam mais proventos?']"
-        :sugestoes="[{ texto: 'O que é o Aportou Score?' }]"
-      />
 
       <!-- ============ os rankings, por tema ============ -->
       <section class="rkh__grid-wrap" aria-label="Todos os rankings, por tema">
@@ -254,7 +251,6 @@ const contexto = computed(() => ({
 .rkh__corpo { display: flex; flex-direction: column; padding: 28px var(--nu-coluna) clamp(56px, 6vw, 80px); }
 .rkh__lead { margin: 20px 0 0; max-width: 72ch; font-size: 16px; line-height: 1.55; color: var(--nu-gray); }
 .rkh__lista { margin-top: 16px; }
-.rkh__conversa { margin-top: 28px; }
 
 /* o cabeçalho do cartão do score */
 .rkh__spot { display: flex; flex-direction: column; gap: 2px; padding: 14px 0; min-width: 0; }

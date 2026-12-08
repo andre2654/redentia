@@ -18,7 +18,6 @@ import { symbolShape } from '~/utils/tickerClass'
 // NuAzul e põem a própria caixa de conversa
 definePageMeta({
   azul: true,
-  conversaPropria: true,
   middleware: [
     (to) => {
       const raw = String(to.params.metodo ?? '')

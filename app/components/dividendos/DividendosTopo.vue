@@ -4,10 +4,10 @@
 // (07/12/2026): a trilha e os botões na linha de cima, o H1 da página (o
 // mesmo texto de antes), o número da página quando há um número de verdade
 // (as ações do ranking, as que pagaram em 10 meses, a retenção do JCP) e,
-// ao lado, o subtítulo e os atalhos de antes em pílulas brancas. Logo
-// abaixo, a caixa de conversa encaixada. Quem usa declara
-// definePageMeta({ azul: true, conversaPropria: true }).
-defineProps<{
+// ao lado, o subtítulo e os atalhos de antes em pílulas brancas. Quem usa
+// declara definePageMeta({ azul: true }). A conversa mora no lançador do canto
+// (ChatCanto, 08/12/2026): as perguntas da página vão para o vazio do painel.
+const props = defineProps<{
   rotulo: string
   trilha: { rotulo: string, to?: string }[]
   titulo: string
@@ -15,15 +15,18 @@ defineProps<{
   /** o número grande, já formatado; sem ele o H1 sobe de tamanho */
   numero?: { valor: string, sufixo?: string, legenda: string } | null
   atalhos?: { to: string, rotulo: string }[]
-  conversa: { exemplos: string[], sugestoes: { texto: string, icone?: 'calendario' | 'mercado' | 'rankings' | 'calculadoras' | 'guias' }[] }
+  /** as perguntas prontas do painel da conversa (até três) */
+  perguntas: string[]
 }>()
+
+useChatDaPagina(() => ({ sugestoes: props.perguntas }))
 
 const { perfil } = useMoldura()
 </script>
 
 <template>
   <div>
-    <NuAzul :rotulo="rotulo" topo-no-celular>
+    <NuAzul :rotulo="rotulo" :encaixe="false" topo-no-celular>
       <template #linha-topo>
         <nav aria-label="Você está em" class="dto__trilha">
           <template v-for="(p, i) in trilha" :key="p.rotulo">
@@ -56,9 +59,6 @@ const { perfil } = useMoldura()
         </div>
       </div>
     </NuAzul>
-    <div class="dto__conversa">
-      <NuConversa encaixada :contexto="{ rotulo: 'Esta página', icone: 'mercado' }" :exemplos="conversa.exemplos" :sugestoes="conversa.sugestoes" />
-    </div>
   </div>
 </template>
 
@@ -84,7 +84,6 @@ const { perfil } = useMoldura()
 }
 .dto__atalho:hover { background: var(--nu-white); color: var(--nu-ink); }
 .dto__atalho:focus-visible { outline: 3px solid var(--nu-white); outline-offset: 2px; }
-.dto__conversa { padding: 0 var(--nu-coluna); }
 @media (max-width: 1023px) {
   .dto__trilha { font-size: 13px; }
   .dto__h1 { margin-top: 10px; font-size: 14px; }

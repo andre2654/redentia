@@ -13,7 +13,7 @@
 import { parseMesAgenda, pathDoMes, type PaginaMes } from '~/utils/agendaDividendos'
 import { topoDaAgenda } from '~/utils/agendaVisual'
 
-definePageMeta({ azul: true, conversaPropria: true })
+definePageMeta({ azul: true })
 
 const route = useRoute()
 const raw = String(route.params.mes ?? '')
@@ -76,11 +76,14 @@ function ordemDoSlug(slug: string): number {
   return a ? a.ano * 12 + a.mes : 0
 }
 
-const exemplos = computed(() => [
-  pagina.value.exemplo ? `Quando a ${pagina.value.exemplo.ticker === 'PETR4' ? 'Petrobras' : pagina.value.exemplo.ticker} paga o próximo provento` : 'Quem paga dividendos nesta semana',
-  `Quais fundos pagam em ${pagina.value.nome}?`,
-  'O que muda entre data com e data ex?',
-])
+// a conversa mora no lançador do canto (ChatCanto): a agenda vai junto quando ela abre
+useChatDaPagina(() => ({
+  sugestoes: [
+    pagina.value.exemplo ? `Quando a ${pagina.value.exemplo.ticker === 'PETR4' ? 'Petrobras' : pagina.value.exemplo.ticker} paga o próximo provento?` : 'Quem paga dividendos nesta semana?',
+    `Quais fundos pagam em ${pagina.value.nome}?`,
+    'O que é a data com?',
+  ],
+}))
 
 const veja = [
   { to: '/acoes-que-pagam-dividendos', titulo: 'Ações que pagam dividendos', texto: 'Último pagamento e meses com provento.' },
@@ -107,14 +110,6 @@ const sobreAberto = ref(false)
       :meses="meses"
       :topo="topo"
     />
-    <div class="agm__conversa">
-      <NuConversa
-        encaixada
-        :contexto="{ rotulo: 'Esta agenda', icone: 'mercado' }"
-        :exemplos="exemplos"
-        :sugestoes="[{ texto: 'O que é a data com?', icone: 'calendario' }, { texto: `Quais fundos pagam em ${pagina.nome}?`, icone: 'mercado' }]"
-      />
-    </div>
 
     <div class="agm__miolo">
       <AgendaLista :dias="pagina.dias" :contagens="pagina.contagens" :hoje="pagina.hoje" :nome="pagina.nome" :ano="pagina.ano" :path="pagina.path" />
@@ -151,7 +146,8 @@ const sobreAberto = ref(false)
       </div>
     </div>
 
-    <div class="agm__fixo">
+    <!-- preso no pé no celular: o lançador da conversa (ChatCanto) sobe acima dele -->
+    <div class="agm__fixo" data-preso-no-pe>
       <button type="button" class="nu-botao nu-botao--m nu-botao--largo" @click="gestos.pedir('resumo', '/avisos')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z" /><path d="M10 20.5a2.2 2.2 0 0 0 4 0" /></svg>
         Receber o resumo diário
@@ -161,7 +157,6 @@ const sobreAberto = ref(false)
 </template>
 
 <style scoped>
-.agm__conversa { padding: 0 var(--nu-coluna); }
 .agm__miolo { display: flex; flex-direction: column; padding: 28px var(--nu-coluna) 0; }
 .agm__bloco { margin-top: 64px; }
 .agm__fim { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }

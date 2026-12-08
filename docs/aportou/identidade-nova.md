@@ -129,13 +129,13 @@ Páginas de artigo (um guia, um verbete, uma tese, a metodologia, os textos lega
 
 Depois do azul, o primeiro bloco tem respiro (48 a 72px, ou o `--nu-respiro-secao` das seções). A página que usa um topo azul declara `definePageMeta({ azul: true })`.
 
-## 7c. A conversa de reserva
+## 7c. A conversa: caixa encaixada só no Início e na Carteira, lançador no canto no resto (08/12/2026)
 
-A `NuConversa` de uma linha que a moldura põe no fim das páginas sem conversa própria segue `temConversaDeReserva()` (utils/moldura.ts): aparece nas páginas de conteúdo; não aparece no login, no `/assinar`, na `/busca`, na `/conta`, na `/avisos` e nos textos legais (termos, privacidade, cookies). Fica sempre depois do último bloco, com o respiro de seção em cima (não encosta no "Veja também" nem no fecho) e antes do rodapé.
+A caixa de conversa em linha saiu de todas as páginas (rankings, agenda e dividendos, ativo, preço teto e calculadoras, quanto rende, Tesouro, teses, guias) e a conversa de reserva saiu da moldura. No Início e na Carteira a `NuConversa encaixada` continua no azul; no resto a conversa é o lançador do canto (`ChatCanto`): a pílula branca "Pergunte à Aportou" (bolinha no celular) que cresce até o painel, cede o canto à janelinha do ativo e transforma a janelinha no painel no "Perguntar sobre X". Não escreva caixa de conversa nem título "Ficou com dúvida? Pergunte." numa página: registre o que ela oferece com `useChatDaPagina` (moldura-nova.md, seção 4, tem a regra, as medidas e a coreografia). Botão preso no pé da página leva `data-preso-no-pe` (o lançador sobe acima dele).
 
 ## 8. Movimento
 
-O de sempre (`--nu-ease-saida`, `--nu-dur-media`): hover em 280ms, apertar em 160ms. Entradas do azul e da conversa com as classes `.nu-t4-*` e `.nu-cv-*` (moldura-nova.md). Nada anda com `prefers-reduced-motion`.
+O de sempre (`--nu-ease-saida`, `--nu-dur-media`): hover em 280ms, apertar em 160ms. Entradas do azul e da conversa com as classes `.nu-t4-*` e `.nu-cv-*` (moldura-nova.md). O lançador, o painel e a janelinha do ativo são uma família só: crescem do canto inferior direito, só com `transform` e `opacity` (moldura-nova.md, seção 4). Nada anda com `prefers-reduced-motion` (no máximo um fade curto).
 
 ## 9. Arquivos de base (só o agente de base edita)
 

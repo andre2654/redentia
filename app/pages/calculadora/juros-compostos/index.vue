@@ -169,7 +169,7 @@ const veja = linksVejaTambem({ pagina: 'juros' })
 // Site novo (07/12/2026, ZPrecoTeto/C5Calc): o total vai grande no topo azul,
 // a conta encaixada na borda, a conversa logo abaixo; os textos longos em
 // sanfonas fechadas com os mesmos H2 (o texto inteiro segue no HTML).
-definePageMeta({ azul: true, conversaPropria: true })
+definePageMeta({ azul: true })
 
 usePageSeo({
   title: 'Calculadora de juros compostos com aporte mensal',

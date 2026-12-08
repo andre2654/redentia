@@ -215,7 +215,7 @@ const scenarios: Record<string, ScenarioConfig> = {
 // remount por cenário (key = fullPath): SEO, FAQPage e seed sempre frescos
 // mesmo em navegação client-side entre cenários irmãos.
 // Site novo (07/12/2026): o mesmo desenho da calculadora-mãe (CalcPaginaAzul).
-definePageMeta({ key: (route) => route.fullPath, azul: true, conversaPropria: true })
+definePageMeta({ key: (route) => route.fullPath, azul: true })
 
 const route = useRoute()
 const slug = String(route.params.scenario || '')

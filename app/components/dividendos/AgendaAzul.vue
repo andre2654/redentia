@@ -22,7 +22,7 @@ const fmt = new Intl.NumberFormat('pt-BR')
 </script>
 
 <template>
-  <NuAzul :rotulo="rotulo" topo-no-celular>
+  <NuAzul :rotulo="rotulo" :encaixe="false" topo-no-celular>
     <template #linha-topo>
       <nav aria-label="Você está em" class="aga__trilha">
         <template v-for="(p, i) in trilha" :key="p.rotulo">

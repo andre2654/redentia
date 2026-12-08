@@ -114,7 +114,6 @@ const sugestoesDoAzul = [
     <CalcPaginaAzul
       section-id="por-mes" :trilha="trilha" :numero="numeroDoAzul"
       :pergunta="perguntaDoAzul" :contexto="contextoDoAzul" :sugestoes="sugestoesDoAzul"
-      titulo-conversa="Ficou com dúvida sobre a simulação? Pergunte."
     >
       <template #h1>Quanto rende {{ entrada.nome }}.</template>
       <template #apoio>Renda fixa · {{ `Simulação de ${entrada.nome} com a taxa de hoje do Banco Central, no CDI, na poupança e no Tesouro Selic.` }}</template>

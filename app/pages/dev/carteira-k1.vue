@@ -16,7 +16,6 @@ import K1Carteira from '~/components/carteira/k1/K1Carteira.vue'
 
 definePageMeta({
   azul: true,
-  conversaPropria: true,
   middleware: [() => {
     if (!import.meta.dev) return abortNavigation(createError({ statusCode: 404, statusMessage: 'Página não encontrada' }))
   }],

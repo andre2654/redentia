@@ -1,19 +1,18 @@
 <script setup lang="ts">
 /**
  * NuConversa: a caixa de conversa nova (T5Conversa, n_T5chat, 07/12/2026).
- * Substitui a barra flutuante (ChatBarra): mora DENTRO da página, onde a página
- * a põe. Um campo centrado e mais estreito, com o texto em cima e, embaixo,
+ * Substitui a barra flutuante (ChatBarra). Desde 08/12/2026 mora só no Início e
+ * na Carteira (encaixada no azul) e na /conversa; nas outras páginas a conversa
+ * é o lançador do canto (ChatCanto), e a variante de uma linha saiu.
+ * Um campo centrado e mais estreito, com o texto em cima e, embaixo,
  * anexar, o seletor de contexto ("Minha carteira" só para quem assina),
  * "Continuar no WhatsApp" e o enviar, que acende com texto e vira parar
  * enquanto a resposta chega. Embaixo da caixa, as sugestões com a logo do ativo.
  *
  *   <NuAzul …/>
  *   <NuConversa encaixada />                                  (Início: encaixada na borda de baixo do azul)
- *   <NuConversa variante="linha" :contexto="{ rotulo: 'Este ranking', icone: 'rankings' }"
- *               :exemplos="['Pergunte sobre este ranking', 'DY alto é sempre bom?']" />   (R1Rankings)
  *
  * Props
- *   variante    caixa (padrão: duas linhas, 820px no máximo) | linha (uma linha só, 56px, ocupa a largura)
  *   encaixada   sobe sobre a borda de baixo do NuAzul (o NuAzul reserva o pé com `encaixe`)
  *   largura     a largura máxima da caixa em px (padrão 820; o T5 pede de 616 a 768 nas telas sem azul)
  *   contexto    o que a página oferece no seletor: { rotulo, icone?, ticker?, chat? }. `chat` é o
@@ -21,15 +20,14 @@
  *   placeholder o texto do campo vazio (padrão: "Pergunte sobre o seu dinheiro" para quem
  *               assina, "Pergunte à Aportou" para os outros)
  *   exemplos    frases que trocam sozinhas no campo vazio (o cv-swap do quadro); a 1ª é a de repouso
- *   sugestoes   { texto, ticker?, icone? }[] embaixo (caixa) ou ao lado (linha); false tira.
+ *   sugestoes   { texto, ticker?, icone? }[] embaixo da caixa; false tira.
  *               Padrão: as da rota (sugestoesDaRota), com a logo do ativo quando há ticker
  *   whatsapp    mostra o "Continuar no WhatsApp" (padrão true)
  *   valor       o texto do campo (v-model:valor). Sem v-model, :valor só põe um texto
  *               inicial; com v-model a página acompanha o que a pessoa escreve (a
  *               preço teto escreve a pergunta do resultado depois de montar)
- *   sugestoesNoCelular  pilha (uma por linha, A1Ativo_cel, ZPrecoTeto_cel) | fileira
- *               (uma linha que rola, ZHomeLogada_cel, D1Dividendos_cel). Padrão: fileira
- *               na encaixada, pilha no resto
+ *   No celular as sugestões da encaixada são uma fileira que rola de lado
+ *   (ZHomeLogada_cel); a solta as empilha, uma por linha
  *
  * Enviar segue o contrato do chat (useChatPainel.perguntar): sem conta, a folha
  * de conta com a pergunta guardada; conta sem assinatura, o quiz (ChatPainel);
@@ -51,7 +49,6 @@ export interface ContextoDaConversa {
 export interface SugestaoDaConversa { texto: string; ticker?: string; icone?: 'calendario' | IconeDaMoldura }
 
 const props = withDefaults(defineProps<{
-  variante?: 'caixa' | 'linha'
   encaixada?: boolean
   largura?: number
   contexto?: ContextoDaConversa | null
@@ -59,11 +56,10 @@ const props = withDefaults(defineProps<{
   exemplos?: string[]
   sugestoes?: SugestaoDaConversa[] | false
   whatsapp?: boolean
-  sugestoesNoCelular?: 'pilha' | 'fileira'
-}>(), { variante: 'caixa', encaixada: false, largura: 820, contexto: null, placeholder: undefined, exemplos: () => [], sugestoes: undefined, whatsapp: true, sugestoesNoCelular: undefined })
+}>(), { encaixada: false, largura: 820, contexto: null, placeholder: undefined, exemplos: () => [], sugestoes: undefined, whatsapp: true })
 /** o texto do campo: v-model:valor (ou :valor, só o texto inicial) */
 const texto = defineModel<string>('valor', { default: '' })
-const pilha = computed(() => (props.sugestoesNoCelular ?? (props.encaixada ? 'fileira' : 'pilha')) === 'pilha')
+const pilha = computed(() => !props.encaixada)
 
 const route = useRoute()
 const painel = useChatPainel()
@@ -136,13 +132,13 @@ onBeforeUnmount(() => { if (import.meta.client) document.removeEventListener('cl
 const listaDeSugestoes = computed<SugestaoDaConversa[]>(() => {
   if (props.sugestoes === false) return []
   const base = props.sugestoes ?? sugestoesDaRota(route.path).map((s) => ({ texto: s, ticker: tickerNoTexto(s) ?? undefined }))
-  return base.slice(0, props.variante === 'linha' ? 1 : 3)
+  return base.slice(0, 3)
 })
 </script>
 
 <template>
   <div
-    ref="raiz" class="ncv" :class="[`ncv--${variante}`, { 'ncv--encaixada': encaixada, 'ncv--foco': focado, 'ncv--viva': focado || !!texto.trim(), 'ncv--pilha': pilha }]"
+    ref="raiz" class="ncv" :class="[{ 'ncv--encaixada': encaixada, 'ncv--foco': focado, 'ncv--viva': focado || !!texto.trim(), 'ncv--pilha': pilha }]"
     :style="{ '--ncv-largura': `${largura}px` }"
   >
     <div class="ncv__lugar nu-t4-in" style="animation-delay: .35s">
@@ -222,8 +218,7 @@ const listaDeSugestoes = computed<SugestaoDaConversa[]>(() => {
 <style scoped>
 .ncv { position: relative; z-index: 2; }
 .ncv--encaixada { margin-top: -56px; }
-.ncv--caixa .ncv__lugar { width: min(var(--ncv-largura), 100%); margin: 0 auto; }
-.ncv__lugar { position: relative; }
+.ncv__lugar { position: relative; width: min(var(--ncv-largura), 100%); margin: 0 auto; }
 /* o brilho colorido por baixo só acende em foco ou com texto (T5Conversa, estados
    02 e 03); em repouso (01) a caixa tem só o fio e a sombra, e o pé fica branco */
 .ncv:not(.ncv--viva) .ncv__brilho { display: none; }
@@ -328,26 +323,6 @@ const listaDeSugestoes = computed<SugestaoDaConversa[]>(() => {
 .ncv__sug:hover { border-color: var(--nu-line); box-shadow: var(--nu-cartao-sombra); transform: translateY(-1px); }
 .ncv__sug:active { transform: scale(.98); }
 
-/* ——— a variante de uma linha (R1Rankings): 56px, ocupa a largura, as sugestões ao lado ——— */
-.ncv--linha { display: flex; align-items: center; gap: 10px; }
-.ncv--linha .ncv__lugar { flex: 1; min-width: 0; }
-.ncv--linha .ncv__brilho { left: 80px; right: 80px; top: 26px; }
-.ncv--linha .ncv__anel { border-radius: 29px; box-shadow: var(--nu-conversa-sombra-linha); }
-.ncv--foco.ncv--linha .ncv__anel { box-shadow: var(--nu-conversa-foco), var(--nu-conversa-sombra-linha); }
-.ncv--linha .ncv__miolo { height: 56px; border-radius: 28px; padding: 0 8px 0 10px; flex-direction: row; align-items: center; gap: 10px; }
-.ncv--linha .ncv__texto { order: 2; flex: 1; min-width: 0; height: 24px; padding-left: 4px; }
-.ncv--linha .ncv__campo, .ncv--linha .ncv__troca { height: 24px; font-size: 15px; }
-.ncv--linha .ncv__troca { left: 4px; }
-.ncv--linha .ncv__troca-fila { height: 96px; }
-.ncv--linha .ncv__troca-fila span { height: 24px; line-height: 24px; }
-.ncv--linha .ncv__barra { display: contents; }
-.ncv--linha .ncv__esq { order: 1; }
-.ncv--linha .ncv__dir { order: 3; gap: 8px; }
-.ncv--linha .ncv__zap { width: 36px; height: 36px; padding: 0; justify-content: center; }
-.ncv--linha .ncv__zap-bola { background: transparent; }
-.ncv--linha .ncv__zap-txt { display: none; }
-.ncv--linha .ncv__sugs { margin-top: 0; flex: none; }
-
 /* ——— celular ——— */
 @media (max-width: 1023px) {
   .ncv--encaixada { margin-top: -36px; }
@@ -365,14 +340,9 @@ const listaDeSugestoes = computed<SugestaoDaConversa[]>(() => {
   .ncv__enviar { width: 44px; height: 44px; }
   .ncv__sugs { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; margin: 16px -20px 0; padding: 0 20px 4px; scrollbar-width: none; }
   .ncv__sug { height: 44px; border-radius: 16px; font-size: 15px; }
-  /* a pilha dos _cel (A1Ativo, ZPrecoTeto): uma por linha, do tamanho do texto, sem passar da coluna */
+  /* a pilha da caixa solta (a /conversa): uma por linha, do tamanho do texto, sem passar da coluna */
   .ncv--pilha .ncv__sugs { flex-direction: column; align-items: flex-start; overflow: visible; margin: 14px 0 0; padding: 0; gap: 10px; }
   .ncv--pilha .ncv__sug { max-width: 100%; height: auto; min-height: 44px; padding-block: 8px; white-space: normal; text-align: left; line-height: 1.3; }
-  .ncv--linha { flex-direction: column; align-items: stretch; }
-  .ncv--linha .ncv__miolo { height: 56px; padding: 0 6px 0 8px; }
-  .ncv--linha .ncv__mais { width: 36px; height: 36px; }
-  .ncv--linha .ncv__contexto { display: none; }
-  .ncv--linha .ncv__sugs { margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ncv__anel, .ncv__redondo, .ncv__contexto, .ncv__zap, .ncv__enviar, .ncv__sug { transition: none; }

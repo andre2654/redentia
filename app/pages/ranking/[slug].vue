@@ -6,7 +6,7 @@
 // Desenho novo (R1Rankings e R1Rankings_cel, 07/12/2026): o topo azul com o
 // número do 1º e a régua dos papéis (RankAzul), o seletor que navega entre as
 // páginas de verdade (RankSeletor), a tabela calma de dez linhas com "Ver os
-// 50" (RankCalma, as 50 no HTML do servidor), a caixa de conversa, "Como o
+// 50" (RankCalma, as 50 no HTML do servidor), "Como o
 // ranking é calculado" (RankComo), as perguntas e os rankings irmãos.
 //
 // DECISÃO DO DONO (07/12/2026): o desenho corta o texto, a página não. O
@@ -23,7 +23,7 @@ import type { LinhaCalma } from '~/utils/rankingCalmo'
 import { RANKINGS } from '~/content/rankings/registry'
 import { nomeDaEmpresa } from '~/utils/nomeB3'
 
-definePageMeta({ azul: true, conversaPropria: true })
+definePageMeta({ azul: true })
 
 // type guards da união RankingParagraph (string | h3 | ul | link-prefixado)
 const isH3 = (p: RankingParagraph): p is { h3: string } => typeof p === 'object' && 'h3' in p
@@ -253,15 +253,14 @@ const contextoDaConversa = computed(() => ({
     rota: `/ranking/${slug}`,
   },
 }))
-const exemplos = computed(() => [
-  'Pergunte sobre este ranking',
-  ...(primeiro.value ? [`Por que ${primeiro.value.nome} está em 1º?`] : []),
-  ...(copy.faqItems[1] ? [copy.faqItems[1].q] : []),
-].slice(0, 3))
-const sugestoes = computed(() => {
-  const q = copy.faqItems[1]?.q ?? copy.faqItems[0]?.q
-  return q ? [{ texto: q }] : false as const
-})
+// a conversa mora no lançador do canto (ChatCanto): o ranking vai junto quando ela abre
+useChatDaPagina(() => ({
+  contexto: contextoDaConversa.value,
+  sugestoes: [
+    ...(primeiro.value ? [`Por que ${primeiro.value.nome} está em 1º?`] : []),
+    ...[copy.faqItems[1]?.q ?? copy.faqItems[0]?.q].filter((q): q is string => !!q),
+  ],
+}))
 
 // ————— os irmãos —————
 const mesmoTema = Object.values(RANKINGS).filter((m) => m.tema === meta.tema).map((m) => m.slug)
@@ -336,11 +335,6 @@ const temSobre = !!copy.answerFirst
         </p>
       </div>
 
-      <!-- ============ a conversa, em uma linha, com uma sugestão ao lado ============ -->
-      <NuConversa
-        class="rks__conversa" variante="linha" :contexto="contextoDaConversa"
-        :exemplos="exemplos" :sugestoes="sugestoes" placeholder="Pergunte sobre este ranking"
-      />
 
       <!-- ============ como a conta é feita ============ -->
       <RankComo
@@ -419,11 +413,10 @@ const temSobre = !!copy.answerFirst
 
 <style scoped>
 /* o corpo do quadro: a coluna de 1080, 28px do azul ao seletor, 16 até a
-   tabela, 28 até a conversa e 76 entre os blocos */
+   tabela e 76 entre os blocos (a conversa mora no lançador do canto) */
 .rks { background: var(--nu-page); }
 .rks__corpo { display: flex; flex-direction: column; padding: 28px var(--nu-coluna) clamp(56px, 6vw, 80px); }
 .rks__lista { margin-top: 16px; display: flex; flex-direction: column; gap: 16px; }
-.rks__conversa { margin-top: 28px; }
 .rks__bloco { margin-top: 76px; }
 .rks__seguir { margin: 0; font-size: 16px; }
 .rks-troca-enter-active { animation: nu-surgir var(--nu-dur-media) var(--nu-ease-cor); }

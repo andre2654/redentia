@@ -68,9 +68,18 @@ if (data.value) {
   })
 }
 
-// site novo (07/12/2026): o topo azul e a conversa da própria página (o
-// definePageMeta com azul e conversaPropria mora no [metodo].vue)
+// site novo (07/12/2026): o topo azul (o definePageMeta com azul mora no
+// [metodo].vue). A conversa mora no lançador do canto (ChatCanto, 08/12/2026):
+// a pergunta escrita a partir do teto entra no campo do painel quando ele abre.
 const { perfil } = useMoldura()
+useChatDaPagina(() => {
+  const v = view.value
+  return {
+    contexto: { rotulo: v.ticker, ticker: v.ticker },
+    sugestoes: [`De onde vêm os proventos de ${v.ticker}?`, `E se ${v.ticker} pagar menos no ano que vem?`],
+    rascunho: perguntaDoTeto(v.ticker, v.preco, v.consenso, brl(v.consenso)),
+  }
+})
 
 const brl = (n: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(n)
 
@@ -155,14 +164,6 @@ const metodos = computed(() => {
       />
     </section>
 
-    <div class="ptt__conversa">
-      <p class="ptt__conversa-titulo">Ficou com dúvida sobre o teto? Pergunte.</p>
-      <NuConversa
-        :largura="820" :contexto="{ rotulo: view.ticker, ticker: view.ticker }"
-        :exemplos="[perguntaDoTeto(view.ticker, view.preco, view.consenso, brl(view.consenso))]"
-        :sugestoes="[{ texto: `De onde vêm os proventos de ${view.ticker}?`, ticker: view.ticker }, { texto: `E se ${view.ticker} pagar menos no ano que vem?`, ticker: view.ticker }]"
-      />
-    </div>
 
     <section v-if="view.tabela.length" class="ptt__table-sec">
       <h2 class="ptt__h2">Preço teto de {{ view.ticker }} para DY de 4% a 12%</h2>
@@ -268,8 +269,6 @@ section.ptt__azul.naz { padding-bottom: 136px; }
   /* os painéis de dentro (alerta, newsletter, acompanhar, conectar) no creme do canvas */
   --nu-cream: var(--nu-painel);
 }
-.ptt__conversa { padding: 30px var(--nu-coluna) 24px; }
-.ptt__conversa-titulo { margin: 0 0 18px; text-align: center; color: var(--nu-ink); font-size: 22px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; }
 @media (max-width: 1023px) {
   section.ptt__azul.naz { padding-bottom: 72px; }
   .ptt__h1 { margin-top: 10px; font-size: 14px; }
@@ -277,8 +276,7 @@ section.ptt__azul.naz { padding-bottom: 136px; }
   .ptt__big { font-size: 22px; }
   .ptt__lado { width: 100%; }
   .ptt__nums { margin-top: -56px; padding: 20px 20px 22px; border-radius: 20px; }
-  .ptt__conversa-titulo { text-align: left; font-size: 20px; }
-}
+  }
 
 /* os quatro métodos numa régua só (sem cartão creme): nome, conta e valor,
    separados por fios; o valor em 24px/500, o número que se lê primeiro */

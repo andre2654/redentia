@@ -74,7 +74,8 @@ test('no pregão: o índice e quem mais mexeu nele, o lado do dia primeiro', () 
 
 test('a /conversa: noindex, a caixa da página, e o painel não se desenha nela', () => {
   const pagina = ler('app/pages/conversa.vue')
-  assert.match(pagina, /definePageMeta\(\{ conversaPropria: true \}\)/)
+  // a tela cheia não tem o lançador do canto (temLancadorDaConversa)
+  assert.doesNotMatch(pagina, /conversaPropria/)
   assert.match(pagina, /robots: 'noindex, nofollow'/)
   assert.match(pagina, /<ChatTela \/>/)
   const tela = ler('app/components/chat/ChatTela.vue')

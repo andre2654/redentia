@@ -17,7 +17,6 @@ import type { NuChatMsg } from '~/composables/useNuChat'
 import type { CartaoDeAtivo } from '~/types/chat-pecas'
 
 definePageMeta({
-  conversaPropria: true,
   middleware: [() => {
     if (!import.meta.dev) return abortNavigation(createError({ statusCode: 404, statusMessage: 'Página não encontrada' }))
   }],

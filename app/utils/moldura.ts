@@ -90,20 +90,24 @@ export function itemAceso(path: string, item: ItemDaMoldura): boolean {
 }
 
 /**
- * A conversa de reserva (a NuConversa de uma linha que a moldura põe no fim das
- * páginas que não têm a própria). A regra (07/12/2026, fecho do repasse):
- *  - aparece nas páginas de conteúdo, onde uma pergunta sobre o que se leu faz
- *    sentido (calculadoras, guias, glossário, mercado, notícias, teses...);
- *  - NÃO aparece onde a pessoa está fazendo outra coisa: entrar, assinar, buscar
- *    (a regra da barra antiga), as preferências da conta (/conta, /avisos) e os
- *    textos legais (termos, privacidade, cookies);
- *  - mora sempre no mesmo lugar: depois do último bloco da página, com o respiro
- *    de seção em cima (não encosta no "Veja também" nem no fecho, para não ler
- *    como mais um convite deles) e antes do rodapé (layouts/default.vue).
+ * O lançador da conversa no canto (ChatCanto, 08/12/2026). O dono: "nessas
+ * telas que não são a carteira nem o início o chat fique sempre no canto
+ * inferior direito". A regra:
+ *  - o Início (`/`) e a Carteira têm a caixa encaixada no azul: sem lançador
+ *    (a /dev/carteira-k1 é a carteira de mentira, a mesma regra);
+ *  - a /conversa é a conversa em tela cheia e a /busca já é a pergunta;
+ *  - onde a pessoa está fazendo outra coisa, nada boia por cima: entrar,
+ *    assinar, as preferências da conta (/conta, /avisos) e os textos legais
+ *    (termos, privacidade, cookies);
+ *  - no resto (rankings, ativo, calculadoras, guias, teses, mercado...), sim.
+ * O quiz aberto e a folha de conta aberta também tiram o lançador (isso é
+ * estado, não rota: quem olha é o ChatCanto).
  */
-export function temConversaDeReserva(path: string): boolean {
+export function temLancadorDaConversa(path: string): boolean {
   const p = path.replace(/\/+$/, '') || '/'
-  if (p === '/login' || p === '/busca' || p === '/assinar' || p.startsWith('/assinar/')) return false
+  if (p === '/' || p === '/carteira' || p.startsWith('/carteira/') || p === '/dev/carteira-k1') return false
+  if (p === '/conversa' || p === '/dev/conversa' || p === '/busca') return false
+  if (p === '/login' || p === '/assinar' || p.startsWith('/assinar/')) return false
   if (p === '/conta' || p.startsWith('/conta/') || p === '/avisos') return false
   return !/^\/institucional\/(terms|privacy|cookies)$/.test(p)
 }

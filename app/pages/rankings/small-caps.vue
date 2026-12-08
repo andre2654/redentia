@@ -4,7 +4,7 @@
 //
 // Desenho novo (R1Rankings, 07/12/2026): o topo azul com quantas ações passam
 // no corte e a régua do valor de mercado delas, o seletor, a tabela calma
-// (dez linhas e "Ver os 50", todas no HTML), a conversa, "Como a lista é
+// (dez linhas e "Ver os 50", todas no HTML), "Como a lista é
 // feita", as perguntas e os irmãos. O texto de antes continua: o subtítulo e o
 // critério em "Como", a fonte no pé da tabela, os atalhos e a lista de cada
 // ação (RecorteLista, com dividendos e quanto rende) nas sanfonas do fim.
@@ -20,7 +20,7 @@ import {
   SMALL_CAPS_TITLE,
 } from '~/content/seo/rankings-small-caps'
 
-definePageMeta({ azul: true, conversaPropria: true })
+definePageMeta({ azul: true })
 
 const { data: lista, pending } = await useAsyncData('rankings-small-caps', async () => {
   try {
@@ -106,6 +106,11 @@ const contexto = computed(() => ({
     texto: `Small caps (valor de mercado abaixo de R$ 2 bilhões): ${linhas.value.slice(0, 10).map((l, i) => `${i + 1}º ${l.ticker} ${l.valor}`).join('; ')}.`,
   },
 }))
+// a conversa mora no lançador do canto (ChatCanto): a lista vai junto quando ela abre
+useChatDaPagina(() => ({
+  contexto: contexto.value,
+  sugestoes: [...(primeiro.value ? [`O que faz ${primeiro.value.nome}?`] : []), ...(SMALL_CAPS_FAQ[0] ? [SMALL_CAPS_FAQ[0].q] : [])],
+}))
 const irmaos = irmaosDoRanking('small-caps')
 </script>
 
@@ -137,11 +142,6 @@ const irmaos = irmaosDoRanking('small-caps')
         <p>O valor de mercado deste recorte não está disponível agora.</p>
       </section>
 
-      <NuConversa
-        class="rksm__conversa" variante="linha" :contexto="contexto" placeholder="Pergunte sobre estas empresas"
-        :exemplos="['Pergunte sobre estas empresas', ...(primeiro ? [`O que faz ${primeiro.nome}?`] : [])]"
-        :sugestoes="SMALL_CAPS_FAQ[0] ? [{ texto: SMALL_CAPS_FAQ[0].q }] : false"
-      />
 
       <RankComo
         class="rksm__bloco" titulo="Como a lista é feita"
@@ -181,7 +181,6 @@ const irmaos = irmaosDoRanking('small-caps')
 .rksm__h2 { margin: 0; padding: 14px 0; font-size: 17px; font-weight: var(--nu-w-forte); letter-spacing: -0.01em; line-height: 1.3; color: var(--nu-ink); }
 .rksm__vazio { padding: 8px 24px 20px; background: var(--nu-white); border-radius: 20px; box-shadow: var(--nu-cartao-sombra); }
 .rksm__vazio p { margin: 0; color: var(--nu-gray); font-size: 15px; line-height: 1.55; }
-.rksm__conversa { margin-top: 28px; }
 .rksm__bloco { margin-top: 76px; }
 .rksm__mais-titulo { margin-bottom: var(--nu-respiro-titulo); }
 .rksm__mais-cartao :deep(.rsf__corpo > p) { margin: 0 0 4px; }

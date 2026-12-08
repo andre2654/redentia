@@ -3,8 +3,9 @@
 // modelo é a preço teto refeita (ZPrecoTeto, C5Calc, FCalc): o topo azul com a
 // trilha, o H1 de sempre pequeno e o RESULTADO da conta como número gigante; o
 // cartão da conta encaixado sobre a borda do azul ("a conta à esquerda e o
-// resultado grande", n_f_FCalc); logo abaixo, a caixa de conversa com a
-// pergunta já escrita a partir do resultado (n_num_calc, item 3).
+// resultado grande", n_f_FCalc). A conversa mora no lançador do canto
+// (ChatCanto, 08/12/2026): a pergunta escrita a partir do resultado entra no
+// campo do painel quando ele abre, e a conta vai anexada (useChatDaPagina).
 //
 // Tem os mesmos slots do CalcConta (o cartão de antes), para cada calculadora
 // trocar uma peça pela outra sem mexer na conta:
@@ -40,14 +41,12 @@ const props = withDefaults(defineProps<{
   /** o que vai junto da pergunta no seletor ("Esta conta") */
   contexto?: ContextoDaConversa | null
   sugestoes?: SugestaoDaConversa[]
-  tituloConversa?: string
   sectionId?: string
   /** compatível com o CalcConta: o fundo é sempre o creme da página */
   bg?: 'white' | 'cream'
 }>(), {
   contexto: null,
   sugestoes: undefined,
-  tituloConversa: 'Ficou com dúvida sobre a conta? Pergunte.',
   sectionId: undefined,
   bg: undefined,
 })
@@ -63,19 +62,15 @@ const partes = computed(() => {
 })
 const rotuloDoNumero = computed(() => (props.numero ? `${props.numero.legenda} ${props.numero.valor}${props.numero.unidade ?? ''}` : ''))
 
-/* ——— a conversa, logo abaixo da conta ———
-   A pergunta entra no campo depois de montar (o HTML do servidor leva a mesma
-   pergunta como exemplo do campo vazio) e acompanha a conta enquanto a pessoa
-   não escreveu outra coisa: o mesmo jeito da preço teto. */
-const textoDaConversa = ref('')
-let escrita = ''
-onMounted(() => {
-  watch(() => props.pergunta, (q) => {
-    if (textoDaConversa.value && textoDaConversa.value !== escrita) return
-    textoDaConversa.value = q
-    escrita = q
-  }, { immediate: true })
-})
+/* ——— a conversa (o lançador do canto) ———
+   A pergunta escrita a partir do resultado vai para o campo do painel quando ele
+   abre (sem enviar, e só se o campo estiver vazio); a conta vai anexada e as
+   perguntas prontas aparecem no vazio. Acompanha a conta: o registro é um getter. */
+useChatDaPagina(() => ({
+  contexto: props.contexto,
+  sugestoes: props.sugestoes ?? [],
+  rascunho: props.pergunta,
+}))
 </script>
 
 <template>
@@ -131,23 +126,13 @@ onMounted(() => {
         <div v-if="$slots.premissas" class="cpa__premissas"><slot name="premissas" /></div>
         <div v-if="$slots.depois" class="cpa__depois"><slot name="depois" /></div>
       </section>
-
-      <!-- ============ A conversa, com a pergunta já escrita a partir do resultado ============ -->
-      <div class="cpa__conversa">
-        <p class="cpa__conversa-titulo">{{ tituloConversa }}</p>
-        <p class="cpa__conversa-sub">A Aportou explica a conta, aqui ou no WhatsApp. Sem criar conta.</p>
-        <NuConversa
-          v-model:valor="textoDaConversa" :largura="820" :contexto="contexto"
-          :exemplos="[pergunta]" :sugestoes="sugestoes"
-        />
-      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
 /* Medidas da preço teto (ZPrecoTeto/C5Calc, 1440): o pé do azul alto para o
-   cartão subir 96px, raio 24, a conversa de 820 logo abaixo. */
+   cartão subir 96px, raio 24. */
 section.cpa__azul.naz { padding-bottom: 136px; }
 .cpa__trilha :deep(.ntr__link), .cpa__trilha :deep(.ntr__aqui) { min-height: 40px; color: var(--nu-azul-apoio); font-size: 14px; font-weight: var(--nu-w-texto); }
 .cpa__trilha :deep(.ntr__aqui) { color: var(--nu-white); }
@@ -200,10 +185,6 @@ section.cpa__azul.naz { padding-bottom: 136px; }
 .cpa__premissas { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--nu-line-2); }
 .cpa__depois { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--nu-line-2); }
 
-/* a conversa logo abaixo da conta */
-.cpa__conversa { margin-top: 44px; }
-.cpa__conversa-titulo { margin: 0; text-align: center; color: var(--nu-ink); font-size: 22px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; }
-.cpa__conversa-sub { margin: 6px 0 18px; text-align: center; color: var(--nu-gray); font-size: 14.5px; font-weight: var(--nu-w-texto); }
 
 @media (max-width: 1180px) {
   .cpa__grade { grid-template-columns: minmax(0, 1fr); gap: 18px; }
@@ -226,15 +207,12 @@ section.cpa__azul.naz { padding-bottom: 136px; }
   .cpa__frase :deep(.cfr) { font-size: 22px; line-height: 1.7; }
   .cpa__topo { align-self: flex-end; }
   .cpa__grafico { padding: 10px 10px 6px; }
-  .cpa__conversa { margin-top: 32px; }
-  .cpa__conversa-titulo, .cpa__conversa-sub { text-align: left; }
-  .cpa__conversa-titulo { font-size: 20px; }
 }
 </style>
 
 <style>
 /* ——— O corpo das calculadoras no desenho novo (fora do escopo: as páginas usam) ———
-   Depois da conta e da conversa: os cenários e listas à vista, os textos longos
+   Depois da conta: os cenários e listas à vista, os textos longos
    em sanfonas fechadas (CalcBand/CalcSplit com `sanfona`, os mesmos H2), as
    perguntas no cartão branco, as outras calculadoras e o pé com a fonte.
    As medidas são as da preço teto (ptz__*). */

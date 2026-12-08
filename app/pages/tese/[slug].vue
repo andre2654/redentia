@@ -74,13 +74,16 @@ const { following, pending, toggle: acompanhar } = useThesisFollow(() => slug)
 
 // "Perguntar à IA": abre o painel do chat com a tese anexada, sem pergunta
 const painel = useChatPainel()
-function perguntar(pergunta?: string) {
+const anexoDaTese = computed(() => {
   const t = tese.value
-  const anexo = [{
+  return {
     id: `tese:${slug}`, tipo: 'tese' as const, rotulo: rotuloCurto(`Tese · ${t.title}`),
     texto: [`Tese ${t.title}: ${t.hero.subtitle}`, t.hero.convBadge, t.hero.sinceBadge, t.hero.ativosBadge].filter(Boolean).join('\n'),
     rota: `/tese/${slug}`,
-  }]
+  }
+})
+function perguntar(pergunta?: string) {
+  const anexo = [anexoDaTese.value]
   // a pergunta pronta passa pelos portões de sempre (sem conta → folha de conta com a pergunta guardada)
   if (pergunta) painel.perguntar(pergunta, anexo)
   else painel.abrir(undefined, anexo)
@@ -94,6 +97,8 @@ const ultimoEstudo = computed(() => {
   return { data: s.dateBadge, titulo: isAuthenticated.value ? s.title || null : null }
 })
 const perguntasProntas = ['O que mudou na última revisão desta tese?', 'O que pode dar errado nesta tese?']
+// o lançador da conversa no canto (ChatCanto, 08/12/2026): a tese vai anexada e as perguntas prontas no vazio do painel
+useChatDaPagina(() => ({ contexto: { rotulo: 'Esta tese', icone: 'teses', chat: anexoDaTese.value }, sugestoes: perguntasProntas }))
 
 // os três vereditos (título e corpo separados); no seed do design, que não os
 // traz, saem dos bullets de sempre

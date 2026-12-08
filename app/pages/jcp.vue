@@ -17,7 +17,7 @@ import {
 } from '~/content/jcp'
 import { NOTA_CVM } from '~/utils/agendaDividendos'
 
-definePageMeta({ azul: true, conversaPropria: true })
+definePageMeta({ azul: true })
 import { FONTE_PAGADORES_JCP, respostaVaziaPagadores, type RespostaPagadoresJcp } from '~/utils/jcpPagadores'
 
 const { data } = await useAsyncData('jcp-pagadores', () =>
@@ -56,7 +56,7 @@ usePageSeo({
       :titulo="JCP_H1"
       :subtitulo="JCP_LEAD"
       :numero="{ valor: '17,5', sufixo: '%', legenda: 'de IR na fonte sobre o JCP, desde 2026' }"
-      :conversa="{ exemplos: ['Qual a diferença entre JCP e dividendo?', 'Como declarar JCP no IR?'], sugestoes: [{ texto: 'O que é JCP?', icone: 'guias' }, { texto: 'Quem paga JCP este mês?', icone: 'calendario' }] }"
+      :perguntas="['Qual a diferença entre JCP e dividendo?', 'O que é JCP?', 'Quem paga JCP este mês?']"
     />
 
     <CalcBand tone="cream" title="O que é.">

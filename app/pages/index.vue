@@ -24,7 +24,7 @@ import { websiteInicio } from '~/utils/json-ld'
 
 // a moldura nova (07/12/2026): o Início abre com o bloco azul e põe a própria
 // caixa de conversa (HomeAzul); ver docs/aportou/moldura-nova.md
-definePageMeta({ azul: true, conversaPropria: true })
+definePageMeta({ azul: true })
 
 const siteOrigin = useSiteOrigin()
 // O @id da Organization nasce de public.siteUrl (app.vue). Em produção

@@ -5,6 +5,11 @@
 // (NuConversa), por useChatPainel().abrir(pergunta) de qualquer tela e pelos
 // deep-links `?pergunta=` (abre com a pergunta) e `?chat=1` (só abre).
 //
+// Fora do Início e da Carteira (08/12/2026) o painel nasce do lançador do canto
+// (ChatCanto): a pílula cresce até ele e o conteúdo entra depois da forma; as
+// sugestões do vazio, o chip do campo, o contexto anexado e a pergunta
+// pré-escrita vêm do que a página registrou (useChatDaPagina).
+//
 // A conversa nova (X1ChatPainel, 07/12/2026): é UMA conversa em dois tamanhos.
 // O painel fica solto da borda, por cima da página, sem tirar a pessoa de onde
 // está (a página não encolhe mais). Em cima, a marca, o título da conversa,
@@ -54,7 +59,18 @@ let focoAntes: HTMLElement | null = null
 const naTelaCheia = computed(() => route.path.replace(/\/+$/, '') === '/conversa')
 const visivel = computed(() => aberto.value && !naTelaCheia.value)
 
-const sugestoes = computed(() => sugestoesDaRota(route.path).slice(0, 3))
+/* o que a página oferece à conversa (useChatDaPagina): as perguntas prontas do
+   vazio e o chip do campo. Sem registro, as da rota. */
+const daPagina = computed(() => chatDaPaginaAtual())
+const sugestoes = computed(() => {
+  const s = sugestoesDaPagina(daPagina.value)
+  return s.length ? s : sugestoesDaRota(route.path).slice(0, 3)
+})
+/* fora do Início e da Carteira o painel nasce do lançador do canto (ChatCanto) ou
+   da janelinha do ativo: a forma cresce até o tamanho do painel e o conteúdo
+   entra depois dela (só opacidade). Sem isso, a entrada de sempre (desliza). */
+const cantoAtivo = useState<boolean>('nu:chat-canto:ativo', () => false)
+const entrada = computed(() => (cantoAtivo.value || painel.origem.value ? 'cpn-morfo' : 'cpn'))
 const vazio = computed(() => messages.value.length === 0 && !streaming.value && !loadingSessionId.value)
 const loginHref = computed(() => `/login?redirect=${encodeURIComponent(route.fullPath)}`)
 const dica = computed(() => (contextos.value.length >= MAX_CONTEXTOS
@@ -74,6 +90,8 @@ watch(() => perfil.value === 'assinante' && aberto.value, (a) => { if (a) ensure
 const contextoDoCampo = computed(() => {
   const t = tickerDaPagina.value
   if (t) return { rotulo: t, ticker: t }
+  const c = daPagina.value.contexto
+  if (c) return { rotulo: c.rotulo, ticker: c.ticker, icone: c.icone }
   if (perfil.value === 'assinante') return { rotulo: 'Minha carteira', bancos: connections.value.slice(0, 3).map((c) => siglaDaInstituicao(c.institution_name)), icone: 'carteira' as const }
   return { rotulo: 'Mercado', icone: 'mercado' as const }
 })
@@ -161,7 +179,9 @@ watch([aberto, () => painel.pendente.value, naTelaCheia], ([a, p, cheia]) => {
 watch([aberto, () => painel.rascunho.value], ([a, r]) => {
   if (!import.meta.client || !a || !r) return
   painel.rascunho.value = null
-  texto.value = r
+  // a pergunta pré-escrita da página (soSeVazio) não passa por cima do que a pessoa escreveu
+  if (r.soSeVazio && texto.value.trim()) return
+  texto.value = r.texto
   nextTick(() => composer.value?.focar())
 }, { immediate: true })
 
@@ -314,7 +334,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Transition name="cpn">
+  <Transition :name="entrada">
     <aside
       v-if="visivel" class="cpn" :class="{ 'cpn--atras': !!assinatura.gate.value, 'cpn--folha': folha }"
       aria-label="Conversa com a Aportou"
@@ -458,6 +478,13 @@ onBeforeUnmount(() => {
 .cpn-leave-active { transition: transform var(--nu-dur-media) var(--nu-ease-cor), opacity var(--nu-dur-media) var(--nu-ease-cor); }
 .cpn-enter-from, .cpn-leave-to { transform: translateX(24px); opacity: 0; }
 
+/* nascendo do lançador (ChatCanto): a forma faz o caminho; o conteúdo só aparece
+   quando ela está chegando (180ms, ChatCanto ENTRA) e some antes de ela voltar.
+   Só opacidade. */
+.cpn-morfo-enter-active { transition: opacity 170ms var(--nu-ease-cor) 180ms; }
+.cpn-morfo-leave-active { transition: opacity 110ms var(--nu-ease-cor); }
+.cpn-morfo-enter-from, .cpn-morfo-leave-to { opacity: 0; }
+
 @media (max-width: 759px) {
   /* a folha de tela cheia, na área visível: com o teclado aberto, a caixa fica logo acima dele (useChatTeclado) */
   .cpn { inset: auto 0; top: var(--chat-vv-topo, 0px); height: var(--chat-vv-alto, 100dvh); width: 100%; border-radius: 0; box-shadow: none; }
@@ -470,7 +497,7 @@ onBeforeUnmount(() => {
   .cpn-enter-from, .cpn-leave-to { transform: translateY(40px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cpn-enter-active, .cpn-leave-active { transition: opacity var(--nu-dur-rapida) var(--nu-ease-cor); }
+  .cpn-enter-active, .cpn-leave-active, .cpn-morfo-enter-active, .cpn-morfo-leave-active { transition: opacity var(--nu-dur-rapida) var(--nu-ease-cor); }
   .cpn-enter-from, .cpn-leave-to { transform: none; }
 }
 </style>

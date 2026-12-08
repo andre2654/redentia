@@ -34,7 +34,6 @@ const TICKER_RE = /^[A-Z][A-Z0-9]{3}\d{1,2}$/
 
 definePageMeta({
   azul: true,
-  conversaPropria: true,
   middleware: [
     (to) => {
       const raw = String(to.params.ticker ?? '')
@@ -151,6 +150,10 @@ if (data.value) {
 // mora no painel desde 02/11, e a /busca não é mais onde se conversa.
 const painel = useChatPainel()
 const { perfil } = useMoldura()
+// a conversa mora no lançador do canto (ChatCanto): o papel vai junto pela rota (tickerDaRota)
+useChatDaPagina(() => ({
+  sugestoes: [`Quando ${ticker} paga o próximo provento?`, `Quanto ${ticker} pagou nos últimos 12 meses?`, 'O que é a data com?'],
+}))
 </script>
 
 <template>
@@ -159,8 +162,8 @@ const { perfil } = useMoldura()
          A trilha e os botões na linha de cima; o H1 pequeno (o texto de
          sempre); o dividend yield como o número grande e os outros números
          numa fileira (DividendosStats, variante azul); ao lado, a resposta
-         direta e a estrela "Seguir". Depois, a caixa de conversa encaixada. ============ -->
-    <NuAzul :rotulo="`Dividendos de ${ticker}`" topo-no-celular>
+         direta e a estrela "Seguir". A conversa mora no lançador do canto. ============ -->
+    <NuAzul :rotulo="`Dividendos de ${ticker}`" :encaixe="false" topo-no-celular>
       <template #linha-topo>
         <nav aria-label="Você está em" class="dvt__trilha">
           <template v-for="(p, i) in trilha" :key="p.path">
@@ -193,14 +196,6 @@ const { perfil } = useMoldura()
         <DividendosStats v-if="div.hero.stats.length" :items="div.hero.stats" class="dvt__numeros" />
       </div>
     </NuAzul>
-    <div class="dvt__conversa">
-      <NuConversa
-        encaixada
-        :contexto="{ rotulo: ticker, ticker }"
-        :exemplos="[`Quando ${ticker} paga o próximo provento?`, `Quanto ${ticker} pagou nos últimos 12 meses?`]"
-        :sugestoes="[{ texto: `Quando ${ticker} paga?`, ticker }, { texto: 'O que é a data com?', icone: 'calendario' }]"
-      />
-    </div>
     <!-- Depois dos números do topo e antes do resumo, do FAQ,
          de "Continue a análise" e de "Veja também". O "Seguir" fica no topo. -->
     <section class="dvt__topo">
@@ -452,7 +447,6 @@ const { perfil } = useMoldura()
 .dvt__numeros { order: 1; min-width: 0; }
 .dvt__lado { order: 2; min-width: 0; padding-bottom: 10px; }
 .dvt__lead { margin: 0; color: var(--nu-white); font-size: 17px; font-weight: var(--nu-w-texto); line-height: 1.5; text-wrap: pretty; }
-.dvt__conversa { padding: 0 var(--nu-coluna); }
 /* o cartão de conectar fica logo abaixo da conversa, na coluna */
 .dvt__topo { position: relative; padding: clamp(28px, 3vw, 40px) var(--nu-coluna) 0; }
 /* sobre o creme da página, o convite é o cartão branco do canvas (a faixa bege saiu, 07/12/2026) */

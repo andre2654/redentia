@@ -155,7 +155,7 @@ defineExpose({ crescer, sumir })
 
     <div class="esc__miolo">
       <!-- o mesmo NuAzul do TopoAzul (compacto, a trilha no celular): o azul cai onde a página desenha -->
-      <NuAzul rotulo="Carregando o ativo" compacto topo-no-celular class="esc__azul">
+      <NuAzul rotulo="Carregando o ativo" compacto :encaixe="false" topo-no-celular class="esc__azul">
         <template #linha-topo>
           <span class="esc__trilha">Início
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6" /></svg>

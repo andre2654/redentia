@@ -135,7 +135,8 @@ test('a linha do pregão diz o dia da semana e a data', () => {
 
 test('a página: o azul e a conversa própria só para quem tem carteira, e fora do Google como antes', () => {
   const pagina = readFileSync(new URL('../app/pages/carteira.vue', import.meta.url), 'utf8')
-  assert.match(pagina, /to\.meta\.azul = temCarteira\n\s+to\.meta\.conversaPropria = temCarteira/)
+  assert.match(pagina, /to\.meta\.azul = temCarteira/)
+  assert.doesNotMatch(pagina, /conversaPropria/)
   assert.match(pagina, /robots: 'noindex, nofollow'/)
   assert.match(pagina, /<AssinaturaMuro v-else-if="!assinatura\.assinante\.value"/)
   const k1 = readFileSync(new URL('../app/components/carteira/k1/K1Carteira.vue', import.meta.url), 'utf8')
