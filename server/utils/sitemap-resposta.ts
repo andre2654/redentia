@@ -2,7 +2,8 @@
  * Resposta de /sitemap.xml e de cada /sitemaps/{tipo}.xml.
  *
  * A lista de URLs continua sendo getSiteSections() + urlsetXml(), e o índice
- * continua sendo entradasDoIndice() + sitemapIndexXml(). A requisição leva a
+ * sai de entradasDosArquivos() + sitemapIndexXml(), com o XML que cada
+ * arquivo serve (poda e allowlist já aplicadas). A requisição leva a
  * última cópia boa (memória deste isolate, cache de runtime da Vercel ou a
  * semente gravada no build) e a fila de históricos segue no waitUntil.
  * Geração incompleta não substitui uma cópia completa.
@@ -18,12 +19,14 @@ import {
   SitemapIndisponivel,
   copiaServe,
   resolverSitemapEmCache,
+  xmlNaOrigem,
+  xmlServido,
   type CopiaSitemap,
 } from './sitemap-cache.ts'
 import {
   SITEMAP_INDICE,
   SITEMAP_ORDEM,
-  entradasDoIndice,
+  entradasDosArquivos,
   grupoEstaCompleto,
   paginasDoGrupo,
   sitemapIndexXml,
@@ -147,14 +150,12 @@ function gerarTodos(origin: string): Promise<Map<string, CopiaSitemap>> {
     try {
       const sections = await getSiteSections()
       const storedAt = Date.now()
-      let todosCompletos = true
       for (const tipo of TIPOS) {
         const pages = paginasDoGrupo(sections, tipo)
         const completo = grupoEstaCompleto(tipo, pages.length, {
           quantoRende: quantoRendeGeracaoCompleta(),
           dividendos: dividendosGeracaoCompleta(),
         })
-        if (!completo) todosCompletos = false
         const copia: CopiaSitemap = {
           xml: urlsetXml(origin, pages),
           storedAt,
@@ -164,11 +165,20 @@ function gerarTodos(origin: string): Promise<Map<string, CopiaSitemap>> {
         out.set(tipo, copia)
         if (copia.completo) await gravarCopia(tipo, copia)
       }
-      const entradas = entradasDoIndice(origin, sections)
+      // O índice sai do que cada arquivo serve agora: a cópia desta geração
+      // ou, se o grupo veio incompleto, a cópia boa anterior. Antes ele só
+      // era gravado quando os doze grupos fechavam juntos, e a borda ficava
+      // na semente do build com as datas de semanas atrás.
+      const servidos: Record<string, string> = {}
+      for (const tipo of TIPOS) {
+        const atual = await lerCopia(tipo, origin)
+        if (atual) servidos[tipo] = xmlServido(xmlNaOrigem(atual.xml, atual.origin, origin))
+      }
+      const entradas = entradasDosArquivos(origin, servidos)
       const indice: CopiaSitemap = {
         xml: sitemapIndexXml(entradas),
         storedAt,
-        completo: todosCompletos && entradas.length === TIPOS.length,
+        completo: entradas.length > 0,
         origin,
       }
       out.set(SITEMAP_INDICE, indice)

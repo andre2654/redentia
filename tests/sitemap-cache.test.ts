@@ -120,12 +120,13 @@ test('cópia vencida não é trocada por geração incompleta', async () => {
 })
 
 test('geração incompleta não substitui a cópia boa', async () => {
-  const velha = xmlDe(ORIGEM, '/quanto-rende/PETR4')
+  // GARE11 e GRND3: tickers de quanto rende que ficam no sitemap (sitemap-poda.ts)
+  const velha = xmlDe(ORIGEM, '/quanto-rende/GARE11')
   let gravou = false
   const resultado = await resolverSitemapEmCache(base({
     copia: copia(velha, 1_000_000 - 2_000),
     gerar: async () => ({
-      xml: xmlDe(ORIGEM, '/quanto-rende/VALE3'),
+      xml: xmlDe(ORIGEM, '/quanto-rende/GRND3'),
       storedAt: 1_000_000,
       completo: false,
       origin: ORIGEM,
@@ -282,7 +283,7 @@ test('toda rota de sitemap usa a cópia boa e o xml continua saindo de getSiteSe
   assert.match(resposta, /getSiteSections\(\)/)
   assert.match(resposta, /urlsetXml\(origin, pages\)/)
   assert.match(resposta, /paginasDoGrupo\(sections, tipo\)/)
-  assert.match(resposta, /entradasDoIndice\(origin, sections\)/)
+  assert.match(resposta, /entradasDosArquivos\(origin, servidos\)/)
   assert.match(resposta, /sitemapIndexXml\(entradas\)/)
   assert.match(resposta, /quantoRendeGeracaoCompleta\(\)/)
   assert.match(resposta, /dividendosGeracaoCompleta\(\)/)
@@ -291,11 +292,12 @@ test('toda rota de sitemap usa a cópia boa e o xml continua saindo de getSiteSe
   assert.match(resposta, /SITEMAP_ORDEM/)
   assert.match(semente, /SITEMAP_ORDEM/)
   assert.match(semente, /SITEMAP_INDICE/)
-  assert.match(semente, /entradasDoIndice/)
+  assert.match(semente, /entradasDosArquivos/)
   assert.match(fallback, /SITEMAP_ORDEM/)
   assert.match(fallback, /SITEMAP_INDICE/)
   assert.match(fallback, /arquivoDoSitemap/)
-  assert.match(fallback, /semPrecoTetoPorTicker/)
+  assert.match(fallback, /xmlServido/)
+  assert.match(fallback, /entradasDosArquivos/)
   for (const tipo of [...SITEMAP_ORDEM, SITEMAP_INDICE]) {
     const caminho = caminhoDoSitemap(tipo).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     assert.match(cfg, new RegExp(`'${caminho}': \\{ isr: 3600 \\}`), tipo)

@@ -113,6 +113,33 @@ export function entradasDoIndice(
   })
 }
 
+/** O <lastmod> mais novo de um urlset; sem data nenhuma, undefined. */
+export function lastmodDoXml(xml: string): string | undefined {
+  let maior: string | undefined
+  for (const m of xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)) {
+    const d = m[1]!
+    if (!maior || d > maior) maior = d
+  }
+  return maior
+}
+
+/**
+ * Entradas de /sitemap.xml a partir do XML que cada /sitemaps/{tipo}.xml
+ * SERVE (já filtrado). O índice não espera todos os grupos fecharem juntos:
+ * cada entrada diz a data do arquivo que o leitor vai receber. Arquivo sem
+ * <loc> (seção vazia ou família podada inteira) não entra.
+ */
+export function entradasDosArquivos(
+  origin: string,
+  servidos: Readonly<Record<string, string | null | undefined>>,
+): Array<{ loc: string; lastmod?: string }> {
+  return SITEMAP_ORDEM.flatMap((tipo) => {
+    const xml = servidos[tipo]
+    if (!xml || !xml.includes('<loc>')) return []
+    return [{ loc: `${origin}/sitemaps/${tipo}.xml`, lastmod: lastmodDoXml(xml) }]
+  })
+}
+
 export function urlsetXml(origin: string, pages: SitePage[]): string {
   const urls = pages.map((page) => {
     const loc = `<loc>${escapeXml(origin + page.path)}</loc>`
