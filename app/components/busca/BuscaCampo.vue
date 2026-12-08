@@ -106,7 +106,7 @@ defineExpose({
 .bcp__giro { position: absolute; left: 50%; top: 50%; width: 1200px; height: 1200px; margin: -600px 0 0 -600px; background: var(--nu-conversa-anel); }
 .bcp__miolo {
   position: relative; display: flex; align-items: center; gap: 14px; height: 76px; padding: 0 16px 0 24px;
-  border-radius: 23.5px; background: var(--nu-conversa-fundo); box-shadow: inset 0 1px 0 #FFFFFF; cursor: text;
+  border-radius: 23.5px; background: var(--nu-conversa-fundo); box-shadow: inset 0 1px 0 var(--nu-white); cursor: text;
 }
 .bcp__lupa { color: var(--nu-blue); }
 .bcp__input {

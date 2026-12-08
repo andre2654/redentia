@@ -55,8 +55,7 @@ usePageSeo({
   <div class="gt">
     <!-- hero -->
     <header class="gt__hero">
-      <nav class="gt__crumbs nu-eyebrow" aria-label="Trilha">
-        <MarcaCorte />
+      <nav class="gt__crumbs" aria-label="Trilha">
         <NuxtLink to="/glossario" class="gt__crumb">Glossário</NuxtLink>
         <span class="gt__crumb-sep">/</span>
         <span class="gt__crumb gt__crumb--here">{{ term.letter }}</span>
@@ -96,7 +95,6 @@ usePageSeo({
 
       <!-- backlink forte pra plataforma -->
       <NuxtLink :to="term.backlink.to" class="gt__cta">
-        <MarcaCorte class="gt__cta-corte nu-corte-fundo" :largura="300" cor="var(--nu-white)" />
         <div class="gt__cta-text">
           <span class="gt__cta-kicker">Na plataforma</span>
           <span class="gt__cta-label">{{ term.backlink.label }}</span>
@@ -139,27 +137,32 @@ usePageSeo({
    ponteiro, apertado e foco em tudo o que é clicável. */
 .gt { background: var(--nu-page); }
 
+/* repasse (07/12/2026): artigo de leitura, sem topo azul. A trilha em 14px,
+   o H1 de 52 (38 no celular) em 500, a definição como dek; o lado e os
+   atalhos viram o cartão branco do canvas; o atalho da plataforma perde o
+   painel cobalto (o azul fica para o passo principal da tela). */
 .gt__hero {
-  padding: clamp(44px, 6vw, 80px) var(--nu-coluna) clamp(36px, 4.5vw, 52px);
-  border-bottom: 1px solid var(--nu-line-2);
+  padding: clamp(32px, 5vw, 64px) var(--nu-coluna) clamp(32px, 4vw, 44px);
+  border-bottom: 1px solid var(--nu-painel-fio);
   animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both;
 }
+.gt__crumbs { display: flex; align-items: center; gap: 8px; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); }
 .gt__crumb {
-  color: var(--nu-ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-color: transparent;
+  color: var(--nu-gray); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-color: transparent;
   transition: color var(--nu-dur-media) var(--nu-ease-cor), text-decoration-color var(--nu-dur-media) var(--nu-ease-cor);
 }
 a.gt__crumb:hover { color: var(--nu-blue-text); text-decoration-color: currentColor; }
 .gt__crumb--here { color: var(--nu-gray); }
-.gt__crumb-sep { color: var(--nu-sand); }
+.gt__crumb-sep { color: var(--nu-botao-contorno); }
 .gt__title {
-  margin: 18px 0 0; color: var(--nu-ink);
-  font-size: var(--nu-fs-hero); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display); line-height: .98; text-wrap: balance;
+  margin: 16px 0 0; color: var(--nu-ink);
+  font-size: clamp(38px, 4.4vw, 52px); font-weight: var(--nu-w-display);
+  letter-spacing: -0.04em; line-height: 1.05; text-wrap: balance;
 }
-/* a definição em destaque: o lead grande, em carvão */
+/* a definição em destaque: o dek, um tom acima do texto */
 .gt__short {
-  margin: 20px 0 0; color: var(--nu-ink); font-size: clamp(20px, 2vw, 27px);
-  font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-titulo); line-height: 1.35; max-width: 30em; text-wrap: pretty;
+  margin: 16px 0 0; color: var(--nu-gray-3); font-size: clamp(18px, 1.6vw, 21px);
+  font-weight: var(--nu-w-texto); letter-spacing: -0.01em; line-height: 1.5; max-width: 34em; text-wrap: pretty;
 }
 
 .gt__body {
@@ -168,13 +171,13 @@ a.gt__crumb:hover { color: var(--nu-blue-text); text-decoration-color: currentCo
 }
 .gt__body > * { max-width: 720px; }
 .gt__article { max-width: 720px; }
-.gt__p { margin: 0; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.65; text-wrap: pretty; }
+.gt__p { margin: 0; color: var(--nu-gray-3); font-size: 17px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.65; text-wrap: pretty; }
 .gt__article > * + * { margin-top: 18px; }
 .gt__p :deep(strong) { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
 /* o exemplo que o texto já marca: cartão creme com o corte */
 .gt__exemplo {
-  display: flex; align-items: flex-start; gap: 14px; padding: 22px 24px; border-radius: var(--nu-r-panel);
-  background: var(--nu-card); box-shadow: var(--nu-shadow-quente);
+  display: flex; align-items: flex-start; gap: 14px; padding: 20px 22px; border-radius: var(--nu-r-cartao-p);
+  background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
 }
 .gt__article > .gt__exemplo, .gt__article > .gt__exemplo + * { margin-top: 24px; }
 .gt__exemplo :deep(.mkc) { margin-top: 6px; }
@@ -191,43 +194,36 @@ a.gt__crumb:hover { color: var(--nu-blue-text); text-decoration-color: currentCo
 
 .gt__block { margin-top: clamp(40px, 5vw, 56px); }
 .gt__h2 {
-  margin: 0 0 18px; color: var(--nu-ink); font-size: clamp(24px, 2.4vw, 30px);
-  font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.08;
+  margin: 0 0 var(--nu-respiro-titulo); color: var(--nu-ink); font-size: var(--nu-fs-secao);
+  font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15;
 }
 .gt__chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .gt__chip {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
-  background: var(--nu-cream-2); border-radius: var(--nu-r-pill); -webkit-tap-highlight-color: transparent;
+  background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno); border-radius: var(--nu-r-pill); -webkit-tap-highlight-color: transparent;
   color: var(--nu-ink); font-size: 14.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto);
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
-.gt__chip:hover { background: var(--nu-ink); color: var(--nu-white); }
+.gt__chip:hover { background: var(--nu-painel); color: var(--nu-ink); }
 .gt__chip:active { transform: scale(.97); }
 
-/* o backlink forte: painel cobalto com o corte gigante a 8% */
+/* o atalho da plataforma: o próximo passo do termo, no painel creme com a seta simples azul */
 .gt__cta {
-  position: relative; overflow: hidden;
+  position: relative;
   display: flex; align-items: center; justify-content: space-between; gap: 20px;
   margin-top: clamp(40px, 5vw, 56px);
-  background: var(--nu-grad-cobalto); color: var(--nu-white); -webkit-tap-highlight-color: transparent;
-  border-radius: var(--nu-r-card); padding: clamp(24px, 3vw, 34px) clamp(24px, 3.5vw, 38px);
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
+  background: var(--nu-white); color: var(--nu-ink); -webkit-tap-highlight-color: transparent;
+  border-radius: var(--nu-r-cartao-p); box-shadow: var(--nu-cartao-sombra); padding: 20px 22px;
+  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida), background-color var(--nu-dur-media) var(--nu-ease-cor);
 }
-@media (hover: hover) { .gt__cta:hover { color: var(--nu-white); transform: translateY(-2px); box-shadow: var(--nu-shadow-card); } }
+@media (hover: hover) { .gt__cta:hover { color: var(--nu-ink); transform: translateY(-2px); box-shadow: var(--nu-shadow-card); } }
 .gt__cta:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
 .gt__cta:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.gt__cta-corte { position: absolute; right: 40px; bottom: -110px; opacity: .08; pointer-events: none; }
-.gt__cta-text { position: relative; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
-.gt__cta-kicker { color: var(--nu-blue-on-blue); font-size: var(--nu-fs-marca); font-weight: var(--nu-w-medio); letter-spacing: 0.2em; text-transform: uppercase; }
-.gt__cta-label { font-size: clamp(20px, 2.2vw, 26px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.15; text-wrap: balance; }
-.gt__cta-arrow {
-  position: relative; flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%;
-  background: var(--nu-white); color: var(--nu-blue);
-  display: flex; align-items: center; justify-content: center;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida);
-}
+.gt__cta-text { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.gt__cta-kicker { color: var(--nu-blue-text); font-size: 13px; font-weight: var(--nu-w-medio); }
+.gt__cta-label { font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.35; text-wrap: balance; }
+.gt__cta-arrow { position: relative; flex-shrink: 0; display: flex; color: var(--nu-blue-text); }
 .gt__cta-arrow svg { width: 20px; height: 20px; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
-.gt__cta:hover .gt__cta-arrow { transform: scale(1.04); }
 .gt__cta:hover .gt__cta-arrow svg { transform: translateX(3px); }
 
 .gt__faq { margin-top: 0; }
@@ -235,12 +231,12 @@ a.gt__crumb:hover { color: var(--nu-blue-text); text-decoration-color: currentCo
 /* nav anterior/próximo */
 .gt__nav {
   display: flex; gap: 16px; margin-top: clamp(48px, 6vw, 72px);
-  padding-top: clamp(28px, 3.5vw, 40px); border-top: 1px solid var(--nu-line);
+  padding-top: clamp(28px, 3.5vw, 40px); border-top: 1px solid var(--nu-painel-fio);
 }
 .gt__nav-item {
   flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px;
-  background: var(--nu-card); border-radius: var(--nu-r-tile); padding: 18px 22px;
-  box-shadow: var(--nu-shadow-quente); -webkit-tap-highlight-color: transparent;
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-p); padding: 18px 22px;
+  box-shadow: var(--nu-cartao-sombra); -webkit-tap-highlight-color: transparent;
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
 @media (hover: hover) { .gt__nav-item:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); } }
@@ -250,13 +246,13 @@ a.gt__crumb:hover { color: var(--nu-blue-text); text-decoration-color: currentCo
 .gt__nav-spacer { flex: 1; }
 .gt__nav-dir {
   display: inline-flex; align-items: center; gap: 6px;
-  color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase;
+  color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio);
 }
 /* a seta anda para o lado dela */
 .gt__nav-seta { width: 14px; height: 14px; flex: none; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
 .gt__nav-item--prev:hover .gt__nav-seta { transform: translateX(-3px); }
 .gt__nav-item--next:hover .gt__nav-seta { transform: translateX(3px); }
-.gt__nav-term { color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); }
+.gt__nav-term { color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; }
 
 .gt__back { margin: clamp(32px, 4vw, 44px) 0 0; font-size: var(--nu-fs-md); }
 
@@ -269,18 +265,14 @@ a.gt__crumb:hover { color: var(--nu-blue-text); text-decoration-color: currentCo
   }
   .gt__body > * { grid-column: 1; }
   .gt__lado {
-    grid-column: 2; grid-row: 1 / span 5; position: sticky; top: calc(var(--nuh-h, 72px) + 64px);
-    padding: 26px; border-radius: var(--nu-r-card); background: var(--nu-card); box-shadow: var(--nu-shadow-quente);
+    grid-column: 2; grid-row: 1 / span 5; position: sticky; top: 32px;
+    padding: 24px; border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
   }
   .gt__lado .gt__block--rel { margin-top: 0; }
-  .gt__lado .gt__h2 {
-    margin-bottom: 14px; font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; line-height: 1.3;
-  }
+  .gt__lado .gt__h2 { margin-bottom: 14px; font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
   .gt__lado .gt__chips { gap: 8px; }
-  .gt__lado .gt__chip { background: var(--nu-page); }
-  .gt__lado .gt__chip:hover { background: var(--nu-ink); }
-  .gt__lado .gt__cta { margin-top: 24px; flex-direction: column; align-items: flex-start; gap: 22px; padding: 26px; border-radius: var(--nu-r-panel); }
-  .gt__lado .gt__cta-label { font-size: 22px; }
+  .gt__lado .gt__cta { margin-top: 24px; padding: 18px 20px; background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+  .gt__lado .gt__cta:hover { background: var(--nu-row-hover, var(--nu-painel)); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
   .gt__lado .gt__block--rel + .gt__cta { margin-top: 24px; }
   .gt__lado > .gt__cta:first-child { margin-top: 0; }
 }
@@ -291,6 +283,6 @@ a.gt__crumb:hover { color: var(--nu-blue-text); text-decoration-color: currentCo
 }
 @media (prefers-reduced-motion: reduce) {
   .gt__hero, .gt__body { animation: none; }
-  .gt__cta, .gt__nav-item, .gt__chip, .gt__cta-arrow, .gt__cta-arrow svg, .gt__nav-seta, .gt__crumb { transition: none; }
+  .gt__cta, .gt__nav-item, .gt__chip, .gt__cta-arrow svg, .gt__nav-seta, .gt__crumb { transition: none; }
 }
 </style>

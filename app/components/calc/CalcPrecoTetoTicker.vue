@@ -130,6 +130,14 @@ const metodos = computed(() => {
         </li>
       </ul>
       <p class="ptt__aviso">Estimativa educacional, não é recomendação. O preço teto é a conta dos métodos sobre os números dos últimos 12 meses, não uma previsão.</p>
+      <!-- Identidade nova (07/12/2026): os quatro convites eram quatro cartões
+           creme do mesmo peso, soltos. Agora, depois de um fio, um rótulo só
+           ("Acompanhe {ticker}") e três painéis iguais (o alerta e a
+           newsletter lado a lado; o acompanhar numa linha), com botões de
+           contorno ou carvão. O único botão azul da página é o "Conectar
+           carteira", por último, separado por outro fio: é o passo que leva à
+           assinatura. A ordem no HTML é a de antes (os testes a protegem). -->
+      <p class="ptt__acompanhe">Acompanhe {{ view.ticker }}</p>
       <!-- O mesmo bloco do hub (CalcCapturaTeto): o alvo é a média já
            calculada nesta página. Deslogado segue para /login?redirect=...&alerta=...;
            logado grava o aviso. Sem barra fixa: o chat já ocupa a base. -->
@@ -159,21 +167,21 @@ const metodos = computed(() => {
     <section v-if="view.tabela.length" class="ptt__table-sec">
       <h2 class="ptt__h2">Preço teto de {{ view.ticker }} para DY de 4% a 12%</h2>
       <p class="ptt__dek">Cada linha divide o dividendo de renda de 12 meses ({{ brl(view.dividendo) }} por {{ view.unidade }}) pelo yield da coluna. A linha de 6% é o método de Bazin.</p>
-      <div class="ptt__scroll">
-        <table class="ptt__table">
+      <div class="ptt__scroll nu-cartao-b">
+        <table class="ptt__table nu-tabela">
           <caption class="ptt__caption">Preço teto de {{ view.ticker }} por dividend yield desejado</caption>
           <thead>
             <tr>
               <th scope="col">Dividend yield</th>
-              <th scope="col">Preço teto</th>
+              <th scope="col" class="nu-tabela__num">Preço teto</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="linha in view.tabela" :key="linha.pct" :class="{ 'ptt__row--bazin': linha.bazin }">
+            <tr v-for="linha in view.tabela" :key="linha.pct" :class="{ 'ptt__row--bazin nu-tabela__marcada': linha.bazin }">
               <th scope="row">{{ linha.pct }}%</th>
-              <td>
+              <td class="nu-tabela__num">
                 {{ brl(linha.teto) }}
-                <span v-if="linha.bazin" class="ptt__tag">Bazin</span>
+                <span v-if="linha.bazin" class="ptt__tag nu-pilula nu-pilula--azul">Bazin</span>
               </td>
             </tr>
           </tbody>
@@ -220,12 +228,12 @@ const metodos = computed(() => {
 </template>
 
 <style scoped>
+/* Identidade nova (07/12/2026): as faixas bege de borda a borda saíram. Cada
+   bloco é uma seção do canvas na régua da coluna (a mesma do azul e do cartão
+   dos métodos), com 112px de respiro em cima e o título de 30px à esquerda. */
 .ptt__table-sec, .ptt__passos, .ptt__texto, .ptt__faq {
-  padding: clamp(48px, 6vw, 88px) max(clamp(22px, 5.5vw, 80px), calc((100% - 1240px) / 2));
+  padding: var(--nu-respiro-secao) var(--nu-coluna) 0;
 }
-/* Aportou (11/11/2026), só cor: as faixas alternam o creme da página com o creme de faixa. */
-.ptt__passos, .ptt__faq { background: var(--nu-page); }
-.ptt__table-sec, .ptt__texto { background: var(--nu-band); }
 
 /* ——— site novo (07/12/2026, ZPrecoTeto): o topo azul ——— */
 section.ptt__azul.naz { padding-bottom: 136px; }
@@ -247,17 +255,18 @@ section.ptt__azul.naz { padding-bottom: 136px; }
 .ptt__faq .ptt__updated { color: var(--nu-gray); font-size: var(--nu-fs-sm); }
 .ptt__updated--end { margin-top: 28px; }
 .ptt__p, .ptt__dek {
-  margin: 22px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-lg);
-  font-weight: 500; line-height: 1.6; max-width: 68ch;
+  margin: 12px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-secao-dek);
+  font-weight: var(--nu-w-texto); line-height: 1.6; max-width: 720px;
 }
-.ptt__dek { margin-top: 14px; font-size: var(--nu-fs-md); }
+.ptt__dek { margin-top: 8px; }
 
 /* o cartão dos métodos, encaixado na borda do azul (o cartão da conta do quadro) */
 .ptt__nums {
-  position: relative; z-index: 2; margin: -96px var(--nu-coluna) 0; padding: 22px 24px 24px;
-  background: var(--nu-white); border-radius: var(--nu-r-cartao-m);
-  box-shadow: 0 0 0 1px rgba(17, 24, 39, .06), 0 18px 40px -20px rgba(12, 28, 80, .35), 0 40px 80px -50px rgba(16, 57, 189, .45);
-  --nu-cream: var(--nu-page);
+  position: relative; z-index: 2; margin: -96px var(--nu-coluna) 0; padding: 28px 32px 32px;
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-g);
+  box-shadow: var(--nu-cartao-sombra-azul);
+  /* os painéis de dentro (alerta, newsletter, acompanhar, conectar) no creme do canvas */
+  --nu-cream: var(--nu-painel);
 }
 .ptt__conversa { padding: 30px var(--nu-coluna) 24px; }
 .ptt__conversa-titulo { margin: 0 0 18px; text-align: center; color: var(--nu-ink); font-size: 22px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; }
@@ -267,65 +276,70 @@ section.ptt__azul.naz { padding-bottom: 136px; }
   .ptt__lead { font-size: 13.5px; }
   .ptt__big { font-size: 22px; }
   .ptt__lado { width: 100%; }
-  .ptt__nums { margin-top: -56px; padding: 16px 14px; border-radius: 22px; }
-  .ptt__methods { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .ptt__methods li { padding: 14px 14px 12px; }
+  .ptt__nums { margin-top: -56px; padding: 20px 20px 22px; border-radius: 20px; }
   .ptt__conversa-titulo { text-align: left; font-size: 20px; }
 }
 
+/* os quatro métodos numa régua só (sem cartão creme): nome, conta e valor,
+   separados por fios; o valor em 24px/500, o número que se lê primeiro */
 .ptt__methods {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 14px; margin: 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0; padding: 0; list-style: none;
 }
-.ptt__methods li {
-  display: flex; flex-direction: column; gap: 6px; padding: 18px 18px 16px;
-  background: var(--nu-cream); border-radius: 16px;
-}
-.ptt__method-name { color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); }
-.ptt__method-formula { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: 500; }
-.ptt__method-value { color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
+.ptt__methods li { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 2px 20px; }
+.ptt__methods li:first-child { padding-left: 0; }
+.ptt__methods li + li { border-left: 1px solid var(--nu-cartao-fio); }
+.ptt__method-name { color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); }
+.ptt__method-formula { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); }
+.ptt__method-value { margin-top: 6px; color: var(--nu-ink); font-size: 24px; font-weight: var(--nu-w-display); letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .ptt__aviso {
-  margin: 22px 0 0; max-width: 68ch; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: 600; line-height: 1.5;
+  margin: 20px 0 0; max-width: 720px; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5;
 }
-/* alerta do hub, logo abaixo do resultado. Em 1440 os dois cartões dividem a
-   faixa; em 390 empilham (minmax com 100%). O creme do cartão herda o
-   remapeamento desta seção, o mesmo dos outros cartões daqui. */
+/* o rótulo do grupo de convites, depois de um fio */
+.ptt__acompanhe {
+  margin: 24px 0 0; padding-top: 24px; border-top: 1px solid var(--nu-cartao-fio);
+  color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em;
+}
+/* alerta do hub, logo abaixo do resultado. Em 1440 os dois painéis dividem a
+   linha; em 390 empilham (minmax com 100%). O creme do painel herda o
+   remapeamento desta seção, o mesmo dos outros painéis daqui. */
 .ptt__alerta { min-width: 0; }
 .ptt__alerta :deep(.cct) {
   grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
-  margin-top: 28px;
+  margin-top: 14px;
 }
 .ptt__alerta :deep(.cct__bloco),
 .ptt__alerta :deep(.cct__titulo),
 .ptt__alerta :deep(.cct__texto) { min-width: 0; overflow-wrap: break-word; }
-.ptt__conectar { min-width: 0; max-width: 100%; }
+.ptt__conectar { min-width: 0; max-width: 100%; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--nu-cartao-fio); }
 
 .ptt__h2 {
-  margin: 0; color: var(--nu-ink); font-size: clamp(26px, 3vw, 36px);
-  font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.12; max-width: 22ch;
+  margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-secao);
+  font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; max-width: 720px; text-wrap: balance;
 }
-.ptt__scroll { margin-top: 22px; overflow-x: auto; }
-.ptt__table { width: 100%; max-width: 520px; border-collapse: collapse; background: var(--nu-white); border-radius: 16px; }
-.ptt__caption { caption-side: bottom; padding-top: 10px; text-align: left; color: var(--nu-gray); font-size: var(--nu-fs-sm); }
-.ptt__table th, .ptt__table td {
-  padding: 12px 16px; text-align: left; font-variant-numeric: tabular-nums;
-  border-bottom: 1px solid var(--nu-line-2); color: var(--nu-ink); font-size: var(--nu-fs-md);
-}
-.ptt__table thead th { font-weight: var(--nu-w-forte); font-size: var(--nu-fs-sm); color: var(--nu-gray); }
-.ptt__table tbody th { font-weight: var(--nu-w-medio); }
-.ptt__row--bazin { background: var(--nu-blue-bg); }
-.ptt__tag {
-  margin-left: 8px; padding: 2px 8px; border-radius: var(--nu-r-tag); background: var(--nu-blue); color: var(--nu-white);
-  font-size: var(--nu-fs-xs); font-weight: var(--nu-w-forte); vertical-align: 1px;
-}
+/* a tabela calma do canvas (.nu-tabela no .nu-cartao-b): na coluna, 560px no máximo */
+.ptt__scroll { max-width: 560px; margin-top: var(--nu-respiro-titulo); overflow: hidden; }
+.ptt__table th:first-child, .ptt__table td:first-child { width: 50%; }
+.ptt__tag { margin-left: 8px; height: 22px; padding: 0 9px; font-size: 12px; vertical-align: 1px; }
 
-.ptt__steps { margin: 26px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 22px; max-width: 68ch; }
-.ptt__h3 { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); }
-.ptt__steps p { margin: 8px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-md); font-weight: 500; line-height: 1.6; }
-.ptt__faq .ptt__h2 { margin-bottom: 24px; }
+.ptt__steps { margin: var(--nu-respiro-titulo) 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 22px; max-width: 68ch; }
+.ptt__h3 { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; }
+.ptt__steps p { margin: 8px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.6; }
+.ptt__faq .ptt__h2 { margin-bottom: var(--nu-respiro-titulo); }
 
 .ptt__links { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 22px; }
-.ptt__links a { color: var(--nu-blue-text); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); }
+.ptt__links a { color: var(--nu-blue-text); font-size: 15px; font-weight: var(--nu-w-medio); }
+.ptt__links a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ptt__rel { margin-top: 36px; }
 .ptt__rel .ptt__links { margin-top: 16px; }
+/* celular: os quatro métodos em 2 × 2, com os fios no meio; os painéis com menos respiro */
+@media (max-width: 1023px) {
+  .ptt__methods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ptt__methods li, .ptt__methods li:first-child { padding: 12px 12px 14px 0; }
+  .ptt__methods li + li { border-left: 0; }
+  .ptt__methods li:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--nu-cartao-fio); }
+  .ptt__methods li:nth-child(n+3) { border-top: 1px solid var(--nu-cartao-fio); }
+  .ptt__method-value { font-size: 20px; }
+  .ptt__alerta :deep(.cct__bloco), .ptt__nums :deep(.ptc), .ptt__nums :deep(.ccc__bloco) { padding: 18px; }
+}
 </style>

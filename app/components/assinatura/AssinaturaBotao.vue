@@ -3,8 +3,8 @@
 // no paywall da /carteira e na folha da conversa. Clique → useAssinatura
 // .comecar() (login, Checkout, portal ou a própria carteira, conforme o
 // estado). Enquanto o Checkout abre, o rótulo vira "Abrindo o pagamento" com
-// os três pontos no círculo da seta (NuBotaoSeta, Aportou, 11/11/2026) e o
-// clique trava.
+// os três pontos no lugar da seta (NuBotaoSeta, a pílula do canvas desde
+// 07/12/2026) e o clique trava.
 const props = withDefaults(defineProps<{
   /** 'pendente' leva ao portal para atualizar o cartão */
   modo?: 'comecar' | 'pendente'

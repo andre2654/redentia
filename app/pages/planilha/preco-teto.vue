@@ -224,10 +224,11 @@ const sugestoesDoAzul = [
   gap: 8px;
   min-width: 0;
   max-width: 100%;
-  background: var(--nu-card);
-  border-radius: var(--nu-r-panel);
-  padding: 20px;
-  box-shadow: var(--nu-shadow-quente);
+  /* repasse da identidade (07/12/2026): o painel creme dentro do cartão branco */
+  background: var(--nu-painel);
+  border-radius: var(--nu-r-cartao-p);
+  padding: 20px 22px;
+  box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
   color: var(--nu-ink);
   text-decoration: none;
 }

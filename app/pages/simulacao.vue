@@ -889,7 +889,7 @@ const readingHtml = computed(() => {
 .sim__wiz {
   position: relative; overflow: hidden;
   background: var(--nu-page);
-  padding: clamp(48px, 6.5vw, 84px) max(clamp(22px, 5.5vw, 80px), calc((100% - 1240px) / 2)) clamp(48px, 6vw, 76px);
+  padding: clamp(48px, 6.5vw, 84px) var(--nu-coluna) clamp(48px, 6vw, 76px);
   transition: background-color var(--nu-dur-entrada) var(--nu-ease-cor);
   animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) backwards;
 }
@@ -1007,7 +1007,7 @@ const readingHtml = computed(() => {
 /* ——— resultado: carvão ——— */
 .sim__navy {
   background: var(--nu-ink);
-  padding: clamp(48px, 6.5vw, 84px) max(clamp(22px, 5.5vw, 80px), calc((100% - 1240px) / 2)) clamp(56px, 7vw, 90px);
+  padding: clamp(48px, 6.5vw, 84px) var(--nu-coluna) clamp(56px, 7vw, 90px);
 }
 .sim__result-head { display: flex; justify-content: space-between; gap: 26px; flex-wrap: wrap; align-items: flex-start; }
 .sim__navy-title {
@@ -1090,7 +1090,7 @@ const readingHtml = computed(() => {
 /* a entrada ao rolar é o v-revelar (a seção nasce abaixo do resultado) */
 .sim__blue {
   background: var(--nu-page);
-  padding: clamp(28px, 4vw, 56px) max(clamp(16px, 5.5vw, 80px), calc((100% - 1240px) / 2));
+  padding: clamp(28px, 4vw, 56px) var(--nu-coluna);
 }
 .sim__blue-painel {
   position: relative; overflow: hidden;
@@ -1126,7 +1126,7 @@ const readingHtml = computed(() => {
 .sim__blue-btn2:active { transform: scale(.98); }
 
 /* blocos do resumo: cartão branco dentro da folha */
-.sims__block { margin-top: 16px; background: var(--nu-white); border-radius: var(--nu-r-panel); padding: 18px 20px; box-shadow: var(--nu-shadow-quente); }
+.sims__block { margin-top: 16px; background: var(--nu-white); border-radius: var(--nu-r-cartao-p); padding: 18px 20px; box-shadow: var(--nu-cartao-sombra); }
 .sims__block-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .sims__block-label { color: var(--nu-ink); font-size: 13.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
 .sims__copy {
@@ -1149,9 +1149,10 @@ const readingHtml = computed(() => {
 }
 
 /* ——— bandas claras: faixa quente e página, alternadas ——— */
-.sim__band { padding: clamp(72px, 8vw, 128px) max(clamp(22px, 5.5vw, 80px), calc((100% - 1240px) / 2)); }
+.sim__band { padding: clamp(72px, 8vw, 128px) var(--nu-coluna); }
 .sim__subsection { margin-top: clamp(64px, 8vw, 104px); }
-.sim__band--faixa { background: var(--nu-band); }
+/* repasse da identidade (07/12/2026): sem faixa bege de borda a borda; a margem é a da coluna */
+.sim__band--faixa { background: transparent; }
 .sim__band--cream { background: var(--nu-page); }
 .sim__block { margin-top: 38px; max-width: 900px; }
 .sim__block--full { max-width: none; }
@@ -1166,8 +1167,8 @@ const readingHtml = computed(() => {
 }
 
 /* painel de limites: o cartão quente, tipografia de nota — não compete com os blocos */
-.sim__limits { margin-top: 40px; padding: clamp(22px, 3vw, 34px); background: var(--nu-band); border-radius: var(--nu-r-card); box-shadow: var(--nu-shadow-quente); }
-.sim__limits-title { display: block; color: var(--nu-ink); font-size: 13.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
+.sim__limits { margin-top: 40px; padding: clamp(22px, 3vw, 32px); background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra); }
+.sim__limits-title { display: block; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); }
 /* duas colunas no desktop (a linha tinha 170 caracteres de ponta a ponta) e o marcador cobalto da marca */
 .sim__limits-list { list-style: none; margin: 18px 0 0; padding: 0; columns: 2 420px; column-gap: clamp(28px, 4vw, 56px); }
 .sim__limits-list li { position: relative; break-inside: avoid; padding: 0 0 14px 20px; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; }

@@ -43,14 +43,14 @@ usePageSeo({
 
 <template>
   <div class="fiis">
-    <NuPageHero eyebrow="Fundos imobiliários" :subtitle="FIIS_SUBTITLE">
-      <template #title>{{ FIIS_H1 }}</template>
+    <!-- topo azul curto (repasse da identidade, 07/12/2026): a trilha, o H1, o texto e os atalhos de sempre -->
+    <MercadoAzul rotulo="Fundos imobiliários" :trilha="[{ rotulo: 'FIIs' }]" :titulo="FIIS_H1" :lead="FIIS_SUBTITLE">
       <div class="fiis__atalhos">
-        <NuLinkSeta to="/rankings/fiis">Rankings de FIIs</NuLinkSeta>
-        <NuLinkSeta to="/calculadora/dividend-yield">Calculadora de dividend yield</NuLinkSeta>
-        <NuLinkSeta to="/calculadora/imposto-renda">Calculadora de IR</NuLinkSeta>
+        <NuLinkSeta to="/rankings/fiis" tom="claro">Rankings de FIIs</NuLinkSeta>
+        <NuLinkSeta to="/calculadora/dividend-yield" tom="claro">Calculadora de dividend yield</NuLinkSeta>
+        <NuLinkSeta to="/calculadora/imposto-renda" tom="claro">Calculadora de IR</NuLinkSeta>
       </div>
-    </NuPageHero>
+    </MercadoAzul>
 
     <CalcBand tone="white" title="O que é um FII.">
       <div v-revelar class="fiis__prosa">
@@ -182,7 +182,7 @@ usePageSeo({
 
 <style scoped>
 .fiis { background: var(--nu-page); overflow-wrap: break-word; }
-.fiis__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; max-width: 720px; }
+.fiis__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; }
 .fiis__atalhos :deep(.nls) { margin: 0; }
 .fiis__prosa { max-width: 72ch; margin: clamp(28px, 3vw, 40px) auto 0; }
 .fiis__prosa p {
@@ -198,16 +198,16 @@ usePageSeo({
 .fiis__prosa a:hover { text-decoration-color: currentColor; }
 
 .fiis__tipos {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
   margin-top: clamp(28px, 3vw, 40px);
 }
 .fiis__tipo {
-  min-width: 0; background: var(--nu-white); border-radius: var(--nu-r-panel); padding: 24px;
-  box-shadow: var(--nu-shadow-branco);
+  min-width: 0; background: var(--nu-white); border-radius: var(--nu-r-cartao-g); padding: 24px;
+  box-shadow: var(--nu-cartao-sombra);
 }
 .fiis__tipo h3 {
-  margin: 0; color: var(--nu-ink); font-size: clamp(18px, 1.5vw, 22px); font-weight: var(--nu-w-forte);
-  letter-spacing: var(--nu-ls-titulo); line-height: 1.2;
+  margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio);
+  letter-spacing: -0.01em; line-height: 1.3;
 }
 .fiis__tipo p {
   margin: 10px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55;
@@ -217,18 +217,18 @@ usePageSeo({
   max-width: 72ch; margin: clamp(24px, 3vw, 32px) auto 0; color: var(--nu-gray-3);
   font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55;
 }
-.fiis__lista { list-style: none; margin: 20px auto 0; padding: 0; max-width: 980px; display: flex; flex-direction: column; gap: 12px; }
+.fiis__lista { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .fiis__item {
   display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px 20px;
-  align-items: center; min-width: 0; background: var(--nu-card); border-radius: var(--nu-r-panel);
-  padding: 16px 18px; box-shadow: var(--nu-shadow-quente);
+  align-items: center; min-width: 0; background: var(--nu-white); border-radius: var(--nu-r-cartao-p);
+  padding: 16px 20px; box-shadow: var(--nu-cartao-sombra);
 }
 .fiis__quem { min-width: 0; }
 .fiis__nome {
   display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--nu-ink); text-decoration: none;
 }
 .fiis__nome > span { display: flex; flex-direction: column; min-width: 0; }
-.fiis__ticker { color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-forte); letter-spacing: 0.04em; }
+.fiis__ticker { color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); }
 .fiis__empresa {
   color: var(--nu-gray-3); font-size: 13.5px; font-weight: var(--nu-w-texto); line-height: 1.35;
   overflow-wrap: anywhere;
@@ -248,23 +248,23 @@ usePageSeo({
   text-underline-offset: 3px; line-height: 1.4;
 }
 .fiis__ir a:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.fiis__mais { max-width: 980px; margin: 20px auto 0; }
+.fiis__mais { margin: 20px 0 0; }
 
 .fiis__cards {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
   margin-top: clamp(28px, 3vw, 40px);
 }
 .fiis__card {
   display: flex; flex-direction: column; gap: 8px; min-width: 0; background: var(--nu-white);
-  border-radius: var(--nu-r-panel); padding: 24px; box-shadow: var(--nu-shadow-branco); text-decoration: none;
+  border-radius: var(--nu-r-cartao-g); padding: 24px; box-shadow: var(--nu-cartao-sombra); text-decoration: none;
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
 .fiis__card h3 {
-  margin: 0; color: var(--nu-ink); font-size: clamp(17px, 1.4vw, 20px); font-weight: var(--nu-w-forte);
-  letter-spacing: var(--nu-ls-titulo); line-height: 1.25;
+  margin: 0; color: var(--nu-ink); font-size: 17px; font-weight: var(--nu-w-medio);
+  letter-spacing: -0.01em; line-height: 1.3;
 }
 .fiis__card p { margin: 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5; }
-.fiis__card:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+.fiis__card:hover { transform: translateY(-2px); }
 .fiis__card:hover h3 { color: var(--nu-blue-text); }
 .fiis__card:active { transform: scale(.995); }
 .fiis__card:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }

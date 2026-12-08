@@ -142,7 +142,7 @@ const listaDeSugestoes = computed<SugestaoDaConversa[]>(() => {
 
 <template>
   <div
-    ref="raiz" class="ncv" :class="[`ncv--${variante}`, { 'ncv--encaixada': encaixada, 'ncv--foco': focado, 'ncv--pilha': pilha }]"
+    ref="raiz" class="ncv" :class="[`ncv--${variante}`, { 'ncv--encaixada': encaixada, 'ncv--foco': focado, 'ncv--viva': focado || !!texto.trim(), 'ncv--pilha': pilha }]"
     :style="{ '--ncv-largura': `${largura}px` }"
   >
     <div class="ncv__lugar nu-t4-in" style="animation-delay: .35s">
@@ -224,6 +224,9 @@ const listaDeSugestoes = computed<SugestaoDaConversa[]>(() => {
 .ncv--encaixada { margin-top: -56px; }
 .ncv--caixa .ncv__lugar { width: min(var(--ncv-largura), 100%); margin: 0 auto; }
 .ncv__lugar { position: relative; }
+/* o brilho colorido por baixo só acende em foco ou com texto (T5Conversa, estados
+   02 e 03); em repouso (01) a caixa tem só o fio e a sombra, e o pé fica branco */
+.ncv:not(.ncv--viva) .ncv__brilho { display: none; }
 .ncv__brilho {
   position: absolute; left: 60px; right: 60px; top: 40px; bottom: -6px; z-index: 0; border-radius: 48px;
   background: var(--nu-conversa-brilho); filter: blur(30px); opacity: .55; pointer-events: none;

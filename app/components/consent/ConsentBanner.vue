@@ -192,7 +192,8 @@ function antesDeSair(e: Element) {
   padding: 0 16px;
   border-radius: var(--nu-r-pill);
   border: 0;
-  box-shadow: inset 0 0 0 1.5px var(--nu-ink);
+  /* o contorno da identidade (07/12/2026): branco com o fio creme; os dois do mesmo peso (LGPD) */
+  box-shadow: inset 0 0 0 1px var(--nu-botao-contorno);
   background: var(--nu-white);
   color: var(--nu-ink);
   font-family: inherit;
@@ -204,7 +205,7 @@ function antesDeSair(e: Element) {
 }
 /* o alvo de toque tem 44px; a pílula, 36 (o aviso é pequeno de propósito) */
 .ck__btn::after { content: ''; position: absolute; inset: -4px 0; }
-.ck__btn:hover { background: var(--nu-row-hover); }
+.ck__btn:hover { background: var(--nu-row-hover); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno-hover); }
 .ck__btn:active { transform: scale(.98); }
 /* entrar (reaberto pelo rodapé): fade; sair: fade rápido e a altura recolhe, sem pulo */
 .ck-enter-active { transition: opacity var(--nu-dur-media) var(--nu-ease-cor); }

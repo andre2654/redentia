@@ -9,7 +9,9 @@
 // Na /busca (Y1Busca_cel) a lupa e a pílula dão lugar a "Cancelar": volta para
 // onde a pessoa estava (sem histórico, para o Início). Sem JS, o link leva ao Início.
 defineProps<{ sobreAzul?: boolean }>()
-const { isAuthenticated, initial } = useAuthState()
+const { initial } = useAuthState()
+// a sessão que a moldura desenhou (useMoldura): igual no servidor e na hidratação
+const { logado: isAuthenticated } = useMoldura()
 const route = useRoute()
 const router = useRouter()
 const naBusca = computed(() => route.path === '/busca')

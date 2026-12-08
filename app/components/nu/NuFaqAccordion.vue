@@ -18,6 +18,11 @@
 // `surface="white"` (os cartões brancos de antes) não muda nada no creme da
 // Aportou, que não tem cartão; fica a classe para quem já passa a prop. O
 // visual antigo das telas de escritório saiu com o B2B (12/11/2026).
+// IDENTIDADE NOVA (07/12/2026): o FAQ do canvas (ZPrecoTeto, S1Assinar): um
+// cartão branco de raio 24 com o anel e a sombra fria, respiro de 28 dos lados;
+// pergunta em 18px/600, linhas de 68px separadas pelo fio creme; o "+" no
+// círculo creme de 32px; a resposta em 17px cinza. `compact` segue um passo menor.
+// `solto`: só as linhas, sem o cartão (para quem já põe o FAQ dentro de um cartão).
 import type { NuFaqItem } from '~/types/market'
 
 const props = withDefaults(
@@ -29,8 +34,10 @@ const props = withDefaults(
     surface?: 'white'
     /** false = não emite o JSON-LD; quem chama emite um só (useFaqSchema) */
     schema?: boolean
+    /** sem o cartão branco: só as linhas (quem chama já desenha o cartão em volta) */
+    solto?: boolean
   }>(),
-  { defaultOpen: 0, variant: undefined, surface: undefined, schema: true },
+  { defaultOpen: 0, variant: undefined, surface: undefined, schema: true, solto: false },
 )
 
 const open = ref(props.defaultOpen)
@@ -42,13 +49,13 @@ if (props.schema) useFaqSchema(props.items)
 </script>
 
 <template>
-  <div class="nfa" :class="{ 'nfa--compact': variant === 'compact', 'nfa--white': surface === 'white' }">
+  <div class="nfa" :class="{ 'nfa--compact': variant === 'compact', 'nfa--white': surface === 'white', 'nfa--solto': solto }">
     <!-- A resposta NUNCA sai do DOM: TODAS precisam existir no HTML SSR
          (paridade SEO com as páginas antigas, que serviam tudo via <details>;
          regra nº1 do PR10). Fechada, fica com altura 0 e inert (NuAcordeao). -->
     <NuAcordeao
       v-for="(f, i) in items" :key="f.q" class="nfa__item" :class="{ 'nfa__item--open': open === i }"
-      :aberto="open === i" fio :tamanho-mais="36" @update:aberto="toggle(i)"
+      :aberto="open === i" fio :tamanho-mais="32" @update:aberto="toggle(i)"
     >
       <template #titulo><span class="nfa__q-text">{{ f.q }}</span></template>
       <div class="nfa__a" :class="{ 'nfa__a--open': open === i }">
@@ -60,15 +67,27 @@ if (props.schema) useFaqSchema(props.items)
 </template>
 
 <style scoped>
-.nfa { display: flex; flex-direction: column; border-top: 1px solid var(--nu-line); }
-.nfa__q-text { display: block; font-size: clamp(19px, 1.7vw, 22px); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.25; }
-.nfa__a { padding-right: 52px; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.6; }
-.nfa__a :deep(a) { color: var(--nu-blue-text); font-weight: var(--nu-w-forte); text-decoration: underline; text-underline-offset: 0.15em; }
+.nfa {
+  display: flex; flex-direction: column; padding: 4px 28px;
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra);
+}
+.nfa > .nfa__item:last-child { border-bottom: 0; }
+.nfa--solto { padding: 0; background: none; border-radius: 0; box-shadow: none; }
+.nfa :deep(.nac__cab) { min-height: 68px; padding: 20px 0; }
+.nfa__q-text { display: block; font-size: 18px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.35; }
+.nfa__a { max-width: 640px; padding-right: 48px; color: var(--nu-gray); font-size: 17px; font-weight: var(--nu-w-texto); line-height: 1.6; }
+.nfa__a :deep(a) { color: var(--nu-blue-text); font-weight: var(--nu-w-medio); text-decoration: underline; text-underline-offset: 0.15em; }
 .nfa__a :deep(a:hover) { color: var(--nu-blue-text); }
 
-/* variante compact (o FAQ do guia): pergunta um passo menor */
-.nfa--compact :deep(.nac__cab) { padding: 16px 0; }
-.nfa--compact .nfa__q-text { font-size: var(--nu-fs-lg); }
+/* variante compact (o FAQ do guia): pergunta e resposta um passo menores */
+.nfa--compact :deep(.nac__cab) { min-height: 56px; padding: 16px 0; }
+.nfa--compact .nfa__q-text { font-size: 16px; }
+.nfa--compact .nfa__a { font-size: 15.5px; }
 .nfa--compact :deep(.nac__corpo) { padding-bottom: 20px; }
-@media (max-width: 560px) { .nfa__a { padding-right: 0; } }
+@media (max-width: 640px) {
+  .nfa:not(.nfa--solto) { padding: 2px 20px; border-radius: 20px; }
+  .nfa :deep(.nac__cab) { min-height: 60px; padding: 16px 0; }
+  .nfa__q-text { font-size: 16px; }
+  .nfa__a { padding-right: 0; font-size: 15.5px; }
+}
 </style>

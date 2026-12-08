@@ -3,6 +3,10 @@
  * cada barra ocupam uma caixa, e as caixas não se cruzam.
  */
 import { AVISO, type Grafico } from './graficos.ts'
+import { MARCA } from '../../shared/utils/marca.ts'
+
+/** o endereço no pé do PNG: o site da marca, sem o https (aportou.com.br) */
+const ENDERECO = MARCA.site.replace(/^https?:\/\//, '')
 
 export const PNG_LARGURA = 1200
 
@@ -153,13 +157,13 @@ export function svgDoGrafico(g: Grafico): SvgGrafico {
   }
 
   y += 12
-  const rodape = [ 'redentia.com.br', g.fonte, g.dataTexto, AVISO ]
+  const rodape = [ ENDERECO, g.fonte, g.dataTexto, AVISO ]
   for (const bloco of rodape) {
-    const linhas = quebrar(bloco, conteudo, bloco === 'redentia.com.br' ? 20 : 16)
-    const size = bloco === 'redentia.com.br' ? 20 : 16
+    const linhas = quebrar(bloco, conteudo, bloco === ENDERECO ? 20 : 16)
+    const size = bloco === ENDERECO ? 20 : 16
     for (const linha of linhas) {
       const baseline = y + size
-      textos.push({ texto: linha, x: PAD, baseline, fontSize: size, weight: bloco === AVISO || bloco === 'redentia.com.br' ? 800 : 500, anchor: 'start', maxW: conteudo })
+      textos.push({ texto: linha, x: PAD, baseline, fontSize: size, weight: bloco === AVISO || bloco === ENDERECO ? 800 : 500, anchor: 'start', maxW: conteudo })
       y = baseline + 12
     }
     y += 4

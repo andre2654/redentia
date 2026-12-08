@@ -155,8 +155,8 @@ const irmaos = irmaosDoRanking('small-caps')
       <RankIrmaos class="rksm__bloco" :itens="irmaos" />
 
       <section class="rksm__bloco" aria-label="Mais sobre esta lista">
-        <p class="rksm__mais-titulo">Mais sobre esta lista</p>
-        <div class="rksm__mais-cartao">
+        <p class="nu-secao__titulo rksm__mais-titulo">Mais sobre esta lista</p>
+        <div class="rsf-cartao rksm__mais-cartao">
           <RankSanfona v-if="recorte.itens.length" titulo="Cada empresa, com dividendos e quanto rende" nivel="h3">
             <p>{{ SMALL_CAPS_CRITERIO }}</p>
             <RecorteLista :itens="recorte.itens" />
@@ -183,16 +183,12 @@ const irmaos = irmaosDoRanking('small-caps')
 .rksm__vazio p { margin: 0; color: var(--nu-gray); font-size: 15px; line-height: 1.55; }
 .rksm__conversa { margin-top: 28px; }
 .rksm__bloco { margin-top: 76px; }
-.rksm__mais-titulo { margin: 0 0 18px; font-size: 26px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.2; color: var(--nu-ink); }
-.rksm__mais-cartao { background: var(--nu-white); border-radius: 20px; box-shadow: var(--nu-cartao-sombra); overflow: hidden; }
-.rksm__mais-cartao > :first-child { border-top: 0; }
-.rksm__mais-cartao :deep(.rsf__corpo) { max-width: none; }
+.rksm__mais-titulo { margin-bottom: var(--nu-respiro-titulo); }
 .rksm__mais-cartao :deep(.rsf__corpo > p) { margin: 0 0 4px; }
 .rksm__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; }
 .rksm__atalhos :deep(.nls) { margin: 0; }
 @media (max-width: 1023px) {
   .rksm__corpo { padding-top: 16px; }
   .rksm__bloco { margin-top: 56px; }
-  .rksm__mais-titulo { font-size: 22px; margin-bottom: 14px; }
 }
 </style>

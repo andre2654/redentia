@@ -17,7 +17,7 @@
 // ícone), sem pular; os links secundários são NuLinkSeta; a coluna entra em
 // cascata de 60ms e o painel da marca, nos tempos dos tokens.
 import type { PortaLogin } from '~/types/loginPorta'
-import { DIAS_GRATIS, PRECO_MENSAL, formatarCelular } from '~/utils/assinatura'
+import { formatarCelular } from '~/utils/assinatura'
 import LoginCodigo from './LoginCodigo.vue'
 
 const props = defineProps<{ porta: PortaLogin }>()
@@ -129,7 +129,7 @@ useCampoAVista(bloco)
           <div class="lmi__caixa">
             <p class="lmi__caixa-txt">{{ p.altLabel }}<template v-if="!p.isCad"> Não pede senha nem cartão.</template></p>
             <NuLinkSeta class="lmi__caixa-link" @click="p.toggleMode()">{{ p.altCta }}</NuLinkSeta>
-            <p v-if="p.isCad" class="lmi__plano">A conta é grátis. A carteira e a IA são da assinatura: {{ DIAS_GRATIS }} dias grátis, depois {{ PRECO_MENSAL }} por mês.</p>
+            <p v-if="p.isCad" class="lmi__plano">A conta é grátis. A carteira e a IA são da assinatura.</p>
           </div>
         </template>
 
@@ -213,12 +213,13 @@ useCampoAVista(bloco)
 .lmi__lead b { color: var(--nu-ink); font-weight: var(--nu-w-medio); overflow-wrap: anywhere; }
 .lmi__lead .lmi__fone { white-space: nowrap; }
 
-/* as marcas: pílula branca de 56px com a borda carvão de 1,5px (o quadro) */
+/* as marcas: pílula branca de 48px com o fio creme (o botão de contorno da
+   identidade de 07/12/2026), na altura do campo */
 .lmi__marcas { display: flex; flex-direction: column; gap: 8px; }
 .lmi__marcas:empty { display: none; }
 .lmi__marcas :deep(.lab__pilula), .lmi__marcas :deep(.lgb__pilula) {
-  min-height: 56px; font-size: 16px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); color: var(--nu-ink);
-  background: var(--nu-white); box-shadow: inset 0 0 0 1.5px var(--nu-ink);
+  min-height: 48px; font-size: 15.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); color: var(--nu-ink);
+  background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno);
 }
 .lmi__marcas :deep(.lab__pilula:hover), .lmi__marcas :deep(.lgb:hover .lgb__pilula) { background: var(--nu-row-hover); }
 .lmi__ou { display: flex; align-items: center; gap: 16px; margin: 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); }
@@ -229,10 +230,11 @@ useCampoAVista(bloco)
 .lmi__rotulos { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 22px; }
 .lmi__rotulo { font-size: 14px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); }
 .lmi__troca { font-size: 14px; }
-/* o campo: hover escurece a borda; o foco acende o anel de 3px, que aperta de 4 para 1px */
+/* o campo em pílula de 48px (o .nu-campo da identidade de 07/12/2026): hover
+   escurece a borda; o foco acende o anel de 3px, que aperta de 4 para 1px */
 .lmi__campo {
-  width: 100%; height: 56px; box-sizing: border-box; padding: 0 18px; border: 1.5px solid var(--nu-borda-campo); border-radius: var(--nu-r-input);
-  background: var(--nu-white); color: var(--nu-ink); font: inherit; font-size: 17px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto);
+  width: 100%; height: 48px; box-sizing: border-box; padding: 0 20px; border: 1px solid var(--nu-botao-contorno); border-radius: var(--nu-r-pill);
+  background: var(--nu-white); color: var(--nu-ink); font: inherit; font-size: 16px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto);
   outline: 3px solid transparent; outline-offset: 4px;
   transition: border-color var(--nu-dur-media) var(--nu-ease-cor), outline-color var(--nu-dur-rapida) var(--nu-ease-cor), outline-offset var(--nu-dur-media) var(--nu-ease-saida);
 }

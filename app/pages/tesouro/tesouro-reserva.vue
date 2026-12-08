@@ -44,6 +44,8 @@ const regraPoupanca = computed(() => (
     : 'Com a meta da Selic acima de 8,5% ao ano, a remuneração adicional da poupança é 0,5% ao mês mais a TR. Igual ou abaixo de 8,5% ao ano, é 70% da meta mensalizada mais a TR.'
 ))
 
+definePageMeta({ azul: true })
+
 const trilha = [
   { name: 'Início', path: '/' },
   { name: 'Tesouro Direto', path: '/tesouro' },
@@ -74,18 +76,18 @@ function liquidoDeIr(bruto: number, imposto: number): number {
 
 <template>
   <div class="trv">
-    <NuPageHero
-      eyebrow="Renda fixa"
-      subtitle="Guia do Tesouro Reserva: o que o título faz, o imposto, a liquidez e uma simulação com a Selic de hoje. A taxa e o preço do dia ficam na página do título."
+    <MercadoAzul
+      rotulo="Tesouro Reserva"
+      :trilha="trilha.map((c, i) => ({ rotulo: c.name, to: i < trilha.length - 1 ? c.path : undefined }))"
+      :titulo="TESOURO_RESERVA_H1"
+      lead="Guia do Tesouro Reserva: o que o título faz, o imposto, a liquidez e uma simulação com a Selic de hoje. A taxa e o preço do dia ficam na página do título."
     >
-      <template #trilha><NuTrilha :crumbs="trilha" /></template>
-      <template #title>{{ TESOURO_RESERVA_H1 }}</template>
       <div class="trv__atalhos">
-        <NuLinkSeta :to="TESOURO_RESERVA_TITULO_PATH">Taxa e preço de hoje</NuLinkSeta>
-        <NuLinkSeta to="/tesouro">Todos os títulos</NuLinkSeta>
-        <NuLinkSeta to="/quanto-rende/10-mil">Quanto rende R$ 10 mil</NuLinkSeta>
+        <NuLinkSeta :to="TESOURO_RESERVA_TITULO_PATH" tom="claro">Taxa e preço de hoje</NuLinkSeta>
+        <NuLinkSeta to="/tesouro" tom="claro">Todos os títulos</NuLinkSeta>
+        <NuLinkSeta to="/quanto-rende/10-mil" tom="claro">Quanto rende R$ 10 mil</NuLinkSeta>
       </div>
-    </NuPageHero>
+    </MercadoAzul>
 
     <CalcBand tone="white" title="O que é.">
       <div class="trv__prosa">
@@ -341,7 +343,6 @@ function liquidoDeIr(bruto: number, imposto: number): number {
 <style scoped>
 .trv { background: var(--nu-page); overflow-wrap: break-word; max-width: 100%; min-width: 0; }
 .trv :deep(.nph__title),
-.trv :deep(.nph__sub) { overflow-wrap: break-word; max-width: 100%; }
 .trv__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; max-width: 720px; }
 .trv__atalhos :deep(.nls) { margin: 0; }
 .trv__prosa {
@@ -380,20 +381,21 @@ function liquidoDeIr(bruto: number, imposto: number): number {
   margin: clamp(24px, 3vw, 32px) auto 0;
   min-width: 0;
 }
+/* repasse da identidade (07/12/2026): o cartão branco do canvas, no lugar do creme */
 .trv__valor {
   min-width: 0;
   max-width: 100%;
-  background: var(--nu-card);
-  border-radius: var(--nu-r-panel);
-  padding: 20px;
-  box-shadow: var(--nu-shadow-quente);
+  background: var(--nu-white);
+  border-radius: var(--nu-r-cartao-p);
+  padding: 22px;
+  box-shadow: var(--nu-cartao-sombra);
 }
 .trv__valor h3 {
   margin: 0;
   color: var(--nu-ink);
-  font-size: clamp(18px, 1.5vw, 21px);
-  font-weight: var(--nu-w-forte);
-  letter-spacing: var(--nu-ls-titulo);
+  font-size: var(--nu-fs-cartao);
+  font-weight: var(--nu-w-medio);
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 .trv__liq {
@@ -420,7 +422,7 @@ function liquidoDeIr(bruto: number, imposto: number): number {
   grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
   gap: 8px 12px;
   padding: 10px 0;
-  border-top: 1px solid var(--nu-line);
+  border-top: 1px solid var(--nu-cartao-fio);
 }
 .trv__valor dt {
   margin: 0;

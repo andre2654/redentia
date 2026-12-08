@@ -297,5 +297,9 @@ export function avisoDoResultado(r: Respostas): AvisoDeExemplo {
   if (c === 'diario') {
     return { rotulo: 'Aportou · resumo do dia', quando: '7h30', texto: 'Ontem a sua carteira subiu 0,4%; a bolsa, 0,3%. Hoje não há provento para cair.' }
   }
-  return { rotulo: 'Aportou · aviso', quando: 'agora', texto: 'A Vale é 18,6% da sua carteira. Um papel só passou da linha de 15%.' }
+  // o exemplo segue uma regra que o motor de avisos tem de verdade (07/12/2026): a
+  // sobreposição (Backend, Avisos\Detectores\Sobreposicao, LIMITE 0,10) avisa quando uma
+  // empresa passa de 10% da carteira somando o papel direto e o que vem dentro dos ETFs.
+  // A "linha de 15% de um papel só" de antes não existe no motor.
+  return { rotulo: 'Aportou · aviso', quando: 'agora', texto: 'O BOVA11 e a sua VALE3 somam 12% da carteira na Vale. Passou da linha de 10%.' }
 }

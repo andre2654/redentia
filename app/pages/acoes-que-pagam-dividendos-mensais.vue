@@ -120,15 +120,16 @@ usePageSeo({
 </template>
 
 <style scoped>
+/* repasse da identidade (07/12/2026): os textos na régua da coluna, à esquerda, como o título da seção */
 .adm { background: var(--nu-page); overflow-wrap: break-word; }
-.adm__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; max-width: 720px; }
-.adm__atalhos--banda { max-width: 760px; margin: 20px auto 0; }
+.adm__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; }
+.adm__atalhos--banda { margin: 20px 0 0; }
 .adm__atalhos :deep(.nls) { margin: 0; }
 .adm__fonte, .adm__vazio, .adm__prosa {
-  max-width: 72ch; margin: clamp(24px, 3vw, 32px) auto 0; color: var(--nu-gray-3);
+  max-width: 72ch; margin: 16px 0 0; color: var(--nu-gray);
   font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55;
 }
-.adm__prosa { font-size: var(--nu-fs-md); }
+.adm__prosa { color: var(--nu-gray-3); font-size: var(--nu-fs-md); }
 .adm__fonte + .adm__fonte { margin-top: 8px; }
-.adm__faq { max-width: 760px; margin: clamp(8px, 2vw, 16px) auto 0; }
+.adm__faq { margin: 0; }
 </style>

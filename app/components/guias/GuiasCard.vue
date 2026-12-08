@@ -52,73 +52,36 @@ const tagName = computed(() => (props.to ? resolveComponent('NuxtLink') : 'div')
 </template>
 
 <style scoped>
-/* Na Aportou (11/11/2026) o topo do cartão é uma das três cores da marca
-   (cobalto, carvão, sálvia), com o selo de raio 8; o corpo é creme no hub e
-   branco sobre a faixa quente do "Continue lendo.". */
+/* repasse (07/12/2026): o cartão branco do canvas (raio 24, a sombra de base),
+   sem o bloco de cor no topo: o tema vira a pílula clara (.nu-pilula--claro),
+   o título 17px 600 e a seta simples em azul (sem a bolinha). Texto e link iguais. */
 .gdc {
-  border-radius: var(--nu-r-card); overflow: hidden; -webkit-tap-highlight-color: transparent;
-  display: flex; flex-direction: column;
+  border-radius: var(--nu-r-cartao-g); overflow: hidden; -webkit-tap-highlight-color: transparent;
+  display: flex; flex-direction: column; background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
-.gdc--hub { background: var(--nu-card); box-shadow: var(--nu-shadow-quente); }
-.gdc--related { background: var(--nu-white); box-shadow: var(--nu-shadow-branco); }
-@media (hover: hover) { .gdc:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); } }
+@media (hover: hover) { .gdc:not(.gdc--soon):hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); } }
 .gdc:not(.gdc--soon):active { transform: scale(.995); transition-duration: var(--nu-dur-rapida); }
 .gdc:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.gdc--soon:hover { transform: none; }
-.gdc--soon.gdc--hub:hover { box-shadow: var(--nu-shadow-quente); }
-.gdc--soon.gdc--related:hover { box-shadow: var(--nu-shadow-branco); }
 
-.gdc__banner { display: flex; align-items: flex-start; color: var(--nu-white); }
-.gdc--hub .gdc__banner { height: 120px; padding: 20px; }
-.gdc--related .gdc__banner { height: 104px; padding: 18px; }
-/* as 3 cores da marca, rotacionadas por índice (i % 3) */
-.gdc__banner--g1 { background: var(--nu-grad-cobalto); }
-.gdc__banner--g2 { background: var(--nu-ink); }
-.gdc__banner--g3 { background: var(--nu-sage); color: var(--nu-ink); }
+.gdc__banner { display: flex; align-items: flex-start; padding: 24px 24px 0; }
 .gdc__tag {
-  display: inline-flex; align-items: center; background: var(--nu-white-20);
-  color: inherit; font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio);
-  letter-spacing: var(--nu-ls-caixa); text-transform: uppercase;
-  padding: 6px 10px; border-radius: var(--nu-r-tag);
+  display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: var(--nu-r-pill);
+  background: var(--nu-band); color: var(--nu-ink); font-size: 13px; font-weight: var(--nu-w-medio); white-space: nowrap;
 }
-.gdc__banner--g3 .gdc__tag { background: var(--nu-ink-10); }
 
-.gdc__body { display: flex; flex-direction: column; flex: 1; }
-.gdc--hub .gdc__body { padding: 22px 24px 24px; }
-.gdc--related .gdc__body { padding: 20px 22px 22px; }
-.gdc__title { color: var(--nu-ink); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.2; text-wrap: balance; }
-.gdc--hub .gdc__title { font-size: var(--nu-fs-xl); }
-.gdc--related .gdc__title { font-size: var(--nu-fs-xl); }
-.gdc__desc {
-  color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto);
-  line-height: 1.55; margin-top: 8px;
-}
-.gdc__foot {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  margin-top: auto;
-}
-.gdc--hub .gdc__foot { padding-top: 20px; }
-.gdc--related .gdc__foot { padding-top: 18px; }
-.gdc__min { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
-.gdc__arrow {
-  border-radius: 50%; background: var(--nu-ink); color: var(--nu-white);
-  display: flex; align-items: center; justify-content: center;
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--nu-ease-saida);
-}
-.gdc__arrow svg { transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
-.gdc:hover .gdc__arrow { background: var(--nu-blue); transform: scale(1.04); }
-.gdc:hover .gdc__arrow svg { transform: translateX(2px); }
-.gdc--hub .gdc__arrow { width: 38px; height: 38px; }
-.gdc--related .gdc__arrow { width: 38px; height: 38px; }
-.gdc--hub .gdc__arrow svg { width: 16px; height: 16px; }
-.gdc--related .gdc__arrow svg { width: 16px; height: 16px; }
-/* estado "em breve": selo neutro de raio 8 */
+.gdc__body { display: flex; flex-direction: column; flex: 1; padding: 14px 24px 22px; }
+.gdc__title { color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; text-wrap: balance; }
+.gdc__desc { color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.5; margin-top: 8px; }
+.gdc__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 18px; }
+.gdc__min { color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
+.gdc__arrow { display: flex; align-items: center; color: var(--nu-blue-text); }
+.gdc__arrow svg { width: 18px; height: 18px; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
+.gdc:hover .gdc__arrow svg { transform: translateX(3px); }
+/* estado "em breve": a pílula neutra */
 .gdc__soon {
-  display: inline-flex; align-items: center; background: var(--nu-cream-2);
-  color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio);
-  letter-spacing: var(--nu-ls-caixa); text-transform: uppercase;
-  padding: 6px 10px; border-radius: var(--nu-r-tag);
+  display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: var(--nu-r-pill);
+  background: var(--nu-band); color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio);
 }
-@media (prefers-reduced-motion: reduce) { .gdc, .gdc__arrow, .gdc__arrow svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .gdc, .gdc__arrow svg { transition: none; } }
 </style>

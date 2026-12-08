@@ -12,15 +12,14 @@ const emit = defineEmits<{ acompanhar: [] }>()
 
 <template>
   <section class="tfe" :class="{ 'tfe--so': !painel }">
-    <div v-if="painel" v-revelar class="tfe__painel">
-      <MarcaCorte class="tfe__corte nu-corte-fundo" :largura="520" cor="var(--nu-white)" />
+    <div v-if="painel" v-revelar class="tfe__painel nu-cartao-b">
       <div class="tfe__texto">
-        <NuEyebrow como="p" sobre="azul">Acompanhar</NuEyebrow>
+        <p class="nu-secao__rotulo">Acompanhar</p>
         <h2 class="tfe__h2">Acompanhe esta tese.</h2>
         <p class="tfe__p">A tese é revalidada todo dia pela Aportou. Acompanhe e receba alertas.</p>
       </div>
       <div class="tfe__acao">
-        <NuBotaoSeta variante="creme" tamanho="g" :aria-pressed="visitante ? undefined : following" :aria-busy="pending || undefined" @click="emit('acompanhar')">
+        <NuBotaoSeta variante="carvao" tamanho="m" :aria-pressed="visitante ? undefined : following" :aria-busy="pending || undefined" @click="emit('acompanhar')">
           {{ visitante ? 'Criar conta grátis' : following ? 'Acompanhando' : 'Acompanhar esta tese' }}
         </NuBotaoSeta>
         <span v-if="visitante" class="tfe__micro">Grátis, sem cartão de crédito</span>
@@ -31,26 +30,24 @@ const emit = defineEmits<{ acompanhar: [] }>()
 </template>
 
 <style scoped>
+/* repasse (07/12/2026): o painel azul virou o cartão branco do canvas, com o
+   botão carvão (seguir é ação forte que não é compra; o azul é o do convite) */
 .tfe {
   background: var(--nu-page);
-  padding: clamp(40px, 4.4vw, 64px) var(--nu-coluna) clamp(56px, 6vw, 96px);
+  padding: var(--nu-respiro-secao) var(--nu-coluna) var(--nu-respiro-secao);
 }
 .tfe__painel {
-  position: relative; overflow: hidden; border-radius: var(--nu-r-secao); background: var(--nu-grad-cobalto); color: var(--nu-white);
-  padding: clamp(32px, 3.8vw, 56px); display: flex; align-items: center; justify-content: space-between; gap: 32px 48px; flex-wrap: wrap;
+  padding: clamp(24px, 3vw, 32px); display: flex; align-items: center; justify-content: space-between; gap: 24px 48px; flex-wrap: wrap;
 }
-/* o corte gigante, branco a 8%, no canto (posição e tamanho: a classe global .nu-corte-fundo) */
-.tfe__corte { --corte-l: 520px; opacity: .08; }
-.tfe__texto { position: relative; flex: 1 1 420px; min-width: min(300px, 100%); }
-.tfe__h2 { margin: 16px 0 0; font-size: var(--nu-fs-h2-sm); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02; text-wrap: balance; }
-.tfe__p { margin: 16px 0 0; max-width: 44ch; color: var(--nu-blue-on-blue); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); line-height: 1.45; }
-.tfe__acao { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.tfe__micro { color: var(--nu-blue-on-blue-2); font-size: 13px; font-weight: var(--nu-w-texto); }
+.tfe__texto { position: relative; flex: 1 1 420px; min-width: min(280px, 100%); }
+.tfe__h2 { margin: 8px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance; }
+.tfe__p { margin: 8px 0 0; max-width: 52ch; color: var(--nu-gray); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.6; }
+.tfe__acao { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.tfe__micro { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); }
 .tfe--so { padding-top: 0; }
 .tfe--so .tfe__aviso { margin-top: 0; }
-.tfe__aviso { margin: 24px 0 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); text-align: center; }
+.tfe__aviso { margin: 20px 0 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); text-align: center; }
 @media (max-width: 560px) {
-  .tfe__painel { border-radius: var(--nu-r-card-lg); }
   .tfe__acao, .tfe__acao :deep(.nbs) { width: 100%; }
   .tfe__acao :deep(.nbs) { display: flex; }
 }

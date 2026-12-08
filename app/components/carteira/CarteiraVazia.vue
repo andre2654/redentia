@@ -309,7 +309,7 @@ const tituloConvite = computed(() => (primeiro.value ? `Agora, conecte ${bancoCo
 
 /* a prévia da carteira e a ajuda, lado a lado */
 .cvz__fila { display: flex; gap: 20px; align-items: stretch; margin-top: 20px; }
-.cvz__previa { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 22px 28px 10px; border-radius: 24px; background: var(--nu-white); box-shadow: var(--nu-shadow-card); }
+.cvz__previa { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 22px 28px 10px; border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
 .cvz__previa-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .cvz__previa-t { font-size: 17px; font-weight: var(--nu-w-medio); }
 .cvz__previa-d { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
@@ -331,7 +331,7 @@ const tituloConvite = computed(() => (primeiro.value ? `Agora, conecte ${bancoCo
 
 .cvz__ajuda {
   width: 340px; flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 24px;
-  border-radius: 24px; background: var(--nu-white); box-shadow: var(--nu-shadow-card); color: var(--nu-ink); text-decoration: none;
+  border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); color: var(--nu-ink); text-decoration: none;
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
 a.cvz__ajuda:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-float); }
@@ -343,7 +343,7 @@ a.cvz__ajuda:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 
 .cvz__legal { margin: 20px 0 0; color: var(--nu-placeholder); font-size: 13px; font-weight: var(--nu-w-texto); }
 
 /* o erro: o socorro em cartão branco, o WhatsApp e "Tentar de novo" */
-.cvz__socorro { display: flex; flex-direction: column; gap: 18px; max-width: 560px; margin-top: clamp(24px, 3vw, 32px); padding: 24px; border-radius: 24px; background: var(--nu-white); box-shadow: var(--nu-shadow-float); }
+.cvz__socorro { display: flex; flex-direction: column; gap: 18px; max-width: 560px; margin-top: clamp(24px, 3vw, 32px); padding: 24px; border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra-azul); }
 .cvz__socorro-topo { display: flex; align-items: center; gap: 14px; }
 .cvz__socorro-txt { display: flex; flex-direction: column; gap: 2px; }
 .cvz__socorro-txt strong { font-size: var(--nu-fs-lg); font-weight: var(--nu-w-medio); }
@@ -364,10 +364,11 @@ a.cvz__ajuda:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 
 .cvz__titulo--lendo { font-size: var(--nu-fs-hero); letter-spacing: var(--nu-ls-display); line-height: 0.98; }
 .cvz__esqueleto {
   display: flex; flex-direction: column; gap: 14px; max-width: 560px; margin-top: clamp(28px, 4vw, 44px);
-  padding: 26px; border-radius: var(--nu-r-card); background: var(--nu-band); box-shadow: var(--nu-shadow-quente);
+  padding: 26px; border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
 }
+/* os ossos no creme do painel, sobre o cartão branco (a identidade de 07/12/2026) */
 .cvz__osso {
-  --osso: color-mix(in srgb, var(--nu-ink) 9%, var(--nu-band));
+  --osso: var(--nu-painel-fio);
   display: block; height: 16px; border-radius: 10px;
   background: linear-gradient(100deg, var(--osso) 25%, var(--nu-white) 50%, var(--osso) 75%);
   background-size: 200% 100%; animation: nu-shimmer 1.5s ease-in-out infinite;

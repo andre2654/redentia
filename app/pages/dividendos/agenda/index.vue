@@ -75,6 +75,9 @@ const veja = [
   { to: '/glossario/data-com', titulo: 'O que é data com', texto: 'O último pregão em que a compra ainda entra na lista do provento.' },
   { to: '/glossario/data-ex', titulo: 'O que é data ex', texto: 'O pregão sem o provento, e a conta do preço de referência.' },
 ]
+
+// a sanfona "Sobre esta agenda": o "+" vira "−" ao abrir
+const sobreAberto = ref(false)
 </script>
 
 <template>
@@ -102,7 +105,7 @@ const veja = [
 
     <div class="agh__miolo">
       <section aria-labelledby="agh-meses">
-        <h2 id="agh-meses" class="agh__h2">Meses com pagamento anunciado.</h2>
+        <h2 id="agh-meses" class="nu-secao__titulo agh__h2">Meses com pagamento anunciado.</h2>
         <p class="agh__lead">{{ hub.fonte }}</p>
         <p v-if="hub.indisponivel" class="agh__aviso">A contagem por mês não carregou agora. Os links de novembro e dezembro de 2026 continuam aqui.</p>
         <ul class="agh__meses">
@@ -125,8 +128,8 @@ const veja = [
         <AgendaVeja :links="veja" />
       </div>
 
-      <details class="agh__sobre">
-        <summary>Sobre esta agenda</summary>
+      <details class="agh__sobre" @toggle="sobreAberto = ($event.target as HTMLDetailsElement).open">
+        <summary>Sobre esta agenda<NuMais :tamanho="32" :aberto="sobreAberto" class="agh__sobre-mais" /></summary>
         <div class="agh__sobre-corpo">
           <p class="agh__olho">Proventos da B3</p>
           <p>{{ hub.lead }}</p>
@@ -146,15 +149,15 @@ const veja = [
 .agh__h1 { margin: 22px 0 0; font-size: 18px; font-weight: var(--nu-w-texto); color: var(--nu-azul-apoio); }
 .agh__conversa { padding: 0 var(--nu-coluna); }
 .agh__miolo { display: flex; flex-direction: column; padding: 44px var(--nu-coluna) 0; }
-.agh__h2 { margin: 0; font-size: 26px; font-weight: var(--nu-w-medio); letter-spacing: -0.03em; line-height: 1.2; color: var(--nu-ink); }
-.agh__lead { margin: 12px 0 0; max-width: 720px; font-size: 17px; line-height: 1.6; color: var(--nu-gray-3); }
+.agh__h2 { margin: 0; }
+.agh__lead { margin: 8px 0 0; max-width: 720px; font-size: var(--nu-fs-secao-dek); line-height: 1.6; color: var(--nu-gray); }
 .agh__aviso { margin: 12px 0 0; font-size: 15px; color: var(--nu-gray-3); }
-.agh__meses { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.agh__meses { list-style: none; margin: var(--nu-respiro-titulo) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .agh__meses li { display: flex; min-width: 0; }
 .agh__mes {
-  flex: 1; display: flex; flex-direction: column; padding: 20px 22px 18px; border-radius: 20px; background: var(--nu-white);
+  flex: 1; display: flex; flex-direction: column; padding: 24px 24px 20px; border-radius: var(--nu-r-cartao-g); background: var(--nu-white);
   color: var(--nu-ink); text-decoration: none;
-  box-shadow: var(--nu-cartao-sombra, 0 0 0 1px rgba(17, 24, 39, .06), 0 12px 32px -18px rgba(12, 21, 36, .18));
+  box-shadow: var(--nu-cartao-sombra);
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
 .agh__mes:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(17, 24, 39, .08), 0 18px 36px -18px rgba(12, 21, 36, .26); }
@@ -163,24 +166,27 @@ const veja = [
 .agh__mes-titulo { margin: 0; font-size: 22px; font-weight: var(--nu-w-medio); letter-spacing: -0.025em; }
 .agh__mes-p { margin: 4px 0 0; font-size: 14px; color: var(--nu-gray-3); }
 .agh__ir {
-  display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--nu-band);
+  display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--nu-cartao-fio);
   font-size: 14px; font-weight: var(--nu-w-forte);
 }
 .agh__ir svg { color: var(--nu-placeholder); transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
 .agh__mes:hover .agh__ir svg { transform: translateX(2px); color: var(--nu-ink); }
 .agh__fim { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; margin-top: 64px; }
-.agh__sobre { margin-top: 36px; border-top: 1px solid var(--nu-cream-line); }
+/* "Sobre esta agenda": a linha da sanfona de base (RankSanfona), no cartão do FAQ */
+.agh__sobre { margin-top: 64px; padding: 4px 28px; background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra); }
 .agh__sobre summary {
-  display: flex; align-items: center; justify-content: space-between; min-height: 48px; cursor: pointer; list-style: none;
-  font-size: 15px; font-weight: var(--nu-w-forte); color: var(--nu-ink); border-radius: 6px;
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; padding: 20px 0; cursor: pointer; list-style: none;
+  font-size: 18px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; color: var(--nu-ink); -webkit-tap-highlight-color: transparent;
+  transition: color var(--nu-dur-media) var(--nu-ease-cor);
 }
 .agh__sobre summary::-webkit-details-marker { display: none; }
-.agh__sobre summary::after { content: '+'; font-size: 20px; font-weight: var(--nu-w-texto); color: var(--nu-gray-3); }
-.agh__sobre[open] summary::after { content: '−'; }
 .agh__sobre summary:hover { color: var(--nu-blue-text); }
-.agh__sobre summary:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
-.agh__sobre-corpo { max-width: 720px; }
-.agh__sobre-corpo p { margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: var(--nu-gray-3); }
+.agh__sobre summary:hover .agh__sobre-mais { background-color: var(--nu-band); }
+.agh__sobre summary:focus-visible { outline: none; }
+.agh__sobre summary:focus-visible::after { content: ''; position: absolute; inset: 8px -8px; border-radius: var(--nu-r-chip); pointer-events: none; outline: 3px solid var(--nu-blue); }
+.agh__sobre-mais { flex: none; }
+.agh__sobre-corpo { max-width: 720px; padding-bottom: 12px; }
+.agh__sobre-corpo p { margin: 0 0 12px; font-size: 17px; line-height: 1.6; color: var(--nu-gray); }
 .agh__olho { font-size: 13px !important; font-weight: var(--nu-w-forte); color: var(--nu-ink) !important; }
 .agh__rodape {
   display: flex; justify-content: space-between; gap: 24px; margin: 24px 0 40px; padding-top: 18px; border-top: 1px solid var(--nu-cream-line);
@@ -188,8 +194,6 @@ const veja = [
 }
 @media (max-width: 1023px) {
   .agh__miolo { padding-top: 32px; }
-  .agh__h2 { font-size: 22px; }
-  .agh__lead { font-size: 16px; }
   .agh__meses { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .agh__fim { grid-template-columns: minmax(0, 1fr); gap: 44px; margin-top: 44px; }
   .agh__rodape { flex-direction: column; gap: 4px; font-size: 12px; }

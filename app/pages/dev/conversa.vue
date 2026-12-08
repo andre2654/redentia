@@ -5,6 +5,12 @@
 // para produção). A figurinha fica de fora: o arquivo é servido pelo
 // chat-service, que o dev não chama. `?painel=1` abre a mesma conversa no painel, por cima da
 // página (X1ChatPainel); `?parado=1` tira o "digitando" do fim.
+// `?estado=` põe no fim a resposta que falhou, para ver a mensagem e a saída
+// de cada caso (07/12/2026): `rede` (sem conexão), `interrompida` (o stream
+// caiu no meio), `limite` (429), `sessao` (o token venceu: "Entrar de novo"),
+// `assinatura` (a conversa barrada; sem nova tentativa) e `antiga` (a conversa
+// do histórico que não abriu). O "Tentar de novo" aqui manda pelo painel de
+// verdade: no dev, não toque nele (o proxy local aponta para produção).
 // Fora do `nuxi dev` a rota nem existe: o nuxt.config tira pages/dev/ da
 // lista (pages:extend). O middleware de 404 fica como segunda trava.
 import type { NuChatMsg } from '~/composables/useNuChat'
@@ -19,7 +25,8 @@ definePageMeta({
 useSeoMeta({ title: 'Conversa de exemplo (dev)', robots: 'noindex, nofollow' })
 
 const route = useRoute()
-const parado = route.query.parado === '1'
+const estado = typeof route.query.estado === 'string' ? route.query.estado : ''
+const parado = route.query.parado === '1' || !!estado
 const noPainel = route.query.painel === '1'
 
 const serie = (n: number, ini: number, fim: number) => Array.from({ length: n }, (_, i) => +(ini + (fim - ini) * (i / (n - 1)) + Math.sin(i * 1.7) * (Math.abs(fim - ini) * 0.18 + 0.4)).toFixed(2))
@@ -70,8 +77,19 @@ const EXEMPLO: NuChatMsg[] = [
   ]),
 ]
 
+const PERGUNTA_QUE_FALHOU = m({ id: 'f1', role: 'user', content: 'E a Taesa, vai pagar mais em janeiro?' })
+const FALHAS: Record<string, NuChatMsg[]> = {
+  rede: [PERGUNTA_QUE_FALHOU, m({ id: 'f2', role: 'assistant', content: '', done: false, error: 'Sem conexão com a Aportou. Confira a sua internet.' })],
+  interrompida: [PERGUNTA_QUE_FALHOU, m({ id: 'f2', role: 'assistant', motor: 'novo', content: 'A Taesa costuma pagar em', done: false, error: 'A resposta parou no meio do caminho.' })],
+  limite: [PERGUNTA_QUE_FALHOU, m({ id: 'f2', role: 'assistant', content: '', done: false, error: 'Muitas perguntas em pouco tempo. Espere um minuto.' })],
+  sessao: [PERGUNTA_QUE_FALHOU, m({ id: 'f2', role: 'assistant', content: '', done: false, error: 'Sua sessão expirou. Entre de novo para continuar a conversa.', authExpired: true })],
+  assinatura: [PERGUNTA_QUE_FALHOU, m({ id: 'f2', role: 'assistant', content: '', done: false, error: 'A conversa é de quem assina a Aportou.', semNovaTentativa: true })],
+}
+
 const chat = useNuChat()
-chat.messages.value = EXEMPLO
+chat.messages.value = estado === 'antiga'
+  ? [m({ id: 'f2', role: 'assistant', content: '', error: 'Não consegui abrir esta conversa. Ela continua guardada.', sessaoQueFalhou: 'exemplo' })]
+  : [...EXEMPLO, ...(FALHAS[estado] ?? [])]
 // o selo do alto ("Hoje, 10h42") e o "hoje, 10h42" do cabeçalho
 useState<string | null>('conversa:inicio').value = new Date(Date.now() - 20 * 60_000).toISOString()
 useState<boolean>('nu:chat:streaming').value = !parado

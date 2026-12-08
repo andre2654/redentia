@@ -210,21 +210,23 @@ function onSubmit() {
    Robustez (11/11/2026): o campo tem os quatro estados (repouso, ponteiro com a
    borda mais escura, foco com o anel, erro com a mensagem que entra num fade);
    tudo em token. */
+/* repasse (07/12/2026): o cartão branco do canvas e o campo .nu-campo (pílula
+   de 48, fio creme, 16px, anel cobalto de 3px); o texto longo fica no raio 16 */
 .ctf {
-  background: var(--nu-card); border-radius: var(--nu-r-card); box-shadow: var(--nu-shadow-quente);
-  padding: clamp(24px, 3vw, 40px);
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra);
+  padding: clamp(24px, 3vw, 32px);
   animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both;
 }
 .ctf__form { display: flex; flex-direction: column; gap: 22px; }
 
 .ctf__field { display: flex; flex-direction: column; gap: 8px; }
-.ctf__label { color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); }
+.ctf__label { color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); }
 
 .ctf__input {
-  width: 100%; min-height: 56px; background: var(--nu-white);
-  border: 1.5px solid var(--nu-borda-campo); border-radius: var(--nu-r-input);
-  outline: none; padding: 14px 16px; color: var(--nu-ink);
-  font-family: var(--nu-font); font-size: 17px; font-weight: var(--nu-w-texto); line-height: 1.4;
+  width: 100%; min-height: 48px; background: var(--nu-white);
+  border: 1px solid var(--nu-botao-contorno); border-radius: var(--nu-r-pill);
+  outline: none; padding: 10px 18px; color: var(--nu-ink);
+  font-family: var(--nu-font); font-size: 16px; font-weight: var(--nu-w-texto); line-height: 1.4;
   transition: border-color var(--nu-dur-media) var(--nu-ease-cor);
 }
 .ctf__input:hover:not(:focus) { border-color: var(--nu-borda-campo-hover); }
@@ -234,7 +236,7 @@ function onSubmit() {
 .ctf__input--err { border-color: var(--nu-red); }
 .ctf__input--err:focus, .ctf__input--err:focus-visible { outline-color: var(--nu-red); border-color: var(--nu-red); }
 
-.ctf__textarea { resize: vertical; min-height: 140px; }
+.ctf__textarea { resize: vertical; min-height: 140px; border-radius: var(--nu-r-cartao-p); padding: 14px 18px; }
 
 .ctf__select-wrap { position: relative; }
 .ctf__select {
@@ -265,7 +267,7 @@ function onSubmit() {
 .ctf__err { margin: 0; color: var(--nu-red-text); font-size: 13.5px; font-weight: var(--nu-w-medio); animation: nu-fade var(--nu-dur-media) var(--nu-ease-saida) both; }
 
 .ctf__done { text-align: center; padding: 8px 0; animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; }
-.ctf__done-title { color: var(--nu-ink); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.15; }
+.ctf__done-title { color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
 .ctf__done-sub { margin-top: 8px; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); }
 @media (prefers-reduced-motion: reduce) { .ctf, .ctf__done, .ctf__err { animation: none; } }
 </style>

@@ -97,6 +97,9 @@ const renamedFrom = data.value ? await useRenamedFrom(ticker) : computed(() => n
 // Alternância de bandas: o histórico vem depois do resumo (branco) quando ele
 // existe; sem resumo, o histórico encosta no hero (creme) e inverte o ciclo.
 // Próximos pagamentos entra sempre. Outras empresas do setor só com segmento.
+// o histórico pagamento a pagamento: 12 à mostra, o resto num toque (todas no HTML)
+const HISTORICO_VISIVEL = 12
+const historicoAberto = ref(false)
 const histTone = computed<'cream' | 'white'>(() => (div.value?.resumo ? 'cream' : 'white'))
 const flip = (t: 'cream' | 'white'): 'cream' | 'white' => (t === 'cream' ? 'white' : 'cream')
 const proximosTone = computed<'cream' | 'white'>(() => flip(histTone.value))
@@ -184,7 +187,7 @@ const { perfil } = useMoldura()
           <p v-if="renamedFrom" class="dvt__renamed">{{ renamedFrom }} agora negocia como {{ ticker }}.</p>
           <!-- Seguir: estrela + retorno curto (client-only; SSR sempre "Seguir") -->
           <div class="dvt__follow">
-            <SeguirAtivo :ticker="ticker" :path="`/dividendos/${ticker}`" />
+            <SeguirAtivo :ticker="ticker" :path="`/dividendos/${ticker}`" sobre="azul" />
           </div>
         </div>
         <DividendosStats v-if="div.hero.stats.length" :items="div.hero.stats" class="dvt__numeros" />
@@ -256,13 +259,23 @@ const { perfil } = useMoldura()
       <div v-revelar class="dvt__band-body">
         <CalcTableCard
           v-if="div.history"
+          :id="`${ticker}-historico`"
+          class="dvt__historico" :visiveis="HISTORICO_VISIVEL" :abertas="historicoAberto"
           :columns="div.history.columns"
           :rows="div.history.rows"
           :accent-col="3"
           :note="div.history.note"
-          :tone="histTone === 'cream' ? 'white' : 'cream'"
+          tone="white"
           cards-mobile
         />
+        <!-- o histórico inteiro sai no HTML (todas as linhas); a tela mostra
+             os 12 mais recentes e abre o resto num toque, como a tabela calma -->
+        <button
+          v-if="div.history && div.history.rows.length > HISTORICO_VISIVEL" type="button" class="nu-secao__mais dvt__ver-todos"
+          :aria-expanded="historicoAberto" :aria-controls="`${ticker}-historico`" @click="historicoAberto = !historicoAberto"
+        >
+          {{ historicoAberto ? `Ver só os ${HISTORICO_VISIVEL} mais recentes` : `Ver os ${div.history.rows.length} pagamentos` }}
+        </button>
         <div v-else class="dvt__notice" :class="{ 'dvt__notice--cream': histTone === 'white' }">
           {{ div.historyNotice }}
         </div>
@@ -441,9 +454,9 @@ const { perfil } = useMoldura()
 .dvt__lead { margin: 0; color: var(--nu-white); font-size: 17px; font-weight: var(--nu-w-texto); line-height: 1.5; text-wrap: pretty; }
 .dvt__conversa { padding: 0 var(--nu-coluna); }
 /* o cartão de conectar fica logo abaixo da conversa, na coluna */
-.dvt__topo { position: relative; padding: clamp(28px, 3vw, 40px) var(--nu-coluna) clamp(40px, 4.6vw, 64px); }
-/* o creme do card vira a faixa, senão some no creme da página */
-.dvt__conectar { --nu-cream: var(--nu-band); min-width: 0; max-width: 100%; }
+.dvt__topo { position: relative; padding: clamp(28px, 3vw, 40px) var(--nu-coluna) 0; }
+/* sobre o creme da página, o convite é o cartão branco do canvas (a faixa bege saiu, 07/12/2026) */
+.dvt__conectar { --nu-cream: var(--nu-white); min-width: 0; max-width: 100%; }
 @media (max-width: 1023px) {
   .dvt__trilha { font-size: 13px; }
   .dvt__cabeca { margin-top: 10px; }
@@ -455,24 +468,24 @@ const { perfil } = useMoldura()
 }
 
 .dvt__band-body { margin-top: clamp(32px, 4vw, 48px); }
+.dvt__ver-todos { margin-top: 8px; }
 
 .dvt__next { max-width: 1080px; margin: clamp(32px, 4vw, 40px) auto 0; }
 .dvt__next-title {
-  margin: 0 0 16px; color: var(--nu-ink); font-size: clamp(22px, 2.4vw, 28px);
-  font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.1;
+  margin: 0 0 16px; color: var(--nu-ink); font-size: var(--nu-fs-bloco);
+  font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3;
 }
 /* um cartão só, com as datas e o valor separados por fios (fio, não caixa) */
 .dvt__next-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(176px, 100%), 1fr));
-  border-radius: var(--nu-r-tile); overflow: hidden;
-  background: var(--nu-card); box-shadow: var(--nu-shadow-quente);
+  border-radius: var(--nu-r-cartao-g); overflow: hidden;
+  background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
 }
-.dvt__next-grid--white { background: var(--nu-white); box-shadow: var(--nu-shadow-branco); }
 /* o fio do lado de cada célula e o de cima de cada fileira; os da borda somem no corte do cartão */
 .dvt__next-card {
   display: flex; flex-direction: column; gap: 8px; min-width: 0;
   padding: 20px 24px; margin: -1px 0 0 -1px;
-  border-top: 1px solid var(--nu-line-2); border-left: 1px solid var(--nu-line-2);
+  border-top: 1px solid var(--nu-cartao-fio); border-left: 1px solid var(--nu-cartao-fio);
 }
 .dvt__next-label { color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); line-height: 1.35; overflow-wrap: anywhere; }
 .dvt__next-value {
@@ -489,10 +502,9 @@ const { perfil } = useMoldura()
 .dvt__avisos { max-width: 1080px; margin: clamp(28px, 4vw, 40px) auto 0; min-width: 0; }
 .dvt__aviso-cards { display: none; list-style: none; margin: 0; padding: 0; }
 .dvt__aviso-card {
-  min-width: 0; padding: 16px; border-radius: var(--nu-r-panel);
-  background: var(--nu-card); box-shadow: var(--nu-shadow-quente);
+  min-width: 0; padding: 20px; border-radius: var(--nu-r-cartao-p);
+  background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
 }
-.dvt__aviso-card--white { background: var(--nu-white); box-shadow: var(--nu-shadow-branco); }
 .dvt__aviso-card + .dvt__aviso-card { margin-top: 10px; }
 .dvt__aviso-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }
 .dvt__aviso-tipo { min-width: 0; color: var(--nu-ink); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); overflow-wrap: anywhere; }
@@ -502,17 +514,17 @@ const { perfil } = useMoldura()
 .dvt__aviso-dl dt { margin: 0; color: var(--nu-gray); font-size: 12px; font-weight: var(--nu-w-medio); }
 .dvt__aviso-dl dd { margin: 2px 0 0; color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .dvt__aviso-tabela {
-  overflow: hidden; border-radius: var(--nu-r-card-lg);
-  background: var(--nu-card); box-shadow: var(--nu-shadow-quente);
+  overflow: hidden; border-radius: var(--nu-r-cartao-g);
+  background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
 }
-.dvt__aviso-tabela--white { background: var(--nu-white); box-shadow: var(--nu-shadow-branco); }
 .dvt__aviso-tabela table { width: 100%; border-collapse: collapse; }
+/* a tabela calma do canvas: cabeçalho de 44px quase branco, 13px 600 cinza, sem caixa alta; linhas de 56px */
 .dvt__aviso-tabela th {
-  text-align: left; padding: 14px 16px; color: var(--nu-gray); font-size: 12px; font-weight: var(--nu-w-medio);
-  letter-spacing: 0.04em; text-transform: uppercase; border-bottom: 1px solid var(--nu-line);
+  height: 44px; text-align: left; padding: 0 24px; background: var(--nu-tabela-cabeca); color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio);
+  border-bottom: 1px solid var(--nu-painel-fio);
 }
 .dvt__aviso-tabela td {
-  padding: 14px 16px; border-bottom: 1px solid var(--nu-line-2); color: var(--nu-ink);
+  height: 56px; padding: 8px 24px; border-bottom: 1px solid var(--nu-cartao-fio); color: var(--nu-ink);
   font-size: 15px; vertical-align: middle; overflow-wrap: anywhere;
 }
 .dvt__aviso-tabela tr:last-child td { border-bottom: 0; }
@@ -530,14 +542,13 @@ const { perfil } = useMoldura()
 }
 .dvt__par {
   display: flex; align-items: center; justify-content: center; min-height: 56px; min-width: 0;
-  padding: 12px 10px; border-radius: var(--nu-r-tile);
-  background: var(--nu-card); box-shadow: var(--nu-shadow-quente);
+  padding: 12px 10px; border-radius: var(--nu-r-cartao-p);
+  background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
   color: var(--nu-ink); font-weight: var(--nu-w-forte); letter-spacing: 0.02em;
   text-decoration: none; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
-.dvt__par--white { background: var(--nu-white); box-shadow: var(--nu-shadow-branco); }
-.dvt__par:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); color: var(--nu-blue-text); }
+.dvt__par:hover { transform: translateY(-2px); color: var(--nu-blue-text); }
 .dvt__par:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
 @media (max-width: 800px) {
   .dvt__aviso-cards { display: flex; flex-direction: column; }
@@ -549,16 +560,16 @@ const { perfil } = useMoldura()
 }
 
 .dvt__blocos {
-  padding: clamp(48px, 6vw, 88px) var(--nu-coluna);
+  padding: var(--nu-respiro-secao) var(--nu-coluna) 0;
 }
-.dvt__blocos--cream { background: var(--nu-band); }
-.dvt__blocos--page { background: var(--nu-page); }
+/* sem a faixa bege de borda a borda (identidade-nova.md, seção 7): a página de sempre */
+.dvt__blocos--cream, .dvt__blocos--page { background: none; }
 .dvt__bloco { max-width: 1080px; margin: 0 auto; min-width: 0; }
 .dvt__bloco + .dvt__bloco { margin-top: clamp(40px, 5vw, 64px); }
 .dvt__bloco-h2 {
-  margin: 0 0 16px; color: var(--nu-ink);
-  font-size: clamp(28px, 3.2vw, 40px); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display); line-height: 1.15; text-wrap: balance;
+  margin: 0 0 var(--nu-respiro-titulo); color: var(--nu-ink);
+  font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display);
+  letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance;
 }
 .dvt__bloco .dvt__next-grid { margin-top: 0; }
 .dvt__bloco .dvt__prose { margin-top: 16px; }
@@ -585,9 +596,9 @@ const { perfil } = useMoldura()
 /* aviso honesto no lugar da tabela (histórico vazio ou indisponível) */
 .dvt__notice {
   background: var(--nu-white);
-  border-radius: var(--nu-r-card-lg);
-  padding: clamp(26px, 4vw, 44px);
-  box-shadow: var(--nu-shadow-quente);
+  border-radius: var(--nu-r-cartao-g);
+  padding: clamp(24px, 3vw, 32px);
+  box-shadow: var(--nu-cartao-sombra);
   max-width: 1080px;
   margin: 0 auto;
   color: var(--nu-gray-3);
@@ -596,7 +607,6 @@ const { perfil } = useMoldura()
   line-height: 1.65;
   text-align: center;
 }
-.dvt__notice--cream { background: var(--nu-card); }
 
 /* prosa das bandas educacionais (mesma escala da calculadora de DY) */
 .dvt__prose p {
@@ -616,15 +626,14 @@ const { perfil } = useMoldura()
 }
 /* o cartão inteiro é o clique: sobe 2px e a sombra cresce no hover, afunda ao apertar, anel de 3px no foco */
 .dvt__card-link {
-  background: var(--nu-card); border-radius: var(--nu-r-panel); padding: 24px; box-shadow: var(--nu-shadow-quente);
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-g); padding: 24px; box-shadow: var(--nu-cartao-sombra);
   display: flex; flex-direction: column; gap: 8px;
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
-.dvt__card-link--white { background: var(--nu-white); box-shadow: var(--nu-shadow-branco); }
-.dvt__card-link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+.dvt__card-link:hover { transform: translateY(-2px); }
 .dvt__card-link:active { transform: scale(.995); transition-duration: var(--nu-dur-rapida); }
 .dvt__card-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.dvt__card-link-title { margin: 0; color: var(--nu-ink); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); transition: color var(--nu-dur-media) var(--nu-ease-cor); }
+.dvt__card-link-title { margin: 0; color: var(--nu-ink); font-size: 17px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-titulo); transition: color var(--nu-dur-media) var(--nu-ease-cor); }
 .dvt__card-link:hover .dvt__card-link-title { color: var(--nu-blue-text); }
 .dvt__card-p { margin: 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5; }
 .dvt__card-link-ir { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 12px; color: var(--nu-blue-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }

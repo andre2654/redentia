@@ -98,13 +98,14 @@ onBeforeUnmount(() => obsTrilho?.disconnect())
    raio 8 e fios de 1,5px. As três colunas e o conteúdo são os de antes. */
 .ale__sub { margin: 0; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); }
 .ale__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 0; margin-top: 24px; }
-.ale__col { padding: 24px 32px 24px 0; border-top: 1px solid var(--nu-line); }
+.ale__col { padding: 24px 32px 24px 0; border-top: 1px solid var(--nu-painel-fio); }
 .ale__col + .ale__col { padding-left: 32px; border-left: 1px solid var(--nu-line-2); }
 @media (max-width: 860px) { .ale__col + .ale__col { padding-left: 0; border-left: 0; } }
-.ale__r { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0; color: var(--nu-ink); font-size: 13px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
+/* repasse (07/12/2026): o rótulo do canvas, 14px 600 cinza, sem caixa alta espaçada */
+.ale__r { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); }
 /* o selo dentro do rótulo em caixa alta: a letra dele volta ao normal */
 .ale__pill { text-transform: none; }
-.ale__num { margin: 16px 0 0; color: var(--nu-ink); font-size: clamp(46px, 5.2vw, 68px); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1; font-variant-numeric: tabular-nums; }
+.ale__num { margin: 12px 0 0; color: var(--nu-ink); font-size: clamp(40px, 4vw, 56px); font-weight: var(--nu-w-display); letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 .ale__num--up { color: var(--nu-green-text); }
 .ale__num-max { margin-left: 6px; color: var(--nu-gray); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-medio); letter-spacing: 0; }
 .ale__trilho { display: block; height: 8px; margin-top: 20px; border-radius: var(--nu-r-pill); background: var(--nu-line-2); overflow: hidden; }

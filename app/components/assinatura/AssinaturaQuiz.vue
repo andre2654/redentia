@@ -23,6 +23,7 @@ import type { AppleCredencial } from '~/composables/useAppleAuth'
 import { TEXTO_ACEITE_WHATSAPP, DIAS_GRATIS, emailValido, oQueFaltaNoTitular, PRECO_MENSAL, cpfValido, formatarCelular, formatarCpf, normalizarCelular } from '~/utils/assinatura'
 import { datasDoTeste } from '~/utils/cobranca'
 import { INSTITUICOES } from '~/content/instituicoes'
+import LoginCodigo from '~/components/login/LoginCodigo.vue'
 import {
   passosDoQuiz,
   alternarBanco,
@@ -149,6 +150,7 @@ const cad = useCadastroInline()
 const email = ref('')
 const codigo = ref('')
 const isca = ref('')
+const codigoRef = ref<{ focar: () => void } | null>(null)
 // de onde veio o erro da conta: só o do e-mail pinta o campo de vermelho
 const erroDoSocial = ref(false)
 const campoComErro = computed(() => !!cad.erro.value && !erroDoSocial.value)
@@ -228,6 +230,9 @@ async function pedirCodigo() {
   if (await cad.pedirCodigo(email.value, '/assinar', isca.value)) {
     codigo.value = ''
     evento('quiz_conta_codigo')
+    // a troca de passo foca o título; o teclado numérico abre nas casas
+    await nextTick()
+    codigoRef.value?.focar()
   }
 }
 /**
@@ -243,10 +248,18 @@ function releAssinatura() {
 }
 async function confirmarCodigo() {
   const feito = await cad.confirmar(codigo.value)
-  if (!feito) return
+  if (!feito) {
+    codigo.value = ''
+    return
+  }
   evento('quiz_conta_feita', { nova: feito.novaConta })
   releAssinatura()
   avancar()
+}
+/** o sexto número chegou (LoginCodigo emite o código inteiro): confere sozinho */
+function aoCompletarCodigo(v: string) {
+  codigo.value = v
+  void confirmarCodigo()
 }
 const socialNoQuiz = !!(useGoogleAuth().clientId || useAppleAuth().clientId)
 // Apple ou Google: a conta nasce sem sair do quiz e sem esperar o código
@@ -481,17 +494,18 @@ const ICONES: Record<string, string> = {
             </template>
             <template v-else>
               <h1 :id="tituloId" ref="tituloRef" class="aqz__titulo" tabindex="-1">Confira o seu e-mail.</h1>
-              <p class="aqz__sub">Mandamos um código de 6 números para <strong>{{ cad.contato.value }}</strong>.</p>
-              <form class="aqz__form" @submit.prevent="confirmarCodigo">
-                <label class="aqz__rotulo" for="aqz-codigo">Código</label>
-                <input id="aqz-codigo" v-model="codigo" class="aqz__campo aqz__campo--codigo" :class="{ 'aqz__campo--erro': !!cad.erro.value }" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required :aria-invalid="!!cad.erro.value">
-                <p v-if="cad.erro.value" class="aqz__erro" role="alert"><svg class="aqz__erro-icone" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg><span>{{ cad.erro.value }}</span></p>
-                <NuBotaoSeta type="submit" largo class="aqz__enviar" :loading="cad.enviando.value" :disabled="codigo.replace(/\D/g, '').length !== 6">{{ cad.enviando.value ? 'Confirmando' : 'Confirmar' }}</NuBotaoSeta>
-              </form>
+              <p class="aqz__sub">Mandamos 6 números para <strong class="aqz__contato">{{ cad.contato.value }}</strong>. Eles valem 10 minutos.</p>
+              <!-- as seis casas do /login e da folha: o sexto número confere sozinho -->
+              <LoginCodigo ref="codigoRef" class="aqz__codigo" :verifying="cad.enviando.value" :error="cad.erro.value" @submit="aoCompletarCodigo" />
+              <p class="aqz__nota-codigo" aria-live="polite">
+                <span v-if="cad.erro.value" class="aqz__erro" role="alert"><svg class="aqz__erro-icone" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg><span>{{ cad.erro.value }}</span></span>
+                <span v-else-if="cad.enviando.value">Confirmando…</span>
+                <span v-else>Com o sexto número, a conta é criada. Não precisa apertar nada.</span>
+              </p>
               <div class="aqz__links">
                 <span v-if="cad.reenviarEm.value > 0" class="aqz__espera">Reenviar em {{ cad.reenviarEm.value }} s</span>
                 <NuLinkSeta v-else @click="cad.reenviar('/assinar')">Reenviar o código</NuLinkSeta>
-                <NuLinkSeta tom="tinta" @click="cad.trocarContato()">Trocar o e-mail</NuLinkSeta>
+                <NuLinkSeta tom="tinta" seta="voltar" @click="cad.trocarContato()">Trocar o e-mail</NuLinkSeta>
               </div>
             </template>
           </section>
@@ -679,13 +693,13 @@ const ICONES: Record<string, string> = {
 .aqz__retrato { flex: 1; animation: aqz-entra 800ms var(--nu-ease-saida) 200ms backwards; }
 .aqz__oferta {
   width: 380px; flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; padding: 30px 30px 24px;
-  border-radius: 24px; background: var(--nu-white); box-shadow: var(--nu-shadow-float);
+  border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra-azul);
   animation: aqz-entra 800ms var(--nu-ease-saida) 350ms backwards;
 }
 .aqz__oferta-topo { display: flex; flex-direction: column; gap: 4px; }
 .aqz__oferta-grande { font-size: 48px; line-height: 1; font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); }
 .aqz__oferta-depois { color: var(--nu-gray); font-size: 17px; font-weight: var(--nu-w-texto); }
-.aqz__fio { height: 1px; background: var(--nu-line-2); }
+.aqz__fio { height: 1px; background: var(--nu-cartao-fio); }
 .aqz__oferta-letra { margin: -4px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.45; text-align: center; }
 .aqz__agora-nao, .aqz__link {
   border: 0; padding: 0; background: none; font-family: inherit; cursor: pointer;
@@ -705,10 +719,12 @@ const ICONES: Record<string, string> = {
 .aqz__form { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; }
 .aqz__rotulo { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
 .aqz__rotulo--depois { margin-top: 12px; }
-/* o campo da Aportou: hover escurece a borda; o foco acende o anel de 3px, que aperta de 4 para 1px */
+/* o campo em pílula de 48px (o .nu-campo da identidade de 07/12/2026, o mesmo do
+   /login e da folha): hover escurece a borda; o foco acende o anel de 3px, que
+   aperta de 4 para 1px */
 .aqz__campo {
-  height: 56px; box-sizing: border-box; padding: 0 18px; border: 1.5px solid var(--nu-borda-campo); border-radius: var(--nu-r-input); background: var(--nu-white);
-  color: var(--nu-ink); font-family: inherit; font-size: 17px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto);
+  height: 48px; box-sizing: border-box; padding: 0 20px; border: 1px solid var(--nu-botao-contorno); border-radius: var(--nu-r-pill); background: var(--nu-white);
+  color: var(--nu-ink); font-family: inherit; font-size: 16px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto);
   outline: 3px solid transparent; outline-offset: 4px;
   transition: border-color var(--nu-dur-media) var(--nu-ease-cor), outline-color var(--nu-dur-rapida) var(--nu-ease-cor), outline-offset var(--nu-dur-media) var(--nu-ease-saida);
 }
@@ -717,13 +733,17 @@ const ICONES: Record<string, string> = {
 .aqz__campo:focus { outline-color: var(--nu-blue); outline-offset: 1px; border-color: var(--nu-blue); }
 .aqz__campo--erro, .aqz__campo--erro:hover { border-color: var(--nu-red); }
 .aqz__campo--erro:focus { border-color: var(--nu-red); outline-color: var(--nu-red); }
-.aqz__campo--codigo { letter-spacing: .4em; font-weight: var(--nu-w-forte); }
+/* o código: as seis casas e, embaixo, a ajuda, o "confirmando" ou o erro, no mesmo lugar */
+.aqz__codigo { margin-top: 28px; }
+.aqz__nota-codigo { min-height: 1.45em; margin: 12px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.45; }
+.aqz__nota-codigo .aqz__erro { margin: 0; }
+.aqz__contato { overflow-wrap: anywhere; }
 .aqz__porque { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.4; }
 .aqz__aceite { display: flex; align-items: flex-start; gap: 12px; margin-top: 12px; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.45; cursor: pointer; }
 .aqz__aceite-caixa { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--nu-blue); cursor: pointer; }
 .aqz__aceite-caixa--erro { outline: 2px solid var(--nu-red); outline-offset: 2px; }
 .aqz__isca { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.aqz__caixa-cobranca { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; padding: 14px 16px; border-radius: var(--nu-r-tile); background: var(--nu-card); box-shadow: inset 0 0 0 1px var(--nu-line-2); }
+.aqz__caixa-cobranca { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; padding: 14px 16px; border-radius: var(--nu-r-cartao-p); background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
 .aqz__caixa-letra { color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-texto); }
 .aqz__enviar { margin-top: 16px; }
 .aqz__conferindo { margin-top: 24px; color: var(--nu-gray); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); animation: aqz-respira var(--nu-dur-respiro) var(--nu-ease-cor) infinite alternate; }

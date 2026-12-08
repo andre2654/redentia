@@ -261,7 +261,8 @@ const exemplos = computed(() => {
           <MolduraIcone nome="abaixo" :tamanho="16" />
         </label>
         <p v-if="visao?.dadosDe" class="k1__parcial" role="status">
-          <span class="k1__parcial-p" aria-hidden="true" />O que está abaixo é de {{ visao.dadosDe }}, a última vez que um banco atualizou. Os números de imposto e risco esperam a reconexão.
+          <span class="k1__parcial-p" aria-hidden="true" /><span>O que está abaixo é de {{ visao.dadosDe }}, a última vez que um banco atualizou. Os números de imposto e risco esperam a reconexão.</span>
+          <NuxtLink to="/conta#open-finance" class="nu-botao nu-botao--p nu-botao--carvao k1__parcial-b">Reconectar</NuxtLink>
         </p>
         <div class="k1__mesa" :class="{ 'k1__mesa--gaveta': linhaAberta }">
           <div class="k1__tabela nu-t4-in" style="animation-delay: .7s">
@@ -272,7 +273,10 @@ const exemplos = computed(() => {
         <p v-if="linhaDoPregao" class="k1__pregao">{{ linhaDoPregao }}</p>
 
         <section class="k1__mais" aria-labelledby="k1-mais-t">
-          <h2 id="k1-mais-t" class="k1__mais-t">Mais sobre a sua carteira</h2>
+          <div class="k1__mais-cab">
+            <h2 id="k1-mais-t" class="nu-secao__titulo">Mais sobre a sua carteira</h2>
+            <p class="nu-secao__dek">Quanto rendeu, onde o dinheiro está no mundo, o que a mexe e de quem as suas empresas dependem.</p>
+          </div>
           <DocMais id="k1-rentabilidade" v-model="mais.rentabilidade" titulo="Rentabilidade e desempenho" sub="O gráfico contra o CDI e a bolsa, a nota da carteira, as movimentações e o P&L mês a mês.">
             <div class="k1__doc">
               <div class="k1__cartao">
@@ -366,11 +370,14 @@ const exemplos = computed(() => {
 
 /* ————— Ativos ————— */
 .k1__painel { padding-top: 18px; }
+/* banco parado: a faixa âmbar com o porquê e o "Reconectar" (carvão: a ação forte que não é compra) a um toque */
 .k1__parcial {
-  display: block; margin: 0 0 16px; padding: 14px 18px; border-radius: var(--nu-r-tile); background: var(--nu-amber-bg);
+  display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; margin: 0 0 16px; padding: 12px 12px 12px 18px; border-radius: var(--nu-r-cartao-p); background: var(--nu-amber-bg);
   color: var(--nu-amber-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); line-height: 1.5;
 }
-.k1__parcial-p { display: inline-block; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: var(--nu-amber-fill); vertical-align: 1px; }
+.k1__parcial-p { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--nu-amber-fill); }
+.k1__parcial > span:not(.k1__parcial-p) { flex: 1; min-width: 220px; }
+.k1__parcial-b { flex: none; }
 .k1__mesa { display: flex; align-items: flex-start; }
 .k1__tabela { flex: 1; min-width: 0; container: k1-tabela / inline-size; }
 /* A gaveta do ativo fica PRESA no canto de baixo, à direita da janela (07/12/2026, o dono: "tem que ser fixa no
@@ -380,60 +387,81 @@ const exemplos = computed(() => {
 .k1__mesa--gaveta .k1__tabela { margin-right: 372px; }
 .k1__pregao { margin: 18px 0 0; font-size: 12.5px; color: var(--nu-gray); }
 
-.k1__mais { margin-top: clamp(40px, 5vw, 64px); }
-.k1__mais-t { margin: 0 0 8px; font-size: 20px; line-height: 1.25; font-weight: var(--nu-w-display); letter-spacing: -0.015em; }
+.k1__mais { margin-top: clamp(64px, 7vw, 96px); }
+.k1__mais-cab { display: flex; flex-direction: column; gap: 8px; margin-bottom: var(--nu-respiro-titulo, 20px); }
+/* dentro da sanfona (um cartão branco) os cartões das seções viram o painel creme */
+.k1__mais .k1__doc :deep(:is(.vrd__futuro, .vim__cartao, .vrl__grupo, .vrl__bench, .vlr__lista, .vim__grupos, .vim__darf)) { background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); border-radius: var(--nu-r-cartao-p); }
 .k1__cartao { margin-bottom: 8px; }
 .k1__vazio { margin: 24px 0; max-width: 640px; color: var(--nu-gray); font-size: 16px; line-height: 1.6; }
 .k1__painel--contas { padding-top: 24px; }
 
-/* ————— as seções que vieram do documento de 24/11 (a mesma régua calma do CarteiraVisao) ————— */
+/* ————— as seções que vieram do documento de 24/11, na linguagem do canvas (07/12/2026, identidade-nova.md) —————
+   Uma régua só para as abas Proventos, Imposto e o "Mais sobre": o rótulo azul de 14px em cima (o NuEyebrow de cada
+   seção), a frase como título de seção (30px, 500), o apoio em 17px cinza e o dado no CARTÃO BRANCO (raio 24, a
+   sombra do canvas); dentro do cartão, o painel creme. Nada de faixa bege nem de título em caixa alta espaçada. */
 .k1__doc {
   container: doc / inline-size;
   --nu-class-etf: var(--nu-sage);
-  --nu-fs-h2-sm: clamp(23px, 2.1vw, 27px);
-  --nu-fs-h2: clamp(26px, 2.6vw, 32px);
-  --nu-ls-display: -0.022em;
-  --nu-r-card: 14px;
-  --nu-r-card-lg: 16px;
-  --nu-shadow-quente: 0 0 0 1px var(--nu-line-2);
+  --nu-fs-h2-sm: var(--nu-fs-secao);
+  --nu-fs-h2: var(--nu-fs-secao);
+  --nu-ls-display: -0.03em;
+  --nu-r-card: var(--nu-r-cartao-g);
+  --nu-r-card-lg: var(--nu-r-cartao-g);
+  --nu-shadow-quente: var(--nu-cartao-sombra);
 }
 .k1__doc :deep(:is(.voe, .vrd, .cfu, .vim, .vrl, .can, .cmu, .vlr, .cca, .cpc)) { background: transparent; }
-.k1__doc :deep(.nu-eyebrow) { color: var(--nu-ink); font-size: 26px; line-height: 1.2; font-weight: var(--nu-w-display); letter-spacing: -0.02em; text-transform: none; }
+/* o rótulo de cada seção ("Proventos", "Imposto", "Relatório"): o .nu-secao__rotulo */
+.k1__doc :deep(.nu-eyebrow) { color: var(--nu-blue-text); font-size: var(--nu-fs-sm); line-height: 1.4; font-weight: var(--nu-w-medio); letter-spacing: 0; text-transform: none; }
 .k1__doc :deep(.nu-eyebrow .mkc) { display: none; }
-.k1__doc :deep(:is(.vrd__frase, .vim__frase, .vrl__frase, .vla__frase, .cca__frase, .vlr__frase)) { margin-top: 14px; max-width: 820px; font-size: 17.5px; font-weight: 400; letter-spacing: 0; line-height: 1.7; text-wrap: wrap; }
-.k1__doc :deep(:is(.vrd__frase, .vim__frase, .vrl__frase, .vla__frase) .cfr) { color: inherit; font-weight: var(--nu-w-forte); }
-.k1__doc :deep(:is(.vrd__sub, .vim__sub, .vrl__sub)) { max-width: 820px; color: var(--nu-gray); font-size: 17.5px; font-weight: 400; line-height: 1.7; }
-.k1__doc :deep(.vrd__legenda dd) { font-size: 18.5px; font-weight: var(--nu-w-display); letter-spacing: -0.015em; }
-.k1__doc :deep(.vrd__legenda dt) { color: var(--nu-gray); font-weight: 400; }
-.k1__doc :deep(.vrd__grade) { grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: none; margin-top: clamp(28px, 3.4vw, 40px); }
-.k1__doc :deep(.vrd__parte), .k1__doc :deep(.vrd__futuro) { padding: 26px 30px 24px; border-radius: 14px; background: var(--nu-band); box-shadow: none; }
-.k1__doc :deep(.vrd__parte--marcados) { margin-top: 16px; color: var(--nu-ink); }
-.k1__doc :deep(.vrd__h3), .k1__doc :deep(.vrd__parte--marcados .vrd__h3) { color: var(--nu-gray); font-size: 12px; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.4; }
-.k1__doc :deep(.vrd__parte--marcados .vrd__agenda li) { border-top-color: var(--nu-line-2); }
-.k1__doc :deep(.vrd__parte--marcados :is(.vrd__ag-t, .vrd__ag-v)) { color: var(--nu-ink); font-weight: 400; }
-.k1__doc :deep(.vrd__parte--marcados .vrd__ag-total .vrd__ag-v) { font-weight: var(--nu-w-display); }
-.k1__doc :deep(.vrd__parte--marcados :is(.vrd__ag-d, .vrd__ag-total)) { color: var(--nu-gray); font-weight: 400; }
-.k1__doc :deep(.vrd__parte--marcados .vrd__prox) { background: var(--nu-page); color: var(--nu-gray-3); }
-.k1__doc :deep(.vrd__parte--marcados .vrd__prox b) { color: var(--nu-ink); }
-.k1__doc :deep(.vrd__parte--marcados .vrd__marc-total) { color: var(--nu-gray); }
-.k1__doc :deep(.vrd__parte--marcados .vrd__marc-total b) { color: var(--nu-ink); font-size: 30px; letter-spacing: -0.025em; }
-.k1__doc :deep(.vrd__parte--marcados .vrd__k--acoes) { background: var(--nu-blue); }
-.k1__doc :deep(.vrd__cam--on) { background: var(--nu-page); box-shadow: 0 0 0 1px var(--nu-line-2); }
-.k1__doc :deep(:is(.vrd__cam-n, .vrd__cam-r)) { font-weight: var(--nu-w-display); }
-.k1__doc :deep(:is(.vim__cartao, .vrl__grupo, .vrl__bench, .can__botao)) { box-shadow: none; }
-.k1__doc :deep(:is(.vrl__grupo, .vrl__bench)) { background: var(--nu-band); }
+/* a frase de cada seção é o título dela: 30px, 500, como o .nu-secao__titulo */
+.k1__doc :deep(:is(.vrd__frase, .vim__frase, .vrl__frase, .vla__frase, .cca__frase, .vlr__frase)) {
+  margin-top: 8px; max-width: 820px; color: var(--nu-ink); font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display);
+  letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance;
+}
+.k1__doc :deep(:is(.vrd__frase, .vim__frase, .vrl__frase, .vla__frase) .cfr) { color: var(--nu-blue-text); font-weight: inherit; }
+.k1__doc :deep(:is(.vrd__sub, .vim__sub, .vrl__sub)) { margin-top: 8px; max-width: 760px; color: var(--nu-gray); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.6; }
+/* os títulos de dentro dos cartões: 17px, 600, sem caixa alta */
+.k1__doc :deep(:is(.vrd__h3, .vim__h3, .vrl__h3)) { color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; text-transform: none; }
+.k1__doc :deep(.vrd__legenda dd) { font-size: 20px; font-weight: var(--nu-w-medio); letter-spacing: -0.015em; }
+.k1__doc :deep(.vrd__legenda dt) { color: var(--nu-gray); font-weight: var(--nu-w-texto); }
+.k1__doc :deep(.vrd__grade) { grid-template-columns: minmax(0, 1fr); gap: 12px; max-width: none; margin-top: clamp(28px, 3.4vw, 40px); }
+/* o cartão branco: os caminhos de 5 anos, as vendas do imposto, os grupos do relatório e os blocos da cadeia e dos riscos */
+.k1__doc :deep(:is(.vrd__futuro, .vim__cartao, .vrl__grupo, .vrl__bench, .vlr__lista)) {
+  padding: clamp(20px, 2.6vw, 28px) clamp(20px, 2.6vw, 30px); border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
+}
+.k1__doc :deep(.vrd__convite) { border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
+/* o painel creme DENTRO do cartão: o caminho escolhido, a lista de operações do mês, o DARF e as provas */
+.k1__doc :deep(.vrd__cam--on) { background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.k1__doc :deep(.vrd__cam:not(.vrd__cam--on):hover) { background: var(--nu-painel); }
+.k1__doc :deep(:is(.vrd__cam-n, .vrd__cam-r)) { font-weight: var(--nu-w-medio); }
+.k1__doc :deep(.vim__ops) { background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); border-radius: var(--nu-r-cartao-p); }
+.k1__doc :deep(.vim__darf) { margin-top: 20px; padding: 16px 20px; border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
+.k1__doc :deep(:is(.vlr__prova, .vrl__prova)) { background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); border-radius: var(--nu-r-cartao-p); }
+/* os grupos do imposto do mês no cartão branco, um por linha com o fio do canvas */
+.k1__doc :deep(.vim__grupos) { padding: 8px clamp(20px, 2.6vw, 28px); border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
+.k1__doc :deep(.vim__grupo) { padding: 18px 0; border-top-color: var(--nu-cartao-fio); }
+.k1__doc :deep(.vim__grupo:first-child) { padding-top: 18px; }
+.k1__doc :deep(:is(.vim__g-n, .vim__g-v, .vim__darf-t, .vim__darf-v)) { font-weight: var(--nu-w-medio); }
+.k1__doc :deep(:is(.vim__mes--on, .vim__mes--on:not(:disabled):hover, .vim__mes:not(:disabled):hover)) { background: var(--nu-painel); }
+.k1__doc :deep(:is(.vim__cartao, .vrl__grupo, .vrl__bench, .can__botao)) { border: 0; }
+/* "Ver o relatório completo" (VisaoRelatorio): uma linha no painel creme, sem a faixa bege nem o título de 26px */
+.k1__doc :deep(.can__botao) { background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); border-radius: var(--nu-r-cartao-p); padding: 18px 22px; }
+.k1__doc :deep(.can__botao:hover) { transform: none; }
+.k1__doc :deep(.can__titulo) { font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; }
 .k1__doc :deep(.vrd__trilho) { height: 12px; gap: 3px; }
 .k1__doc :deep(.vim__trilho) { height: 10px; gap: 3px; }
 .k1__doc :deep(.cfu__frase) { line-height: 1.2; }
 .k1__doc :deep(:is(.cca__eyebrow, .cmu__eyebrow)) { display: none; }
 .k1__doc :deep(.cfu) { padding-top: var(--cvi-v); }
+/* o rótulo do cartão carvão do futuro, sem a caixa alta espaçada */
+.k1__doc :deep(.cfu__teste-t) { font-size: var(--nu-fs-cartao); letter-spacing: -0.01em; text-transform: none; }
 .k1__doc :deep(.nusk:not(.nusk--navy)) { --esq: color-mix(in srgb, var(--nu-ink) 9%, var(--nu-page)); background-image: linear-gradient(100deg, var(--esq) 25%, var(--nu-white) 50%, var(--esq) 75%); }
 /* dentro do "Mais sobre a sua carteira" as seções já têm o título da linha que abre: menos respiro em cima */
-.k1__mais .k1__doc { --cvi-v: 12px; }
-.k1__doc--mundo :deep(.cmu__frase) { margin: 0; max-width: 820px; color: var(--nu-ink); font-size: 17.5px; font-weight: 400; letter-spacing: 0; line-height: 1.7; text-wrap: wrap; }
-.k1__doc--mundo :deep(.cmu__realce) { color: inherit; font-weight: var(--nu-w-forte); }
-.k1__doc--mundo :deep(.cmu__corpo) { margin-top: 24px; padding: 24px clamp(18px, 4cqi, 30px); border-radius: 14px; background: var(--nu-band); }
-.k1__doc--mundo :deep(.cmu__lado) { padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.k1__mais .k1__doc { --cvi-v: 8px; }
+.k1__doc--mundo :deep(.cmu__frase) { margin: 0; max-width: 820px; color: var(--nu-ink); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); letter-spacing: 0; line-height: 1.6; text-wrap: wrap; }
+.k1__doc--mundo :deep(.cmu__realce) { color: inherit; font-weight: var(--nu-w-medio); }
+.k1__doc--mundo :deep(.cmu__corpo) { margin-top: 20px; padding: 0; background: transparent; }
+.k1__doc--mundo :deep(.cmu__lado) { border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
 @container doc (max-width: 860px) {
   .k1__doc :deep(:is(.vim__grade, .cmu__corpo, .vla__grupos)) { grid-template-columns: minmax(0, 1fr); }
 }

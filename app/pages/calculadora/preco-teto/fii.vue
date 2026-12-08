@@ -406,13 +406,15 @@ const sugestoesDoAzul = [
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  border: 1px solid var(--nu-line);
-  border-radius: 12px;
-  background: var(--nu-card);
+  /* repasse da identidade (07/12/2026): o campo do canvas, pílula de 48 com o fio creme */
+  min-height: 48px;
+  border: 1px solid var(--nu-botao-contorno);
+  border-radius: var(--nu-r-pill);
+  background: var(--nu-white);
   color: var(--nu-ink);
   font-size: 16px;
   line-height: 1.3;
-  padding: 12px 14px;
+  padding: 12px 18px;
 }
 .ptf__acoes { display: flex; flex-wrap: wrap; gap: 12px; min-width: 0; }
 .ptf__botao {
@@ -442,10 +444,10 @@ const sugestoesDoAzul = [
   max-width: 720px;
   margin: clamp(24px, 3vw, 32px) auto 0;
   min-width: 0;
-  background: var(--nu-card);
-  border-radius: var(--nu-r-panel);
-  padding: 20px;
-  box-shadow: var(--nu-shadow-quente);
+  background: var(--nu-painel);
+  border-radius: var(--nu-r-cartao-p);
+  padding: 20px 22px;
+  box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
 }
 .ptf__rotulo {
   margin: 0;

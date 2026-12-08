@@ -73,6 +73,14 @@ usePageSeo({
 // "Perguntar à IA" abre o painel do chat aqui mesmo (11/11/2026): a pergunta
 // mora no painel desde 02/11, e a /busca não é mais onde se conversa.
 const painel = useChatPainel()
+// repasse (07/12/2026): a pergunta sobre o guia leva o guia junto (o chip no
+// campo), para a resposta partir do que a pessoa está lendo
+function perguntarSobreOGuia() {
+  painel.abrir(undefined, [{
+    id: `guia:${doc!.slug}`, tipo: 'guia', rotulo: rotuloCurto(`Guia · ${doc!.title}`),
+    texto: `Guia ${doc!.title}: ${doc!.dek}`, rota: `/guias/${doc!.slug}`,
+  }])
+}
 </script>
 
 <template>
@@ -93,7 +101,7 @@ const painel = useChatPainel()
           <NuAiPromptCard
             kicker="IA da Aportou"
             text="Dúvida no meio do guia? Pergunte à IA."
-            @click="painel.abrir()"
+            @click="perguntarSobreOGuia"
           />
         </NuTocSidebar>
 
@@ -138,23 +146,23 @@ const painel = useChatPainel()
   padding: 0 var(--nu-coluna) clamp(72px, 8vw, 128px);
 }
 .gdp__cols {
-  display: flex; gap: clamp(40px, 5vw, 88px); align-items: flex-start;
-  border-top: 1px solid var(--nu-line-2); padding-top: clamp(32px, 4.4vw, 56px);
+  display: flex; gap: clamp(40px, 5vw, 72px); align-items: flex-start;
+  border-top: 1px solid var(--nu-painel-fio); padding-top: clamp(32px, 4.4vw, 48px);
 }
 /* a coluna de leitura: ~720px, 18px com entrelinha 1,65 */
 .gdp__article { flex: 1; min-width: 0; max-width: 720px; animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) var(--nu-passo-cascata) both; }
 
 .gdp__h2 {
   margin: clamp(44px, 5vw, 64px) 0 0; color: var(--nu-ink);
-  font-size: var(--nu-fs-h3); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-titulo); line-height: 1.08; text-wrap: balance;
-  /* o topo e a régua do mercado grudam (~100px): a âncora para abaixo deles */
-  scroll-margin-top: calc(var(--nuh-h, 72px) + 64px);
+  font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display);
+  letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance;
+  /* nada gruda no topo da moldura nova: a âncora para com folga */
+  scroll-margin-top: 32px;
 }
 .gdp__h2--first { margin-top: 0; }
 
 .gdp__p {
-  margin: 18px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-lg);
+  margin: 16px 0 0; color: var(--nu-gray-3); font-size: 17px;
   font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.65; text-wrap: pretty;
 }
 .gdp__p + .gdp__p { margin-top: 16px; }
@@ -170,7 +178,7 @@ const painel = useChatPainel()
 
 .gdp__stats {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 14px; margin-top: 30px;
+  gap: 12px; margin-top: 28px;
 }
 .gdp__steps { margin-top: 24px; }
 .gdp__checks { margin-top: 22px; }

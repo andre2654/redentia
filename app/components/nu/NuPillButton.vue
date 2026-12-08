@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// CTA pill do design de auth: radius 999, padding 17px 24px, 16.5px/800.
-// Estados: disabled (creme + texto sand, pointer-events none) e primary
-// (azul + branco). `loading` mantém o visual primary mas trava interação
-// (estado de envio nos CTAs — o label é responsabilidade do pai).
+// A pílula de largura cheia dos formulários da conta (perfil, segurança). Desde
+// 07/12/2026 é o botão principal do canvas (.nu-botao, base.css): o degradê
+// cobalto de 56px, sem seta (salvar não leva a outro lugar). Estados:
+// disabled (o creme apagado) e loading (os três pontos; o rótulo é do pai).
 withDefaults(
   defineProps<{
     disabled?: boolean
@@ -16,24 +16,11 @@ withDefaults(
 <template>
   <button
     :type="type"
-    class="npb"
-    :class="{ 'npb--off': disabled, 'npb--wait': loading }"
+    class="npb nu-botao nu-botao--largo"
+    :class="{ 'nu-botao--off': disabled, 'nu-botao--carregando': loading }"
     :disabled="disabled || loading"
   >
     <slot />
+    <span v-if="loading" class="nu-botao__pontos" aria-hidden="true"><i /><i /><i /></span>
   </button>
 </template>
-
-<style scoped>
-.npb {
-  display: flex; align-items: center; justify-content: center; width: 100%;
-  border: none; border-radius: var(--nu-r-pill); padding: 17px 24px;
-  background: var(--nu-blue); color: var(--nu-white);
-  font-size: 17px; font-weight: var(--nu-w-medio); cursor: pointer; min-height: 58px;
-  transition: background .2s, color .2s, transform .15s;
-}
-.npb:hover { background: var(--nu-blue-hover); }
-.npb:active { transform: scale(.98); }
-.npb--off { background: var(--nu-cream-2); color: var(--nu-gray); pointer-events: none; cursor: default; }
-.npb--wait { pointer-events: none; cursor: default; }
-</style>

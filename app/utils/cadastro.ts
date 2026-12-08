@@ -449,3 +449,15 @@ export function pontoNaPolilinha(pts: Ponto[], p: number): Ponto {
   }
   return pts[pts.length - 1]!
 }
+
+/**
+ * O código morreu? (venceu, travou nas tentativas, ou não há mais código ativo)
+ * As três respostas 422 do backend que mandam pedir outro terminam em "Solicite
+ * um novo" (MagicLinkController e MagicPinController). Nesses casos o
+ * "Reenviar" não espera os 30 s: a mensagem manda pedir um novo, e o botão
+ * tem de deixar (useCadastroInline). O código só errado ("restam N
+ * tentativas") continua valendo: a espera segue.
+ */
+export function codigoMorreu(mensagem: string | null | undefined): boolean {
+  return /solicite um novo/i.test(mensagem ?? '')
+}

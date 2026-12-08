@@ -36,9 +36,11 @@ useHead({ titleTemplate: null })
   <div>
     <LegalHero eyebrow="Institucional" title="Como funciona a Aportou" />
 
+    <!-- repasse (07/12/2026): os quatro passos em cartões brancos do canvas,
+         o número no ponto cobalto da linha do tempo; texto e ordem iguais -->
     <section class="hw">
       <ol class="hw__steps">
-        <li v-for="(step, i) in steps" :key="i" class="hw__step">
+        <li v-for="(step, i) in steps" :key="i" class="hw__step nu-cartao-b">
           <div class="hw__num">{{ String(i + 1).padStart(2, '0') }}</div>
           <div class="hw__body">
             <h2 class="hw__title">{{ step.title }}</h2>
@@ -48,68 +50,56 @@ useHead({ titleTemplate: null })
       </ol>
     </section>
 
-    <!-- o fecho: a frase da marca (MARCA.frase) no painel azul e a mesma
-         chamada da home, que abre o quiz da assinatura -->
+    <!-- o fecho: a frase da marca (MARCA.frase) num cartão branco e a mesma
+         chamada da home, que abre o quiz da assinatura (o único botão azul) -->
     <section v-revelar class="hwf">
-      <div class="hwf__painel">
-        <MarcaCorte class="hwf__corte nu-corte-fundo" :largura="620" cor="var(--nu-white)" />
-        <NuEyebrow como="p" sobre="azul">{{ MARCA.nome }}</NuEyebrow>
-        <p class="hwf__frase">{{ MARCA.frase }}</p>
-        <NuBotaoSeta to="/assinar?quiz=1&de=institucional" variante="creme" class="hwf__cta">Conectar carteira</NuBotaoSeta>
+      <div class="hwf__painel nu-cartao-b">
+        <div>
+          <p class="nu-secao__rotulo">{{ MARCA.nome }}</p>
+          <p class="hwf__frase">{{ MARCA.frase }}</p>
+        </div>
+        <NuBotaoSeta to="/assinar?quiz=1&de=institucional" class="hwf__cta">Conectar carteira</NuBotaoSeta>
       </div>
     </section>
   </div>
 </template>
 
 <style scoped>
-/* Os passos no padrão da Aportou (11/11/2026): número gigante cobalto sobre um
-   fio carvão de 3px, título em 800. Sobre o creme da página, em cascata.
-   Robustez (11/11/2026): a coluna do site, a cascata em token (520ms, 60ms
-   entre um passo e outro) e o fecho que entra ao chegar (v-revelar). */
 .hw {
   background: var(--nu-page);
-  padding: clamp(48px, 6vw, 80px) var(--nu-coluna) clamp(40px, 5vw, 64px);
+  padding: clamp(32px, 4.4vw, 56px) var(--nu-coluna) 0;
 }
 .hw__steps {
-  max-width: 1240px; margin: 0; padding: 0; list-style: none;
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
-  gap: clamp(28px, 3.4vw, 44px) clamp(20px, 2.6vw, 36px);
+  margin: 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px;
 }
-.hw__step { display: flex; flex-direction: column; animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; }
+.hw__step { display: flex; flex-direction: column; padding: 24px; animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; }
 .hw__step:nth-child(2) { animation-delay: var(--nu-passo-cascata); }
 .hw__step:nth-child(3) { animation-delay: calc(var(--nu-passo-cascata) * 2); }
 .hw__step:nth-child(4) { animation-delay: calc(var(--nu-passo-cascata) * 3); }
 .hw__num {
-  color: var(--nu-blue); font-size: clamp(64px, 6.4vw, 88px); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display); line-height: 1; font-variant-numeric: tabular-nums;
-  padding-bottom: 14px; border-bottom: 3px solid var(--nu-ink);
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--nu-blue-bg); color: var(--nu-blue-text);
+  font-size: 14px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums;
 }
-.hw__body { padding-top: 24px; }
+.hw__body { padding-top: 20px; }
 .hw__title {
   margin: 0; color: var(--nu-ink);
-  font-size: clamp(22px, 2.1vw, 26px); font-weight: var(--nu-w-forte);
-  letter-spacing: var(--nu-ls-titulo); line-height: 1.12; text-wrap: balance;
+  font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio);
+  letter-spacing: -0.01em; line-height: 1.3; text-wrap: balance;
 }
 .hw__desc {
-  margin: 12px 0 0; color: var(--nu-gray-3);
-  font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.55; max-width: 34ch;
+  margin: 8px 0 0; color: var(--nu-gray);
+  font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55;
 }
 
-/* ——— o fecho em painel azul (o gradiente cobalto, raio 40, o corte gigante a 8%) ——— */
-.hwf { background: var(--nu-page); padding: 0 var(--nu-coluna) clamp(72px, 8vw, 128px); }
-.hwf__painel {
-  position: relative; isolation: isolate; overflow: hidden;
-  display: flex; flex-direction: column; align-items: flex-start;
-  padding: clamp(36px, 5.4vw, 76px) clamp(24px, 5vw, 64px);
-  border-radius: var(--nu-r-secao); background: var(--nu-grad-cobalto); color: var(--nu-white);
-}
-/* posição e tamanho são da classe global .nu-corte-fundo (sempre no canto de cima à esquerda) */
-.hwf__corte { z-index: -1; opacity: .08; }
+/* ——— o fecho: o cartão branco com o botão azul ——— */
+.hwf { background: var(--nu-page); padding: var(--nu-respiro-secao) var(--nu-coluna); }
+.hwf__painel { display: flex; align-items: center; justify-content: space-between; gap: 24px 48px; flex-wrap: wrap; padding: clamp(24px, 3vw, 32px); }
 .hwf__frase {
-  margin: 18px 0 0; color: var(--nu-white); font-size: var(--nu-fs-h2); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display); line-height: 1.02; text-wrap: balance;
+  margin: 8px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display);
+  letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance;
 }
-.hwf__cta { margin-top: clamp(26px, 3vw, 36px); }
-@media (max-width: 760px) { .hwf__painel { border-radius: var(--nu-r-card); } }
+.hwf__cta { flex: none; }
 @media (prefers-reduced-motion: reduce) { .hw__step { animation: none; } }
 </style>

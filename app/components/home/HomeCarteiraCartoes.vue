@@ -56,6 +56,9 @@ const valor = (v: number, sinal = false) => (visiveis.value ? reais(v, sinal) : 
         <NuSkeleton variant="line" width="88%" height="16px" radius="chip" />
         <NuSkeleton variant="line" width="72%" height="16px" radius="chip" />
       </span>
+      <!-- o que traz a pessoa de volta sem abrir o site: onde ela recebe estes avisos (e-mail, WhatsApp) -->
+      <span class="hcc__vao" />
+      <NuxtLink to="/avisos" class="hcc__canal">Escolher onde receber os avisos</NuxtLink>
     </article>
 
     <!-- Quem mexeu hoje -->
@@ -144,6 +147,14 @@ const valor = (v: number, sinal = false) => (visiveis.value ? reais(v, sinal) : 
 .hcc__proximo:hover { background: var(--nu-cream-2); }
 .hcc__proximo b { font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
 .hcc__proximo .hcc__nome b { font-weight: var(--nu-w-medio); }
+.hcc__canal {
+  align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; margin: 6px 0 -10px;
+  color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio);
+  text-decoration: underline; text-decoration-color: var(--nu-line); text-decoration-thickness: 1px; text-underline-offset: 3px;
+  transition: color var(--nu-dur-media) var(--nu-ease-cor);
+}
+.hcc__canal:hover { color: var(--nu-ink); }
+.hcc__canal:focus-visible { outline: 2px solid var(--nu-blue); outline-offset: 2px; border-radius: 4px; }
 .hcc__de-novo { border: 0; background: none; padding: 0; font: inherit; color: var(--nu-blue-text); font-weight: var(--nu-w-medio); cursor: pointer; border-radius: 6px; }
 .hcc__de-novo:hover { text-decoration: underline; }
 

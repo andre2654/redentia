@@ -92,7 +92,7 @@ const passos = computed(() => props.banco
 <style scoped>
 .cpb {
   display: flex; flex-direction: column; gap: 24px; padding: 28px 32px;
-  border-radius: 24px; background: var(--nu-white); color: var(--nu-ink); box-shadow: var(--nu-shadow-float);
+  border-radius: var(--nu-r-cartao-g); background: var(--nu-white); color: var(--nu-ink); box-shadow: var(--nu-cartao-sombra-azul);
   animation: cpb-entra 800ms var(--nu-ease-saida) 200ms backwards;
 }
 .cpb__topo { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
@@ -106,7 +106,7 @@ const passos = computed(() => props.banco
 .cpb__nome { font-size: var(--nu-fs-xl); font-weight: var(--nu-w-medio); }
 .cpb__d { color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); }
 .cpb__botao { flex: none; width: 300px; }
-.cpb__fio { height: 1px; background: var(--nu-line-2); }
+.cpb__fio { height: 1px; background: var(--nu-cartao-fio); }
 .cpb__passos { list-style: none; margin: 0; padding: 0; display: flex; gap: 24px; }
 .cpb__passo { flex: 1; display: flex; gap: 12px; align-items: flex-start; }
 .cpb__num { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--nu-band); font-size: 13px; font-weight: var(--nu-w-medio); }

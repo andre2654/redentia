@@ -293,7 +293,8 @@ section.cpa__azul.naz { padding-bottom: 136px; }
 
 /* as peças de sempre que trazem a própria margem lateral: dentro do corpo, a
    margem é a da coluna */
-.cpa-corpo > .cft.cft, .cpa-corpo > .nvt.nvt { padding-left: 0; padding-right: 0; background: transparent; }
+.cpa-corpo > .cft.cft { padding: 0; }
+.cpa-corpo > .nvt.nvt { padding-left: 0; padding-right: 0; background: transparent; }
 .cpa-corpo > .nvt.nvt { margin-top: 56px; padding-bottom: 0; }
 
 /* o convite de criar conta saiu de perto do resultado (n_num_calc, item 2):

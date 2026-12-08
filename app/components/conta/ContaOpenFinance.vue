@@ -331,7 +331,7 @@ function timeSince(iso: string | null): string {
 
 
 /* o esqueleto tem a forma (e a altura) do cartão que chega */
-.of__esq { display: flex; flex-direction: column; gap: 16px; margin-top: 18px; background: var(--nu-white); border-radius: var(--nu-r-panel); box-shadow: var(--nu-shadow-branco); padding: 20px 22px; }
+.of__esq { display: flex; flex-direction: column; gap: 16px; margin-top: 18px; background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra); padding: 24px; }
 .of__esq-topo { display: flex; align-items: center; gap: 13px; }
 .of__esq-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .of__esq-acoes { display: flex; gap: 10px; }
@@ -345,7 +345,7 @@ function timeSince(iso: string | null): string {
 .of__empty-sub { margin: 8px 0 22px; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.55; max-width: 42ch; }
 
 .of__list { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-.of__card { background: var(--nu-white); border-radius: var(--nu-r-panel); box-shadow: var(--nu-shadow-branco); padding: 20px 22px; animation: nu-fade var(--nu-dur-media) var(--nu-ease-saida) backwards; }
+.of__card { background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra); padding: 24px; animation: nu-fade var(--nu-dur-media) var(--nu-ease-saida) backwards; }
 .of__card-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
 .of__inst { display: flex; align-items: center; gap: 13px; min-width: 0; }
 .of__logo {
@@ -359,21 +359,22 @@ function timeSince(iso: string | null): string {
 
 .of__status { gap: 7px; }
 
-.of__meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--nu-line-2); color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
+.of__meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--nu-cartao-fio); color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
 .of__dot { color: var(--nu-gray); }
 .of__meta-strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
 
 .of__actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 .of__act {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-family: var(--nu-font);
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; font-family: var(--nu-font);
   border-radius: var(--nu-r-pill); padding: 0 18px; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio);
   border: 0; transition: background var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), opacity var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
 .of__act:active:not(:disabled) { transform: scale(.98); }
 .of__act:disabled { opacity: .55; cursor: default; }
-.of__act--primary { background: var(--nu-blue); color: var(--nu-white); }
-.of__act--primary:hover:not(:disabled) { background: var(--nu-blue-hover); }
-.of__act--ghost { background: var(--nu-white); color: var(--nu-ink); box-shadow: inset 0 0 0 1.5px var(--nu-ink); }
+/* os botões p da identidade (07/12/2026): o azul em degradê e o contorno de fio creme */
+.of__act--primary { background: var(--nu-botao-azul); color: var(--nu-white); box-shadow: var(--nu-botao-sombra-p); }
+.of__act--primary:hover:not(:disabled) { background: var(--nu-botao-azul-hover); }
+.of__act--ghost { background: var(--nu-white); color: var(--nu-ink); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno); }
 .of__act--ghost:hover:not(:disabled) { background: var(--nu-row-hover); }
 .of__act--danger { background: none; color: var(--nu-red-text); }
 .of__act--danger:hover:not(:disabled) { background: var(--nu-red-bg); }

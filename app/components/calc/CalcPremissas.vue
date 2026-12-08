@@ -78,7 +78,8 @@ const id = useId()
 }
 .cpr__dobra--aberta { grid-template-rows: 1fr; opacity: 1; }
 .cpr__dentro { min-height: 0; overflow: hidden; }
-.cpr__painel { margin-top: 16px; padding: 20px 22px 22px; border-radius: var(--nu-r-panel); background: var(--nu-band); }
+/* o painel creme do canvas, dentro do cartão branco da conta */
+.cpr__painel { margin-top: 16px; padding: 20px 22px 22px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
 .cpr__cabeca { display: flex; align-items: baseline; gap: 14px; }
 .cpr__nota { flex: 1; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
 .cpr__restaurar {

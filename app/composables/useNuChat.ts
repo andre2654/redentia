@@ -55,6 +55,14 @@ export interface NuChatMsg extends MensagemComForma, MensagemComCartoes {
   error?: string | null
   /** sessão sanctum morreu no meio — a UI mostra CTA de login */
   authExpired?: boolean
+  /**
+   * O erro não tem "Tentar de novo" (07/12/2026): a conversa barrada na
+   * assinatura (o quiz já abriu). Rede, limite, resposta interrompida e falha
+   * do servidor têm.
+   */
+  semNovaTentativa?: boolean
+  /** a conversa antiga que não abriu: o "Tentar de novo" a reabre */
+  sessaoQueFalhou?: string
   done?: boolean
   /** os pedaços da página que foram junto da pergunta (chips na bolha) */
   contextos?: Array<{ rotulo: string; tipo?: string }>
@@ -214,12 +222,13 @@ export function useNuChat() {
       case 'error':
         if (data?.code === 'assinatura_necessaria') {
           a.error = 'A conversa é de quem assina a Aportou.'
+          a.semNovaTentativa = true
           const pergunta = [...messages.value].reverse().find((m) => m.role === 'user')?.content
           if (import.meta.client && pergunta) guardarPerguntaDoGate(localStorage, pergunta, [], Date.now())
           assinatura.recusado('chat')
           break
         }
-        a.error = data.message || 'Erro ao processar a mensagem. Tente de novo.'
+        a.error = data.message || 'Não consegui terminar esta resposta.'
         break
       // form.show / action.propose / artifact.* / goal.* /
       // decision.* / research.* / scenario.* / preexec.* / alert.* /
@@ -315,9 +324,9 @@ export function useNuChat() {
           live.error = 'Sua sessão expirou. Entre de novo para continuar a conversa.'
           live.authExpired = true
         } else if (res.status === 429) {
-          live.error = payload?.message || 'Muitas mensagens em pouco tempo. Aguarde um instante e tente de novo.'
+          live.error = payload?.message || 'Muitas perguntas em pouco tempo. Espere um minuto.'
         } else {
-          live.error = payload?.message || payload?.error || 'Não consegui falar com o servidor. Tente de novo.'
+          live.error = payload?.message || payload?.error || 'Não consegui falar com a Aportou agora.'
         }
         return true
       }
@@ -341,7 +350,7 @@ export function useNuChat() {
 
       // Reader fechou SEM message.end → fim truncado (nunca spinner eterno).
       if (!live.done && !live.error) {
-        live.error = 'A resposta foi interrompida antes de terminar. Tente reenviar.'
+        live.error = 'A resposta parou no meio do caminho.'
       }
     } catch (e: any) {
       if (e?.name === 'AbortError') {
@@ -351,7 +360,7 @@ export function useNuChat() {
           if (i !== -1) messages.value.splice(i, 1)
         }
       } else if (!live.error) {
-        live.error = 'Não consegui falar com o servidor. Verifique sua conexão e tente de novo.'
+        live.error = 'Sem conexão com a Aportou. Confira a sua internet.'
       }
     } finally {
       streaming.value = false
@@ -466,7 +475,8 @@ export function useNuChat() {
       // falha nunca é silenciosa: a thread mostra o erro no lugar do vazio
       messages.value = [{
         id: uid(), role: 'assistant', content: '', citations: [], followups: [],
-        error: 'Não consegui carregar esta conversa. Tente de novo.',
+        error: 'Não consegui abrir esta conversa. Ela continua guardada.',
+        sessaoQueFalhou: id,
       }]
       sessionId.value = null
       return false
@@ -499,9 +509,26 @@ export function useNuChat() {
     }
   }
 
+  /**
+   * O "Tentar de novo" de uma resposta que falhou (07/12/2026): tira do fio a
+   * resposta com erro e a pergunta que a abriu, e devolve o texto da pergunta
+   * para quem chamou mandar de novo pelos portões de sempre (o painel). Sem
+   * isso a pergunta apareceria duas vezes. Só a ÚLTIMA resposta, fora do stream.
+   */
+  function retirarFalha(id: string): string | null {
+    if (streaming.value) return null
+    const lista = messages.value
+    const i = lista.findIndex((m) => m.id === id)
+    if (i === -1 || i !== lista.length - 1 || lista[i]!.role !== 'assistant' || !lista[i]!.error) return null
+    const pergunta = i > 0 && lista[i - 1]!.role === 'user' ? lista[i - 1]! : null
+    if (!pergunta) return null
+    messages.value = lista.slice(0, i - 1)
+    return pergunta.content
+  }
+
   return {
     messages, streaming, thinking, sessionId,
     sessions, sessionsLoading, loadingSessionId,
-    send, stop, newConversation, loadSessions, openSession, deleteSession,
+    send, stop, newConversation, loadSessions, openSession, deleteSession, retirarFalha,
   }
 }

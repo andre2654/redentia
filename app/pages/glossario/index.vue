@@ -142,12 +142,15 @@ function irParaLetra(l: string, ev: MouseEvent) {
   }
 }
 const estiloAzMarca = computed(() => ({ width: `${azMarca.value.w}px`, transform: `translateX(${azMarca.value.x}px)` }))
+// repasse (07/12/2026): o topo é o azul curto; no celular o topo fino vai por cima
+definePageMeta({ azul: true })
 </script>
 
 <template>
   <div class="glx">
-    <NuPageHero eyebrow="Glossário" size="lg">
-      <template #title>O glossário do investidor</template>
+    <!-- o topo azul curto (repasse 07/12): o rótulo de sempre na trilha, o H1 de antes; a linha de apoio e a busca no azul -->
+    <LeituraTopo rotulo="Glossário" :trilha="[{ rotulo: 'Início', to: '/' }, { rotulo: 'Glossário' }]">
+      <template #titulo>O glossário do investidor</template>
       <template #default>
         <p class="glx__hero-sub">
           {{ TERM_COUNT }} termos do mercado financeiro brasileiro, de Dividend Yield a P/L,
@@ -167,7 +170,7 @@ const estiloAzMarca = computed(() => ({ width: `${azMarca.value.w}px`, transform
           </button>
         </div>
       </template>
-    </NuPageHero>
+    </LeituraTopo>
 
     <!-- nav A-Z sticky -->
     <nav ref="azBarra" class="glx__az" aria-label="Índice alfabético">
@@ -230,21 +233,19 @@ const estiloAzMarca = computed(() => ({ width: `${azMarca.value.w}px`, transform
 /* --lado: a coluna do site (1240px centrada, margem fluida abaixo de 1400px) */
 .glx { --lado: var(--nu-coluna); background: var(--nu-page); }
 
-/* hero extras (a linha de apoio e a busca dentro do slot de ações do NuPageHero) */
-.glx :deep(.nph__actions) { margin-top: 20px; }
+/* repasse (07/12/2026): a linha de apoio e a busca dentro do azul curto (LeituraTopo) */
 .glx__hero-sub {
-  margin: 0; color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto);
-  line-height: 1.45; max-width: 620px; text-wrap: pretty;
+  margin: -10px 0 0; color: var(--nu-azul-apoio); font-size: 17px; font-weight: var(--nu-w-texto);
+  line-height: 1.55; max-width: 620px; text-wrap: pretty;
 }
 .glx__search {
-  display: flex; align-items: center; gap: 12px; margin-top: 40px;
-  max-width: 560px; min-height: 56px; background: var(--nu-white);
-  border: 1.5px solid var(--nu-borda-campo); border-radius: var(--nu-r-pill);
-  padding: 0 8px 0 20px;
+  display: flex; align-items: center; gap: 12px; margin-top: 24px;
+  max-width: 560px; min-height: 52px; background: var(--nu-white);
+  border: 1px solid transparent; border-radius: var(--nu-r-pill); box-shadow: var(--nu-cartao-sombra-azul);
+  padding: 0 6px 0 20px;
   transition: border-color var(--nu-dur-media) var(--nu-ease-cor), box-shadow var(--nu-dur-media) var(--nu-ease-cor);
 }
-.glx__search:hover { border-color: var(--nu-gray); }
-.glx__search:focus-within { border-color: var(--nu-blue); box-shadow: 0 0 0 3px var(--nu-blue-tint); }
+.glx__search:focus-within { box-shadow: 0 0 0 3px var(--nu-white), var(--nu-cartao-sombra-azul); }
 .glx__search-ic { color: var(--nu-gray); flex-shrink: 0; transition: color var(--nu-dur-media) var(--nu-ease-cor); }
 .glx__search:focus-within .glx__search-ic { color: var(--nu-ink); }
 .glx__search-input {
@@ -264,13 +265,12 @@ const estiloAzMarca = computed(() => ({ width: `${azMarca.value.w}px`, transform
 .glx__search-clear:hover { background: var(--nu-line); }
 .glx__search-clear:active { transform: scale(.92); }
 
-/* nav A-Z: gruda embaixo do topo E da régua do mercado, como a barra dos guias */
+/* nav A-Z: gruda no alto da tela (a moldura nova não tem barra presa), com o fio de baixo */
 .glx__az {
-  position: sticky; top: calc(var(--nuh-h, 72px) + var(--nut-h, 40px) - 1px); z-index: 20;
+  position: sticky; top: 0; z-index: 20;
   background: color-mix(in srgb, var(--nu-page) 92%, transparent);
   -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
-  border-top: 1px solid var(--nu-line-2); border-bottom: 1px solid var(--nu-line-2);
-  transition: top var(--nu-dur-topo) var(--nu-ease-saida);
+  border-bottom: 1px solid var(--nu-painel-fio);
 }
 /* uma linha só, na coluna: quando não cabe (tablet, celular) rola de lado */
 .glx__az-inner {
@@ -286,7 +286,7 @@ const estiloAzMarca = computed(() => ({ width: `${azMarca.value.w}px`, transform
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
   font-variant-numeric: tabular-nums;
 }
-.glx__az-item:hover { background: var(--nu-cream-2); color: var(--nu-ink); }
+.glx__az-item:hover { background: var(--nu-white); color: var(--nu-ink); }
 .glx__az-item:active { transform: scale(.94); }
 .glx__az-item:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -3px; }
 .glx__az-item--atual { color: var(--nu-ink); }
@@ -300,7 +300,7 @@ const estiloAzMarca = computed(() => ({ width: `${azMarca.value.w}px`, transform
 .glx__az-marca--on { opacity: 1; }
 .glx__az-marca--quieto { transition: opacity var(--nu-dur-media) var(--nu-ease-cor); }
 
-.glx__body { padding: clamp(32px, 5vw, 56px) var(--lado) clamp(72px, 8vw, 128px); }
+.glx__body { padding: 32px var(--lado) var(--nu-respiro-secao); }
 .glx__count {
   color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto);
   font-variant-numeric: tabular-nums; margin-bottom: 12px;
@@ -314,39 +314,39 @@ const estiloAzMarca = computed(() => ({ width: `${azMarca.value.w}px`, transform
 }
 .glx__empty-link:hover { color: var(--nu-blue-hover); text-decoration-color: currentColor; }
 
-.glx__section { margin-top: clamp(40px, 5vw, 64px); scroll-margin-top: calc(var(--nuh-h, 72px) + var(--nut-h, 40px) + 72px); }
+.glx__section { margin-top: 56px; scroll-margin-top: 72px; }
 .glx__section:first-of-type { margin-top: 8px; }
-/* a letra: número-herói cobalto sobre um fio carvão de 3px */
+/* a letra: o título de seção do canvas (30px 500), sem o fio carvão */
 .glx__letter {
-  color: var(--nu-blue); font-size: clamp(46px, 5.2vw, 68px); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display); line-height: 1; margin-bottom: 24px;
-  padding-bottom: 12px; border-bottom: 3px solid var(--nu-ink);
+  color: var(--nu-ink); font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display);
+  letter-spacing: -0.03em; line-height: 1.15; margin-bottom: var(--nu-respiro-titulo);
 }
 .glx__grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
-  gap: clamp(12px, 1.4vw, 18px);
+  gap: 12px;
 }
+/* o cartão pequeno do canvas (.nu-cartao-b--p) */
 .glx__card {
-  position: relative; display: flex; flex-direction: column; gap: 8px;
-  background: var(--nu-card); border-radius: var(--nu-r-panel);
-  box-shadow: var(--nu-shadow-quente); -webkit-tap-highlight-color: transparent;
-  padding: 22px 24px;
+  position: relative; display: flex; flex-direction: column; gap: 6px;
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-p);
+  box-shadow: var(--nu-cartao-sombra); -webkit-tap-highlight-color: transparent;
+  padding: 20px 22px;
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
 @media (hover: hover) { .glx__card:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); } }
 .glx__card:active { transform: scale(.995); transition-duration: var(--nu-dur-rapida); }
 .glx__card:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.glx__card-term { color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); padding-right: 28px; }
+.glx__card-term { color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; padding-right: 28px; }
 .glx__card-short {
-  color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55;
+  color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); line-height: 1.55;
   display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 /* a seta sempre à vista (o que é clicável parece clicável); sob o ponteiro fica cobalto e anda */
 .glx__card-arrow {
-  position: absolute; top: 24px; right: 20px; display: flex; color: var(--nu-sand);
+  position: absolute; top: 21px; right: 18px; display: flex; color: var(--nu-botao-contorno);
   transition: color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--nu-ease-saida);
 }
-.glx__card:hover .glx__card-arrow { color: var(--nu-blue); transform: translateX(3px); }
+.glx__card:hover .glx__card-arrow { color: var(--nu-blue-text); transform: translateX(3px); }
 
 @media (max-width: 760px) {
   .glx__grid { grid-template-columns: 1fr; }
@@ -358,7 +358,7 @@ const estiloAzMarca = computed(() => ({ width: `${azMarca.value.w}px`, transform
   .glx__az-marca { bottom: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .glx__card, .glx__card-arrow, .glx__az-item, .glx__az-marca, .glx__az { transition: none; }
+  .glx__card, .glx__card-arrow, .glx__az-item, .glx__az-marca { transition: none; }
   .glx__empty, .glx__search-clear { animation: none; }
 }
 </style>

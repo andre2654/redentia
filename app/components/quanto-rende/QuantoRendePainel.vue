@@ -5,6 +5,10 @@
 // poucos: a pílula carvão desliza até o novo; com um valor digitado que não é
 // nenhum deles, nenhum fica aceso); o campo escurece a borda sob o ponteiro; o
 // número do resultado troca com um fade curto nos tokens.
+// Repasse da identidade (07/12/2026): o cartão carvão com a faixa da marca
+// saiu. O resultado é o painel creme do canvas dentro do cartão branco da
+// página (o "Dados que a Aportou puxou" da ZPrecoTeto), o primeiro número em
+// cobalto; o rótulo "O resultado" e os textos são os de sempre.
 import { lerValorBr, valorQuantoRende, dinheiroFmt, VALOR_PADRAO } from '~/utils/quanto-rende'
 import type { OpcaoDoTrilho } from '~/components/nu/NuTrilho.vue'
 
@@ -62,8 +66,9 @@ function aoSair() {
       <div v-if="$slots.default" class="qr__notas"><slot /></div>
     </div>
 
-    <!-- o resultado: o cartão carvão com a faixa da marca; o número troca com um fade curto -->
-    <NuFaixaMarca rotulo="O resultado" como="p" :altura="52" class="qr__cards" aria-live="polite">
+    <!-- o resultado: o painel creme; o número troca com um fade curto -->
+    <div class="qr__cards nu-painel" aria-live="polite">
+      <p class="qr__cards-rotulo">O resultado</p>
       <article v-for="c in cards" :key="c.rotulo" v-contexto-chat="{ id: `quanto-rende:${sobre}:${c.rotulo}`, tipo: 'proventos', rotulo: rotuloComSobre(c.rotulo, sobre), texto: `${c.rotulo}${sobre ? ` (${sobre})` : ''}: ${c.valor}. ${c.fonte}` }" class="qr__card">
         <h3 class="qr__card-rotulo">{{ c.rotulo }}</h3>
         <Transition name="qr-n" mode="out-in">
@@ -71,7 +76,7 @@ function aoSair() {
         </Transition>
         <p class="qr__card-fonte">{{ c.fonte }}</p>
       </article>
-    </NuFaixaMarca>
+    </div>
   </div>
 </template>
 
@@ -90,8 +95,8 @@ function aoSair() {
 .qr__rotulo { display: block; margin: 0 0 8px; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); }
 .qr__linha {
   display: flex; align-items: center; gap: 10px; min-height: 56px; cursor: text;
-  background: var(--nu-white); border: 1.5px solid var(--nu-borda-campo); border-radius: var(--nu-r-input);
-  padding: 0 6px 0 16px; min-width: 0; transition: border-color var(--nu-dur-media) var(--nu-ease-cor), box-shadow var(--nu-dur-media) var(--nu-ease-cor);
+  background: var(--nu-white); border: 1px solid var(--nu-botao-contorno); border-radius: var(--nu-r-pill);
+  padding: 0 8px 0 20px; min-width: 0; transition: border-color var(--nu-dur-media) var(--nu-ease-cor), box-shadow var(--nu-dur-media) var(--nu-ease-cor);
 }
 /* a borda sob o ponteiro: o token da base (o segundo valor só vale enquanto ele não resolve) */
 .qr__linha:hover { border-color: var(--nu-borda-campo-hover, color-mix(in srgb, var(--nu-ink) 45%, var(--nu-borda-campo))); }
@@ -106,19 +111,19 @@ function aoSair() {
 .qr__linha:focus-within { outline: 3px solid var(--nu-blue); outline-offset: 1px; border-color: var(--nu-blue); }
 .qr__atalhos { margin-top: 12px; }
 
-.qr__cards { --pad: clamp(20px, 2.4vw, 30px); overflow: hidden; min-width: 0; padding-bottom: 6px; }
-.qr__card {
-  margin: 0 var(--pad); padding: clamp(16px, 1.8vw, 22px) 0; min-width: 0;
-  display: flex; flex-direction: column; gap: 6px;
-}
-.qr__card + .qr__card { border-top: 1px solid var(--nu-dark-line); }
-.qr__card-rotulo { margin: 0; color: var(--nu-on-dark-2); font-size: 13.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); line-height: 1.35; }
+.qr__cards { min-width: 0; padding: 22px 24px 8px; }
+.qr__cards-rotulo { margin: 0 0 4px; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); }
+.qr__card { padding: 16px 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.qr__card + .qr__card { border-top: 1px solid var(--nu-painel-fio); }
+.qr__card-rotulo { margin: 0; color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); line-height: 1.35; }
 .qr__card-valor {
-  margin: 0; color: var(--nu-white); font-size: clamp(28px, 3vw, 40px); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display); line-height: 1.05; font-variant-numeric: tabular-nums;
+  margin: 0; color: var(--nu-ink); font-size: clamp(26px, 2.6vw, 34px); font-weight: var(--nu-w-display);
+  letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.qr__card-fonte { margin: 0; color: var(--nu-on-dark-2); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.45; overflow-wrap: anywhere; }
+.qr__card:first-of-type .qr__card-valor { color: var(--nu-blue-text); }
+.qr__card-fonte { margin: 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.45; overflow-wrap: anywhere; }
+@media (max-width: 1023px) { .qr__cards { padding: 18px 18px 6px; } }
 /* o número que muda: sai e volta com um fade curto (rápido o bastante para quem digita) */
 .qr-n-enter-active, .qr-n-leave-active { transition: opacity var(--nu-dur-rapida) var(--nu-ease-cor); }
 .qr-n-enter-from, .qr-n-leave-to { opacity: 0; }

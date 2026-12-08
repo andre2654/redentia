@@ -122,22 +122,22 @@ const modalBlocks = computed<NuDayBlock[]>(() => {
 <template>
   <section id="mudou" class="tdi">
     <div v-revelar class="tdi__cab">
-      <NuEyebrow como="p" sobre="escuro">Diário da tese</NuEyebrow>
-      <h2 class="tdi__h2">O que mudou.</h2>
-      <p class="tdi__meta">{{ diary.metaLine }}</p>
+      <p class="nu-secao__rotulo">Diário da tese</p>
+      <h2 class="nu-secao__titulo tdi__h2">O que mudou.</h2>
+      <p class="nu-secao__dek tdi__meta">{{ diary.metaLine }}</p>
       <p class="tdi__sig">
-        <MarcaCorte :largura="20" cor="var(--nu-blue-on-dark)" />
+        <MarcaCorte :largura="20" />
         <span>Estudo gerado pela IA na revalidação diária da tese.</span>
       </p>
     </div>
 
-    <div class="tdi__miolo" :class="{ 'tdi__locked': !isAuthenticated }" :aria-hidden="!isAuthenticated || undefined">
+    <div class="tdi__miolo nu-cartao-b" :class="{ 'tdi__locked': !isAuthenticated }" :aria-hidden="!isAuthenticated || undefined">
       <ol v-revelar="{ alvo: 'filhos' }" class="tdi__tempo">
         <li v-for="(s, i) in recentes" :key="s.id" class="tdi__item" :class="{ 'tdi__item--novo': i === 0 }">
           <button type="button" class="tdi__estudo" :tabindex="isAuthenticated ? undefined : -1" @click="openStudy(s.id)">
             <span class="tdi__linha">
               <span class="tdi__data">{{ s.dateBadge }}</span>
-              <NuSelo v-if="s.tag" :tom="tomDaTag(s.tag)" tamanho="p" sobre="escuro">{{ s.tag }}</NuSelo>
+              <NuSelo v-if="s.tag" :tom="tomDaTag(s.tag)" tamanho="p">{{ s.tag }}</NuSelo>
               <span v-if="s.minutes" class="tdi__dado">{{ s.minutes }} min de leitura</span>
               <span v-if="conviccao(s)" class="tdi__dado">{{ conviccao(s) }}</span>
             </span>
@@ -155,7 +155,7 @@ const modalBlocks = computed<NuDayBlock[]>(() => {
             <button type="button" class="tdi__estudo" @click="openStudy(s.id)">
               <span class="tdi__linha">
                 <span class="tdi__data">{{ s.dateBadge }}</span>
-                <NuSelo v-if="s.tag" :tom="tomDaTag(s.tag)" tamanho="p" sobre="escuro">{{ s.tag }}</NuSelo>
+                <NuSelo v-if="s.tag" :tom="tomDaTag(s.tag)" tamanho="p">{{ s.tag }}</NuSelo>
                 <span v-if="s.minutes" class="tdi__dado">{{ s.minutes }} min de leitura</span>
                 <span v-if="conviccao(s)" class="tdi__dado">{{ conviccao(s) }}</span>
               </span>
@@ -179,80 +179,74 @@ const modalBlocks = computed<NuDayBlock[]>(() => {
 </template>
 
 <style scoped>
+/* repasse (07/12/2026): a faixa carvão saiu. O título de seção do canvas à
+   esquerda (gruda) e a linha do tempo num cartão branco, no modelo da
+   AssinaturaCobranca (ponto de 12px: o mais novo cobalto com o halo, os outros
+   no anel creme; trilho de 2px; o dia em 14px 600; a frase em cinza). */
 .tdi {
-  background: var(--nu-ink); color: var(--nu-white); scroll-margin-top: 120px;
-  padding: clamp(72px, 8vw, 128px) var(--nu-coluna);
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px clamp(40px, 5vw, 88px);
+  background: var(--nu-page); color: var(--nu-ink); scroll-margin-top: 24px;
+  padding: var(--nu-respiro-secao) var(--nu-coluna) 0;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--nu-respiro-titulo) clamp(40px, 5vw, 72px);
 }
-.tdi__cab { min-width: 0; }
-.tdi__h2 { margin: 20px 0 0; color: var(--nu-white); font-size: var(--nu-fs-h2); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02; }
-.tdi__meta { margin: 20px 0 0; max-width: 30ch; color: var(--nu-on-dark); font-size: clamp(17px, 1.4vw, 19px); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.5; }
-.tdi__sig { display: flex; align-items: flex-start; gap: 10px; margin: 24px 0 0; max-width: 34ch; color: var(--nu-on-dark-2); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.5; }
+.tdi__cab { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.tdi__h2 { margin: 0; }
+.tdi__meta { margin: 0; max-width: 34ch; }
+.tdi__sig { display: flex; align-items: flex-start; gap: 10px; margin: 8px 0 0; max-width: 34ch; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.5; }
 .tdi__sig :deep(.mkc) { margin-top: 2px; }
 
-.tdi__miolo { min-width: 0; }
+.tdi__miolo { min-width: 0; padding: clamp(16px, 2vw, 24px); }
 /* embaçado (visitante): o diário fica atrás do cadastro, sem clique */
 .tdi__locked { filter: blur(7px); opacity: .55; pointer-events: none; user-select: none; }
 
-/* ——— a linha do tempo ———
-   um ponto (11px) por estudo, sentado no meio da linha da data (a linha tem
-   22px: a altura do selo); o fio de 1px sai 6px abaixo do ponto e para 6px
-   antes do próximo. O mais novo: o ponto cobalto com o halo. */
-.tdi__tempo { --tdi-pad: 12px; --tdi-ponto: 11px; --tdi-topo: calc(var(--tdi-pad) + 11px - var(--tdi-ponto) / 2); list-style: none; margin: 0; padding: 0; }
+/* ——— a linha do tempo ——— */
+.tdi__tempo { --tdi-pad: 12px; --tdi-ponto: 12px; --tdi-topo: calc(var(--tdi-pad) + 11px - var(--tdi-ponto) / 2); list-style: none; margin: 0; padding: 0; }
 .tdi__item { position: relative; padding: 0 0 8px 28px; }
 .tdi__item::before {
   content: ''; position: absolute; left: 0; top: var(--tdi-topo); width: var(--tdi-ponto); height: var(--tdi-ponto); border-radius: 50%;
-  background: var(--nu-ink); box-shadow: inset 0 0 0 1.5px var(--nu-on-dark-2);
+  background: var(--nu-white); box-shadow: inset 0 0 0 2px var(--nu-botao-contorno);
 }
-.tdi__item--novo::before { background: var(--nu-blue-on-dark); box-shadow: 0 0 0 4px color-mix(in srgb, var(--nu-blue-on-dark) 22%, transparent); }
+.tdi__item--novo::before { background: var(--nu-blue); box-shadow: 0 0 0 4px var(--nu-tempo-halo); }
 .tdi__item::after {
-  content: ''; position: absolute; left: calc(var(--tdi-ponto) / 2 - .5px); width: 1px;
+  content: ''; position: absolute; left: calc(var(--tdi-ponto) / 2 - 1px); width: 2px;
   top: calc(var(--tdi-topo) + var(--tdi-ponto) + 6px); bottom: calc(6px - var(--tdi-topo));
-  background: var(--nu-dark-line);
+  background: var(--nu-painel-fio);
 }
 .tdi__tempo > .tdi__item:last-child { padding-bottom: 0; }
 .tdi__tempo > .tdi__item:last-child::after { display: none; }
 
 /* cada estudo é o clique que abre o leitor */
 .tdi__estudo {
-  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; text-align: left;
-  padding: var(--tdi-pad) 56px 16px 16px; margin: 0; border: 0; border-radius: var(--nu-r-tile); background: transparent; color: inherit; font: inherit; cursor: pointer;
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; text-align: left;
+  padding: var(--tdi-pad) 56px 16px 16px; margin: 0; border: 0; border-radius: var(--nu-r-cartao-p); background: transparent; color: inherit; font: inherit; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
-.tdi__estudo:hover { background: var(--nu-dark-chip); }
-.tdi__estudo:active { background: var(--nu-dark-chip); transform: scale(.995); }
-.tdi__estudo:focus-visible { outline: 3px solid var(--nu-blue-on-dark); outline-offset: 0; }
+.tdi__estudo:hover { background: var(--nu-painel); }
+.tdi__estudo:active { background: var(--nu-painel); transform: scale(.995); }
+.tdi__estudo:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 0; }
 .tdi__linha { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; min-height: 22px; }
-.tdi__data { color: var(--nu-white); font-size: 14px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
-.tdi__dado { color: var(--nu-on-dark-2); font-size: 13.5px; font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
+.tdi__data { color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
+.tdi__dado { color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
 .tdi__dado::before { content: '·'; margin-right: 12px; }
 .tdi__titulo {
-  margin: 0; color: var(--nu-white); font-size: 18px; font-weight: var(--nu-w-forte); letter-spacing: -0.01em; line-height: 1.4; text-wrap: pretty;
+  margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.4; text-wrap: pretty;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .tdi__resumo {
-  color: var(--nu-on-dark); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.6;
+  color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.6;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 /* a seta do "abrir": no canto, anda 3px no hover */
 .tdi__seta {
   position: absolute; right: 12px; top: 50%; display: grid; place-items: center; width: 36px; height: 36px; margin-top: -18px; border-radius: 50%;
-  color: var(--nu-on-dark-2);
+  color: var(--nu-gray);
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), color var(--nu-dur-media) var(--nu-ease-cor);
 }
-.tdi__estudo:hover .tdi__seta { color: var(--nu-white); transform: translateX(3px); }
+.tdi__estudo:hover .tdi__seta { color: var(--nu-blue-text); transform: translateX(3px); }
 
-/* "Ver os N anteriores": o NuAcordeao da base, vestido para o carvão (a base
-   ainda não tem o tom escuro), compacto (o "+" logo depois do rótulo) e com o
-   botão recuado até o texto dos estudos; a lista de dentro fica no fio (o
-   miolo do acordeão corta o que sai da caixa) */
-.tdi__antes { margin-top: 16px; }
-.tdi__antes :deep(.nac__cab) { width: auto; justify-content: flex-start; gap: 12px; padding: 8px 0; margin-left: 44px; color: var(--nu-white); }
-.tdi__antes :deep(.nac__cab:hover .nac__titulo) { color: var(--nu-blue-soft); }
-.tdi__antes :deep(.nmx) { --nmx-fundo: var(--nu-creme); --nmx-fundo-hover: var(--nu-white); --nmx-traco: var(--nu-ink); }
-.tdi__antes :deep(.nac__cab:hover .nac__mais) { background-color: var(--nu-white); }
-.tdi__antes :deep(.nac__cab:focus-visible::after) { outline-color: var(--nu-blue-on-dark); }
+/* "Ver os N anteriores": o NuAcordeao da base, compacto, recuado até o texto dos estudos */
+.tdi__antes { margin-top: 12px; }
+.tdi__antes :deep(.nac__cab) { width: auto; justify-content: flex-start; gap: 12px; padding: 8px 0; margin-left: 44px; }
 .tdi__antes :deep(.nac__corpo) { padding-bottom: 0; color: inherit; }
 .tdi__antes-t { font-size: 15px; letter-spacing: var(--nu-ls-texto); }
 .tdi__tempo--antes { margin-top: 12px; }
@@ -260,11 +254,11 @@ const modalBlocks = computed<NuDayBlock[]>(() => {
 /* no computador: o título da seção à esquerda (gruda), a linha do tempo à direita */
 @media (min-width: 1000px) {
   .tdi { grid-template-columns: minmax(0, .42fr) minmax(0, 1fr); align-items: start; }
-  .tdi__cab { position: sticky; top: calc(var(--nuh-h, 76px) + 72px); }
+  .tdi__cab { position: sticky; top: 32px; }
 }
 @media (max-width: 560px) {
-  /* no celular os dados quebram de linha: sem o ponto na frente */
   .tdi__dado::before { content: none; }
+  .tdi__miolo { padding: 12px 8px; }
   .tdi__item { padding-left: 22px; }
   .tdi__estudo { padding: var(--tdi-pad) 40px 16px 8px; }
   .tdi__seta { right: 0; }

@@ -7,7 +7,7 @@ const id = useId()
 
 <template>
   <section class="agv" :aria-labelledby="`${id}-t`">
-    <h2 :id="`${id}-t`" class="agv__h2">Veja também</h2>
+    <h2 :id="`${id}-t`" class="nu-secao__titulo agv__h2">Veja também</h2>
     <nav class="agv__cartao" aria-label="Veja também">
       <NuxtLink v-for="l in links" :key="l.to" :to="l.to" class="agv__link">
         <span class="agv__txt">
@@ -22,25 +22,24 @@ const id = useId()
 
 <style scoped>
 .agv { min-width: 0; }
-.agv__h2 { margin: 0; font-size: 26px; font-weight: var(--nu-w-medio); letter-spacing: -0.03em; line-height: 1.2; color: var(--nu-ink); }
+.agv__h2 { margin: 0; }
 .agv__cartao {
-  display: flex; flex-direction: column; margin-top: 18px; padding: 2px 20px; border-radius: 20px; background: var(--nu-white);
-  box-shadow: var(--nu-cartao-sombra, 0 0 0 1px rgba(17, 24, 39, .06), 0 12px 32px -18px rgba(12, 21, 36, .18));
+  display: flex; flex-direction: column; margin-top: var(--nu-respiro-titulo); padding: 4px 24px; border-radius: var(--nu-r-cartao-g); background: var(--nu-white);
+  box-shadow: var(--nu-cartao-sombra);
 }
 .agv__link {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0;
-  border-bottom: 1px solid var(--nu-band); color: var(--nu-ink); text-decoration: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0;
+  border-bottom: 1px solid var(--nu-cartao-fio); color: var(--nu-ink); text-decoration: none;
 }
 .agv__link:last-child { border-bottom: 0; }
 .agv__link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: 8px; }
 .agv__txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.agv__titulo { font-size: 15px; font-weight: var(--nu-w-forte); }
-.agv__frase { font-size: 13.5px; color: var(--nu-gray-3); }
+.agv__titulo { font-size: 16px; font-weight: var(--nu-w-forte); }
+.agv__frase { font-size: 14px; color: var(--nu-gray); }
 .agv__link svg { flex: none; color: var(--nu-placeholder); transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
 .agv__link:hover .agv__titulo { color: var(--nu-blue-text); }
 .agv__link:hover svg { transform: translateX(2px); color: var(--nu-ink); }
 @media (max-width: 1023px) {
-  .agv__h2 { font-size: 22px; }
   .agv__cartao { padding: 2px 18px; }
   .agv__link { min-height: 56px; }
 }

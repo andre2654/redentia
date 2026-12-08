@@ -111,6 +111,7 @@ const conversa = computed(() => {
         :sinal="ganho >= 0 ? '+' : '−'" :tom="ganho >= 0 ? 'alta' : 'queda'" moeda="R$"
         :valor="visiveis ? reais(Math.abs(ganho)).replace('R$ ', '') : '••••'"
         :rotulo="visiveis ? `A carteira ${verboDaCarteira} ${reais(Math.abs(ganho))} hoje` : 'O resultado do dia está escondido'"
+        :class="{ 'haz__escondido': !visiveis }"
         data-clarity-mask="true"
       />
       <NuAzulNumero
@@ -154,6 +155,8 @@ const conversa = computed(() => {
 
 <style scoped>
 .haz__esq { display: block; }
+/* valores escondidos: os pontos na altura do "R$", menores e espaçados (do tamanho do número, eles caíam no pé da linha) */
+.haz__escondido :deep(.nan__valor) { font-size: .36em; letter-spacing: .12em; margin-top: .2em; }
 .haz__lado { display: flex; flex-direction: column; gap: 10px; padding-bottom: 0; }
 .haz__lado--linha { flex-direction: row; align-items: baseline; gap: 10px; white-space: nowrap; }
 .haz__pct { display: flex; align-items: center; gap: 8px; font-size: 28px; font-weight: var(--nu-w-medio); letter-spacing: -0.02em; }

@@ -27,7 +27,7 @@ const corta = computed(() => props.items.length > props.visiveis)
       <slot name="lado" />
     </div>
     <div class="cpg__cartao" :class="{ 'cpg__cartao--curto': corta && !todas }" :style="{ '--cpg-n': visiveis }">
-      <NuFaqAccordion :items="items" surface="white" />
+      <NuFaqAccordion :items="items" surface="white" solto />
     </div>
   </section>
 </template>

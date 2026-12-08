@@ -87,21 +87,21 @@ usePageSeo({
 
 <template>
   <div class="sz">
-    <section class="sz__topo">
-      <p class="nu-eyebrow sz__eyebrow">
-        <MarcaCorte />
-        <span><NuxtLink to="/setores" class="sz__volta">Segmentos</NuxtLink><span aria-hidden="true"> · </span>B3</span>
-      </p>
-      <h1 class="sz__h1">{{ nomeTitulo }}</h1>
-      <p class="sz__lead">{{ textoSetorLista(entry) }}</p>
+    <!-- topo azul curto (repasse da identidade, 07/12/2026): a trilha, o H1, o texto e o setor amplo de sempre -->
+    <MercadoAzul
+      :rotulo="nomeTitulo"
+      :trilha="[{ rotulo: 'Segmentos', to: '/setores' }, { rotulo: nomeTitulo }]"
+      :titulo="nomeTitulo"
+      :lead="textoSetorLista(entry)"
+    >
       <p v-if="entry.setorAmplo" class="sz__amplo">
         Setor amplo:
         <NuxtLink :to="entry.setorAmplo.href">{{ entry.setorAmplo.nome }}</NuxtLink>
       </p>
-    </section>
+    </MercadoAzul>
 
     <section class="sz__corpo">
-      <h2 class="sz__h2">Ativos do segmento</h2>
+      <h2 class="nu-secao__titulo sz__h2">Ativos do segmento</h2>
       <p class="sz__nota">
         {{ entry.empresas.length }} ativos no cadastro de {{ SETORES_LISTA_DATA_PT }}.
         A cotação é o preço do pregão (market_price, com price_date).
@@ -164,83 +164,42 @@ usePageSeo({
 </template>
 
 <style scoped>
-.sz__topo {
-  background: var(--nu-page);
-  color: var(--nu-ink);
-  padding: clamp(40px, 4.4vw, 64px) var(--nu-coluna) clamp(24px, 3vw, 40px);
-}
-.sz__eyebrow { margin: 0; }
-.sz__volta {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 1.5px;
-  text-decoration-color: var(--nu-line);
-}
-.sz__volta:hover { color: var(--nu-blue-text); text-decoration-color: currentColor; }
-.sz__h1 {
-  margin: 16px 0 0;
-  max-width: 18ch;
-  font-size: clamp(32px, 5vw, 64px);
-  font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display);
-  line-height: .98;
-  text-wrap: balance;
-}
-.sz__lead {
-  margin: 20px 0 0;
-  max-width: 62ch;
-  color: var(--nu-gray-3);
-  font-size: clamp(16px, 1.4vw, 20px);
-  line-height: 1.45;
-  text-wrap: pretty;
-}
-.sz__amplo { margin: 16px 0 0; font-size: 15px; }
-.sz__amplo a {
-  color: var(--nu-blue-text);
-  font-weight: var(--nu-w-medio);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.sz__corpo {
-  background: var(--nu-page);
-  padding: 0 var(--nu-coluna) clamp(32px, 4vw, 48px);
-}
-.sz__h2 {
-  margin: 0;
-  font-size: clamp(22px, 2vw, 28px);
-  font-weight: var(--nu-w-forte);
-  letter-spacing: var(--nu-ls-titulo);
-}
+/* repasse da identidade (07/12/2026): o topo é o azul curto (MercadoAzul); o setor amplo vai embaixo, no azul */
+.sz__amplo { margin: 0; color: var(--nu-azul-apoio); font-size: 15px; }
+.sz__amplo a { color: var(--nu-white); font-weight: var(--nu-w-medio); text-decoration: underline; text-underline-offset: 3px; }
+.sz__corpo { padding: 40px var(--nu-coluna) clamp(32px, 4vw, 48px); }
+.sz__h2 { margin: 0; }
 .sz__nota {
-  margin: 12px 0 20px;
+  margin: 8px 0 var(--nu-respiro-titulo);
   max-width: 78ch;
-  color: var(--nu-gray-3);
-  font-size: 14.5px;
+  color: var(--nu-gray);
+  font-size: 15px;
   line-height: 1.5;
 }
+/* a tabela calma do canvas: cartão branco, cabeçalho de 44px quase branco em 13px 600 sem caixa alta */
 .sz__tabela-wrap {
   background: var(--nu-white);
-  border-radius: var(--nu-r-panel);
-  box-shadow: var(--nu-shadow-branco);
+  border-radius: var(--nu-r-cartao-g);
+  box-shadow: var(--nu-cartao-sombra);
   overflow: clip;
 }
 .sz__tabela { width: 100%; border-collapse: collapse; }
 .sz__tabela th, .sz__tabela td {
-  padding: 14px 16px;
+  padding: 14px 24px;
   text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid var(--nu-line-2);
+  border-bottom: 1px solid var(--nu-cartao-fio);
 }
 .sz__tabela th {
-  color: var(--nu-gray-3);
+  height: 44px; padding-top: 0; padding-bottom: 0; vertical-align: middle;
+  background: var(--nu-tabela-cabeca);
+  border-bottom-color: var(--nu-painel-fio);
+  color: var(--nu-gray);
   font-size: 13px;
   font-weight: var(--nu-w-medio);
-  letter-spacing: var(--nu-ls-caixa);
-  text-transform: uppercase;
 }
 .sz__tabela tr:last-child td { border-bottom: 0; }
-.sz__nome, .sz__num { display: block; color: var(--nu-ink); font-weight: var(--nu-w-forte); }
+.sz__nome, .sz__num { display: block; color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 .sz__num { font-variant-numeric: tabular-nums; }
 .sz__ticker, .sz__data, .sz__vazio { display: block; margin-top: 2px; color: var(--nu-gray); font-size: 13px; }
 .sz__links { display: flex; flex-wrap: wrap; gap: 8px 12px; }
@@ -254,21 +213,16 @@ usePageSeo({
 @media (max-width: 720px) {
   .sz__tabela thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .sz__tabela, .sz__tabela tbody, .sz__tabela tr, .sz__tabela td { display: block; width: auto; }
-  .sz__tabela tr { padding: 8px 0 12px; border-bottom: 1px solid var(--nu-line-2); }
+  .sz__tabela tr { padding: 8px 0 12px; border-bottom: 1px solid var(--nu-cartao-fio); }
   .sz__tabela tr:last-child { border-bottom: 0; }
-  .sz__tabela td { border-bottom: 0; padding: 8px 16px; }
+  .sz__tabela td { border-bottom: 0; padding: 8px 20px; }
   .sz__tabela td::before {
     content: attr(data-label);
     display: block;
     margin-bottom: 4px;
     color: var(--nu-gray-3);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: var(--nu-w-medio);
-    letter-spacing: var(--nu-ls-caixa);
-    text-transform: uppercase;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sz__volta { transition: none; }
 }
 </style>

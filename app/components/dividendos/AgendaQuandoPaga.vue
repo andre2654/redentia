@@ -17,7 +17,7 @@ function detalhe(e: EventoAgenda): string {
 
 <template>
   <section v-if="itens.length" class="agq" aria-labelledby="agq-titulo">
-    <h2 id="agq-titulo" class="agq__h2">Quando paga, papel por papel</h2>
+    <h2 id="agq-titulo" class="nu-secao__titulo agq__h2">Quando paga, papel por papel</h2>
     <p class="agq__lead">Alguns pagamentos de {{ nome }}. Cada cartão abre o histórico de proventos do papel.</p>
     <ul class="agq__grade">
       <li v-for="e in itens" :key="e.ticker">
@@ -49,14 +49,14 @@ function detalhe(e: EventoAgenda): string {
 </template>
 
 <style scoped>
-.agq__h2 { margin: 0; font-size: 26px; font-weight: var(--nu-w-medio); letter-spacing: -0.03em; line-height: 1.2; color: var(--nu-ink); }
+.agq__h2 { margin: 0; }
 .agq__lead { margin: 12px 0 0; max-width: 720px; font-size: 17px; line-height: 1.6; color: var(--nu-gray-3); }
 .agq__grade { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .agq__grade li { min-width: 0; display: flex; }
 .agq__cartao {
-  flex: 1; display: flex; flex-direction: column; min-width: 0; padding: 20px 22px 18px; border-radius: 20px;
+  flex: 1; display: flex; flex-direction: column; min-width: 0; padding: 20px 22px 18px; border-radius: var(--nu-r-cartao-g);
   background: var(--nu-white); color: var(--nu-ink); text-decoration: none;
-  box-shadow: var(--nu-cartao-sombra, 0 0 0 1px rgba(17, 24, 39, .06), 0 12px 32px -18px rgba(12, 21, 36, .18));
+  box-shadow: var(--nu-cartao-sombra);
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
 .agq__cartao:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(17, 24, 39, .08), 0 18px 36px -18px rgba(12, 21, 36, .26); }
@@ -80,11 +80,10 @@ function detalhe(e: EventoAgenda): string {
 .agq__cartao:hover .agq__ir svg { transform: translateX(2px); color: var(--nu-ink); }
 
 @media (max-width: 1023px) {
-  .agq__h2 { font-size: 22px; }
   .agq__lead { font-size: 16px; }
   .agq__grade {
-    grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 18px; padding: 0 16px; border-radius: 20px; background: var(--nu-white);
-    box-shadow: var(--nu-cartao-sombra, 0 0 0 1px rgba(17, 24, 39, .06), 0 12px 32px -18px rgba(12, 21, 36, .18));
+    grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 18px; padding: 0 16px; border-radius: var(--nu-r-cartao-g); background: var(--nu-white);
+    box-shadow: var(--nu-cartao-sombra);
   }
   .agq__grade li + li { border-top: 1px solid var(--nu-band); }
   .agq__cartao { flex-direction: row; align-items: center; gap: 12px; min-height: 72px; padding: 12px 0; border-radius: 0; background: none; box-shadow: none; }

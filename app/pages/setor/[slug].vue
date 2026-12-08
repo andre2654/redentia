@@ -3,8 +3,8 @@
 // ptSlug pt-BR (imobiliario, financeiro, …); validado contra o registry
 // (404 fora dele). Resolve pro apiSlug inglês na chamada da API.
 //
-// Anatomia (espelha o /ranking/[slug]): topo em duas colunas (h1 + lead | os
-// aggregates reais no cartão carvão) →
+// Anatomia (espelha o /ranking/[slug]): o topo azul (RankAzul: a trilha, o h1,
+// a variação média como o número, o lead ao lado e os agregados embaixo) →
 // tabela de ativos (RankTable, colunas honestas) → answer-first → seção
 // educacional → ferramentas relacionadas → FAQ → CTA.
 //
@@ -61,10 +61,9 @@ const statCards = computed(() => {
   return cards
 })
 
-// o cartão carvão do topo: o número do dia (a variação média, quando existe) em
-// destaque e os demais agregados embaixo. São os mesmos cartões de antes.
+// o número grande do topo azul: o do dia (a variação média, quando existe); os
+// agregados todos (ele incluso, com o rótulo) seguem na fileira de baixo.
 const statHeroi = computed(() => statCards.value.find((c) => c.tone) ?? statCards.value[0] ?? null)
-const statDemais = computed(() => statCards.value.filter((c) => c !== statHeroi.value))
 
 // ————— answer-first (curto, otimizado pra citação) —————
 const answerFirst = computed(() => {
@@ -181,48 +180,41 @@ const painel = useChatPainel()
 const chegando = computed(() => pending.value && !rows.value.length)
 /** erro: pede a lista de novo (o mesmo pedido do useSectorDetail, pela chave dele) */
 function tentarDeNovo() { void refreshNuxtData(`setor-${entry!.ptSlug}`) }
+
+// a tabela calma: as 10 maiores à mostra, as outras num toque (todas no HTML do servidor)
+const LISTA_VISIVEL = 10
+const listaAberta = ref(false)
 </script>
 
 <template>
   <div>
-    <!-- ============ Topo: o setor à esquerda, os números reais no cartão carvão à direita ============ -->
-    <section class="sts__topo" :class="{ 'sts__topo--so': !statHeroi }">
-      <div class="sts__topo-grade">
-        <div class="sts__topo-texto">
-          <p class="nu-eyebrow sts__eyebrow">
-            <MarcaCorte />
-            <span><NuxtLink to="/setor" class="sts__volta">Setores</NuxtLink><span aria-hidden="true"> · </span>B3</span>
-          </p>
-          <h1 class="sts__h1">{{ entry.name }}</h1>
-          <p class="sts__lead">O setor {{ entry.name.toLowerCase() }} na B3: as empresas e fundos que compõem o segmento, com dados atualizados diariamente.</p>
+    <!-- ============ Topo azul (repasse da identidade, 07/12/2026): a trilha, o
+         H1 de sempre, o número do dia (a variação média, quando existe) e a
+         frase de antes ao lado; os agregados na fileira de baixo, no azul. ============ -->
+    <RankAzul
+      :rotulo="`O setor ${entry.name} em números`"
+      :trilha="[{ rotulo: 'Setores', to: '/setor' }, { rotulo: entry.name }]"
+      :titulo="entry.name"
+      :numero="statHeroi ? partesDoNumero(statHeroi.value) : null"
+      :rotulo-numero="statHeroi ? `${statHeroi.label}: ${statHeroi.value}` : undefined"
+      :frase="`O setor ${entry.name.toLowerCase()} na B3: as empresas e fundos que compõem o segmento, com dados atualizados diariamente.`"
+      :carregando="chegando"
+    >
+      <p v-if="statCards.length" class="sts__azul-rotulo nu-t4-in" style="animation-delay: .45s">O setor em números</p>
+      <dl v-if="statCards.length" class="sts__azul-stats nu-t4-in" style="animation-delay: .45s">
+        <div v-for="c in statCards" :key="c.label" v-contexto-chat="{ id: `setor:${slug}:${c.label}`, tipo: 'grafico', rotulo: rotuloCurto(`${c.label} · ${entry.name}`), texto: `${c.label} (setor ${entry.name}): ${c.value}` }" class="sts__azul-stat">
+          <dt>{{ c.label }}</dt>
+          <dd :class="{ 'sts__azul-alta': c.tone === 'up', 'sts__azul-queda': c.tone === 'down' }">{{ c.value }}</dd>
         </div>
-        <!-- os agregados reais (só os campos com dado) -->
-        <div v-if="statHeroi" class="sts__topo-palco">
-          <NuFaixaMarca rotulo="O setor em números" como="p" :altura="56" class="sts__cartao">
-            <div
-              v-contexto-chat="{ id: `setor:${slug}:${statHeroi.label}`, tipo: 'grafico', rotulo: rotuloCurto(`${statHeroi.label} · ${entry.name}`), texto: `${statHeroi.label} (setor ${entry.name}): ${statHeroi.value}` }"
-              class="sts__heroi"
-            >
-              <span class="sts__heroi-v" :class="{ 'sts__heroi-v--up': statHeroi.tone === 'up', 'sts__heroi-v--down': statHeroi.tone === 'down' }">{{ statHeroi.value }}</span>
-              <span class="sts__heroi-l">{{ statHeroi.label }}</span>
-            </div>
-            <dl v-if="statDemais.length" class="sts__stats">
-              <div v-for="c in statDemais" :key="c.label" v-contexto-chat="{ id: `setor:${slug}:${c.label}`, tipo: 'grafico', rotulo: rotuloCurto(`${c.label} · ${entry.name}`), texto: `${c.label} (setor ${entry.name}): ${c.value}` }" class="sts__stat">
-                <dt class="sts__stat-label">{{ c.label }}</dt>
-                <dd class="sts__stat-value">{{ c.value }}</dd>
-              </div>
-            </dl>
-          </NuFaixaMarca>
-        </div>
-      </div>
-    </section>
+      </dl>
+    </RankAzul>
 
-    <!-- ============ Corpo (tabela) ============ -->
+    <!-- ============ Corpo (a tabela calma: 10 à mostra, as 50 no HTML) ============ -->
     <section class="sts__body">
-      <header class="sts__toolbar">
-        <div class="sts__toolbar-meta">
-          <NuEyebrow como="p">Ativos do setor</NuEyebrow>
-          <p class="sts__toolbar-count">Maiores empresas por valor de mercado</p>
+      <header class="nu-secao__cabeca sts__toolbar">
+        <div>
+          <p class="nu-secao__rotulo">Ativos do setor</p>
+          <p class="nu-secao__titulo">Maiores empresas por valor de mercado</p>
         </div>
       </header>
 
@@ -237,11 +229,19 @@ function tentarDeNovo() { void refreshNuxtData(`setor-${entry!.ptSlug}`) }
         <MercadoEstado v-else-if="empty" key="vazio" titulo="Nenhum ativo com dados pra esse setor no momento.">
           <template #acao><NuLinkSeta to="/setor">Ver os outros setores</NuLinkSeta></template>
         </MercadoEstado>
-        <RankTable v-else key="tabela" :rows="rows" :columns="['change', 'marketCap']" primary="marketCap" />
+        <div v-else key="tabela" class="sts__lista" :class="{ 'sts__lista--curta': !listaAberta && rows.length > LISTA_VISIVEL }">
+          <RankTable id="sts-lista" :rows="rows" :columns="['change', 'marketCap']" primary="marketCap" />
+          <button
+            v-if="rows.length > LISTA_VISIVEL" type="button" class="nu-secao__mais sts__ver"
+            :aria-expanded="listaAberta" aria-controls="sts-lista" @click="listaAberta = !listaAberta"
+          >
+            {{ listaAberta ? `Ver só as ${LISTA_VISIVEL} maiores` : `Ver as ${rows.length} empresas` }}
+          </button>
+        </div>
       </Transition>
 
       <!-- answer-first -->
-      <p v-if="!pending && rows.length" v-revelar class="sts__answer">{{ answerFirst }}</p>
+      <p v-if="!pending && rows.length" class="sts__answer">{{ answerFirst }}</p>
     </section>
 
     <!-- ============ Seção educacional ============ -->
@@ -278,14 +278,14 @@ function tentarDeNovo() { void refreshNuxtData(`setor-${entry!.ptSlug}`) }
     <CalcSplit tone="cream" wide>
       <template #title>Perguntas frequentes sobre o setor {{ entry.name.toLowerCase() }}</template>
       <template #left>
-        <NuBotaoSeta variante="azul" tamanho="m" class="sts__pill" @click="painel.abrir()">Perguntar à IA</NuBotaoSeta>
+        <NuBotaoSeta variante="carvao" tamanho="m" class="sts__pill" @click="painel.abrir()">Perguntar à IA</NuBotaoSeta>
       </template>
       <NuFaqAccordion :items="faqItems" surface="white" />
     </CalcSplit>
 
-    <!-- ============ Fecho: o painel azul da marca, com o corte de fundo ============ -->
+    <!-- ============ Fecho: o cartão branco com o botão azul (MercadoFecho) ============ -->
     <MercadoFecho
-      eyebrow="Sua carteira" fundo="faixa"
+      eyebrow="Sua carteira"
       :primary="{ label: 'Criar conta grátis', gesto: 'resumo', comConta: '/assinar?quiz=1&de=setor' }"
       :secondary="{ label: 'Ver todos os setores', to: '/setor' }"
     >
@@ -303,62 +303,28 @@ function tentarDeNovo() { void refreshNuxtData(`setor-${entry!.ptSlug}`) }
    ritmo de 8, o movimento e a cor por token; os rótulos dos números saem da
    caixa alta (caixa alta é só do eyebrow e do cabeçalho de tabela); a lista
    tem esqueleto com a forma dela, vazio e erro com o próximo passo. */
-.sts__topo {
-  background: var(--nu-page); color: var(--nu-ink);
-  padding: clamp(40px, 4.4vw, 64px) var(--nu-coluna) clamp(40px, 4vw, 56px);
-}
-.sts__topo-grade { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: clamp(32px, 3.4vw, 40px); }
-/* o topo chega em cascata: o texto, e 60ms depois o cartão dos números */
-.sts__topo-texto { min-width: 0; animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both; }
-.sts__topo-palco { min-width: 0; animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) 60ms both; }
-.sts__eyebrow { margin: 0; }
-.sts__volta {
-  display: inline-block; padding: 14px 0; margin: -14px 0; color: inherit;
-  text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; text-decoration-color: var(--nu-line);
-  transition: text-decoration-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-rapida) var(--nu-ease-cor);
-}
-.sts__volta:hover { color: var(--nu-blue-text); text-decoration-color: currentColor; }
-.sts__h1 { margin: 16px 0 0; font-size: clamp(42px, 5vw, 72px); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: .98; text-wrap: balance; }
-.sts__lead { margin: 20px 0 0; max-width: 44ch; color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); line-height: 1.45; text-wrap: pretty; }
-@media (min-width: 1080px) {
-  .sts__topo-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(40px, 4.4vw, 72px); align-items: center; }
-  .sts__topo--so .sts__topo-grade { grid-template-columns: minmax(0, 1fr); }
-}
+/* Repasse da identidade (07/12/2026): o topo é o azul da moldura (RankAzul),
+   e os agregados do cartão carvão viram a fileira de baixo, no azul. */
+.sts__azul-rotulo { margin: 34px 0 0; padding-top: 20px; border-top: 1px solid color-mix(in srgb, var(--nu-white) 22%, transparent); color: var(--nu-white); font-size: 14px; font-weight: var(--nu-w-medio); }
+.sts__azul-stats { display: flex; flex-wrap: wrap; gap: 20px 48px; margin: 14px 0 0; }
+.sts__azul-stat { display: flex; flex-direction: column; gap: 4px; }
+.sts__azul-stat dt { color: var(--nu-azul-apoio); font-size: 14px; font-weight: var(--nu-w-medio); }
+.sts__azul-stat dd { margin: 0; color: var(--nu-white); font-size: 24px; font-weight: var(--nu-w-medio); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.sts__azul-alta { color: var(--nu-azul-alta) !important; }
+.sts__azul-queda { color: var(--nu-azul-queda) !important; }
+@media (max-width: 1023px) { .sts__azul-rotulo { margin-top: 22px; } .sts__azul-stats { gap: 14px 28px; } .sts__azul-stat dd { font-size: 20px; } }
 
-/* ——— o cartão dos agregados ——— */
-.sts__cartao { --pad: clamp(20px, 2.4vw, 32px); overflow: hidden; }
-.sts__heroi { display: flex; flex-direction: column; gap: 8px; padding: clamp(24px, 2.6vw, 32px) var(--pad) clamp(24px, 2.4vw, 32px); }
-.sts__heroi-v {
-  color: var(--nu-white); font-size: clamp(46px, 5.2vw, 68px); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display); font-variant-numeric: tabular-nums; line-height: 1;
-}
-.sts__heroi-v--up { color: var(--nu-green-soft); }
-.sts__heroi-v--down { color: var(--nu-red-soft); }
-.sts__heroi-l { color: var(--nu-on-dark-2); font-size: 14px; font-weight: var(--nu-w-texto); }
-.sts__stats {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 24px 32px;
-  margin: 0 var(--pad); padding: 24px 0 clamp(24px, 2.6vw, 32px); border-top: 1px solid var(--nu-dark-line);
-}
-.sts__stat { display: flex; flex-direction: column; gap: 8px; }
-.sts__stat-label { color: var(--nu-on-dark-2); font-size: 14px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); }
-.sts__stat-value {
-  margin: 0; color: var(--nu-white); font-size: clamp(26px, 2.6vw, 34px); font-weight: var(--nu-w-forte);
-  letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1;
-}
+/* a lista: 10 linhas à mostra; o resto fica no HTML e abre no toque */
+.sts__lista { display: flex; flex-direction: column; gap: 8px; }
+.sts__lista--curta :deep(.rkt__row:nth-child(n+11)) { display: none; }
+.sts__ver { align-self: flex-start; }
 
 .sts__body {
-  background: var(--nu-page);
-  padding: 0 var(--nu-coluna) clamp(72px, 8vw, 128px);
-  display: flex; flex-direction: column; gap: 24px;
-  animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) 120ms both;
+  padding: 40px var(--nu-coluna) 0;
+  display: flex; flex-direction: column; gap: 16px;
 }
 
-.sts__toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.sts__toolbar-meta { display: flex; flex-direction: column; gap: 8px; }
-.sts__toolbar-count {
-  margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte);
-  font-variant-numeric: tabular-nums; letter-spacing: var(--nu-ls-titulo); line-height: 1.1;
-}
+.sts__toolbar { margin-bottom: 4px; }
 /* a troca de estado (esqueleto → tabela, erro → tabela) entra num fade curto */
 .sts-troca-enter-active { animation: nu-surgir var(--nu-dur-media) var(--nu-ease-cor); }
 .sts__answer {
@@ -381,17 +347,16 @@ function tentarDeNovo() { void refreshNuxtData(`setor-${entry!.ptSlug}`) }
 /* ——— ferramentas relacionadas: o cartão inteiro é o clique ——— */
 .sts__grid-cards {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 16px; margin-top: clamp(32px, 4vw, 48px);
-  max-width: 980px; margin-left: auto; margin-right: auto;
+  gap: 12px; margin-top: clamp(32px, 4vw, 48px);
 }
 .sts__card-link {
-  background: var(--nu-white); border-radius: var(--nu-r-panel); padding: 24px 24px 20px; box-shadow: var(--nu-shadow-branco);
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-g); padding: 24px 24px 20px; box-shadow: var(--nu-cartao-sombra);
   display: flex; flex-direction: column; gap: 8px; -webkit-tap-highlight-color: transparent;
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
 .sts__card-link:active { transform: scale(.995); transition-duration: var(--nu-dur-rapida); }
 .sts__card-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.sts__card-link-title { margin: 0; color: var(--nu-ink); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); transition: color var(--nu-dur-rapida) var(--nu-ease-cor); }
+.sts__card-link-title { margin: 0; color: var(--nu-ink); font-size: 17px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-titulo); transition: color var(--nu-dur-rapida) var(--nu-ease-cor); }
 .sts__card-link-desc { margin: 0; color: var(--nu-gray-3); font-size: 14.5px; font-weight: var(--nu-w-texto); line-height: 1.5; }
 /* o "Abrir →" fala como o NuLinkSeta (o cartão já é o link) */
 .sts__card-link-ir {
@@ -400,7 +365,7 @@ function tentarDeNovo() { void refreshNuxtData(`setor-${entry!.ptSlug}`) }
 }
 .sts__card-link-ir svg { width: 16px; height: 16px; flex: none; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
 @media (hover: hover) {
-  .sts__card-link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+  .sts__card-link:hover { transform: translateY(-2px); }
   .sts__card-link:hover .sts__card-link-title { color: var(--nu-blue-text); }
   .sts__card-link:hover .sts__card-link-ir svg { transform: translateX(3px); }
 }

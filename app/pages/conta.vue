@@ -6,9 +6,14 @@
 // conteúdo, só rola até a seção). Auth OBRIGATÓRIA (mesmo padrão da /carteira):
 // anônimo → /login?redirect. noindex + private/no-store (routeRules).
 //
-// Cada seção tem id (âncora do scrollspy) + scroll-margin-top pro header sticky.
-// Hoje só Perfil é real; Notificações/Open Finance/MCP/Segurança são placeholder
-// e serão trocados pelos componentes reais nos PRs 2-5.
+// Cada seção tem id (âncora do scrollspy) + scroll-margin-top.
+//
+// A identidade nova (07/12/2026, docs/aportou/identidade-nova.md e
+// moldura-nova.md): a página mora na coluna da moldura (a lateral já tem a
+// marca, o menu e o patrimônio), então o topo é só quem é a pessoa e o "Sair";
+// as seções são os cartões brancos do canvas, e os avisos vêm logo depois do
+// Perfil (o que traz a pessoa de volta fica a um toque). Não há barra presa no
+// topo: o menu de atalhos cola no alto da tela.
 definePageMeta({
   middleware: [
     (to) => {
@@ -62,12 +67,12 @@ usePageSeo({
       <div class="conta__id">
         <span class="conta__avatar" aria-hidden="true">{{ initial }}</span>
         <div class="conta__idtext">
-          <NuEyebrow class="conta__eyebrow">Sua conta</NuEyebrow>
+          <p class="conta__rotulo nu-secao__rotulo">Sua conta</p>
           <h1 class="conta__name">{{ name }}</h1>
           <span v-if="email" class="conta__email">{{ email }}</span>
         </div>
       </div>
-      <button type="button" class="conta__logout" @click="logout">
+      <button type="button" class="conta__logout nu-botao nu-botao--p nu-botao--contorno" @click="logout">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></svg>
         <span class="conta__logout-txt">Sair</span>
       </button>
@@ -80,11 +85,11 @@ usePageSeo({
         <section id="perfil" v-revelar class="conta__sec">
           <ContaPerfil />
         </section>
-        <section id="assinatura" v-revelar class="conta__sec">
-          <ContaAssinatura />
-        </section>
         <section id="notificacoes" v-revelar class="conta__sec">
           <ContaNotificacoes />
+        </section>
+        <section id="assinatura" v-revelar class="conta__sec">
+          <ContaAssinatura />
         </section>
         <section id="open-finance" v-revelar class="conta__sec">
           <ContaOpenFinance />
@@ -101,68 +106,60 @@ usePageSeo({
 </template>
 
 <style scoped>
-/* Aportou (11/11/2026): a página no creme da marca, o eyebrow com o corte, o
-   nome em 800 e o "Sair" na pílula de contorno. A estrutura é a de sempre. */
+/* A identidade nova (07/12/2026): a coluna da moldura (--nu-coluna), o rótulo azul em cima do nome
+   (sem caixa alta), o nome no tamanho de título de seção, o "Sair" no botão de contorno. */
 .conta {
   background: var(--nu-page);
   min-height: 100vh;
-  padding: clamp(32px, 5vw, 64px) var(--nu-coluna) clamp(64px, 8vw, 112px);
+  padding: 56px var(--nu-coluna) 96px;
 }
 /* o topo chega com a entrada curta; as seções de baixo, ao rolar (v-revelar) */
 .conta__top { animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) backwards; }
 .conta__top { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-.conta__id { display: flex; align-items: center; gap: clamp(16px, 2vw, 24px); min-width: 0; }
+.conta__id { display: flex; align-items: center; gap: 20px; min-width: 0; }
 .conta__avatar {
-  flex-shrink: 0; width: clamp(56px, 7vw, 76px); height: clamp(56px, 7vw, 76px);
+  flex-shrink: 0; width: 64px; height: 64px;
   border-radius: 50%; background: var(--nu-blue); color: var(--nu-white);
   display: inline-flex; align-items: center; justify-content: center;
-  font-size: clamp(24px, 3vw, 32px); font-weight: var(--nu-w-forte);
+  font-size: 26px; font-weight: var(--nu-w-medio);
 }
-.conta__idtext { min-width: 0; }
-.conta__eyebrow { margin-bottom: 10px; }
+.conta__idtext { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .conta__name {
   margin: 0; color: var(--nu-ink);
-  font-size: var(--nu-fs-h2-sm); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02;
+  font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15;
   overflow-wrap: anywhere;
 }
-.conta__email { display: block; margin-top: 6px; color: var(--nu-gray); font-size: clamp(14px, 1.5vw, 17px); font-weight: var(--nu-w-texto); overflow-wrap: anywhere; }
-.conta__logout {
-  flex-shrink: 0; display: inline-flex; align-items: center; gap: 9px; min-height: 48px;
-  background: var(--nu-white); color: var(--nu-ink); border: none; cursor: pointer;
-  box-shadow: inset 0 0 0 1.5px var(--nu-ink);
-  border-radius: var(--nu-r-pill); padding: 0 22px;
-  font-family: var(--nu-font); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio);
-  transition: background var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
-}
-.conta__logout:hover { background: var(--nu-row-hover); }
-.conta__logout:active { transform: scale(.98); }
+.conta__email { display: block; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); overflow-wrap: anywhere; }
+.conta__logout { flex-shrink: 0; gap: 8px; }
 .conta__logout svg { transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
 .conta__logout:hover svg { transform: translateX(3px); }
 
-.conta__cols { display: flex; gap: clamp(20px, 3vw, 40px); align-items: flex-start; margin-top: clamp(28px, 4vw, 48px); }
-/* o menu cola abaixo do topo + a faixa do mercado (100px), com folga */
-.conta__nav { flex: 0 0 clamp(210px, 22vw, 264px); position: sticky; top: 124px; }
-.conta__panel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: clamp(18px, 2.6vw, 28px); }
-/* âncora do scrollspy: compensa o header + faixa "Mercado agora" sticky */
-.conta__sec { scroll-margin-top: 124px; }
+.conta__cols { display: flex; gap: 40px; align-items: flex-start; margin-top: 40px; }
+/* não há barra presa no topo (moldura-nova.md, 2): o menu cola no alto da tela */
+.conta__nav { flex: 0 0 220px; position: sticky; top: 24px; }
+.conta__panel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.conta__sec { scroll-margin-top: 24px; }
 
 @media (max-width: 860px) {
-  .conta__cols { flex-direction: column; }
-  /* a faixa de atalhos vai de ponta a ponta (os cartões passavam pelos lados dela) e leva um fio embaixo */
+  .conta { padding-top: 32px; padding-bottom: 64px; }
+  .conta__cols { flex-direction: column; gap: 16px; margin-top: 28px; }
+  /* a faixa de atalhos vai de ponta a ponta e leva um fio embaixo; cola no alto da tela */
   .conta__nav {
-    position: sticky; top: 76px; z-index: 2; flex-basis: auto; align-self: stretch;
-    margin: 0 calc(-1 * clamp(20px, 5.5vw, 80px)); padding: 10px clamp(20px, 5.5vw, 80px);
-    background: var(--nu-page); box-shadow: 0 1.5px 0 var(--nu-line-2);
+    position: sticky; top: 0; z-index: 2; flex-basis: auto; align-self: stretch;
+    margin: 0 calc(-1 * var(--nu-coluna)); padding: 8px var(--nu-coluna) 4px;
+    background: var(--nu-page); box-shadow: 0 1px 0 var(--nu-painel-fio);
   }
-  .conta__sec { scroll-margin-top: 148px; }
+  .conta__sec { scroll-margin-top: 72px; }
   /* em coluna, o align-items: flex-start deixava o painel na largura do conteúdo: um e-mail comprido
-     (o "Na sua caixa · …" do resumo diário, que é nowrap) o esticava para fora da tela e cortava os interruptores */
+     o esticava para fora da tela e cortava os interruptores */
   .conta__panel { align-self: stretch; width: 100%; }
 }
 /* no celular o "Sair" fica na linha do nome, só com o ícone (o rótulo segue para o leitor de tela) */
 @media (max-width: 520px) {
   .conta__top { flex-wrap: nowrap; align-items: flex-start; }
-  .conta__logout { width: 48px; padding: 0; justify-content: center; }
+  .conta__avatar { width: 52px; height: 52px; font-size: 22px; }
+  .conta__id { gap: 14px; }
+  .conta__logout { width: 44px; min-height: 44px; padding: 0; }
   .conta__logout-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {

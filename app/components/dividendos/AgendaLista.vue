@@ -15,8 +15,11 @@
 // Avisar: não existe endpoint de aviso de data com. O sino segue o papel
 // (useWatchlist): o resumo das 19h dos ativos seguidos é o aviso que já
 // existe. Sem conta, sobe a folha de cadastro com o gesto "seguir" do papel.
-// O botão grande ("Me avise antes da data com") abre a folha com o gesto
-// "resumo" (o resumo diário); quem já tem conta vai para /avisos.
+// O botão grande abre a folha com o gesto "resumo" (o resumo diário); quem já
+// tem conta vai para /avisos. Repasse de 07/12/2026: ele dizia "Me avise antes
+// da data com", que é o que o Avisar da linha faz, não ele (não há aviso solto
+// de data com, cadastro.ts); agora diz o que entrega, e a frase ao lado aponta
+// o Avisar da linha.
 import type { ClasseAgenda, DiaAgenda, EventoAgenda } from '~/utils/agendaDividendos'
 import { diaMesAgenda, seloDaAgenda, tituloCurtoDoDia, verOsN, vistaDaAgenda, type FiltroAgenda } from '~/utils/agendaVisual'
 
@@ -132,10 +135,10 @@ defineExpose({ aviseMe })
 
     <section class="agl__cartao" :aria-label="`Pagamentos de ${nome} por dia`">
       <div class="agl__topo">
-        <span class="agl__pergunta">Tem algum destes?</span>
-        <button type="button" class="agl__avise" @click="aviseMe">
+        <span class="agl__pergunta">Tem algum destes? <span class="agl__pergunta-apoio">Toque em Avisar no papel: o aviso chega no resumo das 19h.</span></span>
+        <button type="button" class="nu-botao nu-botao--p agl__avise" @click="aviseMe">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z" /><path d="M10 20.5a2.2 2.2 0 0 0 4 0" /></svg>
-          Me avise antes da data com
+          Receber o resumo diário
         </button>
       </div>
 
@@ -241,21 +244,12 @@ defineExpose({ aviseMe })
 .agl__filtro[aria-pressed="true"] { border-color: transparent; background: var(--nu-ink); color: var(--nu-white); }
 .agl__filtro:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 
-.agl__cartao {
-  background: var(--nu-white); border-radius: 20px; overflow: hidden;
-  box-shadow: var(--nu-cartao-sombra, 0 0 0 1px rgba(17, 24, 39, .06), 0 12px 32px -18px rgba(12, 21, 36, .18));
-}
+.agl__cartao { background: var(--nu-white); border-radius: var(--nu-r-cartao-g); overflow: hidden; box-shadow: var(--nu-cartao-sombra); }
 .agl__topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 12px 12px 20px; }
-.agl__pergunta { font-size: 16px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; white-space: nowrap; }
-.agl__avise {
-  flex: none; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px 0 16px; border: 0; border-radius: var(--nu-r-pill);
-  background: var(--nu-blue); color: var(--nu-white); font: inherit; font-size: 14.5px; font-weight: var(--nu-w-forte); cursor: pointer;
-  box-shadow: 0 10px 22px -12px rgba(37, 99, 235, .9), inset 0 1px 0 rgba(255, 255, 255, .2);
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
-}
-.agl__avise:hover { background: var(--nu-blue-text); }
-.agl__avise:active { transform: scale(.98); }
-.agl__avise:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.agl__pergunta { min-width: 0; font-size: 16px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.4; }
+.agl__pergunta-apoio { display: block; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); letter-spacing: 0; }
+/* o botão do resumo: o azul da tela (.nu-botao--p), com o sino antes do rótulo */
+.agl__avise { flex: none; }
 
 .agl__vazio { margin: 0; padding: 16px 20px; color: var(--nu-gray-3); font-size: 15px; }
 
@@ -282,7 +276,7 @@ defineExpose({ aviseMe })
 .agl__dia-titulo { font-size: 14.5px; font-weight: var(--nu-w-forte); color: var(--nu-ink); }
 .agl__selo {
   display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: var(--nu-r-pill);
-  background: #E4ECFF; color: #1D4ED8; font-size: 12px; font-weight: var(--nu-w-forte);
+  background: #E4ECFF; color: var(--nu-blue-text); font-size: 12px; font-weight: var(--nu-w-forte);
 }
 .agl__ver {
   display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: none; border-radius: 6px;
@@ -295,7 +289,7 @@ defineExpose({ aviseMe })
 .agl__linha--fora, .agl__linha--fechada { display: none; }
 .agl__linha td { height: 48px; padding: 0 7px; border-top: 1px solid var(--nu-band); vertical-align: middle; transition: background-color var(--nu-dur-media) var(--nu-ease-cor); }
 .agl__linha--primeira td { border-top: 0; }
-.agl__linha:hover td { background: #FCFAF6; }
+.agl__linha:hover td { background: var(--nu-tabela-cabeca); }
 .agl__ativo { padding-left: 20px !important; }
 .agl__papel { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .agl__logo { flex: none; }
@@ -310,6 +304,8 @@ a.agl__ticker:focus-visible { outline: 3px solid var(--nu-blue); outline-offset:
 .agl__valor { text-align: right; font-size: 15px; font-weight: var(--nu-w-forte); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .agl__data { text-align: right; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .agl__data--ex { color: var(--nu-gray-3); }
+/* sem data ex no aviso, a frase ("Pregão seguinte à data com") quebra em duas linhas em vez de vazar no "Avisar" */
+.agl__data--ex { white-space: normal; line-height: 1.3; overflow-wrap: anywhere; }
 .agl__avisar { text-align: right; padding-right: 16px !important; }
 .agl__sino {
   display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px 0 11px; border-radius: var(--nu-r-pill);

@@ -138,8 +138,8 @@ function perguntar(l: TeseLinhaVM) {
   <section id="ativos" class="tat">
     <div v-revelar class="tat__cab">
       <div>
-        <NuEyebrow como="p">O que está na tese</NuEyebrow>
-        <h2 class="tat__h2">{{ titulo }}</h2>
+        <p class="nu-secao__rotulo">O que está na tese</p>
+        <h2 class="nu-secao__titulo tat__h2">{{ titulo }}</h2>
       </div>
       <span v-if="metaLine" class="tat__meta">{{ metaLine }}</span>
     </div>
@@ -164,14 +164,15 @@ function perguntar(l: TeseLinhaVM) {
     </div>
 
     <!-- CONVITE (só visitante): pede o cadastro pra abrir o resto da tese -->
-    <NuFaixaMarca v-if="showGate" v-revelar rotulo="Tese completa" como="p" :altura="56" class="tat__gate">
+    <div v-if="showGate" v-revelar class="tat__gate nu-cartao-b">
       <div class="tat__gate-in">
         <div class="tat__gate-left">
+          <p class="nu-secao__rotulo">Tese completa</p>
           <h2 class="tat__gate-title">Você viu {{ FREE }} dos {{ total }} ativos.</h2>
           <p class="tat__gate-sub">Crie sua conta grátis para abrir a tese completa: a avaliação de todos os ativos, os sinais de risco, {{ hasReport ? 'o relatório completo' : 'o risco central' }} e o diário, revalidado todo dia pela Aportou.</p>
           <div class="tat__gate-actions">
             <NuBotaoSeta variante="azul" tamanho="m" @click="abrirTese">Criar conta grátis</NuBotaoSeta>
-            <NuLinkSeta :to="loginTo" tom="claro">Já tenho conta</NuLinkSeta>
+            <NuxtLink :to="loginTo" class="nu-link-sublinhado">Já tenho conta</NuxtLink>
           </div>
           <span class="tat__gate-micro">Grátis, sem cartão de crédito</span>
         </div>
@@ -183,27 +184,27 @@ function perguntar(l: TeseLinhaVM) {
           <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11" /></svg><span>Acompanhe e receba alertas</span></li>
         </ul>
       </div>
-    </NuFaixaMarca>
+    </div>
   </section>
 </template>
 
 <style scoped>
 .tat {
-  background: var(--nu-page); scroll-margin-top: 120px;
-  padding: clamp(72px, 8vw, 128px) var(--nu-coluna);
+  background: var(--nu-page); scroll-margin-top: 24px;
+  padding: var(--nu-respiro-secao) var(--nu-coluna) 0;
 }
-.tat__cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
-.tat__h2 { margin: 20px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-h2); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02; text-wrap: balance; }
+.tat__cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+.tat__cab > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 /* a legenda: de quando é a composição */
 .tat__meta { color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
 
-.tat__lista { display: flex; flex-direction: column; gap: 12px; margin-top: clamp(40px, 4vw, 56px); }
+.tat__lista { display: flex; flex-direction: column; gap: 12px; margin-top: var(--nu-respiro-titulo); }
 
 /* a linha trancada do visitante: o mesmo cartão, sem miolo, com o cadeado */
 .tat__trancada {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 16px clamp(16px, 2vw, 24px); border-radius: var(--nu-r-panel);
-  background: color-mix(in srgb, var(--nu-card) 60%, var(--nu-page)); box-shadow: inset 0 0 0 1px var(--nu-line-2);
+  padding: 16px clamp(16px, 2vw, 24px); border-radius: var(--nu-r-cartao-p);
+  background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
 }
 .tat__t-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .tat__t-quem { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -212,34 +213,34 @@ function perguntar(l: TeseLinhaVM) {
   display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border-radius: var(--nu-r-tag);
   background: var(--nu-gray); color: var(--nu-white); font-size: 13.5px; font-weight: var(--nu-w-forte); letter-spacing: .04em;
 }
-.tat__t-nome { color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.2; }
+.tat__t-nome { color: var(--nu-gray-3); font-size: 17px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
 .tat__t-papel { color: var(--nu-gray); font-size: 14.5px; font-weight: var(--nu-w-texto); line-height: 1.35; }
-.tat__cadeado { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--nu-cream-2); color: var(--nu-gray-3); }
+.tat__cadeado { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--nu-white); color: var(--nu-gray-3); }
 
-/* ——— o convite do visitante: o cartão carvão com a faixa da marca ——— */
-.tat__gate { margin-top: 24px; }
+/* ——— o convite do visitante: o cartão branco do canvas (o azul é o passo da tela) ——— */
+.tat__gate { margin-top: 12px; }
 .tat__gate-in {
   padding: clamp(24px, 3vw, 40px) clamp(24px, 3.6vw, 48px) clamp(28px, 3.4vw, 48px);
   display: flex; gap: clamp(32px, 4vw, 72px); align-items: center; flex-wrap: wrap;
 }
 .tat__gate-left { flex: 1 1 380px; min-width: min(320px, 100%); }
 .tat__gate-title {
-  margin: 0; color: var(--nu-white); font-size: var(--nu-fs-h3);
-  font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-titulo); line-height: 1.05;
+  margin: 8px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-secao);
+  font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15;
 }
 .tat__gate-sub {
-  margin: 16px 0 0; color: var(--nu-on-dark); font-size: clamp(16px, 1.4vw, 18px); font-weight: var(--nu-w-texto);
+  margin: 12px 0 0; color: var(--nu-gray); font-size: 16px; font-weight: var(--nu-w-texto);
   line-height: 1.55; max-width: 48ch;
 }
-.tat__gate-actions { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-top: 32px; }
-.tat__gate-actions .nls { font-size: var(--nu-fs-md); }
-.tat__gate-micro { display: block; margin-top: 16px; color: var(--nu-on-dark-2); font-size: 13px; font-weight: var(--nu-w-texto); }
+.tat__gate-actions { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-top: 28px; }
+.tat__gate-micro { display: block; margin-top: 14px; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); }
 
 .tat__gate-list {
   list-style: none; margin: 0; padding: 0;
   display: flex; flex-direction: column; gap: 16px; flex: 0 1 360px; min-width: min(280px, 100%);
 }
-.tat__gate-list li { display: flex; align-items: flex-start; gap: 12px; color: var(--nu-on-dark); font-size: 15.5px; font-weight: var(--nu-w-medio); line-height: 1.4; }
-.tat__gate-list svg { color: var(--nu-green-soft); flex-shrink: 0; margin-top: 1px; }
-.tat__gate-list b { color: var(--nu-white); font-weight: var(--nu-w-forte); }
+.tat__gate-list { padding: 24px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.tat__gate-list li { display: flex; align-items: flex-start; gap: 12px; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.4; }
+.tat__gate-list svg { color: var(--nu-green-text); flex-shrink: 0; margin-top: 1px; }
+.tat__gate-list b { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 </style>

@@ -23,7 +23,8 @@
  * SEMPRE no HTML do servidor (o Google e o print leem tudo): fechado, ele fica
  * com altura 0 (grid-template-rows 0fr → 1fr) e `inert`, não sai do DOM. A
  * altura e a opacidade animam juntas em --nu-dur-lenta --nu-ease-troca.
- * O texto do conteúdo vem em 16px/500, --nu-gray-3, a 24px do fio.
+ * O texto do conteúdo vem em 16px/500, --nu-gray, a 24px do fio. O "+" é o
+ * creme do canvas (NuMais, 07/12/2026); sob o ponteiro, o creme de faixa.
  */
 withDefaults(defineProps<{ fio?: boolean; como?: string; tamanhoMais?: 28 | 32 | 36 }>(), {
   fio: false, como: 'div', tamanhoMais: 32,
@@ -49,7 +50,7 @@ const dobraId = `${useId()}-dobra`
 </template>
 
 <style scoped>
-:where(.nac--fio) { border-bottom: 1px solid var(--nu-line); }
+:where(.nac--fio) { border-bottom: 1px solid var(--nu-painel-fio); }
 .nac__cabeca { margin: 0; font: inherit; }
 .nac__cab {
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -62,7 +63,7 @@ const dobraId = `${useId()}-dobra`
   transition: color var(--nu-dur-media) var(--nu-ease-cor);
 }
 .nac__cab:hover .nac__titulo { color: var(--nu-blue-text); }
-.nac__cab:hover .nac__mais { background-color: var(--nu-blue); }
+.nac__cab:hover .nac__mais { background-color: var(--nu-band); color: var(--nu-ink); }
 /* o anel de foco abraça o título e o "+" (o cabeçalho é a linha inteira, sem respiro dos lados) */
 .nac__cab:focus-visible { outline: none; }
 .nac__cab:focus-visible::after {
@@ -76,5 +77,5 @@ const dobraId = `${useId()}-dobra`
 }
 .nac--aberto .nac__dobra { grid-template-rows: 1fr; opacity: 1; }
 .nac__dentro { min-height: 0; overflow: hidden; }
-.nac__corpo { padding-bottom: 24px; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.6; }
+.nac__corpo { padding-bottom: 24px; color: var(--nu-gray); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.6; }
 </style>

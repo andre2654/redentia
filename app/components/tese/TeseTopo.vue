@@ -28,8 +28,12 @@ const props = defineProps<{
   launchLabel: string | null
   following: boolean
   pending: boolean
+  /** a última revisão do diário: a data sempre; o título só para quem entrou (o diário do visitante é trancado) */
+  ultimo?: { data: string; titulo: string | null } | null
+  /** as duas perguntas prontas (n_f_FTeses): vão para a conversa com a tese anexada */
+  perguntas?: string[]
 }>()
-const emit = defineEmits<{ acompanhar: []; perguntar: [] }>()
+const emit = defineEmits<{ acompanhar: []; perguntar: [pergunta?: string] }>()
 
 const titulo = computed(() => `${props.hero.titlePre}${props.hero.titleHi}${props.hero.titlePost}`)
 // 'set 2025' → 'set/2025' (o selo e a aba da faixa)
@@ -63,8 +67,7 @@ const rotuloFaixa = computed(() => (desde.value ? `A tese desde ${desde.value}` 
   >
     <div class="tto__grade">
       <div class="tto__texto">
-        <p class="nu-eyebrow tto__eyebrow">
-          <MarcaCorte />
+        <p class="tto__eyebrow">
           <span><NuxtLink to="/teses" class="tto__volta">Teses</NuxtLink><span aria-hidden="true"> · </span>{{ hero.cat }}</span>
         </p>
         <h1 id="tto-h1" class="tto__h1">{{ hero.titlePre }}<span v-if="hero.titleHi" class="tto__hi">{{ hero.titleHi }}</span>{{ hero.titlePost }}</h1>
@@ -75,12 +78,26 @@ const rotuloFaixa = computed(() => (desde.value ? `A tese desde ${desde.value}` 
           <NuSelo v-if="seloAtivos" tom="carvao">{{ seloAtivos }}</NuSelo>
           <NuSelo v-if="hero.revalBadge" tom="contorno">{{ hero.revalBadge }}</NuSelo>
         </div>
+        <!-- o que mudou (n_f_FTeses: "a tese abre com o que mudou na última revisão"): leva ao diário -->
+        <a v-if="ultimo" href="#mudou" class="tto__mudou">
+          <span class="tto__mudou-ponto" aria-hidden="true" />
+          <span class="tto__mudou-t"><b>O que mudou</b> · {{ ultimo.data }}<template v-if="ultimo.titulo">: {{ ultimo.titulo }}</template></span>
+          <svg class="tto__mudou-seta" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+        </a>
         <div class="tto__acoes">
+          <!-- seguir é ação forte que não é compra: o carvão (identidade-nova §1) -->
           <NuBotaoSeta
-            :variante="following ? 'contorno' : 'azul'" tamanho="m" :aria-pressed="following" :aria-busy="pending || undefined"
+            :variante="following ? 'contorno' : 'carvao'" tamanho="m" :aria-pressed="following" :aria-busy="pending || undefined"
             @click="emit('acompanhar')"
           >{{ following ? 'Acompanhando' : 'Acompanhar esta tese' }}</NuBotaoSeta>
-          <NuLinkSeta tom="tinta" class="tto__ia" @click="emit('perguntar')"><template #antes><MarcaCorte :largura="18" /></template>Perguntar à IA</NuLinkSeta>
+        </div>
+        <!-- as duas perguntas prontas: a pílula branca da conversa (NuConversa) -->
+        <div class="tto__perguntas">
+          <button type="button" class="tto__ia" @click="emit('perguntar')">Perguntar à IA</button>
+          <button v-for="q in perguntas ?? []" :key="q" type="button" class="tto__pergunta" @click="emit('perguntar', q)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /></svg>
+            {{ q }}
+          </button>
         </div>
       </div>
 
@@ -129,7 +146,7 @@ const rotuloFaixa = computed(() => (desde.value ? `A tese desde ${desde.value}` 
 .tto__texto > :nth-child(4) { animation-delay: 180ms; }
 .tto__texto > :nth-child(5) { animation-delay: 240ms; }
 
-.tto__eyebrow { margin: 0; }
+.tto__eyebrow { margin: 0; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); }
 .tto__volta {
   /* a área de toque tem 44px sem mexer na linha do eyebrow */
   display: inline-block; padding: 14px 0; margin: -14px 0;
@@ -140,22 +157,52 @@ const rotuloFaixa = computed(() => (desde.value ? `A tese desde ${desde.value}` 
 .tto__volta:hover { color: var(--nu-blue-text); text-decoration-color: currentColor; }
 .tto__volta:active { opacity: .72; }
 .tto__h1 {
-  margin: 20px 0 0; font-size: clamp(42px, 5vw, 72px); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display); line-height: .98; text-wrap: balance;
+  margin: 16px 0 0; font-size: clamp(38px, 4.6vw, 56px); font-weight: var(--nu-w-display);
+  letter-spacing: -0.04em; line-height: 1.02; text-wrap: balance;
 }
 .tto__hi { color: var(--nu-blue-text); }
 .tto__lead {
-  margin: 20px 0 0; max-width: 34ch; color: var(--nu-gray-3);
-  font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.45; text-wrap: pretty;
+  margin: 16px 0 0; max-width: 40ch; color: var(--nu-gray);
+  font-size: 17px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.45; text-wrap: pretty;
 }
 .tto__selos { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
-.tto__acoes { display: flex; align-items: center; gap: 12px 28px; flex-wrap: wrap; margin-top: 32px; }
-/* a ação da IA: o link da base, com o corte na frente (a letra do botão ao lado) */
-.tto__ia { font-size: 15.5px; white-space: nowrap; }
+/* o que mudou: uma linha no painel creme, com o ponto cobalto da linha do tempo */
+.tto__mudou {
+  display: flex; align-items: center; gap: 12px; max-width: 560px; margin-top: 24px; padding: 14px 16px; min-height: 48px;
+  border-radius: var(--nu-r-cartao-p); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); color: var(--nu-ink);
+  font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.45;
+  transition: box-shadow var(--nu-dur-media) var(--nu-ease-saida), transform var(--nu-dur-rapida) var(--nu-ease-saida);
+}
+.tto__mudou:hover { color: var(--nu-ink); }
+.tto__mudou:hover .tto__mudou-seta { transform: translateY(2px); color: var(--nu-blue-text); }
+.tto__mudou:active { transform: scale(.99); }
+.tto__mudou b { font-weight: var(--nu-w-medio); }
+.tto__mudou-t { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tto__mudou-ponto { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--nu-blue); box-shadow: 0 0 0 4px var(--nu-tempo-halo); }
+.tto__mudou-seta { flex: none; color: var(--nu-gray); transition: transform var(--nu-dur-media) var(--nu-ease-saida), color var(--nu-dur-media) var(--nu-ease-cor); }
+.tto__acoes { display: flex; align-items: center; gap: 12px 28px; flex-wrap: wrap; margin-top: 24px; }
+/* as perguntas prontas: "Perguntar à IA" abre a conversa vazia; as pílulas já mandam a pergunta */
+.tto__perguntas { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.tto__ia {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px; border: 0; background: none; cursor: pointer;
+  color: var(--nu-gray); font: inherit; font-size: 14px; font-weight: var(--nu-w-medio); white-space: nowrap;
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; text-decoration-color: var(--nu-botao-contorno);
+}
+.tto__ia:hover { color: var(--nu-ink); }
+.tto__pergunta {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--nu-r-pill);
+  background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno); color: var(--nu-ink); cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: var(--nu-w-medio); text-align: left; line-height: 1.3;
+  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
+}
+.tto__pergunta svg { flex: none; color: var(--nu-blue); }
+.tto__pergunta:hover { background: var(--nu-painel); }
+.tto__pergunta:active { transform: scale(.98); }
+.tto__pergunta:focus-visible, .tto__ia:focus-visible, .tto__mudou:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 
 /* o cartão do gráfico: carvão, com a faixa da marca */
 .tto__palco { min-width: 0; animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) 120ms both; }
-.tto__cartao { --pad: clamp(18px, 2.2vw, 30px); padding-bottom: clamp(16px, 2vw, 24px); overflow: hidden; }
+.tto__cartao { --pad: clamp(18px, 2.2vw, 30px); padding-bottom: clamp(16px, 2vw, 24px); overflow: hidden; border-radius: var(--nu-r-cartao-g); }
 .tto__legenda { display: flex; align-items: baseline; gap: 8px 32px; flex-wrap: wrap; margin: clamp(18px, 2vw, 24px) var(--pad) 0; }
 .tto__leg { display: inline-flex; align-items: baseline; gap: 10px; }
 .tto__leg b { color: var(--nu-white); font-size: clamp(20px, 2vw, 26px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); font-variant-numeric: tabular-nums; }
@@ -187,10 +234,10 @@ const rotuloFaixa = computed(() => (desde.value ? `A tese desde ${desde.value}` 
 @media (max-width: 480px) {
   .tto__acoes { flex-direction: column; align-items: stretch; gap: 16px; }
   .tto__acoes :deep(.nbs) { display: flex; width: 100%; }
-  .tto__ia { justify-content: center; }
+  .tto__pergunta { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tto__texto > *, .tto__palco { animation: none; }
-  .tto__volta { transition: none; }
+  .tto__volta, .tto__mudou, .tto__mudou-seta, .tto__pergunta { transition: none; }
 }
 </style>

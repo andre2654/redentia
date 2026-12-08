@@ -180,7 +180,7 @@ defineExpose({ crescer, sumir })
           <div class="esc__lado">
             <NuSkeleton variant="line" width="132px" height="18px" radius="pill" />
             <span class="esc__teto"><NuSkeleton variant="line" width="260px" height="26px" radius="pill" /><NuSkeleton variant="line" width="200px" height="26px" radius="pill" /></span>
-            <span class="esc__seguir"><NuSkeleton variant="pill" width="200px" height="50px" radius="pill" class="esc__botao" /><NuSkeleton variant="line" width="210px" height="13px" radius="pill" /></span>
+            <span class="esc__seguir"><NuSkeleton variant="pill" width="200px" height="48px" radius="pill" class="esc__botao" /><NuSkeleton variant="line" width="210px" height="13px" radius="pill" /></span>
           </div>
         </template>
 

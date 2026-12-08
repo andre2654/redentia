@@ -13,9 +13,30 @@
 import { linhaDoPregao, perfilDaMoldura } from '~/utils/moldura'
 
 export function useMoldura() {
-  const { isAuthenticated } = useAuthState()
+  const { isAuthenticated, displayName, clearSession } = useAuthState()
   const assinatura = useAssinatura()
-  const perfil = computed(() => perfilDaMoldura(isAuthenticated.value, assinatura.carregado.value, assinatura.assinante.value))
+  // A sessão QUE A MOLDURA DESENHOU. Com um cookie `nu:token` morto, o servidor
+  // começa a página com sessão (a lateral sai com "Carteira") e só descobre o
+  // 401 no meio da página, quando a lateral já está no HTML; o clearSession põe
+  // o payload em "sem sessão" e apaga o cookie, e o cliente hidratava a lateral
+  // de visitante por cima da de quem entrou (diferença no menu). Este estado
+  // nasce no 1º useMoldura do servidor (o layout, antes da página) e vai no
+  // payload: o cliente hidrata igual ao HTML e só depois da hidratação passa a
+  // seguir a sessão de verdade (o menu troca para o de visitante logo em seguida).
+  const logado = useState<boolean>('moldura:logado', () => isAuthenticated.value)
+  if (import.meta.client) {
+    const nuxtApp = useNuxtApp()
+    const seguir = () => {
+      logado.value = isAuthenticated.value
+      // a sessão morreu no servidor (401 no meio da página): o nome que ficou
+      // para a hidratação sai agora (useAuthState.clearSession)
+      if (!isAuthenticated.value && displayName.value) clearSession()
+    }
+    if (nuxtApp.isHydrating) nuxtApp.hooks.hookOnce('app:suspense:resolve', seguir)
+    else seguir()
+    watch(isAuthenticated, () => { if (!nuxtApp.isHydrating) seguir() })
+  }
+  const perfil = computed(() => perfilDaMoldura(logado.value, assinatura.carregado.value, assinatura.assinante.value))
 
   onMounted(() => {
     if (isAuthenticated.value && !assinatura.carregado.value) void assinatura.carregar()
@@ -23,7 +44,7 @@ export function useMoldura() {
   // entrou ou saiu sem recarregar: o snapshot é pedido de novo
   watch(isAuthenticated, (logado) => { if (import.meta.client && logado) void assinatura.carregar() })
 
-  return { perfil, logado: isAuthenticated, assinatura }
+  return { perfil, logado, assinatura }
 }
 
 /**

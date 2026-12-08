@@ -70,6 +70,8 @@ test('a página lê o registry pela biblioteca, sem herói antigo nem faixa da n
   assert.match(pagina, /<GuiasGrade /)
   assert.doesNotMatch(pagina, /NuNewsletterBand|NuPageHero|import\.meta\.dev/)
   const grade = readFileSync(new URL('../app/components/guias/GuiasGrade.vue', import.meta.url), 'utf8')
-  assert.equal((grade.match(/<h1\b/g) ?? []).length, 1)
+  // um H1 só: o do topo azul curto (LeituraTopo, repasse de 07/12/2026), com o texto de sempre no #titulo
+  assert.equal((grade.match(/<h1\b/g) ?? []).length + (grade.match(/<LeituraTopo\b/g) ?? []).length, 1)
+  assert.match(grade, /<template #titulo>Guias para investir melhor\.<\/template>/)
   assert.match(grade, /v-contexto-chat/)
 })

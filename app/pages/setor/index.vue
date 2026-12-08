@@ -65,13 +65,13 @@ usePageSeo({
 
 <template>
   <div>
-    <!-- ============ Hero ============ -->
-    <NuPageHero
-      size="lg" eyebrow="Setores"
-      subtitle="A bolsa brasileira organizada por setor: quantas empresas cada um reúne, o valor de mercado somado e como o dia fechou. Atualizado diariamente após o pregão."
-    >
-      <template #title>Setores da B3.</template>
-    </NuPageHero>
+    <!-- ============ Topo azul curto (repasse da identidade, 07/12/2026): a trilha, o H1 e o texto de sempre ============ -->
+    <MercadoAzul
+      rotulo="Setores da B3"
+      :trilha="[{ rotulo: 'Setores' }]"
+      titulo="Setores da B3."
+      lead="A bolsa brasileira organizada por setor: quantas empresas cada um reúne, o valor de mercado somado e como o dia fechou. Atualizado diariamente após o pregão."
+    />
 
     <!-- ============ Grid dos setores ============ -->
     <section class="sth__grid-wrap">
@@ -83,9 +83,9 @@ usePageSeo({
         >
           <div class="sth__card-top">
             <h2 class="sth__card-title">{{ s.name }}</h2>
-            <NuSelo v-if="s.count != null" tom="carvao">
+            <span v-if="s.count != null" class="nu-pilula nu-pilula--claro">
               {{ nf0.format(s.count) }} {{ s.count === 1 ? 'empresa' : 'empresas' }}
-            </NuSelo>
+            </span>
           </div>
           <p class="sth__card-desc">{{ s.blurb }}</p>
           <span class="sth__card-cta"><span class="sth__cta-txt">Ver setor</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg></span>
@@ -97,7 +97,7 @@ usePageSeo({
       </p>
     </section>
 
-    <!-- ============ Fecho: o painel azul da marca, com o corte de fundo ============ -->
+    <!-- ============ Fecho: o cartão branco com o botão azul (MercadoFecho) ============ -->
     <MercadoFecho
       eyebrow="Sua carteira"
       :primary="{ label: 'Criar conta grátis', gesto: 'resumo', comConta: '/assinar?quiz=1&de=setores' }"
@@ -115,13 +115,10 @@ usePageSeo({
    Robustez (11/11/2026): a contagem no NuSelo carvão, o "Ver setor →" com o
    desenho do NuLinkSeta (o cartão já é o link), a entrada ao rolar
    (v-revelar), o apertar que afunda e o movimento e a cor por token. */
-.sth__grid-wrap {
-  background: var(--nu-page);
-  padding: 16px var(--nu-coluna) 16px;
-}
+.sth__grid-wrap { padding: 40px var(--nu-coluna) 16px; }
 .sth__grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
-  gap: 16px;
+  gap: 12px;
 }
 .sth__nota {
   margin: 20px 0 0; max-width: 68ch; color: var(--nu-gray-3); font-size: 15px; line-height: 1.5;
@@ -132,14 +129,14 @@ usePageSeo({
 }
 .sth__card {
   display: flex; flex-direction: column; gap: 12px;
-  background: var(--nu-card); border-radius: var(--nu-r-panel); padding: 24px; box-shadow: var(--nu-shadow-quente);
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-g); padding: 24px; box-shadow: var(--nu-cartao-sombra);
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
 .sth__card:active { transform: scale(.995); transition-duration: var(--nu-dur-rapida); }
 .sth__card:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
 .sth__card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.sth__card-title { margin: 0; color: var(--nu-ink); font-size: clamp(20px, 1.8vw, 24px); font-weight: var(--nu-w-forte); letter-spacing: -0.025em; line-height: 1.1; transition: color var(--nu-dur-rapida) var(--nu-ease-cor); }
+.sth__card-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; transition: color var(--nu-dur-rapida) var(--nu-ease-cor); }
 .sth__card-desc {
   margin: 0; color: var(--nu-gray-3); font-size: 14.5px; font-weight: var(--nu-w-texto); line-height: 1.5;
 }
@@ -153,7 +150,7 @@ usePageSeo({
 }
 .sth__card-cta svg { width: 16px; height: 16px; flex: none; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
 @media (hover: hover) {
-  .sth__card:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+  .sth__card:hover { transform: translateY(-2px); }
   .sth__card:hover .sth__card-title { color: var(--nu-blue-text); }
   .sth__card:hover .sth__cta-txt { text-decoration-color: currentColor; }
   .sth__card:hover .sth__card-cta svg { transform: translateX(3px); }

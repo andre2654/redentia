@@ -235,15 +235,11 @@ usePageSeo({
 </template>
 
 <style scoped>
-.ptm__body, .ptm__faq, .ptm__links, .ptm__outros {
-  padding: clamp(48px, 6vw, 88px) max(clamp(22px, 5.5vw, 80px), calc((100% - 1240px) / 2));
-}
-/* Aportou (11/11/2026), só cor: as faixas alternam o creme da página com o creme de faixa. */
-.ptm__body { background: var(--nu-band); }
-.ptm__faq { background: var(--nu-page); }
-.ptm__links { background: var(--nu-band); }
-.ptm__outros { background: var(--nu-band); }
-.ptm__outros--pagina { background: var(--nu-page); }
+/* Repasse da identidade (07/12/2026): as faixas bege de borda a borda saíram.
+   Toda seção fica na régua da coluna, sem fundo, a 112px uma da outra; os
+   textos e a ordem dos H2 são os de sempre. */
+.ptm__body, .ptm__faq, .ptm__links, .ptm__outros { margin-top: var(--nu-respiro-secao); padding: 0 var(--nu-coluna); }
+.ptm__outros { padding-bottom: 24px; }
 
 /* ——— site novo (07/12/2026, ZPrecoTeto): o topo azul ——— */
 section.ptm__azul.naz { padding-bottom: 136px; }
@@ -269,10 +265,12 @@ section.ptm__conta.cco { position: relative; z-index: 2; margin-top: -96px; padd
   section.ptm__conta.cco { margin-top: -56px; }
   .ptm__conversa-titulo { text-align: left; font-size: 20px; }
 }
-.ptm__body .ptm__formula { display: block; max-width: 68ch; margin-top: 18px; background: var(--nu-white); box-shadow: none; color: var(--nu-ink); font-weight: var(--nu-w-forte); }
+/* a fórmula no corpo: o painel creme do canvas */
+.ptm__body .ptm__formula { display: block; max-width: 68ch; margin-top: 18px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); color: var(--nu-ink); font-weight: var(--nu-w-medio); }
+/* o título de seção do canvas: 30px, 500 */
 .ptm__h2 {
-  margin: 0; color: var(--nu-ink); font-size: clamp(24px, 2.8vw, 34px);
-  font-weight: var(--nu-w-forte); letter-spacing: -0.03em; line-height: 1.12;
+  margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-secao);
+  font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance;
 }
 /* a linha dos dados: cada dado é um bloco que não se parte */
 .ptm__dados { margin-top: 16px; }
@@ -296,35 +294,38 @@ section.ptm__conta.cco { position: relative; z-index: 2; margin-top: -96px; padd
 
 .ptm__block { max-width: 68ch; }
 .ptm__block + .ptm__block { margin-top: clamp(38px, 4.5vw, 60px); }
-.ptm__p { color: var(--nu-gray); font-size: var(--nu-fs-lg); font-weight: 500; line-height: 1.65; margin: 16px 0 0; }
+.ptm__p { color: var(--nu-gray); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.65; margin: 16px 0 0; }
 .ptm__exemplo { max-width: 68ch; margin-top: clamp(44px, 5vw, 68px); }
+/* o selo pequeno do canvas (pílula de 26px, sem caixa alta) */
 .ptm__selo {
-  display: inline-block; margin: 0 0 12px; padding: 6px 12px;
-  border-radius: var(--nu-r-pill); background: var(--nu-blue-tint); color: var(--nu-blue-text);
-  font-size: var(--nu-fs-xs); font-weight: var(--nu-w-forte); letter-spacing: 0.06em; line-height: 1.2;
-  text-transform: uppercase;
+  display: inline-flex; align-items: center; height: 26px; margin: 0 0 12px; padding: 0 11px;
+  border-radius: var(--nu-r-pill); background: var(--nu-blue-soft); color: var(--nu-blue-text);
+  font-size: 13px; font-weight: var(--nu-w-medio); line-height: 1;
 }
+/* o exemplo no cartão branco */
 .ptm__exemplo-list {
-  margin: 20px 0 0; padding: 22px 26px; list-style: none;
-  background: var(--nu-white); border-radius: var(--nu-r-panel);
+  margin: 20px 0 0; padding: 24px 28px; list-style: none;
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra);
   display: flex; flex-direction: column; gap: 11px;
 }
 .ptm__exemplo-list li {
   color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: 500;
   font-variant-numeric: tabular-nums; overflow-wrap: break-word;
 }
-.ptm__faq .ptm__h2 { margin-bottom: 24px; }
+.ptm__faq .ptm__h2 { margin-bottom: var(--nu-respiro-titulo); }
 .ptm__outros-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
-  gap: 16px; margin-top: 24px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 12px; margin-top: var(--nu-respiro-titulo);
 }
+/* o cartão branco pequeno do canvas (raio 16) */
 .ptm__card {
-  display: flex; flex-direction: column; gap: 9px; min-width: 0; padding: 22px;
-  background: var(--nu-white); border-radius: var(--nu-r-panel);
-  transition: transform .25s var(--nu-ease-saida), box-shadow .25s var(--nu-ease-saida);
+  display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 18px 20px;
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-p); box-shadow: var(--nu-cartao-sombra);
+  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
-.ptm__card:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.ptm__card-title { color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); line-height: 1.25; overflow-wrap: break-word; }
+.ptm__card:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(17, 24, 39, .08), 0 16px 36px -18px rgba(12, 21, 36, .26); }
+.ptm__card:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
+.ptm__card-title { color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); line-height: 1.3; overflow-wrap: break-word; }
 .ptm__card-formula, .ptm__card-texto { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: 500; line-height: 1.45; overflow-wrap: break-word; }
 .ptm__updated { margin: clamp(36px, 4vw, 56px) 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: 500; opacity: .8; }
 </style>

@@ -68,8 +68,10 @@ const MAIS_BUSCADAS = [
 
 <template>
   <div class="hso">
-    <!-- O que é a Aportou: o H1 de produção, idêntico (o Google lê esta frase no / desde 2026);
-         a frase da marca nova vem logo abaixo, como apoio -->
+    <!-- O que é a Aportou: o H1 de produção, idêntico (o Google lê esta frase no / desde 2026).
+         Identidade nova (07/12/2026): eram dois títulos grandes empilhados (o H1 e a frase da
+         marca em 20px/600). Agora há um título só, na escala de seção do canvas (30px/500), e a
+         frase da marca vira a primeira linha do texto (17px, um tom acima do cinza), colada ao parágrafo. -->
     <section class="hso__bloco" aria-labelledby="hso-h1">
       <div class="hso__oque">
         <div class="hso__oque-texto">
@@ -160,9 +162,11 @@ const MAIS_BUSCADAS = [
 .hso__bloco { border-top: 1px solid var(--nu-cream-3); padding-top: 40px; }
 .hso__rotulo { margin: 0 0 12px; font-size: 14px; font-weight: var(--nu-w-medio); color: var(--nu-gray); }
 .hso__oque { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 80px; align-items: start; }
-.hso__h1 { margin: 0; font-size: 34px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance; color: var(--nu-ink); }
-.hso__apoio { margin: 14px 0 0; font-size: 20px; font-weight: var(--nu-w-medio); letter-spacing: -0.015em; line-height: 1.3; text-wrap: balance; color: var(--nu-ink); }
-.hso__h2 { margin: 0; font-size: 30px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance; color: var(--nu-ink); }
+.hso__h1 { margin: 0; font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance; color: var(--nu-ink); }
+/* a frase da marca: a primeira linha do texto, não um segundo título */
+.hso__apoio { margin: 18px 0 0; max-width: 560px; font-size: 17px; font-weight: var(--nu-w-texto); line-height: 1.62; color: var(--nu-gray-2); }
+.hso__apoio + .hso__dek { margin-top: 2px; }
+.hso__h2 { margin: 0; font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance; color: var(--nu-ink); }
 .hso__h3 { margin: 36px 0 14px; font-size: 16px; font-weight: var(--nu-w-medio); }
 .hso__dek { margin: 18px 0 0; max-width: 560px; font-size: 17px; line-height: 1.62; color: var(--nu-gray); text-wrap: pretty; }
 .hso__nota { margin: 22px 0 0; max-width: 560px; font-size: 15px; line-height: 1.55; color: var(--nu-gray); display: flex; gap: 10px; align-items: flex-start; }
@@ -228,9 +232,7 @@ summary:hover .hso__seta { background: var(--nu-cream-2); }
   .hso { gap: 56px; margin-top: 56px; }
   .hso__bloco { padding-top: 28px; }
   .hso__oque, .hso__faq { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .hso__h1 { font-size: 28px; }
-  .hso__apoio { font-size: 17px; }
-  .hso__h2 { font-size: 26px; }
+  .hso__apoio { font-size: 16px; }
   .hso__dek { font-size: 16px; }
   .hso__grupos { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .hso__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; margin-top: 4px; }

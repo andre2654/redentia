@@ -3,6 +3,7 @@ import type { AppleCredencial } from '~/composables/useAppleAuth'
 import type { CadastroFeito } from '~/composables/useCadastroFolha'
 import { cabecalhosAtribuicaoDaSessao, dispararEventoAuth } from '../utils/atribuicao.ts'
 import { marcarContaNasceu } from '~/utils/convites'
+import { codigoMorreu } from '~/utils/cadastro'
 
 /**
  * O cadastro dentro da folha (CadastroFolha): o mesmo login por código do
@@ -63,6 +64,12 @@ export function useCadastroInline() {
         reenviarEm.value = 0
       }
     }, 1000)
+  }
+
+  function liberarReenvio() {
+    if (relogio) clearInterval(relogio)
+    relogio = null
+    reenviarEm.value = 0
   }
 
   function corpo(valor: string, voltar: string) {
@@ -155,6 +162,9 @@ export function useCadastroInline() {
     catch (e) {
       // 422 com mensagem pronta (incorreto, tentativas restantes, expirado)
       erro.value = mensagem(e, 'Não foi possível confirmar o código. Tente novamente.')
+      // o código venceu (ou travou): a mensagem manda pedir um novo, então o
+      // "Reenviar" fica livre na hora, sem esperar o resto dos 30 s
+      if (codigoMorreu(erro.value)) liberarReenvio()
       return null
     }
     finally {

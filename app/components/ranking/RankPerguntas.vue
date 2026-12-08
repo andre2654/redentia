@@ -19,7 +19,7 @@ const id = useId()
 <style scoped>
 .rpg__titulo { margin: 0 0 18px; font-size: 26px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.2; color: var(--nu-ink); }
 .rpg__cartao { background: var(--nu-white); border-radius: 20px; box-shadow: var(--nu-cartao-sombra); overflow: hidden; }
-.rpg__cartao :deep(.nfa) { border-top: 0; }
+.rpg__cartao :deep(.nfa) { border-top: 0; padding: 0; background: none; border-radius: 0; box-shadow: none; } /* o cartão é este; o do FAQ (07/12/2026) não dobra */
 .rpg__cartao :deep(.nac--fio) { border-bottom: 0; border-top: 1px solid var(--nu-cream-2); }
 .rpg__cartao :deep(.nac--fio:first-child) { border-top: 0; }
 .rpg__cartao :deep(.nac__cab) { padding: 18px 22px; border-radius: 0; }

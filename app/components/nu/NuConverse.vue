@@ -207,11 +207,12 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="ncv__acoes">
-            <a :href="link" target="_blank" rel="noopener" class="ncv__pilula" @click="chamar">
+            <!-- o botão do canvas (07/12/2026): a pílula azul com a seta simples, sem a bolinha -->
+            <a :href="link" target="_blank" rel="noopener" class="nu-botao ncv__pilula" @click="chamar">
               Chamar no WhatsApp
-              <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg></span>
+              <svg class="nu-botao__seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </a>
-            <button type="button" class="ncv__depois" @click="fechar('agora-nao')">Agora não</button>
+            <button type="button" class="nu-link-sublinhado ncv__depois" @click="fechar('agora-nao')">Agora não</button>
           </div>
           <p class="ncv__nota">As conversas ao lado são um exemplo, com números de amostra.</p>
         </div>
@@ -311,28 +312,14 @@ onBeforeUnmount(() => {
   transition: box-shadow var(--nu-dur-rapida), transform var(--nu-dur-media) var(--nu-ease-saida), background var(--nu-dur-rapida);
 }
 .ncv__ex:hover { transform: translateX(2px); box-shadow: 0 0 0 1px var(--nu-sand); }
-.ncv__ex:focus-visible, .ncv__pilula:focus-visible, .ncv__depois:focus-visible { outline: 2px solid var(--nu-blue); outline-offset: 3px; }
+.ncv__ex:focus-visible, .ncv__depois:focus-visible { outline: 2px solid var(--nu-blue); outline-offset: 3px; }
 .ncv__ex[aria-pressed="true"] { background: var(--nu-blue-tint); box-shadow: 0 0 0 1.5px var(--nu-blue); color: var(--nu-blue-text); }
 .ncv__ex i { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--nu-blue); }
 .ncv__ex[aria-pressed="true"] i { animation: ncv-corre var(--ncv-dur, 9s) linear both; }
 @keyframes ncv-corre { to { width: 100%; } }
 
 .ncv__acoes { margin-top: auto; padding-top: 30px; display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
-.ncv__pilula {
-  display: inline-flex; align-items: center; gap: 12px; height: 54px; padding: 0 8px 0 24px; border-radius: var(--nu-r-pill);
-  background: var(--nu-blue); color: var(--nu-white); text-decoration: none;
-  font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio);
-  transition: background var(--nu-dur-rapida), transform var(--nu-dur-rapida) var(--nu-ease-saida);
-}
-.ncv__pilula:hover { background: var(--nu-blue-hover); color: var(--nu-white); }
-.ncv__pilula:active { transform: scale(.98); }
-.ncv__pilula span {
-  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--nu-white); color: var(--nu-blue);
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida);
-}
-.ncv__pilula:hover span { transform: translateX(3px); }
-.ncv__depois { padding: 8px 4px; border: none; background: none; cursor: pointer; color: var(--nu-gray); font-family: var(--nu-font); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
-.ncv__depois:hover { color: var(--nu-ink); }
+.ncv__depois { min-height: 44px; padding: 0 4px; font-size: 15px; }
 .ncv__nota { margin: 14px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); }
 
 /* o lado do celular: o cobalto da marca, com o corte da bandeira no canto de cima à esquerda */
@@ -411,11 +398,11 @@ onBeforeUnmount(() => {
   .ncv__exemplos { flex-direction: row; align-items: stretch; overflow-x: auto; margin-inline: -22px; padding: 2px 22px 6px; scrollbar-width: none; }
   .ncv__ex { flex: none; white-space: nowrap; }
   .ncv__acoes { padding-top: 20px; }
-  .ncv__pilula { flex: 1; justify-content: space-between; }
+  .ncv__pilula { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ncv, .ncv__card, .ncv__msg, .ncv__reacao, .ncv__fig, .ncv__carro, .ncv__botoes, .ncv__dig, .ncv__dig i { animation: none; }
   .ncv__ex[aria-pressed="true"] i { animation: none; width: 100%; }
-  .ncv__carro > div, .ncv__pilula span, .ncv__ex { transition: none; }
+  .ncv__carro > div, .ncv__ex { transition: none; }
 }
 </style>

@@ -74,14 +74,26 @@ const { following, pending, toggle: acompanhar } = useThesisFollow(() => slug)
 
 // "Perguntar à IA": abre o painel do chat com a tese anexada, sem pergunta
 const painel = useChatPainel()
-function perguntar() {
+function perguntar(pergunta?: string) {
   const t = tese.value
-  painel.abrir(undefined, [{
-    id: `tese:${slug}`, tipo: 'tese', rotulo: rotuloCurto(`Tese · ${t.title}`),
+  const anexo = [{
+    id: `tese:${slug}`, tipo: 'tese' as const, rotulo: rotuloCurto(`Tese · ${t.title}`),
     texto: [`Tese ${t.title}: ${t.hero.subtitle}`, t.hero.convBadge, t.hero.sinceBadge, t.hero.ativosBadge].filter(Boolean).join('\n'),
     rota: `/tese/${slug}`,
-  }])
+  }]
+  // a pergunta pronta passa pelos portões de sempre (sem conta → folha de conta com a pergunta guardada)
+  if (pergunta) painel.perguntar(pergunta, anexo)
+  else painel.abrir(undefined, anexo)
 }
+// repasse (07/12/2026, n_f_FTeses): a tese abre com o que mudou na última
+// revisão e duas perguntas prontas. O título do estudo mais novo só vai para
+// quem entrou (o diário do visitante é trancado); a data vai para todos.
+const ultimoEstudo = computed(() => {
+  const s = tese.value.diary?.studies[0]
+  if (!s?.dateBadge) return null
+  return { data: s.dateBadge, titulo: isAuthenticated.value ? s.title || null : null }
+})
+const perguntasProntas = ['O que mudou na última revisão desta tese?', 'O que pode dar errado nesta tese?']
 
 // os três vereditos (título e corpo separados); no seed do design, que não os
 // traz, saem dos bullets de sempre
@@ -162,7 +174,8 @@ usePageSeo({
   <div>
     <TeseTopo
       :hero="tese.hero" :numbers="tese.numbers" :slug="slug" :launch-label="tese.launchLabel ?? null"
-      :following="following" :pending="pending" @acompanhar="acompanhar" @perguntar="perguntar"
+      :following="following" :pending="pending" :ultimo="temDiario ? ultimoEstudo : null" :perguntas="perguntasProntas"
+      @acompanhar="acompanhar" @perguntar="perguntar"
     />
 
     <TeseIdeia v-if="temIdeia" :editorial="tese.editorial" :verdicts="verdicts" :trancado="!isAuthenticated" />
@@ -198,7 +211,6 @@ usePageSeo({
 </template>
 
 <style scoped>
-/* duas seções seguidas no creme da página (os ativos ou o relatório, e o
-   fecho): o respiro de baixo da primeira já separa; o fecho não soma o dele */
-.tat + .tfe, .trp + .tfe { padding-top: 0; }
+/* repasse (07/12/2026): cada seção traz o respiro de cima (--nu-respiro-secao)
+   e o fecho fecha a página com o de baixo */
 </style>

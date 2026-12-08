@@ -88,6 +88,12 @@ const rotuloConectar = computed(() => (opening.value || registering.value ? 'Abr
         <p class="cpc__pe">{{ hidden ? 'R$ •• nos últimos 12 meses' : income.sub }}</p>
       </article>
 
+      <article v-else id="renda-passiva" class="cpc__card">
+        <header class="cpc__head"><h2 class="cpc__titulo">Proventos</h2></header>
+        <p class="cpc__vazio">Nenhum provento anunciado para os seus papéis agora. Quando uma empresa anunciar, a data e o valor aparecem aqui.</p>
+        <NuLinkSeta to="/avisos" class="cpc__avisar">Escolher os avisos de proventos</NuLinkSeta>
+      </article>
+
       <article id="contas" v-contexto-chat="{ id: 'carteira:suas-contas', tipo: 'carteira', rotulo: 'Suas contas' }" class="cpc__card">
         <header class="cpc__head">
           <h2 class="cpc__titulo">Suas contas</h2>
@@ -125,7 +131,7 @@ const rotuloConectar = computed(() => (opening.value || registering.value ? 'Abr
         </p>
 
         <span class="cpc__respiro" aria-hidden="true" />
-        <button type="button" class="cpc__conectar" :disabled="opening || registering" @click="conectar">
+        <button type="button" class="nu-botao nu-botao--m nu-botao--contorno nu-botao--largo cpc__conectar" :disabled="opening || registering" @click="conectar">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
           {{ rotuloConectar }}
         </button>
@@ -140,16 +146,17 @@ const rotuloConectar = computed(() => (opening.value || registering.value ? 'Abr
 <style scoped>
 .cpc {
   background: var(--nu-page);
-  padding: clamp(56px, 7.5vw, 96px) max(clamp(22px, 5.5vw, 80px), calc((100% - 1240px) / 2));
+  padding: var(--cvi-v, clamp(56px, 7.5vw, 96px)) var(--cvi-g, var(--nu-coluna));
 }
-.cpc__grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: clamp(16px, 2vw, 24px); align-items: stretch; }
+.cpc__grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 12px; align-items: stretch; }
 /* os dois cartões com a mesma altura; o "Conectar outra conta" desce para o pé */
 .cpc__card {
-  background: var(--nu-band); border-radius: var(--nu-r-card); padding: clamp(22px, 3vw, 32px); box-shadow: var(--nu-shadow-quente);
+  /* o cartão branco do canvas (07/12/2026, identidade-nova.md) */
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-g); padding: clamp(20px, 2.6vw, 28px) clamp(20px, 2.6vw, 30px); box-shadow: var(--nu-cartao-sombra);
   display: flex; flex-direction: column; scroll-margin-top: calc(var(--nuh-h, 76px) + 56px);
 }
 .cpc__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.cpc__titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); }
+.cpc__titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
 .cpc__conta { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
 .cpc__gerenciar { color: var(--nu-blue-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
 .cpc__gerenciar:hover { color: var(--nu-blue-hover); }
@@ -159,11 +166,11 @@ const rotuloConectar = computed(() => (opening.value || registering.value ? 'Abr
   background: var(--nu-green-bg); color: var(--nu-green-2);
   border-radius: var(--nu-r-input); padding: 10px 16px;
 }
-.cpc__destaque-val { font-size: clamp(26px, 3vw, 34px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); font-variant-numeric: tabular-nums; }
-.cpc__destaque-txt { font-size: var(--nu-fs-xs); font-weight: var(--nu-w-forte); letter-spacing: .08em; text-transform: uppercase; }
+.cpc__destaque-val { font-size: clamp(26px, 3vw, 34px); font-weight: var(--nu-w-medio); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.cpc__destaque-txt { font-size: 15px; font-weight: var(--nu-w-medio); }
 
 .cpc__lista { list-style: none; margin: 14px 0; padding: 0; }
-.cpc__linha { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--nu-cream-2); }
+.cpc__linha { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--nu-cartao-fio); }
 .cpc__linha:last-child { border-bottom: none; }
 .cpc__data { display: flex; flex-direction: column; align-items: center; width: 34px; flex-shrink: 0; color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); line-height: 1.1; }
 .cpc__data strong { color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
@@ -173,11 +180,11 @@ const rotuloConectar = computed(() => (opening.value || registering.value ? 'Abr
 .cpc__status { font-style: normal; color: var(--nu-amber-text); font-weight: var(--nu-w-medio); }
 .cpc__val { color: var(--nu-green-text); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cpc__val--ink { color: var(--nu-ink); }
-.cpc__pe { margin: auto 0 0; padding-top: 14px; border-top: 1px solid var(--nu-line); color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
+.cpc__pe { margin: auto 0 0; padding-top: 14px; border-top: 1px solid var(--nu-cartao-fio); color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
 
 .cpc__logo {
   width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
-  background: var(--nu-page); color: var(--nu-gray);
+  background: var(--nu-painel); color: var(--nu-gray);
   display: inline-flex; align-items: center; justify-content: center;
 }
 .cpc__logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -187,22 +194,15 @@ const rotuloConectar = computed(() => (opening.value || registering.value ? 'Abr
 
 .cpc__saldo {
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
-  margin: 6px 0 0; padding: 12px 14px; border-radius: var(--nu-r-chip); background: var(--nu-page);
+  margin: 6px 0 0; padding: 12px 14px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
   color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto);
 }
 .cpc__saldo strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
 
-.cpc__conectar {
-  margin-top: auto; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  background: transparent; border: 1.5px dashed var(--nu-sand-border); border-radius: var(--nu-r-pill);
-  padding: 13px 18px; cursor: pointer; font-family: inherit;
-  color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio);
-  transition: border-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), background var(--nu-dur-media) var(--nu-ease-cor);
-}
+.cpc__conectar { margin-top: auto; }
 .cpc__respiro { display: block; min-height: 18px; flex: 0 0 18px; }
-.cpc__conectar:hover:not(:disabled) { border-color: var(--nu-blue); color: var(--nu-blue-text); background: var(--nu-blue-tint-2); }
-.cpc__conectar:focus-visible { outline: 2px solid var(--nu-blue); outline-offset: 2px; }
-.cpc__conectar:disabled { opacity: .6; cursor: default; }
+.cpc__vazio { margin: 14px 0 0; color: var(--nu-gray); font-size: 15px; line-height: 1.5; }
+.cpc__avisar { margin-top: 12px; align-self: flex-start; }
 .cpc__ok { margin: 12px 0 0; color: var(--nu-green-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5; }
 .cpc__erro { margin: 12px 0 0; color: var(--nu-red-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5; }
 </style>

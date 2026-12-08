@@ -12,17 +12,30 @@
 // texto novo; uma que nasce junto com o texto costuma ser ignorada.
 // Robustez (11/11/2026): a linha de retorno chega com o fade de 280 ms do
 // sistema (--nu-dur-media, --nu-ease-saida), não mais em 200 ms "ease".
-const props = defineProps<{ ticker: string; path: string }>()
+//
+// Repasse da identidade (07/12/2026): o botão é o NuFollowButton da base.
+// `sobre="azul"` (o topo do /dividendos): a variante branca, que mora sobre o
+// azul; `sobre="branco"` (a janelinha de espiar): a carvão, a ação forte que
+// não é compra ("Seguir a PETR4" do canvas). Seguindo, o estado da base. E o
+// retorno diz o que seguir entrega: o resumo das 19h (o mesmo que a folha de
+// cadastro anuncia, cadastro.ts, e o Avisar da agenda diz).
+const props = withDefaults(defineProps<{ ticker: string; path: string; sobre?: 'azul' | 'branco'; tamanho?: 'm' | 'p' }>(), { sobre: 'branco', tamanho: 'm' })
 
 const { following, pending, toggle, feedback } = useSeguirAtivo(() => props.ticker, () => props.path)
+const texto = computed(() => {
+  const f = feedback.value
+  if (!f) return ''
+  return f.kind === 'ok' && f.text.startsWith('Você está seguindo') ? `${f.text}. O aviso chega no resumo das 19h.` : f.text
+})
 </script>
 
 <template>
-  <NuFollowButton icon="star" surface="cream" :following="following" :pending="pending" @toggle="toggle" />
-  <p class="sga__msg" :class="{ 'sga__msg--on': !!feedback, 'sga__msg--err': feedback?.kind === 'error' }" aria-live="polite">{{ feedback?.text ?? '' }}</p>
+  <NuFollowButton icon="star" :variante="sobre === 'azul' ? 'branco' : 'carvao'" :tamanho="tamanho" :following="following" :pending="pending" @toggle="toggle" />
+  <p class="sga__msg" :class="{ 'sga__msg--on': !!feedback, 'sga__msg--err': feedback?.kind === 'error' }" aria-live="polite">{{ texto }}</p>
 </template>
 
 <style scoped>
+/* o botão é o NuFollowButton da base (variante e estado seguindo moram lá) */
 .sga__msg {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0;

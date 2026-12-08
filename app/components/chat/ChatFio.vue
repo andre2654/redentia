@@ -16,7 +16,7 @@ defineProps<{
   /** a volta do login quando a sessão expira */
   loginHref: string
 }>()
-const emit = defineEmits<{ (e: 'followup', t: string): void; (e: 'escolher', m: NuChatMsg, t: string): void }>()
+const emit = defineEmits<{ (e: 'followup', t: string): void; (e: 'escolher', m: NuChatMsg, t: string): void; (e: 'tentar', m: NuChatMsg): void }>()
 
 const { messages, streaming, thinking, loadingSessionId } = useNuChat()
 
@@ -59,6 +59,7 @@ const estado = computed(() => (pensandoVazio.value ? 'Pensando' : pensandoMeio.v
       :login-href="loginHref"
       @followup="emit('followup', $event)"
       @escolher="emit('escolher', m, $event)"
+      @tentar="emit('tentar', m)"
     />
     <!-- respondendo: o "digitando" do quadro (o balão branco e os três pontos) -->
     <div

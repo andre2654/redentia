@@ -79,7 +79,7 @@ defineExpose({ focar: () => campo.value?.focus() })
 .lco { position: relative; display: flex; gap: 8px; cursor: text; }
 .lco__casa {
   position: relative; flex: 1; min-width: 0; height: 64px; display: grid; place-items: center; box-sizing: border-box;
-  border: 1.5px solid var(--nu-borda-campo); border-radius: var(--nu-r-input); background: var(--nu-white); color: var(--nu-ink);
+  border: 1px solid var(--nu-botao-contorno); border-radius: var(--nu-r-cartao-p); background: var(--nu-white); color: var(--nu-ink);
   font-size: clamp(26px, 7vw, 32px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); font-variant-numeric: tabular-nums;
   outline: 3px solid transparent; outline-offset: 4px;
   transition: border-color var(--nu-dur-media) var(--nu-ease-cor), outline-color var(--nu-dur-rapida) var(--nu-ease-cor), outline-offset var(--nu-dur-media) var(--nu-ease-saida);

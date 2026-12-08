@@ -207,9 +207,13 @@ ativo.value = marcacaoInicial()
 watch([texto, modo], () => { ativo.value = marcacaoInicial() })
 watch(totalNav, (n) => { if (ativo.value >= n) ativo.value = marcacaoInicial() })
 
-const apoioDaPergunta = computed(() => (perfil.value === 'visitante'
-  ? 'Com a conta grátis, a Aportou responde na conversa.'
-  : 'A resposta abre ao lado, na conversa.'))
+// o que acontece ao perguntar, sem prometer conversa grátis (a conversa é de
+// quem assina; o limite grátis é decisão em aberto do dono) e sem preço
+const apoioDaPergunta = computed(() => (perfil.value === 'assinante'
+  ? 'A resposta abre ao lado, na conversa.'
+  : perfil.value === 'visitante'
+    ? 'Crie a sua conta e a pergunta fica guardada.'
+    : 'A conversa é de quem assina. A pergunta fica guardada.'))
 
 /* ——— a linha de estado e o pé ——— */
 
@@ -475,12 +479,12 @@ if (linkDeChat.tipo === 'login') {
 
 <style scoped>
 .bsc {
-  /* as cores da busca: as que se repetem são tokens; a seta e o realce do texto achado são só daqui */
+  /* as cores da busca, todas de token (07/12/2026: a seta no areia apagado, o realce no azul claro) */
   --bsc-tile: var(--nu-card);
   --bsc-marcada: var(--nu-linha-marcada);
   --bsc-painel: var(--nu-row-hover);
-  --bsc-chevron: #9A8F80;
-  --bsc-marca: #E3ECFF;
+  --bsc-chevron: var(--nu-sand);
+  --bsc-marca: var(--nu-blue-bg);
   --bsc-cartao-fio: var(--nu-cartao-fio);
   padding-bottom: 24px;
 }

@@ -86,7 +86,7 @@ function relativeTimePt(iso: string): string {
 </script>
 
 <template>
-  <ContaSection title="Segurança" subtitle="Senha e acesso da sua conta.">
+  <ContaSection title="Segurança" subtitle="A sua senha e onde a conta está aberta agora.">
     <!-- Senha -->
     <div class="sg-block">
       <div class="sg-block__head">
@@ -110,21 +110,19 @@ function relativeTimePt(iso: string): string {
         <p v-if="errorMsg" class="sg-err">{{ errorMsg }}</p>
 
         <div class="sg-actions">
-          <span class="sg-save">
-            <NuPillButton type="submit" :disabled="!canSubmit && !saving" :loading="saving">
-              {{ saving ? 'Alterando' : done ? 'Senha alterada' : 'Alterar senha' }}
-            </NuPillButton>
-          </span>
+          <NuBotaoSeta class="sg-save" type="submit" variante="carvao" tamanho="m" sem-seta :disabled="!canSubmit && !saving" :loading="saving">
+            {{ saving ? 'Alterando' : done ? 'Senha alterada' : 'Alterar senha' }}
+          </NuBotaoSeta>
         </div>
       </form>
     </div>
 
-    <div class="sg-div" />
+    <hr class="sg-div nu-fio">
 
     <!-- Sessão atual -->
     <div class="sg-block">
       <h3 class="sg-block__title">Sessão atual</h3>
-      <div class="sg-session">
+      <div class="sg-session nu-painel">
         <span class="sg-session__ic" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
         </span>
@@ -138,32 +136,31 @@ function relativeTimePt(iso: string): string {
 </template>
 
 <style scoped>
+/* A identidade nova (07/12/2026): título de cartão de 17px em 600, o fio creme entre os blocos
+   (.nu-fio, 24 em cima e embaixo) e a sessão no painel creme (.nu-painel) dentro do cartão branco. */
 .sg-block__head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.sg-block__title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); }
-.sg-block__meta { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
-.sg-form { margin-top: 18px; display: flex; flex-direction: column; gap: clamp(16px, 2.2vw, 22px); }
-.sg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(16px, 2.2vw, 22px); }
+.sg-block__title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.sg-block__meta { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); }
+.sg-form { margin-top: 16px; display: flex; flex-direction: column; gap: 20px; }
+.sg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .sg-err { margin: 0; color: var(--nu-red-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
 .sg-actions { display: flex; }
-/* a pílula da marca (NuPillButton) é de largura cheia: aqui ela tem a largura do rótulo */
-.sg-save { display: inline-block; min-width: 210px; }
 
-.sg-div { height: 1.5px; background: var(--nu-line); margin: clamp(26px, 3.4vw, 38px) 0; }
+.sg-div { margin: 28px 0; }
 
-/* o cartão branco dentro do painel creme */
-.sg-session { display: flex; align-items: center; gap: 14px; margin-top: 16px; background: var(--nu-white); border-radius: var(--nu-r-panel); box-shadow: var(--nu-shadow-branco); padding: 18px 20px; }
+.sg-session { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 16px 18px; }
 .sg-session__ic {
-  flex-shrink: 0; width: 44px; height: 44px; border-radius: var(--nu-r-chip);
+  flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px;
   background: var(--nu-blue-bg); color: var(--nu-blue-text);
   display: inline-flex; align-items: center; justify-content: center;
 }
 .sg-session__txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.sg-session__dev { color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); }
-.sg-session__sub { display: inline-flex; align-items: center; gap: 8px; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
+.sg-session__dev { color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); }
+.sg-session__sub { display: inline-flex; align-items: center; gap: 8px; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); }
 .sg-session__sub::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--nu-green); box-shadow: 0 0 0 3px var(--nu-green-tint); }
 
 @media (max-width: 620px) {
   .sg-grid { grid-template-columns: 1fr; }
-  .sg-actions, .sg-save { display: block; width: 100%; }
+  .sg-save { width: 100%; }
 }
 </style>

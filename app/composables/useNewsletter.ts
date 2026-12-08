@@ -299,8 +299,12 @@ export function useNewsletter(origem: OrigemNewsletter = 'bloco', formato?: stri
   })
 
   /** O aviso de consentimento. Quem não tem conta fica sabendo, antes do código, que ele cria uma. */
+  // a sessão que a moldura desenhou (useMoldura): com um cookie morto o servidor
+  // escreve o aviso de quem entrou antes de descobrir o 401, e o cliente hidrata
+  // igual ao HTML antes de trocar para o de visitante
+  const { logado: naTela } = useMoldura()
   const legal = computed(() => {
-    if (!isAuthenticated.value) return 'Mandamos um código para confirmar o e-mail. Ao confirmar, você cria sua conta grátis na Aportou e aceita receber o e-mail semanal.'
+    if (!naTela.value) return 'Mandamos um código para confirmar o e-mail. Ao confirmar, você cria sua conta grátis na Aportou e aceita receber o e-mail semanal.'
     if (emailDaConta.value) return 'Ao assinar, você aceita receber o e-mail semanal da Aportou.'
     return 'Mandamos um código para confirmar o e-mail, que fica na sua conta. Ao confirmar, você aceita receber o e-mail semanal da Aportou.'
   })

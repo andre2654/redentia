@@ -532,3 +532,49 @@
   --nuh-h-normal: 0px;
   --nut-h: 0px;
 }
+
+/* ——— A identidade nova (07/12/2026): a linguagem do canvas nas peças de base ———
+   Valores tirados do HTML dos quadros (convites-quiz: Q1QuizResultado, C1Folha,
+   C1Muro, S1Assinar; site-inteiro: ZPrecoTeto, ZHomeVisitante, K1Carteira,
+   R1Rankings, D1Dividendos, A1Ativo). Guia de uso: docs/aportou/identidade-nova.md. */
+:root {
+  /* o botão principal: pílula em degradê cobalto, sombra azul que sai por baixo
+     e um fio claro no alto (o "vidro"). A sombra cresce com o tamanho. */
+  --nu-botao-azul: linear-gradient(180deg, #3B76F6, #2563EB);
+  --nu-botao-azul-hover: linear-gradient(180deg, #336EF3, #1D4ED8);
+  --nu-botao-sombra-g: 0 16px 30px -14px rgba(37, 99, 235, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --nu-botao-sombra-m: 0 10px 22px -10px rgba(37, 99, 235, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --nu-botao-sombra-p: 0 8px 18px -8px rgba(37, 99, 235, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --nu-botao-sombra-carvao: 0 10px 22px -12px rgba(17, 24, 39, 0.8);
+  --nu-botao-sombra-branco: 0 10px 24px -12px rgba(8, 24, 90, 0.6);   /* o branco sobre o azul */
+  --nu-botao-contorno: #D9CDB9;      /* o fio do botão de contorno (= --nu-line) */
+  --nu-botao-contorno-hover: #B9AD99;
+
+  /* cartões */
+  --nu-r-cartao-g: 24px;             /* o cartão de conteúdo (tabela, FAQ, fórmula, oferta) */
+  --nu-r-cartao-p: 16px;             /* cartão pequeno (calculadora da lista, chip de ativo) e o painel de dentro */
+  --nu-cartao-sombra-azul: 0 0 0 1px rgba(17, 24, 39, 0.06), 0 30px 60px -30px rgba(12, 28, 80, 0.45), 0 12px 24px -16px rgba(12, 21, 36, 0.2); /* o cartão que sobe sobre o azul */
+  --nu-cartao-sombra-folha: 0 0 0 1px rgba(17, 24, 39, 0.06), 0 2px 6px rgba(12, 21, 36, 0.06), 0 32px 70px -24px rgba(12, 21, 36, 0.45); /* folha, modal, balão */
+  --nu-painel: #F9F3EC;              /* o painel creme DENTRO do cartão branco (= --nu-page) */
+  --nu-painel-fio: #E6D9C6;          /* o fio do painel creme e o fio entre linhas de lista (= --nu-line-2) */
+  /* a linha do tempo (AssinaturaCobranca, o diário da tese, o "o que mudou"):
+     o ponto de hoje é cobalto com este halo; o ponto que já passou/vem depois é
+     o anel creme (--nu-botao-contorno) e o trilho é --nu-painel-fio */
+  --nu-tempo-halo: #DCE6FF;
+  --nu-tempo-ponto: var(--nu-blue);
+
+  /* tabela calma: o cabeçalho quase branco, o fio das linhas */
+  --nu-tabela-cabeca: #FBF7F2;
+
+  /* a escala dos quadros: título de seção 30 (24 no celular), dek 17, título
+     de bloco 20, título de cartão 17, texto 15, legenda 13 */
+  --nu-fs-secao: clamp(24px, 2.2vw, 30px);
+  --nu-fs-secao-dek: clamp(15px, 1.2vw, 17px);
+  --nu-fs-bloco: 20px;
+  --nu-fs-cartao: 17px;
+
+  /* respiros: entre seções 112 (o primeiro depois do topo 96; 64 no celular),
+     dentro da seção 20 entre título e conteúdo */
+  --nu-respiro-secao: clamp(64px, 8vw, 112px);
+  --nu-respiro-titulo: 20px;
+}
