@@ -201,7 +201,7 @@ const painel = useChatPainel()
       <NuFaqAccordion :items="titulo.faq" surface="white" />
     </CalcSplit>
 
-    <!-- ============ Fecho (só deslogado): o painel azul da marca, com o corte de fundo ============ -->
+    <!-- ============ Fecho (só deslogado): o cartão branco com o botão azul (MercadoFecho) ============ -->
     <MercadoFecho
       v-if="!isAuthenticated" eyebrow="Sua carteira" fundo="pagina"
       :primary="{ label: 'Criar conta grátis', gesto: 'resumo', comConta: '/assinar?quiz=1&de=tesouro-titulo' }"

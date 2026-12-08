@@ -145,8 +145,10 @@ test('FIIs ordenados por DY ficam no fundo imobiliário, com data de pregão e t
 test('o embed é uma imagem e um crédito dofollow para a âncora', () => {
   const g = graficoCdi(leituraCdi(SERIE_4389, null))!
   const codigo = codigoEmbed(g, 640)
-  assert.match(codigo, /<img src="https:\/\/www\.redentia\.com\.br\/graficos\/cdi\.png"/)
-  assert.match(codigo, /<a href="https:\/\/www\.redentia\.com\.br\/graficos#cdi">Gráfico: Redentia<\/a>/)
+  // o site do investidor é aportou.com.br desde a virada; nada de "Redentia" à vista
+  assert.match(codigo, /<img src="https:\/\/aportou\.com\.br\/graficos\/cdi\.png"/)
+  assert.match(codigo, /<a href="https:\/\/aportou\.com\.br\/graficos#cdi">Gráfico: Aportou<\/a>/)
+  assert.doesNotMatch(codigo, /[Rr]edentia/)
   assert.doesNotMatch(codigo, /nofollow|sponsored|ugc/)
 })
 
@@ -176,7 +178,8 @@ test('o SVG leva marca, fonte, data e o aviso, sem caixas sobrepostas', () => {
     graficoFiis([{ ticker: 'HGLG11', name: 'FII HGLG', type: 'REIT', market_price: 160, dividend_yield: 0.09, price_date: '2026-11-10' }])!,
   ]) {
     const { svg } = svgDoGrafico(g)
-    assert.match(svg, /redentia\.com\.br/)
+    assert.match(svg, /aportou\.com\.br/)
+    assert.doesNotMatch(svg, /redentia/i)
     assert.match(svg, /Não é recomendação\./)
     assert.ok(svg.includes(g.fonte.split('. ')[0]!))
     assert.match(svg, new RegExp(g.dataTexto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))

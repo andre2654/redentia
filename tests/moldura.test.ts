@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
-  barraDoCelular, barraPorClasse, desenharLinha, estadoDoEnviar, gruposDoExplorar, itemAceso, linhaDoDiaNoCartao,
+  barraDoCelular, temConversaDeReserva, barraPorClasse, desenharLinha, estadoDoEnviar, gruposDoExplorar, itemAceso, linhaDoDiaNoCartao,
   linhaDoIbov, linhaDoPregao, menuDaLateral, mensagemParaOWhatsapp, perfilDaMoldura, porcento, pontosDoIndice,
   quandoAtualizaramAsContas, reais, siglaDaInstituicao,
 } from '../app/utils/moldura.ts'
@@ -50,6 +50,24 @@ test('item aceso: o Início só na raiz; os outros nas filhas', () => {
   for (const item of menuDaLateral(false)) {
     assert.equal(itemAceso('/conversa', item), false)
     assert.equal(itemAceso('/busca', item), false)
+  }
+})
+
+test('item aceso nas rotas novas: um só, o certo, ou nenhum', () => {
+  // a /avisos é preferência da pessoa (como a /conta): não acende a Carteira
+  const esperado: Record<string, string | null> = {
+    '/conta': null, '/avisos': null, '/conversa': null, '/busca': null, '/mcp': null, '/institucional/about': null,
+    '/carteira': 'Carteira', '/simulacao': 'Carteira',
+    '/setor/bancos': 'Mercado', '/setores': 'Mercado', '/fiis': 'Mercado', '/graficos': 'Mercado', '/tesouro/selic': 'Mercado', '/jcp': 'Mercado',
+    '/imposto-de-renda/como-declarar-acoes': 'Calculadoras', '/planilha/controle-de-acoes': 'Calculadoras',
+    '/glossario/dividend-yield': 'Guias', '/guias/como-investir': 'Guias', '/tese/vale': 'Teses',
+  }
+  for (const logado of [true, false]) {
+    for (const [rota, item] of Object.entries(esperado)) {
+      const acesos = menuDaLateral(logado).filter((i) => itemAceso(rota, i)).map((i) => i.rotulo)
+      const certo = item && menuDaLateral(logado).some((i) => i.rotulo === item) ? [item] : []
+      assert.deepEqual(acesos, certo, `${rota} (${logado ? 'com' : 'sem'} sessão)`)
+    }
   }
 })
 
@@ -204,4 +222,9 @@ test('a lateral soma o patrimônio como a /carteira, e a sessão que troca recar
   // só quando havia sessão antes: entrar pela primeira vez não recarrega
   assert.match(plugin, /if \(!antigo \|\| novo === antigo\) return/)
   assert.match(plugin, /window\.location\.(assign|reload)/)
+})
+
+test('a conversa de reserva: nas páginas de conteúdo, fora de entrar, assinar, buscar, conta e textos legais', () => {
+  for (const p of ['/calculadoras', '/guias/como-investir', '/glossario', '/fiis', '/setores', '/institucional/about', '/mcp']) assert.equal(temConversaDeReserva(p), true, p)
+  for (const p of ['/login', '/assinar', '/busca', '/conta', '/avisos', '/institucional/terms', '/institucional/privacy', '/institucional/cookies']) assert.equal(temConversaDeReserva(p), false, p)
 })

@@ -23,7 +23,17 @@ const props = defineProps<{
    * encosta na borda do cartão. Opt-in: a /dividendos fica como está.
    */
   alinharNumeros?: boolean
+  /**
+   * Quantas linhas a tela mostra (o resto fica no HTML, escondido, e aparece com
+   * `abertas`). O botão de abrir é de quem usa (o texto dele é da página): o
+   * histórico do /dividendos/[ticker] mostra 12 e abre o resto num toque.
+   */
+  visiveis?: number
+  /** com `visiveis`: mostra todas as linhas */
+  abertas?: boolean
 }>()
+/** a linha i fica escondida? (as que passam de `visiveis`, enquanto não abrir) */
+const escondida = (i: number) => props.visiveis != null && !props.abertas && i >= props.visiveis
 // o sujeito do chip do chat (proverSobreDoContexto na página)
 const sobre = useSobreDoContexto()
 const NUMERICO = /^[−+-]?\s*(?:R\$\s*)?\d/
@@ -40,7 +50,7 @@ const colunasDeNumero = computed(() => {
 <template>
   <div class="ctc" :class="{ 'ctc--cream': tone === 'cream', 'ctc--cards': cardsMobile, 'ctc--numeros': alinharNumeros }">
     <ul v-if="cardsMobile" class="ctc__cards">
-      <li v-for="(r, i) in rows" :key="i" v-contexto-chat="{ id: `tabela:${sobre}:${columns[0]}:${r[0]}`, tipo: 'grafico', rotulo: rotuloComSobre(`${columns[0]} ${r[0]}`, sobre), texto: columns.map((c, j) => `${c}: ${r[j] ?? ''}`).join(' · ') }" class="ctc__card">
+      <li v-for="(r, i) in rows" v-show="!escondida(i)" :key="i" v-contexto-chat="{ id: `tabela:${sobre}:${columns[0]}:${r[0]}`, tipo: 'grafico', rotulo: rotuloComSobre(`${columns[0]} ${r[0]}`, sobre), texto: columns.map((c, j) => `${c}: ${r[j] ?? ''}`).join(' · ') }" class="ctc__card">
         <p class="ctc__card-head"><span class="ctc__card-kicker">{{ columns[0] }}</span>{{ r[0] }}</p>
         <dl class="ctc__card-grid">
           <div v-for="(cell, j) in r.slice(1)" :key="j" class="ctc__card-item">
@@ -57,7 +67,7 @@ const colunasDeNumero = computed(() => {
           <tr><th v-for="(c, j) in columns" :key="c" :class="{ ctc__num: colunasDeNumero.has(j) }">{{ c }}</th></tr>
         </thead>
         <tbody>
-          <tr v-for="(r, i) in rows" :key="i" v-contexto-chat="{ id: `tabela:${sobre}:${columns[0]}:${r[0]}`, tipo: 'grafico', rotulo: rotuloComSobre(`${columns[0]} ${r[0]}`, sobre), texto: columns.map((c, j) => `${c}: ${r[j] ?? ''}`).join(' · ') }">
+          <tr v-for="(r, i) in rows" v-show="!escondida(i)" :key="i" v-contexto-chat="{ id: `tabela:${sobre}:${columns[0]}:${r[0]}`, tipo: 'grafico', rotulo: rotuloComSobre(`${columns[0]} ${r[0]}`, sobre), texto: columns.map((c, j) => `${c}: ${r[j] ?? ''}`).join(' · ') }">
             <td v-for="(cell, j) in r" :key="j" :class="{ 'ctc__td--accent': j === accentCol, ctc__num: colunasDeNumero.has(j) }">{{ cell }}</td>
           </tr>
         </tbody>

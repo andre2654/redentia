@@ -6,7 +6,8 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { brlInteiro, citaOutroPapel, curvaJuros, linhaDoMes, motivoCurto, pctTexto, pontoNaPolilinha, primeiraFrase, quandoDoPregao, seloDaCalculadora, textoDoGesto, totalJuros } from '../app/utils/cadastro.ts'
+import { readFileSync } from 'node:fs'
+import { brlInteiro, citaOutroPapel, codigoMorreu, curvaJuros, linhaDoMes, motivoCurto, pctTexto, pontoNaPolilinha, primeiraFrase, quandoDoPregao, seloDaCalculadora, textoDoGesto, totalJuros } from '../app/utils/cadastro.ts'
 import { compoundProjection } from '../app/components/calc/compound-math.ts'
 
 test('cada gesto tem selo, título, duas linhas, o botão com a ação e o rodapé grátis (C1FolhaVariantes)', () => {
@@ -119,4 +120,14 @@ test('a bola de neve anda pelo comprimento da curva', () => {
   assert.deepEqual(pontoNaPolilinha(pts, 0.5), [10, 0])
   assert.deepEqual(pontoNaPolilinha(pts, 1), [10, 10])
   assert.deepEqual(pontoNaPolilinha(pts, 2), [10, 10])
+})
+
+test('o código morto (vencido, travado, sem código ativo) libera o Reenviar na hora; o só errado não', () => {
+  assert.equal(codigoMorreu('Código expirado. Solicite um novo.'), true)
+  assert.equal(codigoMorreu('Código inválido ou expirado. Solicite um novo.'), true)
+  assert.equal(codigoMorreu('Muitas tentativas. Solicite um novo código.'), true)
+  assert.equal(codigoMorreu('Código incorreto. Restam 3 tentativas.'), false)
+  assert.equal(codigoMorreu(null), false)
+  const fonte = readFileSync(new URL('../app/composables/useCadastroInline.ts', import.meta.url), 'utf8')
+  assert.match(fonte, /if \(codigoMorreu\(erro\.value\)\) liberarReenvio\(\)/)
 })

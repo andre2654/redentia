@@ -119,7 +119,7 @@ a.aga__mes:focus-visible { outline: 2px solid var(--nu-white); outline-offset: 1
   animation: aga-cresce .9s cubic-bezier(.2, .8, .2, 1) both;
 }
 .aga__barra--destaque {
-  background: linear-gradient(180deg, #FFFFFF 0%, #EEF3FF 100%); box-shadow: none;
+  background: linear-gradient(180deg, #FFFFFF 0%, var(--nu-blue-on-blue) 100%); box-shadow: none;
   animation: aga-cresce .9s cubic-bezier(.2, .8, .2, 1) both, aga-halo 3.2s ease-in-out 2s infinite;
 }
 .aga__regua { height: 1px; background: rgba(255, 255, 255, .35); transform-origin: 0 50%; animation: aga-regua 1.3s cubic-bezier(.2, .8, .2, 1) .7s both; }

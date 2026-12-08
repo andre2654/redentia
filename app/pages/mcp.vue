@@ -297,7 +297,7 @@ usePageSeo({
 .mdoc__step:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 34px; bottom: 6px; width: 2px; background: var(--nu-painel-fio); }
 .mdoc__step-n {
   flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
-  background: var(--nu-blue); color: var(--nu-white); box-shadow: 0 0 0 4px var(--nu-blue-on-blue-2);
+  background: var(--nu-blue); color: var(--nu-white); box-shadow: 0 0 0 4px var(--nu-tempo-halo);
   font-size: 14px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums;
 }
 .mdoc__step:not(:first-child) .mdoc__step-n { background: var(--nu-white); color: var(--nu-ink); box-shadow: inset 0 0 0 2px var(--nu-botao-contorno); }

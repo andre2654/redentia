@@ -46,7 +46,10 @@ export interface ItemDaMoldura {
 }
 
 const INICIO: ItemDaMoldura = { rotulo: 'Início', to: '/', icone: 'inicio' }
-const CARTEIRA: ItemDaMoldura = { rotulo: 'Carteira', to: '/carteira', icone: 'carteira', tambem: ['/simulacao', '/avisos'] }
+// A /avisos é a escolha de por onde os avisos chegam (as mesmas preferências da
+// /conta#notificacoes): é da pessoa, não da carteira, e não acende item (como a
+// /conta). Antes ela acendia a Carteira até para quem não tem carteira.
+const CARTEIRA: ItemDaMoldura = { rotulo: 'Carteira', to: '/carteira', icone: 'carteira', tambem: ['/simulacao'] }
 const TESES: ItemDaMoldura = { rotulo: 'Teses', to: '/teses', icone: 'teses', tambem: ['/tese/'] }
 const CALCULADORAS: ItemDaMoldura = {
   rotulo: 'Calculadoras', to: '/calculadoras', icone: 'calculadoras',
@@ -84,6 +87,25 @@ export function itemAceso(path: string, item: ItemDaMoldura): boolean {
   if (item.to === '/') return p === '/'
   if (p === item.to) return true
   return (item.tambem ?? []).some((c) => (c.endsWith('/') ? p.startsWith(c) : p === c || p.startsWith(`${c}/`)))
+}
+
+/**
+ * A conversa de reserva (a NuConversa de uma linha que a moldura põe no fim das
+ * páginas que não têm a própria). A regra (07/12/2026, fecho do repasse):
+ *  - aparece nas páginas de conteúdo, onde uma pergunta sobre o que se leu faz
+ *    sentido (calculadoras, guias, glossário, mercado, notícias, teses...);
+ *  - NÃO aparece onde a pessoa está fazendo outra coisa: entrar, assinar, buscar
+ *    (a regra da barra antiga), as preferências da conta (/conta, /avisos) e os
+ *    textos legais (termos, privacidade, cookies);
+ *  - mora sempre no mesmo lugar: depois do último bloco da página, com o respiro
+ *    de seção em cima (não encosta no "Veja também" nem no fecho, para não ler
+ *    como mais um convite deles) e antes do rodapé (layouts/default.vue).
+ */
+export function temConversaDeReserva(path: string): boolean {
+  const p = path.replace(/\/+$/, '') || '/'
+  if (p === '/login' || p === '/busca' || p === '/assinar' || p.startsWith('/assinar/')) return false
+  if (p === '/conta' || p.startsWith('/conta/') || p === '/avisos') return false
+  return !/^\/institucional\/(terms|privacy|cookies)$/.test(p)
 }
 
 /* ——— o celular ——— */

@@ -55,7 +55,8 @@ test('title, description e canonical cabem no SERP e não levam noindex', () => 
   assert.match(pagina, /title: TESOURO_RESERVA_TITLE/)
   assert.match(pagina, /breadcrumbs: trilha/)
   assert.match(pagina, /NuFaqAccordion/)
-  assert.match(pagina, /NuTrilha/)
+  // a trilha visível mora na linha de cima do topo azul (MercadoAzul, 07/12/2026), a mesma do JSON-LD
+  assert.match(pagina, /<MercadoAzul[\s\S]*?:trilha="trilha\.map/)
   assert.doesNotMatch(pagina, /noindex/)
   assert.equal(ROTULO_SIMULACAO, 'simulação com a Selic de hoje, não é promessa de rendimento')
   assert.match(pagina, /\{\{ ROTULO_SIMULACAO \}\}/)

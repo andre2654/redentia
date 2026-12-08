@@ -16,7 +16,7 @@ Telas que servem de exemplo pronto: o resultado do quiz (`AssinaturaQuiz.vue` + 
 | Secundária | branco, fio `#D9CDB9`, tinta carvão | `variante="contorno"`, `.nu-botao--contorno` |
 | Sobre o azul | branco com sombra `0 10px 24px -12px rgba(8,24,90,.6)`; fantasma `rgba(255,255,255,.13)` + fio `.25` | `variante="creme"` / `.nu-botao--branco`, `.nu-botao--fantasma`, `.naz-botao` |
 | Link de texto | 15px 600, cinza, sublinhado creme a 3px ("Agora não") | `.nu-link-sublinhado`; com seta: `NuLinkSeta` |
-| "Ver todos" | 15px 600 azul, chevron | `.nu-secao__mais` |
+| "Ver todos" | 15px 600 azul, chevron | `.nu-secao__mais` (o chevron é da classe: não escreva o `<svg>`; num `<button aria-expanded>` ele aponta para baixo e vira) |
 | Cartão | branco, raio 24, `0 0 0 1px rgba(17,24,39,.06), 0 12px 32px -18px rgba(12,21,36,.18)`, respiro 24 a 32 (20 no celular) | `.nu-cartao-b`, `--nu-cartao-sombra`, `--nu-r-cartao-g` |
 | Cartão pequeno | o mesmo, raio 16 (calculadora da lista, chip de ativo) | `.nu-cartao-b--p`, `--nu-r-cartao-p` |
 | Cartão sobre o azul | sombra longa e fria `0 30px 60px -30px rgba(12,28,80,.45)` | `.nu-cartao-b--azul`, `--nu-cartao-sombra-azul` |
@@ -24,10 +24,12 @@ Telas que servem de exemplo pronto: o resultado do quiz (`AssinaturaQuiz.vue` + 
 | Painel dentro do cartão | creme `#F9F3EC`, raio 16, fio `#E6D9C6` por dentro | `.nu-painel`, `--nu-painel`, `--nu-painel-fio` |
 | Fio dentro do cartão | `#EFE5D7` | `.nu-fio`, `--nu-cartao-fio` |
 | Selo pequeno | pílula 26px, 13px 600 ("Ilustração", "Bazin") | `.nu-pilula`, `--azul`, `--claro`; o `NuSelo` segue para tom semântico |
-| Campo | pílula 48px, fio `#D9CDB9`, 16px, foco no anel cobalto de 3px | `.nu-campo` |
+| Campo | pílula 48px, fio `#D9CDB9`, 16px, foco no anel cobalto de 3px | `.nu-campo`; o código de 6 dígitos num campo só: `.nu-campo--codigo` |
 | Tabela | no cartão branco; cabeçalho 44px `#FBF7F2` 13px 600 cinza, sem caixa alta; linhas 56px, fio `#EFE5D7`; número à direita; linha marcada `#F3EBDF` | `.nu-tabela`, `CalcTableCard`, `tabela-mercado.css` |
 | Sanfona / FAQ | cartão branco, respiro 28; pergunta 18px 600, linha 68px; "+" no círculo creme de 32px; resposta 17px cinza | `NuFaqAccordion` (`solto` sem o cartão), `NuAcordeao`, `NuMais` |
-| Linha do tempo | ponto 12px (hoje: cobalto com halo `#DCE6FF`; depois: anel `#D9CDB9`), trilho 2px `#E6D9C6`, dia 14px 600, frase 15px cinza | `AssinaturaCobranca` (é o modelo) |
+| Linha do tempo | ponto 12px (hoje: cobalto com halo `#DCE6FF`; depois: anel `#D9CDB9`), trilho 2px `#E6D9C6`, dia 14px 600, frase 15px cinza | `AssinaturaCobranca` (é o modelo); `--nu-tempo-ponto`, `--nu-tempo-halo` (`box-shadow: 0 0 0 4px var(--nu-tempo-halo)`) |
+| Seguir (ativo, tese) | pílula de base: `branco` sobre o azul, `carvao` sobre o branco, `contorno` secundária; seguindo = azul claro com o ícone cheio | `NuFollowButton variante tamanho icon` (star · bookmark · sino) |
+| Fecho da página | cartão branco, título de seção, apoio cinza, um botão azul e um link | `MercadoFecho` (setores, Tesouro), `NuCtaBanner` (fim do guia, o cartão inteiro é o link) |
 | Alta, queda, atenção | texto `--nu-green-text`, `--nu-red-text`; âmbar `--nu-azul-aviso`; sobre o azul `--nu-azul-alta/queda` | tokens de sempre |
 
 ## 2. Tipografia (escala dos quadros)
@@ -87,6 +89,7 @@ Props do `NuBotaoSeta` (as de sempre): `to`, `href`, `variante` (azul · carvao 
 </section>
 ```
 
+- `CalcTableCard visiveis="12" :abertas="aberto"`: mostra as primeiras N linhas e esconde o resto (que continua no HTML); o botão de abrir é da página (`.nu-secao__mais` com `aria-expanded`).
 - `CalcBand` e `CalcSplit` já saem assim: sem faixa de fundo, na régua da coluna, título de 30 à esquerda, 112 em cima, e os cartões "creme" do slot (`var(--nu-cream)`) em branco. `tone="cream"` continua aceito e sai igual.
 - `CalcTableCard`, `CalcFormulaCard`, `NuFaqAccordion`, `tabela-mercado.css` (RankTable, TesouroTable) já são o cartão branco do canvas.
 - FAQ dentro de um cartão seu: `<NuFaqAccordion … solto />` (só as linhas).
@@ -94,11 +97,15 @@ Props do `NuBotaoSeta` (as de sempre): `to`, `href`, `variante` (azul · carvao 
 
 ## 6. Campos
 
-`.nu-campo` (pílula de 48, fio creme, 16px). Rótulo 14px 600 em cima, 8px de vão; o porquê em 13px cinza embaixo; erro em `--nu-red-text` com o ícone, e `aria-invalid="true"` no campo pinta o fio de vermelho. Os campos do login e do quiz (56px, raio 16) ficam como estão até o agente da tela decidir.
+`.nu-campo` (pílula de 48, fio creme, 16px). Rótulo 14px 600 em cima, 8px de vão; o porquê em 13px cinza embaixo; erro em `--nu-red-text` com o ícone, e `aria-invalid="true"` no campo pinta o fio de vermelho. Os campos do login e do quiz agora são a mesma pílula de 48px (`.aqz__campo`, no desenho do `.nu-campo`).
+
+- Código de 6 dígitos num campo só (as capturas da calculadora): `class="nu-campo nu-campo--codigo"` (números tabulares e espaçados; o placeholder fica normal). As seis casas separadas do login e do quiz continuam no `LoginCodigo` (outra peça: o número pousa em cada casa).
+- O campo dentro de uma linha com botão: a classe local só dá o lugar (`flex: 1 1 200px; min-width: 0`); o desenho é do `.nu-campo`.
 
 ## 7. O que NÃO fazer
 
-- Bolinha branca com a seta dentro do botão (saiu do `NuBotaoSeta` e do `NuCtaBanner`; ainda existe em `CarteiraMcpBanner` e `MolduraContas`, nas telas).
+- Bolinha branca com a seta dentro do botão (saiu do `NuBotaoSeta`, do `NuCtaBanner`, do `CarteiraMcpBanner`; a lateral não tem nenhuma).
+- Painel cobalto ou carvão como fecho de página: o fecho é o cartão branco com um botão azul (`MercadoFecho`, `NuCtaBanner`).
 - Dois botões azuis na mesma tela, ou três convites do mesmo peso lado a lado: escolha o principal; os outros viram carvão, contorno ou link.
 - Cartão creme dentro de cartão creme; cartão branco dentro de cartão branco (use `solto` ou `.nu-painel`).
 - Faixa bege (`--nu-band`) de borda a borda como fundo de seção; seção com régua própria de 1240px.
@@ -107,6 +114,25 @@ Props do `NuBotaoSeta` (as de sempre): `to`, `href`, `variante` (azul · carvao 
 - Hex no componente: só `var(--nu-*)`.
 - Texto que promete o que o código não faz (WhatsApp só onde o envio existe; o aviso de exemplo segue uma regra que o motor tem).
 
+## 7b. Os topos azuis: quando usar cada um
+
+Toda página pública abre no azul (o `NuAzul`, moldura-nova.md seção 3); o que muda é o que vem dentro. Os botões da linha de cima são sempre os mesmos por perfil: visitante "Entrar" + "Criar conta grátis" (quiz, `de=topo`); conta sem assinatura "Conectar meus bancos"; quem assina, nada.
+
+| Topo | Peça | Quando | H1 |
+|---|---|---|---|
+| Número gigante | `RankAzul`, `AgendaAzul`, `DividendosTopo`, `TopoAzul` (ativo), `HomeAzul` | a página tem UM número que resume a tela (o DY do 1º, o pregão, a cotação) | o da página, pequeno; ou o número (`NuAzulNumero tag="h1"`) se a página decidir |
+| Calculadora | `CalcPaginaAzul` (e a preço teto) | toda calculadora: o resultado da conta é o número gigante e o cartão da conta encaixa na borda | o da página, pequeno, no alto |
+| Mercado curto | `MercadoAzul` | páginas de mercado sem número próprio: setores, segmentos, FIIs, gráficos, Tesouro (hub e guia do Reserva) | 44px 500 branco |
+| Leitura | `LeituraTopo` | entradas de leitura (teses, guias, notícias, glossário, MCP) e as fichas de leitura por papel (`/imposto-de-renda/[ticker]`) | 64px, o display da marca |
+
+Páginas de artigo (um guia, um verbete, uma tese, a metodologia, os textos legais) não têm azul: abrem no creme com o H1 do artigo.
+
+Depois do azul, o primeiro bloco tem respiro (48 a 72px, ou o `--nu-respiro-secao` das seções). A página que usa um topo azul declara `definePageMeta({ azul: true })`.
+
+## 7c. A conversa de reserva
+
+A `NuConversa` de uma linha que a moldura põe no fim das páginas sem conversa própria segue `temConversaDeReserva()` (utils/moldura.ts): aparece nas páginas de conteúdo; não aparece no login, no `/assinar`, na `/busca`, na `/conta`, na `/avisos` e nos textos legais (termos, privacidade, cookies). Fica sempre depois do último bloco, com o respiro de seção em cima (não encosta no "Veja também" nem no fecho) e antes do rodapé.
+
 ## 8. Movimento
 
 O de sempre (`--nu-ease-saida`, `--nu-dur-media`): hover em 280ms, apertar em 160ms. Entradas do azul e da conversa com as classes `.nu-t4-*` e `.nu-cv-*` (moldura-nova.md). Nada anda com `prefers-reduced-motion`.
@@ -114,7 +140,8 @@ O de sempre (`--nu-ease-saida`, `--nu-dur-media`): hover em 280ms, apertar em 16
 ## 9. Arquivos de base (só o agente de base edita)
 
 - `app/assets/css/tokens.css` (o bloco "A identidade nova") e `app/assets/css/base.css` (o bloco "A identidade nova": `.nu-botao`, `.nu-link-sublinhado`, `.nu-cartao-b`, `.nu-painel`, `.nu-fio`, `.nu-secao*`, `.nu-tabela`, `.nu-campo`, `.nu-pilula`)
-- `app/components/nu/`: `NuBotaoSeta`, `NuLinkSeta`, `NuPillButton`, `NuSelo`, `NuSkeleton`, `NuMais`, `NuAcordeao`, `NuFaqAccordion`, `NuSectionHeading`, `NuCtaBanner`, `NuNewsletterForm`, `NuVejaTambem`, `NuEyebrow`
+- `app/components/nu/`: `NuBotaoSeta`, `NuLinkSeta`, `NuPillButton`, `NuSelo`, `NuSkeleton`, `NuMais`, `NuAcordeao`, `NuFaqAccordion`, `NuSectionHeading`, `NuCtaBanner`, `NuNewsletterForm`, `NuVejaTambem`, `NuEyebrow`, `NuFollowButton`
+- os topos azuis: `app/components/leitura/LeituraTopo.vue`, `app/components/ranking/MercadoAzul.vue`, `app/components/calc/CalcPaginaAzul.vue`; o fecho `app/components/ranking/MercadoFecho.vue`
 - `app/components/calc/`: `CalcBand`, `CalcSplit`, `CalcTableCard`, `CalcFormulaCard`, `CalcMetaStrip`, `CalcPerguntas`
 - `app/components/ranking/tabela-mercado.css`
 - `app/components/cta/CtaConectarCarteira.vue`

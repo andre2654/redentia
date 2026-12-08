@@ -19,7 +19,8 @@ const props = withDefaults(defineProps<{
 }>(), { placeholder: 'Seu melhor e-mail', cta: 'Assinar', origem: 'bloco', formato: null })
 const emit = defineEmits<{ assinou: []; jaAssinante: [] }>()
 
-const { isAuthenticated } = useAuthState()
+// a sessão que a moldura desenhou (useMoldura): igual no servidor e na hidratação
+const { logado: isAuthenticated } = useMoldura()
 const nl = useNewsletter(props.origem, props.formato)
 const { pronto, emailDaConta, assinante, etapa, emailPendente, enviando, inscricaoEmCurso, erro, confirmacao, legal } = nl
 const email = ref('')

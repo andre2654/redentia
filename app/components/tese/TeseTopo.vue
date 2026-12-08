@@ -178,7 +178,7 @@ const rotuloFaixa = computed(() => (desde.value ? `A tese desde ${desde.value}` 
 .tto__mudou:active { transform: scale(.99); }
 .tto__mudou b { font-weight: var(--nu-w-medio); }
 .tto__mudou-t { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.tto__mudou-ponto { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--nu-blue); box-shadow: 0 0 0 4px var(--nu-blue-on-blue-2); }
+.tto__mudou-ponto { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--nu-blue); box-shadow: 0 0 0 4px var(--nu-tempo-halo); }
 .tto__mudou-seta { flex: none; color: var(--nu-gray); transition: transform var(--nu-dur-media) var(--nu-ease-saida), color var(--nu-dur-media) var(--nu-ease-cor); }
 .tto__acoes { display: flex; align-items: center; gap: 12px 28px; flex-wrap: wrap; margin-top: 24px; }
 /* as perguntas prontas: "Perguntar à IA" abre a conversa vazia; as pílulas já mandam a pergunta */

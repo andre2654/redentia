@@ -75,12 +75,12 @@ const isca = ref('')
       <!-- Sem e-mail confirmado (entrou pelo celular): confirma um aqui. -->
       <template v-if="confirmado && entrega === 'sem-email'">
         <form v-if="etapa === 'email'" class="cct__linha" @submit.prevent="pedirCodigo(emailAlerta)">
-          <input v-model="emailAlerta" type="email" required autocomplete="email" inputmode="email" placeholder="seu@email.com" aria-label="Seu e-mail" class="cct__input">
+          <input v-model="emailAlerta" type="email" required autocomplete="email" inputmode="email" placeholder="seu@email.com" aria-label="Seu e-mail" class="nu-campo cct__input">
           <button type="submit" class="cct__btn cct__btn--linha" :disabled="enviando">{{ enviando ? 'Enviando…' : 'Enviar código' }}</button>
         </form>
         <form v-else class="cct__linha" @submit.prevent="confirmarCodigo(codigo)">
           <p class="cct__texto cct__texto--cheio">Mandamos um código para {{ emailPendente }}. Ele vale 10 minutos.</p>
-          <input v-model="codigo" type="text" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Código de 6 dígitos" aria-label="Código" class="cct__input">
+          <input v-model="codigo" type="text" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Código de 6 dígitos" aria-label="Código" class="nu-campo nu-campo--codigo cct__input">
           <button type="submit" class="cct__btn cct__btn--linha" :disabled="enviando">{{ enviando ? 'Confirmando…' : 'Confirmar' }}</button>
         </form>
       </template>
@@ -114,7 +114,7 @@ const isca = ref('')
       <!-- E-mail → código. Para quem não tem conta, o código cria a conta. -->
       <form v-else-if="nlEtapa === 'email'" @submit.prevent="nl.pedirCodigo(emailNews, isca)">
         <div class="cct__linha">
-          <input v-model="emailNews" type="email" required autocomplete="email" inputmode="email" placeholder="seu@email.com" aria-label="Seu e-mail" class="cct__input">
+          <input v-model="emailNews" type="email" required autocomplete="email" inputmode="email" placeholder="seu@email.com" aria-label="Seu e-mail" class="nu-campo cct__input">
           <button type="submit" class="cct__btn cct__btn--linha cct__btn--contorno" :disabled="nlEnviando">{{ nlEnviando ? 'Enviando…' : 'Assinar' }}</button>
         </div>
         <input v-model="isca" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" class="cct__isca">
@@ -122,7 +122,7 @@ const isca = ref('')
       </form>
       <form v-else class="cct__linha" @submit.prevent="nl.confirmarCodigo(codigoNews)">
         <p class="cct__texto cct__texto--cheio">Mandamos um código para {{ nlEmail }}. Ele vale 10 minutos.</p>
-        <input v-model="codigoNews" type="text" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Código de 6 dígitos" aria-label="Código" class="cct__input">
+        <input v-model="codigoNews" type="text" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Código de 6 dígitos" aria-label="Código" class="nu-campo nu-campo--codigo cct__input">
         <button type="submit" class="cct__btn cct__btn--linha cct__btn--contorno" :disabled="nlEnviando">{{ nlEnviando ? 'Confirmando…' : 'Confirmar' }}</button>
         <button type="button" class="cct__trocar" @click="nl.trocarEmail()">Trocar o e-mail</button>
       </form>
@@ -156,15 +156,8 @@ const isca = ref('')
 .cct__btn:disabled { opacity: .6; cursor: default; }
 .cct__btn--linha { margin-top: 0; flex-shrink: 0; }
 .cct__linha { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.cct__input {
-  flex: 1 1 200px; min-width: 0; min-height: 44px; box-sizing: border-box;
-  background: var(--nu-white); color: var(--nu-ink);
-  border: 1px solid var(--nu-botao-contorno); border-radius: var(--nu-r-pill);
-  padding: 10px 18px; font-size: 16px; font-weight: var(--nu-w-texto);
-  transition: border-color var(--nu-dur-media) var(--nu-ease-cor);
-}
-.cct__input:hover { border-color: var(--nu-borda-campo); }
-.cct__input:focus { outline: 3px solid var(--nu-blue); outline-offset: 1px; border-color: var(--nu-blue); }
+/* o campo é o .nu-campo da base (a pílula de 48px); aqui só o lugar dele na linha */
+.cct__input { flex: 1 1 200px; min-width: 0; }
 .cct__legal { margin: 10px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-texto); overflow-wrap: break-word; }
 .cct__legal a { color: inherit; text-decoration: underline; }
 .cct__ok { margin: 12px 0 0; color: var(--nu-green-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); line-height: 1.5; overflow-wrap: break-word; }

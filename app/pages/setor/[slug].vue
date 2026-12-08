@@ -236,7 +236,6 @@ const listaAberta = ref(false)
             :aria-expanded="listaAberta" aria-controls="sts-lista" @click="listaAberta = !listaAberta"
           >
             {{ listaAberta ? `Ver só as ${LISTA_VISIVEL} maiores` : `Ver as ${rows.length} empresas` }}
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7l5 5-5 5" /></svg>
           </button>
         </div>
       </Transition>
@@ -284,7 +283,7 @@ const listaAberta = ref(false)
       <NuFaqAccordion :items="faqItems" surface="white" />
     </CalcSplit>
 
-    <!-- ============ Fecho: o painel azul da marca, com o corte de fundo ============ -->
+    <!-- ============ Fecho: o cartão branco com o botão azul (MercadoFecho) ============ -->
     <MercadoFecho
       eyebrow="Sua carteira"
       :primary="{ label: 'Criar conta grátis', gesto: 'resumo', comConta: '/assinar?quiz=1&de=setor' }"
@@ -318,8 +317,7 @@ const listaAberta = ref(false)
 /* a lista: 10 linhas à mostra; o resto fica no HTML e abre no toque */
 .sts__lista { display: flex; flex-direction: column; gap: 8px; }
 .sts__lista--curta :deep(.rkt__row:nth-child(n+11)) { display: none; }
-.sts__ver { align-self: flex-start; padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; }
-.sts__ver:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; border-radius: 6px; }
+.sts__ver { align-self: flex-start; }
 
 .sts__body {
   padding: 40px var(--nu-coluna) 0;

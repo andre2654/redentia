@@ -48,7 +48,7 @@ const passos = props.compacta
   --aco-ponto: var(--nu-white);
   --aco-ponto-borda: var(--nu-line);
   --aco-ativo: var(--nu-blue);
-  --aco-ativo-halo: var(--nu-blue-on-blue-2);
+  --aco-ativo-halo: var(--nu-tempo-halo);
   margin: 0; padding: 0; list-style: none;
   display: flex; flex-direction: column;
   font-family: var(--nu-font); font-variant-numeric: tabular-nums; color: var(--aco-tinta);

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // /tesouro — hub do Tesouro Direto (70 títulos). Anatomia na linguagem Nu:
-// hero (NuPageHero) → toolbar (contador + o trilho por indexador, reativo a
+// topo azul (MercadoAzul, identidade nova de 07/12/2026) → toolbar (contador + o trilho por indexador, reativo a
 // ?indexer=) → TesouroTable (linha → /tesouro/{slug}) → answer-first
 // → split educacional curto → ferramentas relacionadas → CTA.
 //
@@ -10,6 +10,8 @@
 // educacional continua servido (o SEO não morre com o backend).
 // routeRules '/tesouro' já cacheia 600s+swr no nuxt.config.
 import type { TesouroIndexerFilter } from '~/types/tesouro'
+
+definePageMeta({ azul: true })
 
 const { rows, count, pending, unavailable, empty, activeIndexer, setIndexer } = useTesouroHub()
 const { isAuthenticated } = useAuthState() // CTA final só pra visitante deslogado
@@ -78,19 +80,19 @@ usePageSeo({
 
 <template>
   <div>
-    <!-- ============ Hero (h1 + lead + filtro por indexador) ============ -->
-    <NuPageHero
-      eyebrow="Renda fixa"
-      subtitle="As taxas e os preços de todos os títulos públicos, atualizados diariamente com os dados do Tesouro Nacional. Clique em um título pra ver o histórico completo."
-    >
-      <template #title>Tesouro Direto<br>hoje.</template>
-    </NuPageHero>
+    <!-- ============ O topo azul das páginas de mercado (MercadoAzul): trilha, H1 e lead de sempre ============ -->
+    <MercadoAzul
+      rotulo="Tesouro Direto"
+      :trilha="[{ rotulo: 'Renda fixa' }]"
+      titulo="Tesouro Direto hoje."
+      lead="As taxas e os preços de todos os títulos públicos, atualizados diariamente com os dados do Tesouro Nacional. Clique em um título pra ver o histórico completo."
+    />
 
     <!-- ============ Toolbar + tabela ============ -->
     <section class="tsh__body">
       <header class="tsh__toolbar">
         <div class="tsh__toolbar-meta">
-          <NuEyebrow como="p">Lista completa</NuEyebrow>
+          <p class="nu-secao__rotulo">Lista completa</p>
           <!-- enquanto a lista chega, o número é um traço; sem lista (erro, vazio), a linha sai: quem explica é o estado -->
           <p v-if="chegando || count" class="tsh__toolbar-count"><NuSkeleton v-if="chegando" inline variant="line" width="40px" height="20px" radius="pill" /><template v-else>{{ count }}</template> {{ count === 1 ? 'título' : 'títulos' }} · ordenados por vencimento</p>
         </div>
@@ -165,7 +167,7 @@ usePageSeo({
       </div>
     </CalcBand>
 
-    <!-- ============ Fecho (só deslogado): o painel azul da marca, com o corte de fundo ============ -->
+    <!-- ============ Fecho (só deslogado): o cartão branco com o botão azul (MercadoFecho) ============ -->
     <MercadoFecho
       v-if="!isAuthenticated" eyebrow="Sua carteira" fundo="pagina"
       :primary="{ label: 'Criar conta grátis', gesto: 'resumo', comConta: '/assinar?quiz=1&de=tesouro' }"
@@ -185,7 +187,8 @@ usePageSeo({
    próximo passo, e a troca de indexador deixa a lista de antes esmaecida. */
 .tsh__body {
   background: var(--nu-page);
-  padding: 0 var(--nu-coluna) clamp(72px, 8vw, 128px);
+  /* o respiro do topo azul até o primeiro bloco (identidade-nova.md, seção 3) */
+  padding: clamp(48px, 6vw, 72px) var(--nu-coluna) clamp(72px, 8vw, 128px);
   display: flex; flex-direction: column; gap: 24px;
   animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) 60ms both;
 }

@@ -436,7 +436,7 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="esp__botoes">
-            <SeguirAtivo :ticker="vm.ticker" :path="`/asset/${vm.ticker}`" />
+            <SeguirAtivo :ticker="vm.ticker" :path="`/asset/${vm.ticker}`" tamanho="p" />
             <NuLinkSeta tom="tinta" @click="carteira">Adicionar à carteira</NuLinkSeta>
           </div>
           <!-- com a barra do chat embaixo do cartão, ela é a pergunta: o botão sai -->
@@ -541,20 +541,11 @@ onBeforeUnmount(() => {
 
 /* ——— botões: o Seguir (estado), o link com seta e a pílula cheia; mola só no toque ——— */
 .esp__botoes { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; font-size: var(--nu-fs-sm); }
-/* o Seguir é a mesma pílula de contorno da base (NuFollowButton), na altura deste cartão */
-.esp__botoes :deep(.nfb) {
-  height: 40px; min-height: 40px; padding: 0 16px; gap: 8px; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio);
-  background: var(--nu-white); color: var(--nu-ink); box-shadow: inset 0 0 0 1.5px var(--nu-ink);
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--mola);
-}
-.esp__botoes :deep(.nfb:hover) { background: var(--nu-row-hover); transform: translateY(-1px); }
-.esp__botoes :deep(.nfb:active) { transform: scale(.96); transition-duration: var(--nu-dur-rapida); }
-.esp__botoes :deep(.nfb--on), .esp__botoes :deep(.nfb--on:hover) { background: var(--nu-blue-bg); color: var(--nu-blue-text); box-shadow: none; }
+/* o Seguir é o NuFollowButton da base, carvão no tamanho p (40px) deste cartão */
 .esp__botoes :deep(.sga__msg--on) { font-size: var(--nu-fs-dense); }
 .esp__perguntar { margin-top: 12px; }
 /* a barra do chat embaixo: o cartão cabe acima dela */
 .esp--com-barra { max-height: calc(100dvh - 32px - 74px); }
-.esp__botoes :deep(.nfb:focus-visible) { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 .esp__sk-perguntar { margin-top: 12px; }
 
 /* ——— celular: a folha que sobe do pé ——— */
@@ -577,7 +568,7 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .esp, .esp-enter-active, .esp-leave-active, .esp-troca-enter-active, .esp-troca-leave-active,
-  .esp__icone, .esp__botoes :deep(.nfb) { transition: none; }
+  .esp__icone { transition: none; }
   .esp-enter-from, .esp-leave-to { transform: none; }
 }
 </style>

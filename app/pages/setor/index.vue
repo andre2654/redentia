@@ -97,7 +97,7 @@ usePageSeo({
       </p>
     </section>
 
-    <!-- ============ Fecho: o painel azul da marca, com o corte de fundo ============ -->
+    <!-- ============ Fecho: o cartão branco com o botão azul (MercadoFecho) ============ -->
     <MercadoFecho
       eyebrow="Sua carteira"
       :primary="{ label: 'Criar conta grátis', gesto: 'resumo', comConta: '/assinar?quiz=1&de=setores' }"

@@ -165,12 +165,12 @@ async function enviar() {
 
     <template v-if="confirmado && entrega === 'sem-email'">
       <form v-if="etapa === 'email'" class="ptc__linha" @submit.prevent="pedirCodigo(emailAlerta)">
-        <input v-model="emailAlerta" type="email" required autocomplete="email" inputmode="email" placeholder="seu@email.com" aria-label="Seu e-mail" class="ptc__input">
+        <input v-model="emailAlerta" type="email" required autocomplete="email" inputmode="email" placeholder="seu@email.com" aria-label="Seu e-mail" class="nu-campo ptc__input">
         <button type="submit" class="ptc__btn" :disabled="enviando">{{ enviando ? 'Enviando…' : 'Enviar código' }}</button>
       </form>
       <form v-else class="ptc__linha" @submit.prevent="confirmarCodigo(codigo)">
         <p class="ptc__texto ptc__texto--cheio">Mandamos um código para {{ emailPendente }}. Ele vale 10 minutos.</p>
-        <input v-model="codigo" type="text" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Código de 6 dígitos" aria-label="Código" class="ptc__input">
+        <input v-model="codigo" type="text" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Código de 6 dígitos" aria-label="Código" class="nu-campo nu-campo--codigo ptc__input">
         <button type="submit" class="ptc__btn" :disabled="enviando">{{ enviando ? 'Confirmando…' : 'Confirmar' }}</button>
       </form>
     </template>
@@ -263,8 +263,7 @@ async function enviar() {
 .ptc__btn:hover { background: var(--nu-row-hover); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno-hover); }
 .ptc__btn:active:not(:disabled) { transform: scale(.98); }
 .ptc__btn:disabled { opacity: 0.6; cursor: default; }
-.ptc__btn:focus-visible,
-.ptc__input:focus-visible {
+.ptc__btn:focus-visible {
   outline: 3px solid var(--nu-blue);
   outline-offset: 2px;
 }
@@ -273,20 +272,8 @@ async function enviar() {
   flex-direction: column;
   gap: 8px;
 }
-.ptc__input {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  box-sizing: border-box;
-  padding: 10px 18px;
-  border: 1px solid var(--nu-botao-contorno);
-  border-radius: var(--nu-r-pill);
-  background: var(--nu-white);
-  color: var(--nu-navy);
-  font-family: inherit;
-  font-size: var(--nu-fs-md);
-  font-weight: var(--nu-w-texto);
-}
+/* o campo é o .nu-campo da base (a pílula de 48px); aqui só o lugar dele na linha */
+.ptc__input { min-width: 0; }
 .ptc__legal {
   color: var(--nu-gray-2);
   font-size: var(--nu-fs-xs);

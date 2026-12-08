@@ -137,6 +137,11 @@ export function useAuthState() {
     // dizer "renderizei sem sessão", igual ao HTML
     sessaoSsr.value = false
     user.value = null
+    // No servidor o 401 chega no meio da página, quando a moldura já escreveu a
+    // inicial e o nome de quem entrou (useMoldura). O nome fica: o cliente lê o
+    // mesmo cookie e hidrata igual ao HTML; depois da hidratação a moldura vê a
+    // sessão morta e chama este clearSession de novo, já no cliente, que apaga.
+    if (import.meta.server) return
     displayName.value = null
     nameCookie.value = null
   }

@@ -9,8 +9,8 @@ import { barraDoCelular, itemAceso } from '~/utils/moldura'
 import { linkDoWhatsapp } from '~/utils/converse'
 
 const route = useRoute()
-const { isAuthenticated } = useAuthState()
-const itens = computed(() => barraDoCelular(isAuthenticated.value))
+const { logado } = useMoldura()
+const itens = computed(() => barraDoCelular(logado.value))
 const zap = linkDoWhatsapp() ?? 'https://wa.me/5511940804337'
 const explorar = ref(false)
 watch(() => route.fullPath, () => { explorar.value = false })

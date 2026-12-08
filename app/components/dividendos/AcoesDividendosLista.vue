@@ -60,7 +60,6 @@ const id = useId()
     <div v-if="temMais" class="adl__pe">
       <button type="button" class="nu-secao__mais adl__ver" :aria-expanded="aberta" :aria-controls="`${id}-lista`" @click="aberta = !aberta">
         {{ aberta ? `Ver só as ${VISIVEIS} primeiras` : `Ver as ${itens.length} ações` }}
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7l5 5-5 5" /></svg>
       </button>
     </div>
   </div>
@@ -104,8 +103,6 @@ const id = useId()
 .adl__ir a:hover { text-decoration-color: currentColor; }
 .adl__ir a:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; border-radius: 4px; }
 .adl__pe { padding: 4px 24px 8px; border-top: 1px solid var(--nu-cartao-fio); }
-.adl__ver { padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; }
-.adl__ver:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; border-radius: 6px; }
 @media (max-width: 900px) {
   .adl__item { grid-template-columns: minmax(0, 1fr); padding: 16px 20px; }
   .adl__nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }

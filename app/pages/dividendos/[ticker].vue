@@ -260,7 +260,7 @@ const { perfil } = useMoldura()
         <CalcTableCard
           v-if="div.history"
           :id="`${ticker}-historico`"
-          class="dvt__historico" :class="{ 'dvt__historico--curto': !historicoAberto && div.history.rows.length > HISTORICO_VISIVEL }"
+          class="dvt__historico" :visiveis="HISTORICO_VISIVEL" :abertas="historicoAberto"
           :columns="div.history.columns"
           :rows="div.history.rows"
           :accent-col="3"
@@ -275,7 +275,6 @@ const { perfil } = useMoldura()
           :aria-expanded="historicoAberto" :aria-controls="`${ticker}-historico`" @click="historicoAberto = !historicoAberto"
         >
           {{ historicoAberto ? `Ver só os ${HISTORICO_VISIVEL} mais recentes` : `Ver os ${div.history.rows.length} pagamentos` }}
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7l5 5-5 5" /></svg>
         </button>
         <div v-else class="dvt__notice" :class="{ 'dvt__notice--cream': histTone === 'white' }">
           {{ div.historyNotice }}
@@ -469,10 +468,7 @@ const { perfil } = useMoldura()
 }
 
 .dvt__band-body { margin-top: clamp(32px, 4vw, 48px); }
-.dvt__historico--curto :deep(.ctc__table tbody tr:nth-child(n+13)),
-.dvt__historico--curto :deep(.ctc__cards > li:nth-child(n+13)) { display: none; }
-.dvt__ver-todos { margin-top: 8px; padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; }
-.dvt__ver-todos:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; border-radius: 6px; }
+.dvt__ver-todos { margin-top: 8px; }
 
 .dvt__next { max-width: 1080px; margin: clamp(32px, 4vw, 40px) auto 0; }
 .dvt__next-title {

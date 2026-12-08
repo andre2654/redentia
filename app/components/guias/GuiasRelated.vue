@@ -17,7 +17,7 @@ defineProps<{ items: { title: string; tag: GuideTag; minutes: number; to: string
         <p class="nu-secao__rotulo">Guias</p>
         <h2 class="nu-secao__titulo">Continue lendo.</h2>
       </div>
-      <p class="grl__todos"><NuxtLink to="/guias" class="nu-secao__mais">Ver todos os guias<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7l5 5-5 5" /></svg></NuxtLink></p>
+      <p class="grl__todos"><NuxtLink to="/guias" class="nu-secao__mais">Ver todos os guias</NuxtLink></p>
     </div>
     <div v-revelar="{ alvo: 'filhos' }" class="grl__grid">
       <GuiasCard

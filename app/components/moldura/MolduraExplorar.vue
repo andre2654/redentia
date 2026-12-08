@@ -9,7 +9,9 @@ import { gruposDoExplorar } from '~/utils/moldura'
 
 const props = defineProps<{ aberto: boolean }>()
 const emit = defineEmits<{ fechar: [] }>()
-const { isAuthenticated, clearSession } = useAuthState()
+const { clearSession } = useAuthState()
+// a sessão que a moldura desenhou (useMoldura): igual no servidor e na hidratação
+const { logado: isAuthenticated } = useMoldura()
 const grupos = computed(() => gruposDoExplorar(isAuthenticated.value))
 
 const caixa = ref<HTMLElement | null>(null)

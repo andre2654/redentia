@@ -205,7 +205,7 @@ const modalBlocks = computed<NuDayBlock[]>(() => {
   content: ''; position: absolute; left: 0; top: var(--tdi-topo); width: var(--tdi-ponto); height: var(--tdi-ponto); border-radius: 50%;
   background: var(--nu-white); box-shadow: inset 0 0 0 2px var(--nu-botao-contorno);
 }
-.tdi__item--novo::before { background: var(--nu-blue); box-shadow: 0 0 0 4px var(--nu-blue-on-blue-2); }
+.tdi__item--novo::before { background: var(--nu-blue); box-shadow: 0 0 0 4px var(--nu-tempo-halo); }
 .tdi__item::after {
   content: ''; position: absolute; left: calc(var(--tdi-ponto) / 2 - 1px); width: 2px;
   top: calc(var(--tdi-topo) + var(--tdi-ponto) + 6px); bottom: calc(6px - var(--tdi-topo));

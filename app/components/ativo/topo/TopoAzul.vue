@@ -136,13 +136,10 @@ async function compartilhar() {
         </p>
         <p v-else-if="a.hero.metaLine" class="taz__meta">{{ a.hero.metaLine }}</p>
         <div v-if="seguivel" class="taz__seguir">
-          <button
-            type="button" class="taz__botao" :class="{ 'taz__botao--on': following }" :aria-pressed="following" :aria-busy="pending || undefined"
-            @click="toggle"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" :fill="following ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
-            {{ following ? `Seguindo ${artigo} ${t}` : `Seguir ${artigo} ${t}` }}
-          </button>
+          <NuFollowButton
+            icon="sino" variante="branco" class="taz__botao" :following="following" :pending="pending"
+            :label-off="`Seguir ${artigo} ${t}`" :label-on="`Seguindo ${artigo} ${t}`" @toggle="toggle"
+          />
           <span class="taz__seguir-t" aria-live="polite">{{ feedback?.text ?? 'O aviso chega no resumo das 19h.' }}</span>
         </div>
         <NuSelo v-if="position" tom="azul" ponto class="taz__posicao">Na sua carteira · {{ nf0.format(position.qty) }} {{ position.qty === 1 ? 'cota' : 'cotas' }}</NuSelo>
@@ -212,17 +209,8 @@ async function compartilhar() {
 .taz__teto { margin: 0; font-size: 27px; font-weight: var(--nu-w-medio); letter-spacing: -0.02em; line-height: 1.15; }
 .taz__meta { margin: 0; font-size: 15px; color: var(--nu-azul-apoio); line-height: 1.4; }
 .taz__seguir { display: flex; align-items: center; gap: 16px; margin-top: 4px; }
-.taz__botao {
-  flex: none; display: inline-flex; align-items: center; gap: 9px; height: 50px; padding: 0 24px 0 20px; border: 0; border-radius: var(--nu-r-pill);
-  background: var(--nu-white); color: var(--nu-ink); font: inherit; font-size: 16px; font-weight: var(--nu-w-medio); white-space: nowrap; cursor: pointer;
-  box-shadow: 0 14px 30px -14px rgba(8, 24, 90, .75), inset 0 -1px 0 rgba(17, 24, 39, .06);
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
-}
-.taz__botao svg { color: var(--nu-blue); }
-.taz__botao:hover { background: var(--nu-blue-on-blue); }
-.taz__botao:active { transform: scale(.97); }
-.taz__botao:focus-visible { outline: 3px solid var(--nu-white); outline-offset: 3px; }
-.taz__botao[aria-busy='true'] { opacity: .7; }
+/* o botão é o NuFollowButton da base (variante branca, sobre o azul) */
+.taz__botao { flex: none; white-space: nowrap; }
 .taz__seguir-t { font-size: 13.5px; line-height: 1.4; color: var(--nu-azul-apoio); }
 .taz__posicao { align-self: flex-start; }
 
@@ -280,8 +268,4 @@ async function compartilhar() {
   .taz :deep(.naz__lado) { align-self: stretch; }
 }
 .taz--da-capa :deep(.nu-t4-in), .taz--da-capa :deep(.nu-t4-num), .taz--da-capa :deep(.nu-t4-fade) { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  .taz__botao { transition: none; }
-  .taz__botao:active { transform: none; }
-}
 </style>

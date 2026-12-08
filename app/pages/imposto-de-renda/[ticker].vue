@@ -7,6 +7,7 @@
 const TICKER_RE = /^[A-Z][A-Z0-9]{3}\d{1,2}$/
 
 definePageMeta({
+  azul: true,
   middleware: [
     (to) => {
       const raw = String(to.params.ticker ?? '')
@@ -75,10 +76,11 @@ if (data.value) {
 
 <template>
   <div v-if="data" class="ir-t">
-    <NuPageHero :eyebrow="`${ir.classeRotulo} · ${ticker}`" subtitle="Ficha, rendimentos e ganho de capital, com a regra que o site já cita e os proventos que a base registra.">
-      <template #title>Como declarar {{ ticker }} no IR.</template>
+    <!-- o topo azul curto das páginas de leitura (LeituraTopo): a trilha diz a classe e o papel, o H1 e o dek de sempre -->
+    <LeituraTopo :rotulo="`Como declarar ${ticker} no IR`" :trilha="[{ rotulo: ir.classeRotulo }, { rotulo: ticker }]" dek="Ficha, rendimentos e ganho de capital, com a regra que o site já cita e os proventos que a base registra.">
+      <template #titulo>Como declarar {{ ticker }} no IR.</template>
       <p class="ir-t__aviso">{{ ir.aviso }}</p>
-    </NuPageHero>
+    </LeituraTopo>
 
     <CalcSplit v-if="bens" tone="white">
       <template #title>{{ bens.titulo }}</template>
@@ -160,8 +162,8 @@ if (data.value) {
 .ir-t { min-width: 0; }
 .ir-t__aviso {
   display: block; width: fit-content; max-width: 100%; margin: 0;
-  padding: 10px 14px; border-radius: var(--nu-r-tag); background: var(--nu-cream-2);
-  color: var(--nu-gray-3); font-size: 14px; font-weight: var(--nu-w-medio); line-height: 1.45;
+  padding: 10px 14px; border-radius: var(--nu-r-tag); background: var(--nu-azul-botao); box-shadow: inset 0 0 0 1px var(--nu-azul-botao-fio);
+  color: var(--nu-white); font-size: 14px; font-weight: var(--nu-w-medio); line-height: 1.45;
 }
 .ir-t__prose { max-width: 72ch; margin: clamp(24px, 3vw, 36px) auto 0; min-width: 0; }
 .ir-t__prose p {

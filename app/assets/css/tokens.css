@@ -557,6 +557,11 @@
   --nu-cartao-sombra-folha: 0 0 0 1px rgba(17, 24, 39, 0.06), 0 2px 6px rgba(12, 21, 36, 0.06), 0 32px 70px -24px rgba(12, 21, 36, 0.45); /* folha, modal, balão */
   --nu-painel: #F9F3EC;              /* o painel creme DENTRO do cartão branco (= --nu-page) */
   --nu-painel-fio: #E6D9C6;          /* o fio do painel creme e o fio entre linhas de lista (= --nu-line-2) */
+  /* a linha do tempo (AssinaturaCobranca, o diário da tese, o "o que mudou"):
+     o ponto de hoje é cobalto com este halo; o ponto que já passou/vem depois é
+     o anel creme (--nu-botao-contorno) e o trilho é --nu-painel-fio */
+  --nu-tempo-halo: #DCE6FF;
+  --nu-tempo-ponto: var(--nu-blue);
 
   /* tabela calma: o cabeçalho quase branco, o fio das linhas */
   --nu-tabela-cabeca: #FBF7F2;

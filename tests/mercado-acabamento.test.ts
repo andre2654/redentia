@@ -14,12 +14,12 @@ import { existsSync, readFileSync } from 'node:fs'
 
 const ler = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
-test('o fecho das páginas de mercado é o painel azul com o corte pela classe global', () => {
+test('o fecho das páginas de mercado é o cartão branco com o botão azul (identidade nova)', () => {
   const fecho = ler('app/components/ranking/MercadoFecho.vue')
-  assert.match(fecho, /class="mfe__corte nu-corte-fundo"/)
-  assert.match(fecho, /var\(--nu-grad-cobalto\)/)
-  // o componente não reposiciona o corte: quem manda é .nu-corte-fundo
-  assert.doesNotMatch(fecho, /\.mfe__corte \{[^}]*(right|bottom|left|top|transform)\s*:/)
+  // 07/12/2026: o painel cobalto com o corte virou o cartão branco do canvas
+  assert.match(fecho, /class="mfe__cartao nu-cartao-b"/)
+  assert.match(fecho, /<NuBotaoSeta [^>]*tamanho="m"/)
+  assert.doesNotMatch(fecho, /--nu-grad-cobalto|MarcaCorte|variante="creme"/)
   // os rankings saíram em 07/12/2026: o desenho novo (R1Rankings) termina nos rankings irmãos
   for (const p of ['app/pages/setor/index.vue', 'app/pages/setor/[slug].vue', 'app/pages/tesouro/index.vue', 'app/pages/tesouro/[slug].vue']) {
     const src = ler(p)

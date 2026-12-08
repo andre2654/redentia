@@ -276,7 +276,7 @@ defineExpose({ aviseMe })
 .agl__dia-titulo { font-size: 14.5px; font-weight: var(--nu-w-forte); color: var(--nu-ink); }
 .agl__selo {
   display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: var(--nu-r-pill);
-  background: #E4ECFF; color: #1D4ED8; font-size: 12px; font-weight: var(--nu-w-forte);
+  background: #E4ECFF; color: var(--nu-blue-text); font-size: 12px; font-weight: var(--nu-w-forte);
 }
 .agl__ver {
   display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: none; border-radius: 6px;
@@ -289,7 +289,7 @@ defineExpose({ aviseMe })
 .agl__linha--fora, .agl__linha--fechada { display: none; }
 .agl__linha td { height: 48px; padding: 0 7px; border-top: 1px solid var(--nu-band); vertical-align: middle; transition: background-color var(--nu-dur-media) var(--nu-ease-cor); }
 .agl__linha--primeira td { border-top: 0; }
-.agl__linha:hover td { background: #FCFAF6; }
+.agl__linha:hover td { background: var(--nu-tabela-cabeca); }
 .agl__ativo { padding-left: 20px !important; }
 .agl__papel { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .agl__logo { flex: none; }

@@ -291,8 +291,21 @@ a:hover { color: inherit; }
 .nu-secao__dek { margin: 0; max-width: 720px; color: var(--nu-gray); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.6; }
 .nu-secao__h3 { margin: 12px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
 /* o "Ver as 48 ações ›": azul, 600, 15px, um chevron */
-.nu-secao__mais { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; color: var(--nu-blue-text); font-size: 15px; font-weight: var(--nu-w-medio); white-space: nowrap; }
+.nu-secao__mais { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; color: var(--nu-blue-text); font-size: 15px; font-weight: var(--nu-w-medio); white-space: nowrap; }
 .nu-secao__mais:hover { color: var(--nu-blue-hover); text-decoration: underline; text-underline-offset: 3px; }
+/* o chevron mora na classe (07/12/2026): ninguém escreve o <svg> à mão. Num
+   botão que abre e fecha (aria-expanded), ele aponta para baixo e vira. */
+.nu-secao__mais::after {
+  content: ''; flex: none; width: 16px; height: 16px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 7l5 5-5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 7l5 5-5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform var(--nu-dur-media) var(--nu-ease-saida);
+}
+.nu-secao__mais:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; border-radius: 6px; }
+.nu-secao__mais[aria-expanded]::after { transform: rotate(90deg); }
+.nu-secao__mais[aria-expanded="true"]::after { transform: rotate(-90deg); }
+@media (hover: hover) { .nu-secao__mais:not([aria-expanded]):hover::after { transform: translateX(2px); } }
+@media (prefers-reduced-motion: reduce) { .nu-secao__mais::after { transition: none; } }
 
 /* A tabela calma: dentro de um .nu-cartao-b com overflow hidden. Cabeçalho de
    44px quase branco, 13px 600 cinza; linhas de 56 a 64px, fio creme entre
@@ -320,6 +333,12 @@ a:hover { color: inherit; }
 .nu-campo:hover { border-color: var(--nu-borda-campo-hover); }
 .nu-campo:focus { outline-color: var(--nu-blue); outline-offset: 1px; border-color: var(--nu-blue); }
 .nu-campo[aria-invalid="true"] { border-color: var(--nu-red); }
+/* O código de 6 dígitos num campo só (o que chega por e-mail nas capturas da
+   calculadora e da newsletter): os números largos, tabulares e espaçados; o
+   placeholder segue no texto normal. As seis casas separadas do login e do
+   quiz são do LoginCodigo (outra peça: o número pousa em cada casa). */
+.nu-campo--codigo { font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; letter-spacing: .28em; }
+.nu-campo--codigo::placeholder { letter-spacing: normal; font-weight: var(--nu-w-texto); }
 
 /* O selo pequeno do canvas ("Ilustração", "Bazin"): pílula de 26px, 13px 600. */
 .nu-pilula { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: var(--nu-r-pill); background: var(--nu-ink); color: var(--nu-white); font-size: 13px; font-weight: var(--nu-w-medio); white-space: nowrap; }
