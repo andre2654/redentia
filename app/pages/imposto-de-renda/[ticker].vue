@@ -100,13 +100,11 @@ if (data.value) {
         <p v-if="ir.proventos.nota">{{ ir.proventos.nota }}</p>
       </template>
       <div v-revelar class="ir-t__tabela">
-        <CalcTableCard
+        <NuTabelaCartao
           v-if="ir.proventos.linhas.length"
-          :columns="ir.proventos.colunas"
-          :rows="ir.proventos.linhas"
-          :accent-col="2"
-          tone="white"
-          cards-mobile
+          :colunas="ir.proventos.colunas.map((c, j, todas) => (todas.length === 3 && j === 1 ? { rotulo: c, celular: 2 } : { rotulo: c, num: j === todas.length - 1 }))"
+          :numeros="false"
+          :linhas="ir.proventos.linhas"
         />
         <p v-else class="ir-t__vazio">{{ ir.proventos.vazio }}</p>
       </div>
@@ -131,45 +129,26 @@ if (data.value) {
     </CalcSplit>
 
     <CalcBand :tone="linksTone" title="Continue a leitura.">
-      <div v-revelar="{ alvo: 'filhos' }" class="ir-t__links">
-        <NuxtLink :to="`/dividendos/${ticker}`" class="ir-t__link" :class="{ 'ir-t__link--white': linksTone === 'cream' }">
-          <h3>Dividendos de {{ ticker }}</h3>
-          <p>Histórico, datas e o dividend yield na página de proventos.</p>
-          <span class="ir-t__link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/imposto-renda" class="ir-t__link" :class="{ 'ir-t__link--white': linksTone === 'cream' }">
-          <h3>Calculadora de imposto de renda</h3>
-          <p>Swing trade, day trade, isenção de R$ 20 mil e o DARF 6015.</p>
-          <span class="ir-t__link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-        </NuxtLink>
-        <NuxtLink to="/jcp" class="ir-t__link" :class="{ 'ir-t__link--white': linksTone === 'cream' }">
-          <h3>Juros sobre capital próprio</h3>
-          <p>O que é JCP, a diferença para o dividendo e a retenção de 17,5% desde 2026.</p>
-          <span class="ir-t__link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-        </NuxtLink>
-        <NuxtLink :to="`/asset/${ticker}`" class="ir-t__link" :class="{ 'ir-t__link--white': linksTone === 'cream' }">
-          <h3>Página de {{ ticker }}</h3>
-          <p>Cotação, fundamentos e o histórico de proventos no ativo.</p>
-          <span class="ir-t__link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-        </NuxtLink>
-      </div>
-      <p class="ir-t__rodape">{{ ir.aviso }}</p>
+      <ul class="nu-grade-cartoes ir-t__links">
+        <li><NuCartaoLink :to="`/dividendos/${ticker}`" :titulo="`Dividendos de ${ticker}`" texto="Histórico, datas e o dividend yield na página de proventos." tag="h3" acao="Abrir" /></li>
+        <li><NuCartaoLink to="/calculadora/imposto-renda" titulo="Calculadora de imposto de renda" texto="Swing trade, day trade, isenção de R$ 20 mil e o DARF 6015." tag="h3" acao="Abrir" /></li>
+        <li><NuCartaoLink to="/jcp" titulo="Juros sobre capital próprio" texto="O que é JCP, a diferença para o dividendo e a retenção de 17,5% desde 2026." tag="h3" acao="Abrir" /></li>
+        <li><NuCartaoLink :to="`/asset/${ticker}`" :titulo="`Página de ${ticker}`" texto="Cotação, fundamentos e o histórico de proventos no ativo." tag="h3" acao="Abrir" /></li>
+      </ul>
     </CalcBand>
+    <NuPeMeta :fontes="[ir.aviso]" fim regua />
   </div>
 </template>
 
 <style scoped>
+/* segunda passada (08/12/2026): o aviso do topo é texto (sem caixa); a prosa alinha
+   com o título do CalcSplit; a tabela é o cartão da base (número à direita, presa no
+   celular); os links são o NuCartaoLink; o aviso do fim é o NuPeMeta, com respiro. */
 .ir-t { min-width: 0; }
-.ir-t__aviso {
-  display: block; width: fit-content; max-width: 100%; margin: 0;
-  padding: 10px 14px; border-radius: var(--nu-r-tag); background: var(--nu-azul-botao); box-shadow: inset 0 0 0 1px var(--nu-azul-botao-fio);
-  color: var(--nu-white); font-size: 14px; font-weight: var(--nu-w-medio); line-height: 1.45;
-}
-.ir-t__prose { max-width: 72ch; margin: clamp(24px, 3vw, 36px) auto 0; min-width: 0; }
-.ir-t__prose p {
-  margin: 0 0 16px; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto);
-  letter-spacing: var(--nu-ls-texto); line-height: 1.6; overflow-wrap: anywhere;
-}
+.ir-t__aviso { margin: 0; max-width: 640px; color: var(--nu-azul-apoio); font-size: 14px; font-weight: var(--nu-w-medio); line-height: 1.45; }
+.ir-t__prose { max-width: 72ch; margin: 24px auto 0; min-width: 0; }
+@media (min-width: 1024px) { .ir-t__prose { margin-top: 0; } }
+.ir-t__prose p { margin: 0 0 16px; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); line-height: 1.6; overflow-wrap: anywhere; }
 .ir-t__prose p:last-child { margin-bottom: 0; }
 .ir-t__prose a {
   color: var(--nu-blue-text); font-weight: var(--nu-w-medio); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px;
@@ -177,40 +156,8 @@ if (data.value) {
 }
 .ir-t__prose a:hover { text-decoration-color: currentColor; }
 .ir-t__tabela { margin-top: clamp(24px, 3vw, 36px); min-width: 0; }
-.ir-t__vazio {
-  max-width: 72ch; margin: 0 auto; color: var(--nu-gray-3); font-size: var(--nu-fs-lg);
-  font-weight: var(--nu-w-texto); line-height: 1.6; overflow-wrap: anywhere;
-}
-.ir-t__links {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 16px; margin-top: clamp(28px, 3vw, 40px); max-width: 1080px; margin-left: auto; margin-right: auto;
-}
-.ir-t__link {
-  /* repasse da identidade (07/12/2026): o cartão branco pequeno do canvas */
-  background: var(--nu-white); border-radius: var(--nu-r-cartao-p); padding: 20px 22px; box-shadow: var(--nu-cartao-sombra);
-  display: flex; flex-direction: column; gap: 8px; min-width: 0;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.ir-t__link--white { background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
-.ir-t__link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.ir-t__link:hover h3 { color: var(--nu-blue-text); }
-.ir-t__link:active { transform: scale(.995); }
-.ir-t__link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.ir-t__link h3 {
-  margin: 0; color: var(--nu-ink); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-forte);
-  letter-spacing: var(--nu-ls-titulo); overflow-wrap: anywhere;
-}
-.ir-t__link p { margin: 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5; }
-.ir-t__link-ir { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 12px; color: var(--nu-blue-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
-.ir-t__rodape {
-  max-width: 72ch; margin: clamp(20px, 3vw, 28px) auto 0; color: var(--nu-gray);
-  font-size: 13.5px; line-height: 1.5;
-}
-@media (max-width: 760px) {
-  .ir-t__link { padding: 20px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ir-t__link { transition: none; }
-  .ir-t__link:hover, .ir-t__link:active { transform: none; }
-}
+/* entre 641 e 760 rola com a data presa; no celular é linha de lista (o tipo desce para baixo do valor) */
+@media (min-width: 641px) and (max-width: 760px) { .ir-t__tabela :deep(.nu-tabela) :is(th, td) { white-space: nowrap; } }
+.ir-t__vazio { max-width: 72ch; margin: 0 auto; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); line-height: 1.6; overflow-wrap: anywhere; }
+.ir-t__links { max-width: 1080px; margin: clamp(28px, 3vw, 40px) auto 0; }
 </style>

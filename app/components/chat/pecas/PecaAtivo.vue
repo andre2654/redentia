@@ -236,7 +236,7 @@ const rotulo = computed(() => {
 /* a legenda embaixo do cartão (X1Chat, 07/12/2026): na base lisa do creme, que
    o fundo de rabiscos da conversa não deixa ler texto solto */
 .pat__legenda {
-  width: fit-content; max-width: 100%; margin: 0; padding: 3px 8px; border-radius: 10px; background: var(--nu-painel);
+  width: fit-content; max-width: 100%; margin: 0; padding: 3px 8px; border-radius: var(--nu-r-tag); background: var(--nu-painel);
   color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); line-height: 1.45; overflow-wrap: break-word;
 }
 /* no carrossel as legendas alinham entre si: a base ocupa a célula inteira */

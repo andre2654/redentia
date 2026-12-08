@@ -174,14 +174,13 @@ definePageMeta({ azul: true })
         <template #dek>
           <p>Clique em um cenário típico do investidor brasileiro e a calculadora carrega já preenchida com vendas, lucro e tipo de operação.</p>
         </template>
-        <div class="ir__scenarios">
-          <NuxtLink v-for="s in popularScenarios" :key="s.label" :to="s.to" class="ir__scenario">
-            <span class="ir__scenario-label">{{ s.label }}</span>
-            <span class="ir__scenario-sub">{{ s.sub }}</span>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes nu-grade-cartoes--p ir__grade">
+          <li v-for="s in popularScenarios" :key="s.label">
+            <NuCartaoLink :to="s.to" :titulo="s.label" :texto="s.sub" tamanho="p" />
+          </li>
+        </ul>
       </CalcBand>
-      <div class="cpa-sanfonas">
+      <div class="cpa-sanfonas csf-lista">
       <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
       <CalcSplit sanfona>
         <template #title>Simulador de IR sobre ações grátis e online</template>
@@ -340,7 +339,7 @@ definePageMeta({ azul: true })
       <CalcPerguntas :items="faqItems">
         <template #titulo>Perguntas Frequentes sobre IR de Ações</template>
       </CalcPerguntas>
-      <div class="cpa-sanfonas">
+      <div class="cpa-sanfonas csf-lista">
       <!-- ============ Evite estes erros (texto verbatim) ============ -->
       <CalcBand sanfona title="Evite Estes Erros">
         <div class="ir__tiles ir__tiles--duo">
@@ -356,40 +355,16 @@ definePageMeta({ azul: true })
         <template #dek>
           <p>Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p>
         </template>
-        <div class="ir__grid-cards">
-          <NuxtLink v-for="r in relatedRankings" :key="r.to" :to="r.to" class="ir__card-link">
-            <h3 class="ir__card-link-title">{{ r.title }}</h3>
-            <p class="ir__card-p">{{ r.sub }}</p>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes ir__grade">
+          <li v-for="r in relatedRankings" :key="r.to"><NuCartaoLink :to="r.to" :titulo="r.title" :texto="r.sub" tag="h3" /></li>
+        </ul>
       </CalcBand>
       <CalcBand secao class="cpa-fim" title="Outras Ferramentas">
-        <div class="ir__grid-cards">
-          <NuxtLink to="/calculadora/acoes" class="ir__card-link">
-            <h3 class="ir__card-link-title">Simulador de Ações</h3>
-            <p class="ir__card-p">Simule investimentos em ações</p>
-          </NuxtLink>
-          <NuxtLink to="/calculadora/preco-teto" class="ir__card-link">
-            <h3 class="ir__card-link-title">Preço Teto</h3>
-            <p class="ir__card-p">Descubra se ação está barata</p>
-          </NuxtLink>
-          <NuxtLink to="/calculadora/ir-dividendos-jcp" class="ir__card-link">
-            <h3 class="ir__card-link-title">IR sobre dividendos e JCP</h3>
-            <p class="ir__card-p">Líquido do dividendo e do JCP no mês</p>
-          </NuxtLink>
-        </div>
-
-        <aside class="ir__eeat">
-          <p class="ir__eeat-title">Conteúdo revisado pela equipe de análise da Aportou</p>
-          <p class="ir__eeat-p">
-            Cálculos baseados nas regras vigentes da Receita Federal do Brasil para tributação de ganhos em renda variável (Lei 11.033/2004 e IN RFB 1.585/2015): swing trade com alíquota de 15% e isenção de R$ 20 mil/mês em vendas, day trade com alíquota de 20% sem isenção, vencimento do DARF no último dia útil do mês subsequente.
-          </p>
-          <p class="ir__eeat-small">
-            Fontes: <a href="https://www.gov.br/receitafederal" target="_blank" rel="noopener nofollow" class="ir__link">Receita Federal do Brasil</a>,
-            <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow" class="ir__link">B3 (Brasil, Bolsa, Balcão)</a>,
-            <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033.htm" target="_blank" rel="noopener nofollow" class="ir__link">Lei 11.033/2004</a>.
-          </p>
-        </aside>
+        <ul class="nu-grade-cartoes ir__grade">
+          <li><NuCartaoLink to="/calculadora/acoes" titulo="Simulador de Ações" texto="Simule investimentos em ações" tag="h3" /></li>
+          <li><NuCartaoLink to="/calculadora/preco-teto" titulo="Preço Teto" texto="Descubra se ação está barata" tag="h3" /></li>
+          <li><NuCartaoLink to="/calculadora/ir-dividendos-jcp" titulo="IR sobre dividendos e JCP" texto="Líquido do dividendo e do JCP no mês" tag="h3" /></li>
+        </ul>
       </CalcBand>
       <NuVejaTambem class="cpa-fim" :links="veja" />
     <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
@@ -401,23 +376,21 @@ definePageMeta({ azul: true })
         :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
       />
 
-      <!-- o pé: o eyebrow antigo, os chips e a data (texto de sempre) -->
+      <!-- o pé (segunda passada, 08/12/2026): fio, a metodologia e a data; os chips saíram -->
       <footer class="cpa-pe">
-        <CalcMetaStrip
-          label="Calculadora · IR sobre Ações"
-          :chips="['100% gratuito', 'Cálculo instantâneo', 'DARF pronto (6015)', 'Compensa prejuízos']"
-          :updated="lastUpdatedText"
-        />
+        <CalcMetaStrip :updated="lastUpdatedText">
+          <span class="calc-pe-linha calc-pe-linha--forte">Conteúdo revisado pela equipe de análise da Aportou</span>
+          <span class="calc-pe-linha">Cálculos baseados nas regras vigentes da Receita Federal do Brasil para tributação de ganhos em renda variável (Lei 11.033/2004 e IN RFB 1.585/2015): swing trade com alíquota de 15% e isenção de R$ 20 mil/mês em vendas, day trade com alíquota de 20% sem isenção, vencimento do DARF no último dia útil do mês subsequente.</span>
+          <span class="calc-pe-linha">Fontes: <a href="https://www.gov.br/receitafederal" target="_blank" rel="noopener nofollow">Receita Federal do Brasil</a>,
+            <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow">B3 (Brasil, Bolsa, Balcão)</a>,
+            <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033.htm" target="_blank" rel="noopener nofollow">Lei 11.033/2004</a>.</span>
+        </CalcMetaStrip>
       </footer>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* ——— tipografia compartilhada ——— */
-.ir__h4 { margin: 0 0 8px; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
-/* robustez (11/11/2026): título de cartão que não é link fica em carvão (azul é o que se clica ou se mexe) */
-.ir__h4--accent { color: var(--nu-ink); }
 .ir__h4--negative { color: var(--nu-red-text); }
 .ir__link { text-decoration: underline; }
 .ir__link:hover { color: var(--nu-blue-text); }
@@ -432,75 +405,34 @@ definePageMeta({ azul: true })
 
 /* ——— sub-heading dentro da coluna esquerda do split ——— */
 .ir__sub { margin: clamp(24px, 3vw, 34px) 0 0; color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: -.3px; }
-
-/* ——— corpo de banda centrada (card 1080 do design) ——— */
-.ir__band-body { margin-top: clamp(30px, 4vw, 48px); }
-
-/* ——— cenários populares ——— */
-.ir__scenarios {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 10px; margin-top: clamp(24px, 3.5vw, 36px);
-}
-.ir__scenario {
-  background: var(--nu-white); box-shadow: var(--nu-shadow-branco); border-radius: var(--nu-r-tile); padding: 16px 18px;
-  display: flex; flex-direction: column; gap: 3px;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.ir__scenario:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.ir__scenario:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-.ir__scenario:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.ir__scenario-label { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: -.1px; }
-.ir__scenario-sub { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
-
-/* ——— tiles (grid de cards pequenos, mesma família do hub) ——— */
-.ir__tiles {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px; margin-top: clamp(30px, 4vw, 48px);
-  max-width: 1080px; margin-left: auto; margin-right: auto;
-}
-.ir__tiles--two {
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-  max-width: none; margin-top: 0;
-}
 .ir__tiles--duo {
   grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
   gap: 18px;
 }
-.ir__tile { background: var(--nu-cream); border-radius: var(--nu-r-panel); padding: 24px; }
-.cbd--cream .ir__tile { background: var(--nu-white); }
-.csp--cream .ir__tile { background: var(--nu-white); }
 .ir__tile--danger { background: var(--nu-red-tint); }
 .ir__tile-title { margin: 0 0 8px; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
-.ir__card-p { margin: 6px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
-.ir__list { margin: 8px 0 0; padding-left: 18px; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.7; }
-.ir__list :deep(strong), .ir__list strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
 .ir__note {
   margin: 22px auto 0; max-width: 680px; text-align: center;
   color: var(--nu-gray-2); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.6;
 }
 
-/* ——— cards-link (rankings / outras ferramentas) ——— */
-.ir__grid-cards {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 16px; margin-top: clamp(30px, 4vw, 48px);
-  max-width: 980px; margin-left: auto; margin-right: auto;
-}
-.ir__card-link {
-  background: var(--nu-white); box-shadow: var(--nu-shadow-branco); border-radius: var(--nu-r-panel); padding: 26px;
-  display: flex; flex-direction: column; gap: 6px;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.ir__card-link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.ir__card-link:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-.ir__card-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.ir__card-link-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
-
-/* ——— pills / E-E-A-T / CTA ——— */
-.ir__eeat {
-  background: var(--nu-white); border-radius: var(--nu-r-card-lg);
-  padding: clamp(24px, 3vw, 36px); margin: clamp(44px, 6vw, 72px) auto 0; max-width: 980px;
-}
-.ir__eeat-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
-.ir__eeat-p { margin: 10px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.65; }
-.ir__eeat-small { margin: 12px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
+/* ——— segunda passada (08/12/2026): o corpo nas peças da base ———
+   Cartões de link: NuCartaoLink na .nu-grade-cartoes. Blocos dentro das
+   sanfonas: o painel creme (nada de cartão dentro do cartão). Cenários e
+   exemplos à vista: o cartão branco com o H3 dentro. A metodologia desceu ao pé. */
+.ir__grade { margin-top: var(--nu-respiro-titulo); }
+.ir__band-body { margin-top: var(--nu-respiro-titulo); }
+.ir__h4 { margin: 0 0 6px; color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.35; }
+.ir__h4--accent { color: var(--nu-ink); }
+.ir__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: var(--nu-respiro-titulo); }
+.ir__tiles--two { margin-top: 0; }
+.ir__tile { padding: 20px 22px; background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.ir__card-p { margin: 4px 0 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; }
+.ir__list { margin: 8px 0 0; padding-left: 18px; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.65; }
+.ir__list strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
+.ir__ex-card .ir__list + .ir__result-box { margin-top: 16px; }
+.calc-pe-linha { display: block; }
+.calc-pe-linha + .calc-pe-linha { margin-top: 4px; }
+.calc-pe-linha--forte { color: var(--nu-gray-3); font-weight: var(--nu-w-medio); }
+@media (max-width: 640px) { .ir__tiles { grid-template-columns: minmax(0, 1fr); } }
 </style>

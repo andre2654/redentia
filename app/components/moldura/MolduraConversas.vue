@@ -57,7 +57,7 @@ function naConversa(id: string | null) {
 .mcs__nova:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 0; }
 .mcs__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .mcs__item {
-  display: block; width: 100%; padding: 6px 8px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; text-align: left;
+  display: block; width: 100%; padding: 6px 8px; border: 0; border-radius: var(--nu-r-chip); background: transparent; cursor: pointer; text-align: left;
   font: inherit; font-size: 13px; line-height: 1.35; color: var(--nu-lateral-texto);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor);

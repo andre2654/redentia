@@ -18,45 +18,45 @@ const itens = computed(() => props.cartoes
     valor: c.value,
     frase: fraseDoIndicador(c.label, c.value, { unidade: fundo.value ? 'cota' : 'ação', preco: props.a.hero.priceFmt, renda12: props.a.dividends?.sum12 ?? null, fundo: fundo.value }),
   })))
-const leitura = computed(() => (props.a.dataDate ? `Últimos 12 meses, leitura de ${dataDoProvento(props.a.dataDate)}` : 'Últimos 12 meses'))
+/** colunas pelo total: 3 → 3, 5 → 5, 6 → 3, 9 ou 10 → 5, o resto em 4 */
+const colunas = computed(() => {
+  const n = itens.value.length
+  if (n <= 3) return Math.max(n, 1)
+  if (n === 5 || n === 9 || n === 10) return 5
+  if (n === 6) return 3
+  return 4
+})
+// cripto mostra 24 horas, 7 e 30 dias: a nota não promete "últimos 12 meses"
+const leitura = computed(() => {
+  const dia = props.a.dataDate ? dataDoProvento(props.a.dataDate) : null
+  if (props.a.kind === 'crypto') return dia ? `Leitura de ${dia}` : ''
+  return dia ? `Últimos 12 meses, leitura de ${dia}` : 'Últimos 12 meses'
+})
 </script>
 
 <template>
   <section v-if="itens.length" id="indicadores-grade" v-contexto-chat="{ id: `fundamentos:${t}`, tipo: 'grafico', rotulo: rotuloComSobre('Fundamentos', t) }" class="aig">
-    <div class="aig__cab">
-      <div class="aig__tit">
-        <p class="aig__eyebrow">Indicadores</p>
-        <h2 class="aig__h2">Indicadores da {{ t }}</h2>
+    <div class="nu-secao__cabeca">
+      <div>
+        <p class="nu-secao__rotulo nu-secao__rotulo--cinza">Indicadores</p>
+        <h2 class="nu-secao__titulo">Indicadores da {{ t }}</h2>
       </div>
-      <p class="aig__nota">{{ leitura }}</p>
+      <p v-if="leitura" class="aig__nota">{{ leitura }}</p>
     </div>
-    <dl class="aig__grade">
-      <div v-for="i in itens" :key="i.rotulo" class="aig__cartao">
-        <dt>{{ i.rotulo }}</dt>
-        <dd class="aig__valor">{{ i.valor }}</dd>
-        <dd v-if="i.frase" class="aig__frase">{{ i.frase }}</dd>
-      </div>
+    <dl class="aig__grade" :style="{ '--aig-n': colunas }">
+      <AtivoIndicadorCartao v-for="i in itens" :key="i.rotulo" :rotulo="i.rotulo" :valor="i.valor" :frase="i.frase" dl />
     </dl>
   </section>
 </template>
 
 <style scoped>
-.aig__cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; }
-.aig__tit { display: flex; flex-direction: column; gap: 10px; }
-.aig__eyebrow { margin: 0; font-size: 14px; font-weight: var(--nu-w-medio); color: var(--nu-placeholder); }
-.aig__h2 { margin: 0; font-size: 30px; font-weight: var(--nu-w-texto); letter-spacing: -0.03em; line-height: 1.15; color: var(--nu-ink); }
-.aig__nota { margin: 0; padding-bottom: 4px; font-size: 14px; color: var(--nu-placeholder); }
-.aig__grade { margin: 26px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.aig__cartao { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px 20px; border-radius: 18px; background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); min-width: 0; }
-.aig__cartao dt { font-size: 14px; color: var(--nu-gray); }
-.aig__valor { margin: 0; font-size: 28px; font-weight: var(--nu-w-texto); letter-spacing: -0.03em; line-height: 1.1; color: var(--nu-ink); font-variant-numeric: tabular-nums; }
-.aig__frase { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--nu-gray); }
+/* segunda passada (08/12/2026): o cabeçalho e o título são os da base; o
+   cartão é o AtivoIndicadorCartao (o mesmo da sanfona "Os números da empresa");
+   as colunas seguem o total, para não sobrar órfão (6 → 3, 9 ou 10 → 5). */
+.aig__nota { margin: 0; padding-bottom: 4px; font-size: 14px; color: var(--nu-gray); }
+.aig__grade { margin: 0; display: grid; grid-template-columns: repeat(var(--aig-n, 4), minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 1023px) {
-  .aig__h2 { font-size: 26px; }
   .aig__nota { font-size: 13px; }
-  .aig__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
-  .aig__cartao { padding: 14px 14px 16px; border-radius: 16px; }
-  .aig__valor { font-size: 22px; }
-  .aig__frase { font-size: 12.5px; }
+  .aig__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>

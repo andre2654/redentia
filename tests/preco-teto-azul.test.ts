@@ -50,8 +50,10 @@ test('a página guarda o que o Google lê: title, H1 e o "Ver as 48" fechado no 
   const pagina = readFileSync(new URL('../app/pages/calculadora/preco-teto/index.vue', import.meta.url), 'utf8')
   assert.match(pagina, /title: 'Calculadora de Preço Teto 2026 - Grátis'/)
   assert.match(pagina, /<h1 class="ptz__h1 nu-t4-in">\n\s*Calculadora de Preço Teto e Preço Justo:\n\s*<em>Graham, Bazin, P\/L e VPA\.<\/em>/)
-  assert.match(pagina, /<details ref="listaRef" class="ptz__mais"/)
-  assert.match(pagina, /ACOES_BUSCADAS\.slice\(VISIVEIS\)/)
+  // segunda passada (08/12/2026): a tabela de verdade (NuTabelaCartao); as 48 linhas
+  // saem no HTML, as que passam de VISIVEIS escondidas (v-show), com um "Ver as 48" só
+  assert.match(pagina, /<NuTabelaCartao[\s\S]*?:visiveis="VISIVEIS" :total="ACOES_BUSCADAS\.length"/)
+  assert.match(pagina, /v-for="\(t, i\) in ACOES_BUSCADAS" v-show="!escondida\(i\)"/)
   assert.match(pagina, /definePageMeta\(\{ azul: true \}\)/)
   // a conta é a de sempre: computeAll do utils/preco-teto.ts
   assert.match(pagina, /computeAll\(\{/)

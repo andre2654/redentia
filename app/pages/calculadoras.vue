@@ -45,7 +45,7 @@ const calculators = [
   {
     to: '/calculadora/aposentadoria',
     icon: ['M6 3h12M6 21h12', 'M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9', 'M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9'],
-    eyebrow: 'Long-term',
+    eyebrow: 'Longo prazo',
     title: 'Aposentadoria',
     body: 'Calcule quanto investir pra se aposentar. Considera INSS, inflação, expectativa de vida e a regra dos 4%.',
     cta: 'Planejar aposentadoria',
@@ -69,7 +69,7 @@ const calculators = [
   {
     to: '/calculadora/acoes',
     icon: ['M3 17l5.5-5.5 4 3.5L20 7.5', 'M15 7h5.5v5.5', 'M3 21h18'],
-    eyebrow: 'Backtest',
+    eyebrow: 'Histórico real',
     // nome da ferramenta = title/H1 dela (bloco DONO DO CLUSTER em calculadora/acoes.vue)
     title: 'Simulador de Ações e Dividendos',
     body: 'Quanto teria ganho investindo em ações específicas? Análise com dados históricos reais e dividendos reinvestidos.',
@@ -78,7 +78,7 @@ const calculators = [
   {
     to: '/calculadora/preco-teto',
     icon: ['M4 20V10M10 20V4M16 20v-7M21 20H3', 'M14 7h7'],
-    eyebrow: 'Valuation',
+    eyebrow: 'Preço justo',
     title: 'Preço Teto',
     body: 'Calcule o preço justo de ações usando Graham, Bazin, P/L setorial e valor patrimonial. Saiba se está barata ou cara.',
     cta: 'Usar calculadora',
@@ -277,7 +277,6 @@ definePageMeta({ azul: true })
       <NuSectionHeading eyebrow="Boas práticas">Como tirar mais dessas ferramentas</NuSectionHeading>
       <div class="chb__tips">
         <article v-for="tip in tips" :key="tip.title" class="chb__tip">
-          <NuSelo tom="azul" tamanho="p" class="chb__tip-tag">Dica</NuSelo>
           <h3 class="chb__h3">{{ tip.title }}</h3>
           <p class="chb__p">{{ tip.body }}</p>
         </article>
@@ -339,7 +338,7 @@ section.chb__azul.naz { padding-bottom: 120px; }
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
   animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both; animation-delay: calc(var(--i, 0) * var(--nu-passo-cascata));
 }
-.chb__card:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(17, 24, 39, .08), 0 18px 40px -18px rgba(12, 21, 36, .26); color: var(--nu-ink); }
+.chb__card:hover { transform: translateY(-2px); box-shadow: var(--nu-cartao-sombra-hover); color: var(--nu-ink); }
 .chb__card:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
 .chb__card:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
 .chb__card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
@@ -384,7 +383,6 @@ section.chb__azul.naz { padding-bottom: 120px; }
   background: var(--nu-white); border-radius: var(--nu-r-cartao-p); padding: 20px 22px;
   box-shadow: var(--nu-cartao-sombra);
 }
-.chb__tip-tag { margin-bottom: 12px; }
 
 /* qual calculadora usar: as linhas dentro do cartão branco, com o fio de dentro */
 .chb__guides {
@@ -403,7 +401,7 @@ section.chb__azul.naz { padding-bottom: 120px; }
   display: flex; align-items: flex-start; gap: 10px;
   color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.45;
 }
-.chb__check { flex: none; margin-top: 2px; color: var(--nu-green-text); }
+.chb__check { flex: none; margin-top: 2px; color: var(--nu-blue-text); }
 
 /* ——— o convite do fim: o cartão branco, texto à esquerda, o botão azul à direita ——— */
 .chb__cta {

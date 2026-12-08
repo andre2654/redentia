@@ -30,7 +30,7 @@ const id = useId()
 <template>
   <section class="rco" :aria-labelledby="id">
     <div class="rco__texto">
-      <h2 :id="id" class="rco__titulo">{{ titulo }}</h2>
+      <h2 :id="id" class="nu-secao__titulo rco__titulo">{{ titulo }}</h2>
       <p class="rco__intro">{{ intro }}</p>
       <p v-if="nota" class="rco__nota" role="note">{{ nota }}</p>
       <dl v-if="itens.length" class="rco__lista">
@@ -41,7 +41,7 @@ const id = useId()
       </dl>
       <p v-if="fecho" class="rco__fecho">{{ fecho }}</p>
     </div>
-    <figure v-if="conta || legenda" class="rco__conta">
+    <figure v-if="conta || legenda" class="nu-cartao-b rco__conta">
       <template v-if="conta">
         <span class="rco__conta-rotulo">A conta</span>
         <div class="rco__fracao">
@@ -49,7 +49,7 @@ const id = useId()
           <span class="rco__igual">=</span><span class="rco__resultado">{{ conta.resultado }}</span>
         </div>
         <p v-if="formula" class="rco__formula">{{ formula }}</p>
-        <div class="rco__exemplo"><strong>{{ conta.exemplo.conta }}</strong> {{ conta.exemplo.texto }}</div>
+        <div class="nu-painel rco__exemplo"><strong>{{ conta.exemplo.conta }}</strong> {{ conta.exemplo.texto }}</div>
       </template>
       <span v-else class="rco__conta-rotulo">O 1º de hoje</span>
       <figcaption v-if="legenda" class="rco__legenda" :class="{ 'rco__legenda--so': !conta }">
@@ -63,35 +63,34 @@ const id = useId()
 <style scoped>
 .rco { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 64px; align-items: start; }
 .rco__texto { max-width: 580px; min-width: 0; }
-.rco__titulo { margin: 0; font-size: 26px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.2; color: var(--nu-ink); }
-.rco__intro { margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: var(--nu-gray); text-wrap: pretty; }
+.rco__intro { margin: 12px 0 0; font-size: var(--nu-fs-secao-dek); line-height: 1.6; color: var(--nu-gray); text-wrap: pretty; }
 .rco__nota { margin: 12px 0 0; font-size: 15px; line-height: 1.5; font-weight: var(--nu-w-forte); color: var(--nu-ink); }
 .rco__lista { margin: 24px 0 0; }
-.rco__item { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-top: 1px solid var(--nu-line-2); }
+.rco__item { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-top: 1px solid var(--nu-cartao-fio); }
 .rco__item dt { font-size: 15.5px; font-weight: var(--nu-w-forte); color: var(--nu-ink); }
 .rco__item dd { margin: 0; font-size: 15.5px; line-height: 1.6; color: var(--nu-gray); }
 .rco__fecho { margin: 20px 0 0; font-size: 15.5px; line-height: 1.6; color: var(--nu-gray); }
-.rco__conta { margin: 6px 0 0; padding: 28px 28px 24px; background: var(--nu-white); border-radius: var(--nu-r-cartao-m); box-shadow: var(--nu-cartao-sombra); }
-.rco__conta-rotulo { font-size: 13.5px; font-weight: var(--nu-w-forte); color: var(--nu-gray); }
+.rco__conta { margin: 6px 0 0; padding: 28px; }
+.rco__conta-rotulo { font-size: 14px; font-weight: var(--nu-w-medio); color: var(--nu-gray); }
 .rco__fracao { margin-top: 16px; display: flex; align-items: center; gap: 14px; font-size: 19px; font-weight: var(--nu-w-texto); letter-spacing: -0.02em; color: var(--nu-ink); }
 .rco__partes { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 1; min-width: 0; text-align: center; }
 .rco__traco { display: block; width: 100%; height: 2px; background: var(--nu-ink); }
 .rco__igual { color: var(--nu-gray); }
 .rco__resultado { font-size: 30px; letter-spacing: -0.035em; white-space: nowrap; }
 .rco__formula { margin: 14px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--nu-gray); }
-.rco__exemplo { margin-top: 24px; padding: 16px 18px; border-radius: 16px; background: var(--nu-page); font-size: 15px; line-height: 1.55; color: var(--nu-gray); }
+.rco__exemplo { margin-top: 24px; padding: 16px 20px; font-size: 15px; line-height: 1.55; color: var(--nu-gray); }
 .rco__exemplo strong, .rco__legenda strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
-.rco__legenda { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--nu-band); display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.5; color: var(--nu-gray); }
+.rco__legenda { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--nu-cartao-fio); display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.5; color: var(--nu-gray); }
 .rco__legenda--so { border-top: 0; padding-top: 0; margin-top: 14px; }
-.rco__logo { flex: none; box-shadow: 0 0 0 1px rgba(17, 24, 39, .08); }
+.rco__logo { flex: none; }
 
 @media (max-width: 1023px) {
   .rco { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .rco__texto { display: contents; }
-  .rco__titulo { order: 1; font-size: 22px; }
+  .rco__titulo { order: 1; }
   .rco__intro { order: 2; margin-top: -8px; }
   .rco__nota { order: 3; margin-top: 0; }
-  .rco__conta { order: 4; margin: 0; padding: 22px 20px 20px; }
+  .rco__conta { order: 4; margin: 0; padding: 20px; }
   .rco__lista { order: 5; margin-top: 0; }
   .rco__fecho { order: 6; margin-top: 0; }
   .rco__item { grid-template-columns: minmax(0, 1fr); gap: 2px; }

@@ -30,14 +30,18 @@ test('o fecho das páginas de mercado é o cartão branco com o botão azul (ide
 
 test('os filtros das páginas de mercado usam o mesmo trilho', () => {
   const trilho = ler('app/components/nu/NuTrilho.vue')
-  assert.match(trilho, /--ntr-h: 44px/) // alvo de toque do contrato (no tamanho p o toque também chega a 44px)
-  assert.match(trilho, /--ntr-pilula: var\(--nu-ink\)/) // a escolhida em pílula carvão
+  assert.match(trilho, /--ntr-h: 36px/) // alvo de toque do contrato (no tamanho p o toque também chega a 44px)
+  assert.match(trilho, /--ntr-pilula: var\(--nu-white\)/) // a escolhida branca sobre o trilho creme (C5Calc, segunda passada)
   // a cópia local saiu: uma peça só para a mesma função
   assert.equal(existsSync(new URL('../app/components/ranking/MercadoTrilho.vue', import.meta.url)), false)
-  for (const p of ['app/pages/rankings/index.vue', 'app/pages/tesouro/index.vue', 'app/pages/noticias.vue', 'app/components/ranking/RankTypeTabs.vue', 'app/components/teses/TesesGrade.vue']) {
+  for (const p of ['app/pages/noticias.vue', 'app/components/teses/TesesGrade.vue']) {
     const src = ler(p)
     assert.match(src, /<NuTrilho\b/, p)
     assert.doesNotMatch(src, /<NuFilterPills\b/, p)
+  }
+  // filtrar uma lista é a pílula da base (NuFiltro, segunda passada): o tipo do ranking e a classe do hub
+  for (const p of ['app/pages/rankings/index.vue', 'app/pages/tesouro/index.vue', 'app/components/ranking/RankTypeTabs.vue', 'app/components/ranking/RankSeletor.vue']) {
+    assert.match(ler(p), /<NuFiltro\b/, p)
   }
 })
 
@@ -46,16 +50,21 @@ test('a tabela do ranking põe a métrica principal logo depois do ativo, sem pe
   assert.match(tabela, /primary\?: RankingColumnKey/)
   const cab = tabela.slice(tabela.indexOf('<thead>'), tabela.indexOf('</thead>'))
   assert.ok(cab.indexOf('rkt__th--asset') < cab.indexOf('rkt__th--main'), 'ativo antes da principal')
+  // a variação é texto colorido da .nu-tabela, nunca selo cheio (segunda passada)
+  assert.doesNotMatch(tabela, /<NuSelo/)
+  assert.match(tabela, /nu-tabela__var--/)
   assert.ok(cab.indexOf('rkt__th--main') < cab.indexOf('>Cotação<'), 'principal antes da cotação')
   assert.match(tabela, /demais = computed\(\(\) => defs\.value\.filter\(\(c\) => c\.key !== principal\.value\?\.key\)\)/)
   assert.match(ler('app/pages/ranking/[slug].vue'), /:primary="meta\.primaryMetric"/)
 })
 
-test('o cartão da /teses usa os selos da tela de tese e só mostra o que a lista traz', () => {
+test('o cartão da /teses: convicção e retorno em texto, papéis no NuTicker, só o que a lista traz', () => {
   const grade = ler('app/components/teses/TesesGrade.vue')
-  assert.match(grade, /<NuSelo v-if="t\.conviccao != null" tom="azul">Convicção \{\{ t\.conviccao \}\} de 100<\/NuSelo>/)
-  assert.match(grade, /<NuSelo v-if="extras\[t\.slug\]\?\.retorno"/)
-  assert.match(grade, /<NuSelo v-if="extras\[t\.slug\]\?\.ativos" tom="carvao">/)
+  // segunda passada (08/12/2026): um chip só no site; o cartão leva a meta em texto e os papéis no NuTicker
+  assert.match(grade, /<span v-if="t\.conviccao != null">Convicção <b>\{\{ t\.conviccao \}\} de 100<\/b><\/span>/)
+  assert.match(grade, /<span v-if="extras\[t\.slug\]\?\.retorno"/)
+  assert.match(grade, /<span v-if="extras\[t\.slug\]\?\.ativos" class="tgr__ativos">/)
+  assert.match(grade, /<NuTicker v-for="\(tk, k\) in t\.tickers\.slice\(0, QUANTOS_PAPEIS\)"/)
   // a capa só entra quando a tese tem imagem
   assert.match(grade, /<span v-if="t\.capa && !falhouImagem\[t\.slug\]" class="tgr__capa">/)
   assert.match(grade, /Abrir tese</)

@@ -89,7 +89,7 @@ const chip = computed(() => {
 /* o céu cobalto do Q1QuizDepois: o título grande e, embaixo, espaço para o cartão subir */
 .abv {
   position: relative; overflow: hidden;
-  padding: clamp(40px, 5vw, 56px) max(clamp(20px, 5.5vw, 80px), calc((100% - 1240px) / 2)) clamp(64px, 8vw, 96px);
+  padding: clamp(40px, 5vw, 56px) var(--nu-coluna) clamp(64px, 8vw, 96px);
   background: var(--nu-grad-cobalto); color: var(--nu-white);
   animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both;
 }

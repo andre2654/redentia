@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// segunda passada (08/12/2026): o cartão é o GuiasCard do hub (compacto), na grade da base.
 // Faixa "Continue lendo." do guia: header (H2 + link "Ver todos os guias" com
 // hover de gap 12→16px) e grid responsivo de GuiasCard variant related.
 // Valores exatos do design (Redentia Guia Open Finance.dc.html).
@@ -19,13 +20,11 @@ defineProps<{ items: { title: string; tag: GuideTag; minutes: number; to: string
       </div>
       <p class="grl__todos"><NuxtLink to="/guias" class="nu-secao__mais">Ver todos os guias</NuxtLink></p>
     </div>
-    <div v-revelar="{ alvo: 'filhos' }" class="grl__grid">
-      <GuiasCard
-        v-for="(g, i) in items" :key="g.title"
-        :title="g.title" :tag="g.tag" :minutes="g.minutes" :to="g.to"
-        :gradient="((i % 3) + 1) as 1 | 2 | 3" variant="related"
-      />
-    </div>
+    <ul v-revelar="{ alvo: 'filhos' }" class="nu-grade-cartoes grl__grid">
+      <li v-for="g in items" :key="g.title">
+        <GuiasCard :title="g.title" :tema="g.tag" :minutes="g.minutes" :to="g.to" compacto />
+      </li>
+    </ul>
   </section>
 </template>
 
@@ -39,8 +38,5 @@ defineProps<{ items: { title: string; tag: GuideTag; minutes: number; to: string
 }
 .grl__head > div { display: flex; flex-direction: column; gap: 8px; }
 .grl__todos { margin: 0; }
-.grl__grid {
-  /* auto-fill: um cartão sozinho mantém a largura de coluna, não estica a faixa inteira */
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px;
-}
+/* a grade sem órfão da base (.nu-grade-cartoes); o cartão é o mesmo do hub (GuiasCard compacto) */
 </style>

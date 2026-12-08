@@ -65,10 +65,10 @@ defineProps<{
     "acoes grafico"
     "premissas premissas";
   padding: clamp(22px, 3vw, 38px) clamp(20px, 3.8vw, 52px) clamp(18px, 2.2vw, 26px);
-  background: var(--nu-white); border-radius: var(--nu-r-card-lg);
-  box-shadow: var(--nu-shadow-branco);
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-g);
+  box-shadow: var(--nu-cartao-sombra);
 }
-.cco--branco .cco__cartao { box-shadow: 0 0 0 1px var(--nu-line-2); }
+.cco--branco .cco__cartao { box-shadow: var(--nu-cartao-sombra); }
 .cco__cabeca { grid-area: frase; display: flex; align-items: flex-start; gap: 20px; }
 .cco__frase { flex: 1; min-width: 0; }
 .cco__topo { flex: none; }
@@ -83,7 +83,7 @@ defineProps<{
   .cco__cartao {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "frase" "linha" "resultado" "grafico" "premissas" "acoes";
-    border-radius: var(--nu-r-card);
+    border-radius: var(--nu-r-cartao-g);
   }
   .cco__cabeca { flex-direction: column-reverse; gap: 12px; }
   .cco__topo { align-self: flex-end; }
@@ -94,7 +94,7 @@ defineProps<{
     position: sticky; bottom: 0; z-index: 2;
     margin: 18px calc(-1 * clamp(20px, 3.8vw, 52px)) calc(-1 * clamp(18px, 2.2vw, 26px));
     padding: 12px clamp(20px, 3.8vw, 52px) calc(14px + env(safe-area-inset-bottom));
-    border-radius: 0 0 var(--nu-r-card) var(--nu-r-card);
+    border-radius: 0 0 var(--nu-r-cartao-g) var(--nu-r-cartao-g);
     background: color-mix(in srgb, var(--nu-white) 94%, transparent);
     box-shadow: 0 -10px 30px -20px color-mix(in srgb, var(--nu-ink) 35%, transparent);
     -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px);

@@ -34,15 +34,15 @@ const BANCOS = [
 </script>
 
 <template>
-  <section class="hcf" aria-labelledby="hcf-titulo">
-    <div v-revelar="{ alvo: 'filhos' }" class="hcf__cabeca">
-      <NuEyebrow como="p">Como funciona</NuEyebrow>
-      <h2 id="hcf-titulo" class="hcf__titulo">Você não precisa<br> acompanhar tudo.</h2>
-      <p class="hcf__dek">A Aportou acompanha por você. Ela faz três coisas, e faz todo dia.</p>
+  <section class="hcf nu-secao nu-secao--bloco" aria-labelledby="hcf-titulo">
+    <div class="hcf__cabeca nu-secao__cabeca">
+      <p class="nu-secao__rotulo">Como funciona</p>
+      <h2 id="hcf-titulo" class="nu-secao__titulo hcf__titulo">Você não precisa<br> acompanhar tudo.</h2>
+      <p class="nu-secao__dek">A Aportou acompanha por você. Ela faz três coisas, e faz todo dia.</p>
     </div>
 
-    <div v-revelar="{ alvo: 'filhos' }" class="hcf__grade">
-      <article class="hcf__cartao">
+    <div class="hcf__grade">
+      <article class="hcf__cartao nu-cartao-b">
         <div class="hcf__tela hcf__tela--bancos">
           <ul class="hcf__bancos">
             <li v-for="b in BANCOS" :key="b.nome">
@@ -56,25 +56,25 @@ const BANCOS = [
         <p class="hcf__texto">Você conecta uma vez pelo Open Finance e a carteira inteira chega sozinha. Só leitura: a Aportou nunca move o seu dinheiro nem vê a sua senha.</p>
       </article>
 
-      <article class="hcf__cartao">
+      <article class="hcf__cartao nu-cartao-b">
         <div class="hcf__tela hcf__tela--leque">
           <p class="hcf__tela-rotulo">Daqui a 5 anos</p>
-          <HomeLeque tom="carvao" />
+          <HomeLeque tom="claro" />
           <p class="hcf__tela-pe">2.000 cenários possíveis</p>
         </div>
         <h3 class="hcf__nome">Testa 2.000 futuros.</h3>
         <p class="hcf__texto">A IA simula a sua carteira nos próximos cinco anos, em dinheiro de hoje, e mostra o caminho pessimista, o do meio e o otimista. Aí você sabe se ela é boa.</p>
       </article>
 
-      <article class="hcf__cartao">
+      <article class="hcf__cartao nu-cartao-b">
         <div class="hcf__tela hcf__tela--estados">
           <div class="hcf__estado">
-            <NuSelo tom="verde" sobre="escuro" ponto>Bolsa aberta</NuSelo>
+            <NuSelo tom="verde" ponto>Bolsa aberta</NuSelo>
             <span class="hcf__estado-frase">Tudo normal.</span>
             <span class="hcf__estado-sub">Estamos analisando tudo para você.</span>
           </div>
           <div class="hcf__estado hcf__estado--aviso">
-            <NuSelo tom="ambar" sobre="escuro" ponto>Algo pede você</NuSelo>
+            <NuSelo tom="ambar" ponto>Algo pede você</NuSelo>
             <span class="hcf__estado-frase">Um ativo passou do seu alerta.</span>
           </div>
         </div>
@@ -86,57 +86,41 @@ const BANCOS = [
 </template>
 
 <style scoped>
-/* a moldura da marca: creme da página, a coluna de 1.240 px, o ritmo de seção do sistema */
-.hcf { background: var(--nu-page); padding: clamp(72px, 8vw, 128px) var(--nu-coluna); }
-.hcf__cabeca { max-width: 760px; }
-.hcf__titulo { margin: 18px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-h2); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02; }
-.hcf__dek { margin: 20px 0 0; max-width: 620px; color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.45; text-wrap: pretty; }
-
-.hcf__grade {
-  display: grid; gap: 16px; margin-top: clamp(40px, 4.4vw, 56px);
-  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-}
-/* o cartão creme do contrato: faixa quente, raio 28, a sombra de fio */
-.hcf__cartao {
-  display: flex; flex-direction: column; padding: 12px 12px 32px;
-  border-radius: var(--nu-r-card); background: var(--nu-band); box-shadow: var(--nu-shadow-quente);
-}
-
-/* a tela do app no alto de cada cartão, sempre da mesma altura: carvão, com o
-   raio concêntrico (o do cartão menos o respiro de 12 px) */
+/* Segunda passada (08/12/2026): o cartão branco do canvas, com a "tela do app" no painel creme de dentro
+   (era carvão); título de seção de 30 à esquerda, o rótulo sem caixa alta. Textos e títulos iguais. */
+.hcf { padding-inline: var(--nu-coluna); }
+.hcf__cabeca { flex-direction: column; align-items: flex-start; gap: 8px; }
+.hcf__titulo br { display: none; }
+.hcf__grade { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
+.hcf__cartao { display: flex; flex-direction: column; padding: 12px 12px 28px; }
 .hcf__tela {
   position: relative; display: flex; flex-direction: column; justify-content: center;
-  aspect-ratio: 16 / 12; overflow: hidden; border-radius: calc(var(--nu-r-card) - 12px); background: var(--nu-ink); color: var(--nu-white);
+  aspect-ratio: 16 / 12; overflow: hidden; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); color: var(--nu-ink);
 }
-.hcf__nome { margin: 24px 20px 0; color: var(--nu-ink); font-size: clamp(22px, 2vw, 26px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.1; }
-.hcf__texto { margin: 12px 20px 0; color: var(--nu-gray-3); font-size: 16.5px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.5; }
+.hcf__nome { margin: 24px 16px 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.hcf__texto { margin: 8px 16px 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.5; }
 
 /* 1 · os bancos */
 .hcf__bancos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 8px; margin: 0; padding: 0 18px; list-style: none; }
 .hcf__bancos li { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
-.hcf__bancos img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }
-.hcf__bancos span { color: var(--nu-on-dark); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); text-align: center; }
+.hcf__bancos img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--nu-painel-fio); }
+.hcf__bancos span { color: var(--nu-gray-3); font-size: 13px; font-weight: var(--nu-w-medio); text-align: center; }
 .hcf__mais b {
-  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
-  background: var(--nu-dark-chip); box-shadow: inset 0 0 0 1px var(--nu-dark-chip-line);
-  color: var(--nu-white); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums;
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
+  color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums;
 }
 
 /* 2 · o leque */
 .hcf__tela--leque { justify-content: space-between; padding: 16px 0 12px; }
-.hcf__tela-rotulo { margin: 0 18px; color: var(--nu-blue-soft); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
-.hcf__tela-pe { margin: 0 18px; color: var(--nu-on-dark-2); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
+.hcf__tela-rotulo { margin: 0 18px; color: var(--nu-blue-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
+.hcf__tela-pe { margin: 0 18px; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
 .hcf__tela--leque :deep(.hlq) { aspect-ratio: auto; flex: 1; min-height: 0; margin: 6px 0; }
 
-/* 3 · os dois estados, com o selo da marca (NuSelo, com o ponto); o cartão de
-   dentro tem raio de chip (a tela tem 16 e o respiro é de 16) */
+/* 3 · os dois estados: cartões brancos pequenos no painel */
 .hcf__tela--estados { gap: 12px; padding: 16px; justify-content: center; }
-.hcf__estado { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; border-radius: var(--nu-r-chip); background: var(--nu-dark-chip); }
-.hcf__estado--aviso { box-shadow: inset 0 0 0 1px var(--nu-amber); }
-.hcf__estado-frase { color: var(--nu-white); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.2; }
-.hcf__estado-sub { margin-top: -4px; color: var(--nu-on-dark-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
-
-@media (max-width: 760px) {
-  .hcf__titulo br { display: none; }
-}
+.hcf__estado { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; border-radius: var(--nu-r-tag); background: var(--nu-white); box-shadow: var(--nu-cartao-anel); }
+.hcf__estado--aviso { box-shadow: inset 0 0 0 1px var(--nu-amber-fill); }
+.hcf__estado-frase { color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); line-height: 1.3; }
+.hcf__estado-sub { margin-top: -4px; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); }
 </style>

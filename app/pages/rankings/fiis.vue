@@ -187,7 +187,7 @@ const irmaos = irmaosDoRanking('fiis')
         >
           <template #topo><h2 class="rkf__h2">{{ bloco.recorte.rotulo }}</h2></template>
         </RankCalma>
-        <section v-else class="rkf__lista rkf__vazio" :class="{ 'rkf__lista--segunda': i > 0 }">
+        <section v-else class="nu-cartao-b rkf__lista rkf__vazio" :class="{ 'rkf__lista--segunda': i > 0 }">
           <h2 class="rkf__h2">{{ bloco.recorte.rotulo }}</h2>
           <p>{{ bloco.vazio }}</p>
         </section>
@@ -206,7 +206,7 @@ const irmaos = irmaosDoRanking('fiis')
       <RankIrmaos class="rkf__bloco" :itens="irmaos" />
 
       <section class="rkf__bloco" aria-label="Mais sobre estes rankings">
-        <p class="nu-secao__titulo rkf__mais-titulo">Mais sobre estes rankings</p>
+        <div class="nu-secao__cabeca"><p class="nu-secao__titulo">Mais sobre estes rankings</p></div>
         <div class="rsf-cartao rkf__mais-cartao">
           <RankSanfona v-for="bloco in blocos.filter((b) => b.recorte.itens.length)" :key="bloco.id" :titulo="`Cada fundo, com dividendos e quanto rende: ${bloco.rotulo.toLowerCase()}`" nivel="h3">
             <p>{{ bloco.criterio }}</p>
@@ -227,19 +227,14 @@ const irmaos = irmaosDoRanking('fiis')
 
 <style scoped>
 .rkf { background: var(--nu-page); overflow-wrap: break-word; }
-.rkf__corpo { display: flex; flex-direction: column; padding: 28px var(--nu-coluna) clamp(56px, 6vw, 80px); }
+.rkf__corpo { display: flex; flex-direction: column; padding: calc(var(--nu-respiro-bloco) / 2) var(--nu-coluna) var(--nu-respiro-pe); }
 .rkf__lista { margin-top: 16px; }
 .rkf__lista--segunda { margin-top: 28px; }
-.rkf__h2 { margin: 0; padding: 14px 0; font-size: 17px; font-weight: var(--nu-w-forte); letter-spacing: -0.01em; line-height: 1.3; color: var(--nu-ink); }
-.rkf__vazio { padding: 8px 24px 20px; background: var(--nu-white); border-radius: 20px; box-shadow: var(--nu-cartao-sombra); }
+.rkf__h2 { margin: 0; font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; color: var(--nu-ink); }
+.rkf__vazio { padding: 24px; }
 .rkf__vazio p { margin: 0; color: var(--nu-gray); font-size: 15px; line-height: 1.55; }
-.rkf__bloco { margin-top: 76px; }
-.rkf__mais-titulo { margin-bottom: var(--nu-respiro-titulo); }
+.rkf__bloco { margin-top: var(--nu-respiro-bloco); }
 .rkf__mais-cartao :deep(.rsf__corpo > p) { margin: 0 0 4px; }
 .rkf__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; }
 .rkf__atalhos :deep(.nls) { margin: 0; }
-@media (max-width: 1023px) {
-  .rkf__corpo { padding-top: 16px; }
-  .rkf__bloco { margin-top: 56px; }
-}
 </style>

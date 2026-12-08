@@ -2,7 +2,7 @@
 // Imagem de notícia com fallback ÚNICO (1 implementação pra todo lugar que
 // renderizar imagem de matéria): src null/vazio OU <img> que dispara @error
 // degradam pro mesmo estado — bloco na paleta, o wordmark da Aportou apagado no
-// centro e o aviso "Não conseguimos carregar essa imagem". O container mantém o
+// centro (segunda passada, 08/12/2026: a frase de aviso saiu; o alt segue no role=img). O container mantém o
 // tamanho/radius do pai (sizing vem por classe do pai; aqui só o miolo).
 // tone 'light' = faixa creme + wordmark carvão · 'dark' = carvão + wordmark claro
 // (o corte do "t" segue azul nos dois: cobalto no claro, o que lê no escuro).
@@ -28,7 +28,6 @@ const showImg = computed(() => !!props.src && !failed.value)
     >
     <div v-else class="nni__fallback" role="img" :aria-label="alt || 'Não conseguimos carregar essa imagem'">
       <MarcaAportou class="nni__logo" :altura="28" :sobre="tone === 'dark' ? 'escuro' : 'claro'" />
-      <span class="nni__msg">Não conseguimos carregar essa imagem</span>
     </div>
   </div>
 </template>
@@ -45,8 +44,5 @@ const showImg = computed(() => !!props.src && !failed.value)
   gap: 12px; padding: 20px; text-align: center;
   animation: nu-fade .35s ease both;
 }
-.nni__logo { width: 108px; max-width: 46%; height: auto; opacity: .42; }
-.nni__msg { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: 500; line-height: 1.4; }
-/* sobre carvão o gray afunda; sobe para a legenda sobre carvão da paleta */
-.nni--dark .nni__msg { color: var(--nu-on-dark-2); }
+.nni__logo { width: 96px; max-width: 46%; height: auto; opacity: .32; }
 </style>

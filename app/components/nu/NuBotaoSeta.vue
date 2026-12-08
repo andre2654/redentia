@@ -42,6 +42,9 @@ const attrs = computed(() => props.to
   >
     <!-- `antes`: o que vem antes do rótulo dentro da pílula (os logos dos bancos na chamada da home) -->
     <slot name="antes" />
+    <!-- `icone` (segunda passada, 08/12/2026): o ícone de 18px antes do rótulo (Compartilhar, o sino do
+         "Avise quando cruzar"); com ícone, a seta costuma sair: passe sem-seta -->
+    <span v-if="$slots.icone" class="nbs__icone" aria-hidden="true"><slot name="icone" /></span>
     <span class="nbs__txt"><slot /></span>
     <span v-if="loading" class="nu-botao__pontos" aria-hidden="true"><i /><i /><i /></span>
     <svg v-else-if="!semSeta" class="nu-botao__seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
@@ -50,5 +53,7 @@ const attrs = computed(() => props.to
 
 <style scoped>
 /* num celular estreito a letra desce um ponto e a pílula aperta o respiro */
+.nbs__icone { flex: none; display: inline-flex; width: var(--nb-seta); height: var(--nb-seta); }
+.nbs__icone :deep(svg) { width: 100%; height: 100%; }
 @media (max-width: 420px) { .nbs.nu-botao:not(.nu-botao--p):not(.nu-botao--m) { --nb-fs: 16px; --nb-px: 22px; } }
 </style>

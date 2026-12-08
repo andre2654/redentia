@@ -14,6 +14,9 @@
 // as seções são os cartões brancos do canvas, e os avisos vêm logo depois do
 // Perfil (o que traz a pessoa de volta fica a um toque). Não há barra presa no
 // topo: o menu de atalhos cola no alto da tela.
+import type { MeResponse } from '~/types/auth'
+import type { PluggyConnection } from '~/types/pluggy'
+import type { McpStatus } from '~/composables/useMcp'
 definePageMeta({
   middleware: [
     (to) => {
@@ -26,7 +29,9 @@ definePageMeta({
 })
 
 const { initial, displayName, clearSession } = useAuthState()
-const { data: me } = await useMe()
+// só o /dev/conta fornece (dados de exemplo para a foto, sem API); em produção é null
+const exemplo = inject<{ me?: MeResponse, conexoes?: PluggyConnection[], mcp?: McpStatus } | null>('conta:exemplo', null)
+const { data: me } = exemplo?.me ? { data: ref<MeResponse | null>(exemplo.me) } : await useMe()
 
 const u = computed(() => me.value?.user ?? null)
 const name = computed(() => u.value?.name || displayName.value || 'Sua conta')
@@ -140,7 +145,7 @@ usePageSeo({
 .conta__panel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .conta__sec { scroll-margin-top: 24px; }
 
-@media (max-width: 860px) {
+@media (max-width: 1023px) {
   .conta { padding-top: 32px; padding-bottom: 64px; }
   .conta__cols { flex-direction: column; gap: 16px; margin-top: 28px; }
   /* a faixa de atalhos vai de ponta a ponta e leva um fio embaixo; cola no alto da tela */
@@ -155,7 +160,7 @@ usePageSeo({
   .conta__panel { align-self: stretch; width: 100%; }
 }
 /* no celular o "Sair" fica na linha do nome, só com o ícone (o rótulo segue para o leitor de tela) */
-@media (max-width: 520px) {
+@media (max-width: 640px) {
   .conta__top { flex-wrap: nowrap; align-items: flex-start; }
   .conta__avatar { width: 52px; height: 52px; font-size: 22px; }
   .conta__id { gap: 14px; }

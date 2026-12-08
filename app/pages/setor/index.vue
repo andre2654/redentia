@@ -74,7 +74,7 @@ usePageSeo({
     />
 
     <!-- ============ Grid dos setores ============ -->
-    <section class="sth__grid-wrap">
+    <section class="sth__grid-wrap nu-secao--primeira">
       <!-- os cartões entram em cascata ao rolar (o que nasce na tela fica parado) -->
       <div v-revelar="{ alvo: 'filhos', passo: 60 }" class="sth__grid">
         <NuxtLink
@@ -91,7 +91,7 @@ usePageSeo({
           <span class="sth__card-cta"><span class="sth__cta-txt">Ver setor</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg></span>
         </NuxtLink>
       </div>
-      <p class="sth__nota">
+      <p class="nu-secao__dek sth__nota">
         Segmentos com pelo menos cinco ativos no cadastro de 17/11/2026, como bancos e energia elétrica, estão em
         <NuxtLink to="/setores">segmentos da B3</NuxtLink>.
       </p>
@@ -115,13 +115,14 @@ usePageSeo({
    Robustez (11/11/2026): a contagem no NuSelo carvão, o "Ver setor →" com o
    desenho do NuLinkSeta (o cartão já é o link), a entrada ao rolar
    (v-revelar), o apertar que afunda e o movimento e a cor por token. */
-.sth__grid-wrap { padding: 40px var(--nu-coluna) 16px; }
+/* segunda passada (08/12/2026): a 1ª seção a um respiro de topo do azul (identidade-nova §11.13) */
+.sth__grid-wrap { padding: 0 var(--nu-coluna); }
 .sth__grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 12px;
 }
 .sth__nota {
-  margin: 20px 0 0; max-width: 68ch; color: var(--nu-gray-3); font-size: 15px; line-height: 1.5;
+  margin: 24px 0 0;
 }
 .sth__nota a {
   color: var(--nu-blue-text); font-weight: var(--nu-w-medio);

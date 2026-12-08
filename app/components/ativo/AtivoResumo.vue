@@ -68,7 +68,7 @@ onBeforeUnmount(() => clearTimeout(fim))
     <details v-if="base" :key="ticker" class="ars2__mais" @toggle="aoAlternar">
       <summary class="ars2__sum" @click="aoClicar">
         <h2 class="ars2__h2">{{ resumo.fatos.titulo }}</h2>
-        <NuMais :tamanho="36" class="ars2__chev" />
+        <NuMais :tamanho="plano ? 32 : 36" class="ars2__chev" />
       </summary>
       <!-- eslint-disable-next-line vue/no-v-html — resumoHtml escapa tudo antes -->
       <div class="ars2__corpo" v-html="miolo" />
@@ -80,8 +80,8 @@ onBeforeUnmount(() => clearTimeout(fim))
 /* Aportou (11/11/2026): a faixa branca de ponta a ponta virou um cartão creme
    na coluna do topo (não existe faixa branca na marca), no padrão do FAQ: a
    pergunta em 700 e o "+" num círculo carvão que gira 45 graus ao abrir. */
-.ars2 { --ars2-m: clamp(20px, 2.4vw, 28px); max-width: 1240px; margin: 0 auto; interpolate-size: allow-keywords; }
-.ars2__mais { border-radius: var(--nu-r-panel); background: var(--nu-card); box-shadow: var(--nu-shadow-quente); overflow: hidden; }
+.ars2 { --ars2-m: clamp(20px, 2.4vw, 28px); interpolate-size: allow-keywords; }
+.ars2__mais { border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); overflow: hidden; }
 .ars2__sum {
   display: flex; align-items: center; justify-content: space-between; gap: 20px;
   min-height: 72px; padding: 16px var(--ars2-m); cursor: pointer; list-style: none;
@@ -91,13 +91,13 @@ onBeforeUnmount(() => clearTimeout(fim))
 }
 .ars2__sum::-webkit-details-marker { display: none; }
 .ars2__h2 { margin: 0; font: inherit; color: inherit; letter-spacing: var(--nu-ls-titulo); transition: color var(--nu-dur-media) var(--nu-ease-cor); }
-.ars2__sum:hover { background: var(--nu-band); }
-.ars2__sum:active { background: var(--nu-cream-2); transition-duration: var(--nu-dur-rapida); }
+.ars2__sum:hover { background: var(--nu-row-hover); }
+.ars2__sum:active { background: var(--nu-linha-marcada); transition-duration: var(--nu-dur-rapida); }
 .ars2__sum:hover .ars2__h2 { color: var(--nu-blue-text); }
 /* sob o ponteiro o "+" fica cobalto, como no NuAcordeao */
 .ars2__sum:hover .ars2__chev { background: var(--nu-blue); }
-.ars2__sum:focus-visible { outline-offset: -3px; border-radius: var(--nu-r-panel); }
-.ars2__mais[open] .ars2__sum { box-shadow: inset 0 -1px 0 var(--nu-line-2); }
+.ars2__sum:focus-visible { outline-offset: -3px; border-radius: var(--nu-r-cartao-g); }
+.ars2__mais[open] .ars2__sum { box-shadow: inset 0 -1px 0 var(--nu-cartao-fio); }
 /* a altura anima onde o navegador sabe (o conteúdo segue inteiro no HTML do servidor) */
 @supports selector(::details-content) {
   .ars2__mais::details-content {
@@ -107,29 +107,30 @@ onBeforeUnmount(() => clearTimeout(fim))
   .ars2__mais[open]::details-content { block-size: auto; }
 }
 
-/* plano: a sanfona do fim do /asset (o fio é de quem a põe; o título no peso de texto) */
-.ars2--plano .ars2__mais { border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
-.ars2--plano .ars2__sum { min-height: 64px; padding: 12px 0; font-size: 20px; font-weight: var(--nu-w-texto); }
+/* plano: a sanfona do fim do /asset, igual ao NuAcordeao fio das irmãs (título 18/600,
+   o "+" de 32, o fio embaixo, 18px em cima e embaixo do título) */
+.ars2--plano .ars2__mais { border-radius: 0; background: transparent; box-shadow: none; overflow: visible; border-bottom: 1px solid var(--nu-painel-fio); }
+.ars2--plano .ars2__sum { min-height: 44px; padding: 18px 0; font-size: var(--nu-fs-lg); font-weight: var(--nu-w-medio); }
 .ars2--plano .ars2__sum:hover, .ars2--plano .ars2__sum:active { background: transparent; }
 .ars2--plano .ars2__mais[open] .ars2__sum { box-shadow: none; }
-.ars2--plano .ars2__corpo { padding: 4px 0 40px; }
-.ars2--plano .ars2__h2 { letter-spacing: -0.02em; }
+.ars2--plano .ars2__corpo { padding: 0 0 24px; }
+.ars2--plano .ars2__h2 { letter-spacing: var(--nu-ls-titulo); line-height: 1.3; }
 /* dentro: a largura toda, nas mesmas margens da barra */
 .ars2__corpo { padding: 20px var(--ars2-m) 26px; }
 .ars2__corpo :deep(.ars2__frase) { margin: 0 0 8px; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.6; font-variant-numeric: tabular-nums; }
 .ars2__corpo :deep(b) { color: var(--nu-ink); font-weight: var(--nu-w-medio); white-space: nowrap; }
 /* a lista corre em fileiras na largura toda (uma coluna no celular): segue lista simples */
 .ars2__corpo :deep(.ars2__ind) { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0 40px; margin: 18px 0 0; padding: 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.75; font-variant-numeric: tabular-nums; }
-.ars2__corpo :deep(.ars2__ind li) { margin-left: 18px; }
-.ars2__corpo :deep(.ars2__ind li::marker) { color: var(--nu-gray); }
-.ars2__corpo :deep(.ars2__nota) { margin: 6px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-texto); line-height: 1.5; }
+.ars2__corpo :deep(.ars2__ind) { list-style: none; }
+.ars2__corpo :deep(.ars2__ind li) { border-top: 1px solid var(--nu-cartao-fio); padding: 6px 0; }
+.ars2__corpo :deep(.ars2__nota) { margin: 6px 0 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.5; }
 .ars2__corpo :deep(.ars2__prov) { margin-top: 20px; }
-.ars2__corpo :deep(.ars2__anos) { display: flex; flex-wrap: wrap; margin: 12px 0 0; border-top: 1px solid var(--nu-line-2); border-bottom: 1px solid var(--nu-line-2); font-variant-numeric: tabular-nums; }
+.ars2__corpo :deep(.ars2__anos) { display: flex; flex-wrap: wrap; margin: 12px 0 0; border-top: 1px solid var(--nu-painel-fio); border-bottom: 1px solid var(--nu-painel-fio); font-variant-numeric: tabular-nums; }
 .ars2__corpo :deep(.ars2__ano) { display: flex; flex-direction: column; gap: 2px; padding: 10px 18px 10px 0; margin-right: 18px; }
-.ars2__corpo :deep(.ars2__ano dt) { color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); }
+.ars2__corpo :deep(.ars2__ano dt) { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); }
 .ars2__corpo :deep(.ars2__ano dd) { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
 .ars2__corpo :deep(.ars2__ano--atual dt) { color: var(--nu-blue-text); }
-.ars2__corpo :deep(.ars2__ano--doze) { padding-left: 18px; border-left: 1px solid var(--nu-line-2); }
+.ars2__corpo :deep(.ars2__ano--doze) { padding-left: 18px; border-left: 1px solid var(--nu-painel-fio); }
 .ars2__corpo :deep(.ars2__fontes) { margin: 20px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55; }
 
 /* a palavra surgindo do desfoque, como no chat (ChatMensagem) */
@@ -139,7 +140,7 @@ onBeforeUnmount(() => clearTimeout(fim))
 @media (max-width: 560px) {
   .ars2__corpo :deep(.ars2__ano) { padding-right: 12px; margin-right: 12px; }
   /* no celular, os 12 meses viram a última fileira, com o fio em cima */
-  .ars2__corpo :deep(.ars2__ano--doze) { flex-basis: 100%; margin-right: 0; padding-left: 0; border-left: 0; border-top: 1px solid var(--nu-line-2); }
+  .ars2__corpo :deep(.ars2__ano--doze) { flex-basis: 100%; margin-right: 0; padding-left: 0; border-left: 0; border-top: 1px solid var(--nu-painel-fio); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ars2__sum, .ars2__h2 { transition: none; }

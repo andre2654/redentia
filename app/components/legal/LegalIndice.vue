@@ -17,7 +17,7 @@ const aberto = ref(false)
 <template>
   <div class="lgi">
     <NuAcordeao v-model:aberto="aberto">
-      <template #titulo><span class="lgi__rotulo"><MarcaCorte :largura="18" />{{ rotulo }}</span></template>
+      <template #titulo><span class="lgi__rotulo">{{ rotulo }}</span></template>
       <ol class="lgi__lista">
         <li v-for="it in items" :key="it.targetId">
           <a :href="`#${it.targetId}`">

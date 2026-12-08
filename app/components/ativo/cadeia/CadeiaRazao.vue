@@ -18,15 +18,15 @@ import AcaoCadeiaDetalhe from '~/components/acao/AcaoCadeiaDetalhe.vue'
 import type { AcaoCadeiaVM } from '~/types/acao'
 
 // os props por extenso: o compilador do Vue não resolve tipo importado sem o TypeScript instalado
-const props = defineProps<{ cadeia: AcaoCadeiaVM; nome: string; ticker: string; tom?: 'branco' | 'creme' }>()
+const props = defineProps<{ cadeia: AcaoCadeiaVM; nome: string; ticker: string; tom?: 'branco' | 'creme'; embutido?: boolean }>()
 const { empresas, cobertura, resto, aberto, ativo, titulo, contexto, fontes } = useCadeiaLeitura(() => props)
 </script>
 
 <template>
-  <section v-contexto-chat="contexto" class="crz" :class="`crz--${tom ?? 'creme'}`">
+  <section v-contexto-chat="contexto" class="crz" :class="[`crz--${tom ?? 'creme'}`, { 'crz--embutido': embutido }]">
     <header v-revelar class="crz__cab">
-      <NuEyebrow como="p" class="crz__tipo">Cadeia</NuEyebrow>
-      <h2 class="crz__h2">{{ titulo }}</h2>
+      <NuEyebrow v-if="!embutido" como="p" class="crz__tipo">Cadeia</NuEyebrow>
+      <h2 class="crz__h2" :class="{ 'nu-sr-only': embutido }">{{ titulo }}</h2>
       <p class="crz__dek">Empresas listadas que aparecem nos documentos da {{ nome }} ou nos delas como fornecedoras ou clientes.</p>
     </header>
 
@@ -76,8 +76,8 @@ const { empresas, cobertura, resto, aberto, ativo, titulo, contexto, fontes } = 
       <p class="crz__conta-r">O que a conta explica</p>
       <p v-for="(f, i) in cobertura" :key="i" class="crz__conta-f">{{ f }}</p>
       <p class="crz__conta-l">
-        <NuLinkSeta v-if="resto.clientes && cadeia.cobertura?.receita" @click="aberto = resto.clientes">Ver a conta das vendas</NuLinkSeta>
-        <NuLinkSeta v-if="resto.custo && cadeia.cobertura?.custo" @click="aberto = resto.custo">Ver a conta do custo</NuLinkSeta>
+        <button v-if="resto.clientes && cadeia.cobertura?.receita" type="button" class="nu-secao__mais nu-secao__mais--p" @click="aberto = resto.clientes">Ver a conta das vendas</button>
+        <button v-if="resto.custo && cadeia.cobertura?.custo" type="button" class="nu-secao__mais nu-secao__mais--p" @click="aberto = resto.custo">Ver a conta do custo</button>
       </p>
     </div>
     <p v-if="fontes" class="crz__fontes">{{ fontes }}</p>
@@ -86,26 +86,29 @@ const { empresas, cobertura, resto, aberto, ativo, titulo, contexto, fontes } = 
 </template>
 
 <style scoped>
-.crz { --mola: var(--nu-ease-saida); padding: clamp(72px, 8vw, 128px) var(--nu-coluna); }
+.crz { --mola: var(--nu-ease-saida); padding: var(--nu-respiro-bloco) var(--nu-coluna); }
+/* numa sanfona do /asset: sem faixa e sem respiro de faixa; o H2 fica para o leitor de tela (a sanfona já diz o título) */
+.crz--embutido { padding: 0 0 32px; background: none !important; }
 /* a alternância da página do ativo na Aportou: a faixa quente e o creme da página */
-.crz--creme { background: var(--nu-band); }
+.crz--creme { background: none; }
 .crz--branco { background: var(--nu-page); }
-.crz__cab { display: flex; flex-direction: column; align-items: flex-start; max-width: 1240px; margin: 0 auto; }
-.crz__h2 { margin: 16px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-h2-sm); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.04; text-wrap: balance; }
-.crz__dek { margin: 16px 0 0; max-width: 60ch; color: var(--nu-gray-3); font-size: clamp(16px, 1.4vw, 18px); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.5; }
+.crz__cab { display: flex; flex-direction: column; align-items: flex-start; }
+.crz__h2 { margin: 12px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance; }
+.crz__dek { margin: 8px 0 0; max-width: 60ch; color: var(--nu-gray); font-size: var(--nu-fs-md); line-height: 1.5; }
+.crz--embutido .crz__dek { margin-top: 0; }
 
-.crz__tabela { max-width: 1240px; margin: clamp(32px, 3.4vw, 48px) auto 0; }
+.crz__tabela { margin: 24px 0 0; padding: 0 8px; border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); overflow: hidden; }
 .crz__linha {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px) minmax(0, 1fr); align-items: center; gap: 0 24px;
   /* o fio reto entre as linhas; o canto redondo só na linha acesa (sem fio) */
-  padding: 16px; border-top: 1px solid var(--nu-line-2);
+  padding: 16px; border-top: 1px solid var(--nu-cartao-fio);
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), box-shadow var(--nu-dur-media) var(--nu-ease-cor), opacity var(--nu-dur-media) var(--nu-ease-cor), border-color var(--nu-dur-media) var(--nu-ease-cor);
 }
-.crz__linha--cab { padding-top: 0; padding-bottom: 12px; border-top: 0; color: var(--nu-ink); font-size: 13px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
+.crz__linha--cab { min-height: 44px; margin: 0 -8px; padding: 0 24px; border-top: 0; border-bottom: 1px solid var(--nu-painel-fio); background: var(--nu-tabela-cabeca); color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); }
+.crz__linha--cab + .crz__linha { border-top: 0; }
 .crz__linha--cab span:first-child { text-align: right; }
 .crz__linha--cab span:nth-child(2) { text-align: center; }
-.crz__linha--on { border-radius: var(--nu-r-tile); background: var(--nu-white); box-shadow: var(--nu-shadow-branco); border-top-color: transparent; }
-.crz__linha--on + .crz__linha { border-top-color: transparent; }
+.crz__linha--on { background: var(--nu-row-hover); }
 .crz__linha--recua { opacity: .6; }
 
 .crz__rel { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -128,9 +131,9 @@ const { empresas, cobertura, resto, aberto, ativo, titulo, contexto, fontes } = 
 .crz__empresa { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .crz__quem {
   display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 12px 6px 6px; border-radius: var(--nu-r-pill); color: inherit;
-  background: var(--nu-white); box-shadow: var(--nu-shadow-branco); transition: box-shadow var(--nu-dur-media) var(--mola), transform var(--nu-dur-media) var(--mola);
+  background: var(--nu-white); box-shadow: var(--nu-cartao-anel); transition: box-shadow var(--nu-dur-media) var(--mola), transform var(--nu-dur-media) var(--mola);
 }
-.crz__quem:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+.crz__quem:hover { transform: translateY(-2px); box-shadow: var(--nu-cartao-sombra-hover); }
 .crz__quem:active { transform: scale(.98); transition-duration: var(--nu-dur-rapida); }
 .crz__id { display: flex; flex-direction: column; min-width: 0; }
 .crz__ticker { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-forte); letter-spacing: .02em; transition: color var(--nu-dur-media) var(--nu-ease-cor); }
@@ -143,11 +146,11 @@ const { empresas, cobertura, resto, aberto, ativo, titulo, contexto, fontes } = 
 .crz__linha--on .crz__seta--sai { transform: translateX(-2px); }
 .crz__ambas { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); white-space: nowrap; color: var(--nu-blue-text); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); }
 
-.crz__conta { max-width: 1240px; margin: 40px auto 0; padding-top: 24px; border-top: 1px solid var(--nu-line-2); }
-.crz__conta-r { margin: 0 0 12px; color: var(--nu-ink); font-size: 13px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
+.crz__conta { margin: 32px 0 0; }
+.crz__conta-r { margin: 0 0 8px; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); }
 .crz__conta-f { max-width: 76ch; margin: 0 0 8px; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.6; font-variant-numeric: tabular-nums; }
-.crz__conta-l { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 16px 0 0; font-size: var(--nu-fs-sm); }
-.crz__fontes { max-width: 1240px; margin: 24px auto 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.55; }
+.crz__conta-l { display: flex; flex-wrap: wrap; gap: 0 28px; margin: 8px 0 0; }
+.crz__fontes { margin: 24px 0 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.55; }
 
 /* ——— celular: a empresa em cima, as duas relações embaixo ——— */
 @media (max-width: 760px) {
@@ -158,7 +161,7 @@ const { empresas, cobertura, resto, aberto, ativo, titulo, contexto, fontes } = 
   .crz__ambas { position: static; transform: none; }
   .crz__rel--compra { align-items: flex-start; text-align: left; }
   .crz__rel--compra .crz__valor { align-self: flex-start; }
-  .crz__rel::before { color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: .16em; text-transform: uppercase; }
+  .crz__rel::before { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); }
   .crz__rel--compra:has(.crz__oque)::before { content: 'Compra'; }
   .crz__rel--venda:has(.crz__oque)::before { content: 'Vende'; }
   .crz__rel:not(:has(.crz__oque)) { display: none; }

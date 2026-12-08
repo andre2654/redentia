@@ -48,5 +48,5 @@ const rotulo = computed(() => `Notícia de ${cabeca.value}: ${props.peca.titulo}
 .pnt__icone { grid-row: span 2; }
 .pnt--icone .pnt__ir { grid-column: 2; }
 .pnt__titulo { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
-.pnt--link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 4px; border-radius: 6px; }
+.pnt--link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 4px; border-radius: var(--nu-r-tag-p); }
 </style>

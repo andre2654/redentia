@@ -344,11 +344,11 @@ const linkLogin = computed(() => `/login?redirect=${encodeURIComponent(voltar.va
   display: inline-flex; align-items: center; gap: 9px; min-width: 0; height: 36px; padding: 0 12px 0 4px; border-radius: var(--nu-r-pill);
   background: var(--nu-cream); color: var(--nu-ink); font-size: 13.5px; font-weight: var(--nu-w-medio); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.ncf__selo-logo { width: 28px; height: 28px; flex: none; border-radius: 27%; object-fit: cover; box-shadow: 0 0 0 1px var(--nu-ink-10); }
-.ncf__selo-icone { width: 28px; height: 28px; flex: none; border-radius: 27%; display: grid; place-items: center; background: var(--nu-blue-bg); color: var(--nu-blue); }
+.ncf__selo-logo { width: 28px; height: 28px; flex: none; border-radius: var(--nu-r-tag); object-fit: cover; box-shadow: 0 0 0 1px var(--nu-ink-10); }
+.ncf__selo-icone { width: 28px; height: 28px; flex: none; border-radius: var(--nu-r-tag); display: grid; place-items: center; background: var(--nu-blue-bg); color: var(--nu-blue); }
 .ncf__fechar {
   position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
-  display: grid; place-items: center; background: var(--nu-band); color: var(--nu-gray);
+  display: grid; place-items: center; background: var(--nu-row-hover); color: var(--nu-gray);
   transition: background var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
 /* o alvo de toque tem 44px, o círculo fica em 36 */
@@ -402,7 +402,7 @@ const linkLogin = computed(() => `/login?redirect=${encodeURIComponent(voltar.va
 .ncf-erro-enter-from { opacity: 0; transform: translateY(-3px); }
 .ncf-erro-leave-to { opacity: 0; }
 /* o aceite, discreto, no pé da folha */
-.ncf__aceite { margin: 8px 0 0; color: var(--nu-gray); font-size: 12px; line-height: 1.45; }
+.ncf__aceite { margin: 8px 0 0; color: var(--nu-gray); font-size: 13px; line-height: 1.45; }
 .ncf__aceite a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 /* o rodapé: "Grátis, sem cartão." e "Já tem conta? Entrar" */
 .ncf__pe {

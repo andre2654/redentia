@@ -78,7 +78,7 @@ const { perfil } = useMoldura()
 .dto__atalhos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .dto__atalho {
   display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px 0 14px; border-radius: var(--nu-r-pill);
-  border: 1px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .13); color: var(--nu-white);
+  border: 1px solid var(--nu-azul-botao-fio); background: var(--nu-azul-botao); color: var(--nu-white);
   font-size: 13.5px; font-weight: var(--nu-w-forte); white-space: nowrap; text-decoration: none;
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor);
 }

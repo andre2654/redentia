@@ -248,7 +248,7 @@ section.ptt__azul.naz { padding-bottom: 136px; }
 .ptt__media { margin-top: 20px; }
 .ptt__media .ptt__kicker { margin-bottom: 10px; }
 .ptt__lado { width: 400px; max-width: 100%; }
-.ptt__kicker { color: var(--nu-azul-apoio); font-size: 13px; font-weight: var(--nu-w-medio); letter-spacing: 0.08em; text-transform: uppercase; }
+.ptt__kicker { color: var(--nu-azul-apoio); font-size: 14px; font-weight: var(--nu-w-medio); }
 .ptt__big { margin-top: 6px; color: var(--nu-white); font-size: 28px; font-weight: var(--nu-w-display); letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .ptt__nome { margin: 8px 0 0; color: var(--nu-white); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.45; }
 .ptt__nome--nota { color: var(--nu-azul-apoio); font-size: 13.5px; }

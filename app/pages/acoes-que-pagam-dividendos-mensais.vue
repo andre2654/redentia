@@ -83,7 +83,7 @@ usePageSeo({
       <template #dek>
         <p>{{ ACOES_DIV_MENSAIS_CRITERIO }}</p>
       </template>
-      <p v-if="pacote.fonte" class="adm__fonte">{{ pacote.fonte }}</p>
+      <NuPeMeta v-if="pacote.fonte" quieto class="adm__fonte">{{ pacote.fonte }}</NuPeMeta>
       <p v-if="pacote.incompleto" class="adm__fonte">Parte da leitura não respondeu. A lista pode estar incompleta.</p>
       <p v-if="pacote.ok" class="adm__fonte">{{ pacote.mensais.length }} {{ pacote.mensais.length === 1 ? 'ação' : 'ações' }} nesta seção, na janela até {{ ate }}.</p>
       <AcoesDividendosLista v-if="pacote.mensais.length" :itens="pacote.mensais" />

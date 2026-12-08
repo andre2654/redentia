@@ -91,6 +91,7 @@ const passos = computed(() => props.banco
 
 <style scoped>
 .cpb {
+  container: cpb / inline-size;
   display: flex; flex-direction: column; gap: 24px; padding: 28px 32px;
   border-radius: var(--nu-r-cartao-g); background: var(--nu-white); color: var(--nu-ink); box-shadow: var(--nu-cartao-sombra-azul);
   animation: cpb-entra 800ms var(--nu-ease-saida) 200ms backwards;
@@ -109,7 +110,7 @@ const passos = computed(() => props.banco
 .cpb__fio { height: 1px; background: var(--nu-cartao-fio); }
 .cpb__passos { list-style: none; margin: 0; padding: 0; display: flex; gap: 24px; }
 .cpb__passo { flex: 1; display: flex; gap: 12px; align-items: flex-start; }
-.cpb__num { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--nu-band); font-size: 13px; font-weight: var(--nu-w-medio); }
+.cpb__num { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); font-size: 13px; font-weight: var(--nu-w-medio); }
 .cpb__passo-txt { display: flex; flex-direction: column; gap: 2px; padding-top: 3px; }
 .cpb__passo-t { font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
 .cpb__passo-d { color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.4; }
@@ -117,14 +118,15 @@ const passos = computed(() => props.banco
 .cpb__depois { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 @keyframes cpb-entra { from { opacity: 0; transform: translateY(10px); } }
 
-@media (max-width: 900px) {
+/* o corte é pela LARGURA DO CARTÃO (a coluna ao lado da lateral, a folha, o dev), não pela janela */
+@container cpb (max-width: 760px) {
   .cpb__topo { flex-direction: column; align-items: stretch; }
   .cpb__botao { width: auto; }
   .cpb__passos { flex-direction: column; gap: 16px; }
 }
 /* celular (Q1QuizDepois_cel): o botão depois dos passos */
-@media (max-width: 640px) {
-  .cpb { padding: 22px 20px; gap: 20px; }
+@media (max-width: 640px) { .cpb { padding: 22px 20px; gap: 20px; } }
+@container cpb (max-width: 520px) {
   .cpb__nome { font-size: var(--nu-fs-lg); }
   .cpb__d { font-size: var(--nu-fs-sm); }
   .cpb__topo { display: contents; }

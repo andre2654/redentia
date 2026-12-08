@@ -398,7 +398,7 @@ onBeforeUnmount(() => {
   animation: nu-cvspin 7s linear infinite; animation-play-state: paused;
 }
 .lcv__brilho {
-  position: absolute; left: 24px; right: 24px; top: 18px; bottom: -6px; border-radius: 40px; pointer-events: none;
+  position: absolute; left: 24px; right: 24px; top: 18px; bottom: -6px; border-radius: var(--nu-r-pill); pointer-events: none;
   background: var(--nu-conversa-brilho); filter: blur(22px); opacity: 0;
   transition: opacity var(--nu-dur-media) var(--nu-ease-cor);
 }
@@ -445,7 +445,7 @@ onBeforeUnmount(() => {
 .lcv-forma__c--be { left: 0; bottom: 0; }
 .lcv-forma__c--bd { right: 0; bottom: 0; }
 .lcv-forma__sombra {
-  inset: 0; border-radius: 26px; background: transparent !important;
+  inset: 0; border-radius: var(--nu-r-pill); background: transparent !important;
   box-shadow: 0 0 0 1px rgba(17, 24, 39, .08), 0 30px 80px -24px rgba(12, 21, 36, .45), 0 10px 24px -12px rgba(12, 21, 36, .2);
 }
 

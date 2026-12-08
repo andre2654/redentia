@@ -80,7 +80,7 @@ const zap = linkDoWhatsapp() ?? 'https://wa.me/5511940804337'
   background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
 }
 .mpt__topo { position: relative; }
-.mpt__link { display: flex; flex-direction: column; gap: 8px; border-radius: 10px; color: var(--nu-ink); }
+.mpt__link { display: flex; flex-direction: column; gap: 8px; border-radius: var(--nu-r-chip); color: var(--nu-ink); }
 .mpt__link:hover { color: var(--nu-ink); }
 .mpt__link:hover .mpt__valor { color: var(--nu-blue-text); }
 .mpt__link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 4px; }
@@ -100,10 +100,10 @@ const zap = linkDoWhatsapp() ?? 'https://wa.me/5511940804337'
   display: grid; place-items: center; background: transparent; color: var(--nu-lateral-texto);
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor);
 }
-.mpt__olho:hover { background: var(--nu-band); color: var(--nu-ink); }
+.mpt__olho:hover { background: var(--nu-row-hover); color: var(--nu-ink); }
 .mpt__olho:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 0; }
 .mpt__fio { height: 1px; background: var(--nu-lateral-fio); }
-.mpt__zap { display: flex; align-items: center; gap: 10px; border-radius: 12px; color: var(--nu-ink); }
+.mpt__zap { display: flex; align-items: center; gap: 10px; border-radius: var(--nu-r-chip); color: var(--nu-ink); }
 .mpt__zap:hover { color: var(--nu-ink); }
 .mpt__zap:hover .mpt__zap-abrir { color: var(--nu-blue-hover); text-decoration: underline; text-underline-offset: 3px; }
 .mpt__zap:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }

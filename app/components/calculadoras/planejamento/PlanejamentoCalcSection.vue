@@ -266,7 +266,7 @@ const sugestoesDoAzul = [
       <Transition name="pcs-chega">
       <div v-if="erro" class="pcs__erro" role="alert">
         <p class="pcs__erro-texto">Não deu para ler os dados da B3 agora.</p>
-        <button type="button" class="pcs__de-novo" @click="carregar">Tentar de novo</button>
+        <button type="button" class="pcs__de-novo nu-botao nu-botao--p nu-botao--contorno" @click="carregar">Tentar de novo</button>
       </div>
       <!-- carregando: o esqueleto no tamanho do resultado (número, selo e a linha que explica), sem pulo quando ele chega -->
       <div v-else class="pcs__lendo" aria-busy="true">
@@ -307,22 +307,32 @@ const sugestoesDoAzul = [
         <div v-if="result" class="pcs__carteira">
           <h3 class="pcs__carteira-titulo">Carteira sugerida</h3>
           <p class="pcs__carteira-desc">Distribuição baseada no desempenho histórico e nos critérios da estratégia escolhida, com os dividendos reinvestidos.</p>
-          <ul class="pcs__ativos">
-            <li v-for="a in result.recommendedAssets" :key="`${a.ticker}-${a.category}`">
-              <component
-                :is="a.ticker === 'Renda Fixa' ? 'div' : NuxtLink"
-                :to="a.ticker === 'Renda Fixa' ? undefined : `/asset/${a.ticker}`"
-                class="pcs__ativo"
-              >
-                <span class="pcs__ativo-cat">{{ a.category }}</span>
-                <span class="pcs__ativo-ticker">{{ a.ticker }}</span>
-                <span class="pcs__ativo-peso">{{ (a.weight * 100).toFixed(0) }}%</span>
-                <span class="pcs__ativo-ret" :class="a.totalReturn >= 0 ? 'pcs__ativo-ret--alta' : 'pcs__ativo-ret--queda'">
-                  {{ a.totalReturn >= 0 ? '+' : '' }}{{ pct1(a.totalReturn) }} em {{ result.historicalYears }} anos · {{ pct1(a.cagr) }} a.a.
-                </span>
-              </component>
-            </li>
-          </ul>
+          <!-- segunda passada (08/12/2026): a carteira é uma tabela pequena com o fio do
+               painel (era um cartão com sombra por ativo, dentro do cartão da conta) -->
+          <div class="pcs__tabela nu-tabela-rola" tabindex="0" role="region" aria-label="Carteira sugerida">
+            <table class="nu-tabela nu-tabela--densa">
+              <thead>
+                <tr>
+                  <th scope="col">Ativo</th>
+                  <th scope="col" class="nu-tabela__num">Peso</th>
+                  <th scope="col" class="nu-tabela__num nu-tabela__so-desk">Em {{ result.historicalYears }} anos</th>
+                  <th scope="col" class="nu-tabela__num nu-tabela__so-desk">Ao ano</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="a in result.recommendedAssets" :key="`${a.ticker}-${a.category}`" :class="{ 'nu-tabela__clicavel': a.ticker !== 'Renda Fixa' }">
+                  <th scope="row">
+                    <NuxtLink v-if="a.ticker !== 'Renda Fixa'" :to="`/asset/${a.ticker}`" class="pcs__ativo nu-tabela__esticado">{{ a.ticker }}</NuxtLink>
+                    <span v-else class="pcs__ativo">{{ a.ticker }}</span>
+                    <span class="nu-tabela__sub">{{ a.category }}</span>
+                  </th>
+                  <td class="nu-tabela__num nu-tabela__principal">{{ (a.weight * 100).toFixed(0) }}%<span class="nu-tabela__sub nu-tabela__so-cel" :class="a.totalReturn >= 0 ? 'nu-tabela__var--alta' : 'nu-tabela__var--queda'">{{ a.totalReturn >= 0 ? '+' : '' }}{{ pct1(a.totalReturn) }} em {{ result.historicalYears }} anos</span></td>
+                  <td class="nu-tabela__num nu-tabela__so-desk" :class="a.totalReturn >= 0 ? 'nu-tabela__var--alta' : 'nu-tabela__var--queda'">{{ a.totalReturn >= 0 ? '+' : '' }}{{ pct1(a.totalReturn) }}</td>
+                  <td class="nu-tabela__num nu-tabela__so-desk">{{ pct1(a.cagr) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </CalcEse>
     </template>
@@ -346,36 +356,12 @@ const sugestoesDoAzul = [
 @keyframes pcs-pulsa { 50% { opacity: .3; } }
 
 .pcs__erro-texto { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
-.pcs__de-novo {
-  margin-top: 14px; min-height: 44px; padding: 0 20px; border-radius: var(--nu-r-pill); border: 1.5px solid var(--nu-ink);
-  background: var(--nu-white); color: var(--nu-ink); font-family: inherit; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
-}
-.pcs__de-novo:hover { background: var(--nu-ink); color: var(--nu-white); }
-.pcs__de-novo:active { transform: scale(.98); }
+.pcs__de-novo { margin-top: 14px; }
 
 /* a carteira sugerida, embaixo das cápsulas */
-.pcs__carteira { max-width: 1080px; margin: clamp(28px, 3.4vw, 40px) auto 0; }
-.pcs__carteira-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: -0.02em; text-align: center; }
-.pcs__carteira-desc { margin: 6px auto 0; max-width: 560px; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55; text-align: center; }
-.pcs__ativos {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 10px;
-  margin: 20px 0 0; padding: 0; list-style: none;
-}
-.pcs__ativo {
-  display: grid; grid-template-columns: 1fr auto; grid-template-areas: "cat peso" "ticker peso" "ret ret";
-  row-gap: 2px; column-gap: 12px; height: 100%; padding: 16px 18px; border-radius: var(--nu-r-tile);
-  background: var(--nu-white); color: inherit; box-shadow: var(--nu-shadow-quente);
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-a.pcs__ativo:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-a.pcs__ativo:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-a.pcs__ativo:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.pcs__ativo-cat { grid-area: cat; color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: 0.14em; text-transform: uppercase; }
-.pcs__ativo-ticker { grid-area: ticker; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -0.02em; }
-.pcs__ativo-peso { grid-area: peso; align-self: center; color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
-.pcs__ativo-ret { grid-area: ret; margin-top: 8px; font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
-.pcs__ativo-ret--alta { color: var(--nu-green-text); }
-.pcs__ativo-ret--queda { color: var(--nu-red-text); }
+.pcs__carteira { margin-top: 24px; }
+.pcs__carteira-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.pcs__carteira-desc { margin: 6px 0 0; max-width: 640px; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.5; }
+.pcs__tabela { margin-top: 16px; border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); overflow: hidden; }
+.pcs__ativo { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 </style>

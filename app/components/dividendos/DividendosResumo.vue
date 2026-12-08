@@ -29,7 +29,7 @@ const sobre = useSobreDoContexto()
     <div class="nu-secao__cabeca">
       <div>
         <p class="nu-secao__rotulo">{{ isFii ? 'Rendimentos' : 'Proventos' }}</p>
-        <h2 class="nu-secao__titulo">{{ heading[0] }}<br>{{ heading[1] }}</h2>
+        <h2 class="nu-secao__titulo">{{ heading[0] }} {{ heading[1] }}</h2>
         <div class="nu-secao__dek">{{ subtitle }}</div>
       </div>
     </div>
@@ -37,7 +37,7 @@ const sobre = useSobreDoContexto()
       <div class="dvr__cols">
         <div class="dvr__left">
           <NuStatList :rows="rows" />
-          <p v-if="fonte" class="dvr__fonte">{{ fonte }}</p>
+          <NuPeMeta v-if="fonte" quieto class="dvr__fonte">{{ fonte }}</NuPeMeta>
           <div class="dvr__cta-row">
             <NuBotaoSeta :to="`/calculadora/dividend-yield?ticker=${ticker}`" variante="contorno" tamanho="p">Calcular o DY de {{ ticker }}</NuBotaoSeta>
           </div>
@@ -59,15 +59,16 @@ const sobre = useSobreDoContexto()
    de 30px (o texto de sempre, nas duas linhas de antes), o
    dek cinza; os números e as barras num cartão branco só. O "Calcular o DY"
    vira a secundária (contorno): o botão forte da página é o Seguir do topo. */
-.dvr { padding: var(--nu-respiro-secao) var(--nu-coluna) 0; }
+.dvr { padding: var(--nu-respiro-bloco) var(--nu-coluna) 0; }
 .dvr__cartao { padding: 32px; }
 .dvr__cols { display: flex; gap: clamp(32px, 5vw, 64px); align-items: flex-start; flex-wrap: wrap; }
 .dvr__left { flex: 1 1 300px; min-width: min(280px, 100%); }
-.dvr__fonte { margin: 16px 0 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.5; max-width: 46ch; }
+.dvr__fonte { margin-top: 16px; max-width: 46ch; }
 .dvr__cta-row { margin-top: 24px; }
-/* as barras no tom do /asset: creme de fio as passadas, cobalto a corrente */
-.dvr__right { flex: 1.6 1 420px; min-width: min(280px, 100%); --nu-bar-inactive: var(--nu-line); }
-.dvr__right :deep(.ndb__bar) { max-width: 120px; border-radius: 12px 12px 4px 4px; }
+/* Segunda passada (08/12/2026): as barras são as da peça (NuDividendBars, o
+   desenho do A1 que o /asset usa), sem repintar raio e cor aqui; o título numa
+   linha só (o mesmo texto). */
+.dvr__right { flex: 1.6 1 420px; min-width: min(280px, 100%); }
 @media (max-width: 640px) {
   .dvr__cartao { padding: 20px; }
 }

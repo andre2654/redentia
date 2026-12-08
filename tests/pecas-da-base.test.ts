@@ -60,7 +60,7 @@ test('o FAQ usa o acordeão da base e segue emitindo o FAQPage', () => {
 test('o selo tem os sete tons, os dois tamanhos e a versão sobre o carvão', () => {
   const s = ler('app/components/nu/NuSelo.vue')
   for (const tom of ['azul', 'verde', 'vermelho', 'ambar', 'carvao', 'contorno']) assert.match(s, new RegExp(`\\.nsl--${tom} \\{`), tom)
-  assert.match(s, /height: 28px/)
+  assert.match(s, /height: 26px; padding: 0 11px; border-radius: var\(--nu-r-pill\)/) // segunda passada: a pílula
   assert.match(s, /:where\(\.nsl--p\) \{ height: 22px;/)
   assert.match(s, /\.nsl--escuro\.nsl--verde/)
 })

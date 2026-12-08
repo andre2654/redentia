@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
- * NuSelo: o selo da Aportou (11/11/2026, robustez). Estado, variação,
+ * NuSelo: o selo da Aportou (11/11/2026, robustez; pílula desde 08/12/2026:
+ * UM selo no site, no desenho da .nu-pilula do canvas, com os tons semânticos). Estado, variação,
  * contagem, categoria, data. Uma peça só no site inteiro (antes eram o
  * TeseSelo da tela de tese e etiquetas feitas à mão em cada tela).
  *
@@ -13,7 +14,8 @@
  *            verde (alta, a favor, cumprido) · vermelho (queda, contra) ·
  *            ambar (atenção, pendente) · carvao (ticker, contagem) ·
  *            contorno (data, metadado: sem fundo, anel de 1px)
- *   tamanho  m (padrão): 28px de altura, 13,5px, raio 8 · p: 22px, 12px, raio 6
+ *   tamanho  m (padrão): 26px de altura, 13px · p: 22px, 12px (pílula nos dois,
+ *            sem letra espaçada: segunda passada, 08/12/2026, o desenho da .nu-pilula)
  *   ponto    a bolinha de 6px à esquerda, na cor do tom (estado: "Bolsa aberta")
  *   sobre    claro (padrão) · escuro: o mesmo tom na versão que lê sobre o carvão
  *   corrido  o selo mora DENTRO de uma frase: quebra a linha como texto e não
@@ -46,13 +48,13 @@ withDefaults(defineProps<{
 :where(.nsl) {
   --nsl-fundo: var(--nu-cream-2); --nsl-tinta: var(--nu-ink); --nsl-anel: transparent; --nsl-ponto: var(--nu-gray);
   display: inline-flex; align-items: center; flex: none; gap: 6px; vertical-align: middle;
-  height: 28px; padding: 0 10px; border-radius: var(--nu-r-tag);
+  height: 26px; padding: 0 11px; border-radius: var(--nu-r-pill);
   background: var(--nsl-fundo); color: var(--nsl-tinta); box-shadow: inset 0 0 0 1px var(--nsl-anel);
-  font-size: 13.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); line-height: 1;
+  font-size: 13px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); line-height: 1;
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-/* o pequeno: 22px, raio 6 (o de fora menos o respiro), a letra pequena abre um pouco */
-:where(.nsl--p) { height: 22px; padding: 0 7px; gap: 5px; border-radius: var(--nu-r-tag-p); font-size: 12px; letter-spacing: .04em; }
+/* o pequeno: 22px, a mesma pílula, sem letra espaçada */
+:where(.nsl--p) { height: 22px; padding: 0 8px; gap: 5px; font-size: 12px; }
 .nsl__ponto { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--nsl-ponto); }
 
 /* os tons (sobre claro) */
@@ -60,8 +62,8 @@ withDefaults(defineProps<{
 .nsl--verde { --nsl-fundo: var(--nu-green-bg); --nsl-tinta: var(--nu-green-text); --nsl-ponto: var(--nu-green); }
 .nsl--vermelho { --nsl-fundo: var(--nu-red-bg); --nsl-tinta: var(--nu-red-text); --nsl-ponto: var(--nu-red); }
 .nsl--ambar { --nsl-fundo: var(--nu-amber-bg); --nsl-tinta: var(--nu-amber-text); --nsl-ponto: var(--nu-amber); }
-/* o carvão é o do ticker: a letra branca abre um pouco */
-.nsl--carvao { --nsl-fundo: var(--nu-ink); --nsl-tinta: var(--nu-white); --nsl-ponto: var(--nu-blue-on-dark); letter-spacing: .04em; }
+/* o carvão: contagem, o "Ilustração" do canvas (o ticker tem peça própria, NuTicker) */
+.nsl--carvao { --nsl-fundo: var(--nu-ink); --nsl-tinta: var(--nu-white); --nsl-ponto: var(--nu-blue-on-dark); }
 .nsl--contorno { --nsl-fundo: transparent; --nsl-anel: var(--nu-line); }
 
 /* sobre o carvão: o fundo vira um véu do tom e a letra, a versão clara dele */
@@ -76,7 +78,7 @@ withDefaults(defineProps<{
 
 /* no meio da frase: quebra como texto, o fundo acompanha cada linha, a entrelinha fica a da frase */
 :where(.nsl--corrido) {
-  display: inline; height: auto; padding: 2px 7px; line-height: 1.2; white-space: normal;
+  display: inline; height: auto; padding: 2px 8px; line-height: 1.2; white-space: normal;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 .nsl--corrido .nsl__ponto { display: inline-block; margin-right: 5px; vertical-align: .1em; }

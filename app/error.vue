@@ -149,10 +149,10 @@ const ir = (para: string) => clearError({ redirect: para })
 
         <!-- os atalhos: o cartão pequeno do canvas, com a seta simples -->
         <nav class="nf__atalhos" aria-label="Para onde ir agora">
-          <button v-for="a in atalhos" :key="a.para" type="button" class="nf__atalho" @click="a.para === '/busca' ? goSearch() : ir(a.para)">
+          <button v-for="a in atalhos" :key="a.para" type="button" class="nf__atalho nu-cartao-b--link" @click="a.para === '/busca' ? goSearch() : ir(a.para)">
             <span class="nf__atalho-t">{{ isGone && a.para === '/busca' ? 'Buscar outro ativo' : a.rotulo }}</span>
             <span class="nf__atalho-a">{{ a.apoio }}</span>
-            <svg class="nf__atalho-seta" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7l5 5-5 5" /></svg>
+            <svg class="nf__atalho-seta nu-cartao-b__seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </button>
         </nav>
       </div>
@@ -266,9 +266,7 @@ const ir = (para: string) => clearError({ redirect: para })
   font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
-@media (hover: hover) { .nf__atalho:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); } }
-.nf__atalho:active { transform: scale(.99); }
-.nf__atalho:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+/* hover, apertar, foco e a seta que anda: .nu-cartao-b--link (base) */
 .nf__atalho-t { color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; }
 .nf__atalho-a { color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); }
 .nf__atalho-seta { position: absolute; right: 16px; top: 50%; margin-top: -9px; color: var(--nu-blue-text); transition: transform var(--nu-dur-media) var(--nu-ease-saida); }

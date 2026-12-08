@@ -141,16 +141,17 @@ const tituloId = useId()
 <style scoped>
 .k1g {
   box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; padding: 20px 22px;
-  background: var(--nu-white); border-radius: 24px; color: var(--nu-ink); font-variant-numeric: tabular-nums;
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-g); color: var(--nu-ink); font-variant-numeric: tabular-nums;
   /* a folha do canvas (identidade-nova.md): a sombra longa das folhas e dos balões */
   box-shadow: var(--nu-cartao-sombra-folha);
   animation: k1g-entra .5s cubic-bezier(.2, .8, .2, 1) both;
 }
 .k1g:focus { outline: none; }
-.k1g:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
+/* o foco chega à caixa por código ao abrir (para o leitor de tela): sem anel no cartão inteiro */
+.k1g:focus-visible { outline: none; }
 .k1g__alca { display: none; }
 .k1g__cab { display: flex; align-items: center; gap: 12px; }
-.k1g__logo { flex: none; box-shadow: 0 0 0 1px rgba(17, 24, 39, .08); }
+.k1g__logo { flex: none; box-shadow: 0 0 0 1px var(--nu-cartao-fio); }
 .k1g__nomes { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.3; }
 .k1g__nome { margin: 0; font-size: 18px; font-weight: var(--nu-w-medio); letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .k1g__ticker { font-size: 13.5px; color: var(--nu-gray); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -165,19 +166,19 @@ const tituloId = useId()
 .k1g__valor-bloco p { margin: 0; }
 .k1g__valor { font-size: 34px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.05; }
 .k1g__dia { margin-top: 6px !important; font-size: 14.5px; font-weight: var(--nu-w-texto); }
-.k1g__dia small { font-size: 10px; margin-right: 4px; }
+.k1g__dia small { font-size: 11px; margin-right: 4px; }
 .k1g__dia--alta { color: var(--nu-green-text); }
 .k1g__dia--queda { color: var(--nu-red-text); }
 .k1g__dia--igual { color: var(--nu-gray); }
-.k1g__svg { display: block; width: 100%; height: 78px; overflow: visible; }
+.k1g__svg { display: block; width: 100%; height: 78px; overflow: hidden; }
 .k1g__legenda { margin: 8px 0 0; font-size: 13px; color: var(--nu-gray); }
-.k1g__numeros { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--nu-cartao-fio); }
+.k1g__numeros { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; padding: 14px 16px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
 .k1g__numeros div { display: flex; flex-direction: column; gap: 3px; }
-.k1g__numeros dt { font-size: 12.5px; color: var(--nu-gray); white-space: nowrap; }
+.k1g__numeros dt { font-size: 13px; color: var(--nu-gray); white-space: nowrap; }
 .k1g__numeros dd { margin: 0; font-size: 16px; font-weight: var(--nu-w-texto); }
 .k1g__avisos { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .k1g__aviso {
-  display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 12px 14px; border: 0; border-radius: 14px;
+  display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 12px 14px; border: 0; border-radius: var(--nu-r-cartao-p);
   background: var(--nu-amber-bg); color: var(--nu-amber-text); font: inherit; font-size: 14px; line-height: 1.4; font-weight: var(--nu-w-texto); text-align: left; cursor: pointer;
   transition: filter var(--nu-dur-rapida) var(--nu-ease-cor);
 }
@@ -186,19 +187,19 @@ const tituloId = useId()
 .k1g__aviso-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--nu-amber-fill); flex: none; margin-top: 6px; }
 .k1g__aviso--calmo { background: var(--nu-painel); color: var(--nu-ink); }
 .k1g__aviso--calmo .k1g__aviso-ponto { background: var(--nu-blue); }
-.k1g__perguntas { padding: 1.5px; border-radius: 20px; background: var(--nu-anel); }
-.k1g__perguntas-dentro { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 18.5px; background: var(--nu-white); }
+.k1g__perguntas { padding: 1.5px; border-radius: var(--nu-r-cartao-p); background: var(--nu-anel); }
+.k1g__perguntas-dentro { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: calc(var(--nu-r-cartao-p) - 1.5px); background: var(--nu-white); }
 .k1g__perguntas-t { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; font-size: 15px; font-weight: var(--nu-w-medio); }
 .k1g__perguntas-t svg { color: var(--nu-blue); }
 .k1g__pergunta {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 10px 14px;
-  border: 0; border-radius: 14px; background: var(--nu-page); color: var(--nu-ink); font: inherit; font-size: 14.5px; line-height: 1.35; font-weight: var(--nu-w-texto); text-align: left; cursor: pointer;
+  border: 0; border-radius: var(--nu-r-tag); background: var(--nu-page); color: var(--nu-ink); font: inherit; font-size: 14.5px; line-height: 1.35; font-weight: var(--nu-w-texto); text-align: left; cursor: pointer;
   transition: background-color var(--nu-dur-rapida) var(--nu-ease-cor);
 }
 .k1g__pergunta :deep(svg) { color: var(--nu-blue); flex: none; }
 .k1g__pergunta:hover { background: var(--nu-linha-marcada); }
 .k1g__pergunta:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
-.k1g__link { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: 14px; font-weight: var(--nu-w-medio); color: var(--nu-blue-text, var(--nu-blue)); border-radius: 6px; }
+.k1g__link { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: 14px; font-weight: var(--nu-w-medio); color: var(--nu-blue-text); border-radius: var(--nu-r-tag); }
 .k1g__link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .k1g__link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 @keyframes k1g-entra { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
@@ -209,11 +210,11 @@ const tituloId = useId()
   .k1g {
     position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 60;
     max-height: calc(100dvh - 64px - env(safe-area-inset-bottom) - 72px); overflow-y: auto; overscroll-behavior: contain;
-    padding: 8px 20px 18px; border-radius: 26px 26px 0 0;
-    box-shadow: 0 -1px 0 rgba(17, 24, 39, .06), 0 -24px 48px -18px rgba(12, 21, 36, .32);
+    padding: 8px 20px 18px; border-radius: var(--nu-r-cartao-g) var(--nu-r-cartao-g) 0 0;
+    box-shadow: var(--nu-cartao-sombra-folha);
     animation-name: k1g-sobe;
   }
-  .k1g__alca { display: block; width: 38px; height: 5px; border-radius: 999px; background: var(--nu-line); align-self: center; flex: none; }
+  .k1g__alca { display: block; width: 38px; height: 5px; border-radius: var(--nu-r-pill); background: var(--nu-line); align-self: center; flex: none; }
   .k1g__logo { width: 40px !important; height: 40px !important; }
   .k1g__nome { font-size: 17px; }
   .k1g__ticker { font-size: 13px; }

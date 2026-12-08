@@ -196,7 +196,7 @@ function liquidoDeIr(bruto: number, imposto: number): number {
       </p>
 
       <div v-else class="trv__valores">
-        <article v-for="linha in linhas" :key="linha.entrada.slug" class="trv__valor">
+        <article v-for="linha in linhas" :key="linha.entrada.slug" class="nu-cartao-b trv__valor">
           <h3>
             <NuxtLink :to="linha.href">{{ linha.entrada.nome }}</NuxtLink>
           </h3>
@@ -270,7 +270,7 @@ function liquidoDeIr(bruto: number, imposto: number): number {
       </div>
 
       <div v-if="linhas" class="trv__valores">
-        <article v-for="linha in linhas" :key="`cmp-${linha.entrada.slug}`" class="trv__valor">
+        <article v-for="linha in linhas" :key="`cmp-${linha.entrada.slug}`" class="nu-cartao-b trv__valor">
           <h3>
             <NuxtLink :to="linha.href">{{ linha.entrada.nome }}</NuxtLink>
           </h3>
@@ -347,7 +347,7 @@ function liquidoDeIr(bruto: number, imposto: number): number {
 .trv__atalhos :deep(.nls) { margin: 0; }
 .trv__prosa {
   max-width: 72ch;
-  margin: clamp(24px, 3vw, 32px) auto 0;
+  margin: clamp(24px, 3vw, 32px) 0 0;
   color: var(--nu-gray-3);
   font-size: var(--nu-fs-md);
   font-weight: var(--nu-w-texto);
@@ -365,7 +365,7 @@ function liquidoDeIr(bruto: number, imposto: number): number {
 .trv__lista,
 .trv__passos {
   max-width: 72ch;
-  margin: 0 auto 16px;
+  margin: 0 0 16px;
   padding: 0 0 0 1.25rem;
   color: var(--nu-gray-3);
   font-size: var(--nu-fs-md);
@@ -377,19 +377,11 @@ function liquidoDeIr(bruto: number, imposto: number): number {
   display: grid;
   grid-template-columns: 1fr;
   gap: 16px;
-  max-width: 980px;
-  margin: clamp(24px, 3vw, 32px) auto 0;
+  margin: clamp(24px, 3vw, 32px) 0 0;
   min-width: 0;
 }
-/* repasse da identidade (07/12/2026): o cartão branco do canvas, no lugar do creme */
-.trv__valor {
-  min-width: 0;
-  max-width: 100%;
-  background: var(--nu-white);
-  border-radius: var(--nu-r-cartao-p);
-  padding: 22px;
-  box-shadow: var(--nu-cartao-sombra);
-}
+/* segunda passada (08/12/2026): o cartão branco da base (.nu-cartao-b, raio 24, respiro 24) */
+.trv__valor { min-width: 0; max-width: 100%; padding: 24px; }
 .trv__valor h3 {
   margin: 0;
   color: var(--nu-ink);
@@ -432,10 +424,11 @@ function liquidoDeIr(bruto: number, imposto: number): number {
   overflow-wrap: anywhere;
 }
 .trv__valor dd { margin: 0; min-width: 0; }
-.trv__faq { max-width: 760px; margin: clamp(24px, 3vw, 32px) auto 0; }
+.trv__faq { margin: var(--nu-respiro-titulo) 0 0; }
 @media (min-width: 900px) {
   .trv__valores { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+@media (max-width: 640px) { .trv__valor { padding: 20px; } }
 @media (max-width: 389px) {
   .trv__valor dl > div { grid-template-columns: minmax(0, 1fr); }
 }

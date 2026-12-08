@@ -67,7 +67,7 @@ const sub = (r: BenchRankingRow) => r.extra ?? (r.hi > r.lo ? `de ${fmt(r.lo)} a
   padding: 10px 0;
 }
 .brl--plain .brl__row { grid-template-columns: 32px 1fr auto; }
-.brl__row + .brl__row { border-top: 1px solid var(--nu-line-2); }
+.brl__row + .brl__row { border-top: 1px solid var(--nu-cartao-fio); }
 .brl__pos { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
 .brl__tile {
   width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
@@ -101,7 +101,7 @@ const sub = (r: BenchRankingRow) => r.extra ?? (r.hi > r.lo ? `de ${fmt(r.lo)} a
 
 @container (max-width: 600px) {
   .brl { grid-template-columns: 1fr; }
-  .brl__col + .brl__col .brl__row:first-child { border-top: 1px solid var(--nu-line-2); }
+  .brl__col + .brl__col .brl__row:first-child { border-top: 1px solid var(--nu-cartao-fio); }
   .brl__row { grid-template-columns: 18px 30px 1fr auto; gap: 10px; }
   .brl--plain .brl__row { grid-template-columns: 30px 1fr auto; }
   .brl__tile { width: 30px; height: 30px; border-radius: 9px; }

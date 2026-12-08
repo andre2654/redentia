@@ -97,6 +97,10 @@ const VITRINE = ['nubank', 'itau', 'bradesco', 'bb', 'santander', 'inter']
 const bancos = VITRINE.map((s) => INSTITUICOES.find((i) => i.slug === s)).filter((i): i is (typeof INSTITUICOES)[number] => !!i)
 const NOMES_CURTOS: Record<string, string> = { bb: 'BB' }
 const whatsapp = linkDoWhatsapp(undefined, 'Oi! Tenho uma dúvida sobre a assinatura da Aportou.')
+const LINKS_DO_PE = [
+  { rotulo: 'Termos', to: '/institucional/terms' },
+  { rotulo: 'Privacidade', to: '/institucional/privacy' },
+]
 const PERGUNTAS = [
   { q: 'Quanto custa?', a: `${PRECO_MENSAL} por mês depois dos ${DIAS_GRATIS} dias grátis. Um teste por pessoa.` },
   { q: 'Como cancelo?', a: 'Em Conta, no portal da assinatura, quando quiser. Cancelou antes do fim do teste, não paga nada.' },
@@ -179,14 +183,10 @@ usePageSeo({
       </section>
     </div>
 
-    <div class="asn__pe">
-      <nav class="asn__nav" aria-label="Ajuda">
-        <NuxtLink to="/institucional/terms">Termos</NuxtLink>
-        <NuxtLink to="/institucional/privacy">Privacidade</NuxtLink>
-        <a v-if="whatsapp" :href="whatsapp" target="_blank" rel="noopener">Falar com a gente</a>
-      </nav>
-      <span>A Aportou não é corretora e não recomenda compra ou venda.</span>
-    </div>
+    <!-- o pé da entrada: o NuPeMeta (a mesma legenda do login e do quiz); a /assinar não tem o rodapé global -->
+    <NuPeMeta class="asn__pe" :links="LINKS_DO_PE">
+      A Aportou não é corretora e não recomenda compra ou venda.<template v-if="whatsapp"> Dúvida? <a :href="whatsapp" target="_blank" rel="noopener">Falar com a gente</a>.</template>
+    </NuPeMeta>
   </div>
 </template>
 
@@ -240,10 +240,7 @@ usePageSeo({
 .asn__perguntas { flex: 1; min-width: 0; }
 .asn__perguntas .asn__h2 { margin-bottom: 18px; }
 
-.asn__pe { width: min(1080px, calc(100% - 48px)); margin: 40px auto 0; padding-bottom: 26px; display: flex; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; color: var(--nu-placeholder); font-size: 13px; font-weight: var(--nu-w-texto); }
-.asn__nav { display: flex; gap: 20px; color: var(--nu-gray); }
-.asn__nav a { color: inherit; }
-.asn__nav a:hover { color: var(--nu-ink); }
+.asn__pe { width: min(1080px, calc(100% - 48px)); margin: 56px auto 0; padding-bottom: 32px; }
 
 @keyframes asn-entra { from { opacity: 0; transform: translateY(10px); } }
 
@@ -263,7 +260,7 @@ usePageSeo({
   .asn__vem li { font-size: var(--nu-fs-md); }
   .asn__baixo { width: auto; margin: 40px 20px 0; }
   .asn__logos { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 14px; padding: 18px 12px; }
-  .asn__pe { width: auto; margin: 32px 20px 0; flex-direction: column; }
+  .asn__pe { width: auto; margin: 40px 20px 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .asn__brilho, .asn__titulo, .asn__dek, .asn__oferta { animation: none; }

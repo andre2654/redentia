@@ -137,7 +137,7 @@ const irmaos = irmaosDoRanking('small-caps')
       >
         <template #topo><h2 class="rksm__h2">{{ recorte.rotulo }}</h2></template>
       </RankCalma>
-      <section v-else class="rksm__lista rksm__vazio">
+      <section v-else class="nu-cartao-b rksm__lista rksm__vazio">
         <h2 class="rksm__h2">{{ recorte.rotulo }}</h2>
         <p>O valor de mercado deste recorte não está disponível agora.</p>
       </section>
@@ -155,7 +155,7 @@ const irmaos = irmaosDoRanking('small-caps')
       <RankIrmaos class="rksm__bloco" :itens="irmaos" />
 
       <section class="rksm__bloco" aria-label="Mais sobre esta lista">
-        <p class="nu-secao__titulo rksm__mais-titulo">Mais sobre esta lista</p>
+        <div class="nu-secao__cabeca"><p class="nu-secao__titulo">Mais sobre esta lista</p></div>
         <div class="rsf-cartao rksm__mais-cartao">
           <RankSanfona v-if="recorte.itens.length" titulo="Cada empresa, com dividendos e quanto rende" nivel="h3">
             <p>{{ SMALL_CAPS_CRITERIO }}</p>
@@ -176,18 +176,13 @@ const irmaos = irmaosDoRanking('small-caps')
 
 <style scoped>
 .rksm { background: var(--nu-page); overflow-wrap: break-word; }
-.rksm__corpo { display: flex; flex-direction: column; padding: 28px var(--nu-coluna) clamp(56px, 6vw, 80px); }
+.rksm__corpo { display: flex; flex-direction: column; padding: calc(var(--nu-respiro-bloco) / 2) var(--nu-coluna) var(--nu-respiro-pe); }
 .rksm__lista { margin-top: 16px; }
-.rksm__h2 { margin: 0; padding: 14px 0; font-size: 17px; font-weight: var(--nu-w-forte); letter-spacing: -0.01em; line-height: 1.3; color: var(--nu-ink); }
-.rksm__vazio { padding: 8px 24px 20px; background: var(--nu-white); border-radius: 20px; box-shadow: var(--nu-cartao-sombra); }
+.rksm__h2 { margin: 0; font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; color: var(--nu-ink); }
+.rksm__vazio { padding: 24px; }
 .rksm__vazio p { margin: 0; color: var(--nu-gray); font-size: 15px; line-height: 1.55; }
-.rksm__bloco { margin-top: 76px; }
-.rksm__mais-titulo { margin-bottom: var(--nu-respiro-titulo); }
+.rksm__bloco { margin-top: var(--nu-respiro-bloco); }
 .rksm__mais-cartao :deep(.rsf__corpo > p) { margin: 0 0 4px; }
 .rksm__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; }
 .rksm__atalhos :deep(.nls) { margin: 0; }
-@media (max-width: 1023px) {
-  .rksm__corpo { padding-top: 16px; }
-  .rksm__bloco { margin-top: 56px; }
-}
 </style>

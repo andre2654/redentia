@@ -111,7 +111,7 @@ const total = computed(() => base.value + props.grupos.reduce((n, g) => n + g.it
 .bls__perguntar {
   display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 14px; box-sizing: border-box;
   border: 0; border-radius: 14px; text-align: left; cursor: pointer; font: inherit; color: var(--nu-ink);
-  background: linear-gradient(90deg, rgba(37, 99, 235, .06), rgba(98, 200, 255, .04) 60%, rgba(255, 255, 255, 0));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--nu-blue) 6%, transparent), color-mix(in srgb, var(--nu-ciano) 4%, transparent) 60%, transparent);
   -webkit-tap-highlight-color: transparent;
   transition: box-shadow var(--nu-dur-rapida) var(--nu-ease-cor), background-color var(--nu-dur-rapida) var(--nu-ease-cor);
 }
@@ -119,7 +119,7 @@ const total = computed(() => base.value + props.grupos.reduce((n, g) => n + g.it
 .bls__perguntar:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -1px; }
 .bls__balao {
   width: 36px; height: 36px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, var(--nu-blue), var(--nu-ciano)); color: var(--nu-white); box-shadow: 0 6px 14px -8px rgba(37, 99, 235, .8);
+  background: linear-gradient(135deg, var(--nu-blue), var(--nu-ciano)); color: var(--nu-white); box-shadow: var(--nu-botao-sombra-p);
 }
 .bls__perg-id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .bls__perg-titulo { font-size: 15px; font-weight: var(--nu-w-forte); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

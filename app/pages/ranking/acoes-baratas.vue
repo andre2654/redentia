@@ -24,7 +24,7 @@ import {
 } from '~/content/seo/acoes-baratas'
 import { topoDaLista } from '~/utils/topoDaLista'
 import { nomeDaEmpresa } from '~/utils/nomeB3'
-import type { RankingRowApi } from '~/types/rankings'
+import type { RankingColumnKey, RankingRowApi } from '~/types/rankings'
 import type { LinhaCalma } from '~/utils/rankingCalmo'
 
 definePageMeta({ azul: true })
@@ -34,8 +34,9 @@ const bazinMeta = RANKINGS['mais-baratas-bazin']!
 // Bindings de topo: ref dentro de objeto comum não desempacota no template.
 const { rows: grahamRows, columns: grahamColumns, pending: grahamPending } = useRanking(grahamMeta)
 const { rows: bazinRows, columns: bazinColumns } = useRanking(bazinMeta)
-const topoGraham = computed(() => topoDaLista(grahamRows.value, grahamColumns.value))
-const topoBazin = computed(() => topoDaLista(bazinRows.value, bazinColumns.value))
+type Topo = { rows: RankingRowApi[]; columns: RankingColumnKey[] } | null
+const topoGraham = computed<Topo>(() => topoDaLista(grahamRows.value, grahamColumns.value))
+const topoBazin = computed<Topo>(() => topoDaLista(bazinRows.value, bazinColumns.value))
 
 usePageSeo({
   title: ACOES_BARATAS_TITLE,
@@ -125,13 +126,13 @@ const irmaos = irmaosDoRanking('acoes-baratas')
       <RankCalma v-if="linhasGraham.length" class="abh__lista" :linhas="linhasGraham" rotulo="Upside teórico" :pe="pe" titulo="A lista de Graham">
         <template #topo>
           <h2 class="abh__h2">Topo da lista de Graham</h2>
-          <NuxtLink to="/ranking/mais-baratas-graham" class="abh__ir">Ver a lista de Graham</NuxtLink>
+          <NuxtLink to="/ranking/mais-baratas-graham" class="nu-botao nu-botao--p nu-botao--contorno abh__ir">Ver a lista de Graham</NuxtLink>
         </template>
       </RankCalma>
       <RankCalma v-if="linhasBazin.length" class="abh__lista abh__lista--segunda" :linhas="linhasBazin" rotulo="Upside teórico" :pe="pe" titulo="A lista de Bazin">
         <template #topo>
           <h2 class="abh__h2">Topo da lista de Bazin</h2>
-          <NuxtLink to="/ranking/mais-baratas-bazin" class="abh__ir">Ver a lista de Bazin</NuxtLink>
+          <NuxtLink to="/ranking/mais-baratas-bazin" class="nu-botao nu-botao--p nu-botao--contorno abh__ir">Ver a lista de Bazin</NuxtLink>
         </template>
       </RankCalma>
 
@@ -150,15 +151,15 @@ const irmaos = irmaosDoRanking('acoes-baratas')
       <RankIrmaos class="abh__bloco" :itens="irmaos" />
 
       <section class="abh__bloco" aria-label="Mais sobre estas listas">
-        <p class="nu-secao__titulo abh__mais-titulo">Mais sobre estas listas</p>
+        <div class="nu-secao__cabeca"><p class="nu-secao__titulo">Mais sobre estas listas</p></div>
         <div class="rsf-cartao abh__mais-cartao">
           <RankSanfona v-if="topoGraham" titulo="As cinco primeiras de Graham, com todas as colunas" nivel="h3">
             <p class="abh__dek">As cinco primeiras linhas da lista de Graham, com os números que a API já devolve. A lista inteira está na página do ranking.</p>
-            <RankTable :rows="topoGraham.rows" :columns="topoGraham.columns" :primary="grahamMeta.primaryMetric" />
+            <RankTable :rows="topoGraham.rows" :columns="topoGraham.columns" :primary="grahamMeta.primaryMetric" solto />
           </RankSanfona>
           <RankSanfona v-if="topoBazin" titulo="As cinco primeiras de Bazin, com todas as colunas" nivel="h3">
             <p class="abh__dek">As cinco primeiras linhas da lista de Bazin, com os números que a API já devolve. A lista inteira está na página do ranking.</p>
-            <RankTable :rows="topoBazin.rows" :columns="topoBazin.columns" :primary="bazinMeta.primaryMetric" />
+            <RankTable :rows="topoBazin.rows" :columns="topoBazin.columns" :primary="bazinMeta.primaryMetric" solto />
           </RankSanfona>
         </div>
       </section>
@@ -168,24 +169,14 @@ const irmaos = irmaosDoRanking('acoes-baratas')
 
 <style scoped>
 .abh { background: var(--nu-page); }
-.abh__corpo { display: flex; flex-direction: column; padding: 28px var(--nu-coluna) clamp(56px, 6vw, 80px); }
-.abh__intro { margin: 20px 0 0; max-width: 72ch; font-size: 16px; line-height: 1.55; color: var(--nu-gray); }
-.abh__nota { margin: 8px 0 0; max-width: 72ch; font-size: 15px; line-height: 1.5; font-weight: var(--nu-w-forte); color: var(--nu-ink); }
+.abh__corpo { display: flex; flex-direction: column; padding: calc(var(--nu-respiro-bloco) / 2) var(--nu-coluna) var(--nu-respiro-pe); }
+.abh__intro { margin: 24px 0 0; max-width: 72ch; font-size: var(--nu-fs-secao-dek); line-height: 1.6; color: var(--nu-gray); }
+.abh__nota { margin: 8px 0 0; max-width: 72ch; font-size: 15px; line-height: 1.5; font-weight: var(--nu-w-medio); color: var(--nu-ink); }
 .abh__lista { margin-top: 20px; }
-.abh__lista--segunda { margin-top: 28px; }
-.abh__h2 { margin: 0; padding: 14px 0; font-size: 17px; font-weight: var(--nu-w-forte); letter-spacing: -0.01em; color: var(--nu-ink); }
-.abh__ir {
-  display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: var(--nu-r-pill); flex: none;
-  border: 1px solid var(--nu-line-2); background: var(--nu-white); color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-forte); white-space: nowrap;
-  transition: border-color var(--nu-dur-rapida) var(--nu-ease-cor), color var(--nu-dur-rapida) var(--nu-ease-cor);
-}
-.abh__ir:hover { border-color: var(--nu-line); color: var(--nu-blue-text); }
-.abh__ir:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
-.abh__bloco { margin-top: 76px; }
-.abh__mais-titulo { margin-bottom: var(--nu-respiro-titulo); }
+.abh__lista--segunda { margin-top: 24px; }
+/* o título do cartão (o H2 de antes, no tamanho de título de cartão) */
+.abh__h2 { margin: 0; font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; color: var(--nu-ink); }
+.abh__ir { flex: none; }
+.abh__bloco { margin-top: var(--nu-respiro-bloco); }
 .abh__dek { margin: 0 0 12px; }
-@media (max-width: 1023px) {
-  .abh__corpo { padding-top: 16px; }
-  .abh__bloco { margin-top: 56px; }
-}
 </style>

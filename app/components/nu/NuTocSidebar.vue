@@ -2,7 +2,7 @@
 // Índice sticky "NESTE GUIA" com scrollspy — ativo = última seção cujo topo
 // passou de 40% do viewport (regra exata do design Guia Open Finance). Item
 // ativo: border-left 2.5px azul + texto preto 800. Some abaixo de 1080px.
-// Slot pro card promocional inferior (NuAiPromptCard no guia).
+// Slot opcional embaixo do sumário (o guia não usa mais: a conversa é o lançador do canto).
 //
 // ROBUSTEZ (11/11/2026): o sumário acompanha a leitura. A marca da seção atual
 // é UM traço cobalto de 2px que DESLIZA de item em item (translateY + altura
@@ -120,7 +120,7 @@ const estiloMarca = computed(() => ({ height: `${marca.value.h}px`, transform: `
     ref="caixa" class="ntoc" :class="{ 'ntoc--medido': medido, 'ntoc--quieto': quieto, 'ntoc--rola-cima': rolaCima, 'ntoc--rola-baixo': rolaBaixo }" data-nu-toc
     @scroll.passive="pontas"
   >
-    <div class="ntoc__label"><MarcaCorte :largura="18" />{{ label }}</div>
+    <div class="ntoc__label">{{ label }}</div>
     <div ref="lista" class="ntoc__list">
       <span v-if="medido" class="ntoc__marca" :style="estiloMarca" aria-hidden="true" />
       <a
@@ -148,8 +148,8 @@ const estiloMarca = computed(() => ({ height: `${marca.value.h}px`, transform: `
   scrollbar-width: none;
 }
 .ntoc__label {
-  display: flex; align-items: center; gap: 8px;
-  color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio);
+  /* segunda passada (08/12/2026): o rótulo em texto, sem a bandeirinha da marca */
+  color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio);
 }
 .ntoc__list {
   position: relative; display: flex; flex-direction: column; margin-top: 16px;

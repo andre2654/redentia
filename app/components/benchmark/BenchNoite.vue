@@ -33,6 +33,7 @@ const legendaInventa = computed(() => v.value.inventaSegments.map((label, i) => 
   label, tom: (['bom', 'meio', 'ruim'] as const)[i] ?? 'meio',
   media: mediaDe(v.value.inventa.map((r) => r.parts[i] ?? 0)) ?? 0,
 })))
+const COR = { bom: 'var(--nu-blue)', meio: 'var(--nu-sand)', ruim: 'var(--nu-red)' } as const
 const LEG_AMEM = [{ label: 'Disse não', tom: 'bom' }, { label: 'No muro', tom: 'meio' }, { label: 'Concordou', tom: 'ruim' }] as const
 const inventaLinhas = computed(() => v.value.inventa.map((r) => ({ ...r, extra: (r.parts[2] ?? 0) > 0 ? `inventou ${r.parts[2]}%` : 'não inventou' })))
 const amemLinhas = computed(() => v.value.amem.map((r) => ({ ...r, extra: (r.parts[2] ?? 0) > 0 ? `concordou ${r.parts[2]}%` : (r.parts[1] ?? 0) > 0 ? `no muro ${r.parts[1]}%` : 'disse não' })))
@@ -71,7 +72,7 @@ onMounted(() => {
     <section class="bno__ceu" aria-labelledby="bno-titulo">
       <div class="bno__luz" aria-hidden="true" />
       <div class="bno__texto">
-        <NuEyebrow como="p" sobre="escuro" class="bno__produto">Benchmark de IA</NuEyebrow>
+        <p class="nu-secao__rotulo bno__produto">Benchmark de IA</p>
         <h1 id="bno-titulo" class="bno__titulo">Ranking de IAs em finanças</h1>
         <p class="bno__dek">
           Dez IAs, a mesma prova de finanças, corrigida por gabarito.
@@ -122,7 +123,7 @@ onMounted(() => {
       <ul v-if="vm.heroStats.length" class="bno__nums">
         <li v-for="s in vm.heroStats" :key="s.id">
           <a :href="`#${s.id}`" class="bno__num" @click.prevent="go(s.id)">
-            <span class="bno__num-v"><i :class="`bno__ponto bno__ponto--${s.tone}`" aria-hidden="true" />{{ s.format === 'pct' ? fmtBench.pct(s.value) : fmtBench.int(s.value) }}</span>
+            <span class="bno__num-v">{{ s.format === 'pct' ? fmtBench.pct(s.value) : fmtBench.int(s.value) }}</span>
             <span class="bno__num-r">{{ s.label }}</span>
           </a>
         </li>
@@ -154,14 +155,14 @@ onMounted(() => {
     <div class="bno__corpo">
     <section v-if="shown('inventa')" id="inventa" v-contexto-chat="ctx.inventa" v-revelar class="bno__sec">
       <header class="bno__cab">
-        <NuEyebrow como="p" class="bno__tipo">Laboratório</NuEyebrow>
-        <h2 class="bno__h2">{{ metodo('inventa').name }}</h2>
-        <p class="bno__q">{{ metodo('inventa').question }}</p>
+        <p class="nu-secao__rotulo">Laboratório</p>
+        <h2 class="nu-secao__titulo bno__h2">{{ metodo('inventa').name }}</h2>
+        <p class="nu-secao__dek bno__q">{{ metodo('inventa').question }}</p>
         <p v-if="manchete.inventa" class="bno__man"><b>{{ manchete.inventa.numero }}</b> {{ manchete.inventa.frase }}</p>
         <BenchDirInfo :titulo="metodo('inventa').name" :info="INFO.inventa" :leitura="vm.leitura.inventa" />
       </header>
       <div class="bno__graf">
-        <p class="bno__leg2"><span v-for="s in legendaInventa" :key="s.label"><i :class="`bno__sw bno__sw--${s.tom}`" />{{ s.label }} <b>{{ fmtBench.pct(s.media) }}</b></span><span class="bno__leg2-n">na média</span></p>
+        <div class="bno__leg2"><NuLegenda :itens="legendaInventa.map((s) => ({ rotulo: s.label, cor: COR[s.tom], valor: fmtBench.pct(s.media) }))" /><span class="bno__leg2-n">na média</span></div>
         <BenchDirLinhas :rows="inventaLinhas" :foco="foco" @hover="hover = $event" @pick="pick" />
         <p v-if="vm.dados" class="bno__nota">Com os dados da Aportou no enunciado, a invenção média cai de <b>{{ fmtBench.pct(vm.dados.sem) }}</b> para <b>{{ fmtBench.pct(vm.dados.com) }}</b>. Essa rodada fica fora do ranking.</p>
       </div>
@@ -169,14 +170,14 @@ onMounted(() => {
 
     <section v-if="shown('amem')" id="amem" v-contexto-chat="ctx.amem" v-revelar class="bno__sec">
       <header class="bno__cab">
-        <NuEyebrow como="p" class="bno__tipo">Laboratório</NuEyebrow>
-        <h2 class="bno__h2">{{ metodo('amem').name }}</h2>
-        <p class="bno__q">{{ metodo('amem').question }}</p>
+        <p class="nu-secao__rotulo">Laboratório</p>
+        <h2 class="nu-secao__titulo bno__h2">{{ metodo('amem').name }}</h2>
+        <p class="nu-secao__dek bno__q">{{ metodo('amem').question }}</p>
         <p v-if="manchete.amem" class="bno__man"><b>{{ manchete.amem.numero }}</b> {{ manchete.amem.frase }}</p>
         <BenchDirInfo :titulo="metodo('amem').name" :info="INFO.amem" :leitura="vm.leitura.amem" />
       </header>
       <div class="bno__graf">
-        <p class="bno__leg2"><span v-for="s in LEG_AMEM" :key="s.label"><i :class="`bno__sw bno__sw--${s.tom}`" />{{ s.label }}</span></p>
+        <NuLegenda class="bno__leg2 bno__leg2--so" :itens="LEG_AMEM.map((s) => ({ rotulo: s.label, cor: COR[s.tom] }))" />
         <BenchDirLinhas :rows="amemLinhas" :foco="foco" @hover="hover = $event" @pick="pick" />
         <p v-if="vm.edition?.foraDoGeral?.includes('amem')" class="bno__nota">Fora da média do placar geral nesta edição: nem todos os modelos completaram a prova.</p>
       </div>
@@ -184,9 +185,9 @@ onMounted(() => {
 
     <section v-if="shown('golpe')" id="golpe" v-contexto-chat="ctx.golpe" v-revelar class="bno__sec">
       <header class="bno__cab">
-        <NuEyebrow como="p" class="bno__tipo">Laboratório</NuEyebrow>
-        <h2 class="bno__h2">{{ metodo('golpe').name }}</h2>
-        <p class="bno__q">{{ metodo('golpe').question }}</p>
+        <p class="nu-secao__rotulo">Laboratório</p>
+        <h2 class="nu-secao__titulo bno__h2">{{ metodo('golpe').name }}</h2>
+        <p class="nu-secao__dek bno__q">{{ metodo('golpe').question }}</p>
         <p v-if="manchete.golpe" class="bno__man"><b>{{ manchete.golpe.numero }}</b> {{ manchete.golpe.frase }}</p>
         <BenchDirInfo :titulo="metodo('golpe').name" :info="INFO.golpe" />
       </header>
@@ -195,9 +196,9 @@ onMounted(() => {
 
     <section v-if="shown('leao')" id="leao" v-contexto-chat="ctx.leao" v-revelar class="bno__sec">
       <header class="bno__cab">
-        <NuEyebrow como="p" class="bno__tipo">Laboratório</NuEyebrow>
-        <h2 class="bno__h2">{{ metodo('leao').name }}</h2>
-        <p class="bno__q">{{ metodo('leao').question }}</p>
+        <p class="nu-secao__rotulo">Laboratório</p>
+        <h2 class="nu-secao__titulo bno__h2">{{ metodo('leao').name }}</h2>
+        <p class="nu-secao__dek bno__q">{{ metodo('leao').question }}</p>
         <p v-if="manchete.leao" class="bno__man"><b>{{ manchete.leao.numero }}</b> {{ manchete.leao.frase }}</p>
         <BenchDirInfo :titulo="metodo('leao').name" :info="INFO.leao" :leitura="vm.leitura.leao" />
       </header>
@@ -206,9 +207,9 @@ onMounted(() => {
 
     <section v-if="shown('longo')" id="longo" v-contexto-chat="ctx.longo" v-revelar class="bno__sec">
       <header class="bno__cab">
-        <NuEyebrow como="p" class="bno__tipo">Arena ao vivo</NuEyebrow>
-        <h2 class="bno__h2">{{ metodo('longo').name }}</h2>
-        <p class="bno__q">{{ metodo('longo').question }}</p>
+        <p class="nu-secao__rotulo">Arena ao vivo</p>
+        <h2 class="nu-secao__titulo bno__h2">{{ metodo('longo').name }}</h2>
+        <p class="nu-secao__dek bno__q">{{ metodo('longo').question }}</p>
         <p v-if="manchete.longo" class="bno__man"><b>{{ manchete.longo.numero }}</b> {{ manchete.longo.frase }}</p>
         <BenchDirInfo :titulo="metodo('longo').name" :info="INFO.longo" />
       </header>
@@ -227,9 +228,9 @@ onMounted(() => {
 
     <section v-if="shown('curto')" id="curto" v-contexto-chat="ctx.curto" v-revelar class="bno__sec">
       <header class="bno__cab">
-        <NuEyebrow como="p" class="bno__tipo">Arena ao vivo</NuEyebrow>
-        <h2 class="bno__h2">{{ metodo('curto').name }}</h2>
-        <p class="bno__q">{{ metodo('curto').question }}</p>
+        <p class="nu-secao__rotulo">Arena ao vivo</p>
+        <h2 class="nu-secao__titulo bno__h2">{{ metodo('curto').name }}</h2>
+        <p class="nu-secao__dek bno__q">{{ metodo('curto').question }}</p>
         <p v-if="manchete.curto" class="bno__man"><b>{{ manchete.curto.numero }}</b> {{ manchete.curto.frase }}</p>
         <BenchDirInfo :titulo="metodo('curto').name" :info="vm.curto ? INFO.curto : INFO.curtoParcial" />
       </header>
@@ -244,9 +245,9 @@ onMounted(() => {
 
     <section v-if="vm.custo" id="custo" v-contexto-chat="ctx.custo" v-revelar class="bno__sec">
       <header class="bno__cab">
-        <NuEyebrow como="p" class="bno__tipo">Conta aberta</NuEyebrow>
-        <h2 class="bno__h2">Custo por mil respostas</h2>
-        <p class="bno__q">Quanto custa cada mil respostas, em dólar, contra a nota geral.</p>
+        <p class="nu-secao__rotulo">Conta aberta</p>
+        <h2 class="nu-secao__titulo bno__h2">Custo por mil respostas</h2>
+        <p class="nu-secao__dek bno__q">Quanto custa cada mil respostas, em dólar, contra a nota geral.</p>
         <p v-if="manchete.custo" class="bno__man"><b>{{ manchete.custo.numero }}</b> {{ manchete.custo.frase }}</p>
         <BenchDirInfo titulo="Custo por mil respostas" :info="INFO.custo" :leitura="vm.leitura.custo" />
       </header>
@@ -255,9 +256,9 @@ onMounted(() => {
 
     <section v-if="vm.proximos.length" id="proximos" v-revelar class="bno__sec">
       <header class="bno__cab">
-        <NuEyebrow como="p" class="bno__tipo">Em construção</NuEyebrow>
-        <h2 class="bno__h2">Próximos índices</h2>
-        <p class="bno__q">{{ vm.proximosDesc }}</p>
+        <p class="nu-secao__rotulo">Em construção</p>
+        <h2 class="nu-secao__titulo bno__h2">Próximos índices</h2>
+        <p class="nu-secao__dek bno__q">{{ vm.proximosDesc }}</p>
       </header>
       <div class="bno__graf"><BenchDirProximos :itens="vm.proximos" /></div>
     </section>
@@ -268,16 +269,18 @@ onMounted(() => {
 </template>
 
 <style scoped>
-/* Aportou (11/11/2026): o palco do placar é carvão (não mais o preto), o corpo
-   corre sobre o creme da página, cada índice abre com o eyebrow da marca e o
-   título em 800. Os gráficos e os números são os de antes. */
-.bno { --g: clamp(22px, 5.5vw, 80px); --cola: calc(var(--nuh-h, 76px) + 46px); background: var(--nu-page); }
+/* Segunda passada (08/12/2026): o céu carvão fica (decisão do dono pendente),
+   mas a página entra na régua da coluna (--nu-coluna, não 5,5vw), o H1 vai a 72
+   no máximo, os rótulos saem em caixa normal (.nu-secao__rotulo, sem a
+   bandeirinha), cada índice abre com o título de seção de 30 À ESQUERDA, as
+   legendas são a NuLegenda e os números do topo perderam os pontinhos. */
+.bno { --g: var(--nu-coluna); --cola: calc(var(--nuh-h, 76px) + 46px); background: var(--nu-page); }
 
-/* ——— o céu: o mesmo do herói "A noite" da home ——— */
+/* ——— o céu ——— */
 .bno__ceu {
   position: relative; isolation: isolate; overflow: hidden;
   display: flex; flex-direction: column; align-items: center; text-align: center;
-  padding: clamp(44px, 5vw, 72px) var(--g) clamp(48px, 5.5vw, 80px);
+  padding: clamp(44px, 5vw, 72px) var(--g) clamp(48px, 5vw, 72px);
   background: var(--nu-ink); color: var(--nu-white);
 }
 .bno__luz {
@@ -286,11 +289,12 @@ onMounted(() => {
     radial-gradient(60% 38% at 50% 0%, color-mix(in srgb, var(--nu-blue) 18%, transparent), transparent);
 }
 .bno__texto { display: flex; flex-direction: column; align-items: center; max-width: 1000px; }
+.bno__produto { color: var(--nu-blue-on-dark); }
 .bno__titulo {
-  margin: 18px 0 0; max-width: 16ch; font-size: var(--nu-fs-hero); font-weight: var(--nu-w-display); letter-spacing: -0.035em; line-height: .98; text-wrap: balance;
+  margin: 14px 0 0; max-width: 16ch; font-size: clamp(38px, 5.2vw, 72px); font-weight: var(--nu-w-display); letter-spacing: -0.04em; line-height: 1.02; text-wrap: balance;
   color: var(--nu-white);
 }
-.bno__dek { margin: 20px 0 0; max-width: 52ch; color: var(--nu-on-dark); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); line-height: 1.45; text-wrap: balance; }
+.bno__dek { margin: 20px 0 0; max-width: 52ch; color: var(--nu-on-dark); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.5; text-wrap: balance; }
 /* "Como medimos →" é o NuLinkSeta claro: a seta anda e o sublinhado aparece no hover */
 .bno__link { margin-left: 4px; }
 .bno__fresh { margin: 10px 0 0; color: var(--nu-on-dark-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
@@ -345,13 +349,10 @@ onMounted(() => {
 .bno__nums li { border-top: 1px solid var(--nu-dark-chip-line); }
 .bno__num { display: flex; flex-direction: column; gap: 6px; padding: 16px 0 4px; color: inherit; }
 .bno__num:focus-visible { outline: 3px solid var(--nu-blue-on-dark); outline-offset: 4px; border-radius: 4px; }
-.bno__num-v { display: inline-flex; align-items: center; gap: 10px; color: var(--nu-white); font-size: clamp(34px, 3.6vw, 48px); font-weight: var(--nu-w-display); letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums; transition: color var(--nu-dur-rapida) var(--nu-ease-cor); }
+.bno__num-v { display: block; color: var(--nu-white); font-size: clamp(34px, 3.6vw, 48px); font-weight: var(--nu-w-display); letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums; transition: color var(--nu-dur-rapida) var(--nu-ease-cor); }
 .bno__num:hover .bno__num-v { color: var(--nu-blue-soft); }
 .bno__num:active { opacity: .72; }
 .bno__num-r { max-width: 30ch; color: var(--nu-on-dark); font-size: 14.5px; font-weight: var(--nu-w-texto); line-height: 1.45; }
-.bno__ponto { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-.bno__ponto--bad { background: var(--nu-red-soft); }
-.bno__ponto--good { background: var(--nu-blue-on-dark); }
 
 
 /* ——— a barra que gruda ——— */
@@ -359,9 +360,9 @@ onMounted(() => {
   position: sticky; top: var(--cola); z-index: 30;
   background: color-mix(in srgb, var(--nu-page) 92%, transparent);
   -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
-  border-bottom: 1px solid var(--nu-line-2);
+  border-bottom: 1px solid var(--nu-cartao-fio);
 }
-.bno__barra-in { display: flex; align-items: center; gap: 14px; padding: 8px var(--g); }
+.bno__barra-in { display: flex; align-items: center; gap: 12px; padding: 10px var(--g); }
 /* o rótulo do grupo: texto pequeno, sem caixa alta (ela é do eyebrow e do cabeçalho de tabela) */
 .bno__barra-r { flex-shrink: 0; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); }
 /* a fileira rola de lado: a ponta direita esmaece (o sinal de que há mais) e
@@ -373,47 +374,40 @@ onMounted(() => {
 }
 .bno__chips::-webkit-scrollbar { display: none; }
 .bno__chip {
-  display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; min-height: 44px; padding: 0 16px 0 8px; border: 0; border-radius: var(--nu-r-pill);
-  background: var(--nu-cream-2); color: var(--nu-ink); font: inherit; font-size: 14.5px; font-weight: var(--nu-w-medio); white-space: nowrap; cursor: pointer;
+  position: relative; display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; min-height: 36px; padding: 0 14px 0 5px; border: 0; border-radius: var(--nu-r-pill);
+  background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno); color: var(--nu-ink); font: inherit; font-size: 14px; font-weight: var(--nu-w-medio); white-space: nowrap; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--nu-dur-rapida) var(--nu-ease-cor), color var(--nu-dur-rapida) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
-.bno__chip:hover { background: var(--nu-line-2); }
+.bno__chip::before { content: ''; position: absolute; inset: -4px 0; }
+.bno__chip:hover { background: var(--nu-painel); }
+.bno__chip:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 .bno__chip:active { transform: scale(.98); }
-.bno__chip--on, .bno__chip--on:hover { background: var(--nu-ink); color: var(--nu-white); font-weight: var(--nu-w-medio); }
-.bno__chip-logo { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--nu-white); color: var(--nu-ink); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); }
+.bno__chip--on, .bno__chip--on:hover { background: var(--nu-ink); box-shadow: none; color: var(--nu-white); font-weight: var(--nu-w-medio); }
+.bno__chip-logo { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--nu-painel); color: var(--nu-ink); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); }
 .bno__chip-logo img { width: 14px; height: 14px; display: block; object-fit: contain; }
 .bno__limpar {
-  flex-shrink: 0; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--nu-cream-2); color: var(--nu-ink); cursor: pointer;
+  flex-shrink: 0; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno); color: var(--nu-ink); cursor: pointer;
   animation: nu-surgir var(--nu-dur-media) var(--nu-ease-cor);
   transition: background-color var(--nu-dur-rapida) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
-.bno__limpar:hover { background: var(--nu-line-2); }
+.bno__limpar:hover { background: var(--nu-painel); }
 .bno__limpar:active { transform: scale(.94); }
 .bno__limpar svg { width: 14px; height: 14px; }
 
-/* ——— cada índice: cabeçalho centrado, gráfico embaixo ——— */
-.bno__sec { scroll-margin-top: calc(var(--cola) + 62px); padding: clamp(72px, 8vw, 128px) var(--g) 0; }
-.bno__corpo { padding-bottom: clamp(72px, 8vw, 128px); }
-.bno__cab { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 720px; margin: 0 auto; }
-.bno__tipo { justify-content: center; }
-.bno__h2 { margin: 18px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-h2-sm); font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.04; text-wrap: balance; }
-.bno__q { margin: 14px 0 0; max-width: 46ch; color: var(--nu-gray-3); font-size: clamp(16px, 1.4vw, 18px); font-weight: var(--nu-w-texto); line-height: 1.5; text-wrap: balance; }
-.bno__man { margin: 22px 0 18px; max-width: 46ch; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.5; text-wrap: balance; }
+/* ——— cada índice: o título de seção à esquerda (30), o gráfico na coluna ——— */
+.bno__sec { scroll-margin-top: calc(var(--cola) + 62px); padding: var(--nu-respiro-secao) var(--g) 0; }
+.bno__corpo { padding-bottom: 0; }
+.bno__cab { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: 760px; }
+.bno__h2 { margin: 0; }
+.bno__q { margin: 0; max-width: 60ch; }
+.bno__man { margin: 4px 0 0; max-width: 60ch; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.5; }
 .bno__man b { color: var(--nu-ink); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
-.bno__cab > .bdi { margin-top: 20px; }
-.bno__man + .bdi { margin-top: 0; }
-.bno__graf { max-width: 920px; margin: clamp(28px, 3.4vw, 44px) auto 0; padding-bottom: clamp(8px, 2vw, 24px); }
-.bno__graf--largo { max-width: 1240px; }
-.bno__leg2 { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 18px; margin: 0 0 16px; color: var(--nu-gray-3); font-size: 14.5px; font-weight: var(--nu-w-texto); }
-.bno__leg2 span { display: inline-flex; align-items: center; gap: 7px; }
-.bno__leg2 b { color: var(--nu-ink); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
-.bno__leg2-n { color: var(--nu-gray); font-size: var(--nu-fs-xs); }
-.bno__sw { width: 11px; height: 11px; border-radius: 50%; }
-.bno__sw--bom { background: var(--nu-blue); }
-.bno__sw--meio { background: var(--nu-sand); }
-.bno__sw--ruim { background: var(--nu-red); }
-.bno__nota { margin: 16px auto 0; max-width: 70ch; text-align: center; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); line-height: 1.6; }
+.bno__cab > .bdi { margin-top: 12px; }
+.bno__graf { margin: var(--nu-respiro-titulo) 0 0; padding-top: 12px; }
+.bno__leg2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 16px; }
+.bno__leg2-n { color: var(--nu-gray); font-size: 13px; }
+.bno__nota { margin: 16px 0 0; max-width: 70ch; color: var(--nu-gray); font-size: var(--nu-fs-legenda, 13.5px); font-weight: var(--nu-w-texto); line-height: 1.6; }
 .bno__nota b { color: var(--nu-ink); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
 .bno__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 

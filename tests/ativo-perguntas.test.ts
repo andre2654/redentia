@@ -20,13 +20,15 @@ test('AtivoPerguntas: o título grande é o H2 de antes, as respostas em <detail
   assert.equal((tpl.match(/<details\b/g) ?? []).length, 2)
   assert.doesNotMatch(tpl, /<p[^>]*v-if[^>]*class="apg__a"|class="apg__a"[^>]*v-if/)
   assert.match(src, /if \(props\.editorial\?\.faq\.length\) useFaqSchema\(props\.editorial\.faq\)\nelse if \(props\.resumo\?\.faq\.length\) useFaqSchema\(props\.resumo\.faq\)/)
-  // Aportou (11/11/2026): a IA não leva mais o nome antigo; o botão é a pílula com a seta
-  assert.match(tpl, /@click="emit\('perguntar'\)">Perguntar à IA</)
+  // segunda passada (08/12/2026): sem botão de conversa (as perguntas prontas vão no lançador do canto)
+  assert.doesNotMatch(tpl, /Perguntar à IA/)
 })
 
 test('AtivoNoite: a seção de perguntas abre o painel com o ativo e mantém o gancho e o "veja também"', () => {
   const src = ler('app/components/ativo/AtivoNoite.vue')
-  assert.match(src, /<AtivoPerguntas [^>]*@perguntar="abrirCom\(\)"/)
+  // segunda passada (08/12/2026): a conversa é o lançador do canto, sem botão na seção
+  assert.match(src, /<AtivoPerguntas v-if="temPerguntas" /)
+  assert.doesNotMatch(src, /@perguntar=/)
   const sec = src.slice(src.indexOf('<section id="perguntas"'), src.indexOf('</section>', src.indexOf('<section id="perguntas"')))
   assert.match(sec, /<SeguirGancho /)
   assert.match(sec, /<AtivoVejaTambem /)
@@ -41,13 +43,14 @@ test('AtivoNoite: o que o quadro não mostra fica em sanfonas fechadas, na ordem
   const pos = ordem.map((x) => mais.indexOf(x))
   assert.ok(pos.every((p) => p >= 0), `falta: ${ordem.filter((_, i) => pos[i]! < 0).join(', ')}`)
   assert.deepEqual([...pos].sort((a, b) => a - b), pos, 'a ordem de antes')
-  // fechadas: nenhum <details> das sanfonas abre sozinho
+  // fechadas: nenhum <details> nem NuAcordeao das sanfonas abre sozinho
   assert.doesNotMatch(mais, /<details[^>]*\sopen\b/)
-  // os títulos de antes continuam H2
-  assert.match(mais, /<h2 class="an__h2">\{\{ a\.fundHeading\[0\] \}\} \{\{ a\.fundHeading\[1\] \}\}<\/h2>/)
-  assert.match(mais, /<h2 class="an__h2">\{\{ a\.dividends\.heading\[0\] \}\} \{\{ a\.dividends\.heading\[1\] \}\}<\/h2>/)
-  assert.match(mais, /<h2 class="an__h2">O que a Aportou vê\.<\/h2>/)
-  assert.match(mais, /<h2 class="an__h2">\{\{ t \}\} no noticiário\.<\/h2>/)
+  assert.doesNotMatch(mais, /<NuAcordeao[^>]*(v-model:aberto|:aberto)/)
+  // os títulos de antes continuam H2 (segunda passada: o NuAcordeao nivel="h2", o texto igual)
+  assert.match(mais, /<NuAcordeao v-if="cartoes\.length" id="indicadores" fio nivel="h2"[^>]*>\n\s*<template #titulo>\{\{ a\.fundHeading\[0\] \}\} \{\{ a\.fundHeading\[1\] \}\}<\/template>/)
+  assert.match(mais, /id="dividendos" fio nivel="h2"[^>]*>\n\s*<template #titulo>\{\{ a\.dividends\.heading\[0\] \}\} \{\{ a\.dividends\.heading\[1\] \}\}<\/template>/)
+  assert.match(mais, /nivel="h2"[^>]*>\n\s*<template #titulo>O que a Aportou vê\.<\/template>/)
+  assert.match(mais, /nivel="h2"[^>]*>\n\s*<template #titulo>\{\{ t \}\} no noticiário\.<\/template>/)
   // a página põe a própria conversa e o topo azul
   assert.match(ler('app/pages/asset/[ticker].vue'), /definePageMeta\(\{\n  azul: true,/)
   // a conversa saiu da página (08/12/2026): o lançador do canto leva o papel e as perguntas prontas

@@ -37,24 +37,27 @@ const DESTINOS = [
 </script>
 
 <template>
-  <section class="hms" aria-labelledby="hms-titulo">
-    <div v-revelar="{ alvo: 'filhos' }" class="hms__cabeca">
-      <NuEyebrow como="p">Ferramentas abertas</NuEyebrow>
-      <h2 id="hms-titulo" class="hms__titulo">De graça, sem conta.</h2>
-      <p class="hms__dek">As ferramentas abertas da Aportou, para estudar antes de investir.</p>
+  <!-- Segunda passada (08/12/2026): o mesmo desenho das outras listas de destinos do site (NuCartaoLink em
+       .nu-grade-cartoes, o ícone no .nu-icone), o título de seção à esquerda e o rótulo sem caixa alta. Os oito
+       destinos, os textos, os links, a ordem e o H2 são os mesmos. -->
+  <section class="hms nu-secao nu-secao--bloco" aria-labelledby="hms-titulo">
+    <div class="nu-secao__cabeca">
+      <div class="hms__cabeca">
+        <p class="nu-secao__rotulo">Ferramentas abertas</p>
+        <h2 id="hms-titulo" class="nu-secao__titulo">De graça, sem conta.</h2>
+        <p class="nu-secao__dek">As ferramentas abertas da Aportou, para estudar antes de investir.</p>
+      </div>
     </div>
-    <nav v-revelar="{ alvo: 'filhos' }" class="hms__grade" aria-label="Ferramentas abertas">
-      <NuxtLink v-for="x in DESTINOS" :key="x.href" :to="x.href" class="hms__cartao nu-cartao--vivo">
-        <svg class="hms__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path v-for="d in x.i" :key="d" :d="d" /></svg>
-        <span class="hms__texto">
-          <span class="hms__nome">{{ x.t }}</span>
-          <span class="hms__desc">{{ x.d }}</span>
-        </span>
-        <span class="hms__abrir">
-          <span class="hms__abrir-t">Abrir</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15" /><path d="M13.5 6.5 19 12l-5.5 5.5" /></svg>
-        </span>
-      </NuxtLink>
+    <nav aria-label="Ferramentas abertas">
+      <ul class="nu-grade-cartoes">
+        <li v-for="x in DESTINOS" :key="x.href">
+          <NuCartaoLink :to="x.href" :titulo="x.t" :texto="x.d">
+            <template #icone>
+              <span class="nu-icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path v-for="d in x.i" :key="d" :d="d" /></svg></span>
+            </template>
+          </NuCartaoLink>
+        </li>
+      </ul>
     </nav>
     <p class="hms__direto">
       <NuxtLink to="/calculadora/juros-compostos">Juros compostos</NuxtLink>
@@ -65,50 +68,10 @@ const DESTINOS = [
 </template>
 
 <style scoped>
-/* o creme da página: a coluna de 1.240 px e o ritmo de seção do sistema */
-.hms { background: var(--nu-page); padding: clamp(72px, 8vw, 128px) var(--nu-coluna); }
-.hms__titulo { margin: 18px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-h2); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02; }
-.hms__dek { margin: 20px 0 0; max-width: 620px; color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.45; text-wrap: pretty; }
-.hms__grade { display: grid; gap: 16px; margin-top: clamp(40px, 4.4vw, 56px); grid-template-columns: repeat(4, minmax(0, 1fr)); }
-/* o cartão creme do contrato, clicável (o movimento é o da base, .nu-cartao--vivo): ícone, nome, frase e "Abrir" */
-.hms__cartao {
-  display: flex; flex-direction: column; min-height: 216px; padding: clamp(24px, 2.2vw, 28px);
-  border-radius: var(--nu-r-card); background: var(--nu-band); box-shadow: var(--nu-shadow-quente);
-  -webkit-tap-highlight-color: transparent;
-}
-.hms__icone { flex: none; width: 32px; height: 32px; color: var(--nu-blue); }
-.hms__texto { display: block; margin-top: 16px; min-width: 0; }
-.hms__nome { display: block; color: var(--nu-ink); font-size: clamp(21px, 1.8vw, 24px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.15; }
-.hms__desc { display: block; margin-top: 8px; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.45; text-wrap: pretty; }
-.hms__abrir { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 16px; color: var(--nu-blue-text); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); }
-.hms__direto { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 22px 0 0; }
-.hms__direto a { color: var(--nu-blue-text); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); text-decoration: underline; text-underline-offset: 3px; }
-/* o "Abrir" se comporta como o NuLinkSeta: a seta anda 3 px e o sublinhado aparece */
-.hms__abrir-t {
-  text-decoration-line: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px;
-  text-decoration-color: transparent; transition: text-decoration-color var(--nu-dur-media) var(--nu-ease-cor);
-}
-.hms__abrir svg { flex: none; width: 16px; height: 16px; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
-.hms__cartao:hover .hms__abrir-t { text-decoration-color: currentColor; }
-.hms__cartao:hover .hms__abrir svg { transform: translateX(3px); }
-
-@media (max-width: 1100px) {
-  .hms__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hms__cartao { min-height: 0; }
-}
-/* no celular o cartão deita: o ícone, o texto e a seta numa linha (a lista do Mais do app) */
-@media (max-width: 640px) {
-  .hms__grade { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .hms__cartao { flex-direction: row; align-items: center; gap: 16px; min-height: 76px; padding: 16px 16px 16px 20px; border-radius: var(--nu-r-panel); }
-  .hms__icone { width: 28px; height: 28px; }
-  .hms__texto { flex: 1; margin-top: 0; }
-  .hms__nome { font-size: var(--nu-fs-lg); }
-  .hms__desc { margin-top: 2px; font-size: 14.5px; }
-  .hms__abrir { margin-top: 0; padding-top: 0; }
-  /* a palavra some da tela e fica para o leitor de tela; a seta basta */
-  .hms__abrir-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hms__abrir svg { transition: none; }
-}
+.hms { padding-inline: var(--nu-coluna); }
+.hms__cabeca { display: flex; flex-direction: column; gap: 8px; }
+.hms__direto { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 20px 0 0; }
+.hms__direto a { color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-medio); text-decoration: underline; text-decoration-color: var(--nu-line); text-underline-offset: 3px; transition: color var(--nu-dur-media) var(--nu-ease-cor); }
+.hms__direto a:hover { color: var(--nu-ink); }
+.hms__direto a:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: var(--nu-r-tag-p); }
 </style>

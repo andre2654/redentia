@@ -652,11 +652,11 @@ const olhouLinha = computed(() => {
           <span v-if="enxuto && cdiPct != null" class="tbo__leg cto__leg-cdi">CDI <b>{{ pctAtivo(cdiPct) }}</b></span>
           <span v-if="legenda.meta" class="tbo__leg cto__leg-meta"><i class="tbo__traco" aria-hidden="true" />{{ legenda.meta }}</span>
         </p>
-        <AtivoPeriodo v-if="(enxuto || soGrafico || semPe) && opcoes.length > 1" v-model="range" :opcoes="opcoes" :disabled="buscando" tom="escuro" class="cto__periodo-cab" />
+        <AtivoPeriodo v-if="(enxuto || soGrafico || semPe) && opcoes.length > 1" v-model="range" :opcoes="opcoes" :disabled="buscando" :tom="soGrafico ? 'claro' : 'escuro'" class="cto__periodo-cab" />
       </div>
       <div class="tbo__grafico">
         <AtivoGrafico
-          :ativo="fatia" :ibov="ibov" ticker="Patrimônio" :atual="atualHoje" :rotulo="tituloGrafico" tom="luz"
+          :ativo="fatia" :ibov="ibov" ticker="Patrimônio" :atual="atualHoje" :rotulo="tituloGrafico" :tom="soGrafico ? 'claro' : 'luz'"
           :carregando="buscando" :mascarado="!revelado" :rotulo-abaixo-ate="enxuto ? 50 : 22" @leitura="leitura = $event"
         />
       </div>
@@ -873,4 +873,18 @@ const olhouLinha = computed(() => {
 .cto--sem-pe .tbo__palco-cab { justify-content: flex-start; }
 /* o balão da leitura mora DENTRO do gráfico: acima dele está o título, a legenda e o período, e o cartão corta o que vaza */
 .cto--so-grafico :deep(.agr__dica) { transform: translate(var(--agr-dica-x, -50%), 10px); }
+
+/* só o gráfico, dentro da sanfona branca da carteira (K1Carteira, 08/12/2026): o gráfico no cartão BRANCO, sem o
+   céu carvão. As cores do topo escuro vêm dos tokens --nu-agora-*: aqui elas viram as do cartão */
+.cto--so-grafico {
+  --nu-agora-bg: transparent; --nu-agora-texto: var(--nu-ink); --nu-agora-sub: var(--nu-gray);
+  --nu-agora-linha: var(--nu-cartao-fio); --nu-agora-pilula: var(--nu-painel);
+  padding: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible;
+}
+.cto--so-grafico .tbo__luz, .cto--so-grafico .tbo__horizonte { display: none; }
+.cto--so-grafico .tbo__h2 { font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; }
+.cto--so-grafico .tbo__traco { background: var(--nu-blue); }
+.cto--so-grafico .tbo__traco--ibov { background: repeating-linear-gradient(90deg, var(--nu-gray) 0 3px, transparent 3px 7px); }
+.cto--so-grafico .tbo__leg b.tbo__leg--up { color: var(--nu-green-text); }
+.cto--so-grafico .tbo__leg b.tbo__leg--down { color: var(--nu-red-text); }
 </style>

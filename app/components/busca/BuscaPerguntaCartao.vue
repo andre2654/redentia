@@ -24,7 +24,7 @@ const emit = defineEmits<{ (e: 'perguntar'): void; (e: 'marcar'): void }>()
       <span class="bpc__titulo">Perguntar à Aportou: <span class="bpc__q">«{{ props.texto }}»</span></span>
       <span class="bpc__apoio">{{ props.apoio }}</span>
     </span>
-    <span class="bpc__botao" aria-hidden="true">Perguntar <kbd class="bpc__kbd">↵</kbd></span>
+    <span class="bpc__botao" aria-hidden="true">Perguntar <kbd class="nu-kbd nu-kbd--sobre-azul">↵</kbd></span>
   </button>
 </template>
 
@@ -39,7 +39,7 @@ const emit = defineEmits<{ (e: 'perguntar'): void; (e: 'marcar'): void }>()
 .bpc:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 .bpc__icone {
   width: 44px; height: 44px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, var(--nu-blue), var(--nu-ciano)); color: var(--nu-white); box-shadow: 0 6px 14px -8px rgba(37, 99, 235, .8);
+  background: linear-gradient(135deg, var(--nu-blue), var(--nu-ciano)); color: var(--nu-white); box-shadow: var(--nu-botao-sombra-p);
 }
 .bpc__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .bpc__titulo { font-size: 17px; font-weight: var(--nu-w-forte); overflow-wrap: anywhere; }
@@ -48,10 +48,9 @@ const emit = defineEmits<{ (e: 'perguntar'): void; (e: 'marcar'): void }>()
 .bpc__botao {
   flex: none; height: 44px; padding: 0 18px; border-radius: 999px; display: flex; align-items: center; gap: 10px;
   background: var(--nu-enviar-aceso); color: var(--nu-white); font-size: 14.5px; font-weight: var(--nu-w-medio);
-  box-shadow: 0 10px 22px -10px rgba(37, 99, 235, .8); transition: filter var(--nu-dur-media) var(--nu-ease-cor);
+  box-shadow: var(--nu-botao-sombra-m); transition: filter var(--nu-dur-media) var(--nu-ease-cor);
 }
 .bpc:hover .bpc__botao { filter: brightness(1.06); }
-.bpc__kbd { font: inherit; font-size: 12px; line-height: 1; background: rgba(255, 255, 255, .18); border-radius: 7px; padding: 3px 7px; }
 @media (max-width: 1023px) {
   .bpc { gap: 12px; padding: 14px; }
   .bpc__titulo { font-size: 15px; }

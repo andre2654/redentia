@@ -58,7 +58,7 @@ function cancelar() {
   width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: inherit;
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor);
 }
-.mtc__lupa:hover { color: inherit; background: var(--nu-band); }
+.mtc__lupa:hover { color: inherit; background: var(--nu-row-hover); }
 .mtc--azul .mtc__lupa:hover { background: var(--nu-azul-botao); }
 .mtc__lupa:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -2px; }
 .mtc__avatar { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
@@ -81,7 +81,7 @@ function cancelar() {
   height: 44px; padding: 0 12px; margin-right: -12px; display: flex; align-items: center; border-radius: var(--nu-r-pill);
   font-size: 15px; font-weight: var(--nu-w-medio); color: inherit; transition: background-color var(--nu-dur-media) var(--nu-ease-cor);
 }
-.mtc__cancelar:hover { color: inherit; background: var(--nu-band); }
+.mtc__cancelar:hover { color: inherit; background: var(--nu-row-hover); }
 .mtc--azul .mtc__cancelar:hover { background: var(--nu-azul-botao); }
 .mtc__cancelar:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -2px; }
 .mtc--azul .mtc__cancelar:focus-visible { outline-color: var(--nu-white); }

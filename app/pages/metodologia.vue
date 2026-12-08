@@ -271,14 +271,7 @@ usePageSeo({
     <MetodologiaDoc :intro="intro" :sections="sections" toc>
       <!-- Autoria e E-E-A-T (atribuição editorial do documento antigo) -->
       <aside v-revelar class="met-author">
-        <div class="met-author__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-            <circle cx="9" cy="7" r="4" />
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-          </svg>
-        </div>
+        <MarcaIcone :tamanho="36" class="met-author__marca" />
         <div class="met-author__body">
           <p>Conteúdo produzido e revisado pela equipe editorial da Aportou, com base em fontes públicas (B3, BCB, CVM, Receita Federal, IBGE, ANBIMA). A Aportou é uma empresa Redentia, que faz tecnologia de dados para escritórios de investimento.</p>
           <p>Encontrou divergência ou erro? Reporte em <a href="mailto:relacionamento@redentia.com.br">relacionamento@redentia.com.br</a>.</p>
@@ -289,25 +282,18 @@ usePageSeo({
 </template>
 
 <style scoped>
-/* a autoria num cartão creme da Aportou (sombra quente, sem borda).
-   Robustez (11/11/2026): entra ao chegar (v-revelar); o link no padrão dos documentos; tudo em token. */
+/* Segunda passada (08/12/2026): a autoria é a assinatura do documento, quieta:
+   o fio na coluna, a marca (a mesma assinatura do guia) e o texto em 15px cinza.
+   Sem cartão (o aviso logo acima já é o cartão branco). Texto e link iguais. */
 .met-author {
-  display: flex; gap: 18px; align-items: flex-start;
-  margin-top: clamp(40px, 5vw, 60px);
-  padding: clamp(22px, 2.8vw, 32px);
-  border-radius: var(--nu-r-cartao-g);
-  background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
+  display: flex; gap: 16px; align-items: flex-start;
+  margin-top: 56px; padding-top: 28px;
+  border-top: 1px solid var(--nu-cartao-fio);
 }
-.met-author__icon {
-  flex-shrink: 0; width: 46px; height: 46px;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: 50%;
-  background: var(--nu-blue-bg); color: var(--nu-blue-text);
-}
-.met-author__icon svg { width: 22px; height: 22px; }
+.met-author__marca { flex: none; }
 .met-author__body p {
-  margin: 0; color: var(--nu-gray-3);
-  font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.6;
+  margin: 0; color: var(--nu-gray);
+  font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.6;
 }
 .met-author__body p + p { margin-top: 8px; }
 .met-author__body a {
@@ -316,10 +302,4 @@ usePageSeo({
   transition: color var(--nu-dur-media) var(--nu-ease-cor), text-decoration-color var(--nu-dur-media) var(--nu-ease-cor);
 }
 .met-author__body a:hover { color: var(--nu-blue-hover); text-decoration-color: currentColor; }
-
-@media (max-width: 760px) {
-  .met-author { gap: 14px; }
-  .met-author__icon { width: 40px; height: 40px; }
-  .met-author__icon svg { width: 20px; height: 20px; }
-}
 </style>

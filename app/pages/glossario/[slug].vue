@@ -53,22 +53,16 @@ usePageSeo({
 
 <template>
   <div class="gt">
-    <!-- hero -->
-    <header class="gt__hero">
-      <nav class="gt__crumbs" aria-label="Trilha">
-        <NuxtLink to="/glossario" class="gt__crumb">Glossário</NuxtLink>
-        <span class="gt__crumb-sep">/</span>
-        <span class="gt__crumb gt__crumb--here">{{ term.letter }}</span>
-      </nav>
-      <h1 class="gt__title">{{ term.term }}</h1>
-      <p class="gt__short">{{ term.short }}</p>
-    </header>
+    <!-- o topo de artigo da base (segunda passada, 08/12/2026): a migalha
+         "Glossário › A", o H1 no tamanho de artigo, a definição como dek e o fio na régua -->
+    <NuArtigoTopo :migalha="[{ rotulo: 'Glossário', to: '/glossario' }, { rotulo: term.letter }]" :titulo="term.term">
+      <template #dek><p class="gt__short">{{ term.short }}</p></template>
+    </NuArtigoTopo>
 
     <div class="gt__body">
-      <article v-contexto-chat="{ id: `glossario:${slug}`, tipo: 'secao', rotulo: rotuloCurto(term.term), texto: [`${term.term}: ${term.short}`, ...term.body.map((p) => p.replace(/<[^>]+>/g, ''))].join('\n') }" class="gt__article">
+      <article v-contexto-chat="{ id: `glossario:${slug}`, tipo: 'secao', rotulo: rotuloCurto(term.term), texto: [`${term.term}: ${term.short}`, ...term.body.map((p) => p.replace(/<[^>]+>/g, ''))].join('\n') }" class="gt__article nu-prosa">
         <template v-for="(para, i) in term.body" :key="i">
-          <div v-if="ehExemplo(para)" class="gt__exemplo">
-            <MarcaCorte :largura="20" />
+          <div v-if="ehExemplo(para)" class="gt__exemplo nu-cartao-b">
             <!-- eslint-disable-next-line vue/no-v-html -->
             <p class="gt__p" v-html="para" />
           </div>
@@ -88,7 +82,7 @@ usePageSeo({
             v-for="r in related"
             :key="r.slug"
             :to="`/glossario/${r.slug}`"
-            class="gt__chip"
+            class="nu-pilula nu-pilula--contorno gt__chip"
           >{{ r.term }}</NuxtLink>
         </div>
       </section>
@@ -113,12 +107,12 @@ usePageSeo({
 
       <!-- nav alfabética anterior/próximo -->
       <nav v-revelar class="gt__nav" aria-label="Navegação alfabética">
-        <NuxtLink v-if="prev" :to="`/glossario/${prev.slug}`" class="gt__nav-item gt__nav-item--prev">
+        <NuxtLink v-if="prev" :to="`/glossario/${prev.slug}`" class="nu-cartao-b nu-cartao-b--p nu-cartao-b--link gt__nav-item gt__nav-item--prev">
           <span class="gt__nav-dir"><svg class="gt__nav-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M10.5 6.5 5 12l5.5 5.5" /></svg>Anterior</span>
           <span class="gt__nav-term">{{ prev.term }}</span>
         </NuxtLink>
         <span v-else class="gt__nav-spacer" />
-        <NuxtLink v-if="next" :to="`/glossario/${next.slug}`" class="gt__nav-item gt__nav-item--next">
+        <NuxtLink v-if="next" :to="`/glossario/${next.slug}`" class="nu-cartao-b nu-cartao-b--p nu-cartao-b--link gt__nav-item gt__nav-item--next">
           <span class="gt__nav-dir">Próximo<svg class="gt__nav-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg></span>
           <span class="gt__nav-term">{{ next.term }}</span>
         </NuxtLink>
@@ -130,118 +124,65 @@ usePageSeo({
 </template>
 
 <style scoped>
-/* O termo na personalidade da Aportou (11/11/2026): tudo sobre o creme da
-   página, trilha no eyebrow com o corte, título em 800, chips de 44px, o
-   painel cobalto do backlink e fios de 1,5px. Conteúdo e ordem iguais.
-   Robustez (11/11/2026): a coluna do site, a entrada em token, os estados de
-   ponteiro, apertado e foco em tudo o que é clicável. */
+/* Segunda passada (08/12/2026): o verbete na língua única da leitura. O topo é o
+   NuArtigoTopo (migalha, H1 de artigo, a definição como dek, o fio na régua);
+   a leitura é a .nu-prosa na mesma largura do guia e dos legais (720); o lado
+   (relacionados e o atalho da plataforma) tem 300 e fecha a coluna na régua da
+   direita; o exemplo é um cartão branco (sem a bandeirinha, sem painel solto);
+   os relacionados são a pílula de filtro da base; anterior e próximo são o
+   cartão-link pequeno da base. Conteúdo e ordem iguais. */
 .gt { background: var(--nu-page); }
-
-/* repasse (07/12/2026): artigo de leitura, sem topo azul. A trilha em 14px,
-   o H1 de 52 (38 no celular) em 500, a definição como dek; o lado e os
-   atalhos viram o cartão branco do canvas; o atalho da plataforma perde o
-   painel cobalto (o azul fica para o passo principal da tela). */
-.gt__hero {
-  padding: clamp(32px, 5vw, 64px) var(--nu-coluna) clamp(32px, 4vw, 44px);
-  border-bottom: 1px solid var(--nu-painel-fio);
-  animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both;
-}
-.gt__crumbs { display: flex; align-items: center; gap: 8px; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); }
-.gt__crumb {
-  color: var(--nu-gray); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-color: transparent;
-  transition: color var(--nu-dur-media) var(--nu-ease-cor), text-decoration-color var(--nu-dur-media) var(--nu-ease-cor);
-}
-a.gt__crumb:hover { color: var(--nu-blue-text); text-decoration-color: currentColor; }
-.gt__crumb--here { color: var(--nu-gray); }
-.gt__crumb-sep { color: var(--nu-botao-contorno); }
-.gt__title {
-  margin: 16px 0 0; color: var(--nu-ink);
-  font-size: clamp(38px, 4.4vw, 52px); font-weight: var(--nu-w-display);
-  letter-spacing: -0.04em; line-height: 1.05; text-wrap: balance;
-}
-/* a definição em destaque: o dek, um tom acima do texto */
-.gt__short {
-  margin: 16px 0 0; color: var(--nu-gray-3); font-size: clamp(18px, 1.6vw, 21px);
-  font-weight: var(--nu-w-texto); letter-spacing: -0.01em; line-height: 1.5; max-width: 34em; text-wrap: pretty;
-}
+.gt__short { margin: 0; color: var(--nu-gray-3); font-size: clamp(18px, 1.6vw, 20px); font-weight: var(--nu-w-texto); line-height: 1.5; max-width: 36em; text-wrap: pretty; }
 
 .gt__body {
-  padding: clamp(36px, 4.6vw, 64px) var(--nu-coluna) clamp(72px, 8vw, 128px);
+  padding: clamp(32px, 4.4vw, 48px) var(--nu-coluna) var(--nu-respiro-secao);
   animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) var(--nu-passo-cascata) both;
 }
-.gt__body > * { max-width: 720px; }
-.gt__article { max-width: 720px; }
-.gt__p { margin: 0; color: var(--nu-gray-3); font-size: 17px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.65; text-wrap: pretty; }
+.gt__body > * { max-width: var(--nu-prosa-w); }
+.gt__p { margin: 0; text-wrap: pretty; }
+/* o ritmo da prosa entre parágrafos (o margin 0 acima vence o da .nu-prosa) */
 .gt__article > * + * { margin-top: 18px; }
-.gt__p :deep(strong) { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
-/* o exemplo que o texto já marca: cartão creme com o corte */
-.gt__exemplo {
-  display: flex; align-items: flex-start; gap: 14px; padding: 20px 22px; border-radius: var(--nu-r-cartao-p);
-  background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
-}
-.gt__article > .gt__exemplo, .gt__article > .gt__exemplo + * { margin-top: 24px; }
-.gt__exemplo :deep(.mkc) { margin-top: 6px; }
-.gt__exemplo .gt__p { font-size: var(--nu-fs-md); line-height: 1.6; }
+/* o exemplo que o texto já marca: um cartão branco dentro da prosa */
+.gt__exemplo { padding: 20px 24px; }
+.gt__article > .gt__exemplo, .gt__article > .gt__exemplo + * { margin-top: 28px; }
+.gt__exemplo .gt__p { font-size: 16px; line-height: 1.6; }
 /* a ressalva: fio âmbar de atenção à esquerda */
 .gt__p--ressalva { padding-left: 20px; border-left: 3px solid var(--nu-amber); }
-.gt__article :deep(a) {
-  color: var(--nu-blue-text); font-weight: var(--nu-w-medio);
-  text-decoration: underline; text-underline-offset: 3px;
-  text-decoration-thickness: 1.5px; text-decoration-color: var(--nu-blue-soft);
-  transition: text-decoration-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor);
-}
-.gt__article :deep(a:hover) { color: var(--nu-blue-hover); text-decoration-color: currentColor; }
 
-.gt__block { margin-top: clamp(40px, 5vw, 56px); }
+.gt__block { margin-top: 56px; }
 .gt__h2 {
   margin: 0 0 var(--nu-respiro-titulo); color: var(--nu-ink); font-size: var(--nu-fs-secao);
   font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15;
 }
 .gt__chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.gt__chip {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
-  background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno); border-radius: var(--nu-r-pill); -webkit-tap-highlight-color: transparent;
-  color: var(--nu-ink); font-size: 14.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto);
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
-}
-.gt__chip:hover { background: var(--nu-painel); color: var(--nu-ink); }
-.gt__chip:active { transform: scale(.97); }
 
-/* o atalho da plataforma: o próximo passo do termo, no painel creme com a seta simples azul */
+/* o atalho da plataforma: o próximo passo do termo, no painel creme dentro do lado */
 .gt__cta {
   position: relative;
   display: flex; align-items: center; justify-content: space-between; gap: 20px;
-  margin-top: clamp(40px, 5vw, 56px);
-  background: var(--nu-white); color: var(--nu-ink); -webkit-tap-highlight-color: transparent;
-  border-radius: var(--nu-r-cartao-p); box-shadow: var(--nu-cartao-sombra); padding: 20px 22px;
+  margin-top: 56px; color: var(--nu-ink); -webkit-tap-highlight-color: transparent;
+  border-radius: var(--nu-r-cartao-p); padding: 18px 20px;
+  background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida), background-color var(--nu-dur-media) var(--nu-ease-cor);
 }
-@media (hover: hover) { .gt__cta:hover { color: var(--nu-ink); transform: translateY(-2px); box-shadow: var(--nu-shadow-card); } }
+@media (hover: hover) { .gt__cta:hover { color: var(--nu-ink); transform: translateY(-2px); box-shadow: var(--nu-cartao-sombra-hover); } }
 .gt__cta:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
 .gt__cta:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.gt__cta-text { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.gt__cta-text { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .gt__cta-kicker { color: var(--nu-blue-text); font-size: 13px; font-weight: var(--nu-w-medio); }
 .gt__cta-label { font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.35; text-wrap: balance; }
 .gt__cta-arrow { position: relative; flex-shrink: 0; display: flex; color: var(--nu-blue-text); }
-.gt__cta-arrow svg { width: 20px; height: 20px; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
+.gt__cta-arrow svg { width: 18px; height: 18px; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
 .gt__cta:hover .gt__cta-arrow svg { transform: translateX(3px); }
 
 .gt__faq { margin-top: 0; }
 
-/* nav anterior/próximo */
+/* nav anterior/próximo: o cartão-link pequeno da base */
 .gt__nav {
-  display: flex; gap: 16px; margin-top: clamp(48px, 6vw, 72px);
-  padding-top: clamp(28px, 3.5vw, 40px); border-top: 1px solid var(--nu-painel-fio);
+  display: flex; gap: 12px; margin-top: 56px;
+  padding-top: 32px; border-top: 1px solid var(--nu-cartao-fio);
 }
-.gt__nav-item {
-  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px;
-  background: var(--nu-white); border-radius: var(--nu-r-cartao-p); padding: 18px 22px;
-  box-shadow: var(--nu-cartao-sombra); -webkit-tap-highlight-color: transparent;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-@media (hover: hover) { .gt__nav-item:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); } }
-.gt__nav-item:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-.gt__nav-item:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.gt__nav-item { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 18px 22px; }
 .gt__nav-item--next { text-align: right; align-items: flex-end; }
 .gt__nav-spacer { flex: 1; }
 .gt__nav-dir {
@@ -254,35 +195,33 @@ a.gt__crumb:hover { color: var(--nu-blue-text); text-decoration-color: currentCo
 .gt__nav-item--next:hover .gt__nav-seta { transform: translateX(3px); }
 .gt__nav-term { color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; }
 
-.gt__back { margin: clamp(32px, 4vw, 44px) 0 0; font-size: var(--nu-fs-md); }
+.gt__back { margin: 32px 0 0; font-size: var(--nu-fs-md); }
 
-/* ——— computador: a leitura na coluna da esquerda (alinhada ao título) e, à
-   direita, os relacionados e o atalho da plataforma, que acompanham a rolagem ——— */
+/* ——— computador: a leitura (720) à esquerda e o lado (300) à direita, fechando a coluna ——— */
 @media (min-width: 1080px) {
   .gt__body {
-    display: grid; grid-template-columns: minmax(0, 720px) minmax(300px, 380px);
-    justify-content: space-between; column-gap: clamp(48px, 6vw, 96px); align-items: start;
+    display: grid; grid-template-columns: minmax(0, var(--nu-prosa-w)) minmax(260px, 300px);
+    justify-content: space-between; column-gap: 40px; align-items: start;
   }
   .gt__body > * { grid-column: 1; }
   .gt__lado {
-    grid-column: 2; grid-row: 1 / span 5; position: sticky; top: 32px;
+    grid-column: 2; grid-row: 1 / span 5; position: sticky; top: 32px; max-width: none;
     padding: 24px; border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
   }
   .gt__lado .gt__block--rel { margin-top: 0; }
   .gt__lado .gt__h2 { margin-bottom: 14px; font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
-  .gt__lado .gt__chips { gap: 8px; }
-  .gt__lado .gt__cta { margin-top: 24px; padding: 18px 20px; background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
-  .gt__lado .gt__cta:hover { background: var(--nu-row-hover, var(--nu-painel)); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
-  .gt__lado .gt__block--rel + .gt__cta { margin-top: 24px; }
+  .gt__lado .gt__cta { margin-top: 24px; background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+  .gt__lado .gt__cta:hover { transform: none; background: var(--nu-row-hover); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
   .gt__lado > .gt__cta:first-child { margin-top: 0; }
 }
 @media (max-width: 640px) {
   .gt__nav { flex-direction: column; }
   .gt__nav-item--next { text-align: left; align-items: flex-start; }
   .gt__nav-spacer { display: none; }
+  .gt__block, .gt__cta, .gt__nav { margin-top: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gt__hero, .gt__body { animation: none; }
-  .gt__cta, .gt__nav-item, .gt__chip, .gt__cta-arrow svg, .gt__nav-seta, .gt__crumb { transition: none; }
+  .gt__body { animation: none; }
+  .gt__cta, .gt__cta-arrow svg, .gt__nav-seta { transition: none; }
 }
 </style>

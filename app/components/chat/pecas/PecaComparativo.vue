@@ -52,12 +52,12 @@ const rotulo = computed(() => {
 .pcp__cab::before { content: ''; }
 .pcp__ativo {
   max-width: 100%; padding: 2px 9px; border-radius: var(--nu-r-tag);
-  background: var(--nu-cream); color: var(--nu-ink); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-forte); letter-spacing: 0.04em;
+  background: var(--nu-cream); color: var(--nu-ink); font-size: 13px; font-weight: var(--nu-w-medio);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .pcp__linhas { margin: 0; }
 .pcp__linha {
-  padding: 10px 0; border-top: 1px solid var(--nu-line-2);
+  padding: 13px 0; border-top: 1px solid var(--nu-cartao-fio);
   animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; animation-delay: calc(var(--k) * var(--nu-passo-cascata));
 }
 .pcp__rot { color: var(--nu-gray-3); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -239,16 +239,15 @@ usePageSeo({
         <div class="cpa-dek">
           <p>Veja na hora o resultado dos cenários mais buscados, basta clicar e a simulação carrega já preenchida.</p>
         </div>
-        <div class="cpa-fichas">
-          <NuxtLink v-for="s in popularScenarios" :key="s.label" :to="s.to" class="cpa-ficha">
-            <span class="cpa-ficha__titulo">{{ s.label }}</span>
-            <span class="cpa-ficha__sub">{{ s.sub }}</span>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes nu-grade-cartoes--p jc__grade">
+          <li v-for="s in popularScenarios" :key="s.label">
+            <NuCartaoLink :to="s.to" :titulo="s.label" :texto="s.sub" tamanho="p" />
+          </li>
+        </ul>
       </section>
 
       <!-- ============ Textos longos: fechados, com os mesmos H2/H3 na mesma ordem ============ -->
-      <div class="cpa-sanfonas">
+      <div class="cpa-sanfonas csf-lista">
         <CalcSplit sanfona>
           <template #title>Simulador de juros compostos grátis e online</template>
           <div class="jc__prose">
@@ -313,6 +312,7 @@ usePageSeo({
             <CalcTableCard alinhar-numeros
               tone="cream"
               :columns="['Prazo', 'Total Investido', 'Montante Final', 'Juros Acumulados', 'Multiplicador']"
+              matriz
               :rows="horizonRows"
               :accent-col="2"
               note="Observe o salto entre 20 e 30 anos: dobrar o tempo triplica o resultado. Esse é o efeito exponencial dos juros compostos, ele não é linear, cresce cada vez mais rápido no final."
@@ -322,9 +322,9 @@ usePageSeo({
 
         <CalcBand sanfona title="Exemplos Práticos de Juros Compostos">
           <div class="jc__ex-grid">
-            <div>
+            <div class="jc__ex-card">
               <h3 class="jc__ex-title">Exemplo 1: Investimento Inicial sem Aportes</h3>
-              <div class="jc__ex-card">
+              <div class="jc__ex-corpo">
                 <h4 class="jc__h4">Cenário</h4>
                 <ul class="jc__list">
                   <li>Investimento inicial: R$ 10.000</li>
@@ -338,9 +338,9 @@ usePageSeo({
                 </div>
               </div>
             </div>
-            <div>
+            <div class="jc__ex-card">
               <h3 class="jc__ex-title">Exemplo 2: Com Aportes Mensais</h3>
-              <div class="jc__ex-card">
+              <div class="jc__ex-corpo">
                 <h4 class="jc__h4">Cenário</h4>
                 <ul class="jc__list">
                   <li>Investimento inicial: R$ 10.000</li>
@@ -391,6 +391,7 @@ usePageSeo({
             <CalcTableCard alinhar-numeros
               tone="cream"
               :columns="['Característica', 'Juros Simples', 'Juros Compostos']"
+              cards-mobile
               :rows="simpleVsCompoundRows"
               :accent-col="2"
             />
@@ -404,7 +405,7 @@ usePageSeo({
           <div class="jc__band-body">
             <CalcTableCard alinhar-numeros
               tone="cream"
-              :columns="['Investimento', 'Taxa Bruta', 'Após IR', 'Total em 20 anos', 'Diferença vs Poupança']"
+              :columns="['Investimento', { rotulo: 'Taxa Bruta', celular: 'some' }, { rotulo: 'Após IR', celular: 0, rotuloCel: 'após IR' }, 'Total em 20 anos', { rotulo: 'Diferença vs Poupança', celular: 3, rotuloCel: 'vs poupança' }]"
               :rows="poupancaRows"
               :accent-col="3"
               note="Cenário: aporte de R$ 500/mês durante 20 anos. A poupança não acompanha a inflação na maioria dos cenários. Mesmo com a isenção de IR, perde pra Tesouro Selic e CDB com folga."
@@ -435,7 +436,7 @@ usePageSeo({
         <template #titulo>Perguntas Frequentes sobre Juros Compostos</template>
       </CalcPerguntas>
 
-      <div class="cpa-sanfonas">
+      <div class="cpa-sanfonas csf-lista">
         <CalcBand sanfona title="Dicas para Maximizar Seus Juros Compostos">
           <div class="jc__tiles">
             <div v-for="c in tipCards" :key="c.title" class="jc__tile">
@@ -452,38 +453,18 @@ usePageSeo({
         <div class="cpa-dek">
           <p>Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p>
         </div>
-        <div class="cpa-cartoes">
-          <NuxtLink v-for="r in relatedRankings" :key="r.to" :to="r.to" class="cpa-cartao">
-            <h3 class="cpa-cartao__titulo">{{ r.title }}</h3>
-            <p class="cpa-cartao__sub">{{ r.sub }}</p>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes jc__grade">
+          <li v-for="r in relatedRankings" :key="r.to"><NuCartaoLink :to="r.to" :titulo="r.title" :texto="r.sub" tag="h3" /></li>
+        </ul>
       </section>
 
       <section class="cpa-secao cpa-secao--perto cpa-fim">
         <h2 class="cpa-h2">Outras Calculadoras</h2>
-        <div class="cpa-cartoes">
-          <NuxtLink to="/calculadora/acoes" class="cpa-cartao">
-            <h3 class="cpa-cartao__titulo">Simulador de Ações</h3>
-            <p class="cpa-cartao__sub">Analise investimentos em ações reais da B3</p>
-          </NuxtLink>
-          <NuxtLink to="/calculadora/planejamento" class="cpa-cartao">
-            <h3 class="cpa-cartao__titulo">Planejamento Patrimonial</h3>
-            <p class="cpa-cartao__sub">Calcule quanto investir para suas metas</p>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes jc__grade">
+          <li><NuCartaoLink to="/calculadora/acoes" titulo="Simulador de Ações" texto="Analise investimentos em ações reais da B3" tag="h3" /></li>
+          <li><NuCartaoLink to="/calculadora/planejamento" titulo="Planejamento Patrimonial" texto="Calcule quanto investir para suas metas" tag="h3" /></li>
+        </ul>
 
-        <aside class="cpa-nota">
-          <p>Metodologia revisada pela equipe de análise da Aportou</p>
-          <p>
-            Cálculos baseados nas fórmulas oficiais de matemática financeira (M = C × (1 + i)ⁿ) e em médias históricas do mercado brasileiro (CDI, Ibovespa, IPCA). As simulações assumem juros capitalizados mensalmente e reinvestimento integral dos rendimentos.
-          </p>
-          <p>
-            Fontes: <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central do Brasil</a>,
-            <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow">B3 (Brasil, Bolsa, Balcão)</a>,
-            <a href="https://www.ibge.gov.br" target="_blank" rel="noopener nofollow">IBGE</a>.
-          </p>
-        </aside>
       </section>
 
       <NuVejaTambem :links="veja" class="cpa-fim" />
@@ -497,27 +478,21 @@ usePageSeo({
         :secundario="{ label: 'Ver mais guias', to: '/guias' }"
       />
 
-      <!-- o pé: o eyebrow antigo, os chips e a data (texto de sempre) -->
+      <!-- o pé (segunda passada, 08/12/2026): fio, a metodologia e a data; os chips saíram -->
       <footer class="cpa-pe">
-        <CalcMetaStrip
-          label="Calculadora · Juros Compostos"
-          :chips="['100% gratuito', 'Cálculo instantâneo', 'Gráfico mês a mês', 'Link compartilhável']"
-          :updated="lastUpdatedText"
-        />
+        <CalcMetaStrip :updated="lastUpdatedText">
+          <span class="calc-pe-linha calc-pe-linha--forte">Metodologia revisada pela equipe de análise da Aportou</span>
+          <span class="calc-pe-linha">Cálculos baseados nas fórmulas oficiais de matemática financeira (M = C × (1 + i)ⁿ) e em médias históricas do mercado brasileiro (CDI, Ibovespa, IPCA). As simulações assumem juros capitalizados mensalmente e reinvestimento integral dos rendimentos.</span>
+          <span class="calc-pe-linha">Fontes: <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central do Brasil</a>, <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow">B3 (Brasil, Bolsa, Balcão)</a>, <a href="https://www.ibge.gov.br" target="_blank" rel="noopener nofollow">IBGE</a>.</span>
+        </CalcMetaStrip>
       </footer>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* ——— tipografia compartilhada ——— */
-.jc__h4 { margin: 0 0 8px; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
-/* robustez (11/11/2026): título de cartão que não é link fica em carvão (azul é o que se clica ou se mexe) */
-.jc__h4--accent { color: var(--nu-ink); }
 .jc__h4--negative { color: var(--nu-red-text); }
 .jc__small { margin: 14px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
-.jc__link { text-decoration: underline; }
-.jc__link:hover { color: var(--nu-blue-text); }
 
 /* ——— prosa da coluna direita (bandas split do design) ——— */
 .jc__prose p {
@@ -530,81 +505,40 @@ usePageSeo({
 /* ——— sub-heading dentro da coluna esquerda do split ——— */
 .jc__sub { margin: clamp(24px, 3vw, 34px) 0 0; color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: -.3px; }
 .jc__sub-p { margin: 10px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.6; max-width: 420px; }
-
-/* ——— corpo de banda centrada (card 1080 do design) ——— */
-.jc__band-body { margin-top: clamp(30px, 4vw, 48px); }
-
-/* ——— cenários populares ——— */
-.jc__scenarios {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 10px; margin-top: clamp(24px, 3.5vw, 36px);
-}
-.jc__scenario {
-  background: var(--nu-white); box-shadow: var(--nu-shadow-branco); border-radius: var(--nu-r-tile); padding: 16px 18px;
-  display: flex; flex-direction: column; gap: 3px;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.jc__scenario:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.jc__scenario:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-.jc__scenario:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.jc__scenario-label { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: -.1px; }
-.jc__scenario-sub { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
-
-/* ——— tiles (grid de cards pequenos, mesma família do hub) ——— */
-.jc__tiles {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px; margin-top: clamp(30px, 4vw, 48px);
-  max-width: 1080px; margin-left: auto; margin-right: auto;
-}
-.jc__tiles--two {
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-  max-width: none; margin-top: 0;
-}
-.jc__tile { background: var(--nu-cream); border-radius: var(--nu-r-panel); padding: 24px; }
-.cbd--cream .jc__tile { background: var(--nu-white); }
-.jc__card-p { margin: 6px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
-.jc__list { margin: 8px 0 0; padding-left: 18px; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.7; }
-.jc__result-box { background: var(--nu-blue-tint); border-radius: var(--nu-r-input); padding: 14px 16px; margin-top: 14px; }
 .jc__result-box--negative { background: var(--nu-red-tint); }
-.jc__result-main { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
 .jc__result-sub { margin: 4px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
-
-/* ——— exemplos práticos (cards brancos na banda creme) ——— */
-.jc__ex-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
-  gap: 18px; margin-top: clamp(30px, 4vw, 48px);
-  max-width: 1080px; margin-left: auto; margin-right: auto;
-}
-.jc__ex-title { margin: 0 0 14px; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
-.jc__ex-title--center { text-align: center; margin: clamp(36px, 5vw, 56px) 0 0; }
+.jc__ex-title--center { margin: 40px 0 0; }
 .jc__ex-title--center + .jc__ex-grid { margin-top: 20px; }
-.jc__ex-card { background: var(--nu-white); border-radius: var(--nu-r-panel); padding: 26px; }
 .jc__ex-note {
   margin: 22px auto 0; max-width: 680px; text-align: center;
   color: var(--nu-gray-2); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.6;
 }
 
-/* ——— cards-link (rankings / outras calculadoras) ——— */
-.jc__grid-cards {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 16px; margin-top: clamp(30px, 4vw, 48px);
-  max-width: 980px; margin-left: auto; margin-right: auto;
-}
-.jc__card-link {
-  background: var(--nu-white); box-shadow: var(--nu-shadow-branco); border-radius: var(--nu-r-panel); padding: 26px;
-  display: flex; flex-direction: column; gap: 6px;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.jc__card-link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.jc__card-link:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-.jc__card-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.jc__card-link-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
-
-.jc__eeat {
-  background: var(--nu-white); border-radius: var(--nu-r-card-lg);
-  padding: clamp(24px, 3vw, 36px); margin: clamp(44px, 6vw, 72px) auto 0; max-width: 980px;
-}
-.jc__eeat-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
-.jc__eeat-p { margin: 10px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.65; }
-.jc__eeat-small { margin: 12px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
+/* ——— segunda passada (08/12/2026): o corpo nas peças da base ———
+   Cartões de link: NuCartaoLink na .nu-grade-cartoes. Blocos dentro das
+   sanfonas: o painel creme (nada de cartão dentro do cartão). Cenários e
+   exemplos à vista: o cartão branco com o H3 dentro. A metodologia desceu ao pé. */
+.jc__grade { margin-top: var(--nu-respiro-titulo); }
+.jc__band-body { margin-top: var(--nu-respiro-titulo); }
+.jc__h4 { margin: 0 0 6px; color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.35; }
+.jc__h4--accent { color: var(--nu-ink); }
+.jc__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: var(--nu-respiro-titulo); }
+.jc__tiles--two { margin-top: 0; }
+.jc__tile { padding: 20px 22px; background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.jc__card-p { margin: 4px 0 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; }
+.jc__list { margin: 8px 0 0; padding-left: 18px; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.65; }
+.jc__list strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
+.jc__ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; margin-top: var(--nu-respiro-titulo); align-items: stretch; }
+.jc__ex-card { display: flex; flex-direction: column; padding: 24px; background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra); }
+.csf-lista .jc__ex-card { background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.jc__ex-corpo { display: flex; flex-direction: column; flex: 1; }
+.jc__ex-title { margin: 0 0 12px; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.jc__result-box { margin-top: 16px; padding: 14px 16px; background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.jc__ex-card .jc__result-box { margin-top: auto; }
+.jc__ex-card .jc__list + .jc__result-box { margin-top: 16px; }
+.jc__result-main { margin: 0; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; font-variant-numeric: tabular-nums; }
+.calc-pe-linha { display: block; }
+.calc-pe-linha + .calc-pe-linha { margin-top: 4px; }
+.calc-pe-linha--forte { color: var(--nu-gray-3); font-weight: var(--nu-w-medio); }
+@media (max-width: 640px) { .jc__tiles { grid-template-columns: minmax(0, 1fr); } }
 </style>

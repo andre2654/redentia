@@ -30,15 +30,17 @@ const NAO_E = [
 </script>
 
 <template>
-  <section class="hne" aria-labelledby="hne-titulo">
-    <MarcaCorte class="hne__corte nu-corte-fundo" :largura="760" cor="var(--nu-ink)" />
+  <!-- Segunda passada (08/12/2026): sai a faixa sálvia com o corte gigante e o cartão carvão. A seção é a da
+       página (rótulo sem caixa alta, título de 30 à esquerda), a lista em linhas com o fio do cartão e "Seus dados"
+       no cartão branco. O H2, o H3 e os textos são os mesmos (também no /institucional/about). -->
+  <section class="hne nu-secao nu-secao--bloco" aria-labelledby="hne-titulo">
     <div class="hne__texto">
-      <NuEyebrow v-revelar como="p" sobre="salvia" class="hne__eyebrow">Sem letra miúda</NuEyebrow>
-      <h2 id="hne-titulo" v-revelar class="hne__titulo">O que a Aportou não é.</h2>
-      <ul v-revelar="{ alvo: 'filhos' }" class="hne__lista">
+      <p class="nu-secao__rotulo">Sem letra miúda</p>
+      <h2 id="hne-titulo" class="nu-secao__titulo hne__titulo">O que a Aportou não é.</h2>
+      <ul class="hne__lista">
         <li v-for="x in NAO_E" :key="x.t" class="hne__item">
-          <span class="hne__x" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          <span class="nu-icone hne__x" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17" /></svg>
           </span>
           <span class="hne__frase">
             <strong>{{ x.t }}</strong>
@@ -48,55 +50,32 @@ const NAO_E = [
       </ul>
     </div>
 
-    <NuFaixaMarca v-revelar rotulo="Seus dados" como="h3" class="hne__dados">
+    <div class="hne__dados nu-cartao-b">
+      <h3 class="hne__dados-t">Seus dados</h3>
       <ul class="hne__checks">
-        <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span>Conexão por <strong>Open Finance</strong>, o sistema regulado pelo Banco Central.</span></li>
-        <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span>Acesso <strong>somente leitura</strong>: a Aportou não move o seu dinheiro nem vê a senha do banco.</span></li>
-        <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span>Seus dados <strong>não são vendidos</strong>.</span></li>
-        <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span>Você <strong>desconecta o banco</strong> quando quiser.</span></li>
+        <li><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span>Conexão por <strong>Open Finance</strong>, o sistema regulado pelo Banco Central.</span></li>
+        <li><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span>Acesso <strong>somente leitura</strong>: a Aportou não move o seu dinheiro nem vê a senha do banco.</span></li>
+        <li><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span>Seus dados <strong>não são vendidos</strong>.</span></li>
+        <li><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span>Você <strong>desconecta o banco</strong> quando quiser.</span></li>
       </ul>
-    </NuFaixaMarca>
+    </div>
   </section>
 </template>
 
 <style scoped>
-/* a faixa sálvia: o texto é carvão (7,5:1 sobre ela); cinza não lê aqui */
-.hne {
-  position: relative; isolation: isolate; overflow: hidden;
-  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px 64px;
-  padding: clamp(72px, 8vw, 128px) var(--nu-coluna);
-  background: var(--nu-sage); color: var(--nu-ink);
-}
-/* o corte do "t", gigante e quase apagado, no canto de cima */
-/* posição e tamanho são da classe global .nu-corte-fundo (sempre no canto de cima à esquerda) */
-.hne__corte { z-index: -1; opacity: .07; }
-.hne__texto { flex: 1.2 1 460px; min-width: 0; }
-.hne__eyebrow { color: var(--nu-ink); }
-.hne__titulo { margin: 18px 0 0; font-size: var(--nu-fs-h2); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02; }
-.hne__lista { list-style: none; margin: 32px 0 0; padding: 0; display: flex; flex-direction: column; gap: 24px; }
-.hne__item { display: flex; align-items: flex-start; gap: 16px; }
-.hne__x {
-  flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin-top: 2px;
-  border-radius: 50%; background: var(--nu-ink); color: var(--nu-white);
-}
-.hne__frase { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.hne__frase strong { font-size: clamp(22px, 2.2vw, 28px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.15; }
-.hne__frase span { color: var(--nu-ink); font-size: 17px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.45; }
-
-/* o cartão carvão com a faixa da marca */
-.hne__dados { flex: 1 1 380px; min-width: 0; margin-top: 26px; }
-.hne__checks {
-  list-style: none; margin: 0; padding: 32px clamp(24px, 2.6vw, 32px) clamp(24px, 2.6vw, 32px);
-  display: flex; flex-direction: column; gap: 16px;
-}
-.hne__checks li { display: flex; align-items: flex-start; gap: 12px; color: var(--nu-on-dark); font-size: 17px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.4; }
-.hne__checks svg { flex: none; color: var(--nu-green-soft); }
-.hne__checks strong { color: var(--nu-white); font-weight: var(--nu-w-medio); }
-
-@media (max-width: 760px) {
-  .hne { gap: 32px; }
-  .hne__dados { margin-top: 0; }
-  /* no celular o corte gigante vira uma parede no meio da faixa: sai */
-  .hne__corte { --corte-l: 300px; }
-}
+.hne { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; gap: 32px 64px; padding-inline: var(--nu-coluna); }
+.hne__titulo { margin-top: 8px; }
+.hne__lista { list-style: none; margin: var(--nu-respiro-titulo) 0 0; padding: 0; }
+.hne__item { display: flex; align-items: flex-start; gap: 16px; padding: 18px 0; }
+.hne__item + .hne__item { border-top: 1px solid var(--nu-cream-line); }
+.hne__frase { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-top: 2px; }
+.hne__frase strong { color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.hne__frase span { color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.5; }
+.hne__dados { padding: clamp(24px, 2.6vw, 32px); }
+.hne__dados-t { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.hne__checks { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.hne__checks li { display: flex; align-items: flex-start; gap: 12px; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.5; }
+.hne__checks svg { flex: none; margin-top: 1px; color: var(--nu-green-text); }
+.hne__checks strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
+@media (max-width: 900px) { .hne { grid-template-columns: minmax(0, 1fr); } }
 </style>

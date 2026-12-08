@@ -56,8 +56,9 @@ test('a chave na tela vai mascarada para o Clarity', () => {
     'components/conta/ContaMcp.vue',
   ]) {
     const src = readFileSync(new URL(`../app/${f}`, import.meta.url), 'utf8')
-    const codes = src.match(/<code class="[^"]*(?:__code|__link-code|__key)"[^>]*>/g) ?? []
-    assert.ok(codes.length > 0, `${f}: nenhum <code> de segredo achado`)
+    // a chave é um <code> ou, desde a segunda passada (08/12/2026), o campo da base em leitura (<input readonly>)
+    const codes = src.match(/<(?:code|input) class="[^"]*(?:__code|__link-code|__key)[^"]*"[^>]*>/g) ?? []
+    assert.ok(codes.length > 0, `${f}: nenhum campo de segredo achado`)
     for (const c of codes) assert.match(c, /data-clarity-mask="true"/, `${f}: ${c}`)
   }
   // o wizard de conexão (a /mcp e a /conta) mostra a chave recém-gerada no passo 4

@@ -13,7 +13,7 @@ const { reabrir } = useConsent()
 .ckp {
   background: var(--nu-page);
   /* folga em cima: a pílula encostava no fio do bloco anterior */
-  padding: clamp(16px, 2.4vw, 24px) max(clamp(20px, 5.5vw, 80px), calc((100% - 1240px) / 2)) clamp(8px, 2vw, 16px);
+  padding: clamp(16px, 2.4vw, 24px) var(--nu-coluna) clamp(8px, 2vw, 16px);
 }
 .ckp__btn {
   margin: 0;
@@ -21,7 +21,8 @@ const { reabrir } = useConsent()
   padding: 0 20px;
   border-radius: var(--nu-r-pill);
   border: 0;
-  box-shadow: inset 0 0 0 1.5px var(--nu-ink);
+  /* o botão de contorno da base (segunda passada) */
+  box-shadow: inset 0 0 0 1px var(--nu-botao-contorno);
   background: var(--nu-white);
   color: var(--nu-ink);
   font-family: inherit;
@@ -31,7 +32,7 @@ const { reabrir } = useConsent()
   cursor: pointer;
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
-.ckp__btn:hover { background: var(--nu-row-hover); }
+.ckp__btn:hover { background: var(--nu-row-hover); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno-hover); }
 .ckp__btn:active { transform: scale(.98); }
 @media (prefers-reduced-motion: reduce) { .ckp__btn { transition: none; } }
 </style>

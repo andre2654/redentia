@@ -485,5 +485,5 @@ const sugestoesDoAzul = [
 .cas__de-novo:hover { background: var(--nu-ink); color: var(--nu-white); }
 .cas__de-novo:active { transform: scale(.98); }
 
-.cas__detalhes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px; max-width: 1180px; margin: clamp(28px, 3.4vw, 40px) auto 0; }
+.cas__detalhes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 0 32px; margin-top: 24px; }
 </style>

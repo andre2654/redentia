@@ -136,14 +136,14 @@ const bandPath = computed(() => {
   .spd__table { width: 100%; border-collapse: collapse; font-size: var(--nu-fs-xs); }
   .spd__table th {
     text-align: left; padding: 6px 8px; border-bottom: 1.5px solid var(--nu-ink);
-    font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em;
+    font-size: 10px; font-weight: var(--nu-w-medio);
   }
   .spd__table td { padding: 6px 8px; border-bottom: 1px solid var(--nu-line); }
   .spd__table td b { font-weight: var(--nu-w-forte); margin-right: 6px; }
   .spd__down { color: var(--nu-red-text); font-weight: var(--nu-w-forte); }
   .spd__up { color: var(--nu-green-text); font-weight: var(--nu-w-forte); }
   .spd__rules { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--nu-line); }
-  .spd__rules-title { display: block; font-size: 9px; font-weight: var(--nu-w-forte); letter-spacing: 0.07em; text-transform: uppercase; color: var(--nu-gray); margin-bottom: 4px; }
+  .spd__rules-title { display: block; font-size: 10px; font-weight: var(--nu-w-medio); color: var(--nu-gray); margin-bottom: 4px; }
   .spd__rule { margin: 0 0 3px; font-size: 9px; color: var(--nu-gray-2); line-height: 1.45; }
   .spd__disclaimer { margin-top: 16px; font-size: 9.5px; color: var(--nu-gray); line-height: 1.5; }
 }

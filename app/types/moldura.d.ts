@@ -5,11 +5,14 @@ declare module '#app' {
   interface PageMeta {
     /** a página abre com o NuAzul: no celular o topo fino vai por cima dele, em branco */
     azul?: boolean
+    /** o rodapé (08/12/2026): 'enxuto' só a linha legal; false nenhum; sem declarar, vale a rota (utils/rodape.ts) */
+    rodape?: 'completo' | 'enxuto' | false
   }
 }
 declare module 'vue-router' {
   interface RouteMeta {
     azul?: boolean
+    rodape?: 'completo' | 'enxuto' | false
   }
 }
 export {}

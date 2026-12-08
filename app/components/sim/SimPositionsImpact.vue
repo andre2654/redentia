@@ -79,7 +79,7 @@ function betaMeta(p: SimPositionImpact): string | null {
       </template>
     </div>
 
-    <div class="spi__list">
+    <div class="spi__list nu-cartao-b">
       <div
         v-for="(p, i) in sorted" :key="p.ticker"
         class="spi__card" :class="{ 'spi__card--in': active, 'spi__card--open': openTicker === p.ticker }"
@@ -90,7 +90,7 @@ function betaMeta(p: SimPositionImpact): string | null {
           :aria-expanded="openTicker === p.ticker" :aria-controls="`spi-detail-${p.ticker}`"
           @click="toggle(p.ticker)"
         >
-          <span class="spi__pill">{{ p.ticker }}</span>
+          <NuSelo tom="carvao" tamanho="p" class="spi__pill">{{ p.ticker }}</NuSelo>
           <span class="spi__who">
             <b class="spi__name">{{ p.name }}</b>
             <em class="spi__weight">{{ Math.round(p.weight * 100) }}% da carteira</em>
@@ -122,7 +122,7 @@ function betaMeta(p: SimPositionImpact): string | null {
           <p v-if="typeof p.betaStress === 'number'" class="spi__stress">
             Nos 10% piores dias do índice desde 2001, este papel se moveu com β ≈ <b>{{ fmtNum(p.betaStress) }}</b>. Em estresse o acoplamento muda; a conta acima usa o β da janela cheia.
           </p>
-          <p v-if="p.betaSuspect" class="spi__suspect">β fora da faixa típica desta classe. Confira a liquidez do papel antes de apresentar.</p>
+          <NuSelo v-if="p.betaSuspect" tom="ambar" corrido class="spi__suspect">β fora da faixa típica desta classe. Confira a liquidez do papel antes de apresentar.</NuSelo>
           <template v-if="p.factors.length">
             <div v-for="l in p.factors" :key="l.name" class="spi__line">
               <span class="spi__line-name">{{ FACTOR_LABEL[l.name] ?? l.name }}</span>
@@ -144,98 +144,79 @@ function betaMeta(p: SimPositionImpact): string | null {
 </template>
 
 <style scoped>
-/* stat de abertura: o rótulo em caixa alta e o número-herói em 800 */
+/* A segunda passada (08/12/2026): o número do bloco no rótulo 14/600 sem caixa alta + o número 44/500; as
+   posições são as linhas de UM cartão branco (fio entre elas, 64px, abrem em sanfona com o NuMais), não mais
+   cartões soltos com sombra. O ticker é o selo carvão da base. */
 .spi__hero {
-  display: flex; align-items: baseline; gap: 10px 18px; flex-wrap: wrap;
-  margin-bottom: 28px;
+  display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px;
   opacity: 0; transform: translateY(10px);
   transition: opacity var(--nu-dur-lenta) var(--nu-ease-saida), transform var(--nu-dur-lenta) var(--nu-ease-saida);
 }
 .spi__hero--in { opacity: 1; transform: none; }
-.spi__hero-label { color: var(--nu-ink); font-size: 13.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
-.spi__hero-value { font-size: clamp(46px, 5.2vw, 68px); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1; font-variant-numeric: tabular-nums; }
+.spi__hero-label { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
+.spi__hero-value { font-size: clamp(36px, 3.6vw, 44px); font-weight: var(--nu-w-display); letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums; }
 .spi__val--down { color: var(--nu-red-text); }
 .spi__val--up { color: var(--nu-green-text); }
 .spi__val--flat { color: var(--nu-gray-3); }
-.spi__hero-value.spi__val--flat { font-size: var(--nu-fs-h3); letter-spacing: var(--nu-ls-titulo); line-height: 1.05; }
+.spi__hero-value.spi__val--flat { font-size: var(--nu-fs-bloco); letter-spacing: -0.01em; line-height: 1.3; }
 
-/* a lista "em claro": linha creme da página sobre a faixa, raio 16; abre em
-   acordeão. A entrada é em cascata (60ms); ao passar o ponteiro, sobe 2px. */
-.spi__list { display: flex; flex-direction: column; gap: 10px; }
-.spi__card {
-  background: var(--nu-page); border-radius: var(--nu-r-tile); box-shadow: var(--nu-shadow-quente);
-  opacity: 0;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
+.spi__list { display: flex; flex-direction: column; overflow: hidden; }
+.spi__card { border-top: 1px solid var(--nu-cartao-fio); opacity: 0; }
+.spi__card:first-child { border-top: 0; }
 .spi__card--in { opacity: 1; animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) backwards; animation-delay: var(--d, 0ms); }
-.spi__card:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.spi__card--open, .spi__card--open:hover { transform: none; box-shadow: var(--nu-shadow-quente); }
+.spi__card--open { background: var(--nu-row-hover); }
 .spi__row {
   width: 100%; min-height: 64px; border: none; background: transparent; font-family: inherit; color: inherit;
-  display: grid; grid-template-columns: 96px minmax(180px, 0.9fr) 2fr 92px 36px;
-  gap: 18px; align-items: center; text-align: left;
-  padding: 12px 14px 12px 20px; cursor: pointer; border-radius: var(--nu-r-tile);
+  display: grid; grid-template-columns: 76px minmax(180px, 0.9fr) 2fr 84px 32px;
+  gap: 18px; align-items: center; text-align: left; padding: 10px 20px 10px 24px; cursor: pointer;
+  transition: background-color var(--nu-dur-rapida) var(--nu-ease-cor);
 }
-/* o "+" do acordeão é o da base (NuMais 32); sob o ponteiro, o cobalto */
+.spi__row:hover { background: var(--nu-row-hover); }
+.spi__row:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -3px; }
 .spi__chev { justify-self: end; }
-.spi__row:hover .spi__chev { background: var(--nu-blue); }
-
-/* o selo do ticker: carvão, letra branca 800, raio 8 */
-.spi__pill {
-  display: inline-flex; align-items: center; justify-content: center;
-  padding: 7px 0; border-radius: var(--nu-r-tag);
-  background: var(--nu-ink); color: var(--nu-white);
-  font-size: 13.5px; font-weight: var(--nu-w-forte); letter-spacing: 0.04em;
-}
+.spi__pill { justify-self: start; }
 
 .spi__who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.spi__name { color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.spi__weight { color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); font-style: normal; font-variant-numeric: tabular-nums; }
+.spi__name { color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spi__weight { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); font-style: normal; font-variant-numeric: tabular-nums; }
 
-/* a barra cresce da esquerda em 0,6s (só transform) */
-.spi__track { position: relative; height: 12px; border-radius: 999px; background: var(--nu-line-2); overflow: hidden; }
+/* a barra cresce da esquerda (só transform), 6px no trilho do fio creme */
+.spi__track { position: relative; height: 6px; border-radius: var(--nu-r-pill); background: var(--nu-painel-fio); overflow: hidden; }
 .spi__fill {
-  position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px;
-  transform: scaleX(0); transform-origin: left center;
-  transition: transform var(--nu-dur-lenta) var(--nu-ease-troca);
+  position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--nu-r-pill);
+  transform: scaleX(0); transform-origin: left center; transition: transform var(--nu-dur-lenta) var(--nu-ease-troca);
 }
 .spi__fill--on { transform: scaleX(1); }
-.spi__fill--down { background: var(--nu-red); }
-.spi__fill--up { background: var(--nu-green); }
-.spi__fill--flat { background: var(--nu-sand); }
+.spi__fill--down { background: var(--nu-red-text); }
+.spi__fill--up { background: var(--nu-green-text); }
+.spi__fill--flat { background: var(--nu-botao-contorno); }
+.spi__pct { text-align: right; font-size: 17px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.spi__pct { text-align: right; font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-/* a ficha */
-.spi__detail { padding: 0 20px 18px; animation: nu-fade var(--nu-dur-media) var(--nu-ease-saida) backwards; }
+/* a ficha: a conta aberta, linha a linha, no fio do cartão */
+.spi__detail { padding: 0 24px 20px; animation: nu-fade var(--nu-dur-media) var(--nu-ease-saida) backwards; }
 .spi__meta {
-  display: flex; gap: 8px 22px; flex-wrap: wrap;
-  padding: 14px 0 10px; border-top: 1px solid var(--nu-line);
+  display: flex; gap: 8px 22px; flex-wrap: wrap; padding: 14px 0 10px; border-top: 1px solid var(--nu-cartao-fio);
   color: var(--nu-gray-3); font-size: 13.5px; font-weight: var(--nu-w-texto);
 }
-.spi__meta b { color: var(--nu-ink); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
-.spi__meta--free { color: var(--nu-green-text); font-weight: var(--nu-w-forte); }
-.spi__line {
-  display: grid; grid-template-columns: minmax(120px, 0.8fr) 1.6fr 78px;
-  gap: 14px; align-items: baseline; padding: 6px 0;
-}
+.spi__meta b { color: var(--nu-ink); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
+.spi__meta--free { color: var(--nu-green-text); font-weight: var(--nu-w-medio); }
+.spi__line { display: grid; grid-template-columns: minmax(120px, 0.8fr) 1.6fr 78px; gap: 14px; align-items: baseline; padding: 6px 0; }
 .spi__line-name { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
 .spi__line-math { color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
 .spi__line-val { text-align: right; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
-.spi__line--sum { border-top: 1.5px dashed var(--nu-line); margin-top: 4px; padding-top: 10px; }
+.spi__line--sum { border-top: 1px solid var(--nu-painel-fio); margin-top: 4px; padding-top: 10px; }
 .spi__none { margin: 4px 0 0; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); }
 .spi__timeline { margin: 8px 0 0; color: var(--nu-blue-text); font-size: 13.5px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
 .spi__stress { margin: 8px 0 0; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); line-height: 1.45; }
-.spi__stress b { color: var(--nu-ink); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
-/* o selo "atenção" */
-.spi__suspect { display: inline-block; margin: 8px 0 0; padding: 5px 10px; border-radius: var(--nu-r-tag); background: var(--nu-amber-bg); color: var(--nu-amber-text); font-size: 13.5px; font-weight: var(--nu-w-medio); }
+.spi__stress b { color: var(--nu-ink); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
+.spi__suspect { margin-top: 8px; }
 .spi__rfnote { margin: 8px 0 0; color: var(--nu-gray-3); font-size: 13.5px; font-weight: var(--nu-w-medio); }
 
 @media (max-width: 760px) {
-  .spi__row { grid-template-columns: 84px 1fr auto 36px; padding: 12px 12px 12px 14px; gap: 10px 12px; }
+  .spi__row { grid-template-columns: 72px 1fr auto 32px; padding: 12px 16px; gap: 10px 12px; }
   .spi__track { grid-column: 1 / -1; order: 5; }
-  .spi__pct { font-size: var(--nu-fs-lg); }
-  .spi__detail { padding: 0 14px 15px; }
+  .spi__pct { font-size: 16px; }
+  .spi__detail { padding: 0 16px 16px; }
   .spi__line { grid-template-columns: 1fr 78px; }
   .spi__line-math { grid-column: 1 / -1; order: 3; }
 }

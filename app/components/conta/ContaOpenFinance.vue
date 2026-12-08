@@ -13,9 +13,13 @@
 // conectar não vai funcionar ainda (getConnectToken → 500). A estrutura fica
 // pronta; a lista carrega vazia (empty state) e o connect mostra erro até a
 // assinatura voltar. Design do Nu, sem Nuxt UI; feedback inline (sem toast).
+import type { MeResponse } from '~/types/auth'
+import type { McpStatus } from '~/composables/useMcp'
 import type { PluggyConnection } from '~/types/pluggy'
 import { codigoDoErro, mensagemDaFalhaAoAbrir } from '~/utils/widget-open-finance'
 
+// só o /dev/conta fornece (dados de exemplo para a foto, sem API); em produção é null
+const exemplo = inject<{ me?: MeResponse, conexoes?: PluggyConnection[], mcp?: McpStatus } | null>('conta:exemplo', null)
 const pluggy = usePluggy()
 const { openWidget, isLoading: widgetLoading } = usePluggyWidget()
 
@@ -58,7 +62,10 @@ watch(hasTransient, (active) => {
   else if (!active && pollTimer) { clearInterval(pollTimer); pollTimer = null }
 })
 onBeforeUnmount(() => { if (pollTimer) clearInterval(pollTimer); clearTimeout(noticeTimer) })
-onMounted(() => void loadAll())
+onMounted(() => {
+  if (exemplo?.conexoes) { connections.value = exemplo.conexoes; loading.value = false; return }
+  void loadAll()
+})
 
 /* ————— ações ————— */
 
@@ -211,7 +218,7 @@ function timeSince(iso: string | null): string {
 <template>
   <ContaSection title="Open Finance" subtitle="Conecte corretoras e bancos para sincronizar sua carteira automaticamente. Suas credenciais nunca passam pela Aportou, tudo regulado pelo Banco Central.">
     <div class="of">
-      <!-- toolbar -->
+      <!-- toolbar: a contagem em texto e o único botão azul da seção -->
       <div class="of__bar">
         <span class="of__count">{{ connections.length }} {{ connections.length === 1 ? 'conexão' : 'conexões' }}</span>
         <NuBotaoSeta tamanho="m" :loading="widgetLoading" @click="openConnectFlow">
@@ -222,93 +229,69 @@ function timeSince(iso: string | null): string {
       <!-- notice inline -->
       <p v-if="notice" class="of__notice" :class="`of__notice--${notice.tone}`" role="status">{{ notice.text }}</p>
 
-      <!-- loading: o esqueleto na forma do cartão de conexão -->
-      <div v-if="loading" class="of__esq" aria-busy="true" aria-label="Lendo as suas conexões">
-        <div class="of__esq-topo">
-          <NuSkeleton width="44px" height="44px" radius="chip" />
-          <div class="of__esq-txt">
-            <NuSkeleton width="min(180px, 60%)" height="18px" radius="chip" />
-            <NuSkeleton width="min(120px, 40%)" height="13px" radius="chip" />
+      <!-- loading: o esqueleto na forma da linha de conexão, no painel creme -->
+      <div v-if="loading" class="of__lista nu-painel" aria-busy="true" aria-label="Lendo as suas conexões">
+        <div v-for="i in 2" :key="i" class="of__linha">
+          <NuSkeleton width="40px" height="40px" radius="chip" />
+          <div class="of__txt">
+            <NuSkeleton width="min(180px, 60%)" height="16px" radius="chip" />
+            <NuSkeleton width="min(280px, 80%)" height="13px" radius="chip" />
           </div>
-          <NuSkeleton width="110px" height="30px" radius="8px" />
-        </div>
-        <NuSkeleton width="min(380px, 90%)" height="14px" radius="chip" />
-        <div class="of__esq-acoes">
-          <NuSkeleton width="120px" height="44px" radius="pill" />
-          <NuSkeleton width="130px" height="44px" radius="pill" />
+          <NuSkeleton width="96px" height="26px" radius="pill" />
         </div>
       </div>
 
       <!-- error -->
       <div v-else-if="errorMsg" class="of__state of__error" role="alert">
         <span>{{ errorMsg }}</span>
-        <NuBotaoSeta variante="contorno" tamanho="m" @click="loadAll">Tentar de novo</NuBotaoSeta>
+        <NuBotaoSeta variante="contorno" tamanho="p" sem-seta @click="loadAll">Tentar de novo</NuBotaoSeta>
       </div>
 
       <!-- empty -->
-      <div v-else-if="!connections.length" class="of__empty">
-        <span class="of__empty-ic" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2" /><path d="M15 7h2a5 5 0 0 1 0 10h-2" /><path d="M8 12h8" /></svg>
+      <div v-else-if="!connections.length" class="of__empty nu-painel">
+        <span class="nu-icone nu-icone--azul" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2" /><path d="M15 7h2a5 5 0 0 1 0 10h-2" /><path d="M8 12h8" /></svg>
         </span>
-        <h3 class="of__empty-title">Nenhuma conta conectada</h3>
-        <p class="of__empty-sub">Conecte sua primeira corretora ou banco para começar a sincronizar sua carteira automaticamente.</p>
-        <NuBotaoSeta tamanho="m" :loading="widgetLoading" @click="openConnectFlow">Conectar conta</NuBotaoSeta>
+        <div class="of__txt">
+          <h3 class="of__empty-title">Nenhuma conta conectada</h3>
+          <p class="of__empty-sub">Conecte sua primeira corretora ou banco para começar a sincronizar sua carteira automaticamente.</p>
+        </div>
       </div>
 
-      <!-- lista -->
-      <ul v-else class="of__list">
-        <li v-for="conn in connections" :key="conn.id" class="of__card">
-          <div class="of__card-top">
-            <div class="of__inst">
-              <span class="of__logo" aria-hidden="true">
-                <img v-if="conn.institution_logo && !logoFalhou.has(conn.id)" :src="conn.institution_logo" alt="" class="of__logo-img" loading="lazy" @error="logoFalhou.add(conn.id)">
-                <svg v-else width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M6 21V7l6-4 6 4v14M10 9h.01M14 9h.01M10 13h.01M14 13h.01M10 17h.01M14 17h.01" /></svg>
-              </span>
-              <span class="of__inst-text">
-                <span class="of__inst-name">{{ conn.institution_name }}</span>
-                <span class="of__inst-kind">{{ institutionKind(conn.institution_type) }}</span>
-              </span>
-            </div>
-            <!-- o estado no selo da base (NuSelo); quem espera vê os três pontos da marca dentro dele -->
-            <NuSelo :tom="TOM_DO_ESTADO[statusVisual(conn.status).tone]" class="of__status">
-              <span v-if="conn.status === 'UPDATING' || conn.status === 'CREATING'" class="of__pontos" aria-hidden="true"><i /><i /><i /></span>
-              {{ statusVisual(conn.status).label }}
-            </NuSelo>
-          </div>
-
-          <div class="of__meta">
-            <span>Última sincronização {{ timeSince(conn.last_synced_at) }}</span>
-            <span class="of__dot">·</span>
-            <span>{{ conn.positions_count }} {{ conn.positions_count === 1 ? 'ativo' : 'ativos' }}</span>
-            <template v-if="conn.total_balance > 0">
-              <span class="of__dot">·</span>
-              <span class="of__meta-strong">{{ formatBRL(conn.total_balance) }}</span>
-            </template>
-          </div>
-
-          <div class="of__actions">
-            <button
+      <!-- lista: uma linha por conexão no painel creme (nada de cartão branco dentro do cartão branco) -->
+      <ul v-else class="of__lista nu-painel">
+        <li v-for="conn in connections" :key="conn.id" class="of__linha">
+          <span class="of__logo nu-icone" aria-hidden="true">
+            <img v-if="conn.institution_logo && !logoFalhou.has(conn.id)" :src="conn.institution_logo" alt="" class="of__logo-img" loading="lazy" @error="logoFalhou.add(conn.id)">
+            <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M6 21V7l6-4 6 4v14M10 9h.01M14 9h.01M10 13h.01M14 13h.01M10 17h.01M14 17h.01" /></svg>
+          </span>
+          <span class="of__txt">
+            <span class="of__nome">{{ conn.institution_name }}</span>
+            <span class="of__meta">
+              {{ institutionKind(conn.institution_type) }} · sincronizada {{ timeSince(conn.last_synced_at) }} · {{ conn.positions_count }} {{ conn.positions_count === 1 ? 'ativo' : 'ativos' }}<template v-if="conn.total_balance > 0"> · <strong class="of__saldo">{{ formatBRL(conn.total_balance) }}</strong></template>
+            </span>
+          </span>
+          <!-- o estado no selo da base; quem espera vê os três pontos da marca dentro dele -->
+          <NuSelo :tom="TOM_DO_ESTADO[statusVisual(conn.status).tone]" class="of__status">
+            <span v-if="conn.status === 'UPDATING' || conn.status === 'CREATING'" class="of__pontos" aria-hidden="true"><i /><i /><i /></span>
+            {{ statusVisual(conn.status).label }}
+          </NuSelo>
+          <span class="of__acoes">
+            <!-- a ação forte que não é compra: carvão (o azul da seção é o "Conectar nova conta") -->
+            <NuBotaoSeta
               v-if="conn.status === 'LOGIN_ERROR' || conn.status === 'WAITING_USER_INPUT' || conn.status === 'ITEM_NOT_FOUND'"
-              type="button" class="of__act of__act--primary" :disabled="widgetLoading" @click="reconnect(conn)"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 7.5a5 5 0 1 0-7 4.5L3 18v3h3l1-1h2l1-2 2.5-2.5A5 5 0 0 0 15.5 7.5z" /><circle cx="16.5" cy="7.5" r="1" /></svg>
-              Reconectar
-            </button>
-            <button
-              v-else type="button" class="of__act of__act--ghost"
+              variante="carvao" tamanho="p" sem-seta :disabled="widgetLoading" @click="reconnect(conn)"
+            >Reconectar</NuBotaoSeta>
+            <NuBotaoSeta
+              v-else variante="contorno" tamanho="p" sem-seta
+              :loading="syncingIds.has(conn.id) || conn.status === 'UPDATING'"
               :disabled="syncingIds.has(conn.id) || conn.status === 'UPDATING' || conn.status === 'CREATING'"
               @click="syncOne(conn)"
-            >
-              <span v-if="syncingIds.has(conn.id) || conn.status === 'UPDATING'" class="of__pontos" aria-hidden="true"><i /><i /><i /></span>
-              <svg v-else width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5" /></svg>
-              {{ syncingIds.has(conn.id) ? 'Sincronizando' : 'Atualizar' }}
-            </button>
-            <button type="button" class="of__act of__act--danger" :disabled="deletingIds.has(conn.id)" @click="disconnectOne(conn)">
-              <span v-if="deletingIds.has(conn.id)" class="of__pontos" aria-hidden="true"><i /><i /><i /></span>
-              <svg v-else width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 5.5 7.5M15 7h2a5 5 0 0 1 1.5 9.8M8 12h5M2 2l20 20" /></svg>
+            >{{ syncingIds.has(conn.id) ? 'Sincronizando' : 'Atualizar' }}</NuBotaoSeta>
+            <button type="button" class="of__sair" :disabled="deletingIds.has(conn.id)" @click="disconnectOne(conn)">
               {{ deletingIds.has(conn.id) ? 'Removendo' : 'Desconectar' }}
             </button>
-          </div>
+          </span>
         </li>
       </ul>
     </div>
@@ -316,68 +299,48 @@ function timeSince(iso: string | null): string {
 </template>
 
 <style scoped>
-/* Aportou (11/11/2026): a chamada é a pílula com a seta (NuBotaoSeta); cada
-   conexão é um cartão branco dentro do painel creme (raio 22); o estado é um
-   selo de raio 8; quem espera vê os três pontos da marca, nunca um giro. */
+/* A segunda passada (08/12/2026): as conexões são LINHAS no painel creme (.nu-painel), com o fio do
+   cartão entre elas; nunca um cartão branco dentro do cartão branco da seção. Os botões são os de
+   base (p 40): o azul é só o "Conectar nova conta"; "Reconectar" é carvão, "Atualizar" contorno e
+   "Desconectar" o link vermelho. A contagem é texto, sem caixa alta. */
+.of { container: of / inline-size; }
 .of__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.of__count { color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.of__count { color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
 
-.of__notice { margin: 16px 0 0; padding: 12px 16px; border-radius: var(--nu-r-chip); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); line-height: 1.45; animation: nu-fade var(--nu-dur-media) var(--nu-ease-saida) backwards; }
+.of__notice { margin: 16px 0 0; padding: 12px 16px; border-radius: var(--nu-r-cartao-p); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); line-height: 1.45; animation: nu-fade var(--nu-dur-media) var(--nu-ease-saida) backwards; }
 .of__notice--success { background: var(--nu-green-bg); color: var(--nu-green-text); }
 .of__notice--error { background: var(--nu-red-bg); color: var(--nu-red-text); }
 
-.of__state { display: flex; align-items: center; justify-content: center; padding: 40px 0; }
+.of__state { display: flex; align-items: center; justify-content: center; padding: 32px 0 8px; }
 .of__error { gap: 14px; flex-wrap: wrap; color: var(--nu-red-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
 
+.of__empty { display: flex; align-items: flex-start; gap: 14px; margin-top: 20px; padding: 20px; }
+.of__empty-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.of__empty-sub { margin: 4px 0 0; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); line-height: 1.45; max-width: 52ch; }
 
-/* o esqueleto tem a forma (e a altura) do cartão que chega */
-.of__esq { display: flex; flex-direction: column; gap: 16px; margin-top: 18px; background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra); padding: 24px; }
-.of__esq-topo { display: flex; align-items: center; gap: 13px; }
-.of__esq-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.of__esq-acoes { display: flex; gap: 10px; }
-
-.of__empty { text-align: center; padding: 44px 20px 24px; display: flex; flex-direction: column; align-items: center; }
-.of__empty-ic {
-  width: 60px; height: 60px; border-radius: var(--nu-r-tile); background: var(--nu-blue-bg); color: var(--nu-blue-text);
-  display: inline-flex; align-items: center; justify-content: center; margin-bottom: 18px;
+.of__lista { list-style: none; margin: 20px 0 0; padding: 0 20px; }
+.of__linha {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; align-items: center; gap: 12px 14px;
+  min-height: 76px; padding: 16px 0; border-top: 1px solid var(--nu-painel-fio);
+  animation: nu-fade var(--nu-dur-media) var(--nu-ease-saida) backwards;
 }
-.of__empty-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); }
-.of__empty-sub { margin: 8px 0 22px; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.55; max-width: 42ch; }
-
-.of__list { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-.of__card { background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra); padding: 24px; animation: nu-fade var(--nu-dur-media) var(--nu-ease-saida) backwards; }
-.of__card-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-.of__inst { display: flex; align-items: center; gap: 13px; min-width: 0; }
-.of__logo {
-  flex-shrink: 0; width: 44px; height: 44px; border-radius: var(--nu-r-chip); background: var(--nu-page); color: var(--nu-gray);
-  display: inline-flex; align-items: center; justify-content: center; overflow: hidden;
-}
+.of__linha:first-child { border-top: 0; }
+.of__logo { overflow: hidden; background: var(--nu-white); }
 .of__logo-img { width: 100%; height: 100%; object-fit: contain; }
-.of__inst-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.of__inst-name { color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.01em; }
-.of__inst-kind { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
-
-.of__status { gap: 7px; }
-
-.of__meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--nu-cartao-fio); color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
-.of__dot { color: var(--nu-gray); }
-.of__meta-strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
-
-.of__actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-.of__act {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; font-family: var(--nu-font);
-  border-radius: var(--nu-r-pill); padding: 0 18px; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio);
-  border: 0; transition: background var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), opacity var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
+.of__txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.of__nome { color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); }
+.of__meta { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.45; font-variant-numeric: tabular-nums; }
+.of__saldo { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
+.of__status { gap: 6px; justify-self: end; }
+.of__acoes { display: flex; align-items: center; gap: 4px 12px; justify-content: flex-end; }
+.of__sair {
+  min-height: 44px; padding: 0 4px; border: 0; background: none; cursor: pointer; font: inherit; font-size: 14px; font-weight: var(--nu-w-medio);
+  color: var(--nu-red-text); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px;
+  transition: text-decoration-color var(--nu-dur-media) var(--nu-ease-cor);
 }
-.of__act:active:not(:disabled) { transform: scale(.98); }
-.of__act:disabled { opacity: .55; cursor: default; }
-/* os botões p da identidade (07/12/2026): o azul em degradê e o contorno de fio creme */
-.of__act--primary { background: var(--nu-botao-azul); color: var(--nu-white); box-shadow: var(--nu-botao-sombra-p); }
-.of__act--primary:hover:not(:disabled) { background: var(--nu-botao-azul-hover); }
-.of__act--ghost { background: var(--nu-white); color: var(--nu-ink); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno); }
-.of__act--ghost:hover:not(:disabled) { background: var(--nu-row-hover); }
-.of__act--danger { background: none; color: var(--nu-red-text); }
-.of__act--danger:hover:not(:disabled) { background: var(--nu-red-bg); }
+.of__sair:hover:not(:disabled) { text-decoration-color: currentColor; }
+.of__sair:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: var(--nu-r-tag); }
+.of__sair:disabled { opacity: .55; cursor: default; }
 
 /* quem espera: os três pontos da marca (nu-ponto), no lugar do giro */
 .of__pontos { display: inline-flex; gap: 3px; flex-shrink: 0; }
@@ -385,11 +348,18 @@ function timeSince(iso: string | null): string {
 .of__pontos i:nth-child(2) { animation-delay: .2s; }
 .of__pontos i:nth-child(3) { animation-delay: .4s; }
 
-@media (max-width: 520px) {
+/* coluna estreita: o selo sobe para a linha do nome, as ações descem para a linha de baixo */
+@container of (max-width: 780px) {
+  .of__linha { grid-template-columns: 40px minmax(0, 1fr) auto; }
+  .of__acoes { grid-column: 2 / -1; justify-content: flex-start; }
+}
+@container of (max-width: 480px) {
   .of__bar :deep(.nbs) { width: 100%; }
-  .of__act { flex: 1 1 auto; justify-content: center; }
+  .of__lista { padding: 0 16px; }
+  .of__linha { grid-template-columns: 40px minmax(0, 1fr); }
+  .of__status { grid-column: 2; justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .of__notice, .of__card { animation: none; }
+  .of__notice, .of__linha { animation: none; }
 }
 </style>

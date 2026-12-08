@@ -201,4 +201,19 @@ a.vlr__mini-t:hover { color: var(--nu-blue-text); }
 @media (prefers-reduced-motion: reduce) {
   .vlr__barra { animation: none; }
 }
+
+/* A identidade nova (08/12/2026; antes vinha por :deep da K1Carteira): dentro da sanfona "Riscos e proteções"
+   a frase é título de bloco, a barra é fina (10px, vão de 3), a lista mora no painel creme sem sombra, um fio só */
+.vlr { padding-top: 8px; }
+.vlr__frase { font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.vlr__frase :deep(.cfr) { color: var(--nu-blue-text); }
+.vlr__nota { font-size: 15px; margin-top: 8px; }
+.vlr__barra { height: 10px; gap: 3px; margin-top: 24px; }
+.vlr__seg, .vlr__seg:first-child, .vlr__seg:last-child { border-radius: var(--nu-r-pill); }
+.vlr__lista { margin-top: 16px; padding: 4px 24px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.vlr__linha { border-top-color: var(--nu-painel-fio); border-radius: var(--nu-r-tag); }
+.vlr__linha:hover { background: var(--nu-row-hover); }
+.vlr__ponto { box-shadow: none; width: 10px; height: 10px; }
+.vlr__nome-t { font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); }
+.vlr__prova { border-radius: var(--nu-r-tag); background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
 </style>

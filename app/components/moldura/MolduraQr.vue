@@ -21,6 +21,6 @@ const n = QR_DO_WHATSAPP.lado
 </template>
 
 <style scoped>
-.mqr { display: block; flex: none; padding: 3px; border-radius: 10px; background: var(--nu-white); box-shadow: 0 0 0 1px var(--nu-lateral-fio); color: var(--nu-ink); }
+.mqr { display: block; flex: none; padding: 3px; border-radius: var(--nu-r-chip); background: var(--nu-white); box-shadow: 0 0 0 1px var(--nu-lateral-fio); color: var(--nu-ink); }
 .mqr svg { display: block; }
 </style>

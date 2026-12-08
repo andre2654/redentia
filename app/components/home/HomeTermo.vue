@@ -53,12 +53,12 @@ function saiuDoFoco(e: FocusEvent) {
   display: inline; padding: 0; border: 0; background: none; cursor: help; font: inherit; color: inherit;
   text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px;
 }
-.hte__termo:focus-visible { outline: 3px solid var(--nu-blue-on-dark); outline-offset: 2px; border-radius: 3px; }
+.hte__termo:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: var(--nu-r-tag-p); }
 /* a caixinha: cartão branco de raio 16, que surge em 0,2 s */
 .hte__caixa {
   position: absolute; z-index: 5; left: 0; top: calc(100% + 8px); width: min(300px, calc(100vw - 44px));
   display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; border-radius: var(--nu-r-tile);
-  background: var(--nu-white); color: var(--nu-ink); box-shadow: var(--nu-shadow-float);
+  background: var(--nu-white); color: var(--nu-ink); box-shadow: var(--nu-cartao-sombra-folha);
   font-size: 14.5px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.5; text-align: left; white-space: normal;
   animation: hte-chega var(--nu-dur-media) var(--nu-ease-saida) both;
 }

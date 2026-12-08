@@ -55,7 +55,7 @@ const regua = computed(() => reguaDoTeto(props.preco, props.teto))
 .crt--acima .crt__trecho { background: linear-gradient(90deg, var(--nu-azul-queda), rgba(255, 179, 184, .75)); box-shadow: 0 0 18px rgba(255, 179, 184, .45); }
 .crt__ponto {
   position: absolute; top: -1px; width: 16px; height: 16px; margin-left: -8px; box-sizing: border-box; border-radius: 50%;
-  background: var(--nu-white); border: 3px solid #1E4BD0; box-shadow: 0 0 0 3px rgba(255, 255, 255, .3);
+  background: var(--nu-white); border: 3px solid var(--nu-blue-deep); box-shadow: 0 0 0 3px rgba(255, 255, 255, .3);
 }
 .crt__marco { position: absolute; top: -4px; width: 4px; height: 22px; margin-left: -2px; border-radius: 2px; background: var(--nu-white); box-shadow: 0 0 12px rgba(255, 255, 255, .6); }
 .crt__etq, .crt__haste, .crt__ponto, .crt__marco { transition: left var(--nu-dur-lenta) var(--nu-ease-troca); }

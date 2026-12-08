@@ -123,22 +123,22 @@ const sugestoesDoAzul = [
           Os números abaixo repetem a taxa vigente pelo prazo. A taxa muda. Não é garantia de retorno futuro e não é recomendação de compra ou venda.
         </p>
         <div v-if="mes && ano && poupAno && selicAno" class="qrv__destaques">
-          <article class="qrv__destaque">
+          <article class="nu-painel qrv__destaque">
             <h3>100% do CDI em 1 mês</h3>
             <p class="qrv__numero">{{ dinheiroFmt(mes.liquido) }}</p>
             <p>Líquido de IR ({{ aliquotaCurta(mes.aliquota) }}) em 30 dias. Bruto {{ dinheiroFmt(mes.montante) }}.</p>
           </article>
-          <article class="qrv__destaque">
+          <article class="nu-painel qrv__destaque">
             <h3>100% do CDI em 1 ano</h3>
             <p class="qrv__numero">{{ dinheiroFmt(ano.liquido) }}</p>
             <p>Líquido de IR ({{ aliquotaCurta(ano.aliquota) }}) em 365 dias. Bruto {{ dinheiroFmt(ano.montante) }}.</p>
           </article>
-          <article class="qrv__destaque">
+          <article class="nu-painel qrv__destaque">
             <h3>Poupança em 1 ano</h3>
             <p class="qrv__numero">{{ dinheiroFmt(poupAno.liquido) }}</p>
             <p>Doze períodos da série 195, isenta de IR para pessoa física nesta simulação.</p>
           </article>
-          <article class="qrv__destaque">
+          <article class="nu-painel qrv__destaque">
             <h3>Tesouro Selic em 1 ano</h3>
             <p class="qrv__numero">{{ dinheiroFmt(selicAno.liquido) }}</p>
             <p>Líquido de IR e da custódia da B3. Bruto {{ dinheiroFmt(selicAno.montante) }}.</p>
@@ -202,54 +202,34 @@ const sugestoesDoAzul = [
           </p>
         </div>
 
-        <div class="qrv__cards">
-          <article v-for="c in sim.cenarios" :key="c.id" class="qrv__card">
-            <h3>{{ c.rotulo }}</h3>
-            <p class="qrv__taxa">{{ c.taxaRotulo }}</p>
-            <dl>
-              <div v-for="cel in c.celulas" :key="cel.horizonte.id">
-                <dt>{{ cel.horizonte.rotulo }}</dt>
-                <dd>
-                  <span class="qrv__liq">{{ dinheiroFmt(cel.liquido) }}</span>
-                  <span class="qrv__miudo">
-                    Bruto {{ dinheiroFmt(cel.montante) }}
-                    <template v-if="c.irIsento"> · IR isento</template>
-                    <template v-else> · IR {{ aliquotaCurta(cel.aliquota) }} {{ dinheiroFmt(cel.imposto) }}</template>
-                    <template v-if="cel.custodia > 0.004"> · custódia {{ dinheiroFmt(cel.custodia) }}</template>
-                  </span>
-                </dd>
-              </div>
-            </dl>
-          </article>
-        </div>
-
-        <div class="qrv__tabela">
-          <table>
-            <caption>Líquido de {{ entrada.nome }} por cenário e prazo. O bruto e o IR estão na segunda linha de cada célula.</caption>
+        <!-- a tabela da base: a 1ª coluna presa no celular e o resto rola dentro do cartão (era uma pilha de cartões) -->
+        <NuTabelaCartao :total="sim.cenarios.length" :mais="false" :nota="`Líquido de ${entrada.nome} por cenário e prazo. O bruto e o IR estão na segunda linha de cada célula.`" class="qrv__tabela" matriz rotulo-tabela="Bruto, IR e líquido por cenário e prazo">
+          <table class="nu-tabela nu-tabela--presa nu-tabela--matriz">
             <thead>
               <tr>
                 <th scope="col">Cenário</th>
-                <th v-for="h in horizontes" :key="h.id" scope="col">{{ h.rotulo }}</th>
+                <th v-for="h in horizontes" :key="h.id" scope="col" class="nu-tabela__num">{{ h.rotulo }}</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="c in sim.cenarios" :key="c.id">
                 <th scope="row">
                   {{ c.rotulo }}
-                  <span>{{ c.taxaRotulo }}</span>
+                  <span class="nu-tabela__sub">{{ c.taxaRotulo }}</span>
                 </th>
-                <td v-for="cel in c.celulas" :key="cel.horizonte.id">
+                <td v-for="cel in c.celulas" :key="cel.horizonte.id" class="nu-tabela__num">
                   <span class="qrv__liq">{{ dinheiroFmt(cel.liquido) }}</span>
-                  <span class="qrv__miudo">
+                  <span class="nu-tabela__sub">
                     Bruto {{ dinheiroFmt(cel.montante) }}
-                    <template v-if="c.irIsento"> · isento</template>
-                    <template v-else> · IR {{ dinheiroFmt(cel.imposto) }}</template>
+                    <template v-if="c.irIsento"> · IR isento</template>
+                    <template v-else> · IR {{ aliquotaCurta(cel.aliquota) }} {{ dinheiroFmt(cel.imposto) }}</template>
+                    <template v-if="cel.custodia > 0.004"> · custódia {{ dinheiroFmt(cel.custodia) }}</template>
                   </span>
                 </td>
               </tr>
             </tbody>
           </table>
-        </div>
+        </NuTabelaCartao>
       </section>
 
       <div class="cpa-sanfonas">
@@ -293,23 +273,11 @@ const sugestoesDoAzul = [
 
       <section class="cpa-secao cpa-fim">
         <h2 class="cpa-h2">Outros valores.</h2>
-        <div class="cpa-cartoes">
-          <NuxtLink v-for="v in vizinhos" :key="v.slug" :to="`/quanto-rende/${v.slug}`" class="cpa-cartao">
-            <h3 class="cpa-cartao__titulo">Quanto rende {{ v.nome }}</h3>
-            <p class="cpa-cartao__sub">A mesma simulação, com o CDI, a poupança e o Tesouro Selic.</p>
-            <span class="qrv__ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-          </NuxtLink>
-          <NuxtLink :to="calculadora" class="cpa-cartao">
-            <h3 class="cpa-cartao__titulo">Juros compostos</h3>
-            <p class="cpa-cartao__sub">A calculadora abre com {{ entrada.nome }} e sem aporte mensal. A taxa fica a seu cargo.</p>
-            <span class="qrv__ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-          </NuxtLink>
-          <NuxtLink to="/tesouro" class="cpa-cartao">
-            <h3 class="cpa-cartao__titulo">Tesouro Direto hoje</h3>
-            <p class="cpa-cartao__sub">A taxa de cada título, com o spread do dia, em outra página.</p>
-            <span class="qrv__ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes">
+          <li v-for="v in vizinhos" :key="v.slug"><NuCartaoLink :to="`/quanto-rende/${v.slug}`" :titulo="`Quanto rende ${v.nome}`" texto="A mesma simulação, com o CDI, a poupança e o Tesouro Selic." tag="h3" acao="Abrir" /></li>
+          <li><NuCartaoLink :to="calculadora" titulo="Juros compostos" :texto="`A calculadora abre com ${entrada.nome} e sem aporte mensal. A taxa fica a seu cargo.`" tag="h3" acao="Abrir" /></li>
+          <li><NuCartaoLink to="/tesouro" titulo="Tesouro Direto hoje" texto="A taxa de cada título, com o spread do dia, em outra página." tag="h3" acao="Abrir" /></li>
+        </ul>
       </section>
 
       <!-- o convite de conectar a carteira saiu de perto do resultado (n_num_calc, item 2) -->
@@ -324,249 +292,32 @@ const sugestoesDoAzul = [
 </template>
 
 <style scoped>
-/* ——— site novo: o título e o texto do cartão encaixado ——— */
-.qrv__h2 { margin: 0; color: var(--nu-ink); font-size: 22px; font-weight: var(--nu-w-display); letter-spacing: -0.02em; }
+/* segunda passada (08/12/2026): o título do cartão encaixado na escala de bloco; os
+   destaques no painel creme da base; a tabela é o NuTabelaCartao (a 1ª coluna presa no
+   celular, número à direita, o bruto e o IR na 2ª linha); os links são o NuCartaoLink */
+.qrv__h2 { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
 .qrv__dek { margin: 8px 0 0; max-width: 760px; color: var(--nu-gray); font-size: 15px; line-height: 1.55; }
 .qrv__conectar { margin-top: 48px; max-width: 760px; }
-/* dentro do cartão branco, os destaques são creme */
-.qrv__destaques .qrv__destaque { background: var(--nu-page); box-shadow: none; }
 
-.qrv__destaques {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-  margin-top: clamp(28px, 4vw, 40px);
+.qrv__destaques { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: clamp(24px, 3vw, 32px); }
+.qrv__destaque { min-width: 0; padding: 20px; }
+.qrv__destaque h3 { margin: 0; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); }
+.qrv__numero { margin: 8px 0 0; color: var(--nu-ink); font-size: clamp(26px, 4vw, 32px); font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.1; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.qrv__destaque p:last-child { margin: 8px 0 0; color: var(--nu-gray); font-size: 14px; line-height: 1.45; }
+.qrv__fonte { margin: 20px 0 0; max-width: 78ch; color: var(--nu-gray); font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere; }
+.qrv__fonte a, .qrv__prosa a {
+  color: var(--nu-blue-text); font-weight: var(--nu-w-medio);
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
 }
-.qrv__destaque {
-  min-width: 0;
-  background: var(--nu-white);
-  border-radius: var(--nu-r-panel);
-  padding: 20px;
-  box-shadow: var(--nu-shadow-branco);
-}
-.qrv__destaque h3 {
-  margin: 0;
-  color: var(--nu-gray-2);
-  font-size: var(--nu-fs-sm);
-  font-weight: var(--nu-w-medio);
-  letter-spacing: 0.01em;
-}
-.qrv__numero {
-  margin: 8px 0 0;
-  color: var(--nu-ink);
-  font-size: clamp(26px, 4vw, 34px);
-  font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-titulo);
-  line-height: 1.1;
-  overflow-wrap: anywhere;
-}
-.qrv__destaque p:last-child {
-  margin: 8px 0 0;
-  color: var(--nu-gray-3);
-  font-size: var(--nu-fs-sm);
-  font-weight: var(--nu-w-texto);
-  line-height: 1.45;
-}
-.qrv__fonte {
-  margin: 20px 0 0;
-  max-width: 78ch;
-  color: var(--nu-gray-2);
-  font-size: var(--nu-fs-sm);
-  font-weight: var(--nu-w-texto);
-  line-height: 1.55;
-  overflow-wrap: anywhere;
-}
-.qrv__fonte a,
-.qrv__prosa a {
-  color: var(--nu-blue-text);
-  font-weight: var(--nu-w-medio);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1.5px;
-  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-}
-.qrv__prosa {
-  max-width: 72ch;
-  margin: clamp(24px, 3vw, 36px) auto 0;
-}
-.qrv__prosa p {
-  margin: 0 0 16px;
-  color: var(--nu-gray-3);
-  font-size: var(--nu-fs-lg);
-  font-weight: var(--nu-w-texto);
-  letter-spacing: var(--nu-ls-texto);
-  line-height: 1.6;
-}
+.qrv__prosa { max-width: 72ch; margin: clamp(24px, 3vw, 36px) auto 0; }
+.qrv__prosa p { margin: 0 0 16px; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); line-height: 1.6; }
 .qrv__prosa p:last-child { margin-bottom: 0; }
-.qrv__prosa strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
+.qrv__prosa strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 
-.qrv__cards {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-  margin-top: clamp(28px, 4vw, 40px);
-}
-.qrv__card {
-  min-width: 0;
-  background: var(--nu-white);
-  border-radius: var(--nu-r-panel);
-  padding: 18px 16px;
-  box-shadow: var(--nu-shadow-branco);
-}
-.qrv__card h3 {
-  margin: 0;
-  color: var(--nu-ink);
-  font-size: 18px;
-  font-weight: var(--nu-w-forte);
-  letter-spacing: var(--nu-ls-titulo);
-}
-.qrv__taxa {
-  margin: 4px 0 12px;
-  color: var(--nu-gray-2);
-  font-size: 13px;
-  font-weight: var(--nu-w-medio);
-}
-.qrv__card dl { margin: 0; }
-.qrv__card dl > div {
-  display: grid;
-  grid-template-columns: minmax(4.5rem, 6.5rem) minmax(0, 1fr);
-  gap: 8px 12px;
-  padding: 10px 0;
-  border-top: 1px solid var(--nu-line);
-}
-.qrv__card dt {
-  margin: 0;
-  color: var(--nu-gray-2);
-  font-size: 13px;
-  font-weight: var(--nu-w-medio);
-}
-.qrv__card dd { margin: 0; min-width: 0; }
-.qrv__liq {
-  display: block;
-  color: var(--nu-ink);
-  font-size: 16px;
-  font-weight: var(--nu-w-forte);
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-.qrv__miudo {
-  display: block;
-  margin-top: 2px;
-  color: var(--nu-gray-2);
-  font-size: 12.5px;
-  font-weight: var(--nu-w-texto);
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
+.qrv__tabela { margin-top: clamp(24px, 3vw, 32px); }
+.qrv__liq { display: block; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.qrv__tabela :deep(td.nu-tabela__num), .qrv__tabela :deep(tbody th) { height: auto; padding-top: 12px; padding-bottom: 12px; vertical-align: top; }
 
-.qrv__tabela { display: none; }
-
-.qrv__links {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-  margin-top: clamp(28px, 4vw, 40px);
-}
-.qrv__link {
-  min-width: 0;
-  background: var(--nu-white);
-  border-radius: var(--nu-r-panel);
-  padding: 22px;
-  box-shadow: var(--nu-shadow-branco);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.qrv__link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.qrv__link:hover h3 { color: var(--nu-blue-text); }
-.qrv__link:active { transform: scale(.995); }
-.qrv__link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.qrv__link h3 {
-  margin: 0;
-  color: var(--nu-ink);
-  font-size: clamp(18px, 1.5vw, 21px);
-  font-weight: var(--nu-w-forte);
-  letter-spacing: var(--nu-ls-titulo);
-  overflow-wrap: anywhere;
-}
-.qrv__link p {
-  margin: 0;
-  color: var(--nu-gray-3);
-  font-size: var(--nu-fs-sm);
-  line-height: 1.5;
-}
-.qrv__ir {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: auto;
-  padding-top: 8px;
-  color: var(--nu-blue-text);
-  font-size: var(--nu-fs-sm);
-  font-weight: var(--nu-w-medio);
-}
-
-@media (min-width: 720px) {
-  .qrv__destaques { grid-template-columns: 1fr 1fr; }
-  .qrv__links { grid-template-columns: 1fr 1fr; }
-}
-@media (min-width: 960px) {
-  .qrv__cards { display: none; }
-  .qrv__tabela {
-    display: block;
-    margin-top: clamp(28px, 4vw, 40px);
-    max-width: 100%;
-    overflow-x: clip;
-  }
-  .qrv__tabela table {
-    width: 100%;
-    table-layout: fixed;
-    border-collapse: collapse;
-    background: var(--nu-white);
-    border-radius: var(--nu-r-panel);
-    box-shadow: var(--nu-shadow-branco);
-  }
-  .qrv__tabela caption {
-    caption-side: bottom;
-    padding: 12px 4px 0;
-    color: var(--nu-gray-2);
-    font-size: 13px;
-    text-align: left;
-    line-height: 1.45;
-  }
-  .qrv__tabela th,
-  .qrv__tabela td {
-    padding: 12px 10px;
-    border-bottom: 1px solid var(--nu-line);
-    vertical-align: top;
-    text-align: left;
-    overflow-wrap: anywhere;
-  }
-  .qrv__tabela thead th {
-    color: var(--nu-gray-2);
-    font-size: 12.5px;
-    font-weight: var(--nu-w-medio);
-  }
-  .qrv__tabela tbody th {
-    color: var(--nu-ink);
-    font-size: 14px;
-    font-weight: var(--nu-w-forte);
-  }
-  .qrv__tabela tbody th span {
-    display: block;
-    margin-top: 2px;
-    color: var(--nu-gray-2);
-    font-size: 12px;
-    font-weight: var(--nu-w-texto);
-  }
-  .qrv__tabela .qrv__liq { font-size: 14px; }
-}
-@media (min-width: 1100px) {
-  .qrv__destaques { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .qrv__link { transition: none; }
-  .qrv__link:hover, .qrv__link:active { transform: none; }
-}
+@media (min-width: 720px) { .qrv__destaques { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .qrv__destaques { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 </style>

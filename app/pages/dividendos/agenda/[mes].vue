@@ -125,12 +125,14 @@ const sobreAberto = ref(false)
 
       <nav v-if="pagina.outros.length" class="agm__outros" aria-label="Outros meses da agenda">
         <span class="agm__outros-rot">Outros meses</span>
-        <NuxtLink v-for="mes in pagina.outros" :key="mes.slug" :to="mes.path" class="agm__chip">{{ mes.rotulo }}</NuxtLink>
-        <NuxtLink to="/dividendos/agenda" class="agm__chip">Todos os meses</NuxtLink>
+        <NuFiltro
+          como="link" :rola="false" rotulo="Outros meses da agenda"
+          :opcoes="[...pagina.outros.map((mes) => ({ valor: mes.slug, rotulo: mes.rotulo, to: mes.path })), { valor: 'todos', rotulo: 'Todos os meses', to: '/dividendos/agenda' }]"
+        />
       </nav>
 
-      <details class="agm__sobre" @toggle="sobreAberto = ($event.target as HTMLDetailsElement).open">
-        <summary>Sobre esta agenda<NuMais :tamanho="32" :aberto="sobreAberto" class="agm__sobre-mais" /></summary>
+      <NuAcordeao v-model:aberto="sobreAberto" cartao class="agm__sobre">
+        <template #titulo>Sobre esta agenda</template>
         <div class="agm__sobre-corpo">
           <p class="agm__olho">Proventos da B3</p>
           <p>{{ pagina.lead }}</p>
@@ -138,12 +140,9 @@ const sobreAberto = ref(false)
           <p>{{ pagina.nota }}</p>
           <p>{{ pagina.fonte }}</p>
         </div>
-      </details>
+      </NuAcordeao>
 
-      <div class="agm__rodape">
-        <span>Fonte: avisos de proventos da B3, lidos em {{ lidoEm }}. Valores brutos.</span>
-        <span>A Aportou não é corretora e não recomenda compra ou venda.</span>
-      </div>
+      <NuPeMeta class="agm__rodape" :fontes="[`Fonte: avisos de proventos da B3, lidos em ${lidoEm}. Valores brutos.`]" aviso="A Aportou não é corretora e não recomenda compra ou venda." fim />
     </div>
 
     <!-- preso no pé no celular: o lançador da conversa (ChatCanto) sobe acima dele -->
@@ -157,55 +156,28 @@ const sobreAberto = ref(false)
 </template>
 
 <style scoped>
-.agm__miolo { display: flex; flex-direction: column; padding: 28px var(--nu-coluna) 0; }
-.agm__bloco { margin-top: 64px; }
-.agm__fim { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+/* Segunda passada (08/12/2026): respiro pelos tokens (do azul ao 1º bloco e
+   entre blocos de dados), "Outros meses" no NuFiltro, a sanfona "Sobre esta
+   agenda" no NuAcordeao de cartão e o pé no NuPeMeta. */
+.agm__miolo { display: flex; flex-direction: column; padding: calc(var(--nu-respiro-bloco) / 2) var(--nu-coluna) 0; }
+.agm__bloco { margin-top: var(--nu-respiro-bloco); }
+.agm__fim { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--nu-respiro-bloco); }
 
-.agm__outros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 36px; }
-.agm__outros-rot { margin-right: 8px; font-size: 15px; font-weight: var(--nu-w-forte); color: var(--nu-ink); }
-.agm__chip {
-  display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: var(--nu-r-pill);
-  border: 1px solid var(--nu-cream-line); background: var(--nu-white); color: var(--nu-gray-3); font-size: 14px; font-weight: var(--nu-w-forte);
-  white-space: nowrap; text-decoration: none;
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor);
-}
-.agm__chip:hover { background: var(--nu-conversa-chip); color: var(--nu-ink); }
-.agm__chip:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
+.agm__outros { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: var(--nu-respiro-bloco); }
+.agm__outros-rot { font-size: 15px; font-weight: var(--nu-w-medio); color: var(--nu-ink); }
 
-/* "Sobre esta agenda": a linha da sanfona de base (RankSanfona), no cartão do FAQ */
-.agm__sobre { margin-top: 64px; padding: 4px 28px; background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra); }
-.agm__sobre summary {
-  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; padding: 20px 0; cursor: pointer; list-style: none;
-  font-size: 18px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; color: var(--nu-ink); -webkit-tap-highlight-color: transparent;
-  transition: color var(--nu-dur-media) var(--nu-ease-cor);
-}
-.agm__sobre summary::-webkit-details-marker { display: none; }
-.agm__sobre summary:hover { color: var(--nu-blue-text); }
-.agm__sobre summary:hover .agm__sobre-mais { background-color: var(--nu-band); }
-.agm__sobre summary:focus-visible { outline: none; }
-.agm__sobre summary:focus-visible::after { content: ''; position: absolute; inset: 8px -8px; border-radius: var(--nu-r-chip); pointer-events: none; outline: 3px solid var(--nu-blue); }
-.agm__sobre-mais { flex: none; }
+.agm__sobre { margin-top: var(--nu-respiro-bloco); }
 .agm__sobre-corpo { max-width: 720px; padding-bottom: 12px; }
 .agm__sobre-corpo p { margin: 0 0 12px; font-size: 17px; line-height: 1.6; color: var(--nu-gray); }
-.agm__olho { font-size: 13px !important; font-weight: var(--nu-w-forte); color: var(--nu-ink) !important; }
-
-.agm__rodape {
-  display: flex; justify-content: space-between; gap: 24px; margin: 24px 0 40px; padding-top: 18px; border-top: 1px solid var(--nu-cream-line);
-  font-size: 13px; color: var(--nu-gray-3);
-}
+.agm__olho { font-size: 13px !important; font-weight: var(--nu-w-medio); color: var(--nu-ink) !important; }
 .agm__fixo { display: none; }
 
 @media (max-width: 1023px) {
-  .agm__miolo { padding-top: 24px; }
-  .agm__bloco { margin-top: 44px; }
-  .agm__fim { grid-template-columns: minmax(0, 1fr); gap: 44px; }
-  .agm__outros { margin-top: 44px; }
-  .agm__outros-rot { flex-basis: 100%; margin: 0 0 6px; font-size: 22px; font-weight: var(--nu-w-medio); letter-spacing: -0.03em; }
-  .agm__chip { height: 44px; }
-  .agm__rodape { flex-direction: column; gap: 4px; margin: 24px 0 18px; font-size: 12px; line-height: 1.45; }
+  .agm__fim { grid-template-columns: minmax(0, 1fr); gap: var(--nu-respiro-bloco); }
+  .agm__outros-rot { flex-basis: 100%; }
   .agm__fixo {
     display: block; position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 5;
-    padding: 10px var(--nu-coluna); background: rgba(249, 243, 236, .92); border-top: 1px solid var(--nu-cream-line);
+    padding: 10px var(--nu-coluna); background: color-mix(in srgb, var(--nu-page) 92%, transparent); border-top: 1px solid var(--nu-cream-line);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   }
 }

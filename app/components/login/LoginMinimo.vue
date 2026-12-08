@@ -21,6 +21,11 @@ import { formatarCelular } from '~/utils/assinatura'
 import LoginCodigo from './LoginCodigo.vue'
 
 const props = defineProps<{ porta: PortaLogin }>()
+const LINKS_DO_PE = [
+  { rotulo: 'Privacidade', to: '/institucional/privacy' },
+  { rotulo: 'Termos de uso', to: '/institucional/terms' },
+  { rotulo: 'Ajuda', to: '/institucional/contact' },
+]
 const p = props.porta
 
 const eyebrow = computed(() => {
@@ -160,12 +165,8 @@ useCampoAVista(bloco)
         </template>
       </div>
 
-      <p class="lmi__pe">
-        <span>{{ MARCA.assinatura }}</span>
-        <NuxtLink to="/institucional/privacy">Privacidade</NuxtLink>
-        <NuxtLink to="/institucional/terms">Termos de uso</NuxtLink>
-        <NuxtLink to="/institucional/contact">Ajuda</NuxtLink>
-      </p>
+      <!-- o pé da entrada: o NuPeMeta quieto (a mesma legenda da /assinar e do quiz) -->
+      <NuPeMeta quieto class="lmi__pe" :links="LINKS_DO_PE">{{ MARCA.assinatura }}</NuPeMeta>
     </main>
 
     <!-- o painel da marca: some abaixo de 900px -->
@@ -196,7 +197,8 @@ useCampoAVista(bloco)
   flex: 1 1 480px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column;
   padding: max(24px, env(safe-area-inset-top)) max(clamp(24px, 5vw, 72px), env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(clamp(24px, 5vw, 72px), env(safe-area-inset-left));
 }
-.lmi__topo { align-self: flex-start; display: flex; align-items: center; min-height: 44px; }
+/* a marca na mesma borda esquerda do formulário (a coluna de 440 centrada) */
+.lmi__topo { width: 100%; max-width: 440px; margin: 0 auto; display: flex; align-items: center; min-height: 44px; }
 .lmi__topo :deep(.ntm) { padding-left: 0; margin-left: 0; }
 /* a coluna: 40px da cabeça ao formulário, 24 entre os blocos de baixo */
 .lmi__coluna { width: 100%; max-width: 440px; margin: auto; padding: 40px 0; display: flex; flex-direction: column; gap: 24px; }
@@ -256,7 +258,7 @@ useCampoAVista(bloco)
 .lmi__form :deep(.nbs) { margin-top: 8px; }
 
 /* a caixinha de quem ainda não tem conta (ou já tem): a frase e o link embaixo */
-.lmi__caixa { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px 20px 18px; border-radius: var(--nu-r-tile); background: var(--nu-band); }
+.lmi__caixa { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px 20px 18px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
 .lmi__caixa-txt { margin: 0; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.5; }
 .lmi__caixa-link { font-size: 15px; }
 .lmi__caixa .lmi__plano { margin: 4px 0 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.5; }
@@ -267,13 +269,7 @@ useCampoAVista(bloco)
 .lmi__espera { color: var(--nu-gray); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
 
 /* o rodapé de endosso: legenda, os links sublinham no hover */
-.lmi__pe { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); }
-.lmi__pe a {
-  display: inline-flex; align-items: center; min-height: 44px; color: var(--nu-gray);
-  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: transparent;
-  transition: color var(--nu-dur-media) var(--nu-ease-cor), text-decoration-color var(--nu-dur-media) var(--nu-ease-cor);
-}
-.lmi__pe a:hover { color: var(--nu-ink); text-decoration-color: currentColor; }
+.lmi__pe { width: 100%; max-width: 440px; margin: 0 auto; }
 
 /* ——— o painel da marca ——— */
 .lmi__painel-lado { flex: 1.1 1 520px; min-width: 0; display: flex; padding: 16px 16px 16px 0; }
@@ -310,8 +306,7 @@ useCampoAVista(bloco)
   .lmi__ou-largo { display: none; }
   .lmi__ou-celular { display: inline; }
   .lmi__coluna { margin: 0 auto; padding: clamp(24px, 6vh, 56px) 0 32px; }
-  .lmi__pe { margin-top: auto; justify-content: center; }
-  .lmi__pe span { flex-basis: 100%; text-align: center; }
+  .lmi__pe { margin-top: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lmi__coluna > *, .lmi__painel, .lmi__corte, .lmi__frase, .lmi__apoio, .lmi__leque img, .lmi__selo { animation: none; }

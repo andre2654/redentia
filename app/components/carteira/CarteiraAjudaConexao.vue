@@ -64,7 +64,7 @@ async function chamar() {
 .cac__link { align-self: flex-start; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: var(--nu-w-forte, 600); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 32px; }
 .cac__link:hover { opacity: 0.8; }
 .cac__link:disabled { opacity: 0.6; cursor: default; }
-.cac__link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+.cac__link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: var(--nu-r-tag-p); }
 .cac__form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .cac__rotulo { flex-basis: 100%; font-weight: var(--nu-w-texto); }
 .cac__campo { width: 200px; min-height: 40px; padding: 0 16px; border: 1px solid currentColor; border-radius: var(--nu-r-pill); background: transparent; color: inherit; font: inherit; }

@@ -316,19 +316,13 @@ useHead({ link: [{ rel: 'prev', href: '/calculadora/quanto-investir' }] })
         <template #dek>
           <p>Compare aporte mensal exigido para metas diferentes, basta clicar e a calculadora carrega já preenchida.</p>
         </template>
-        <div class="qis__related">
-          <NuxtLink
-            v-for="rel in relatedScenarios"
-            :key="rel.slug"
-            :to="`/calculadora/quanto-investir/${rel.slug}`"
-            class="qis__rel-card"
-          >
-            <span class="qis__rel-title">{{ rel.h1 }}</span>
-            <span class="qis__rel-sub">{{ rel.preview }}</span>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes nu-grade-cartoes--p qis__grade">
+          <li v-for="rel in relatedScenarios" :key="rel.slug">
+            <NuCartaoLink :to="`/calculadora/quanto-investir/${rel.slug}`" :titulo="rel.h1" :texto="rel.preview" tamanho="p" />
+          </li>
+        </ul>
       </CalcBand>
-      <div class="cpa-sanfonas">
+      <div class="cpa-sanfonas csf-lista">
       <!-- ============ Conteúdo educacional do cenário (verbatim, split do design) ============ -->
       <CalcSplit sanfona>
         <template #title>{{ scenario.eduH2 }}</template>
@@ -353,70 +347,15 @@ useHead({ link: [{ rel: 'prev', href: '/calculadora/quanto-investir' }] })
         :secundario="{ label: 'Voltar para a calculadora', to: '/calculadora/quanto-investir' }"
       />
 
-      <!-- o pé: o que morava no topo do cenário (o selo, a data, a volta e os números do cenário) -->
-      <footer class="cpa-pe qis__pe">
-        <div class="qis__status">
-          <span class="qis__live"><span class="qis__live-dot" /> Simulador ao vivo</span>
-          <span aria-hidden="true">·</span>
-          <span>Atualizado {{ lastUpdatedText }}</span>
-          <span aria-hidden="true">·</span>
-          <NuxtLink to="/calculadora/quanto-investir" class="qis__back">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-            Calculadora de Aporte Mensal
-          </NuxtLink>
-        </div>
-        <p class="qis__eyebrow nu-eyebrow"><MarcaCorte /><span>Cenário · Quanto Investir</span></p>
-        <ul class="qis__chips">
-          <li v-for="badge in scenario.badges" :key="badge.label">
-            <span class="qis__chip-dot" :style="badge.color ? { background: badge.color } : undefined" />
-            {{ badge.label }}
-          </li>
-        </ul>
+      <!-- o pé (segunda passada, 08/12/2026): fio, a volta à calculadora e a data; os selos saíram -->
+      <footer class="cpa-pe">
+        <CalcMetaStrip :updated="lastUpdatedText" voltar="/calculadora/quanto-investir" voltar-rotulo="Calculadora de Aporte Mensal" />
       </footer>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* ——— hero ——— */
-/* Aportou (11/11/2026): creme da página, eyebrow com o corte, selos de raio 8 */
-.qis__hero {
-  background: var(--nu-page);
-  padding: clamp(48px, 6.5vw, 88px) max(clamp(22px, 5.5vw, 80px), calc((100% - 1240px) / 2)) clamp(40px, 5vw, 64px);
-  animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both;
-}
-.qis__status {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); margin-bottom: 22px;
-}
-.qis__live { display: inline-flex; align-items: center; gap: 8px; color: var(--nu-ink); font-weight: var(--nu-w-medio); }
-.qis__live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--nu-green); flex-shrink: 0; }
-.qis__back {
-  display: inline-flex; align-items: center; gap: 9px;
-  background: var(--nu-white); color: var(--nu-ink); box-shadow: inset 0 0 0 1px var(--nu-line);
-  border-radius: var(--nu-r-pill); min-height: 44px; padding: 0 20px;
-  font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio);
-  transition: box-shadow var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
-}
-.qis__back:hover { box-shadow: inset 0 0 0 1.5px var(--nu-ink); color: var(--nu-ink); }
-.qis__back:active { transform: scale(.98); }
-.qis__eyebrow { margin: 0; }
-.qis__h1 {
-  margin: 18px 0 0; color: var(--nu-ink);
-  font-size: clamp(34px, 4.6vw, 64px); font-weight: var(--nu-w-display);
-  letter-spacing: -0.035em; line-height: 1.02; max-width: 1080px;
-}
-.qis__lead {
-  color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto);
-  line-height: 1.45; margin: 20px 0 0; max-width: 840px;
-}
-.qis__chips { list-style: none; display: flex; gap: 10px; flex-wrap: wrap; margin: 26px 0 0; padding: 0; }
-.qis__chips li {
-  display: inline-flex; align-items: center; gap: 8px;
-  background: var(--nu-cream-2); border-radius: var(--nu-r-tag);
-  padding: 6px 11px; color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio);
-}
-.qis__chip-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--nu-blue); flex-shrink: 0; }
 
 /* ——— prosa da coluna direita do split (h3 sub + parágrafos) ——— */
 .qis__block + .qis__block { margin-top: clamp(28px, 4vw, 44px); }
@@ -426,20 +365,6 @@ useHead({ link: [{ rel: 'prev', href: '/calculadora/quanto-investir' }] })
   line-height: 1.7;
 }
 
-/* ——— cenários relacionados ——— */
-.qis__related {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-  gap: 12px; margin-top: clamp(24px, 3.5vw, 36px);
-}
-.qis__rel-card {
-  background: var(--nu-white); box-shadow: var(--nu-shadow-branco); border-radius: var(--nu-r-tile); padding: 20px 22px;
-  display: flex; flex-direction: column; gap: 6px;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.qis__rel-card:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.qis__rel-card:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-.qis__rel-card:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.qis__rel-title { color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: -.2px; line-height: 1.35; }
-.qis__rel-sub { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.5; }
-
+/* segunda passada (08/12/2026): os outros cenários são o NuCartaoLink na grade; o vão vem do título */
+.qis__grade { margin-top: var(--nu-respiro-titulo); }
 </style>

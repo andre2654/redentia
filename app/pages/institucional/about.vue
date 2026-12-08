@@ -59,7 +59,6 @@ const MAIS = [
          MARCA (as mesmas do rodapé); os parágrafos são os do documento -->
     <section class="sob">
       <div class="sob__marca">
-        <MarcaCorte :largura="52" />
         <p class="sob__frase">{{ MARCA.frase }}</p>
         <p class="sob__casa">{{ MARCA.assinatura }}</p>
       </div>
@@ -71,11 +70,11 @@ const MAIS = [
     <!-- o posicionamento da marca: o mesmo bloco da home, com os mesmos fatos -->
     <HomeOQueNaoE v-revelar />
 
-    <nav v-revelar="{ alvo: 'filhos' }" class="sob__mais" aria-label="Mais sobre a Aportou">
-      <NuxtLink v-for="l in MAIS" :key="l.to" :to="l.to" class="sob__link">
-        <span>{{ l.rotulo }}</span>
-        <span class="sob__seta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
-      </NuxtLink>
+    <!-- as páginas irmãs: o cartão-link do site (NuCartaoLink) na grade sem órfão -->
+    <nav v-revelar class="sob__mais" aria-label="Mais sobre a Aportou">
+      <ul class="nu-grade-cartoes">
+        <li v-for="l in MAIS" :key="l.to"><NuCartaoLink :to="l.to" :titulo="l.rotulo" /></li>
+      </ul>
     </nav>
   </div>
 </template>
@@ -87,15 +86,17 @@ const MAIS = [
    atalhos das páginas irmãs. O que é grátis e o que é a assinatura repetem
    o FAQ da home e o /assinar, sem número novo.
    Robustez (11/11/2026): a coluna do site, a entrada em token, o que vem abaixo
-   da dobra entra ao chegar (v-revelar) e os atalhos com apertado e foco. */
+   da dobra entra ao chegar (v-revelar) e os atalhos com apertado e foco.
+   Segunda passada (08/12/2026): a bandeirinha de 52px saiu (enfeite); a frase e
+   a assinatura ficam (texto); os atalhos são o NuCartaoLink na .nu-grade-cartoes. */
 .sob {
   --lado: var(--nu-coluna);
   display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(40px, 6vw, 96px); align-items: start;
-  background: var(--nu-page); padding: clamp(32px, 4.4vw, 56px) var(--lado) var(--nu-respiro-secao);
+  background: var(--nu-page); padding: var(--nu-respiro-topo) var(--lado) var(--nu-respiro-secao);
 }
 .sob__marca { position: sticky; top: 32px; animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; }
 .sob__frase {
-  margin: 18px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display);
+  margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display);
   letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance; max-width: 9em;
 }
 .sob__casa {
@@ -106,33 +107,13 @@ const MAIS = [
 .sob__texto :deep(.lgb__p:first-child) { margin-top: 0; color: var(--nu-ink); font-size: clamp(19px, 1.7vw, 22px); font-weight: var(--nu-w-medio); line-height: 1.45; letter-spacing: -0.01em; }
 .sob__texto :deep(.lgb__p + .lgb__p) { margin-top: 20px; }
 
-.sob__mais {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px;
-  background: var(--nu-page);
-  padding: var(--nu-respiro-secao) var(--nu-coluna);
-}
-/* o cartão pequeno do canvas com a seta simples azul (sem a bolinha) */
-.sob__link {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; padding: 18px 22px;
-  border-radius: var(--nu-r-cartao-p); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
-  color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-@media (hover: hover) { .sob__link:hover { color: var(--nu-ink); transform: translateY(-2px); box-shadow: var(--nu-shadow-card); } }
-.sob__link:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-.sob__link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.sob__seta { display: inline-flex; align-items: center; flex-shrink: 0; color: var(--nu-blue-text); }
-.sob__seta svg { width: 18px; height: 18px; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
-.sob__link:hover .sob__seta svg { transform: translateX(3px); }
+.sob__mais { background: var(--nu-page); padding: var(--nu-respiro-secao) var(--nu-coluna); }
 
 @media (max-width: 900px) {
   .sob { grid-template-columns: 1fr; row-gap: clamp(32px, 7vw, 44px); }
   .sob__marca { position: static; }
-  .sob__frase { margin-top: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sob__marca, .sob__texto { animation: none; }
-  .sob__link, .sob__seta, .sob__seta svg { transition: none; }
 }
 </style>

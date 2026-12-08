@@ -35,34 +35,34 @@ const falhou = ref<Record<string, boolean>>({})
         </NuxtLink>
       </li>
     </ul>
-    <p class="ats2__todas"><NuLinkSeta to="/teses" tom="tinta">Explorar todas</NuLinkSeta></p>
+    <p class="ats2__todas"><NuxtLink to="/teses" class="nu-secao__mais">Explorar todas</NuxtLink></p>
   </div>
 </template>
 
 <style scoped>
 .ats2__lista { list-style: none; margin: 0; padding: 0; }
 .ats2 { position: relative; isolation: isolate; }
-.ats2__item { position: relative; display: flex; gap: 16px; align-items: flex-start; padding: 16px 0; border-top: 1px solid var(--nu-line-2); color: inherit; -webkit-tap-highlight-color: transparent; }
+.ats2__item { position: relative; display: flex; gap: 16px; align-items: flex-start; padding: 16px 0; border-top: 1px solid var(--nu-cartao-fio); color: inherit; -webkit-tap-highlight-color: transparent; }
 /* o hover: o cartão branco que vaza um pouco da coluna e quase não faz sombra */
-.ats2__item::before { content: ''; position: absolute; inset: 4px -12px; z-index: -1; border-radius: var(--nu-r-tile); background: var(--nu-white); box-shadow: var(--nu-shadow-branco); opacity: 0; transform: scale(.985); transition: opacity var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--nu-ease-saida); }
+.ats2__item::before { content: ''; position: absolute; inset: 4px -12px; z-index: -1; border-radius: var(--nu-r-cartao-p); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); opacity: 0; transform: scale(.985); transition: opacity var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--nu-ease-saida); }
 .ats2__item:hover::before, .ats2__item:focus-visible::before { opacity: 1; transform: none; }
 .ats2__item:focus-visible { outline: none; }
-.ats2__item:focus-visible::before { box-shadow: 0 0 0 3px var(--nu-blue), var(--nu-shadow-branco); }
+.ats2__item:focus-visible::before { box-shadow: 0 0 0 3px var(--nu-blue), var(--nu-cartao-sombra); }
 .ats2__item:active::before { transform: scale(.99); }
 .ats2__capa img { transition: transform var(--nu-dur-lenta) var(--nu-ease-saida); }
 .ats2__item:hover .ats2__capa img { transform: scale(1.06); }
-.ats2__capa { flex-shrink: 0; display: grid; place-items: center; width: 96px; height: 64px; border-radius: var(--nu-r-chip); overflow: hidden; background: var(--nu-ink); }
+.ats2__capa { flex-shrink: 0; display: grid; place-items: center; width: 96px; height: 64px; border-radius: var(--nu-r-cartao-p); overflow: hidden; background: var(--nu-ink); }
 .ats2__capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ats2__corpo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ats2__topo { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
-.ats2__nome { color: var(--nu-ink); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); transition: color var(--nu-dur-media) var(--nu-ease-cor); }
+.ats2__nome { color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-titulo); transition: color var(--nu-dur-media) var(--nu-ease-cor); }
 .ats2__item:hover .ats2__nome { color: var(--nu-blue-text); }
 .ats2__papel { color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5; }
 .ats2__papel strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 .ats2__ver { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--nu-blue-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
 .ats2__seta { flex: none; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
 .ats2__item:hover .ats2__seta { transform: translateX(3px); }
-.ats2__todas { margin: 16px 0 0; font-size: var(--nu-fs-md); }
+.ats2__todas { margin: 8px 0 0; }
 @media (prefers-reduced-motion: reduce) { .ats2__capa img, .ats2__item::before, .ats2__seta, .ats2__nome { transition: none; } .ats2__item:hover .ats2__capa img, .ats2__item:hover .ats2__seta { transform: none; } }
 @media (max-width: 520px) { .ats2__capa { width: 64px; height: 48px; } }
 </style>

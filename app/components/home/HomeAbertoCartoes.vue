@@ -71,7 +71,7 @@ const distancia = computed(() => {
       </div>
       <h2 id="hac-calc" class="hac__titulo">Quanto pagar por uma ação?</h2>
       <NuxtLink :to="`/calculadora/preco-teto/${TICKER}`" class="hac__ativo" :aria-label="`Preço teto de ${TICKER}, ${teto.nome}, cotação ${reais(teto.preco)}. Abrir a conta`">
-        <NuAssetLogo :ticker="TICKER" letter="P" tile-bg="var(--nu-band)" tile-fg="var(--nu-ink)" :size="30" :radius="8" decorativo />
+        <NuAssetLogo :ticker="TICKER" letter="P" tile-bg="var(--nu-painel)" tile-fg="var(--nu-ink)" :size="30" :radius="8" decorativo />
         <span class="hac__ativo-nome"><b>{{ TICKER }}</b> <span>{{ teto.nome }}</span></span>
         <span class="hac__ativo-preco">{{ reais(teto.preco) }}</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
@@ -98,7 +98,7 @@ const distancia = computed(() => {
         <li v-for="l in semana.linhas" :key="`${l.ticker}-${l.data}`">
           <NuxtLink :to="`/dividendos/${l.ticker}`" class="hac__linha hac__linha--prov">
             <span class="hac__data">{{ l.dia }}</span>
-            <NuAssetLogo :ticker="l.ticker" :letter="l.ticker.charAt(0)" tile-bg="var(--nu-band)" tile-fg="var(--nu-ink)" :size="30" :radius="8" decorativo />
+            <NuAssetLogo :ticker="l.ticker" :letter="l.ticker.charAt(0)" tile-bg="var(--nu-painel)" tile-fg="var(--nu-ink)" :size="30" :radius="8" decorativo />
             <span class="hac__papel"><b>{{ l.ticker }}</b> <span>{{ l.nome }}</span></span>
             <span class="hac__valor">{{ l.valor }}</span>
           </NuxtLink>
@@ -120,7 +120,7 @@ const distancia = computed(() => {
         <li v-for="(l, i) in dy" :key="l.ticker">
           <NuxtLink :to="`/asset/${l.ticker}`" class="hac__linha hac__linha--rank">
             <span class="hac__pos" :class="{ 'hac__pos--1': i === 0 }">{{ i + 1 }}º</span>
-            <NuAssetLogo :ticker="l.ticker" :letter="l.ticker.charAt(0)" tile-bg="var(--nu-band)" tile-fg="var(--nu-ink)" :size="32" :radius="9" decorativo />
+            <NuAssetLogo :ticker="l.ticker" :letter="l.ticker.charAt(0)" tile-bg="var(--nu-painel)" tile-fg="var(--nu-ink)" :size="32" :radius="8" decorativo />
             <span class="hac__rank-meio">
               <span class="hac__papel hac__papel--rank"><b>{{ l.ticker }}</b><span>{{ ` ${l.nome}` }}</span></span>
               <span class="hac__trilho"><span class="nu-t4-draw" :style="{ width: `${(l.valor / maiorDy) * 100}%`, animationDelay: `${0.6 + i * 0.09}s` }" /></span>
@@ -139,12 +139,12 @@ const distancia = computed(() => {
 .hac { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 248px; gap: 16px; }
 .hac__cartao {
   box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; min-width: 0;
-  background: var(--nu-white); border-radius: var(--nu-r-cartao-m); box-shadow: var(--nu-cartao-sombra); padding: 18px 20px;
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra); padding: 20px 24px;
 }
 .hac__cartao--rank { gap: 0; padding-bottom: 16px; }
 .hac__cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
 .hac__rotulo { font-size: 13px; font-weight: var(--nu-w-medio); color: var(--nu-gray); }
-.hac__ver { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: var(--nu-w-texto); color: var(--nu-gray); white-space: nowrap; border-radius: 6px; }
+.hac__ver { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: var(--nu-w-texto); color: var(--nu-gray); white-space: nowrap; border-radius: var(--nu-r-tag-p); }
 .hac__ver--forte { font-weight: var(--nu-w-medio); color: var(--nu-ink); gap: 2px; }
 .hac__ver svg { transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
 .hac__ver:hover { color: var(--nu-ink); }
@@ -153,7 +153,7 @@ const distancia = computed(() => {
 
 .hac__ativo {
   display: flex; align-items: center; gap: 10px; height: 46px; box-sizing: border-box; padding: 0 12px 0 8px;
-  border-radius: 14px; border: 1px solid var(--nu-cream-3); background: var(--nu-white); color: var(--nu-ink);
+  border-radius: var(--nu-r-pill); border: 1px solid var(--nu-botao-contorno); background: var(--nu-white); color: var(--nu-ink);
   transition: border-color var(--nu-dur-media) var(--nu-ease-cor), background-color var(--nu-dur-media) var(--nu-ease-cor);
 }
 .hac__ativo:hover { border-color: var(--nu-sand-3); background: var(--nu-page); }
@@ -162,7 +162,7 @@ const distancia = computed(() => {
 .hac__ativo-nome b { font-weight: var(--nu-w-medio); }
 .hac__ativo-nome span, .hac__ativo-preco { color: var(--nu-gray); }
 .hac__ativo-preco { font-size: 14px; font-variant-numeric: tabular-nums; }
-.hac__resultado { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--nu-band); }
+.hac__resultado { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
 .hac__res-txt { display: flex; flex-direction: column; gap: 4px; }
 .hac__res-rotulo { font-size: 13px; color: var(--nu-gray); }
 .hac__res-num { white-space: nowrap; font-size: 38px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -170,7 +170,7 @@ const distancia = computed(() => {
 .hac__selo--abaixo { color: var(--nu-green-text); background: var(--nu-green-bg); }
 .hac__selo--acima { color: var(--nu-red-text); background: var(--nu-red-bg); }
 .hac__selo--junto { color: var(--nu-gray); background: var(--nu-white); }
-.hac__abrir { display: inline-flex; align-self: flex-start; align-items: center; gap: 4px; font-size: 14px; font-weight: var(--nu-w-medio); color: var(--nu-blue-text); margin-top: auto; min-height: 24px; border-radius: 6px; }
+.hac__abrir { display: inline-flex; align-self: flex-start; align-items: center; gap: 4px; font-size: 14px; font-weight: var(--nu-w-medio); color: var(--nu-blue-text); margin-top: auto; min-height: 24px; border-radius: var(--nu-r-tag-p); }
 .hac__abrir svg { transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
 .hac__abrir:hover { text-decoration: underline; text-underline-offset: 3px; }
 .hac__abrir:hover svg { transform: translateX(2px); }
@@ -179,8 +179,8 @@ const distancia = computed(() => {
 .hac__conta b { font-size: 38px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .hac__conta span { font-size: 14px; color: var(--nu-gray); }
 .hac__linhas { list-style: none; margin: auto 0 0; padding: 0; display: flex; flex-direction: column; }
-.hac__linhas li + li { border-top: 1px solid var(--nu-band); }
-.hac__linha { display: grid; align-items: center; column-gap: 10px; height: 42px; color: var(--nu-ink); border-radius: 8px; transition: background-color var(--nu-dur-media) var(--nu-ease-cor); }
+.hac__linhas li + li { border-top: 1px solid var(--nu-cartao-fio); }
+.hac__linha { display: grid; align-items: center; column-gap: 10px; height: 42px; color: var(--nu-ink); border-radius: var(--nu-r-tag); transition: background-color var(--nu-dur-media) var(--nu-ease-cor); }
 .hac__linha:hover { background: var(--nu-page); }
 .hac__linha--prov { grid-template-columns: 44px 30px 1fr auto; }
 .hac__linha--rank { grid-template-columns: 22px 32px 1fr auto; }
@@ -194,14 +194,14 @@ const distancia = computed(() => {
 
 .hac__rank-titulo { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 .hac__rank-titulo h2 { margin: 0; font-size: 17px; font-weight: var(--nu-w-medio); letter-spacing: -0.015em; }
-.hac__rank-titulo h2 a { color: var(--nu-ink); border-radius: 6px; }
+.hac__rank-titulo h2 a { color: var(--nu-ink); border-radius: var(--nu-r-tag-p); }
 .hac__rank-titulo h2 a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.hac__rank-titulo span { font-size: 12.5px; color: var(--nu-gray); }
+.hac__rank-titulo span { font-size: 13px; color: var(--nu-gray); }
 .hac__cartao--rank .hac__linhas { margin-top: 6px; }
 .hac__pos { font-size: 17px; font-weight: var(--nu-w-display); letter-spacing: -0.02em; color: var(--nu-gray); }
 .hac__pos--1 { color: var(--nu-ink); }
 .hac__rank-meio { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.hac__trilho { display: block; height: 4px; border-radius: var(--nu-r-pill); background: var(--nu-band); }
+.hac__trilho { display: block; height: 4px; border-radius: var(--nu-r-pill); background: var(--nu-painel-fio); }
 .hac__trilho span { display: block; height: 100%; border-radius: var(--nu-r-pill); background: var(--nu-ink); animation-duration: .9s; }
 
 .hac__ver:focus-visible, .hac__ativo:focus-visible, .hac__abrir:focus-visible, .hac__linha:focus-visible, .hac__rank-titulo h2 a:focus-visible { outline: 2px solid var(--nu-blue); outline-offset: 2px; }

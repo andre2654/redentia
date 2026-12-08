@@ -27,7 +27,7 @@ import TopoAzul from '~/components/ativo/topo/TopoAzul.vue'
 import { dataDoProvento } from '~/utils/ativoA1'
 
 const props = defineProps<{ vm: AtivoDirecaoVM }>()
-const { v, a, t, contexto, contextoGrafico, tituloGrafico, legenda, linhas, cartoes, var12, perguntas, abrirCom, links } = useAtivoDirecao(() => props.vm)
+const { v, a, t, contexto, contextoGrafico, tituloGrafico, legenda, linhas, cartoes, var12, perguntas, links } = useAtivoDirecao(() => props.vm)
 const tesesTitulo = computed(() => (a.value.theses.length === 1 ? `${t.value} faz parte de 1 tese.` : `${t.value} faz parte de ${a.value.theses.length} teses.`))
 const nome = computed(() => a.value.hero.companyLine.replace(` · ${t.value}`, ''))
 // as seções do editorial depois da primeira (que é o "Sobre" do desenho novo)
@@ -46,12 +46,18 @@ const vejaTambem = computed(() => {
   return l
 })
 const temIndicadores = computed(() => cartoes.value.some((c) => c.kind === 'metric'))
-const fonte = computed(() => {
+const temPerguntas = computed(() => !!(a.value.editorial?.faq.length || a.value.resumo?.faq.length))
+// o rótulo da sanfona do editorial (os H2 de dentro ficam como estão): "A tese, os riscos, os pares e a história"
+const rotuloDoEditorial = computed(() => {
+  const h = restoDoEditorial.value.map((s, i) => (i === 0 ? s.heading : s.heading.charAt(0).toLowerCase() + s.heading.slice(1)))
+  return h.length > 1 ? `${h.slice(0, -1).join(', ')} e ${h[h.length - 1]}` : (h[0] ?? '')
+})
+const fontes = computed(() => {
   const p: string[] = []
   if (a.value.dataDate) p.push(`Cotação: ${a.value.hero.exchangeLabel || 'B3'}, pregão de ${dataDoProvento(a.value.dataDate)}${a.value.hero.metaLine ? ` (${a.value.hero.metaLine})` : ''}.`)
   if (a.value.dividends) p.push('Proventos: avisos de proventos da B3.')
   if (temIndicadores.value) p.push('Indicadores: últimos 12 meses.')
-  return p.join(' ')
+  return p
 })
 </script>
 
@@ -75,144 +81,106 @@ const fonte = computed(() => {
         <AtivoIndicadoresGrade v-if="temIndicadores" :a="a" :t="t" :cartoes="cartoes" class="an__sec" />
         <AtivoHistorico v-if="a.dividends && a.dividends.bars.length" :a="a" :t="t" :nome="nome" :linhas="linhas" :dividendos-href="v.dividendosHref" class="an__sec" />
 
-        <section id="perguntas" class="an__sec an__perguntas">
-          <AtivoPerguntas :ticker="t" :editorial="a.editorial" :resumo="a.resumo" @perguntar="abrirCom()" />
+        <section id="perguntas" class="an__sec an__perguntas" :class="{ 'an__perguntas--so-lado': !temPerguntas }">
+          <AtivoPerguntas v-if="temPerguntas" :ticker="t" :editorial="a.editorial" :resumo="a.resumo" />
           <aside class="an__lado">
             <AtivoLado v-if="a.pares" :pares="a.pares" />
-            <AtivoVejaTambem :links="vejaTambem" :visiveis="6" class="an__veja" />
+            <AtivoVejaTambem :links="vejaTambem" :visiveis="6" :colunas="temPerguntas ? 1 : 2" class="an__veja" />
             <SeguirGancho v-if="v.seguivel" :atual="t" surface="cream" class="an__gancho" />
           </aside>
         </section>
 
-        <!-- o que o quadro não mostra: tudo continua no HTML, fechado, na ordem de antes -->
+        <!-- o que o quadro não mostra: tudo continua no HTML, fechado, na ordem de antes (NuAcordeao: o conteúdo fica no DOM) -->
         <section class="an__sec an__mais" aria-labelledby="an-mais">
-          <p id="an-mais" class="an__mais-r">Mais sobre {{ t }}</p>
+          <p id="an-mais" class="nu-secao__rotulo nu-secao__rotulo--cinza an__mais-r">Mais sobre {{ t }}</p>
 
-          <div v-if="a.resumo" class="an__sanfona an__sanfona--resumo">
-            <AtivoResumo :ticker="t" :resumo="a.resumo" plano />
-          </div>
+          <div class="an__sanfonas">
+            <div v-if="a.resumo" class="an__sanfona">
+              <AtivoResumo :ticker="t" :resumo="a.resumo" plano />
+            </div>
 
-          <details v-if="cartoes.length" id="indicadores" class="an__sanfona">
-            <summary class="an__sum"><h2 class="an__h2">{{ a.fundHeading[0] }} {{ a.fundHeading[1] }}</h2><NuMais :tamanho="32" class="an__mais-ic" /></summary>
-            <div class="an__corpo">
+            <NuAcordeao v-if="cartoes.length" id="indicadores" fio nivel="h2" class="an__sanfona">
+              <template #titulo>{{ a.fundHeading[0] }} {{ a.fundHeading[1] }}</template>
               <p class="an__q">{{ a.fundSub }}</p>
               <AtivoIndicadores :perfil="a.perfil" :cartoes="cartoes" forma="grade" />
-            </div>
-          </details>
+            </NuAcordeao>
 
-          <details v-if="a.etfXray || a.fundInfo" id="carteira" class="an__sanfona">
-            <summary class="an__sum"><span class="an__h2">{{ a.etfXray ? 'Dentro do ETF' : 'O fundo' }}</span><NuMais :tamanho="32" class="an__mais-ic" /></summary>
-            <div class="an__corpo an__corpo--embutida">
-              <AcaoEtfXray v-if="a.etfXray" :ticker="t" :xray="a.etfXray" />
-              <AcaoFundInfo v-else-if="a.fundInfo" :info="a.fundInfo" />
-            </div>
-          </details>
+            <NuAcordeao v-if="a.etfXray || a.fundInfo" id="carteira" fio class="an__sanfona">
+              <template #titulo>{{ a.etfXray ? 'Dentro do ETF' : 'O fundo' }}</template>
+              <AcaoEtfXray v-if="a.etfXray" :ticker="t" :xray="a.etfXray" embutido />
+              <AcaoFundInfo v-else-if="a.fundInfo" :info="a.fundInfo" embutido />
+            </NuAcordeao>
 
-          <details v-if="a.dividends" id="dividendos" class="an__sanfona">
-            <summary class="an__sum"><h2 class="an__h2">{{ a.dividends.heading[0] }} {{ a.dividends.heading[1] }}</h2><NuMais :tamanho="32" class="an__mais-ic" /></summary>
-            <div class="an__corpo">
+            <NuAcordeao v-if="a.dividends" id="dividendos" fio nivel="h2" class="an__sanfona">
+              <template #titulo>{{ a.dividends.heading[0] }} {{ a.dividends.heading[1] }}</template>
               <AtivoProventos
                 :ticker="t" :dividends="a.dividends" :position="v.position" :simulador-href="a.simuladorHref"
                 :quanto-rende-href="v.quantoRendeHref" :dividendos-href="v.dividendosHref"
               />
-            </div>
-          </details>
+            </NuAcordeao>
 
-          <details v-if="a.ai" id="analise" v-contexto-chat="{ id: `analise:${t}`, tipo: 'grafico', rotulo: `O que a Aportou vê · ${t}` }" class="an__sanfona">
-            <summary class="an__sum"><h2 class="an__h2">O que a Aportou vê.</h2><NuMais :tamanho="32" class="an__mais-ic" /></summary>
-            <div class="an__corpo"><AtivoLeitura :ticker="t" :ai="a.ai" @conversar="abrirCom()" /></div>
-          </details>
+            <NuAcordeao v-if="a.ai" id="analise" v-contexto-chat="{ id: `analise:${t}`, tipo: 'grafico', rotulo: `O que a Aportou vê · ${t}` }" fio nivel="h2" class="an__sanfona">
+              <template #titulo>O que a Aportou vê.</template>
+              <AtivoLeitura :ticker="t" :ai="a.ai" />
+            </NuAcordeao>
 
-          <details v-if="restoDoEditorial.length" id="editorial" class="an__sanfona">
-            <summary class="an__sum"><span class="an__h2">{{ restoDoEditorial.map((s) => s.heading).join(', ') }}</span><NuMais :tamanho="32" class="an__mais-ic" /></summary>
-            <div class="an__corpo an__corpo--prosa"><AtivoProsa :ticker="t" :secoes="restoDoEditorial" /></div>
-          </details>
+            <NuAcordeao v-if="restoDoEditorial.length" id="editorial" fio class="an__sanfona">
+              <template #titulo>{{ rotuloDoEditorial }}</template>
+              <div class="an__prosa"><AtivoProsa :ticker="t" :secoes="restoDoEditorial" /></div>
+            </NuAcordeao>
 
-          <details v-if="a.theses.length" id="teses" v-contexto-chat="{ id: `teses:${t}`, tipo: 'tese', rotulo: `Teses com ${t}`, texto: `${tesesTitulo}\n${a.theses.map((x) => `${x.title}: ${x.roleStrong}${x.roleRest}`).join('\n')}` }" class="an__sanfona">
-            <summary class="an__sum"><h2 class="an__h2">{{ tesesTitulo }}</h2><NuMais :tamanho="32" class="an__mais-ic" /></summary>
-            <div class="an__corpo an__corpo--prosa"><AtivoTeses :theses="a.theses" /></div>
-          </details>
+            <NuAcordeao v-if="a.theses.length" id="teses" v-contexto-chat="{ id: `teses:${t}`, tipo: 'tese', rotulo: `Teses com ${t}`, texto: `${tesesTitulo}\n${a.theses.map((x) => `${x.title}: ${x.roleStrong}${x.roleRest}`).join('\n')}` }" fio nivel="h2" class="an__sanfona">
+              <template #titulo>{{ tesesTitulo }}</template>
+              <div class="an__prosa"><AtivoTeses :theses="a.theses" /></div>
+            </NuAcordeao>
 
-          <details v-if="a.news" id="noticias" v-contexto-chat="{ id: `noticias:${t}`, tipo: 'noticia', rotulo: `Notícias de ${t}` }" class="an__sanfona">
-            <summary class="an__sum"><h2 class="an__h2">{{ t }} no noticiário.</h2><NuMais :tamanho="32" class="an__mais-ic" /></summary>
-            <div class="an__corpo an__corpo--prosa">
-              <p class="an__q">O que saiu sobre {{ t }}, com a variação do papel no dia de cada notícia.</p>
-              <AtivoNoticias :news="a.news" />
-            </div>
-          </details>
+            <NuAcordeao v-if="a.news" id="noticias" v-contexto-chat="{ id: `noticias:${t}`, tipo: 'noticia', rotulo: `Notícias de ${t}` }" fio nivel="h2" class="an__sanfona">
+              <template #titulo>{{ t }} no noticiário.</template>
+              <div class="an__prosa">
+                <p class="an__q">O que saiu sobre {{ t }}, com a variação do papel no dia de cada notícia.</p>
+                <AtivoNoticias :news="a.news" />
+              </div>
+            </NuAcordeao>
 
-          <details v-if="a.cadeia" id="cadeia" class="an__sanfona">
-            <summary class="an__sum"><span class="an__h2">De quem compra e para quem vende</span><NuMais :tamanho="32" class="an__mais-ic" /></summary>
-            <div class="an__corpo an__corpo--embutida"><CadeiaRazao :cadeia="a.cadeia" :nome="a.name" :ticker="t" tom="creme" /></div>
-          </details>
+            <NuAcordeao v-if="a.cadeia" id="cadeia" fio class="an__sanfona">
+              <template #titulo>De quem compra e para quem vende</template>
+              <CadeiaRazao :cadeia="a.cadeia" :nome="a.name" :ticker="t" tom="creme" embutido />
+            </NuAcordeao>
+          </div>
         </section>
       </div>
 
-      <footer class="an__fonte">
-        <span>{{ fonte }}</span>
-        <span class="an__aviso">Não é recomendação de compra ou venda.</span>
-      </footer>
+      <NuPeMeta :fontes="fontes" aviso="Não é recomendação de compra ou venda." fim class="an__fonte" />
     </div>
   </div>
 </template>
 
 <style scoped>
+/* segunda passada (08/12/2026): o respiro entre os blocos é o token de páginas de
+   dados (--nu-respiro-bloco, 72/48), com o fio do quadro A1 e 40 até o título;
+   as sanfonas do fim são o NuAcordeao da base (título 18/600, o "+" do NuMais),
+   sem faixa nem título repetido por dentro; o pé é o NuPeMeta. */
 .an { background: var(--nu-page); }
-.an__coluna { padding: 0 var(--nu-coluna) 56px; }
+.an__coluna { padding: 0 var(--nu-coluna); }
 /* os cartões logo depois do azul (a conversa saiu para o lançador do canto) */
 .an__cartoes { margin-top: 48px; }
-.an__secoes { display: flex; flex-direction: column; gap: 80px; margin-top: 80px; }
-.an__sec { border-top: 1px solid var(--nu-lateral-fio); padding-top: 40px; scroll-margin-top: 16px; }
+.an__sec { margin-top: var(--nu-respiro-bloco); border-top: 1px solid var(--nu-painel-fio); padding-top: 40px; scroll-margin-top: 16px; }
 
-.an__perguntas { display: grid; grid-template-columns: minmax(0, 1fr) 352px; gap: 64px; align-items: start; }
-.an__lado { display: flex; flex-direction: column; gap: 34px; padding-top: 4px; min-width: 0; }
+.an__perguntas { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 64px; align-items: start; }
+/* sem perguntas (cripto), o lado ocupa a linha e a lista corre em duas colunas */
+.an__perguntas--so-lado { grid-template-columns: minmax(0, 1fr); }
+.an__lado { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
 
-/* as sanfonas: um fio, o título em peso de texto e o "+" que gira; fechadas no servidor, com tudo dentro */
-.an__mais-r { margin: 0 0 14px; font-size: 14px; font-weight: var(--nu-w-medio); color: var(--nu-placeholder); }
-.an__sanfona { border-top: 1px solid var(--nu-lateral-fio); scroll-margin-top: 16px; }
-.an__sanfona:last-child { border-bottom: 1px solid var(--nu-lateral-fio); }
-.an__sum {
-  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 12px 0;
-  cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent;
-}
-.an__sum::-webkit-details-marker { display: none; }
-.an__h2 { margin: 0; font-size: 18px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.25; color: var(--nu-ink); transition: color var(--nu-dur-media) var(--nu-ease-cor); }
-.an__sum:hover .an__h2 { color: var(--nu-blue-text); }
-.an__sum:hover .an__mais-ic { background: var(--nu-blue); }
-.an__sum:focus-visible { outline: none; }
-.an__sum:focus-visible::after { content: ''; position: absolute; inset: 6px -8px; border-radius: var(--nu-r-chip); pointer-events: none; outline: 3px solid var(--nu-blue); }
-.an__corpo { padding: 4px 0 40px; }
-.an__corpo--prosa { max-width: 760px; }
+.an__mais-r { margin-bottom: 8px; }
+.an__sanfonas { border-top: 1px solid var(--nu-painel-fio); }
+.an__sanfona { scroll-margin-top: 16px; }
+.an__sanfona :deep(.nac__titulo) { font-size: var(--nu-fs-lg); font-weight: var(--nu-w-medio); }
 .an__q { margin: 0 0 20px; max-width: 60ch; color: var(--nu-gray); font-size: 16px; line-height: 1.5; }
-/* os blocos que vêm prontos com banda própria (raio-X do ETF, o fundo, a cadeia) entram sem a banda */
-.an__corpo--embutida :deep(.axb), .an__corpo--embutida :deep(.afi), .an__corpo--embutida :deep(.crz) { background: transparent; padding-left: 0; padding-right: 0; }
-.an__corpo--embutida :deep(.axb__title), .an__corpo--embutida :deep(.afi__title) { font-size: var(--nu-fs-h2-sm); font-weight: var(--nu-w-texto); }
-/* Repasse da identidade (07/12/2026): o que mora nas sanfonas abre na mesma
-   escala do resto da página. Dentro de uma sanfona o título de bloco é o de
-   20px 600 (o título da sanfona já é o da seção); a cadeia não repete o
-   título grande nem o rótulo em caixa alta (o texto continua no HTML); a
-   manchete do noticiário desce para 22px. */
-.an__corpo--embutida :deep(.crz) { padding-top: 0; padding-bottom: 8px; }
-.an__corpo--embutida :deep(.crz__tipo) { display: none; }
-.an__corpo--embutida :deep(.crz__h2) { margin-top: 0; font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
-.an__corpo--embutida :deep(.axb__title), .an__corpo--embutida :deep(.afi__title) { font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
-.an__corpo--prosa { --a-h2: var(--nu-fs-bloco); --a-h2-peso: var(--nu-w-medio); }
-.an__corpo--prosa :deep(.aps__h2) { letter-spacing: -0.01em; line-height: 1.3; }
-.an__corpo--prosa :deep(.ano__titulo) { font-size: 22px; font-weight: var(--nu-w-medio); letter-spacing: -0.02em; line-height: 1.25; }
-
-.an__fonte { display: flex; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--nu-lateral-fio); font-size: 13px; line-height: 1.5; color: var(--nu-gray); }
-.an__aviso { flex: none; }
+.an__prosa { max-width: 760px; }
 
 @media (max-width: 1023px) {
   .an__cartoes { margin-top: 32px; }
-  .an__secoes { gap: 56px; margin-top: 56px; }
   .an__sec { padding-top: 32px; }
   .an__perguntas { grid-template-columns: minmax(0, 1fr); gap: 48px; }
-  .an__h2 { font-size: 18px; }
-  .an__fonte { margin-top: 48px; }
-  .an__aviso { flex: 1 1 auto; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .an__h2 { transition: none; }
 }
 </style>

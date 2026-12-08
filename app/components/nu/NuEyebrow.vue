@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// O eyebrow da Aportou: o corte azul do "t" + caixa alta espaçada (13,5px,
-// 700, 0,2em). Abre toda seção e toda tela ("ENTRAR", "COMO FUNCIONA").
+// O eyebrow da Aportou: o corte azul do "t" + o rótulo. Segunda passada
+// (08/12/2026): sem caixa alta espaçada (14px 600, em sentença; .nu-eyebrow em
+// base.css). Use pouco: o canvas quase não usa; o rótulo comum é .nu-secao__rotulo.
 // `claro` é para fundo carvão ou azul: letra branca, corte no cobalto que lê
 // sobre escuro (ou branco, sobre o gradiente azul, com `sobre="azul"`). Sobre
 // a sálvia (`sobre="salvia"`) a letra fica carvão e o corte também: o cobalto

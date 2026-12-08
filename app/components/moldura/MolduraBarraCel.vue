@@ -55,5 +55,5 @@ watch(() => route.fullPath, () => { explorar.value = false })
 .mbc__item:hover { color: var(--nu-ink); }
 .mbc__item--aceso, .mbc__item--aceso:hover { color: var(--nu-ink); }
 .mbc__item:active { transform: scale(.96); }
-.mbc__item:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -4px; border-radius: 12px; }
+.mbc__item:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -4px; border-radius: var(--nu-r-chip); }
 </style>

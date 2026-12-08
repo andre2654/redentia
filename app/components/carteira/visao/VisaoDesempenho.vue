@@ -66,7 +66,7 @@ const contexto = computed(() => ({
         <p class="vds__sub">A rentabilidade sem o efeito dos aportes (TWR), contra o benchmark das classes da sua carteira.</p>
       </div>
       <!-- o período: o trilho da base, escuro (a escolhida desliza; setas do teclado) -->
-      <NuTrilho v-if="opcoes.length > 1" v-model="periodo" :opcoes="opcoesDoTrilho" tom="escuro" rotulo="Período do desempenho" class="vds__periodos" />
+      <NuTrilho v-if="opcoes.length > 1" v-model="periodo" :opcoes="opcoesDoTrilho" rotulo="Período do desempenho" tamanho="p" class="vds__periodos" />
     </div>
 
     <!-- o traço diz qual linha o número descreve; o CDI e o IBOV não são desenhados -->
@@ -81,48 +81,43 @@ const contexto = computed(() => ({
     <div class="vds__grafico">
       <AtivoGrafico
         :ativo="carteira" :ibov="benchmark" ticker="Você" rotulo-hoje="Você no período" :atual="atual"
-        unidade="%" comparacao="Benchmark" tom="escuro" :rotulo="titulo"
+        unidade="%" comparacao="Benchmark" tom="claro" :rotulo="titulo"
       />
     </div>
   </section>
 
   <!-- carregando: o esqueleto na forma da seção -->
   <section v-else-if="estado === 'carregando' || estado === 'fechado'" class="vds vds--esq" aria-hidden="true">
-    <NuSkeleton tone="navy" width="min(460px, 80%)" height="48px" radius="chip" />
-    <NuSkeleton tone="navy" width="min(580px, 92%)" height="18px" radius="chip" class="vds__esq-sub" />
+    <NuSkeleton width="min(460px, 80%)" height="48px" radius="chip" />
+    <NuSkeleton width="min(580px, 92%)" height="18px" radius="chip" class="vds__esq-sub" />
     <div class="vds__esq-leg">
-      <NuSkeleton v-for="i in 4" :key="i" tone="navy" width="104px" height="26px" radius="pill" />
+      <NuSkeleton v-for="i in 4" :key="i" width="104px" height="26px" radius="pill" />
     </div>
-    <NuSkeleton tone="navy" height="clamp(240px, 30vw, 380px)" radius="card" class="vds__esq-graf" />
+    <NuSkeleton height="clamp(240px, 30vw, 380px)" radius="card" class="vds__esq-graf" />
   </section>
 </template>
 
 <style scoped>
-/* o mesmo bloco navy do desempenho de antes (NuPortfolioChart), com o gráfico do /asset por dentro */
-.vds {
-  background: var(--nu-ink);
-  padding: var(--cvi-v, clamp(64px, 7vw, 100px)) var(--cvi-g, clamp(20px, 5.5vw, 80px));
-}
-.vds__cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px 22px; flex-wrap: wrap; }
-.vds__textos { min-width: 0; max-width: 760px; }
-.vds__titulo {
-  margin: 0; color: var(--nu-white); font-size: var(--nu-fs-h2);
-  font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02; text-wrap: balance;
-}
-.vds__sub { margin: 16px 0 0; color: var(--nu-on-dark); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); line-height: 1.5; }
+/* A identidade nova (08/12/2026): o desempenho no cartão BRANCO (é a sanfona "Rentabilidade e desempenho" da
+   carteira), sem o bloco carvão: título de bloco 20/600, apoio cinza, o período no trilho da base (NuTrilho), a
+   legenda em 13 cinza com o número em tinta, a linha cobalto do gráfico do /asset (tom claro). */
+.vds { padding: 32px 0 0; border-top: 1px solid var(--nu-cartao-fio); margin-top: 24px; }
+.vds__cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
+.vds__textos { min-width: 0; max-width: 720px; }
+.vds__titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; text-wrap: balance; }
+.vds__sub { margin: 8px 0 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.5; }
 .vds__periodos { flex-shrink: 0; }
 
-.vds__legenda { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px 26px; margin: 24px 0 0; }
-.vds__leg { display: inline-flex; align-items: center; gap: 9px; }
-.vds__traco { align-self: center; width: 16px; height: 3px; border-radius: 2px; background: var(--nu-blue-on-dark); }
-.vds__traco--bench { height: 2px; background: repeating-linear-gradient(90deg, var(--nu-on-dark-2) 0 3px, transparent 3px 7px); }
-.vds__leg-r { color: var(--nu-on-dark-2); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
-.vds__leg-v { color: var(--nu-white); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); font-variant-numeric: tabular-nums; }
-.vds__leg-v--voce { color: var(--nu-blue-on-dark); }
+.vds__legenda { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 24px; margin: 20px 0 0; }
+.vds__leg { display: inline-flex; align-items: center; gap: 8px; }
+.vds__traco { align-self: center; width: 16px; height: 3px; border-radius: var(--nu-r-pill); background: var(--nu-blue); }
+.vds__traco--bench { height: 2px; background: repeating-linear-gradient(90deg, var(--nu-gray) 0 3px, transparent 3px 7px); }
+.vds__leg-r { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); }
+.vds__leg-v { color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
+.vds__leg-v--voce { color: var(--nu-blue-text); }
 
-/* a caixa do gráfico: as marcas ('+10%') moram na faixa da esquerda, fora da
-   linha, e o ponto de hoje cabe inteiro (recuo à direita) */
-.vds__grafico { position: relative; height: clamp(240px, 30vw, 380px); margin-top: 30px; --agr-esq: 48px; --agr-dir: 8px; }
+/* a caixa do gráfico: as marcas ('+10%') moram na faixa da esquerda, fora da linha, e o ponto de hoje cabe inteiro */
+.vds__grafico { position: relative; height: clamp(220px, 26vw, 320px); margin-top: 24px; --agr-esq: 48px; --agr-dir: 8px; }
 
 .vds--esq { display: flex; flex-direction: column; gap: 12px; }
 .vds__esq-sub { margin-top: 4px; }
@@ -131,10 +126,5 @@ const contexto = computed(() => ({
 
 @media (max-width: 640px) {
   .vds__grafico { --agr-esq: 40px; }
-  .vds__legenda { gap: 8px 20px; }
-  .vds__leg-v { font-size: var(--nu-fs-xl); }
-  }
-@media (prefers-reduced-motion: reduce) {
-  .vds { animation: none; }
-  }
+}
 </style>

@@ -1,27 +1,28 @@
 <script setup lang="ts">
-// Card de guia do hub e do "Continue lendo." (PR4). NÃO é o NuGuideCard: o do
-// /mercado é um poster 450px full-gradient com pill "Leia aqui"; este é OUTRA
-// anatomia (banner gradient + corpo claro + rodapé read-time/seta) — por isso
-// componente próprio no domínio guias. Valores exatos dos designs:
-//  - variant hub     (Redentia Guias Nu):        banner 120px, título 20px,
-//                    descrição, card creme sobre faixa branca
-//  - variant related (Redentia Guia Open Finance): banner 104px, título 19px,
-//                    sem descrição, card branco sobre faixa creme
-// `to` ausente = guia sem página escrita → estado "Em breve" (sem link/lift).
-// ROBUSTEZ (11/11/2026): a seta é a mesma dos cartões do hub (→ no círculo
-// carvão, que vira cobalto e anda 2px); sobe 2px no hover, afunda ao apertar,
-// anel de foco de 3px; tudo em token.
-import type { GuideTag } from '~/types/guias'
-
+// O cartão de guia (segunda passada, 08/12/2026): UM desenho para o hub
+// (/guias) e para o "Continue lendo." do guia. Eram dois (o .ggr__cartao do hub
+// com selos de raio 8 e o sumário num painel creme; o .gdc do "Continue lendo"
+// com o tema numa pílula local). Agora: o cartão-link da base
+// (.nu-cartao-b--link: sobe 2px, sombra de hover, anel de foco, seta que anda),
+// a linha de meta em texto (tema · tempo), o título, a frase em até duas linhas,
+// o começo do sumário como lista quieta (sem painel, sem fio) e o pé com a seta.
+// `compacto` (o "Continue lendo"): só meta, título e pé.
+// `to` ausente = guia sem página escrita: "Em breve", sem link.
 const props = withDefaults(defineProps<{
   title: string
-  tag: GuideTag
+  /** o tema do guia ("Renda fixa", "Ações e ETFs") */
+  tema: string
   minutes: number
-  description?: string
   to?: string | null
-  gradient: 1 | 2 | 3
-  variant?: 'hub' | 'related'
-}>(), { variant: 'hub', description: undefined, to: null })
+  /** a frase do guia (hub) */
+  frase?: string
+  /** os títulos das primeiras seções (hub, só no computador) */
+  sumario?: string[]
+  /** o pé à esquerda ("7 seções · jul 2026"); sem ele, o tempo de leitura */
+  pe?: string
+  novo?: boolean
+  compacto?: boolean
+}>(), { to: null, frase: undefined, sumario: () => [], pe: undefined, novo: false, compacto: false })
 
 const tagName = computed(() => (props.to ? resolveComponent('NuxtLink') : 'div'))
 </script>
@@ -29,59 +30,49 @@ const tagName = computed(() => (props.to ? resolveComponent('NuxtLink') : 'div')
 <template>
   <component
     :is="tagName" :to="to ?? undefined"
-    class="gdc" :class="[`gdc--${variant}`, { 'gdc--soon': !to }]"
+    class="gdc nu-cartao-b" :class="{ 'nu-cartao-b--link': !!to, 'gdc--compacto': compacto, 'gdc--breve': !to }"
   >
-    <span class="gdc__banner" :class="`gdc__banner--g${gradient}`">
-      <span class="gdc__tag">{{ tag }}</span>
+    <span class="gdc__meta">
+      <span class="gdc__meta-t">{{ tema }} · {{ minutes }} min<span class="gdc__meta-l"> de leitura</span></span>
+      <NuSelo v-if="novo" tom="azul" tamanho="p">Mais novo</NuSelo>
     </span>
-    <span class="gdc__body">
-      <span class="gdc__title">{{ title }}</span>
-      <span v-if="description && variant === 'hub'" class="gdc__desc">{{ description }}</span>
-      <span class="gdc__foot">
-        <span class="gdc__min">{{ minutes }} min de leitura</span>
-        <span v-if="to" class="gdc__arrow">
-          <!-- tamanho via CSS (.gdc__arrow svg), não :width/:height — binding
-               dinâmico de width em <svg> vira DOM prop na hidratação e
-               SVGSVGElement.width é getter-only (warn no console) -->
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-        </span>
-        <span v-else class="gdc__soon">Em breve</span>
-      </span>
+    <span class="gdc__titulo">{{ title }}</span>
+    <span v-if="frase && !compacto" class="gdc__frase">{{ frase }}</span>
+    <span v-if="sumario.length && !compacto" class="gdc__sumario">
+      <span v-for="(s, i) in sumario" :key="s" class="gdc__sumario-i"><span class="gdc__sumario-n">{{ i + 1 }}</span><span class="gdc__sumario-s">{{ s }}</span></span>
+    </span>
+    <span class="gdc__pe">
+      <span>{{ pe ?? `${minutes} min de leitura` }}</span>
+      <svg v-if="to" class="nu-cartao-b__seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      <NuSelo v-else tamanho="p">Em breve</NuSelo>
     </span>
   </component>
 </template>
 
 <style scoped>
-/* repasse (07/12/2026): o cartão branco do canvas (raio 24, a sombra de base),
-   sem o bloco de cor no topo: o tema vira a pílula clara (.nu-pilula--claro),
-   o título 17px 600 e a seta simples em azul (sem a bolinha). Texto e link iguais. */
-.gdc {
-  border-radius: var(--nu-r-cartao-g); overflow: hidden; -webkit-tap-highlight-color: transparent;
-  display: flex; flex-direction: column; background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
+.gdc { display: flex; flex-direction: column; height: 100%; padding: 24px 24px 20px; -webkit-tap-highlight-color: transparent; }
+.gdc__meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
+.gdc__meta-t { color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gdc__titulo { margin-top: 12px; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; text-wrap: balance; transition: color var(--nu-dur-media) var(--nu-ease-cor); }
+.gdc--compacto .gdc__titulo { font-size: var(--nu-fs-cartao); }
+.nu-cartao-b--link:hover .gdc__titulo { color: var(--nu-blue-text); }
+.gdc__frase {
+  margin-top: 8px; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-@media (hover: hover) { .gdc:not(.gdc--soon):hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); } }
-.gdc:not(.gdc--soon):active { transform: scale(.995); transition-duration: var(--nu-dur-rapida); }
-.gdc:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-
-.gdc__banner { display: flex; align-items: flex-start; padding: 24px 24px 0; }
-.gdc__tag {
-  display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: var(--nu-r-pill);
-  background: var(--nu-band); color: var(--nu-ink); font-size: 13px; font-weight: var(--nu-w-medio); white-space: nowrap;
+/* o começo do sumário: lista quieta, o número em azul, sem painel e sem fio */
+.gdc__sumario { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+.gdc__sumario-i { display: flex; gap: 10px; color: var(--nu-gray-3); font-size: 14px; font-weight: var(--nu-w-texto); line-height: 1.4; }
+.gdc__sumario-n { flex: none; width: 10px; color: var(--nu-blue-text); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
+.gdc__sumario-s { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gdc__pe {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 20px;
+  color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums;
 }
-
-.gdc__body { display: flex; flex-direction: column; flex: 1; padding: 14px 24px 22px; }
-.gdc__title { color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; text-wrap: balance; }
-.gdc__desc { color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.5; margin-top: 8px; }
-.gdc__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 18px; }
-.gdc__min { color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
-.gdc__arrow { display: flex; align-items: center; color: var(--nu-blue-text); }
-.gdc__arrow svg { width: 18px; height: 18px; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
-.gdc:hover .gdc__arrow svg { transform: translateX(3px); }
-/* estado "em breve": a pílula neutra */
-.gdc__soon {
-  display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: var(--nu-r-pill);
-  background: var(--nu-band); color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio);
+@media (max-width: 560px) {
+  .gdc { padding: 20px 20px 18px; }
+  .gdc__sumario, .gdc__meta-l { display: none; }
+  .gdc__titulo { font-size: 18px; }
 }
-@media (prefers-reduced-motion: reduce) { .gdc, .gdc__arrow svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .gdc__titulo { transition: none; } }
 </style>

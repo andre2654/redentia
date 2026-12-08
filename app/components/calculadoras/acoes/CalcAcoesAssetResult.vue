@@ -43,6 +43,9 @@ const xLabels = computed<[string, string, string]>(() => {
   return [first, mid, last]
 })
 
+/* a tabela mostra 12 pagamentos; o resto abre no "Ver os N" (segue no HTML, escondido) */
+const VISIVEIS = 12
+const todos = ref(false)
 const avgPerPayment = computed(() =>
   props.result.dividendsHistory.length
     ? props.result.totalDividends / props.result.dividendsHistory.length
@@ -110,89 +113,63 @@ const avgPerPayment = computed(() =>
           <span class="car__kpi-value">{{ cur.format(avgPerPayment) }}</span>
         </div>
       </div>
-      <div class="car__table-wrap">
-        <table class="car__table">
+      <!-- segunda passada (08/12/2026): a .nu-tabela da base (cabeçalho 44, linhas 48,
+           número à direita); o tipo é texto, não selo; 12 à vista e o resto no "Ver os N" -->
+      <div class="car__tabela nu-tabela-rola" tabindex="0" role="region" :aria-label="`Proventos de ${result.ticker}`">
+        <table class="nu-tabela nu-tabela--densa nu-tabela--rente">
           <thead>
             <tr>
-              <th>Data de pagamento</th>
-              <th class="car__num">Valor por ação</th>
-              <th class="car__num">Qtd. ações</th>
-              <th class="car__num">Total recebido</th>
-              <th>Tipo</th>
+              <th scope="col">Data de pagamento</th>
+              <th scope="col" class="nu-tabela__num nu-tabela__so-desk">Valor por ação</th>
+              <th scope="col" class="nu-tabela__num nu-tabela__so-desk">Qtd. ações</th>
+              <th scope="col" class="nu-tabela__num">Total recebido</th>
+              <th scope="col" class="nu-tabela__so-desk">Tipo</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(dividend, index) in result.dividendsHistory" :key="`${result.ticker}-${index}`">
-              <td>{{ new Date(dividend.payment_date).toLocaleDateString('pt-BR') }}</td>
-              <td class="car__num car__muted">{{ rateFmt.format(dividend.rate) }}</td>
-              <td class="car__num car__muted">{{ duasCasas.format(dividend.sharesAtTime || 0) }}</td>
-              <td class="car__num car__pos">{{ cur.format(dividend.totalReceived || 0) }}</td>
-              <td>
-                <NuSelo tamanho="p" :tom="dividend.label === 'JCP' ? 'azul' : 'verde'">{{ dividend.label }}</NuSelo>
-              </td>
+            <tr v-for="(dividend, index) in result.dividendsHistory" v-show="todos || index < VISIVEIS" :key="`${result.ticker}-${index}`">
+              <td class="nu-tabela__elastica">{{ new Date(dividend.payment_date).toLocaleDateString('pt-BR') }}<span v-if="dividend.label" class="nu-tabela__sub nu-tabela__so-cel">{{ dividend.label }}</span></td>
+              <td class="nu-tabela__num nu-tabela__fraco nu-tabela__so-desk">{{ rateFmt.format(dividend.rate) }}</td>
+              <td class="nu-tabela__num nu-tabela__fraco nu-tabela__so-desk">{{ duasCasas.format(dividend.sharesAtTime || 0) }}</td>
+              <td class="nu-tabela__num">{{ cur.format(dividend.totalReceived || 0) }}<span class="nu-tabela__sub nu-tabela__so-cel">{{ rateFmt.format(dividend.rate) }} por ação</span></td>
+              <td class="nu-tabela__fraco nu-tabela__so-desk">{{ dividend.label }}</td>
             </tr>
           </tbody>
         </table>
       </div>
+      <button
+        v-if="result.dividendsHistory.length > VISIVEIS" type="button" class="nu-secao__mais car__mais"
+        :aria-expanded="todos" @click="todos = !todos"
+      >{{ todos ? 'Ver menos pagamentos' : `Ver os ${result.dividendsHistory.length} pagamentos` }}</button>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* repasse da identidade (07/12/2026): o cartão branco do canvas; a tabela com o
-   cabeçalho creme de 13px sem caixa alta e os fios de dentro do cartão */
-.car {
-  background: var(--nu-white);
-  box-shadow: var(--nu-cartao-sombra);
-  border-radius: var(--nu-r-cartao-g);
-  padding: clamp(24px, 3vw, 32px);
-}
-/* o cartão branco sobre o creme da página (Aportou, 11/11/2026) */
-.car--branco { background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
+/* segunda passada (08/12/2026): o resultado não é mais um cartão dentro do cartão
+   da conta. É um bloco depois do fio; com mais de um ativo, as colunas lado a
+   lado, cada uma com o seu fio. Os números numa linha só (rótulo 13 cinza, valor
+   20/500 tabular), sem fio por cima de cada um. */
+.car { padding-top: 24px; border-top: 1px solid var(--nu-cartao-fio); min-width: 0; }
 .car__title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; }
 .car__name { margin: 4px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
-.car__eyebrow { margin: 24px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
+.car__eyebrow { margin: 20px 0 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); }
 .car__value {
   margin-top: 4px; color: var(--nu-ink);
   font-size: var(--nu-fs-h3); font-weight: var(--nu-w-display);
   letter-spacing: var(--nu-ls-titulo); line-height: 1.05; font-variant-numeric: tabular-nums;
 }
-/* a ficha: cada número com o fio de 1px em cima, sem caixa */
-.car__kpis {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 16px 24px; margin-top: 16px;
-}
+.car__kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 24px; margin-top: 12px; }
 .car__kpis--2 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
-.car__kpi { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid var(--nu-line-2); }
-.car__kpi-label { color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); }
-.car__kpi-value { color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; letter-spacing: var(--nu-ls-titulo); }
+.car__kpi { display: flex; flex-direction: column; gap: 2px; }
+.car__kpi-label { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); }
+.car__kpi-value { color: var(--nu-ink); font-size: 20px; font-weight: var(--nu-w-display); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .car__pos { color: var(--nu-green-text); }
 .car__neg { color: var(--nu-red-text); }
-.car__sub { margin-top: 32px; }
-.car__sub-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-texto); }
-.car__chart { margin-top: 32px; }
+.car__sub { margin-top: 28px; }
+.car__sub-title { margin: 0; color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); }
+.car__chart { margin-top: 28px; }
 .car__chart-label { margin: 0 0 12px; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
-/* a tabela: sem caixa em volta, só o fio de cima e o de baixo da área que rola */
-.car__table-wrap {
-  margin-top: 16px; max-height: 500px; overflow-y: auto; overflow-x: auto;
-  border-block: 1px solid var(--nu-line-2);
-}
-.car__table { width: 100%; border-collapse: collapse; min-width: 560px; }
-.car__table th {
-  position: sticky; top: 0; background: var(--nu-tabela-cabeca); text-align: left;
-  height: 44px; padding: 0 14px; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio);
-  box-shadow: inset 0 -1px 0 var(--nu-cartao-fio); white-space: nowrap;
-}
-.car__table th { background: var(--nu-tabela-cabeca); }
-.car__table td {
-  padding: 11px 14px; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto);
-  border-bottom: 1px solid var(--nu-cartao-fio); font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.car__table th:first-child, .car__table td:first-child { padding-left: 0; }
-.car__table th:last-child, .car__table td:last-child { padding-right: 0; }
-.car__table tbody tr:last-child td { border-bottom: none; }
-/* números alinhados pela direita, em coluna */
-.car__table .car__num { text-align: right; }
-.car__muted { color: var(--nu-gray-2); }
+.car__tabela { margin-top: 16px; }
+.car__mais { margin-top: 4px; }
 </style>

@@ -34,10 +34,24 @@
 //    em cima outra em baixo da logo da aportou"), cada ativo dentro da
 //    bandeira da marca (NuRodapeEsteira). A perna do "p" passa por trás da
 //    fila de baixo.
-defineProps<{
+//
+// SEGUNDA PASSADA (08/12/2026): a língua nova. Os títulos de coluna sem caixa
+// alta espaçada (14px 600); a coluna "Legal" saiu da grade (caía sozinha numa
+// segunda linha, com um buraco de 250px) e os links dela foram para a linha do
+// pé, ao lado do © e do CNPJ; a grade tem 4 colunas fixas (2 no celular). A
+// newsletter: cartão de raio 24, título de seção (30px), rótulo sem caixa alta
+// e o botão BRANCO (o azul é do passo principal da tela). Os textos, os links e
+// os destinos não mudaram.
+// `variante="enxuto"`: só a linha legal (©, CNPJ, Privacidade, Cookies, Termos,
+// Preferências de cookies), sobre o creme da página, para as telas logadas e
+// noindex (o layout lê `definePageMeta({ rodape: 'enxuto' })`).
+const props = withDefaults(defineProps<{
   colunas: { title: string; links: { label: string; to: string }[] }[]
   assinatura: boolean
-}>()
+  variante?: 'completo' | 'enxuto'
+}>(), { variante: 'completo' })
+const principais = computed(() => props.colunas.filter((c) => c.title !== 'Legal'))
+const legal = computed(() => props.colunas.find((c) => c.title === 'Legal')?.links ?? [])
 const { reabrir } = useConsent()
 const ano = new Date().getFullYear()
 /** o degradê do wordmark precisa de um id que não se repita na página */
@@ -45,11 +59,21 @@ const idDoDegrade = useId()
 </script>
 
 <template>
-  <footer class="nfa">
+  <footer v-if="variante === 'enxuto'" class="nfa-enxuto">
+    <div class="nfa-enxuto__linha">
+      <span class="nfa-enxuto__copy">© {{ ano }} {{ MARCA.nome }} · {{ MARCA.assinatura }} · {{ EMPRESA.razaoSocial }} · CNPJ {{ EMPRESA.cnpj }}</span>
+      <nav class="nfa-enxuto__links" aria-label="Legal">
+        <NuxtLink v-for="l in legal" :key="l.label" :to="l.to" class="nfa-enxuto__link">{{ l.label }}</NuxtLink>
+        <button type="button" class="nfa-enxuto__link nfa-enxuto__link--btn" @click="reabrir">Preferências de cookies</button>
+      </nav>
+    </div>
+    <div id="ancora-cookies" />
+  </footer>
+  <footer v-else class="nfa">
     <div class="nfa__in">
       <section v-if="assinatura" id="newsletter" class="nfa__news" aria-labelledby="nfa-news-titulo">
         <div class="nfa__news-texto">
-          <NuEyebrow sobre="escuro">Toda sexta</NuEyebrow>
+          <p class="nfa__news-rotulo">Toda sexta</p>
           <h2 id="nfa-news-titulo" class="nfa__news-titulo">O mercado da semana, num e-mail só.</h2>
           <p class="nfa__news-sub">O Ibovespa da semana, as notícias que mexeram nele e os proventos da semana que vem.</p>
         </div>
@@ -71,16 +95,20 @@ const idDoDegrade = useId()
         </div>
 
         <nav class="nfa__grid" aria-label="Mapa do site">
-          <div v-for="col in colunas" :key="col.title" class="nfa__col">
+          <div v-for="col in principais" :key="col.title" class="nfa__col">
             <strong class="nfa__col-titulo">{{ col.title }}</strong>
             <NuxtLink v-for="l in col.links" :key="l.label" :to="l.to" class="nfa__link">{{ l.label }}</NuxtLink>
-            <button v-if="col.title === 'Legal'" type="button" class="nfa__link nfa__link--btn" @click="reabrir">Preferências de cookies</button>
           </div>
         </nav>
       </div>
 
       <div class="nfa__pe">
         <span class="nfa__copy">© {{ ano }} {{ MARCA.nome }} · {{ MARCA.assinatura }} · {{ EMPRESA.razaoSocial }} · CNPJ {{ EMPRESA.cnpj }}</span>
+        <!-- a coluna "Legal" mora aqui: os mesmos links, na linha do pé -->
+        <nav class="nfa__legais" aria-label="Legal">
+          <NuxtLink v-for="l in legal" :key="l.label" :to="l.to" class="nfa__link nfa__link--pe">{{ l.label }}</NuxtLink>
+          <button type="button" class="nfa__link nfa__link--pe nfa__link--btn" @click="reabrir">Preferências de cookies</button>
+        </nav>
         <!-- a porta do produto de escritório: é outra marca, em outro site -->
         <a href="https://www.redentia.com.br" class="nfa__b2b">Para escritórios: {{ MARCA.b2b }}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15" /><path d="M13.5 6.5 19 12l-5.5 5.5" /></svg></a>
       </div>
@@ -113,12 +141,13 @@ const idDoDegrade = useId()
 
 .nfa__news {
   display: flex; flex-wrap: wrap; align-items: center; gap: 24px 56px;
-  padding: clamp(24px, 3vw, 40px); border-radius: var(--nu-r-card); background: var(--nu-dark-chip);
+  padding: clamp(24px, 3vw, 32px); border-radius: var(--nu-r-cartao-g); background: var(--nu-dark-chip);
   box-shadow: inset 0 0 0 1px var(--nu-dark-line);
 }
 .nfa__news-texto { flex: 1.3 1 360px; min-width: min(280px, 100%); display: flex; flex-direction: column; gap: 12px; }
-.nfa__news-titulo { margin: 0; color: var(--nu-creme); font-size: var(--nu-fs-h3); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-titulo); line-height: 1.05; }
-.nfa__news-sub { margin: 0; max-width: 52ch; font-size: 17px; line-height: 1.45; }
+.nfa__news-rotulo { margin: 0; color: var(--nu-on-dark-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
+.nfa__news-titulo { margin: 0; color: var(--nu-creme); font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; }
+.nfa__news-sub { margin: 0; max-width: 52ch; font-size: var(--nu-fs-secao-dek); line-height: 1.5; }
 .nfa__news-form { flex: 1 1 340px; min-width: min(280px, 100%); }
 
 /* a marca de um lado, as cinco colunas do outro (numa linha só no computador) */
@@ -142,12 +171,12 @@ const idDoDegrade = useId()
 .nfa__rede:hover { background: var(--nu-dark-chip); color: var(--nu-white); transform: translateY(-2px); }
 .nfa__rede:active { transform: scale(.94); transition-duration: var(--nu-dur-rapida); }
 
-.nfa__grid { flex: 2 1 560px; display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 32px 28px; align-content: start; }
+.nfa__grid { flex: 2 1 560px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 28px; align-content: start; }
 .nfa__col { display: flex; flex-direction: column; gap: 0; align-items: flex-start; }
-/* o título da coluna: caixa alta pequena e cinza (quem lê o link é o link) */
+/* o título da coluna: 14px 600 cinza, em sentença (sem caixa alta espaçada, segunda passada) */
 .nfa__col-titulo {
-  padding-bottom: 10px; color: var(--nu-on-dark-2);
-  font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase;
+  padding-bottom: 8px; color: var(--nu-on-dark-2);
+  font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio);
 }
 .nfa__link {
   min-height: 36px; padding-block: 6px; display: inline-flex; align-items: center; color: var(--nu-on-dark);
@@ -166,6 +195,8 @@ const idDoDegrade = useId()
   padding-top: 24px; border-top: 1px solid var(--nu-dark-line);
 }
 .nfa__copy { color: var(--nu-on-dark-2); font-size: var(--nu-fs-dense); line-height: 1.5; }
+.nfa__legais { display: flex; flex-wrap: wrap; gap: 0 20px; margin-right: auto; }
+.nfa__link--pe { min-height: 32px; color: var(--nu-on-dark-2); font-size: var(--nu-fs-dense); white-space: nowrap; }
 .nfa__b2b {
   display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px;
   border-radius: var(--nu-r-pill); border: 1px solid var(--nu-dark-chip-line); background: var(--nu-dark-chip);
@@ -203,6 +234,23 @@ const idDoDegrade = useId()
 @container rodape (max-width: 640px) {
   .nfa__in { padding-top: 48px; gap: 36px; }
   .nfa__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; }
+  .nfa__pe { flex-direction: column; align-items: flex-start; }
 }
+
+/* o enxuto (telas logadas): só a linha legal, sobre o creme da página, na régua da coluna */
+.nfa-enxuto { padding: 0 var(--nu-coluna) 24px; }
+.nfa-enxuto__linha {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px;
+  padding-top: 20px; border-top: 1px solid var(--nu-cream-line);
+  color: var(--nu-gray); font-size: var(--nu-fs-dense); line-height: 1.5;
+}
+.nfa-enxuto__links { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.nfa-enxuto__link {
+  min-height: 32px; display: inline-flex; align-items: center; padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--nu-gray); font: inherit; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px;
+  transition: color var(--nu-dur-media) var(--nu-ease-cor), text-decoration-color var(--nu-dur-media) var(--nu-ease-cor);
+}
+.nfa-enxuto__link:hover { color: var(--nu-ink); text-decoration-color: currentColor; }
+@media (pointer: coarse) { .nfa-enxuto__link { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .nfa__link, .nfa__mail, .nfa__rede, .nfa__b2b, .nfa__b2b svg { transition: none; } }
 </style>

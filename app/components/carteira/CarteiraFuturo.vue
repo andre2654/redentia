@@ -195,7 +195,7 @@ const apoio = computed(() => {
 /* a seção é a página; o destaque é o cartão carvão com a faixa da marca */
 .cfu {
   background: var(--nu-page);
-  padding: clamp(8px, 2vw, 24px) var(--cvi-g, clamp(20px, 5.5vw, 80px)) clamp(56px, 7.5vw, 96px);
+  padding: 40px 0 0;
   scroll-margin-top: calc(var(--nuh-h, 76px) + 56px);
 }
 .cfu__miolo { padding: clamp(24px, 3.4vw, 44px) clamp(18px, 4vw, 56px) clamp(28px, 4vw, 52px); }
@@ -243,4 +243,9 @@ const apoio = computed(() => {
 .cfu__erro { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .cfu__erro-frase { margin: 0; color: var(--nu-white); font-size: var(--nu-fs-h3); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-titulo); line-height: 1.08; max-width: 640px; }
 .cfu__erro-sub { margin: 0; max-width: 620px; color: var(--nu-on-dark); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.55; }
+
+/* A identidade nova (08/12/2026; antes vinha por :deep da K1Carteira) */
+.cfu { background: transparent; }
+.cfu__frase { line-height: 1.2; }
+.cfu__teste-t { font-size: var(--nu-fs-cartao); letter-spacing: -0.01em; text-transform: none; }
 </style>

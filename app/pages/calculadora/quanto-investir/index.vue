@@ -253,14 +253,13 @@ definePageMeta({ azul: true })
         <template #dek>
           <p>Veja na hora o aporte mensal necessário para cada meta, basta clicar e a simulação carrega já preenchida.</p>
         </template>
-        <div class="qi__scenarios">
-          <NuxtLink v-for="s in popularScenarios" :key="s.label + s.sub" :to="s.to" class="qi__scenario">
-            <span class="qi__scenario-label">{{ s.label }}</span>
-            <span class="qi__scenario-sub">{{ s.sub }}</span>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes nu-grade-cartoes--p qi__grade">
+          <li v-for="s in popularScenarios" :key="s.label + s.sub">
+            <NuCartaoLink :to="s.to" :titulo="s.label" :texto="s.sub" tamanho="p" />
+          </li>
+        </ul>
       </CalcBand>
-      <div class="cpa-sanfonas">
+      <div class="cpa-sanfonas csf-lista">
       <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
       <CalcSplit sanfona>
         <template #title>Simulador de Aporte Mensal grátis e online</template>
@@ -408,7 +407,7 @@ definePageMeta({ azul: true })
       <CalcPerguntas :items="faqItems">
         <template #titulo>Perguntas Frequentes sobre Aporte Mensal</template>
       </CalcPerguntas>
-      <div class="cpa-sanfonas">
+      <div class="cpa-sanfonas csf-lista">
       <!-- ============ Dicas (texto verbatim) ============ -->
       <CalcBand sanfona title="Dicas para Cumprir o Aporte Mensal Calculado">
         <div class="qi__tiles">
@@ -424,36 +423,15 @@ definePageMeta({ azul: true })
         <template #dek>
           <p>Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p>
         </template>
-        <div class="qi__grid-cards">
-          <NuxtLink v-for="r in relatedRankings" :key="r.to" :to="r.to" class="qi__card-link">
-            <h3 class="qi__card-link-title">{{ r.title }}</h3>
-            <p class="qi__card-p">{{ r.sub }}</p>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes qi__grade">
+          <li v-for="r in relatedRankings" :key="r.to"><NuCartaoLink :to="r.to" :titulo="r.title" :texto="r.sub" tag="h3" /></li>
+        </ul>
       </CalcBand>
       <CalcBand secao class="cpa-fim" title="Outras Calculadoras">
-        <div class="qi__grid-cards">
-          <NuxtLink to="/calculadora/juros-compostos" class="qi__card-link">
-            <h3 class="qi__card-link-title">Juros Compostos</h3>
-            <p class="qi__card-p">Simule quanto vai ter no futuro</p>
-          </NuxtLink>
-          <NuxtLink to="/calculadora/aposentadoria" class="qi__card-link">
-            <h3 class="qi__card-link-title">Aposentadoria</h3>
-            <p class="qi__card-p">Planeje sua aposentadoria com regra dos 4%</p>
-          </NuxtLink>
-        </div>
-
-        <aside class="qi__eeat">
-          <p class="qi__eeat-title">Metodologia revisada pela equipe de análise da Aportou</p>
-          <p class="qi__eeat-p">
-            Cálculos baseados na fórmula de anuidade dos juros compostos invertida (PMT = (FV − PV(1+i)ⁿ) ÷ [((1+i)ⁿ − 1)÷i]) e em médias históricas do mercado brasileiro (CDI, Ibovespa, IPCA). Resultados assumem aportes mensais constantes e capitalização mensal dos rendimentos.
-          </p>
-          <p class="qi__eeat-small">
-            Fontes: <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow" class="qi__link">Banco Central do Brasil</a>,
-            <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow" class="qi__link">B3 (Brasil, Bolsa, Balcão)</a>,
-            <a href="https://www.ibge.gov.br" target="_blank" rel="noopener nofollow" class="qi__link">IBGE</a>.
-          </p>
-        </aside>
+        <ul class="nu-grade-cartoes qi__grade">
+          <li><NuCartaoLink to="/calculadora/juros-compostos" titulo="Juros Compostos" texto="Simule quanto vai ter no futuro" tag="h3" /></li>
+          <li><NuCartaoLink to="/calculadora/aposentadoria" titulo="Aposentadoria" texto="Planeje sua aposentadoria com regra dos 4%" tag="h3" /></li>
+        </ul>
       </CalcBand>
       <NuVejaTambem class="cpa-fim" :links="veja" />
     <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
@@ -465,23 +443,21 @@ definePageMeta({ azul: true })
         :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
       />
 
-      <!-- o pé: o eyebrow antigo, os chips e a data (texto de sempre) -->
+      <!-- o pé (segunda passada, 08/12/2026): fio, a metodologia e a data; os chips saíram -->
       <footer class="cpa-pe">
-        <CalcMetaStrip
-          label="Calculadora · Quanto Investir por Mês"
-          :chips="['100% gratuito', 'Cálculo instantâneo', 'Cálculo reverso por meta', 'Link compartilhável']"
-          :updated="lastUpdatedText"
-        />
+        <CalcMetaStrip :updated="lastUpdatedText">
+          <span class="calc-pe-linha calc-pe-linha--forte">Metodologia revisada pela equipe de análise da Aportou</span>
+          <span class="calc-pe-linha">Cálculos baseados na fórmula de anuidade dos juros compostos invertida (PMT = (FV − PV(1+i)ⁿ) ÷ [((1+i)ⁿ − 1)÷i]) e em médias históricas do mercado brasileiro (CDI, Ibovespa, IPCA). Resultados assumem aportes mensais constantes e capitalização mensal dos rendimentos.</span>
+          <span class="calc-pe-linha">Fontes: <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central do Brasil</a>,
+            <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow">B3 (Brasil, Bolsa, Balcão)</a>,
+            <a href="https://www.ibge.gov.br" target="_blank" rel="noopener nofollow">IBGE</a>.</span>
+        </CalcMetaStrip>
       </footer>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* ——— tipografia compartilhada ——— */
-.qi__h4 { margin: 0 0 8px; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
-/* robustez (11/11/2026): título de cartão que não é link fica em carvão (azul é o que se clica ou se mexe) */
-.qi__h4--accent { color: var(--nu-ink); }
 .qi__link { text-decoration: underline; }
 .qi__link:hover { color: var(--nu-blue-text); }
 .qi__link--accent { color: var(--nu-blue-text); font-weight: var(--nu-w-medio); }
@@ -494,35 +470,6 @@ definePageMeta({ azul: true })
 }
 .qi__prose p:last-child { margin-bottom: 0; }
 .qi__prose strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
-
-/* ——— corpo de banda centrada (card 1080 do design) ——— */
-.qi__band-body { margin-top: clamp(30px, 4vw, 48px); }
-
-/* ——— cenários populares ——— */
-.qi__scenarios {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 10px; margin-top: clamp(24px, 3.5vw, 36px);
-}
-.qi__scenario {
-  background: var(--nu-white); box-shadow: var(--nu-shadow-branco); border-radius: var(--nu-r-tile); padding: 16px 18px;
-  display: flex; flex-direction: column; gap: 3px;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.qi__scenario:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.qi__scenario:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-.qi__scenario:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.qi__scenario-label { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: -.1px; }
-.qi__scenario-sub { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
-
-/* ——— tiles (grid de cards pequenos, mesma família do hub) ——— */
-.qi__tiles {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px; margin-top: clamp(30px, 4vw, 48px);
-  max-width: 1080px; margin-left: auto; margin-right: auto;
-}
-.qi__tile { background: var(--nu-cream); border-radius: var(--nu-r-panel); padding: 24px; }
-.cbd--cream .qi__tile { background: var(--nu-white); }
-.qi__card-p { margin: 6px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
 .qi__card-note { margin: 10px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
 
 /* ——— reserva de emergência (card creme com hairlines na banda branca) ——— */
@@ -544,33 +491,23 @@ definePageMeta({ azul: true })
   gap: 18px; margin-top: clamp(30px, 4vw, 48px);
   max-width: 1080px; margin-left: auto; margin-right: auto;
 }
-.qi__meta-card { background: var(--nu-white); border-radius: var(--nu-r-panel); padding: 26px; }
+.qi__meta-card { padding: 20px 22px; background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
 .qi__meta-title { margin: 0 0 10px; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
 .qi__meta-p { margin: 0; color: var(--nu-gray-2); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.65; }
 
-/* ——— cards-link (rankings / outras calculadoras) ——— */
-.qi__grid-cards {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 16px; margin-top: clamp(30px, 4vw, 48px);
-  max-width: 980px; margin-left: auto; margin-right: auto;
-}
-.qi__card-link {
-  background: var(--nu-white); box-shadow: var(--nu-shadow-branco); border-radius: var(--nu-r-panel); padding: 26px;
-  display: flex; flex-direction: column; gap: 6px;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.qi__card-link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.qi__card-link:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-.qi__card-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.qi__card-link-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
-.qi__card-link .qi__card-p { margin: 0; }
-
-/* ——— pills / E-E-A-T / CTA ——— */
-.qi__eeat {
-  background: var(--nu-white); border-radius: var(--nu-r-card-lg);
-  padding: clamp(24px, 3vw, 36px); margin: clamp(44px, 6vw, 72px) auto 0; max-width: 980px;
-}
-.qi__eeat-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
-.qi__eeat-p { margin: 10px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.65; }
-.qi__eeat-small { margin: 12px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
+/* ——— segunda passada (08/12/2026): o corpo nas peças da base ———
+   Cartões de link: NuCartaoLink na .nu-grade-cartoes. Blocos dentro das
+   sanfonas: o painel creme (nada de cartão dentro do cartão). Cenários e
+   exemplos à vista: o cartão branco com o H3 dentro. A metodologia desceu ao pé. */
+.qi__grade { margin-top: var(--nu-respiro-titulo); }
+.qi__band-body { margin-top: var(--nu-respiro-titulo); }
+.qi__h4 { margin: 0 0 6px; color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.35; }
+.qi__h4--accent { color: var(--nu-ink); }
+.qi__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: var(--nu-respiro-titulo); }
+.qi__tile { padding: 20px 22px; background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.qi__card-p { margin: 4px 0 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; }
+.calc-pe-linha { display: block; }
+.calc-pe-linha + .calc-pe-linha { margin-top: 4px; }
+.calc-pe-linha--forte { color: var(--nu-gray-3); font-weight: var(--nu-w-medio); }
+@media (max-width: 640px) { .qi__tiles { grid-template-columns: minmax(0, 1fr); } }
 </style>

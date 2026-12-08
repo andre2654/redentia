@@ -37,7 +37,7 @@ const tocItems = computed(() =>
           <LegalBlocks :blocks="intro" lede />
         </div>
 
-        <section v-for="(sec, si) in sections" :key="sec.id" v-revelar>
+        <section v-for="(sec, si) in sections" :key="sec.id" v-revelar class="lgd__secao">
           <h2 :id="sec.id" class="lgd__h2" :class="{ 'lgd__h2--first': si === 0 && !intro?.length }">{{ sec.title }}</h2>
           <LegalBlocks :blocks="sec.blocks" />
         </section>
@@ -49,28 +49,31 @@ const tocItems = computed(() =>
 </template>
 
 <style scoped>
-/* o documento sobre o creme da página (não existe faixa branca de ponta a ponta) */
+/* o documento sobre o creme da página (não existe faixa branca de ponta a ponta).
+   Segunda passada (08/12/2026): a mesma casca do guia. O índice (250) e o
+   artigo (a largura da .nu-prosa, 720) ocupam a coluna inteira: o artigo
+   termina na régua da direita; os H2 na escala da seção (56 em cima). */
 .lgd {
   background: var(--nu-page);
-  padding: clamp(32px, 4.4vw, 56px) var(--nu-coluna) var(--nu-respiro-secao);
+  padding: clamp(32px, 4.4vw, 48px) var(--nu-coluna) var(--nu-respiro-secao);
   animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) var(--nu-passo-cascata) both;
 }
-.lgd__cols { display: flex; gap: clamp(40px, 5vw, 72px); align-items: flex-start; }
-.lgd__cols--toc { justify-content: flex-start; }
-/* documento de leitura: coluna de ~720px */
-.lgd__article { flex: 1; min-width: 0; max-width: 720px; }
-/* sem TOC: coluna centralizada */
-.lgd__article--narrow { margin-left: auto; margin-right: auto; }
+.lgd__cols { display: flex; gap: 40px; align-items: flex-start; }
+.lgd__cols--toc { justify-content: space-between; }
+.lgd__article { flex: 0 1 var(--nu-prosa-w); min-width: 0; max-width: var(--nu-prosa-w); }
+/* sem índice: a coluna de leitura à esquerda, na régua (como o topo) */
+.lgd__article--narrow { flex: 1 1 auto; }
 
-.lgd__intro { margin-bottom: clamp(12px, 2vw, 20px); }
+.lgd__intro { margin-bottom: 8px; }
 
 .lgd__h2 {
-  margin: clamp(40px, 4.5vw, 56px) 0 0; color: var(--nu-ink);
+  margin: 56px 0 0; color: var(--nu-ink);
   font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display);
   letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance;
   /* nada gruda no topo da moldura nova: a âncora para com folga */
   scroll-margin-top: 32px;
 }
 .lgd__h2--first { margin-top: 0; }
+@media (max-width: 640px) { .lgd__h2 { margin-top: 44px; } .lgd__h2--first { margin-top: 0; } }
 @media (prefers-reduced-motion: reduce) { .lgd { animation: none; } }
 </style>

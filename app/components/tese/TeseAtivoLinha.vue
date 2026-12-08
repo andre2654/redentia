@@ -55,7 +55,7 @@ export interface TeseLinhaVM {
 }
 
 const props = defineProps<{ linha: TeseLinhaVM; indice: number; contexto: Record<string, unknown> | null }>()
-const emit = defineEmits<{ perguntar: [] }>()
+// a conversa sobre o ativo é o lançador do canto (o v-contexto-chat da linha anexa o ativo): sem link de conversa no cartão
 
 const A_VISTA = 3
 const recentes = computed(() => props.linha.revisoes.slice(0, A_VISTA))
@@ -83,7 +83,7 @@ const idBase = useId()
         <NuAssetLogo :ticker="linha.ticker" :letter="linha.ticker.charAt(0) || '?'" tile-bg="var(--nu-cream-2)" tile-fg="var(--nu-ink)" :size="44" :radius="14" />
         <span class="tal__quem">
           <span class="tal__nomes">
-            <span class="tal__ticker">{{ linha.ticker }}</span>
+            <NuTicker :codigo="linha.ticker" />
             <h3 class="tal__nome">{{ linha.name }}</h3>
           </span>
           <span v-if="linha.role" class="tal__papel">{{ linha.role }}</span>
@@ -163,7 +163,6 @@ const idBase = useId()
 
       <p class="tal__pe">
         <NuLinkSeta v-if="linha.href" :to="linha.href" class="tal__ver">Ver {{ linha.ticker.toUpperCase() }}</NuLinkSeta>
-        <NuLinkSeta tom="tinta" class="tal__ia" @click="emit('perguntar')"><MarcaCorte :largura="18" class="tal__ia-corte" />Perguntar à IA sobre {{ linha.ticker.toUpperCase() }}</NuLinkSeta>
       </p>
     </div>
   </details>
@@ -194,10 +193,6 @@ const idBase = useId()
 .tal__id { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .tal__quem { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .tal__nomes { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.tal__ticker {
-  display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border-radius: var(--nu-r-tag);
-  background: var(--nu-ink); color: var(--nu-white); font-size: 13.5px; font-weight: var(--nu-w-forte); letter-spacing: .04em; font-variant-numeric: tabular-nums;
-}
 .tal__nome {
   margin: 0; color: var(--nu-ink); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.2;
   transition: color var(--nu-dur-media) var(--nu-ease-cor);
@@ -223,10 +218,10 @@ const idBase = useId()
 .tal[open] > .tal__corpo { animation: nu-surgir var(--nu-dur-lenta) var(--nu-ease-troca) both; }
 .tal__corpo {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px clamp(32px, 4vw, 56px);
-  margin: 0 clamp(16px, 2vw, 24px); padding: 24px 0; border-top: 1px solid var(--nu-line-2);
+  margin: 0 clamp(16px, 2vw, 24px); padding: 24px 0; border-top: 1px solid var(--nu-cartao-fio);
 }
 .tal__col { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
-.tal__rotulo { margin: 0; color: var(--nu-ink); font-size: 13px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); line-height: 1.3; text-transform: uppercase; }
+.tal__rotulo { margin: 0; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); line-height: 1.3; }
 .tal__sub { margin: 16px 0 0; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); }
 .tal__rotulo + .tal__sub { margin-top: 12px; }
 .tal__sub--tempo { margin-top: 24px; }
@@ -237,7 +232,7 @@ const idBase = useId()
 .tal__resto:focus { outline: none; }
 .tal__ler { margin-top: 8px; font-size: 15px; }
 /* a última avaliação: um bloco com o fio embaixo (era uma caixa dentro do cartão) */
-.tal__bloco--ultima { padding-bottom: 24px; border-bottom: 1px solid var(--nu-line-2); }
+.tal__bloco--ultima { padding-bottom: 24px; border-bottom: 1px solid var(--nu-cartao-fio); }
 .tal__ultima { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0 0; }
 .tal__ultima b { color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); line-height: 1.35; }
 
@@ -276,11 +271,9 @@ const idBase = useId()
 /* ——— o pé da linha ——— */
 .tal__pe {
   grid-column: 1 / -1; display: flex; align-items: center; gap: 8px 32px; flex-wrap: wrap;
-  margin: 0; padding-top: 16px; border-top: 1px solid var(--nu-line-2);
+  margin: 0; padding-top: 16px; border-top: 1px solid var(--nu-cartao-fio);
 }
-.tal__ver, .tal__ia { font-size: 15.5px; }
-/* o corte (um svg em bloco na base) entra na linha do texto */
-.tal__ia .tal__ia-corte { display: inline-block; margin-right: 8px; vertical-align: -1px; }
+.tal__ver { font-size: 15.5px; }
 
 @media (min-width: 980px) {
   .tal__corpo { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }

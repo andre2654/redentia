@@ -170,7 +170,9 @@ const carregandoAtivos = computed(() => resultado.value.estado === 'carregando' 
 
 /* ——— o campo vazio ——— */
 
-const maiores = computed(() => index.maiores(6))
+// sem buscas recentes (o visitante, a primeira visita) a coluna da esquerda ganha
+// a terceira fileira de ações: sem o buraco sob a grade (segunda passada, 08/12/2026)
+const maiores = computed(() => index.maiores(recentes.lista.value.length ? 6 : 9))
 const recentesVM = computed<BuscaItem[]>(() => recentes.lista.value.slice(0, 3).map((r) => {
   const it = index.aoVivo(r)
   const quando = diaRelativo(r.em, agora.value || Date.now())
@@ -467,9 +469,9 @@ if (linkDeChat.tipo === 'login') {
       <div class="bsc__pe">
         <p class="bsc__estado" role="status">{{ estadoTexto }}</p>
         <p class="bsc__teclas" aria-hidden="true">
-          <span><kbd>↑</kbd><kbd>↓</kbd> andam</span>
-          <span><kbd>↵</kbd> {{ modo === 'pergunta' || modo === 'nada' ? 'pergunta' : 'abre' }}</span>
-          <span><kbd>Esc</kbd> limpa</span>
+          <span><kbd class="nu-kbd">↑</kbd><kbd class="nu-kbd">↓</kbd> andam</span>
+          <span><kbd class="nu-kbd">↵</kbd> {{ modo === 'pergunta' || modo === 'nada' ? 'pergunta' : 'abre' }}</span>
+          <span><kbd class="nu-kbd">Esc</kbd> limpa</span>
         </p>
       </div>
       <p class="bsc__aviso">{{ linhaDoPe }}</p>
@@ -517,10 +519,6 @@ if (linkDeChat.tipo === 'login') {
 .bsc__estado--cel { display: none; }
 .bsc__teclas { margin: 0; display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--nu-gray); flex: none; }
 .bsc__teclas span { display: flex; align-items: center; gap: 5px; }
-.bsc__teclas kbd {
-  font: inherit; font-size: 12px; font-weight: var(--nu-w-medio); line-height: 1; color: var(--nu-gray); background: var(--nu-white);
-  border-radius: 7px; padding: 3px 7px; box-shadow: 0 0 0 1px var(--nu-line-2), 0 1px 0 var(--nu-line-2);
-}
 .bsc__aviso { margin: 26px 0 0; font-size: 12.5px; color: var(--nu-placeholder); }
 .bsc__so-cel { display: none; }
 

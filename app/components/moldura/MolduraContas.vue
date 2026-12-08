@@ -49,7 +49,7 @@ function dica(c: { institution_name: string; last_synced_at: string | null }) {
 
 <style scoped>
 .mct { display: flex; flex-direction: column; gap: 10px; padding: 0 8px; }
-.mct__cab { display: flex; align-items: center; justify-content: space-between; border-radius: 8px; color: var(--nu-ink); }
+.mct__cab { display: flex; align-items: center; justify-content: space-between; border-radius: var(--nu-r-tag); color: var(--nu-ink); }
 .mct__cab:hover .mct__titulo { color: var(--nu-blue-text); }
 .mct__cab:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
 .mct__titulo { font-size: 14px; font-weight: var(--nu-w-medio); transition: color var(--nu-dur-media) var(--nu-ease-cor); }

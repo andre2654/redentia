@@ -339,7 +339,7 @@ const tip = computed(() => {
 </template>
 
 <style scoped>
-.blv { background: var(--nu-navy); border-radius: var(--nu-r-panel); padding: clamp(20px, 2.6vw, 32px); container-type: inline-size; }
+.blv { background: var(--nu-navy); border-radius: var(--nu-r-cartao-g); padding: clamp(20px, 2.6vw, 32px); container-type: inline-size; }
 .blv__top { display: flex; align-items: flex-start; gap: 16px; }
 .blv__pick { flex: 1; min-width: 0; display: flex; gap: 6px; flex-wrap: wrap; }
 
@@ -452,7 +452,7 @@ const tip = computed(() => {
 }
 .blv__end--sel { background: var(--nu-cream); box-shadow: var(--nu-shadow-chart-pill); }
 .blv__end--ibov { background: var(--nu-navy-2); }
-.blv__end-lbl { font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: .4px; text-transform: uppercase; }
+.blv__end-lbl { font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); }
 .blv__end--sel .blv__end-lbl { color: var(--nu-navy-55); }
 .blv__end--ibov .blv__end-lbl { color: var(--nu-cream-text-55); }
 .blv__end-val { font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
@@ -485,7 +485,7 @@ const tip = computed(() => {
   position: absolute; top: 4px; transform: translateX(-50%); z-index: 3; background: var(--nu-cream);
   border-radius: var(--nu-r-tile); padding: 10px 14px; box-shadow: var(--nu-shadow-chart-tip); pointer-events: none; white-space: nowrap;
 }
-.blv__tip-date { color: var(--nu-navy-55); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); text-transform: uppercase; letter-spacing: .4px; }
+.blv__tip-date { color: var(--nu-navy-55); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); }
 .blv__tip-main { color: var(--nu-navy); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
 .blv__tip-row { color: var(--nu-gray-2); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
 .blv__axis { display: flex; justify-content: space-between; margin-top: 10px; color: var(--nu-cream-text-55); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-texto); }
@@ -518,7 +518,7 @@ const tip = computed(() => {
     border-radius: var(--nu-r-input); border: 1px solid var(--nu-cream-text-18); color: var(--nu-cream-text);
   }
   .blv__select:has(select:focus-visible) { outline: 2px solid var(--nu-blue-soft); outline-offset: 2px; }
-  .blv__select-lbl { color: var(--nu-cream-text-55); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+  .blv__select-lbl { color: var(--nu-cream-text-55); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); white-space: nowrap; }
   .blv__select-val { flex: 1; min-width: 0; font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .blv__select-chev { width: 18px; height: 18px; flex-shrink: 0; color: var(--nu-cream-text-55); }
   .blv__select select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: var(--nu-fs-md); }

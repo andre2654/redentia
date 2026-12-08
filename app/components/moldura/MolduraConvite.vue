@@ -81,7 +81,7 @@ const zap = linkDoWhatsapp() ?? 'https://wa.me/5511940804337'
 .mcv__zap-qr { display: flex; align-items: center; gap: 10px; }
 .mcv__zap-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .mcv__zap-titulo { font-size: 13.5px; font-weight: var(--nu-w-medio); line-height: 1.25; }
-.mcv__zap-sub { font-size: 12px; line-height: 1.3; color: var(--nu-lateral-texto); }
+.mcv__zap-sub { font-size: 13px; line-height: 1.3; color: var(--nu-lateral-texto); }
 .mcv__zap-botao {
   height: 40px; border-radius: var(--nu-r-pill); border: 1px solid var(--nu-line); background: var(--nu-conversa-chip); color: var(--nu-ink);
   font-size: 14px; font-weight: var(--nu-w-medio); display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -91,14 +91,14 @@ const zap = linkDoWhatsapp() ?? 'https://wa.me/5511940804337'
 .mcv__zap-botao:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 .mcv__zap-bola { width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--nu-whatsapp-fundo); display: grid; place-items: center; }
 .mcv__ia {
-  display: flex; align-items: center; gap: 8px; margin-top: -6px; padding: 9px 8px 9px 10px; border-radius: 14px;
+  display: flex; align-items: center; gap: 8px; margin-top: -6px; padding: 9px 8px 9px 10px; border-radius: var(--nu-r-lateral);
   background: var(--nu-white); box-shadow: var(--nu-cartao-anel); color: var(--nu-ink);
   transition: box-shadow var(--nu-dur-media) var(--nu-ease-cor);
 }
 .mcv__ia:hover { color: var(--nu-ink); box-shadow: var(--nu-cartao-sombra); }
 .mcv__ia:hover .mcv__ia-seta { transform: translateX(2px); color: var(--nu-ink); }
 .mcv__ia:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
-.mcv__ia-ico { width: 26px; height: 26px; flex: none; border-radius: 8px; background: var(--nu-lateral-kbd); color: var(--nu-lateral-texto); display: grid; place-items: center; }
+.mcv__ia-ico { width: 26px; height: 26px; flex: none; border-radius: var(--nu-r-tag); background: var(--nu-lateral-kbd); color: var(--nu-lateral-texto); display: grid; place-items: center; }
 .mcv__ia-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .mcv__ia-titulo { font-size: 12.5px; font-weight: var(--nu-w-medio); line-height: 1.25; white-space: nowrap; letter-spacing: -0.005em; }
 .mcv__ia-sub { font-size: 12px; line-height: 1.3; color: var(--nu-lateral-texto); white-space: nowrap; }

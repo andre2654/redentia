@@ -267,7 +267,7 @@ function simular() {
   <section class="vrd" :class="{ 'vrd--foco': emFoco, 'vrd--palco': noPalco }" aria-labelledby="vrd-titulo" data-clarity-mask="true">
     <!-- a pergunta, a frase e a linha de apoio entram juntas ao rolar, em cascata (v-revelar) -->
     <div v-revelar="{ alvo: 'filhos' }" class="vrd__cab">
-    <NuEyebrow class="vrd__eyebrow">Proventos</NuEyebrow>
+    <p class="nu-secao__rotulo vrd__eyebrow">Proventos</p>
     <h2 id="vrd-titulo" class="vrd__frase"><FraseDestaque :texto="frase" /></h2>
     <p v-if="cob != null" class="vrd__sub">
       Em {{ r.mesFechado }} caíram {{ mask(brl0(r.caiu)) }} na sua conta, e você gasta uns {{ mask(brl0(r.gastoMedio!)) }} por mês.
@@ -432,7 +432,7 @@ function simular() {
 </template>
 
 <style scoped>
-.vrd { background: var(--nu-page); padding: var(--cvi-v, clamp(64px, 7vw, 100px)) var(--cvi-g, clamp(20px, 5.5vw, 80px)); scroll-margin-top: calc(var(--nuh-h, 76px) + 56px); }
+.vrd { padding: 40px 0 0; scroll-margin-top: 56px; }
 .vrd__frase { margin: 18px 0 0; max-width: 900px; color: var(--nu-ink); font-size: var(--nu-fs-h2-sm); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.04; font-variant-numeric: tabular-nums; text-wrap: balance; }
 .vrd__sub { margin: 16px 0 0; max-width: 760px; color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); line-height: 1.45; font-variant-numeric: tabular-nums; }
 
@@ -617,4 +617,25 @@ function simular() {
   .vrd__caiu, .vrd__rendeu { animation: none; }
   .vrd__banda, .vrd__med, .vrd__fim { transition: none; }
 }
+
+/* A identidade nova (08/12/2026; antes vinha por :deep da K1Carteira): rótulo azul, a frase de 30/500, o apoio em
+   17 cinza, os dados nos cartões brancos do canvas e o caminho escolhido no painel creme */
+.vrd__eyebrow { margin: 0; }
+.vrd__frase { margin-top: 8px; max-width: 820px; font-size: var(--nu-fs-secao); letter-spacing: -0.03em; line-height: 1.15; }
+.vrd__frase :deep(.cfr) { color: var(--nu-blue-text); }
+.vrd__sub { margin-top: 8px; color: var(--nu-gray); font-size: var(--nu-fs-secao-dek); line-height: 1.6; }
+.vrd__trilho { height: 12px; gap: 3px; border-radius: var(--nu-r-pill); }
+.vrd__caiu, .vrd__rendeu { border-radius: var(--nu-r-pill); }
+.vrd__legenda dd { font-size: 20px; font-weight: var(--nu-w-medio); letter-spacing: -0.015em; }
+.vrd__legenda dt { color: var(--nu-gray); font-weight: var(--nu-w-texto); }
+.vrd__fonte { font-size: 13px; max-width: 72ch; }
+.vrd__grade { grid-template-columns: minmax(0, 1fr); gap: 12px; max-width: none; margin-top: 32px; }
+.vrd__futuro { padding: clamp(20px, 2.6vw, 28px) clamp(20px, 2.6vw, 30px); border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
+.vrd__convite { border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
+.vrd__cam--on { background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.vrd__cam:not(.vrd__cam--on):hover { background: var(--nu-painel); }
+.vrd__cam-n, .vrd__cam-r { font-weight: var(--nu-w-medio); }
+.vrd__agenda li { border-top-color: var(--nu-cartao-fio); padding: 14px 0; }
+.vrd__mes-btn { border-radius: var(--nu-r-tag); }
+.vrd__mes-n { border-top-color: var(--nu-cartao-fio); }
 </style>

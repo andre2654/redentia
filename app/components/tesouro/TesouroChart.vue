@@ -185,12 +185,11 @@ const hov = computed(() => {
 }
 .tch__endpill {
   position: absolute; right: 16px; transform: translateY(calc(-100% - 14px));
-  background: var(--nu-creme); border-radius: var(--nu-r-chip); padding: 9px 15px;
+  background: var(--nu-creme); border-radius: var(--nu-r-cartao-p); padding: 9px 15px;
   white-space: nowrap; box-shadow: var(--nu-shadow-chart-pill);
 }
 .tch__endpill-label {
-  display: block; color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio);
-  letter-spacing: .12em; text-transform: uppercase;
+  display: block; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio);
 }
 .tch__endpill-val {
   display: block; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte);

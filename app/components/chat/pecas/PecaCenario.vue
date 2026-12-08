@@ -51,7 +51,7 @@ const rotulo = computed(() => {
 <style scoped>
 .pcn__topo { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .pcn__central { display: flex; flex-direction: column; gap: 2px; margin: 0; color: var(--nu-white); font-size: 30px; font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-display); line-height: 1.05; overflow-wrap: anywhere; }
-.pcn__central-rot { color: var(--nu-on-dark-2); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
+.pcn__central-rot { color: var(--nu-on-dark-2); font-size: 13px; font-weight: var(--nu-w-medio); }
 .pcn__horizonte { padding: 3px 10px; border-radius: var(--nu-r-pill); background: var(--nu-dark-chip); color: var(--nu-on-dark); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); white-space: nowrap; }
 
 /* a régua: o trilho, o trecho aceso entre as pontas e a bandeira no central */

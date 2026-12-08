@@ -62,7 +62,8 @@ const tipo = (kind: string) => TIPO[kind] ?? { rotulo: kind, tom: 'azul' as cons
    ideia num cartão branco (a frase à esquerda, o complemento à direita) */
 .tid {
   background: var(--nu-page); scroll-margin-top: 24px;
-  padding: var(--nu-respiro-secao) var(--nu-coluna) 0;
+  /* a 1ª seção depois do topo: o respiro do topo (96 / 56) */
+  padding: var(--nu-respiro-topo) var(--nu-coluna) 0;
 }
 .tid__h2 { margin-bottom: var(--nu-respiro-titulo); }
 .tid__cols { display: flex; align-items: flex-start; gap: 24px clamp(32px, 4.4vw, 56px); flex-wrap: wrap; padding: clamp(24px, 3vw, 32px); }

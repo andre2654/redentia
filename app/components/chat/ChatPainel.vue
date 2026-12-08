@@ -398,8 +398,9 @@ onBeforeUnmount(() => {
   position: fixed; z-index: 51; top: var(--chat-painel-margem); right: var(--chat-painel-margem); bottom: var(--chat-painel-margem);
   width: var(--chat-painel-w, 440px);
   display: flex; flex-direction: column; overflow: hidden; background: var(--nu-page);
+  /* 26: o raio da forma que cresce do lançador (ChatCanto, R = 26); mudar um pede mudar o outro */
   border-radius: 26px;
-  box-shadow: 0 0 0 1px rgba(17, 24, 39, .08), 0 30px 80px -24px rgba(12, 21, 36, .45), 0 10px 24px -12px rgba(12, 21, 36, .2);
+  box-shadow: var(--nu-cartao-sombra-folha);
 }
 .cpn--atras { z-index: 40; }
 
@@ -436,12 +437,12 @@ onBeforeUnmount(() => {
 /* vazio: o convite e as sugestões da página, em cascata de 60ms, sobre base lisa */
 .cpn__vazio { padding: clamp(24px, 6vh, 64px) 0 12px; }
 .cpn__vazio-titulo {
-  width: fit-content; margin: 0; padding: 2px 8px; border-radius: 12px; background: var(--nu-page);
+  width: fit-content; margin: 0; padding: 2px 8px; border-radius: var(--nu-r-tag); background: var(--nu-page);
   color: var(--nu-ink); font-size: clamp(26px, 3.2vh, 30px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.1;
   animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both;
 }
 .cpn__vazio-sub {
-  width: fit-content; margin: 8px 0 0; padding: 2px 8px; border-radius: 10px; background: var(--nu-page);
+  width: fit-content; margin: 8px 0 0; padding: 2px 8px; border-radius: var(--nu-r-tag); background: var(--nu-page);
   color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.45; animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) 60ms both;
 }
 .cpn__sugs { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 20px; }
@@ -465,13 +466,13 @@ onBeforeUnmount(() => {
 .cpn__antigas:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 
 /* o pé: o campo sobre o creme que sobe dos rabiscos */
-.cpn__pe { flex-shrink: 0; padding: 14px 14px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(249, 243, 236, 0) 0%, var(--nu-page) 35%); }
+.cpn__pe { flex-shrink: 0; padding: 14px 14px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent 0%, var(--nu-page) 35%); }
 .cpn__dica {
   display: flex; align-items: center; gap: 8px; width: fit-content; margin: 0 8px 10px; padding: 3px 10px; border-radius: var(--nu-r-pill); background: var(--nu-page);
   color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); line-height: 1.4;
 }
 .cpn__dica-ponto { flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--nu-anel); }
-.cpn__aviso { margin: 10px 8px 0; color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-texto); line-height: 1.4; text-align: center; }
+.cpn__aviso { margin: 10px 8px 0; color: var(--nu-gray); font-size: 12.5px; font-weight: var(--nu-w-texto); line-height: 1.4; text-align: center; }
 
 /* o painel entra de leve (o t4-in do quadro) e sai pelo mesmo caminho, mais rápido */
 .cpn-enter-active { transition: transform var(--nu-dur-lenta) var(--nu-ease-troca), opacity var(--nu-dur-media) var(--nu-ease-cor); }

@@ -131,7 +131,7 @@ test('a troca acontece uma vez, onde a resposta vira estado da tela', () => {
   // /me/carteira/futuro: na resposta inteira, antes de montar o leque
   assert.match(ler('app/composables/useCarteiraFuturo.ts'), /const r = marcaNaResposta\(await carteiraFetchFuturo\([\s\S]{0,160}?\}\), marcaNoTexto\)/)
   // o mock do dev (e a carteira real local) passa pelo mesmo lugar
-  assert.match(ler('app/components/carteira/visao/CarteiraVisao.vue'), /import\.meta\.dev \? marcaNaResposta\(/)
+  assert.match(ler('app/components/carteira/CarteiraContent.vue'), /return marcaNaResposta\(visaoMock\(/)
   // e nenhum componente da carteira refaz a troca por conta própria
   for (const c of ['visao/CarteiraAvisos.vue', 'visao/VisaoLenteRiscos.vue', 'visao/VisaoRelatorio.vue', 'CarteiraFuturo.vue']) {
     assert.doesNotMatch(ler(`app/components/carteira/${c}`), /marcaNoTexto|textoComMarca|marcaNaResposta/, c)

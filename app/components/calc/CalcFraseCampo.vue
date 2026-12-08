@@ -262,8 +262,8 @@ const campoAberto = shallowRef<symbol | null>(null)
   position: absolute; left: var(--cfc-esquerda, 12px); top: var(--cfc-topo, 12px); z-index: 90;
   display: flex; flex-direction: column; gap: 12px; width: 320px; padding: 18px 18px 16px;
   white-space: normal; text-align: left; transform-origin: var(--cfc-origem, top left);
-  background: var(--nu-white); border-radius: var(--nu-r-panel);
-  box-shadow: var(--nu-shadow-float);
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-g);
+  box-shadow: var(--nu-cartao-sombra-folha);
   font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); letter-spacing: 0; line-height: 1.4; color: var(--nu-ink);
 }
 /* chega de cima, a partir do canto do selo; sai pelo mesmo caminho, mais rápido */
@@ -285,7 +285,7 @@ const campoAberto = shallowRef<symbol | null>(null)
 .cfc__passo:disabled { opacity: .4; cursor: not-allowed; }
 .cfc__exato {
   flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px;
-  height: 56px; padding: 0 12px; border-radius: var(--nu-r-input); border: 1.5px solid var(--nu-borda-campo);
+  height: 56px; padding: 0 16px; border-radius: var(--nu-r-pill); border: 1px solid var(--nu-botao-contorno);
   background: var(--nu-white); cursor: text;
   transition: border-color var(--nu-dur-media) var(--nu-ease-cor);
 }
@@ -326,21 +326,21 @@ const campoAberto = shallowRef<symbol | null>(null)
 .cfc__atalhos { display: grid; grid-template-columns: repeat(var(--cfc-colunas, 2), minmax(0, 1fr)); gap: 6px; }
 .cfc__atalho {
   min-height: 36px; padding: 0 10px; border: 0; border-radius: var(--nu-r-pill); cursor: pointer;
-  background: var(--nu-cream-2); white-space: nowrap;
-  font: inherit; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); color: var(--nu-gray-3);
+  background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-cartao-fio); white-space: nowrap;
+  font: inherit; font-size: 13.5px; font-weight: var(--nu-w-texto); color: var(--nu-ink);
   font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent;
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
-.cfc__atalho:hover { background: var(--nu-line-2); color: var(--nu-ink); }
+.cfc__atalho:hover { box-shadow: inset 0 0 0 1px var(--nu-botao-contorno-hover); }
 .cfc__atalho:active { transform: scale(.97); }
-.cfc__atalho--on, .cfc__atalho--on:hover { background: var(--nu-ink); color: var(--nu-white); }
+.cfc__atalho--on, .cfc__atalho--on:hover { background: var(--nu-ink); color: var(--nu-white); box-shadow: none; }
 .cfc__pronto {
   align-self: flex-end; min-height: 44px; padding: 0 22px; border: 0; border-radius: var(--nu-r-pill); cursor: pointer;
-  background: var(--nu-blue); color: var(--nu-white); font: inherit; font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto);
+  background: var(--nu-ink); color: var(--nu-white); font: inherit; font-size: 15px; font-weight: var(--nu-w-medio);
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
-.cfc__pronto:hover { background: var(--nu-blue-hover); }
+.cfc__pronto:hover { background: var(--nu-ink-hover); }
 .cfc__pronto:active { transform: scale(.98); }
 
 /* no celular o painel sobe do pé da tela e desce para ele */

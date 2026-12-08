@@ -115,11 +115,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', atalho))
 .mla__busca:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 .mla__busca--aceso, .mla__busca--aceso:hover { border-color: var(--nu-blue); color: var(--nu-ink); font-weight: var(--nu-w-medio); box-shadow: var(--nu-busca-anel); }
 .mla__busca-txt { flex: 1; text-align: left; }
-.mla__kbd { font-family: inherit; font-size: 12px; font-weight: var(--nu-w-medio); color: var(--nu-lateral-texto); background: var(--nu-lateral-kbd); border-radius: 8px; padding: 3px 7px; }
+.mla__kbd { font-family: inherit; font-size: 12px; font-weight: var(--nu-w-medio); color: var(--nu-lateral-texto); background: var(--nu-lateral-kbd); border-radius: var(--nu-r-tag); padding: 3px 7px; }
 
 .mla__nav { display: flex; flex-direction: column; gap: 2px; font-size: 15px; }
 .mla__item {
-  display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 12px; border-radius: 12px;
+  display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 12px; border-radius: var(--nu-r-chip);
   color: var(--nu-lateral-texto); font-weight: var(--nu-w-texto);
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor);
 }

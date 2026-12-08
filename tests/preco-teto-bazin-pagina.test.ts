@@ -105,7 +105,10 @@ test('os links internos apontam para rotas que existem e o schema não inventa n
   assert.match(pagina, /'@type': 'WebApplication'/)
   assert.match(pagina, /isAccessibleForFree: true/)
   assert.doesNotMatch(pagina, /aggregateRating|ratingValue|reviewCount/)
-  assert.match(pagina, /<NuFaqAccordion :items="m\.faq"/)
+  // segunda passada (08/12/2026): as perguntas no formato das calculadoras (CalcPerguntas),
+  // que passa os mesmos itens ao NuFaqAccordion (o mesmo FAQPage, os mesmos links)
+  assert.match(pagina, /<CalcPerguntas :items="m\.faq"/)
+  assert.match(read('app/components/calc/CalcPerguntas.vue'), /<NuFaqAccordion :items="items"/)
   assert.doesNotMatch(pagina, /<NuFaqAccordion[^>]*schema="false"/)
   assert.match(pagina, /id="depois-da-calculadora"/)
   assert.ok(pagina.indexOf('<CalcConta') < pagina.indexOf('id="depois-da-calculadora"'))

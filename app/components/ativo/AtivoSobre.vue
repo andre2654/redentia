@@ -32,31 +32,27 @@ const fatos = computed(() => {
 <template>
   <section v-if="paragrafos.length" id="sobre" v-contexto-chat="{ id: `editorial:${t}:sobre`, tipo: 'secao', rotulo: rotuloCurto(titulo) }" class="aso">
     <div class="aso__texto">
-      <p class="aso__eyebrow">{{ eyebrow }}</p>
-      <h2 class="aso__h2">{{ titulo }}</h2>
+      <p class="nu-secao__rotulo nu-secao__rotulo--cinza aso__eyebrow">{{ eyebrow }}</p>
+      <h2 class="nu-secao__titulo">{{ titulo }}</h2>
       <p v-for="(p, i) in paragrafos" :key="i" class="aso__p">{{ p }}</p>
     </div>
-    <dl v-if="fatos.length > 1" class="aso__fatos">
-      <div v-for="f in fatos" :key="f.l" class="aso__fato"><dt>{{ f.l }}</dt><dd>{{ f.v }}</dd></div>
+    <dl v-if="fatos.length > 1" class="nu-cartao-b nu-pares aso__fatos">
+      <div v-for="f in fatos" :key="f.l"><dt>{{ f.l }}</dt><dd>{{ f.v }}</dd></div>
     </dl>
   </section>
 </template>
 
 <style scoped>
-.aso { --aso-fio: color-mix(in srgb, var(--nu-lateral-fio) 62%, var(--nu-white)); display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 72px; align-items: start; }
-.aso__eyebrow { margin: 0 0 10px; font-size: 14px; font-weight: var(--nu-w-medio); color: var(--nu-placeholder); }
-.aso__h2 { margin: 0; font-size: 30px; font-weight: var(--nu-w-texto); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance; color: var(--nu-ink); }
+/* segunda passada (08/12/2026): o rótulo e o título são os da base; o cartão de fatos é o .nu-cartao-b com a .nu-pares */
+.aso { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 64px; align-items: start; }
+.aso__eyebrow { margin-bottom: 8px; }
 .aso__p { margin: 14px 0 0; max-width: 600px; font-size: 16.5px; line-height: 1.62; color: var(--nu-gray); text-wrap: pretty; }
-.aso__h2 + .aso__p { margin-top: 18px; }
-.aso__fatos { margin: 4px 0 0; padding: 4px 22px; border-radius: 20px; background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
-.aso__fato { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 50px; }
-.aso__fato + .aso__fato { border-top: 1px solid var(--aso-fio); }
-.aso__fato dt { font-size: 14.5px; color: var(--nu-gray); }
-.aso__fato dd { margin: 0; font-size: 15px; font-weight: var(--nu-w-medio); text-align: right; color: var(--nu-ink); }
+.nu-secao__titulo + .aso__p { margin-top: var(--nu-respiro-titulo); }
+.aso__fatos { padding: 4px 24px; }
+.aso__fatos dd { max-width: 60%; }
 @media (max-width: 1023px) {
   .aso { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .aso__h2 { font-size: 26px; }
   .aso__p { font-size: 16px; }
-  .aso__fatos { padding: 4px 18px; }
+  .aso__fatos { padding: 4px 20px; }
 }
 </style>

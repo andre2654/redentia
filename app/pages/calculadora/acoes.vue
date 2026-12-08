@@ -261,14 +261,13 @@ definePageMeta({ azul: true })
         <template #dek>
           <p>Veja na hora o histórico real dos cenários mais buscados, basta clicar e a simulação carrega já preenchida com tickers, aporte e período.</p>
         </template>
-        <div class="sa__scenarios">
-          <NuxtLink v-for="s in popularScenarios" :key="s.label" :to="s.to" class="sa__scenario">
-            <span class="sa__scenario-label">{{ s.label }}</span>
-            <span class="sa__scenario-sub">{{ s.sub }}</span>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes nu-grade-cartoes--p sa__grade">
+          <li v-for="s in popularScenarios" :key="s.label">
+            <NuCartaoLink :to="s.to" :titulo="s.label" :texto="s.sub" tamanho="p" />
+          </li>
+        </ul>
       </CalcBand>
-      <div class="cpa-sanfonas">
+      <div class="cpa-sanfonas csf-lista">
       <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
       <CalcSplit sanfona>
         <template #title>Calculadora de Dividendos e Investimento em Ações Online</template>
@@ -344,9 +343,9 @@ definePageMeta({ azul: true })
       <!-- ============ Exemplos de simulações (texto verbatim, banda creme + cards brancos) ============ -->
       <CalcBand sanfona title="Exemplos de Simulações">
         <div class="sa__ex-grid">
-          <div v-for="ex in exampleCards" :key="ex.heading">
+          <div v-for="ex in exampleCards" :key="ex.heading" class="sa__ex-card">
             <h3 class="sa__ex-title">{{ ex.heading }}</h3>
-            <div class="sa__ex-card">
+            <div class="sa__ex-corpo">
               <h4 class="sa__h4">Cenário</h4>
               <ul class="sa__list">
                 <li v-for="line in ex.scenario" :key="line">{{ line }}</li>
@@ -396,7 +395,7 @@ definePageMeta({ azul: true })
         <div class="sa__band-body">
           <CalcTableCard alinhar-numeros
             tone="cream"
-            :columns="['Ticker', 'Empresa', 'Setor', 'Peso']"
+            :columns="['Ticker', { rotulo: 'Empresa', celular: 0 }, { rotulo: 'Setor', celular: 3 }, 'Peso']"
             :rows="portfolioRows"
             :accent-col="3"
             note="Esta carteira diversifica entre setores (bancos, mineração, petróleo, industriais) reduzindo risco específico."
@@ -408,7 +407,7 @@ definePageMeta({ azul: true })
       <CalcPerguntas :items="faqItems">
         <template #titulo>Perguntas Frequentes</template>
       </CalcPerguntas>
-      <div class="cpa-sanfonas">
+      <div class="cpa-sanfonas csf-lista">
       <!-- ============ Buy and Hold (split: título gigante + tiles + prosa) ============ -->
       <CalcSplit sanfona>
         <template #title>Estratégia Buy and Hold: Comprar e Manter</template>
@@ -458,24 +457,15 @@ definePageMeta({ azul: true })
         <template #dek>
           <p>Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p>
         </template>
-        <div class="sa__grid-cards">
-          <NuxtLink v-for="r in relatedRankings" :key="r.to" :to="r.to" class="sa__card-link">
-            <h3 class="sa__card-link-title">{{ r.title }}</h3>
-            <p class="sa__card-p">{{ r.sub }}</p>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes sa__grade">
+          <li v-for="r in relatedRankings" :key="r.to"><NuCartaoLink :to="r.to" :titulo="r.title" :texto="r.sub" tag="h3" /></li>
+        </ul>
       </CalcBand>
       <CalcBand secao class="cpa-fim" title="Outras Ferramentas">
-        <div class="sa__grid-cards">
-          <NuxtLink to="/calculadora/juros-compostos" class="sa__card-link">
-            <h3 class="sa__card-link-title">Calculadora de Juros Compostos</h3>
-            <p class="sa__card-p">Simule investimentos com taxas fixas</p>
-          </NuxtLink>
-          <NuxtLink to="/calculadora/planejamento" class="sa__card-link">
-            <h3 class="sa__card-link-title">Planejamento Patrimonial</h3>
-            <p class="sa__card-p">Crie estratégia para suas metas</p>
-          </NuxtLink>
-        </div>
+        <ul class="nu-grade-cartoes sa__grade">
+          <li><NuCartaoLink to="/calculadora/juros-compostos" titulo="Calculadora de Juros Compostos" texto="Simule investimentos com taxas fixas" tag="h3" /></li>
+          <li><NuCartaoLink to="/calculadora/planejamento" titulo="Planejamento Patrimonial" texto="Crie estratégia para suas metas" tag="h3" /></li>
+        </ul>
       </CalcBand>
       <NuVejaTambem class="cpa-fim" :links="veja" />
     <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
@@ -487,26 +477,18 @@ definePageMeta({ azul: true })
         :secundario="{ label: 'Ver ações em alta', to: '/' }"
       />
 
-      <!-- o pé: o eyebrow antigo, os chips e a data (texto de sempre) -->
+      <!-- o pé (segunda passada, 08/12/2026): fio, a metodologia e a data; os chips saíram -->
       <footer class="cpa-pe">
-        <CalcMetaStrip
-          label="Simulador · Ações e Dividendos"
-          :chips="['100% gratuito', 'Cálculo instantâneo', 'Dados reais da B3', 'Dividendos e JCP reinvestidos']"
-          :updated="lastUpdatedText"
-        />
+        <CalcMetaStrip :updated="lastUpdatedText" />
       </footer>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* ——— tipografia compartilhada (mesmos valores do exemplar jc__) ——— */
-.sa__h4 { margin: 0 0 8px; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
-/* robustez (11/11/2026): título de cartão que não é link fica em carvão (azul é o que se clica ou se mexe) */
-.sa__h4--accent { color: var(--nu-ink); }
 .sa__h4--positive { color: var(--nu-green-text); }
 .sa__small { margin: 14px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
-.sa__small--center { margin: 22px auto 0; max-width: 680px; text-align: center; }
+.sa__small--center { margin: 20px 0 0; max-width: 680px; }
 
 /* ——— prosa da coluna direita (bandas split do design) ——— */
 .sa__prose p {
@@ -519,78 +501,43 @@ definePageMeta({ azul: true })
 
 /* ——— sub-heading dentro da coluna esquerda do split ——— */
 .sa__sub { margin: clamp(24px, 3vw, 34px) 0 0; color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: -.3px; }
-
-/* ——— corpo de banda centrada (card 1080 do design) ——— */
-.sa__band-body { margin-top: clamp(30px, 4vw, 48px); }
 .sa__ex-title--center + .sa__band-body { margin-top: 20px; }
-
-/* ——— cenários populares ——— */
-.sa__scenarios {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 10px; margin-top: clamp(24px, 3.5vw, 36px);
-}
-.sa__scenario {
-  background: var(--nu-white); box-shadow: var(--nu-shadow-branco); border-radius: var(--nu-r-tile); padding: 16px 18px;
-  display: flex; flex-direction: column; gap: 3px;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.sa__scenario:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.sa__scenario:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-.sa__scenario:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.sa__scenario-label { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: -.1px; }
-.sa__scenario-sub { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
-
-/* ——— tiles (grid de cards pequenos, mesma família do hub) ——— */
-.sa__tiles {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px; margin-top: clamp(30px, 4vw, 48px);
-  max-width: 1080px; margin-left: auto; margin-right: auto;
-}
-.sa__tiles--two {
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-  max-width: none; margin-top: 0;
-}
-.sa__tile { background: var(--nu-cream); border-radius: var(--nu-r-panel); padding: 24px; }
-.cbd--cream .sa__tile { background: var(--nu-white); }
 .sa__tile--positive { background: color-mix(in srgb, var(--nu-green-bg) 45%, var(--nu-white)); }
-.sa__card-p { margin: 6px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
-.sa__list { margin: 8px 0 0; padding-left: 18px; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.7; }
-.sa__result-box { background: var(--nu-blue-tint); border-radius: var(--nu-r-input); padding: 14px 16px; margin-top: 14px; }
 .sa__result-box--negative { background: var(--nu-red-tint); }
-.sa__result-main { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
 .sa__result-note { margin: 4px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
 .sa__result-note:first-child { margin-top: 0; }
 .sa__result-note--spaced { margin-top: 8px; }
-
-/* ——— exemplos práticos (cards brancos na banda creme) ——— */
-.sa__ex-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
-  gap: 18px; margin-top: clamp(30px, 4vw, 48px);
-  max-width: 1080px; margin-left: auto; margin-right: auto;
-}
-.sa__ex-title { margin: 0 0 14px; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
-.sa__ex-title--center { text-align: center; margin: clamp(36px, 5vw, 56px) 0 0; }
-.sa__ex-card { background: var(--nu-white); border-radius: var(--nu-r-panel); padding: 26px; }
+.sa__ex-title--center { margin: 40px 0 0; }
 .sa__ex-note {
   margin: 22px auto 0; max-width: 680px; text-align: center;
   color: var(--nu-gray-2); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.6;
 }
 
-/* ——— cards-link (rankings / outras ferramentas) ——— */
-.sa__grid-cards {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 16px; margin-top: clamp(30px, 4vw, 48px);
-  max-width: 980px; margin-left: auto; margin-right: auto;
-}
-.sa__card-link {
-  background: var(--nu-cream); box-shadow: var(--nu-shadow-quente); border-radius: var(--nu-r-panel); padding: 26px;
-  display: flex; flex-direction: column; gap: 6px;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.cbd--cream .sa__card-link { background: var(--nu-white); }
-.sa__card-link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.sa__card-link:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-.sa__card-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.sa__card-link-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
-
+/* ——— segunda passada (08/12/2026): o corpo nas peças da base ———
+   Cartões de link: NuCartaoLink na .nu-grade-cartoes. Blocos dentro das
+   sanfonas: o painel creme (nada de cartão dentro do cartão). Cenários e
+   exemplos à vista: o cartão branco com o H3 dentro. A metodologia desceu ao pé. */
+.sa__grade { margin-top: var(--nu-respiro-titulo); }
+.sa__band-body { margin-top: var(--nu-respiro-titulo); }
+.sa__h4 { margin: 0 0 6px; color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.35; }
+.sa__h4--accent { color: var(--nu-ink); }
+.sa__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: var(--nu-respiro-titulo); }
+.sa__tiles--two { margin-top: 0; }
+.sa__tile { padding: 20px 22px; background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.sa__card-p { margin: 4px 0 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; }
+.sa__list { margin: 8px 0 0; padding-left: 18px; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.65; }
+.sa__list strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
+.sa__ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; margin-top: var(--nu-respiro-titulo); align-items: stretch; }
+.sa__ex-card { display: flex; flex-direction: column; padding: 24px; background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra); }
+.csf-lista .sa__ex-card { background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.sa__ex-corpo { display: flex; flex-direction: column; flex: 1; }
+.sa__ex-title { margin: 0 0 12px; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.sa__result-box { margin-top: 16px; padding: 14px 16px; background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.sa__ex-card .sa__result-box { margin-top: auto; }
+.sa__ex-card .sa__list + .sa__result-box { margin-top: 16px; }
+.sa__result-main { margin: 0; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; font-variant-numeric: tabular-nums; }
+.calc-pe-linha { display: block; }
+.calc-pe-linha + .calc-pe-linha { margin-top: 4px; }
+.calc-pe-linha--forte { color: var(--nu-gray-3); font-weight: var(--nu-w-medio); }
+@media (max-width: 640px) { .sa__tiles { grid-template-columns: minmax(0, 1fr); } }
 </style>

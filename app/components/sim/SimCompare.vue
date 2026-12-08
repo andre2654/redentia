@@ -34,13 +34,13 @@ const anchorDiff = computed(() => Math.abs(props.a.assumptions.anchor - props.b.
         <i class="scp__dot scp__dot--b" aria-hidden="true" />
         <span class="scp__name">Proposta</span>
         <span class="scp__acts">
-          <button type="button" class="scp__act" @click="emit('edit')">editar</button>
-          <button type="button" class="scp__act" @click="emit('clear')">descartar</button>
+          <button type="button" class="scp__act nu-link-sublinhado" @click="emit('edit')">editar</button>
+          <button type="button" class="scp__act nu-link-sublinhado" @click="emit('clear')">descartar</button>
         </span>
       </div>
       <b class="scp__big scp__big--b">
         {{ fmtBRL(b.final.p50) }}
-        <em class="scp__delta" :class="delta < 0 ? 'scp__delta--down' : 'scp__delta--up'">{{ delta > 0 ? '+' : '−' }}{{ fmtBRL(Math.abs(delta)) }}</em>
+        <em class="scp__delta" :class="delta < 0 ? 'nu-tabela__var--queda' : 'nu-tabela__var--alta'">{{ delta > 0 ? '+' : '−' }}{{ fmtBRL(Math.abs(delta)) }}</em>
       </b>
       <span class="scp__sub">em 10 anos, mediana · vale {{ fmtPct(valeB) }}<template v-if="anchorDiff"> · parte de {{ fmtBRL(b.assumptions.anchor) }}</template></span>
     </div>
@@ -48,45 +48,30 @@ const anchorDiff = computed(() => Math.abs(props.a.assumptions.anchor - props.b.
 </template>
 
 <style scoped>
+/* A e B no painel creme dentro do cartão do gráfico (segunda passada, 08/12/2026): o nome 14/600 sem caixa
+   alta, o número 30/500, a diferença em texto colorido (nunca selo cheio) */
 .scp {
-  margin-top: 18px;
-  display: grid; grid-template-columns: 1fr 1fr;
-  background: var(--nu-dark-chip); border-radius: var(--nu-r-panel);
+  margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr;
+  background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
   animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) backwards;
 }
-.scp__col { padding: 22px 26px 20px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.scp__col--b { border-left: 1px solid var(--nu-dark-chip-line); }
-
-.scp__head { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
-.scp__dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-.scp__dot--a { background: var(--nu-blue-on-dark); }
-.scp__dot--b { background: var(--nu-amber); }
-.scp__name { color: var(--nu-on-dark); font-size: 13.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
-
+.scp__col { padding: 20px 24px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.scp__col--b { border-left: 1px solid var(--nu-painel-fio); }
+.scp__head { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+.scp__dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.scp__dot--a { background: var(--nu-blue); }
+.scp__dot--b { background: var(--nu-amber-fill); }
+.scp__name { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
 .scp__big {
-  color: var(--nu-white); font-size: clamp(26px, 2.8vw, 38px); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display); font-variant-numeric: tabular-nums; line-height: 1.05;
-  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  color: var(--nu-ink); font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display); letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums; line-height: 1.1; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
 }
-.scp__big--b { color: var(--nu-amber); }
-/* o selo da variação sobre carvão: raio 8 */
-.scp__delta { padding: 4px 9px; border-radius: var(--nu-r-tag); font-size: 13.5px; font-weight: var(--nu-w-medio); font-style: normal; letter-spacing: 0; align-self: center; }
-.scp__delta--down { background: var(--nu-red-soft-16); color: var(--nu-red-soft); }
-.scp__delta--up { background: var(--nu-green-soft-16); color: var(--nu-green-soft); }
-.scp__sub { color: var(--nu-on-dark-2); font-size: 13.5px; font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
-
-.scp__acts { margin-left: auto; display: inline-flex; gap: 12px; }
-.scp__act {
-  border: none; background: transparent; padding: 0;
-  color: var(--nu-on-dark); font-size: 13.5px; font-weight: var(--nu-w-medio);
-  cursor: pointer; font-family: inherit;
-  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--nu-dark-chip-line);
-  transition: color var(--nu-dur-media) var(--nu-ease-cor);
-}
-.scp__act:hover { color: var(--nu-white); }
-
+.scp__delta { font-size: 15px; font-weight: var(--nu-w-medio); font-style: normal; letter-spacing: 0; }
+.scp__sub { color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
+.scp__acts { margin-left: auto; display: inline-flex; gap: 14px; }
+.scp__act { font-size: 13.5px; }
 @media (max-width: 700px) {
   .scp { grid-template-columns: 1fr; }
-  .scp__col--b { border-left: none; border-top: 1px solid var(--nu-dark-chip-line); }
+  .scp__col--b { border-left: none; border-top: 1px solid var(--nu-painel-fio); }
 }
 </style>

@@ -1,57 +1,65 @@
 <script setup lang="ts">
-// Hero do detalhe do título (creme, anatomia do NuPageHero adaptada ao
-// domínio): breadcrumb-eyebrow → badge do indexador + pill de prazo → H1 com
-// o nome → TAXA como número-herói (a taxa é o "preço" de um título público)
-// → linha de vencimento. Tudo SSR (o H1 e a taxa saem no HTML da 1ª resposta).
-// 2ª rodada da Aportou (11/11/2026): é a coluna da esquerda do topo em duas
-// colunas da página (a seção, o fundo e a grade são de /tesouro/[slug]); os
-// indexador vai no eyebrow e os selos têm raio 8 (prazo em azul, vencimento em contorno).
-// Robustez (11/11/2026): os selos são o NuSelo da base; o movimento e a cor por token.
+// O topo do detalhe do título (/tesouro/[slug]).
+// Segunda passada (08/12/2026): era a única página de mercado sem topo azul
+// (creme, a bandeirinha e "TESOURO DIRETO · IPCA+" em caixa alta). Agora é o
+// NuAzul de número gigante, como o TopoAzul do ativo: a migalha no alto (o
+// BreadcrumbList da página: Início › Tesouro Direto › o título), o H1 de sempre
+// (o nome do título, o mesmo texto e nível) e a TAXA como o número, porque a
+// taxa é o "preço" de um título público. Ao lado do número: o indexador, o
+// vencimento e o prazo, em texto. Tudo sai no HTML do servidor.
 import type { TesouroHeroVM } from '~/types/tesouro'
 
 defineProps<{ hero: TesouroHeroVM }>()
-// o sujeito do chip do chat (proverSobreDoContexto na página)
-const sobre = useSobreDoContexto()
+const { perfil } = useMoldura()
 </script>
 
 <template>
-  <div v-contexto-chat="{ id: `tesouro-hero:${hero.name}`, tipo: 'ativo', rotulo: rotuloCurto(hero.name) }" class="thr">
-    <p class="nu-eyebrow thr__eyebrow">
-      <MarcaCorte />
-      <span><NuxtLink to="/tesouro" class="thr__volta">Tesouro Direto</NuxtLink><span aria-hidden="true"> · </span>{{ hero.indexerShort }}</span>
-    </p>
-    <h1 class="thr__title">{{ hero.name }}</h1>
-    <div class="thr__rate">
-      <span class="thr__rate-num">{{ hero.rateHero }}</span>
-      <span v-if="hero.rateSuffix" class="thr__rate-suffix">{{ hero.rateSuffix }}</span>
-    </div>
-    <div class="thr__badges">
-      <NuSelo v-if="hero.horizonLine" tom="azul">{{ hero.horizonLine }}</NuSelo>
-      <NuSelo tom="contorno">{{ hero.maturityLine }}</NuSelo>
-    </div>
-  </div>
+  <NuAzul :rotulo="hero.name" compacto :encaixe="false" topo-no-celular class="thr">
+    <template #linha-topo>
+      <NuMigalha sobre="azul" :itens="[{ rotulo: 'Início', to: '/' }, { rotulo: 'Tesouro Direto', to: '/tesouro' }, { rotulo: hero.name }]" />
+    </template>
+    <template #acoes>
+      <template v-if="perfil === 'visitante'">
+        <NuxtLink to="/login" class="naz-botao">Entrar</NuxtLink>
+        <NuxtLink to="/assinar?quiz=1&de=topo" class="naz-botao naz-botao--branco">Criar conta grátis</NuxtLink>
+      </template>
+      <NuxtLink v-else-if="perfil === 'conta'" to="/carteira" class="naz-botao naz-botao--branco">Conectar meus bancos</NuxtLink>
+    </template>
+
+    <template #numero>
+      <div v-contexto-chat="{ id: `tesouro-hero:${hero.name}`, tipo: 'ativo', rotulo: rotuloCurto(hero.name) }" class="thr__num">
+        <h1 class="thr__h1 nu-t4-in">{{ hero.name }}</h1>
+        <NuAzulNumero
+          tag="p" :valor="hero.rateHero"
+          :rotulo="`Taxa de hoje: ${hero.rateHero}${hero.rateSuffix ? ` ${hero.rateSuffix}` : ''}`"
+          :maximo="88" :minimo="40" class="thr__taxa"
+        />
+        <p v-if="hero.rateSuffix" class="thr__sufixo" aria-hidden="true">{{ hero.rateSuffix }}</p>
+      </div>
+    </template>
+
+    <template #lado>
+      <dl class="thr__lado">
+        <div><dt>Indexador</dt><dd>{{ hero.indexerShort }}</dd></div>
+        <div><dt>Vencimento</dt><dd>{{ hero.maturityLine }}<span v-if="hero.horizonLine" class="thr__prazo">{{ hero.horizonLine }}</span></dd></div>
+      </dl>
+    </template>
+  </NuAzul>
 </template>
 
 <style scoped>
-/* Aportou (11/11/2026): o eyebrow da marca (o link para a lista), o nome em
-   800 e a taxa como número-herói em carvão. */
-.thr { min-width: 0; color: var(--nu-ink); animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both; }
-.thr__eyebrow { margin: 0; }
-.thr__volta {
-  display: inline-block; padding: 14px 0; margin: -14px 0; color: inherit;
-  text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; text-decoration-color: var(--nu-line);
-  transition: text-decoration-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-rapida) var(--nu-ease-cor);
+.thr__num { display: flex; flex-direction: column; min-width: 0; }
+.thr__h1 { margin: 4px 0 0; color: var(--nu-white); font-size: clamp(22px, 2.6cqi, 28px); font-weight: var(--nu-w-medio); letter-spacing: -0.02em; line-height: 1.2; }
+.thr__taxa { margin-top: 14px; white-space: nowrap; }
+.thr__sufixo { margin: 10px 0 0; color: var(--nu-azul-apoio); font-size: 15px; font-weight: var(--nu-w-medio); }
+.thr__lado { width: min(340px, 34cqi); max-width: 100%; margin: 0 0 6px; display: flex; flex-direction: column; }
+.thr__lado > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-top: 1px solid color-mix(in srgb, var(--nu-white) 22%, transparent); }
+.thr__lado > div:first-child { border-top: 0; padding-top: 0; }
+.thr__lado dt { color: var(--nu-azul-apoio); font-size: 14px; font-weight: var(--nu-w-medio); }
+.thr__lado dd { margin: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; color: var(--nu-white); font-size: 16px; font-weight: var(--nu-w-medio); text-align: right; font-variant-numeric: tabular-nums; }
+.thr__prazo { color: var(--nu-azul-apoio); font-size: 13.5px; font-weight: var(--nu-w-texto); }
+@media (max-width: 1023px) {
+  .thr__h1 { font-size: 22px; }
+  .thr__lado { width: 100%; margin-top: 8px; }
 }
-.thr__volta:hover { color: var(--nu-blue-text); text-decoration-color: currentColor; }
-.thr__title {
-  margin: 16px 0 0; color: var(--nu-ink); font-size: clamp(30px, 3.2vw, 44px);
-  font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.04; text-wrap: balance;
-}
-.thr__rate { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; margin-top: 16px; }
-.thr__rate-num {
-  color: var(--nu-ink); font-size: clamp(48px, 6.4vw, 88px); font-weight: var(--nu-w-display);
-  letter-spacing: -0.045em; line-height: .95; font-variant-numeric: tabular-nums;
-}
-.thr__rate-suffix { color: var(--nu-gray); font-size: clamp(18px, 1.8vw, 22px); font-weight: var(--nu-w-medio); }
-.thr__badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
 </style>

@@ -102,8 +102,7 @@ test('a home tem um H1 por variante e as três seções que o dono tirou não vo
 
 test('a home fala Aportou: nenhum texto visível diz Redentia e nenhuma peça escreve cor em hex (11/11/2026)', () => {
   // o contrato da marca (docs/aportou/contrato.md): o produto do investidor se chama Aportou, e
-  // componente só usa var(--nu-*). O HomeLosango é o desenho da marca antiga (segue no dev e na
-  // /carteira antiga, fora da home) e não entra na conta.
+  // componente só usa var(--nu-*). O HomeLosango (o desenho da marca antiga) saiu em 08/12/2026.
   // HomeAgoraFrase, HomeChamada, HomeFecho, HomeFilme e HomeHeroVisitante saíram em 07/12/2026;
   // entram as peças do Início novo
   const pecas = ['HomeAbertoCartoes', 'HomeAzul', 'HomeBolsa', 'HomeBolsaMercados', 'HomeCarteiraCartoes', 'HomeComoFunciona', 'HomeContent', 'HomeConviteCel', 'HomeFilmeCartao', 'HomeLeque', 'HomeMais', 'HomeOQueNaoE', 'HomeRankings', 'HomeSobre', 'HomeTermo']

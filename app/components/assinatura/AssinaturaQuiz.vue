@@ -562,7 +562,7 @@ const ICONES: Record<string, string> = {
         </Transition>
 
         <footer v-if="!noResultado" class="aqz__pe">
-          <span>Enter continua · Esc sai</span>
+          <span><kbd class="nu-kbd">Enter</kbd> continua · <kbd class="nu-kbd">Esc</kbd> sai</span>
           <span>A Aportou não é corretora e não recomenda compra ou venda.</span>
         </footer>
       </div>
@@ -629,7 +629,7 @@ const ICONES: Record<string, string> = {
   box-shadow: inset 0 0 0 1px var(--nu-line-2);
   transition: box-shadow var(--nu-dur-media) var(--nu-ease-saida), transform var(--nu-dur-media) var(--nu-ease-saida);
 }
-.aqz__banco { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 14px 0 12px; border-radius: 16px; font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); }
+.aqz__banco { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 14px 0 12px; border-radius: var(--nu-r-cartao-p); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); }
 .aqz__banco--outro { color: var(--nu-gray); padding-left: 14px; }
 @media (hover: hover) {
   .aqz__banco:hover, .aqz__opcao:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--nu-borda-campo), var(--nu-shadow-card); }
@@ -660,9 +660,9 @@ const ICONES: Record<string, string> = {
 
 /* a lista da escolha única: o ícone, o título, a linha e a seta */
 .aqz__lista { display: flex; flex-direction: column; gap: 10px; width: min(560px, 100%); margin: 32px auto 0; }
-.aqz__opcao { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 18px 12px 14px; box-sizing: border-box; border-radius: 18px; }
+.aqz__opcao { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 18px 12px 14px; box-sizing: border-box; border-radius: var(--nu-r-cartao-p); }
 .aqz__opcao-icone {
-  display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 14px; background: var(--nu-band); color: var(--nu-ink);
+  display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: var(--nu-r-tag); background: var(--nu-painel); color: var(--nu-ink);
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor);
 }
 .aqz__opcao--sim .aqz__opcao-icone { background: var(--nu-blue); color: var(--nu-white); }
@@ -673,7 +673,8 @@ const ICONES: Record<string, string> = {
 .aqz__opcao--sim .aqz__opcao-seta { color: var(--nu-blue); }
 
 /* o pé: o atalho e a frase legal */
-.aqz__pe { flex: none; display: flex; justify-content: space-between; gap: 24px; padding: 0 40px 24px; color: var(--nu-placeholder); font-size: 13px; font-weight: var(--nu-w-texto); }
+/* o pé: a legenda quieta do NuPeMeta (13,5 cinza), a mesma do login e da /assinar */
+.aqz__pe { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 0 40px 24px; color: var(--nu-gray); font-size: var(--nu-fs-legenda); font-weight: var(--nu-w-texto); line-height: 1.5; }
 
 /* ——— o resultado ——— */
 .aqz__res { flex: 1 0 auto; display: flex; flex-direction: column; margin-top: calc(-1 * var(--aqz-topo)); padding-bottom: 28px; }
@@ -708,7 +709,7 @@ const ICONES: Record<string, string> = {
 .aqz__agora-nao { align-self: center; min-height: 32px; font-size: 15px; }
 .aqz__link { font-size: inherit; }
 .aqz__agora-nao:hover, .aqz__link:hover { color: var(--nu-ink); }
-.aqz__agora-nao:focus-visible, .aqz__link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: 4px; }
+.aqz__agora-nao:focus-visible, .aqz__link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: var(--nu-r-tag-p); }
 .aqz__res-pe { width: min(1080px, calc(100% - 48px)); margin: 28px auto 0; display: flex; justify-content: space-between; gap: 24px; color: var(--nu-placeholder); font-size: 13px; font-weight: var(--nu-w-texto); }
 
 /* ——— a conta e os dados ——— */

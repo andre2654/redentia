@@ -46,7 +46,7 @@ onMounted(() => {
           <span class="can__titulo">{{ aberta ? 'Esconder a análise completa' : 'Ver a análise completa' }}</span>
           <span class="can__sub">{{ resumo }}</span>
         </span>
-        <svg class="can__seta" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        <NuMais :tamanho="32" :aberto="aberta" />
       </button>
     </section>
 
@@ -60,19 +60,18 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.can { background: var(--nu-page); padding: clamp(28px, 4vw, 48px) max(clamp(22px, 5.5vw, 80px), calc((100% - 1240px) / 2)); }
+/* A identidade nova (08/12/2026): dentro da sanfona "Rentabilidade" (sem a visão do motor), a linha que abre é o
+   painel creme com o "+" da base, como o "Ver o relatório completo" */
+.can { padding: 0; }
 .can__botao {
-  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px;
-  background: var(--nu-band); border: none; cursor: pointer; font-family: inherit; text-align: left;
-  border-radius: var(--nu-r-card); padding: clamp(20px, 2.6vw, 28px) clamp(22px, 3vw, 32px); box-shadow: var(--nu-shadow-quente);
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-cor);
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 12px;
+  padding: 18px 22px; border: 0; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
+  cursor: pointer; font-family: inherit; text-align: left;
 }
-.can__botao:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+.can__botao:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 .can__textos { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.can__titulo { color: var(--nu-ink); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); }
-.can__sub { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
-.can__seta { box-sizing: content-box; padding: 11px; border-radius: 50%; background: var(--nu-ink); color: var(--nu-white); flex-shrink: 0; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
-.can--aberta .can__seta { transform: rotate(180deg); }
+.can__titulo { color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; }
+.can__sub { color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); }
 .can__conteudo { animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) backwards; }
-.can__sec { scroll-margin-top: calc(var(--nuh-h, 76px) + 56px); }
+.can__sec { scroll-margin-top: 56px; }
 </style>

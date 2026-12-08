@@ -2,6 +2,8 @@
 // Lista de garantias com check verde (stroke 2.8) alinhado ao topo e texto
 // com título em <strong> 800. Valores exatos do design (Guia Open Finance).
 // HTML dos itens é conteúdo local confiável.
+// Segunda passada (08/12/2026): o check é azul (o verde lê como "alta") e o
+// texto segue o corpo da .nu-prosa (17px cinza, o título em tinta).
 defineProps<{ items: string[] }>()
 </script>
 
@@ -17,7 +19,7 @@ defineProps<{ items: string[] }>()
 
 <style scoped>
 .ncl__row { display: flex; align-items: flex-start; gap: 13px; padding: 12px 0; }
-.ncl__check { flex-shrink: 0; margin-top: 3px; color: var(--nu-green-text); }
-.ncl__text { color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: 500; line-height: 1.6; }
-.ncl__text :deep(strong) { font-weight: var(--nu-w-forte); }
+.ncl__check { flex-shrink: 0; margin-top: 4px; color: var(--nu-blue); }
+.ncl__text { color: var(--nu-gray-3); font-size: var(--nu-fs-prosa); font-weight: var(--nu-w-texto); line-height: 1.6; }
+.ncl__text :deep(strong) { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 </style>

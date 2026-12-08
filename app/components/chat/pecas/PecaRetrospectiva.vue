@@ -42,6 +42,6 @@ const rotulo = computed(() => {
 }
 .prt__recado {
   margin: 14px 0 0; color: var(--nu-white); font-family: 'Caveat', 'Bradley Hand', 'Segoe Print', cursive;
-  font-size: 26px; font-weight: 700; line-height: 1.1; transform: rotate(-2deg); transform-origin: left;
+  font-size: 26px; font-weight: var(--nu-w-medio); line-height: 1.1; transform: rotate(-2deg); transform-origin: left;
 }
 </style>

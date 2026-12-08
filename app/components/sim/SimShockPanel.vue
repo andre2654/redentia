@@ -96,13 +96,10 @@ const iPetroleo = computed(() => Math.abs(model.value.petroleo) / 60)
   <div class="ssp">
     <div class="ssp__replays">
       <button
-        v-for="r in chips" :key="r.label" type="button" class="ssp__replay"
+        v-for="r in chips" :key="r.label" type="button" class="ssp__replay nu-pilula nu-pilula--contorno"
         :title="r.sub" @click="applyReplay(r.dials)"
       >{{ r.label }}<em>{{ r.sub }}</em></button>
-      <button v-if="!isToday" type="button" class="ssp__replay ssp__replay--reset" @click="resetToday">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></svg>
-        Voltar para hoje
-      </button>
+      <button v-if="!isToday" type="button" class="ssp__reset nu-link-sublinhado" @click="resetToday">Voltar para hoje</button>
     </div>
 
     <div class="ssp__cards">
@@ -140,26 +137,12 @@ const iPetroleo = computed(() => Math.abs(model.value.petroleo) / 60)
 </template>
 
 <style scoped>
-.ssp__replays { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
-/* chip de sugestão da marca: branco com a sombra quente (lê sobre a sálvia e
-   sobre o creme), 44px de alvo; ao passar o ponteiro sobe 2px */
-.ssp__replay {
-  display: inline-flex; align-items: baseline; gap: 7px; min-height: 44px;
-  border: none; border-radius: var(--nu-r-pill);
-  background: var(--nu-white); color: var(--nu-ink); box-shadow: var(--nu-shadow-quente);
-  padding: 11px 20px; font-size: 14.5px; font-weight: var(--nu-w-medio); cursor: pointer; font-family: inherit;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.ssp__replay:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.ssp__replay:active { transform: scale(.98); }
-.ssp__replay em { color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); font-style: normal; }
-/* "voltar para hoje": o mesmo chip, no carvão */
-.ssp__replay--reset { align-items: center; background: var(--nu-ink); color: var(--nu-white); box-shadow: none; }
-.ssp__replay--reset:hover { box-shadow: none; background: var(--nu-ink-hover); }
+/* os cenários prontos: a pílula de contorno do site (a mesma do NuFiltro); "voltar para hoje" é o link quieto */
+.ssp__replays { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.ssp__replay { gap: 6px; }
+.ssp__replay em { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); font-style: normal; }
+.ssp__reset { min-height: 44px; padding: 0 4px; border: 0; background: none; font-family: inherit; cursor: pointer; }
 
-.ssp__cards {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-@media (max-width: 700px) { .ssp__cards { grid-template-columns: 1fr; } }
+.ssp__cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 700px) { .ssp__cards { grid-template-columns: 1fr; gap: 16px; } }
 </style>

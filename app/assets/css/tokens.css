@@ -578,3 +578,47 @@
   --nu-respiro-secao: clamp(64px, 8vw, 112px);
   --nu-respiro-titulo: 20px;
 }
+
+/* ——— A segunda passada (08/12/2026): o que os cinco auditores pediram em comum ———
+   Guia: docs/aportou/identidade-nova.md, seção 11. */
+:root {
+  /* o cartão que é link, sob o ponteiro: o anel um pouco mais firme e a sombra que cresce
+     (estava escrita à mão em seis arquivos) */
+  --nu-cartao-sombra-hover: 0 0 0 1px rgba(17, 24, 39, 0.08), 0 16px 36px -18px rgba(12, 21, 36, 0.26);
+  /* o quadradinho de logo sobre o azul (TopoAzul, EspiarCapa) */
+  --nu-azul-sombra-logo: 0 8px 18px -10px rgba(8, 24, 90, 0.55);
+  /* a tecla sobre o azul (.nu-kbd--sobre-azul) */
+  --nu-kbd-sobre-azul: rgba(255, 255, 255, 0.16);
+  /* a sombra de borda da tabela que rola de lado (.nu-tabela-rola) */
+  --nu-tabela-sombra-borda: rgba(17, 24, 39, 0.10);
+
+  /* a leitura: um H1 de artigo e um corpo de artigo no site todo (.nu-prosa, NuArtigoTopo) */
+  --nu-fs-artigo: clamp(34px, 3.8vw, 52px);
+  --nu-fs-prosa: 17px;
+  /* a legenda do pé de conteúdo (NuPeMeta): fonte, metodologia, data */
+  --nu-fs-legenda: 13.5px;
+  /* a largura da coluna de leitura */
+  --nu-prosa-w: 720px;
+
+  /* o respiro vertical das páginas (a regra única):
+     --nu-respiro-topo   do topo azul (ou do topo do artigo) até a 1ª seção: 96 (56 no celular)
+     --nu-respiro-secao  entre seções de leitura, calculadora, institucional: 112 (64 no celular)
+     --nu-respiro-bloco  entre blocos de páginas de dados (mercado, ativo, carteira): 72 (48 no celular)
+     --nu-respiro-pe     do último bloco até o rodapé escuro: 72 (56 no celular) */
+  --nu-respiro-topo: clamp(56px, 7vw, 96px);
+  --nu-respiro-bloco: clamp(48px, 6vw, 72px);
+  --nu-respiro-pe: clamp(56px, 6vw, 72px);
+
+  /* a escala do mapa de calor (P&L mês a mês, a tabela de calor dos guias):
+     três passos de cada lado e o zero. Claros o bastante para a letra carvão ler
+     por cima em todos (contraste ≥ 7:1 com --nu-ink). 08/12: o passo 1 era
+     claro demais (#E7F4EA sumia sobre o creme do benchmark); a escala desceu um
+     degrau inteira, o 1 ainda se lê como verde/vermelho ao lado do creme */
+  --nu-escala-alta-1: #D4EDDB;
+  --nu-escala-alta-2: #B5DFC1;
+  --nu-escala-alta-3: #91CFA3;
+  --nu-escala-queda-1: #F8E2DD;
+  --nu-escala-queda-2: #F2C9C1;
+  --nu-escala-queda-3: #EAADA1;
+  --nu-escala-zero: #F3EBDF;
+}

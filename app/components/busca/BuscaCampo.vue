@@ -84,7 +84,7 @@ defineExpose({
               <BuscaIcone nome="subir" :tamanho="20" />
             </button>
           </template>
-          <kbd v-else class="bcp__kbd" aria-hidden="true">⌘K</kbd>
+          <kbd v-else class="nu-kbd bcp__kbd" aria-hidden="true">⌘K</kbd>
         </div>
       </div>
     </div>
@@ -118,10 +118,6 @@ defineExpose({
 .bcp__input::-webkit-search-cancel-button { display: none; }
 .bcp__input::placeholder { color: var(--nu-gray); opacity: 1; }
 .bcp__dir { display: flex; align-items: center; gap: 10px; flex: none; }
-.bcp__kbd {
-  font: inherit; font-size: 12px; font-weight: var(--nu-w-medio); line-height: 1; color: var(--nu-gray-3);
-  padding: 3px 7px; border-radius: 7px; background: var(--nu-white); box-shadow: 0 0 0 1px var(--nu-conversa-fio), 0 1px 0 var(--nu-conversa-fio);
-}
 .bcp__limpar {
   width: 36px; height: 36px; border: 0; border-radius: 999px; display: grid; place-items: center; cursor: pointer;
   background: var(--nu-cream-2); color: var(--nu-gray-3); -webkit-tap-highlight-color: transparent;

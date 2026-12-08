@@ -13,6 +13,9 @@
 // como estava).
 import { rodapeSemAssinatura } from '~/utils/newsletter-lugares'
 
+// SEGUNDA PASSADA (08/12/2026): `variante` vem do layout (definePageMeta({ rodape })):
+// 'completo' (o de sempre) ou 'enxuto' (só a linha legal, nas telas logadas).
+const props = withDefaults(defineProps<{ variante?: 'completo' | 'enxuto' }>(), { variante: 'completo' })
 const route = useRoute()
 const newsletterLigada = useRuntimeConfig().public.newsletterLigada === true
 const assinaturaNoRodape = computed(() => newsletterLigada && !rodapeSemAssinatura(route.path))
@@ -42,5 +45,5 @@ const COLUMNS = [
 </script>
 
 <template>
-  <NuFooterAportou :colunas="COLUMNS" :assinatura="assinaturaNoRodape" />
+  <NuFooterAportou :colunas="COLUMNS" :assinatura="assinaturaNoRodape" :variante="props.variante" />
 </template>

@@ -1,15 +1,11 @@
 <script setup lang="ts">
-// Leão: mapa de calor modelo × tema (dono, 16/10: "gráficos mais imponentes",
-// no estilo do mapa verde → amarelo → vermelho). Cada bloco ganha a cor da faixa
-// de acerto (95+ verde, 85 verde-claro, 70 amarelo, 50 laranja, abaixo disso
-// vermelho, só tokens da casa); o número vai escrito no bloco, em branco nos
-// fortes e em tinta nos claros, então a cor nunca carrega o dado sozinha.
-// Coluna "Nota" separada por um respiro: é a nota oficial do
-// índice (questão a questão), não a média dos temas, que contam questões repetidas
-// ("Regras novas" cruza os outros blocos).
-// Movimento: os blocos aparecem em onda diagonal quando entram na tela; no
-// hover o bloco cresce, a linha e a coluna dele ficam em foco e o resto recua.
-// Sem parada de Tab por bloco: o número já está escrito em cada um.
+// Leão: o acerto de cada modelo em cada tema. Segunda passada (08/12/2026):
+// era uma grade de 80 ladrilhos saturados (verde, âmbar, vermelho, raio 12);
+// agora é a tabela do site (NuTabelaCartao + .nu-tabela) com a escala de calor
+// dos tokens (--nu-escala-alta-1/2/3, --nu-escala-queda-1/3) no fundo da
+// célula e o número em tinta: a cor nunca carrega o dado sozinha. A coluna
+// "Nota" é a nota oficial do índice (questão a questão), não a média dos
+// temas, e sai forte. O hover ainda acende a linha e a coluna.
 const props = defineProps<{
   topics: string[]
   shortTopics?: string[]
@@ -17,97 +13,64 @@ const props = defineProps<{
   footnote?: string
 }>()
 
-const { el, revealClass } = useReveal(0.15)
 const hover = ref<{ r: number; c: number } | null>(null)
 const nota = (row: { cells: number[]; value?: number }) =>
   Math.round(row.value ?? row.cells.reduce((a, c) => a + c, 0) / (row.cells.length || 1))
-// faixa de acerto do bloco: 5 = 95+, 4 = 85+, 3 = 70+, 2 = 50+, 1 = abaixo
-const nivel = (v: number) => (v >= 95 ? 5 : v >= 85 ? 4 : v >= 70 ? 3 : v >= 50 ? 2 : 1)
-const FAIXAS = [{ n: 5, t: '95+' }, { n: 4, t: '85' }, { n: 3, t: '70' }, { n: 2, t: '50' }, { n: 1, t: 'abaixo' }]
+// faixa de acerto: 95+, 85+, 70+, 50+, abaixo
+const tom = (v: number) => (v >= 95 ? 'alta-3' : v >= 85 ? 'alta-2' : v >= 70 ? 'alta-1' : v >= 50 ? 'queda-1' : 'queda-3')
+const FAIXAS = [
+  { rotulo: '95 ou mais', cor: 'var(--nu-escala-alta-3)' },
+  { rotulo: '85', cor: 'var(--nu-escala-alta-2)' },
+  { rotulo: '70', cor: 'var(--nu-escala-alta-1)' },
+  { rotulo: '50', cor: 'var(--nu-escala-queda-1)' },
+  { rotulo: 'abaixo de 50', cor: 'var(--nu-escala-queda-3)' },
+]
+const total = computed(() => props.rows.length)
 </script>
 
 <template>
-  <div ref="el" class="btl" :class="revealClass">
-    <div class="btl__legend" aria-hidden="true">
-      <span>acerto</span>
-      <span v-for="f in FAIXAS" :key="f.n" class="btl__chip" :class="`btl__h${f.n}`">{{ f.t }}</span>
-    </div>
-    <div class="btl__grid" :style="{ '--cols': topics.length }" @mouseleave="hover = null">
-      <span class="btl__corner" />
-      <span
-        v-for="(t, c) in topics" :key="t" class="btl__th" :class="{ 'btl__th--on': hover?.c === c }"
-      ><span class="btl__long">{{ t }}</span><span class="btl__short">{{ shortTopics?.[c] ?? t }}</span></span>
-      <span class="btl__th btl__th--avg">Nota</span>
-
-      <template v-for="(row, r) in rows" :key="row.id">
-        <span class="btl__name" :class="{ 'btl__name--on': hover?.r === r }">{{ row.rank }}º {{ row.name }}</span>
-        <span
-          v-for="(v, c) in row.cells" :key="c" class="btl__cell" role="img"
-          :class="[`btl__h${nivel(v)}`, { 'btl__cell--dim': hover && hover.r !== r && hover.c !== c, 'btl__cell--on': hover?.r === r && hover?.c === c }]"
-          :style="{ '--d': r + c }"
-          :aria-label="`${row.name} em ${topics[c]}: ${v}% de acerto`"
-          @mouseenter="hover = { r, c }"
-        >{{ v }}</span>
-        <span
-          class="btl__cell btl__cell--avg" :class="[`btl__h${nivel(nota(row))}`, { 'btl__cell--dim': hover && hover.r !== r }]"
-          :style="{ '--d': r + topics.length }"
-        >{{ nota(row) }}</span>
-      </template>
-    </div>
-    <p v-if="footnote" class="btl__foot">{{ footnote }}</p>
+  <div class="btl">
+    <NuLegenda class="btl__legenda" :itens="FAIXAS" />
+    <NuTabelaCartao :total="total" :mais="false" matriz rotulo-tabela="Acerto por tema" :nota="footnote">
+      <table class="nu-tabela nu-tabela--presa nu-tabela--matriz nu-tabela--densa btl__tabela" @mouseleave="hover = null">
+        <thead>
+          <tr>
+            <th scope="col">Modelo</th>
+            <th v-for="(t, c) in topics" :key="t" scope="col" class="nu-tabela__num" :class="{ 'btl__th--on': hover?.c === c }">
+              <span class="btl__long">{{ t }}</span><span class="btl__short">{{ shortTopics?.[c] ?? t }}</span>
+            </th>
+            <th scope="col" class="nu-tabela__num btl__nota">Nota</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(row, r) in rows" :key="row.id" :class="{ 'btl__linha--on': hover?.r === r }">
+            <th scope="row" class="btl__nome">{{ row.rank }}º {{ row.name }}</th>
+            <td
+              v-for="(v, c) in row.cells" :key="c" class="nu-tabela__num btl__cel" :class="`nu-tabela__tom--${tom(v)}`"
+              :aria-label="`${row.name} em ${topics[c]}: ${v}% de acerto`" @mouseenter="hover = { r, c }"
+            >{{ v }}</td>
+            <td class="nu-tabela__num btl__nota btl__cel" :class="`nu-tabela__tom--${tom(nota(row))}`" @mouseenter="hover = null">{{ nota(row) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </NuTabelaCartao>
   </div>
 </template>
 
 <style scoped>
-.btl { container-type: inline-size; }
-.btl__grid {
-  display: grid; gap: 4px; align-items: center;
-  grid-template-columns: minmax(110px, 170px) repeat(var(--cols), minmax(0, 1fr)) minmax(0, 1fr);
-}
-.btl__th {
-  padding: 0 2px 8px; text-align: center; align-self: end;
-  color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); line-height: 1.25; transition: color var(--nu-dur-rapida) var(--nu-ease-cor);
-}
-.btl__th--on { color: var(--nu-ink); }
-.btl__th--avg { margin-left: 8px; }
+.btl__legenda { margin-bottom: 16px; }
+/* o cabeçalho da tabela de calor quebra em duas linhas nos temas longos */
+.btl__tabela thead th { white-space: normal; line-height: 1.25; vertical-align: bottom; padding-block: 10px; }
+.btl__tabela .btl__th--on { color: var(--nu-ink); }
+.btl__nome { white-space: nowrap; }
+.btl__linha--on .btl__nome { color: var(--nu-blue-text); }
+.btl__cel { color: var(--nu-ink); transition: filter var(--nu-dur-rapida) var(--nu-ease-cor); }
+.btl__cel:hover { filter: brightness(.96); }
+.btl__nota { font-weight: var(--nu-w-medio); }
+.btl__tabela td + td.btl__nota, .btl__tabela th + th.btl__nota { border-left: 1px solid var(--nu-cartao-fio); }
 .btl__short { display: none; }
-.btl__name {
-  padding-right: 8px; color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color var(--nu-dur-rapida) var(--nu-ease-cor);
-}
-.btl__name--on { color: var(--nu-blue-text); }
-.btl__cell {
-  display: grid; place-items: center; height: 42px; border-radius: var(--nu-r-chip); outline: none; cursor: default;
-  color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), opacity var(--nu-dur-media) var(--nu-ease-cor), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-/* faixas: verde forte, verde-claro, amarelo, laranja, vermelho (tokens da casa) */
-/* a cor carrega a faixa; sem brilho em volta (sombra quase invisível: nunca colorida e larga) */
-.btl__h5 { background: var(--nu-green); color: var(--nu-white); }
-.btl__h4 { background: color-mix(in srgb, var(--nu-green) 45%, var(--nu-green-soft)); color: var(--nu-ink); }
-.btl__h3 { background: var(--nu-amber); color: var(--nu-ink); }
-.btl__h2 { background: var(--nu-amber-fill); color: var(--nu-ink); }
-.btl__h1 { background: var(--nu-red); color: var(--nu-white); }
-.btl__legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 16px; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
-.btl__legend > span:first-child { margin-right: 6px; }
-.btl__chip { padding: 3px 10px; border-radius: var(--nu-r-pill); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); box-shadow: none; }
-.btl__cell--avg { margin-left: 8px; font-weight: var(--nu-w-forte); }
-.btl__cell--dim { opacity: .45; }
-.btl__cell--on { transform: scale(1.08); box-shadow: var(--nu-shadow-card); position: relative; z-index: 2; }
-.btl__cell:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
-.btl__foot { margin: 16px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
-
-/* ——— entrada: onda diagonal (animation, não transition: o hover não herda o atraso) ——— */
-.is-pending .btl__cell { opacity: 0; }
-.is-in .btl__cell { animation: btl-in var(--nu-dur-lenta) var(--nu-ease-saida) backwards; animation-delay: calc(var(--d) * 35ms); }
-@keyframes btl-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
-
-@container (max-width: 640px) {
-  .btl__grid { gap: 3px; grid-template-columns: 74px repeat(var(--cols), minmax(0, 1fr)) minmax(0, 1fr); }
+@media (max-width: 760px) {
   .btl__long { display: none; }
   .btl__short { display: inline; }
-  .btl__name { font-size: var(--nu-fs-xs); white-space: normal; line-height: 1.15; }
-  .btl__cell { height: 34px; border-radius: 8px; font-size: var(--nu-fs-xs); }
-  .btl__cell--avg, .btl__th--avg { margin-left: 3px; }
 }
 </style>

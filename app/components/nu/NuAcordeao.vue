@@ -14,8 +14,12 @@
  *   fio          o fio de 1px (--nu-line) embaixo do item, para empilhar numa lista
  *   como         a tag em volta do botão do cabeçalho: div (padrão) ou h2/h3 quando
  *                o título é título de seção (o leitor de tela navega por eles)
+ *   nivel        o mesmo que `como`, no nome das outras peças: h2 · h3 · h4 · p (segunda passada)
+ *   sub          a linha cinza de 14px debaixo do título (ou o slot `sub`)
+ *   cartao       o item mora num cartão branco (raio 24, respiro 4x28): a sanfona solta
+ *                de "Mais sobre este ranking", do DocMais da carteira
  *   tamanhoMais  o círculo do "+": 28 · 32 (padrão) · 36
- * Slots: `titulo` (o cabeçalho) e o padrão (o conteúdo).
+ * Slots: `titulo` (o cabeçalho), `sub` e o padrão (o conteúdo).
  * Evento: update:aberto.
  *
  * O cabeçalho é um <button> com aria-expanded e aria-controls; o "+" (NuMais)
@@ -26,18 +30,22 @@
  * O texto do conteúdo vem em 16px/500, --nu-gray, a 24px do fio. O "+" é o
  * creme do canvas (NuMais, 07/12/2026); sob o ponteiro, o creme de faixa.
  */
-withDefaults(defineProps<{ fio?: boolean; como?: string; tamanhoMais?: 28 | 32 | 36 }>(), {
-  fio: false, como: 'div', tamanhoMais: 32,
+const props = withDefaults(defineProps<{ fio?: boolean; como?: string; nivel?: 'h2' | 'h3' | 'h4' | 'p'; sub?: string; cartao?: boolean; tamanhoMais?: 28 | 32 | 36 }>(), {
+  fio: false, como: 'div', nivel: undefined, sub: undefined, cartao: false, tamanhoMais: 32,
 })
+const tagCabeca = computed(() => props.nivel ?? props.como)
 const aberto = defineModel<boolean>('aberto', { default: false })
 const dobraId = `${useId()}-dobra`
 </script>
 
 <template>
-  <div class="nac" :class="{ 'nac--aberto': aberto, 'nac--fio': fio }">
-    <component :is="como" class="nac__cabeca">
+  <div class="nac" :class="{ 'nac--aberto': aberto, 'nac--fio': fio, 'nac--cartao': cartao }">
+    <component :is="tagCabeca" class="nac__cabeca">
       <button type="button" class="nac__cab" :aria-expanded="aberto" :aria-controls="dobraId" @click="aberto = !aberto">
-        <span class="nac__titulo"><slot name="titulo" /></span>
+        <span class="nac__textos">
+          <span class="nac__titulo"><slot name="titulo" /></span>
+          <span v-if="sub || $slots.sub" class="nac__sub"><slot name="sub">{{ sub }}</slot></span>
+        </span>
         <NuMais class="nac__mais" :aberto="aberto" :tamanho="tamanhoMais" />
       </button>
     </component>
@@ -58,6 +66,12 @@ const dobraId = `${useId()}-dobra`
   background: none; color: var(--nu-ink); cursor: pointer; text-align: left;
   font: inherit; -webkit-tap-highlight-color: transparent;
 }
+.nac__textos { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.nac__sub { color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); line-height: 1.45; }
+/* o item num cartão branco (a sanfona solta no meio da página) */
+:where(.nac--cartao) { padding: 4px 28px; background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra); }
+.nac--cartao .nac__cab { min-height: 68px; padding: 20px 0; }
+@media (max-width: 640px) { :where(.nac--cartao) { padding: 2px 20px; } }
 .nac__titulo {
   min-width: 0; font-size: var(--nu-fs-lg); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-titulo); line-height: 1.3;
   transition: color var(--nu-dur-media) var(--nu-ease-cor);

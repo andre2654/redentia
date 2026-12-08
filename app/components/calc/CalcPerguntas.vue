@@ -4,6 +4,10 @@
 // esquerda, o cartão branco à direita. Todas as perguntas saem no HTML do
 // servidor (e no FAQPage, emitido pelo NuFaqAccordion); só as primeiras ficam à
 // vista, o resto abre no "Ver as N perguntas".
+// Segunda passada (08/12/2026): o botão "Perguntar à IA" saiu (a conversa mora no
+// canto, identidade-nova.md §7c; as perguntas prontas vão em useChatDaPagina), e
+// o corte das perguntas segue `visiveis` (era fixo em 7 no CSS). Página nova:
+// NuSecaoFaq com `lado`, o mesmo desenho.
 const props = withDefaults(defineProps<{
   items: { q: string; a: string }[]
   /** quantas ficam à vista antes do "Ver as N" */
@@ -23,11 +27,10 @@ const corta = computed(() => props.items.length > props.visiveis)
       <button v-if="corta" type="button" class="cpg__ver" :aria-expanded="todas" @click="todas = !todas">
         {{ todas ? 'Ver menos perguntas' : `Ver as ${items.length} perguntas` }}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
       </button>
-      <CalcPerguntarIa class="cpg__ia" />
       <slot name="lado" />
     </div>
-    <div class="cpg__cartao" :class="{ 'cpg__cartao--curto': corta && !todas }" :style="{ '--cpg-n': visiveis }">
-      <NuFaqAccordion :items="items" surface="white" solto />
+    <div class="cpg__cartao">
+      <NuFaqAccordion :items="items" surface="white" solto :visiveis="visiveis" :abertas="todas" />
     </div>
   </section>
 </template>
@@ -45,14 +48,11 @@ const corta = computed(() => props.items.length > props.visiveis)
 .cpg__ver svg { transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
 .cpg__ver:hover svg { transform: translateX(3px); }
 .cpg__ver:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: 6px; }
-.cpg__ia.cpg__ia { margin-top: 6px; }
 .cpg__cartao { padding: 4px 28px; background: var(--nu-white); border-radius: var(--nu-r-cartao-m); box-shadow: var(--nu-cartao-sombra); }
 .cpg__cartao :deep(.nfa) { border-top: 0; }
 .cpg__cartao :deep(.nfa__q-text) { font-size: 18px; }
 .cpg__cartao :deep(.nfa__a) { font-size: 16px; }
 .cpg__cartao :deep(.nfa__item:last-child) { border-bottom: 0; }
-.cpg__cartao--curto :deep(.nfa__item:nth-child(n + 8)) { display: none; }
-.cpg__cartao--curto :deep(.nfa__item:nth-child(7)) { border-bottom: 0; }
 
 @media (max-width: 1023px) {
   .cpg { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 64px; }
@@ -61,6 +61,5 @@ const corta = computed(() => props.items.length > props.visiveis)
   .cpg__dek { order: 1; margin-top: -8px; font-size: 15px; }
   .cpg__cartao { order: 2; padding: 0 18px; }
   .cpg__ver { order: 3; justify-self: center; }
-  .cpg__ia.cpg__ia { order: 4; justify-self: start; margin-top: 0; }
 }
 </style>

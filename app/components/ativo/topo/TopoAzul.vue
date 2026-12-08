@@ -86,11 +86,9 @@ async function compartilhar() {
 <template>
   <NuAzul :rotulo="`Cotação de ${t}`" compacto :encaixe="false" topo-no-celular class="taz" :class="{ 'taz--da-capa': daCapa }">
     <template #linha-topo>
-      <nav aria-label="Você está em" class="taz__trilha">
-        <NuxtLink to="/">Início</NuxtLink>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-        <span aria-current="page" class="taz__aqui">{{ nome }}</span>
-      </nav>
+      <div class="taz__trilha">
+        <NuMigalha sobre="azul" :itens="[{ rotulo: 'Início', to: '/' }, { rotulo: nome }]" />
+      </div>
     </template>
     <template #acoes>
       <button type="button" class="naz-botao" @click="compartilhar">{{ copiado ? 'Link copiado' : 'Compartilhar' }}</button>
@@ -111,7 +109,11 @@ async function compartilhar() {
             v-if="a.kind !== 'crypto'" :ticker="t" :letter="t.charAt(0)" :size="56" :radius="15"
             tile-bg="var(--nu-white)" tile-fg="var(--nu-blue-deep)" class="taz__logo nu-t4-in"
           />
-          <img v-else-if="a.hero.logo" :src="a.hero.logo" alt="" width="56" height="56" class="taz__logo taz__logo--img nu-t4-in">
+          <!-- cripto: o logo da fonte, com a letra de reserva quando a imagem falha (NuAssetLogo) -->
+          <NuAssetLogo
+            v-else-if="a.hero.logo" :ticker="t" :letter="t.charAt(0)" :src="a.hero.logo" :size="56" :radius="15"
+            tile-bg="var(--nu-white)" tile-fg="var(--nu-blue-deep)" class="taz__logo nu-t4-in"
+          />
           <p class="taz__preco nu-t4-num" :class="{ 'taz__preco--longo': partes.numero.length > 8 }" :aria-label="`Preço de hoje: ${a.hero.priceFmt}`">
             <span v-if="partes.moeda" class="taz__moeda" aria-hidden="true">{{ partes.moeda }}</span><TopoPreco :valor="partes.numero" aria-hidden="true" />
           </p>
@@ -184,17 +186,14 @@ async function compartilhar() {
    O preço e o lado seguem a coluna do azul (cqi, o .naz__dentro é contêiner):
    entre 1024 e ~1300px a lateral come 264px e, em px fixos, o lado cobria o preço */
 .taz__trilha { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: var(--nu-w-medio); color: var(--nu-azul-apoio); }
-.taz__trilha svg { color: var(--nu-blue-pale); flex: none; }
-.taz__aqui { color: var(--nu-white); }
 
 .taz__num { display: flex; flex-direction: column; min-width: 0; }
 .taz__h1 { margin: 4px 0 0; font-size: 18px; font-weight: var(--nu-w-medio); color: var(--nu-azul-apoio); letter-spacing: -0.005em; line-height: 1.35; }
 .taz__trocou { margin: 8px 0 0; font-size: 14px; color: var(--nu-white); }
 .taz__preco-linha { display: flex; align-items: center; gap: 22px; margin-top: 18px; }
-.taz__logo { flex: none; box-shadow: 0 0 0 1px color-mix(in srgb, var(--nu-white) 35%, transparent), 0 14px 30px -12px rgba(8, 24, 90, .6); border-radius: 15px; }
-.taz__logo--img { width: 56px; height: 56px; object-fit: cover; background: var(--nu-white); }
+.taz__logo { flex: none; box-shadow: 0 0 0 1px color-mix(in srgb, var(--nu-white) 35%, transparent), var(--nu-azul-sombra-logo); border-radius: 15px; }
 /* a sombra do número vai no bloco (drop-shadow): no texto, cada casa do TopoPreco a cortaria em caixas */
-.taz__preco { margin: 0; display: flex; align-items: flex-start; line-height: .86; font-weight: var(--nu-w-medio); color: var(--nu-white); filter: drop-shadow(0 18px 50px rgba(8, 24, 90, .35)); white-space: nowrap; }
+.taz__preco { margin: 0; display: flex; align-items: flex-start; line-height: .86; font-weight: var(--nu-w-medio); color: var(--nu-white); filter: drop-shadow(var(--nu-azul-sombra-numero)); white-space: nowrap; }
 .taz__moeda { font-size: clamp(26px, 4.45cqi, 48px); letter-spacing: -0.03em; margin-top: 10px; margin-right: 12px; }
 .taz__preco :deep(.tpr) { font-size: clamp(68px, 11.5cqi, 124px); letter-spacing: -0.045em; }
 .taz__preco--longo :deep(.tpr) { font-size: clamp(52px, 8.5cqi, 92px); }
@@ -220,7 +219,7 @@ async function compartilhar() {
 .taz__leg { display: inline-flex; align-items: center; gap: 7px; }
 .taz__leg b { font-weight: var(--nu-w-medio); }
 .taz__traco { width: 14px; height: 2px; border-radius: 1px; background: var(--nu-white); }
-.taz__traco--ibov { background: repeating-linear-gradient(90deg, var(--nu-white-35, rgba(255, 255, 255, .35)) 0 3px, transparent 3px 7px); }
+.taz__traco--ibov { background: repeating-linear-gradient(90deg, var(--nu-white-35) 0 3px, transparent 3px 7px); }
 /* o trilho do quadro: sem trilho, a escolhida é a pílula branca, as outras em azul-claro */
 .taz__periodos .taz__trilho {
   margin-left: auto;

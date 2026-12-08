@@ -120,14 +120,27 @@ usePageSeo({
       </template>
       <p v-if="!resposta.ok" class="jcp__aviso">A leitura dos avisos não carregou. Nenhum ticker foi colocado no lugar.</p>
       <p v-else-if="!resposta.pagadores.length" class="jcp__aviso">Não há aviso de JCP com data de pagamento nesta leitura da base da B3.</p>
-      <ul v-else class="jcp__lista">
-        <li v-for="p in resposta.pagadores" :key="`${p.ticker}-${p.pagamento}`" class="jcp__item">
-          <NuxtLink :to="p.href" class="jcp__ticker">{{ p.ticker }}</NuxtLink>
-          <p v-if="p.nome && p.nome !== p.ticker" class="jcp__nome">{{ p.nome }}</p>
-          <p class="jcp__datas">{{ p.rotulo }}. Pagamento em {{ p.pagamentoTexto }}<template v-if="p.dataComTexto">. Data com em {{ p.dataComTexto }}</template>. Data ex: {{ p.dataExTexto }}.</p>
-        </li>
-      </ul>
-      <p class="jcp__nota jcp__nota--lista">{{ resposta.nota || NOTA_CVM }}</p>
+      <NuTabelaCartao v-else class="jcp__tabela" rotulo-tabela="Avisos de JCP com data">
+        <table class="nu-tabela nu-tabela--presa jcp__lista">
+          <thead>
+            <tr><th scope="col">Ativo</th><th scope="col">Aviso</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="p in resposta.pagadores" :key="`${p.ticker}-${p.pagamento}`">
+              <th scope="row">
+                <NuxtLink :to="p.href" class="nu-tabela__ativo jcp__ticker">
+                  <span class="nu-tabela__ativo-texto">
+                    <span class="nu-tabela__ativo-nome">{{ p.nome && p.nome !== p.ticker ? p.nome : p.ticker }}</span>
+                    <span v-if="p.nome && p.nome !== p.ticker" class="nu-tabela__ativo-codigo">{{ p.ticker }}</span>
+                  </span>
+                </NuxtLink>
+              </th>
+              <td class="jcp__datas">{{ p.rotulo }}. Pagamento em {{ p.pagamentoTexto }}<template v-if="p.dataComTexto">. Data com em {{ p.dataComTexto }}</template>. Data ex: {{ p.dataExTexto }}.</td>
+            </tr>
+          </tbody>
+        </table>
+      </NuTabelaCartao>
+      <NuPeMeta quieto class="jcp__nota--lista">{{ resposta.nota || NOTA_CVM }}</NuPeMeta>
     </CalcBand>
 
     <CalcSplit tone="cream" wide>
@@ -136,13 +149,9 @@ usePageSeo({
     </CalcSplit>
 
     <CalcBand tone="white" title="Continue a leitura.">
-      <div class="jcp__cards">
-        <NuxtLink v-for="link in JCP_LINKS" :key="link.to" :to="link.to" class="jcp__card">
-          <h3 class="jcp__card-titulo">{{ link.titulo }}</h3>
-          <p class="jcp__card-p">{{ link.texto }}</p>
-          <span class="jcp__ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
-        </NuxtLink>
-      </div>
+      <ul class="nu-grade-cartoes jcp__cards">
+        <li v-for="link in JCP_LINKS" :key="link.to"><NuCartaoLink :to="link.to" :titulo="link.titulo" :texto="link.texto" tag="h3" acao="Abrir" /></li>
+      </ul>
     </CalcBand>
   </div>
 </template>
@@ -165,50 +174,16 @@ usePageSeo({
 }
 
 .jcp__aviso { max-width: 68ch; margin: 20px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md); line-height: 1.5; }
-.jcp__lista {
-  display: grid; grid-template-columns: 1fr; gap: 12px;
-  margin: 0; padding: 0; list-style: none;
-}
-.jcp__item {
-  min-width: 0; background: var(--nu-white); border-radius: var(--nu-r-cartao-p); padding: 20px 24px;
-  box-shadow: var(--nu-cartao-sombra);
-}
-.jcp__ticker {
-  color: var(--nu-ink); font-size: 17px; font-weight: var(--nu-w-medio);
-  letter-spacing: -0.01em; text-decoration: none;
-}
-.jcp__ticker:hover { color: var(--nu-blue-text); }
 .jcp__ticker:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.jcp__nome { margin: 2px 0 0; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); line-height: 1.3; }
-.jcp__datas { margin: 8px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); line-height: 1.45; }
-
-.jcp__cards {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-  gap: 12px; margin: 0;
+.jcp__tabela { margin-top: var(--nu-respiro-titulo); }
+.jcp__tabela .jcp__datas { min-width: 320px; padding-top: 12px; padding-bottom: 12px; color: var(--nu-gray-3); font-size: 14.5px; line-height: 1.45; white-space: normal; }
+.jcp__ticker .nu-tabela__ativo-nome { max-width: 200px; }
+/* celular (≤ 640): o aviso é o conteúdo da linha, então ele é a coluna elástica
+   (quebra em linhas); o ativo fica numa coluna estreita com reticências */
+@media (max-width: 640px) {
+  .jcp__tabela .jcp__lista tbody th[scope="row"] { width: 1%; max-width: none; white-space: nowrap; padding-right: 8px; }
+  .jcp__tabela .jcp__lista td.jcp__datas { width: 100%; max-width: 0; min-width: 0; white-space: normal; font-size: 14px; }
+  .jcp__tabela .jcp__ticker .nu-tabela__ativo-nome { max-width: 112px; }
 }
-.jcp__card {
-  display: flex; flex-direction: column; gap: 8px; min-width: 0;
-  background: var(--nu-white); border-radius: var(--nu-r-cartao-g); padding: 24px;
-  box-shadow: var(--nu-cartao-sombra); text-decoration: none; color: inherit;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-}
-.jcp__card:hover { transform: translateY(-2px); }
-.jcp__card:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.jcp__card-titulo { margin: 0; color: var(--nu-ink); font-size: 17px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; }
-.jcp__card:hover .jcp__card-titulo { color: var(--nu-blue-text); }
-.jcp__card-p { margin: 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); line-height: 1.5; }
-.jcp__ir { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 12px; color: var(--nu-blue-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
-.jcp__card:hover .jcp__ir svg { transform: translateX(3px); }
-.jcp__ir svg { transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
-
-@media (min-width: 760px) {
-  .jcp__lista { grid-template-columns: 1fr 1fr; }
-}
-@media (max-width: 760px) {
-  .jcp__card { padding: 18px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .jcp__card, .jcp__ir svg { transition: none; }
-  .jcp__card:hover, .jcp__card:hover .jcp__ir svg { transform: none; }
-}
+.jcp__cards { margin: 0; padding: 0; list-style: none; }
 </style>

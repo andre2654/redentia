@@ -129,7 +129,7 @@ const contexto = computed(() => ({
             <span class="cca__pe-rot">Sem ligação verificada com outras listadas</span>
             <span class="cca__chips">
               <NuxtLink v-for="e in quietas" :key="e.raiz" :to="`/asset/${e.ticker}`" class="cca__chip">
-                <NuAssetLogo :ticker="e.ticker" :letter="e.ticker.charAt(0)" tile-bg="var(--nu-tile-blue-bg)" tile-fg="var(--nu-blue-deep)" :size="22" :radius="6" />
+                <NuAssetLogo :ticker="e.ticker" :letter="e.ticker.charAt(0)" tile-bg="var(--nu-tile-blue-bg)" tile-fg="var(--nu-blue-deep)" :size="22" :radius="11" />
                 {{ e.ticker }}
               </NuxtLink>
             </span>
@@ -144,9 +144,8 @@ const contexto = computed(() => ({
 
 <style scoped>
 .cca {
-  background: var(--nu-band);
-  padding: var(--cvi-v, clamp(64px, 7vw, 100px)) var(--cvi-g, clamp(20px, 5.5vw, 80px));
-  scroll-margin-top: calc(var(--nuh-h, 76px) + 56px);
+  padding: 8px 0 0;
+  scroll-margin-top: 56px;
   overflow: hidden;
 }
 .cca__cabeca { max-width: 860px; }
@@ -183,8 +182,8 @@ const contexto = computed(() => ({
 .cca__pe-rot { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
 .cca__chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .cca__chip {
-  display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 4px 12px 4px 5px; border-radius: var(--nu-r-tag);
-  background: var(--nu-page); color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-forte); letter-spacing: 0.02em; box-shadow: var(--nu-shadow-quente);
+  display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 4px 12px 4px 5px; border-radius: var(--nu-r-pill);
+  background: var(--nu-white); color: var(--nu-ink); font-size: 13.5px; font-weight: var(--nu-w-medio); box-shadow: inset 0 0 0 1px var(--nu-cream-line);
   transition: background var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--nu-ease-saida);
 }
 .cca__chip:hover { background: var(--nu-white); transform: translateY(-2px); color: var(--nu-ink); }
@@ -195,4 +194,14 @@ const contexto = computed(() => ({
 @media (prefers-reduced-motion: reduce) {
   .cca__frase--revelando .cca__palavra { animation: none; }
 }
+
+/* A identidade nova (08/12/2026; antes vinha por :deep da K1Carteira): sem faixa bege nem rótulo em caixa alta;
+   a frase é título de bloco; os papéis sem ligação na borda da coluna, na pílula da base */
+.cca__eyebrow { display: none; }
+.cca__frase { margin: 0; max-width: 820px; font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.cca__realce { color: var(--nu-blue-text); }
+.cca__nota { margin-top: 8px; font-size: 15px; }
+.cca__corpo { margin-top: 24px; }
+.cca__pe { max-width: none; margin: 20px 0 0; }
+.cca__pe-rot { font-size: 14px; }
 </style>
