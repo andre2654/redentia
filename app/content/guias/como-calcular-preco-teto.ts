@@ -28,9 +28,9 @@ export const COMO_CALCULAR_PRECO_TETO_GUIDE: GuideDoc = {
   minutes: 13,
   author: 'Equipe Aportou',
   datePublished: '2026-10-26',
-  dateModified: '2026-10-26',
-  updatedLine: 'Atualizado em 26 out 2026 · 13 min de leitura',
-  updatedShort: 'atualizado em out 2026',
+  dateModified: '2026-12-08',
+  updatedLine: 'Atualizado em 8 dez 2026 · 13 min de leitura',
+  updatedShort: 'atualizado em dez 2026',
   howTo: {
     name: 'Como calcular o preço teto de uma ação',
     description:
@@ -129,7 +129,7 @@ export const COMO_CALCULAR_PRECO_TETO_GUIDE: GuideDoc = {
         },
         {
           kind: 'p',
-          html: 'Dois ajustes mudam o número e precisam ser ditos. Dividendo extraordinário, típico de venda de ativo, infla os 12 meses e projeta um teto que o ciclo seguinte não sustenta. JCP (juros sobre capital próprio) tem retenção de 15% na fonte: dividendo de ação é isento para a pessoa física, JCP não. Usar o JCP bruto superestima o teto. O passo a passo do método, com o que a constante aguenta e onde ela falha, está na <a href="/calculadora/preco-teto/bazin">página do preço teto de Bazin</a>.',
+          html: 'Dois ajustes mudam o número e precisam ser ditos. Dividendo extraordinário, típico de venda de ativo, infla os 12 meses e projeta um teto que o ciclo seguinte não sustenta. JCP (juros sobre capital próprio) tem retenção de 17,5% na fonte desde 2026 (eram 15% até 2025): dividendo de ação é isento para a pessoa física até R$ 50 mil por mês da mesma empresa, JCP não. Usar o JCP bruto superestima o teto. O passo a passo do método, com o que a constante aguenta e onde ela falha, está na <a href="/calculadora/preco-teto/bazin">página do preço teto de Bazin</a>.',
         },
       ],
     },
@@ -273,7 +273,7 @@ export const COMO_CALCULAR_PRECO_TETO_GUIDE: GuideDoc = {
           items: [
             '<strong>Tratar o teto como previsão.</strong> O número não diz para onde a cotação vai. Diz até onde a régua chega com os dados de hoje.',
             '<strong>Colocar dividendo extraordinário no Bazin.</strong> Um pagamento que não se repete infla o teto exatamente no ano em que o evento já aconteceu.',
-            '<strong>Usar JCP bruto.</strong> A retenção de 15% na fonte não existe no dividendo isento. No JCP, bruto e líquido são valores diferentes.',
+            '<strong>Usar JCP bruto.</strong> A retenção de 17,5% na fonte (15% até 2025) não existe no dividendo isento. No JCP, bruto e líquido são valores diferentes.',
             '<strong>Aplicar Graham sem lucro.</strong> LPA que não é positivo zera a fórmula. Forçar a conta com prejuízo, ou com um lucro de um trimestre atípico, fabrica um número que o método recusou.',
             '<strong>Trocar o P/L do setor pelo P/L do papel.</strong> LPA vezes o próprio P/L devolve a cotação. A conta parece certa e não compara o papel com ninguém.',
             '<strong>Mudar o 6% e continuar chamando de Bazin.</strong> Outro yield é outra régua, muitas vezes mais honesta com o juro do momento. O nome do método, porém, deixa de valer. Escreva qual yield entrou na divisão.',

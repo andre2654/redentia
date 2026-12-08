@@ -46,9 +46,9 @@ export const IMPOSTO_SOBRE_DIVIDENDOS_GUIDE: GuideDoc = {
   minutes: 10,
   author: 'Equipe Aportou',
   datePublished: '2026-08-26',
-  dateModified: '2026-08-26',
-  updatedLine: 'Atualizado em 26 ago 2026 · 10 min de leitura',
-  updatedShort: 'atualizado em ago 2026',
+  dateModified: '2026-12-08',
+  updatedLine: 'Atualizado em 8 dez 2026 · 10 min de leitura',
+  updatedShort: 'atualizado em dez 2026',
   sections: [
     {
       id: 'sec-1',
@@ -204,7 +204,7 @@ export const IMPOSTO_SOBRE_DIVIDENDOS_GUIDE: GuideDoc = {
         },
         {
           kind: 'p',
-          html: 'Para o investidor de varejo, o ponto de atenção é que essa conta olha a <strong>renda total do ano</strong>, incluindo o que é isento, e não apenas o dividendo. Quem está longe desse patamar não é afetado. Quem está perto precisa de apuração individual, porque a interação entre os dois mecanismos depende da composição da renda e foge do que um guia consegue responder no geral.',
+          html: 'Para o investidor de varejo, o ponto de atenção é que essa conta olha a <strong>renda total do ano</strong>, e não apenas o dividendo. Entram rendimentos isentos, como o próprio dividendo, mas a lei tira da base o rendimento de FII com 100 cotistas ou mais negociado em bolsa, a poupança, a LCI e a LCA, entre outros (art. 16-A, § 1º, da Lei 9.250/1995). Quem está longe desse patamar não é afetado. Quem está perto precisa de apuração individual, porque a interação entre os dois mecanismos depende da composição da renda e foge do que um guia consegue responder no geral.',
         },
       ],
     },

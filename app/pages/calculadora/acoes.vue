@@ -9,7 +9,7 @@
 // (?initial=&monthly=&years=&reinvest=&tickers=), lidos pelo simulador.
 
 // Data de atualização dinâmica (sinal de frescor — portado da página antiga).
-const CONTENT_VERSION = '2026-10-20'
+const CONTENT_VERSION = '2026-12-08'
 const lastUpdated = new Date(CONTENT_VERSION)
 const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
 const lastUpdatedISO = lastUpdated.toISOString().slice(0, 10)
@@ -49,7 +49,7 @@ const howToSteps = [
 
 const proventoCards = [
   { title: 'Dividendos', body: 'Distribuição de lucro líquido. Isentos de IR. Pagos periodicamente por empresas lucrativas.' },
-  { title: 'Juros sobre Capital Próprio (JCP)', body: 'Remuneração aos acionistas que a empresa pode deduzir do IR. Tem 15% de IR retido na fonte, mas ainda assim vantajoso.' },
+  { title: 'Juros sobre Capital Próprio (JCP)', body: 'Remuneração aos acionistas que a empresa pode deduzir do IR. Tem 17,5% de IR retido na fonte desde 2026 (eram 15% até 2025).' },
   { title: 'Bonificações', body: 'Novas ações distribuídas gratuitamente aos acionistas, geralmente quando a empresa capitaliza reservas.' },
 ]
 
@@ -135,7 +135,7 @@ const faqItems = [
   { q: 'Qual a diferença entre ações ON e PN?', a: 'Ações ON (Ordinárias, terminadas em 3) dão direito a voto em assembleias. Ações PN (Preferenciais, terminadas em 4) geralmente não dão voto, mas têm preferência no recebimento de dividendos. Para investidores individuais focados em dividendos, PN costuma ser a escolha. ITUB4 é PN, PETR4 é PN, VALE3 é exceção (ON). Para quem quer participar de decisões da empresa ou compra grande volume, ON pode fazer sentido.' },
   { q: 'Quantas ações devo ter na carteira?', a: 'Estudos mostram que 8-15 ações bem diversificadas (setores diferentes) eliminam a maior parte do risco não-sistemático. Menos de 5 ações = risco concentrado demais. Mais de 20 = difícil acompanhar e poucos ganhos adicionais de diversificação. Para iniciantes, começar com 5-8 blue chips de setores diferentes é um bom ponto de partida.' },
   { q: 'Quando é melhor fazer aporte único vs aportes mensais?', a: 'Se você tem um valor grande disponível, estatisticamente investir tudo imediatamente tende a render mais (70% das vezes o mercado sobe no longo prazo). Aportes mensais reduzem ansiedade, permitem comprar em diferentes momentos de preço (preço médio), facilitam disciplina e permitem começar mesmo sem muito capital. Uma estratégia mista é investir 50% imediatamente e o resto em aportes mensais.' },
-  { q: 'O simulador considera custos e impostos?', a: 'O simulador não desconta corretagem, custódia ou imposto sobre ganho de capital (15% acima de R$ 20 mil/mês em vendas). Dividendos são isentos de IR para pessoa física, mas JCP tem 15% retido na fonte. Para resultados mais precisos, considere que seus ganhos reais serão cerca de 2-5% menores devido a esses custos, especialmente se você fizer muitas operações pequenas.' },
+  { q: 'O simulador considera custos e impostos?', a: 'O simulador não desconta corretagem, custódia ou imposto sobre ganho de capital (15% acima de R$ 20 mil/mês em vendas). Dividendos são isentos de IR para pessoa física até R$ 50 mil por mês pagos pela mesma empresa (acima disso, desde 2026, há retenção de 10% sobre o total), e JCP tem 17,5% retido na fonte. Para resultados mais precisos, considere que seus ganhos reais serão cerca de 2-5% menores devido a esses custos, especialmente se você fizer muitas operações pequenas.' },
   { q: 'Devo investir em ações de alto dividend yield?', a: 'Não necessariamente. Dividend Yield alto pode indicar: 1) Empresa madura pagando bem os acionistas (bom), 2) Preço da ação caiu muito (cuidado), ou 3) Empresa distribuindo mais do que deveria. Avalie payout (% do lucro distribuído, ideal 40-60%), histórico de pagamentos consistentes, saúde financeira e potencial de crescimento. Empresas com DY médio mas crescimento forte podem ser melhores no longo prazo.' },
   { q: 'Ações ou FIIs, qual é melhor para dividendos?', a: 'Depende do objetivo. FIIs pagam dividendos mensais e maiores (DY de 8-12%), mas têm menor potencial de valorização. Ações pagam menos em dividendos (DY de 3-8%) mas podem valorizar mais no longo prazo. O ideal é ter ambos: FIIs para renda passiva mensal estável, ações para crescimento de capital e proteção contra inflação. Carteira balanceada pode ter 40-60% ações e 40-60% FIIs, dependendo do perfil.' },
   { q: 'Como escolher boas ações para investir?', a: 'Analise: 1) Fundamentos: lucro consistente, baixo endividamento, boa geração de caixa, 2) Dividendos: histórico de pagamentos, payout sustentável, 3) Setor: defensivos ou com boas perspectivas, 4) Preço: não pagar caro (P/L, P/VP razoáveis), 5) Gestão: empresa bem administrada, 6) Vantagem competitiva: diferenciação, marca forte. Use o simulador para ver como a ação performou no passado e leia análises na Aportou.' },
@@ -297,7 +297,7 @@ definePageMeta({ azul: true })
       <CalcSplit sanfona>
         <template #title>O Poder dos Dividendos</template>
         <div class="sa__prose">
-          <p>Dividendos são parcelas do lucro que as empresas distribuem aos acionistas. No Brasil, eles são isentos de imposto de renda para pessoa física, tornando-os ainda mais atrativos.</p>
+          <p>Dividendos são parcelas do lucro que as empresas distribuem aos acionistas. No Brasil, eles são isentos de imposto de renda para pessoa física até R$ 50 mil por mês pagos pela mesma empresa; acima disso, desde 2026, a empresa retém 10% sobre o total (Lei 15.270/2025).</p>
         </div>
       </CalcSplit>
       <CalcBand sanfona title-tag="h3" title="Tipos de Proventos">
