@@ -51,6 +51,13 @@ function lerHistorico(ticker: string): Promise<Historico | null> {
 import { brl } from '~/components/calc/compound-math'
 import { avisoDeHistoricoCurto, mergeChartData, simulateStock, type StockSimulation } from './stock-math'
 
+// AVISO PROVISÓRIO (08/12/2026, decisão do dono): a série de preços vem ajustada
+// por proventos até maio de 2026 e crua depois, e a conta reinveste os proventos
+// por cima. O resultado sai maior que o real (PETR4, 5 anos: R$ 451 mil onde o
+// certo é cerca de R$ 100 mil). Sai quando o simulador passar a pedir base=cru
+// (plano em 9-plano-serie-base-unica.md).
+const AVISO_CONTA_EM_REVISAO = ' Conta em revisão: em períodos que começam antes de maio de 2026, o resultado pode sair maior que o real.'
+
 interface AssetItem {
   id: string
   label: string
@@ -284,7 +291,7 @@ const numero = computed(() => {
     valor: brl(r.finalValue),
     selo: `${pct(r.return)} sobre ${brl(r.totalInvested)} investidos`,
     tom: r.return >= 0 ? ('ok' as const) : ('falta' as const),
-    explica: `Você teria posto ${brl(r.totalInvested)}${proventos}.${semReinvestir}${divididos}${ignorados}${avisoDeHistoricoCurto(c.validos)}`,
+    explica: `Você teria posto ${brl(r.totalInvested)}${proventos}.${semReinvestir}${divididos}${ignorados}${avisoDeHistoricoCurto(c.validos)}${AVISO_CONTA_EM_REVISAO}`,
   }
 })
 
