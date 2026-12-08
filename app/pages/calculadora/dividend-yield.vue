@@ -71,6 +71,24 @@ const popularScenarios = [
   { label: 'DY de DIVD11', sub: 'Maxi Renda (FII alto yield)', to: '/calculadora/dividend-yield?ticker=DIVD11' },
 ]
 
+// QUANTO INVESTIR PARA RECEBER R$ X POR MÊS (08/12/2026, revisão de SEO).
+// A busca "quanto investir para receber R$ 1.000 por mês de dividendos" não
+// tinha página da Aportou que respondesse, e a conta inversa já existia aqui
+// (modo "Quanto preciso", 20/08), escondida: não abre por padrão e nenhum
+// título fazia a pergunta. A seção à vista leva a pergunta no H2 e esta
+// tabela. Aritmética pura, sem ativo: patrimônio = renda mensal × 12 ÷ DY,
+// a mesma conta do metaDeRenda() da CalcDividendYieldSection. Conferida
+// pela volta (patrimônio × DY ÷ 12 = renda) em cada célula.
+// "Calculadora/simulador de dividendos" NÃO entram nos títulos daqui: são
+// termos da /calculadora/acoes (bloco DONO DO CLUSTER lá).
+const metaRendaDys = [6, 8, 10, 12]
+const metaRendaRows = [500, 1000, 2000, 5000].map((renda) => [
+  `R$ ${renda.toLocaleString('pt-BR')}`,
+  ...metaRendaDys.map((dy) => `R$ ${Math.round((renda * 12) / (dy / 100)).toLocaleString('pt-BR')}`),
+])
+// O deep-link do modo "Quanto preciso" (o mesmo do cenário "Primeira renda").
+const metaRendaLink = '/calculadora/dividend-yield?mode=target&renda=1000&dy=8&inicial=0&aporte=1000'
+
 // Média de DY por tipo de ativo (tabela verbatim).
 const dyTableRows = [
   ['Ações Blue Chips', '4-8%', 'Bancos, energia, saneamento'],
@@ -124,6 +142,10 @@ const faqItems = [
   // costuma puxar as primeiras entradas do FAQPage pro rich result.
   { q: 'Quanto rende R$ 100 mil em dividendos por mês?', a: 'Depende do dividend yield médio da carteira. A conta é Renda mensal = (Patrimônio × DY) ÷ 12. Com R$ 100.000 numa carteira a 8% de DY ao ano, são cerca de R$ 667 por mês. A 6%, R$ 500 por mês. A 10% (perfil mais carregado em FIIs), R$ 833 por mês. Esses números são ilustrativos: o DY de uma carteira real oscila conforme o payout das empresas e o preço das cotas, e dividendo não é contratual. Use o modo Renda mensal da calculadora acima pra rodar com o seu patrimônio e o seu yield.' },
   { q: 'Quanto preciso investir pra viver de dividendos?', a: 'Divida a renda anual desejada pelo dividend yield médio esperado: Patrimônio = (Renda mensal × 12) ÷ DY. Pra R$ 5.000 por mês a 8% de DY, são R$ 750.000. A 6%, R$ 1 milhão. A 10%, R$ 600.000. Duas ressalvas importantes: reserve uma margem de 15-20% acima do número, porque corte de payout numa pagadora derruba a renda sem aviso; e diversifique em 10-15 pagadoras pra reduzir o risco de depender de uma só. O modo Quanto preciso da calculadora mostra também em quanto tempo você chega lá com o seu aporte mensal.' },
+  // As duas de 08/12/2026: a pergunta da busca, com o valor da busca. Entram
+  // no FAQPage pelo NuFaqAccordion, como as outras.
+  { q: 'Quanto preciso investir para receber R$ 1.000 por mês em dividendos?', a: 'Multiplique a renda por 12 e divida pelo dividend yield: Patrimônio = (Renda mensal × 12) ÷ DY. Para R$ 1.000 por mês a 8% de DY, são R$ 12.000 ÷ 0,08 = R$ 150.000. A 6%, R$ 200.000; a 10%, R$ 120.000; a 12%, R$ 100.000. A conta é bruta e usa um DY passado, que não garante o dividendo dos próximos anos.' },
+  { q: 'Quanto preciso investir para receber R$ 5.000 por mês em dividendos?', a: 'Pela mesma conta, R$ 60.000 por ano divididos pelo DY: R$ 750.000 a 8%, R$ 1 milhão a 6%, R$ 600.000 a 10% e R$ 500.000 a 12%. Se parte da renda vier como JCP, ela chega com 17,5% de IR retido na fonte, e o patrimônio para a mesma renda líquida sobe. Dividendo oscila e pode ser cortado, então o número é uma estimativa, não uma renda garantida.' },
   { q: 'A projeção considera a valorização das ações?', a: 'Não, e isso é proposital. A projeção aplica apenas o reinvestimento dos dividendos, usando a taxa mensal equivalente ao DY anual sobre o patrimônio acumulado mais os aportes. O preço da cota entra como constante. Projetar valorização transformaria a simulação em promessa de rendimento, e preço de ação não é previsível. O resultado é conservador de propósito: uma carteira de boas pagadoras tende a somar valorização a esse número no mundo real, mas também pode sofrer cortes de dividendo que a conta não antecipa.' },
   { q: 'Qual é um bom Dividend Yield?', a: 'Para ações: 4-8% é considerado bom no Brasil. Menos de 3% é baixo (típico de empresas growth). Acima de 10% levanta suspeitas, pode ser ação em forte queda ou dividendo extraordinário não recorrente. Para FIIs: 8-12% é a média histórica. FIIs de papel pagam mais (9-13%) que FIIs de tijolo (8-12%). Acima de 13% num FII, investigue se é sustentável (vacância alta, distribuição de receita não recorrente).' },
   { q: 'DY alto é sempre melhor?', a: 'Não. DY muito alto pode indicar três armadilhas: 1) Preço da ação caiu muito por algum problema na empresa (DY virou alto matematicamente, mas o ativo está em crise); 2) Dividendo extraordinário pontual que não vai se repetir (venda de ativo, distribuição de reserva); 3) Payout insustentável, empresa distribui mais do que deveria e vai cortar dividendo no próximo ciclo. Sempre verifique payout ratio, lucro recorrente e dívida líquida antes de comprar por DY alto.' },
@@ -236,6 +258,39 @@ definePageMeta({ azul: true })
             <NuCartaoLink :to="s.to" :titulo="s.label" :texto="s.sub" tamanho="p" />
           </li>
         </ul>
+      </CalcBand>
+      <!-- ============ Quanto investir para receber R$ X por mês (08/12/2026):
+           a conta inversa à vista, depois da conta e dos cenários e antes das
+           sanfonas de texto longo. O porquê está no bloco metaRenda do script. ============ -->
+      <CalcBand id="quanto-investir-renda" secao title="Quanto investir para receber R$ 1.000 por mês de dividendos">
+        <template #dek>
+          <p>Divida a renda que você quer por ano pelo dividend yield (DY) que espera. Para receber R$ 1.000 por mês com DY de 8% ao ano, você precisa de R$ 12.000 ÷ 0,08 = <strong>R$ 150.000</strong> investidos. Quanto menor o DY, maior o patrimônio para a mesma renda.</p>
+        </template>
+        <div class="dy__band-body">
+          <div class="dy__prose">
+            <p><strong>Patrimônio = (Renda mensal × 12) ÷ DY anual</strong>, com o DY em decimal (8% = 0,08). A tabela faz a conta para quatro rendas e quatro DYs.</p>
+          </div>
+          <div class="dy__meta-tabela">
+            <CalcTableCard alinhar-numeros
+              :columns="['Renda por mês', 'DY de 6%', 'DY de 8%', 'DY de 10%', 'DY de 12%']"
+              :rows="metaRendaRows"
+              note="Patrimônio necessário, em reais, antes de imposto. Conta: renda mensal × 12 ÷ DY."
+            />
+          </div>
+          <div class="dy__prose dy__prose--mt">
+            <p>O que a conta não diz:</p>
+            <ul class="dy__list">
+              <li><strong>DY passado não garante o futuro.</strong> Ele mostra o que um ativo pagou nos últimos 12 meses; os próximos 12 podem pagar mais, menos ou nada.</li>
+              <li><strong>Dividendo oscila e pode ser cortado.</strong> A empresa decide quanto distribui conforme o lucro de cada ano, e um corte reduz a renda sem aviso.</li>
+              <li><strong>A conta é bruta.</strong> O JCP chega com 17,5% de IR retido na fonte: se a renda viesse toda em JCP, R$ 1.000 líquidos por mês a 8% pediriam R$ 181.818, e não R$ 150.000. Dividendo de ações tem 10% retido sobre o total do mês quando a mesma empresa paga mais de R$ 50 mil por mês à mesma pessoa.</li>
+              <li><strong>A média mensal não é o depósito do mês.</strong> A conta divide a renda do ano por 12; ações costumam pagar algumas vezes por ano.</li>
+            </ul>
+            <p>No modo <strong>Quanto preciso</strong> da calculadora, você põe a renda, o DY, quanto já tem investido e quanto guarda por mês, e a conta mostra o patrimônio que falta e em quanto tempo você chega lá, com os dividendos reinvestidos.</p>
+          </div>
+          <div class="dy__meta-acao">
+            <NuBotaoSeta :to="metaRendaLink" variante="contorno" tamanho="m">Fazer a conta com os seus números</NuBotaoSeta>
+          </div>
+        </div>
       </CalcBand>
       <div class="cpa-sanfonas csf-lista">
       <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
@@ -452,6 +507,10 @@ definePageMeta({ azul: true })
 .dy__list { margin: 8px 0 0; padding-left: 18px; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.65; }
 .dy__list strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 .dy__ex-card .dy__list + .dy__result-box { margin-top: 16px; }
+/* quanto investir para receber R$ X por mês (08/12/2026): a tabela e o botão na régua da seção */
+.dy__meta-tabela { margin-top: 18px; }
+.dy__prose .dy__list { margin: 0 0 16px; font-size: var(--nu-fs-md); }
+.dy__meta-acao { margin-top: 22px; }
 .calc-pe-linha { display: block; }
 .calc-pe-linha + .calc-pe-linha { margin-top: 4px; }
 .calc-pe-linha--forte { color: var(--nu-gray-3); font-weight: var(--nu-w-medio); }
