@@ -107,7 +107,7 @@ const PERGUNTAS = [
 ]
 
 usePageSeo({
-  title: 'Assinatura',
+  title: 'Assinatura: carteira dos seus bancos pelo Open Finance',
   description: 'Sua carteira de qualquer banco pelo Open Finance, testada em 2.000 cenários, com a IA que responde com os seus números. Só leitura, regulado pelo Banco Central.',
   path: '/assinar',
 })
