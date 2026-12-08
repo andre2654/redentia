@@ -268,6 +268,18 @@ const ativosTxt = computed(() => {
   if (t.length <= 1) return t[0] ?? ''
   return `${t.slice(0, -1).join(', ')} e ${t[t.length - 1]}`
 })
+// o que a conta faz, em texto: vai no lugar do resultado enquanto o histórico não chega
+// (e no HTML do servidor). Só os valores da frase, nenhum número saído da conta.
+const comoContaTxt = computed(() => {
+  const proventos = reinvestDividends.value ? ', e os proventos pagos no período compram mais' : ', e os proventos ficam fora da conta'
+  const divide = portfolioAssets.value.length > 1 ? ' O dinheiro se divide igualmente entre os ativos.' : ''
+  const partes = [
+    Number(initialInvestment.value) > 0 ? `${brl(initialInvestment.value)} no começo` : '',
+    Number(monthlyInvestment.value) > 0 ? `${brl(monthlyInvestment.value)} a cada mês` : '',
+  ].filter(Boolean)
+  const quanto = partes.length ? ` com ${partes.join(' e ')}` : ''
+  return `A conta compra ${ativosTxt.value}${quanto}, pelos preços do histórico da B3${proventos}.${divide}`
+})
 
 const numero = computed(() => {
   const c = pronto.value
@@ -413,12 +425,15 @@ const sugestoesDoAzul = [
         <p class="cas__erro-texto">Não deu para ler o histórico de {{ calculo.falhos.join(', ') }} agora.</p>
         <button type="button" class="cas__de-novo" @click="carregar">Tentar de novo</button>
       </div>
-      <!-- carregando: o esqueleto no tamanho do resultado (número, selo e a linha que explica), sem pulo quando ele chega -->
+      <!-- carregando: o esqueleto no tamanho do resultado (número, selo e a linha que explica), sem pulo quando ele chega.
+           É também o que o HTML do servidor entrega (o histórico só é lido no navegador, em carregar()),
+           então a linha diz o que a conta faz, e não "Lendo…". Sem número de retorno aqui: a conta
+           ainda soma provento duas vezes na parte ajustada da série longa (revisão de SEO, 08/12/2026). -->
       <div v-else class="cas__lendo" aria-busy="true">
         <p class="cas__lendo-legenda">Hoje você teria</p>
         <NuSkeleton class="cas__esq-numero" width="min(320px, 80%)" height="clamp(46px, 5.2vw, 68px)" radius="tile" />
         <NuSkeleton class="cas__esq-selo" width="190px" height="28px" radius="var(--nu-r-tag)" />
-        <p class="cas__lendo-texto"><span class="cas__pulso" aria-hidden="true" /> Lendo o histórico de {{ ativosTxt }} na B3…</p>
+        <p class="cas__lendo-texto"><span class="cas__pulso" aria-hidden="true" /> {{ comoContaTxt }}</p>
         <NuSkeleton class="cas__esq-linha" width="min(360px, 70%)" height="12px" radius="chip" />
       </div>
       </Transition>
