@@ -76,6 +76,7 @@ async function main() {
 
   const pages = await jiti.import('../server/utils/site-pages.ts')
   const xml = await jiti.import('../server/utils/sitemap-xml.ts')
+  const cache = await jiti.import('../server/utils/sitemap-cache.ts')
   const anterior = await anteriorDoArquivo(jiti)
   const tipos = [...xml.SITEMAP_ORDEM, xml.SITEMAP_INDICE]
   console.log('gerando sitemaps (quanto rende lê o histórico, cerca de 2 min)...')
@@ -103,9 +104,23 @@ async function main() {
     }
     console.log(`sitemap ${tipo}: ${lista.length} urls em ${((Date.now() - t0) / 1000).toFixed(1)}s`)
   }
-  if (todosCompletos) {
-    const entradas = xml.entradasDoIndice(ORIGIN, sections)
-    sementes[xml.SITEMAP_INDICE] = {
+  if (!todosCompletos) console.warn('sitemap: grupo incompleto fica com a cópia anterior; o índice usa essa cópia')
+
+  const junto = { ...anterior, ...sementes }
+  // O índice sai do XML que cada arquivo vai servir (a cópia nova ou a
+  // anterior, com a poda e a allowlist aplicadas), não da lista de páginas.
+  // Assim a data de cada entrada é a do arquivo que a borda entrega, mesmo
+  // quando um grupo não fechou nesta geração.
+  const servidos = {}
+  for (const tipo of xml.SITEMAP_ORDEM) {
+    const item = junto[tipo]
+    if (!temCopia(junto, tipo)) continue
+    servidos[tipo] = cache.xmlServido(cache.xmlNaOrigem(item.xml, item.origin || ORIGIN, ORIGIN))
+  }
+  const entradas = xml.entradasDosArquivos(ORIGIN, servidos)
+  // Sem nenhum urlset novo, o índice anterior fica (descreve a mesma semente).
+  if (entradas.length > 0 && Object.keys(sementes).length > 0) {
+    junto[xml.SITEMAP_INDICE] = sementes[xml.SITEMAP_INDICE] = {
       xml: xml.sitemapIndexXml(entradas),
       storedAt,
       origin: ORIGIN,
@@ -113,10 +128,8 @@ async function main() {
     }
     console.log(`sitemap índice: ${entradas.length} arquivos em ${((Date.now() - t0) / 1000).toFixed(1)}s`)
   } else {
-    console.warn('sitemap índice: geração incompleta; arquivo anterior fica')
+    console.warn('sitemap índice: nenhum arquivo com URL; arquivo anterior fica')
   }
-
-  const junto = { ...anterior, ...sementes }
   const faltam = tipos.filter((tipo) => !temCopia(junto, tipo))
   if (faltam.length) {
     console.error(`semente sem: ${faltam.join(', ')}`)

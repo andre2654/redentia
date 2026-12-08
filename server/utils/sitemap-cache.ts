@@ -1,4 +1,5 @@
 import { precoTetoNoSitemap } from './preco-teto-sitemap.ts'
+import { semFamiliasPodadas } from './sitemap-poda.ts'
 
 /**
  * Cache da resposta XML de /sitemap.xml e de cada /sitemaps/{tipo}.xml.
@@ -82,6 +83,15 @@ export function semPrecoTetoPorTicker(xml: string): string {
   )
 }
 
+/**
+ * O XML como sai para o leitor: sem o preço teto fora da allowlist e sem as
+ * famílias podadas (sitemap-poda.ts). Vale para a cópia do cache, a semente
+ * e o fallback da borda.
+ */
+export function xmlServido(xml: string): string {
+  return semFamiliasPodadas(semPrecoTetoPorTicker(xml))
+}
+
 export interface OpcoesSitemapCache {
   agora: number
   origin: string
@@ -99,7 +109,7 @@ function respostaPronta(
   renovacao: Promise<void> | null,
 ): ResultadoSitemap {
   return {
-    xml: semPrecoTetoPorTicker(xmlNaOrigem(copia.xml, copia.origin, origin)),
+    xml: xmlServido(xmlNaOrigem(copia.xml, copia.origin, origin)),
     contentType: SITEMAP_CONTENT_TYPE,
     cacheControl: SITEMAP_CACHE_CONTROL,
     renovacao,
@@ -165,7 +175,7 @@ export async function resolverSitemapEmCache(opts: OpcoesSitemapCache): Promise<
 
   if (!corrida.timeout && corrida.r.ok && xmlPareceSitemap(corrida.r.c.xml)) {
     return {
-      xml: semPrecoTetoPorTicker(xmlNaOrigem(corrida.r.c.xml, corrida.r.c.origin || opts.origin, opts.origin)),
+      xml: xmlServido(xmlNaOrigem(corrida.r.c.xml, corrida.r.c.origin || opts.origin, opts.origin)),
       contentType: SITEMAP_CONTENT_TYPE,
       cacheControl: SITEMAP_CACHE_CONTROL_PRIVADO,
       renovacao: null,
