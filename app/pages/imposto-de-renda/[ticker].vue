@@ -184,11 +184,12 @@ if (data.value) {
   gap: 16px; margin-top: clamp(28px, 3vw, 40px); max-width: 1080px; margin-left: auto; margin-right: auto;
 }
 .ir-t__link {
-  background: var(--nu-card); border-radius: var(--nu-r-panel); padding: 24px; box-shadow: var(--nu-shadow-quente);
+  /* repasse da identidade (07/12/2026): o cartão branco pequeno do canvas */
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-p); padding: 20px 22px; box-shadow: var(--nu-cartao-sombra);
   display: flex; flex-direction: column; gap: 8px; min-width: 0;
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
-.ir-t__link--white { background: var(--nu-white); box-shadow: var(--nu-shadow-branco); }
+.ir-t__link--white { background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
 .ir-t__link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
 .ir-t__link:hover h3 { color: var(--nu-blue-text); }
 .ir-t__link:active { transform: scale(.995); }

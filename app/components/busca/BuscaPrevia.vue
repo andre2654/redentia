@@ -73,8 +73,8 @@ const tk = computed(() => {
       >
         <defs>
           <linearGradient :id="`${gid}-a`" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#2563EB" stop-opacity=".16" />
-            <stop offset="1" stop-color="#2563EB" stop-opacity="0" />
+            <stop offset="0" style="stop-color: var(--nu-blue)" stop-opacity=".16" />
+            <stop offset="1" style="stop-color: var(--nu-blue)" stop-opacity="0" />
           </linearGradient>
         </defs>
         <path :d="p.linha.area" :fill="`url(#${gid}-a)`" />

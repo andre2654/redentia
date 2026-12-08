@@ -267,7 +267,7 @@ function simular() {
   <section class="vrd" :class="{ 'vrd--foco': emFoco, 'vrd--palco': noPalco }" aria-labelledby="vrd-titulo" data-clarity-mask="true">
     <!-- a pergunta, a frase e a linha de apoio entram juntas ao rolar, em cascata (v-revelar) -->
     <div v-revelar="{ alvo: 'filhos' }" class="vrd__cab">
-    <NuEyebrow class="vrd__eyebrow">Renda</NuEyebrow>
+    <NuEyebrow class="vrd__eyebrow">Proventos</NuEyebrow>
     <h2 id="vrd-titulo" class="vrd__frase"><FraseDestaque :texto="frase" /></h2>
     <p v-if="cob != null" class="vrd__sub">
       Em {{ r.mesFechado }} caíram {{ mask(brl0(r.caiu)) }} na sua conta, e você gasta uns {{ mask(brl0(r.gastoMedio!)) }} por mês.
@@ -354,16 +354,16 @@ function simular() {
             </li>
           </ul>
           <p v-else-if="mesSel.porClasse" class="vrd__prox">FIIs {{ mask(brl0(mesSel.porClasse.fii)) }} · Ações {{ mask(brl0(mesSel.porClasse.acoes)) }}</p>
-          <NuLinkSeta tom="claro" seta="voltar" class="vrd__ver--volta" @click="mesFixo = null">Voltar para {{ mesMarcado }}</NuLinkSeta>
+          <NuLinkSeta seta="voltar" class="vrd__ver--volta" @click="mesFixo = null">Voltar para {{ mesMarcado }}</NuLinkSeta>
         </template>
         <template v-else>
 
-        <h3 class="vrd__h3 vrd__h3--2">Em {{ mesMarcado }}, já marcados</h3>
+        <h3 class="vrd__h3 vrd__h3--2">Proventos marcados para {{ mesMarcado }}</h3>
         <!-- o total do mês em número-herói (a mesma soma da barra "a cair" e da linha Total): o painel azul da marca -->
-        <p v-if="futuro != null" class="vrd__marc-total"><b>{{ mask(brl0(marcadosTotal)) }}</b> a cair</p>
+        <p v-if="futuro != null" class="vrd__marc-total"><b>{{ mask(brl0(marcadosTotal)) }}</b> a receber</p>
         <p v-if="futuro != null && proximo && !verMarcados" class="vrd__prox">
           Próximo: <b>{{ fmtDia(proximo.data) }}</b>, {{ mask(brl0(proximo.valor)) }} de {{ proximo.tickers.join(' e ') }}.
-          <NuLinkSeta v-if="r.marcados.length > 1" tom="claro" class="vrd__ver" @click="verMarcados = true">Ver os {{ r.marcados.length }}</NuLinkSeta>
+          <NuLinkSeta v-if="r.marcados.length > 1" class="vrd__ver" @click="verMarcados = true">Ver os {{ r.marcados.length }}</NuLinkSeta>
         </p>
         <ul v-if="futuro == null || verMarcados" class="vrd__agenda">
           <li v-for="m in r.marcados" :key="m.data">
@@ -373,6 +373,8 @@ function simular() {
           </li>
           <li v-if="futuro == null" class="vrd__ag-total"><span /><span>Total</span><span class="vrd__ag-v">{{ mask(brl0(marcadosTotal)) }}</span></li>
         </ul>
+        <!-- o que traz a pessoa de volta no dia do pagamento: os avisos (o e-mail e o WhatsApp moram em /avisos) -->
+        <NuLinkSeta v-if="r.marcados.length" to="/avisos" class="vrd__avisar">Escolher os avisos de proventos</NuLinkSeta>
         </template>
         </div>
       </div>
@@ -452,22 +454,20 @@ function simular() {
 .vrd__convite-t { margin: 0; max-width: 60ch; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); line-height: 1.45; }
 
 .vrd__grade { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px clamp(32px, 5vw, 80px); margin-top: clamp(40px, 5vw, 64px); max-width: 1240px; }
-.vrd__h3 { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); }
+.vrd__h3 { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-cartao, 17px); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
 .vrd__h3--2 { margin-top: 0; }
-/* as duas partes vestidas (11/11): o mês a mês no cartão quente; o que já está marcado, no painel cobalto da marca */
-.vrd__parte { padding: clamp(20px, 2.6vw, 30px); border-radius: var(--nu-r-card); }
-.vrd__parte--meses { background: var(--nu-band); box-shadow: var(--nu-shadow-quente); }
-.vrd__parte--marcados { margin-top: clamp(14px, 1.6vw, 20px); background: var(--nu-grad-cobalto); color: var(--nu-white); }
-.vrd__parte--marcados .vrd__h3 { color: var(--nu-white); font-size: 15px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; line-height: 1.4; }
-.vrd__marc-total { margin: 14px 0 0; color: var(--nu-blue-on-blue); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
-.vrd__marc-total b { margin-right: 6px; color: var(--nu-white); font-size: clamp(46px, 5.2vw, 68px); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1; }
-.vrd__parte--marcados { position: relative; overflow: hidden; }
-.vrd__parte--marcados .vrd__prox { margin-top: 18px; padding: 16px 18px; border-radius: var(--nu-r-tile); background: var(--nu-white-14); color: var(--nu-blue-on-blue); font-size: var(--nu-fs-md); }
-.vrd__parte--marcados .vrd__prox b { color: var(--nu-white); font-weight: var(--nu-w-forte); }
-.vrd__parte--marcados .vrd__agenda li { border-top-color: var(--nu-white-18); }
-.vrd__parte--marcados :is(.vrd__ag-t, .vrd__ag-v) { color: var(--nu-white); }
-.vrd__parte--marcados :is(.vrd__ag-d, .vrd__ag-total) { color: var(--nu-blue-on-blue-2); }
-.vrd__parte--marcados .vrd__k--acoes { background: var(--nu-white); }
+/* as duas partes no cartão branco do canvas (07/12/2026, identidade-nova.md): o que está a receber vem
+   PRIMEIRO (a pergunta "quanto vou receber e quando"), o mês a mês depois. Antes era o cobalto da marca. */
+.vrd__col:not(.vrd__futuro) { display: flex; flex-direction: column; }
+.vrd__parte { padding: clamp(20px, 2.6vw, 28px) clamp(20px, 2.6vw, 30px); border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
+.vrd__parte--meses { margin-top: 12px; }
+.vrd__parte--marcados { order: -1; position: relative; color: var(--nu-ink); }
+.vrd__marc-total { margin: 12px 0 0; color: var(--nu-gray); font-size: 17px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
+.vrd__marc-total b { margin-right: 6px; color: var(--nu-ink); font-size: clamp(36px, 4vw, 48px); font-weight: var(--nu-w-display); letter-spacing: -0.035em; line-height: 1; }
+.vrd__parte--marcados .vrd__prox { margin-top: 16px; padding: 14px 16px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); color: var(--nu-gray-3); font-size: 15px; }
+.vrd__parte--marcados .vrd__prox b { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
+.vrd__parte--marcados .vrd__agenda li { border-top-color: var(--nu-cartao-fio); }
+.vrd__avisar { margin-top: 14px; }
 .vrd__meses { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; list-style: none; margin: 16px 0 0; padding: 0; height: 150px; container-type: inline-size; }
 /* o rótulo de cada mês numa linha só: quebrado em duas, ele invadia o vizinho */
 .vrd__mes-v, .vrd__mes-n { white-space: nowrap; }
@@ -602,10 +602,11 @@ function simular() {
 .vrd__grade--lado { grid-template-columns: minmax(0, 1fr); max-width: 1240px; }
 .vrd__grade--lado .vrd__col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(14px, 1.6vw, 20px); align-items: stretch; }
 .vrd__grade--lado .vrd__parte--marcados { margin-top: 0; }
+.vrd__grade--lado .vrd__parte--meses { margin-top: 0; }
 @media (max-width: 960px) {
   .vrd__grade { grid-template-columns: minmax(0, 1fr); }
   .vrd__grade--lado .vrd__col { display: block; }
-  .vrd__grade--lado .vrd__parte--marcados { margin-top: clamp(14px, 1.6vw, 20px); }
+  .vrd__grade--lado .vrd__parte--meses { margin-top: 12px; }
 }
 @media (max-width: 480px) {
   .vrd__graf { margin-right: 46px; }

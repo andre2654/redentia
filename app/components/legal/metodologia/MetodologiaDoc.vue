@@ -84,10 +84,10 @@ const isTable = (b: MetBlock): b is MetTable => b.kind === 'table'
 /* espelha a casca do shared legal/LegalDoc.vue: o creme da página + coluna 820px */
 .met-doc {
   background: var(--nu-page);
-  padding: clamp(44px, 6vw, 76px) var(--nu-coluna) clamp(72px, 8vw, 128px);
+  padding: clamp(32px, 4.4vw, 56px) var(--nu-coluna) var(--nu-respiro-secao);
   animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) var(--nu-passo-cascata) both;
 }
-.met-doc__cols { display: flex; gap: clamp(40px, 5vw, 88px); align-items: flex-start; }
+.met-doc__cols { display: flex; gap: clamp(40px, 5vw, 72px); align-items: flex-start; }
 .met-doc__cols--toc { justify-content: flex-start; }
 /* documento de leitura: coluna de ~720px (a tabela e o box usam a mesma) */
 .met-doc__article { flex: 1; min-width: 0; max-width: 720px; }
@@ -97,16 +97,16 @@ const isTable = (b: MetBlock): b is MetTable => b.kind === 'table'
 
 .met-doc__h2 {
   margin: clamp(40px, 4.5vw, 56px) 0 0; color: var(--nu-ink);
-  font-size: clamp(26px, 2.6vw, 32px); font-weight: var(--nu-w-forte);
-  letter-spacing: var(--nu-ls-titulo); line-height: 1.12; text-wrap: balance;
-  scroll-margin-top: calc(var(--nuh-h, 72px) + 64px);
+  font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display);
+  letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance;
+  scroll-margin-top: 32px;
 }
 .met-doc__h2--first { margin-top: 0; }
 
-/* tabela de atualização (§5): cartão branco, cabeçalho em caixa alta, fios de 1,5px */
+/* tabela de atualização (§5): a tabela calma do canvas no cartão branco */
 .met-doc__tablewrap {
   margin: 22px 0 0; overflow-x: auto; background: var(--nu-white);
-  border-radius: var(--nu-r-panel); box-shadow: var(--nu-shadow-quente);
+  border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra);
 }
 .met-doc__table {
   width: 100%; border-collapse: collapse; font-size: var(--nu-fs-md);
@@ -114,13 +114,14 @@ const isTable = (b: MetBlock): b is MetTable => b.kind === 'table'
 }
 .met-doc__table th,
 .met-doc__table td {
-  padding: 14px 18px; text-align: left; vertical-align: top;
-  border-bottom: 1px solid var(--nu-line-2);
+  padding: 16px 20px; text-align: left; vertical-align: top;
+  border-bottom: 1px solid var(--nu-cartao-fio);
 }
 .met-doc__table tbody tr:last-child td { border-bottom: 0; }
 .met-doc__table th {
-  color: var(--nu-gray); font-weight: var(--nu-w-medio); font-size: var(--nu-fs-xs);
-  letter-spacing: var(--nu-ls-caixa); text-transform: uppercase;
+  height: 44px; padding-top: 12px; padding-bottom: 12px; vertical-align: middle;
+  background: var(--nu-tabela-cabeca); border-bottom-color: var(--nu-painel-fio);
+  color: var(--nu-gray); font-weight: var(--nu-w-medio); font-size: 13px;
 }
 .met-doc__table td {
   color: var(--nu-gray-3); font-weight: var(--nu-w-texto); line-height: 1.55;
@@ -128,12 +129,11 @@ const isTable = (b: MetBlock): b is MetTable => b.kind === 'table'
 }
 .met-doc__table td:first-child { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 
-/* box de disclaimer educacional (§7): faixa quente com o fio cobalto */
+/* box de disclaimer educacional (§7): o painel creme do canvas */
 .met-doc__callout {
-  margin-top: 20px; padding: clamp(20px, 2.6vw, 28px);
-  border-left: 3px solid var(--nu-blue);
-  background: var(--nu-band);
-  border-radius: 0 var(--nu-r-panel) var(--nu-r-panel) 0;
+  margin-top: 20px; padding: clamp(20px, 2.6vw, 24px);
+  background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
+  border-radius: var(--nu-r-cartao-p);
 }
 .met-doc__callout :deep(.lgb__p:first-child) { margin-top: 0; }
 

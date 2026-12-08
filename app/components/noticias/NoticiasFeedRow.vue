@@ -52,10 +52,10 @@ defineProps<{ item: NoticiasItem; naCarteira: boolean; destaque?: boolean }>()
 /* ——— a linha da lista: muito ar, um fio de 1px entre uma e outra ——— */
 .nfr {
   display: grid; grid-template-columns: clamp(180px, 19vw, 240px) minmax(0, 1fr); column-gap: clamp(24px, 3vw, 40px);
-  align-items: start; padding: clamp(32px, 3.4vw, 48px) 0; border-top: 1px solid var(--nu-line-2);
+  align-items: start; padding: clamp(32px, 3.4vw, 48px) 0; border-top: 1px solid var(--nu-painel-fio);
 }
 /* sizing/radius do slot de imagem; miolo (img/fallback) = NuNewsImage */
-.nfr__media { aspect-ratio: 3 / 2; border-radius: var(--nu-r-tile); overflow: hidden; }
+.nfr__media { aspect-ratio: 3 / 2; border-radius: var(--nu-r-cartao-p); overflow: hidden; }
 .nfr__media :deep(.nni__msg) { font-size: 12px; }
 .nfr__content { min-width: 0; max-width: 760px; }
 /* a fonte e a data: discretas, em caixa baixa */
@@ -71,7 +71,7 @@ defineProps<{ item: NoticiasItem; naCarteira: boolean; destaque?: boolean }>()
   -webkit-tap-highlight-color: transparent;
 }
 .nfr__title-t {
-  font-size: clamp(20px, 1.8vw, 24px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.25; text-wrap: pretty;
+  font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; text-wrap: pretty;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
   transition: color var(--nu-dur-media) var(--nu-ease-cor);
 }
@@ -89,19 +89,19 @@ a.nfr__title:focus-visible { outline-offset: 4px; border-radius: 6px; }
 /* a leitura da IA: uma nota com o fio à esquerda, não uma caixa em cada linha */
 .nfr .nfr__take {
   margin-top: 16px; padding: 2px 0 2px 16px; border-radius: 0;
-  background: none; box-shadow: inset 1px 0 0 var(--nu-line);
+  background: none; box-shadow: inset 2px 0 0 var(--nu-painel-fio);
 }
 .nfr .nfr__take :deep(.nat__body) { margin-top: 8px; line-height: 1.6; }
 .nfr__chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
 
 /* ——— a primeira: destaque, com a imagem larga ao lado ——— */
 .nfr--destaque { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: clamp(24px, 3.5vw, 56px); align-items: center; border-top: 0; padding-top: 0; padding-bottom: clamp(40px, 4vw, 56px); }
-.nfr--destaque .nfr__media { aspect-ratio: auto; min-height: clamp(240px, 26vw, 360px); border-radius: var(--nu-r-card); }
+.nfr--destaque .nfr__media { aspect-ratio: auto; min-height: clamp(240px, 26vw, 360px); border-radius: var(--nu-r-cartao-g); }
 .nfr--destaque .nfr__media :deep(img) { transition: transform var(--nu-dur-lenta) var(--nu-ease-saida); }
 .nfr--destaque:hover .nfr__media :deep(img) { transform: scale(1.02); }
 .nfr--destaque .nfr__media :deep(.nni__msg) { font-size: var(--nu-fs-dense); }
 .nfr--destaque .nfr__title { margin-top: 16px; }
-.nfr--destaque .nfr__title-t { font-size: var(--nu-fs-h3); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-titulo); line-height: 1.08; -webkit-line-clamp: 4; }
+.nfr--destaque .nfr__title-t { font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; -webkit-line-clamp: 4; }
 .nfr--destaque a.nfr__title { padding-right: 32px; }
 .nfr--destaque .nfr__fora { top: 8px; }
 .nfr--destaque .nfr__take { margin-top: 24px; }
@@ -113,7 +113,7 @@ a.nfr__title:focus-visible { outline-offset: 4px; border-radius: 6px; }
   .nfr__content { display: contents; }
   .nfr__meta { grid-column: 1; grid-row: 1; align-self: end; }
   .nfr__title { grid-column: 1; grid-row: 2; margin-top: 8px; }
-  .nfr__title-t { font-size: 19px; -webkit-line-clamp: 4; }
+  .nfr__title-t { font-size: 17px; -webkit-line-clamp: 4; }
   /* no celular não há ponteiro: a seta de "abre fora" sai e o título usa a largura */
   a.nfr__title { padding-right: 0; }
   .nfr__fora { display: none; }
@@ -123,12 +123,12 @@ a.nfr__title:focus-visible { outline-offset: 4px; border-radius: 6px; }
   .nfr__take, .nfr__chips { grid-column: 1 / -1; }
   /* o destaque empilha: a imagem em cima, larga */
   .nfr--destaque { grid-template-columns: minmax(0, 1fr); padding-top: 0; }
-  .nfr--destaque .nfr__media { grid-column: 1; grid-row: 1; aspect-ratio: 16 / 9; min-height: 0; border-radius: var(--nu-r-panel); margin-bottom: 20px; }
+  .nfr--destaque .nfr__media { grid-column: 1; grid-row: 1; aspect-ratio: 16 / 9; min-height: 0; border-radius: var(--nu-r-cartao-g); margin-bottom: 20px; }
   .nfr--destaque .nfr__media :deep(.nni__msg) { display: block; }
   .nfr--destaque .nfr__media :deep(.nni__logo) { max-width: 46%; }
   .nfr--destaque .nfr__meta { grid-row: 2; }
   .nfr--destaque .nfr__title { grid-row: 3; }
-  .nfr--destaque .nfr__title-t { font-size: clamp(24px, 6.6vw, 30px); }
+  .nfr--destaque .nfr__title-t { font-size: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .nfr__title-t, .nfr__fora, .nfr--destaque .nfr__media :deep(img) { transition: none; }

@@ -18,18 +18,19 @@ const tag = computed(() => (props.to ? resolveComponent('NuxtLink') : 'button'))
 
 <style scoped>
 .napc {
-  display: block; width: 100%; border: 0; text-align: left; font-family: inherit; cursor: pointer; background: var(--nu-card); border-radius: var(--nu-r-panel);
-  padding: 20px; box-shadow: var(--nu-shadow-quente);
+  display: block; width: 100%; border: 0; text-align: left; font-family: inherit; cursor: pointer; background: var(--nu-white); border-radius: var(--nu-r-cartao-p);
+  padding: 20px; box-shadow: var(--nu-cartao-sombra);
   transition: transform .25s var(--nu-ease-saida), box-shadow .25s var(--nu-ease-saida);
 }
 .napc:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+.napc:active { transform: scale(.99); }
+.napc:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
 .napc__kicker {
-  display: flex; align-items: center; gap: 8px; color: var(--nu-ink); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio);
-  letter-spacing: 0.16em; text-transform: uppercase;
+  display: flex; align-items: center; gap: 8px; color: var(--nu-blue-text); font-size: 13px; font-weight: var(--nu-w-medio);
 }
 .napc__text {
-  display: block; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio);
-  line-height: 1.4; margin-top: 10px;
+  display: block; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio);
+  line-height: 1.45; margin-top: 8px;
 }
 .napc__seta { display: block; margin-top: 12px; color: var(--nu-blue); transition: transform .25s var(--nu-ease-saida); }
 .napc:hover .napc__seta { transform: translateX(3px); }

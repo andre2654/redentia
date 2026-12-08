@@ -52,10 +52,10 @@ const tocItems = computed(() =>
 /* o documento sobre o creme da página (não existe faixa branca de ponta a ponta) */
 .lgd {
   background: var(--nu-page);
-  padding: clamp(44px, 6vw, 76px) var(--nu-coluna) clamp(72px, 8vw, 128px);
+  padding: clamp(32px, 4.4vw, 56px) var(--nu-coluna) var(--nu-respiro-secao);
   animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) var(--nu-passo-cascata) both;
 }
-.lgd__cols { display: flex; gap: clamp(40px, 5vw, 88px); align-items: flex-start; }
+.lgd__cols { display: flex; gap: clamp(40px, 5vw, 72px); align-items: flex-start; }
 .lgd__cols--toc { justify-content: flex-start; }
 /* documento de leitura: coluna de ~720px */
 .lgd__article { flex: 1; min-width: 0; max-width: 720px; }
@@ -66,10 +66,10 @@ const tocItems = computed(() =>
 
 .lgd__h2 {
   margin: clamp(40px, 4.5vw, 56px) 0 0; color: var(--nu-ink);
-  font-size: clamp(26px, 2.6vw, 32px); font-weight: var(--nu-w-forte);
-  letter-spacing: var(--nu-ls-titulo); line-height: 1.12; text-wrap: balance;
-  /* o topo e a régua do mercado grudam (~100px): a âncora para abaixo deles */
-  scroll-margin-top: calc(var(--nuh-h, 72px) + 64px);
+  font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display);
+  letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance;
+  /* nada gruda no topo da moldura nova: a âncora para com folga */
+  scroll-margin-top: 32px;
 }
 .lgd__h2--first { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .lgd { animation: none; } }

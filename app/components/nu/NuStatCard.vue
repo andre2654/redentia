@@ -18,10 +18,11 @@ const sobre = useSobreDoContexto()
 </template>
 
 <style scoped>
-.nsc { background: var(--nu-card); border-radius: var(--nu-r-panel); padding: 22px; box-shadow: var(--nu-shadow-quente); }
+/* o cartão pequeno do canvas (.nu-cartao-b--p): número em 500, rótulo cinza */
+.nsc { background: var(--nu-white); border-radius: var(--nu-r-cartao-p); padding: 20px; box-shadow: var(--nu-cartao-sombra); }
 .nsc__value {
-  color: var(--nu-ink); font-size: clamp(26px, 2.4vw, 34px); font-weight: var(--nu-w-forte);
+  color: var(--nu-ink); font-size: clamp(26px, 2.4vw, 32px); font-weight: var(--nu-w-display);
   letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums;
 }
-.nsc__label { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: 600; margin-top: 10px; }
+.nsc__label { color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); line-height: 1.45; margin-top: 10px; }
 </style>

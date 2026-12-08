@@ -139,6 +139,15 @@ async function onEscolha(m: NuChatMsg, t: string) {
   if (!(await enviar(t, junto))) m.escolha = undefined
 }
 
+/* o "Tentar de novo" de uma resposta que falhou: a conversa antiga que não
+   abriu abre de novo; a pergunta que não teve resposta sai de novo, no lugar */
+function onTentar(m: NuChatMsg) {
+  if (streaming.value) return
+  if (m.sessaoQueFalhou) { void abrirSessao(m.sessaoQueFalhou); return }
+  const q = chat.retirarFalha(m.id)
+  if (q) void enviar(q, [])
+}
+
 // a pergunta que chegou pela caixa da página (ou por abrir(q) de qualquer
 // tela). Na /conversa o painel fica fechado e a pergunta sai do mesmo jeito.
 watch([aberto, () => painel.pendente.value, naTelaCheia], ([a, p, cheia]) => {
@@ -217,6 +226,9 @@ function pertoDoFim(): boolean {
 }
 watch(() => messages.value.length, () => rolarAoFim(true))
 watch(() => (ultima.value?.content.length ?? 0) + (ultima.value?.pecas?.length ?? 0), () => { if (pertoDoFim()) rolarAoFim(false) })
+
+// o teclado do celular: a folha fica na área visível e o fio acompanha o fim
+useChatTeclado(() => { if (visivel.value && pertoDoFim()) rolarAoFim(false) })
 
 /* ——— o chip que acabou de entrar ganha o "pop" ——— */
 watch(() => contextos.value.length, (n, antes) => {
@@ -341,7 +353,7 @@ onBeforeUnmount(() => {
             </button>
           </div>
 
-          <ChatFio v-else :login-href="loginHref" @followup="onFollowup" @escolher="onEscolha" />
+          <ChatFio v-else :login-href="loginHref" @followup="onFollowup" @escolher="onEscolha" @tentar="onTentar" />
         </div>
 
         <footer class="cpn__pe">
@@ -447,7 +459,8 @@ onBeforeUnmount(() => {
 .cpn-enter-from, .cpn-leave-to { transform: translateX(24px); opacity: 0; }
 
 @media (max-width: 759px) {
-  .cpn { inset: 0; width: 100%; border-radius: 0; box-shadow: none; }
+  /* a folha de tela cheia, na área visível: com o teclado aberto, a caixa fica logo acima dele (useChatTeclado) */
+  .cpn { inset: auto 0; top: var(--chat-vv-topo, 0px); height: var(--chat-vv-alto, 100dvh); width: 100%; border-radius: 0; box-shadow: none; }
   .cpn__topo { height: calc(56px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); padding-left: 14px; }
   .cpn__cheia { width: 36px; padding: 0; justify-content: center; }
   .cpn__cheia-txt { display: none; }

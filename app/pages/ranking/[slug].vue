@@ -322,7 +322,7 @@ const temSobre = !!copy.answerFirst
                 <span aria-hidden="true" class="rks__sino"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M8 3v4M16 3v4M4 10h16" /></svg></span>
                 Quer saber quando eles pagam?
               </span>
-              <NuxtLink to="/dividendos/agenda" class="rks__agenda">
+              <NuxtLink to="/dividendos/agenda" class="nu-botao nu-botao--p rks__agenda">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M8 3v4M16 3v4M4 10h16" /></svg>
                 Ver a agenda de dividendos
               </NuxtLink>
@@ -359,8 +359,8 @@ const temSobre = !!copy.answerFirst
 
       <!-- ============ o texto de sempre, em sanfonas fechadas ============ -->
       <section class="rks__bloco rks__mais" aria-label="Mais sobre este ranking">
-        <p class="rks__mais-titulo">Mais sobre este ranking</p>
-        <div class="rks__mais-cartao">
+        <p class="nu-secao__titulo rks__mais-titulo">Mais sobre este ranking</p>
+        <div class="rsf-cartao rks__mais-cartao">
           <RankSanfona v-if="temSobre" titulo="Sobre a lista">
             <p>{{ meta.lead }}</p>
             <div v-if="meta.chips.length" class="rks__chips">
@@ -431,20 +431,11 @@ const temSobre = !!copy.answerFirst
 /* o cabeçalho do cartão do DY: a pergunta e a agenda */
 .rks__pergunta { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: var(--nu-w-texto); color: var(--nu-ink); }
 .rks__sino { flex: none; width: 34px; height: 34px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--nu-blue) 10%, var(--nu-white)); color: var(--nu-blue); }
-.rks__agenda {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 18px 0 14px; border-radius: var(--nu-r-pill);
-  background: var(--nu-blue); color: var(--nu-white); font-size: 14.5px; font-weight: var(--nu-w-forte); white-space: nowrap;
-  box-shadow: 0 10px 22px -12px rgba(37, 99, 235, .9), inset 0 1px 0 rgba(255, 255, 255, .2);
-  transition: background-color var(--nu-dur-rapida) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
-}
-.rks__agenda:hover { background: var(--nu-blue-text); }
-.rks__agenda:active { transform: scale(.97); }
-.rks__agenda:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+/* o botão da agenda: o azul da tela (.nu-botao--p), com o calendário antes do rótulo */
+.rks__agenda { flex: none; }
 
 /* "Mais sobre este ranking": as sanfonas num cartão branco */
-.rks__mais-titulo { margin: 0 0 18px; font-size: 26px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.2; color: var(--nu-ink); }
-.rks__mais-cartao { background: var(--nu-white); border-radius: 20px; box-shadow: var(--nu-cartao-sombra); overflow: hidden; }
-.rks__mais-cartao > :first-child { border-top: 0; }
+.rks__mais-titulo { margin-bottom: var(--nu-respiro-titulo); }
 .rks__mais-cartao :deep(.rsf__corpo p) { margin: 0 0 14px; }
 .rks__mais-cartao :deep(.rsf__corpo p:last-child) { margin-bottom: 0; }
 .rks__chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
@@ -474,10 +465,9 @@ const temSobre = !!copy.answerFirst
 @media (max-width: 1023px) {
   .rks__corpo { padding-top: 16px; }
   .rks__bloco { margin-top: 56px; }
-  .rks__mais-titulo { font-size: 22px; margin-bottom: 14px; }
 }
 @media (max-width: 760px) {
-  .rks__agenda { height: 48px; font-size: 15.5px; }
+  .rks__agenda { --nb-h: 44px; }
   .rks__pergunta { font-size: 16.5px; }
   .rks__sino { display: none; }
 }

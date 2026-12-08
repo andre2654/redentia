@@ -8,7 +8,7 @@
 // ele segura a escolha em vez de apagar.
 import type { TesouroRange } from '~/types/tesouro'
 
-const props = defineProps<{ modelValue: TesouroRange; disabled?: boolean }>()
+const props = withDefaults(defineProps<{ modelValue: TesouroRange; disabled?: boolean; tom?: 'claro' | 'escuro' }>(), { disabled: false, tom: 'escuro' })
 const emit = defineEmits<{ 'update:modelValue': [TesouroRange] }>()
 
 const TABS: { valor: TesouroRange; rotulo: string; extenso: string }[] = [
@@ -25,7 +25,7 @@ function select(value: TesouroRange) {
 </script>
 
 <template>
-  <NuTrilho class="trt" :opcoes="TABS" :model-value="modelValue" tom="escuro" tamanho="p" :ocupado="disabled" rotulo="Período do gráfico" @update:model-value="select" />
+  <NuTrilho class="trt" :opcoes="TABS" :model-value="modelValue" :tom="tom" tamanho="p" :ocupado="disabled" rotulo="Período do gráfico" @update:model-value="select" />
 </template>
 
 <style scoped>

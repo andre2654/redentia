@@ -87,6 +87,18 @@ const goSearch = () => clearError({ redirect: '/busca' })
 // 410: quem chegou aqui queria UM ativo, então o convite primário é a lista de
 // ativos vivos (rankings), não a home.
 const goRankings = () => clearError({ redirect: '/rankings' })
+// repasse (07/12/2026): além da ação principal, os atalhos que mais levam a
+// pessoa de volta a algo útil (a busca, as calculadoras, os rankings, os
+// guias), no cartão pequeno do canvas. A busca vem primeiro: quem caiu aqui
+// quase sempre procurava um ativo.
+const ATALHOS = [
+  { para: '/busca', rotulo: 'Buscar um ativo', apoio: 'Ação, FII, ETF ou BDR' },
+  { para: '/calculadoras', rotulo: 'Calculadoras', apoio: 'Preço teto, dividendos, juros' },
+  { para: '/rankings', rotulo: 'Rankings', apoio: 'Dividendos, Graham, Bazin' },
+  { para: '/guias', rotulo: 'Guias', apoio: 'Investir, em português claro' },
+]
+const atalhos = computed(() => ATALHOS.filter((a) => !(isGone.value && a.para === '/rankings')))
+const ir = (para: string) => clearError({ redirect: para })
 </script>
 
 <template>
@@ -126,20 +138,23 @@ const goRankings = () => clearError({ redirect: '/rankings' })
           <circle class="nf__dot" cx="960" cy="390" r="13" />
         </svg>
 
-        <NuEyebrow class="nf__eyebrow">{{ isGone ? 'Ativo deslistado' : isNotFound ? 'Página não encontrada' : 'Erro do nosso lado' }}</NuEyebrow>
+        <p class="nf__eyebrow">{{ isGone ? 'Ativo deslistado' : isNotFound ? 'Página não encontrada' : 'Erro do nosso lado' }}</p>
         <h1 class="nf__title">{{ title }}</h1>
         <p class="nf__dek">{{ dek }}</p>
 
         <div class="nf__actions">
-          <template v-if="isGone">
-            <NuBotaoSeta tamanho="m" @click="goRankings">Ver os rankings da B3</NuBotaoSeta>
-            <NuLinkSeta tom="tinta" class="nf__link" @click="goSearch">Buscar outro ativo</NuLinkSeta>
-          </template>
-          <template v-else>
-            <NuBotaoSeta tamanho="m" @click="goHome">Voltar para o início</NuBotaoSeta>
-            <NuLinkSeta tom="tinta" class="nf__link" @click="goSearch">Buscar um ativo</NuLinkSeta>
-          </template>
+          <NuBotaoSeta v-if="isGone" tamanho="m" @click="goRankings">Ver os rankings da B3</NuBotaoSeta>
+          <NuBotaoSeta v-else tamanho="m" @click="goHome">Voltar para o início</NuBotaoSeta>
         </div>
+
+        <!-- os atalhos: o cartão pequeno do canvas, com a seta simples -->
+        <nav class="nf__atalhos" aria-label="Para onde ir agora">
+          <button v-for="a in atalhos" :key="a.para" type="button" class="nf__atalho" @click="a.para === '/busca' ? goSearch() : ir(a.para)">
+            <span class="nf__atalho-t">{{ isGone && a.para === '/busca' ? 'Buscar outro ativo' : a.rotulo }}</span>
+            <span class="nf__atalho-a">{{ a.apoio }}</span>
+            <svg class="nf__atalho-seta" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7l5 5-5 5" /></svg>
+          </button>
+        </nav>
       </div>
     </section>
   </NuxtLayout>
@@ -211,11 +226,11 @@ const goRankings = () => clearError({ redirect: '/rankings' })
 @keyframes nf-pop { 0% { opacity: 0; transform: scale(0.4); } 100% { opacity: 1; transform: scale(1); } }
 @keyframes nf-ping { 0% { opacity: 0.5; transform: scale(0.5); } 70%, 100% { opacity: 0; transform: scale(2.6); } }
 
-.nf__eyebrow { justify-content: center; margin-bottom: 16px; }
+.nf__eyebrow { margin: 0 0 12px; color: var(--nu-blue-text); font-size: 14px; font-weight: var(--nu-w-medio); }
 .nf__title {
-  font-size: clamp(30px, 5vw, 48px);
+  font-size: clamp(32px, 5vw, 48px);
   font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display);
+  letter-spacing: -0.04em;
   line-height: 1.04;
   color: var(--nu-ink);
   margin: 0 auto;
@@ -240,14 +255,33 @@ const goRankings = () => clearError({ redirect: '/rankings' })
   justify-content: center;
   margin-top: clamp(32px, 4vw, 40px);
 }
-.nf__link { font-size: 16px; }
+/* os atalhos: duas colunas de cartões pequenos (uma no celular) */
+.nf__atalhos {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+  margin-top: clamp(32px, 4vw, 44px); text-align: left;
+}
+.nf__atalho {
+  position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 72px; padding: 16px 44px 16px 20px;
+  border: 0; border-radius: var(--nu-r-cartao-p); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
+  font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
+}
+@media (hover: hover) { .nf__atalho:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); } }
+.nf__atalho:active { transform: scale(.99); }
+.nf__atalho:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.nf__atalho-t { color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; }
+.nf__atalho-a { color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); }
+.nf__atalho-seta { position: absolute; right: 16px; top: 50%; margin-top: -9px; color: var(--nu-blue-text); transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
+.nf__atalho:hover .nf__atalho-seta { transform: translateX(3px); }
 /* mobile: a pílula ocupa a largura (padrão de toque) e o link fica embaixo, no centro */
 @media (max-width: 520px) {
   .nf__actions { flex-direction: column; align-items: center; }
   .nf__actions :deep(.nbs) { display: flex; align-self: stretch; }
+  .nf__atalhos { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   .nf__wrap, .nf__area, .nf__dot, .nf__ping { animation: none; }
+  .nf__atalho, .nf__atalho-seta { transition: none; }
   .nf__line { animation: none; stroke-dashoffset: 0; }
   .nf__area, .nf__dot { opacity: 1; }
 }

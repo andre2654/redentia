@@ -295,14 +295,14 @@ usePageSeo({
   display: flex; gap: 18px; align-items: flex-start;
   margin-top: clamp(40px, 5vw, 60px);
   padding: clamp(22px, 2.8vw, 32px);
-  border-radius: var(--nu-r-card);
-  background: var(--nu-card); box-shadow: var(--nu-shadow-quente);
+  border-radius: var(--nu-r-cartao-g);
+  background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
 }
 .met-author__icon {
   flex-shrink: 0; width: 46px; height: 46px;
   display: flex; align-items: center; justify-content: center;
   border-radius: 50%;
-  background: var(--nu-ink); color: var(--nu-white);
+  background: var(--nu-blue-bg); color: var(--nu-blue-text);
 }
 .met-author__icon svg { width: 22px; height: 22px; }
 .met-author__body p {

@@ -30,11 +30,11 @@ withDefaults(defineProps<{ tipo?: 'vazio' | 'erro'; titulo: string }>(), { tipo:
 .mes {
   display: flex; flex-direction: column; align-items: center; text-align: center;
   padding: clamp(40px, 5vw, 56px) clamp(24px, 4vw, 40px);
-  background: var(--nu-white); border-radius: var(--nu-r-card); box-shadow: var(--nu-shadow-quente);
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra);
 }
 .mes__icone {
   display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
-  background: var(--nu-cream-2); color: var(--nu-ink);
+  background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); color: var(--nu-ink);
 }
 .mes--erro .mes__icone { background: var(--nu-amber-bg); color: var(--nu-amber-text); }
 .mes__icone svg { width: 20px; height: 20px; }

@@ -97,6 +97,10 @@ const VITRINE = ['nubank', 'itau', 'bradesco', 'bb', 'santander', 'inter']
 const bancos = VITRINE.map((s) => INSTITUICOES.find((i) => i.slug === s)).filter((i): i is (typeof INSTITUICOES)[number] => !!i)
 const NOMES_CURTOS: Record<string, string> = { bb: 'BB' }
 const whatsapp = linkDoWhatsapp(undefined, 'Oi! Tenho uma dúvida sobre a assinatura da Aportou.')
+const PERGUNTAS = [
+  { q: 'Quanto custa?', a: `${PRECO_MENSAL} por mês depois dos ${DIAS_GRATIS} dias grátis. Um teste por pessoa.` },
+  { q: 'Como cancelo?', a: 'Em Conta, no portal da assinatura, quando quiser. Cancelou antes do fim do teste, não paga nada.' },
+]
 
 usePageSeo({
   title: 'Assinatura',
@@ -170,16 +174,8 @@ usePageSeo({
 
       <section class="asn__perguntas" aria-labelledby="asn-perguntas">
         <h2 id="asn-perguntas" class="asn__h2">Perguntas</h2>
-        <div class="asn__faq">
-          <details open class="asn__det">
-            <summary class="asn__sum">Quanto custa?<svg class="asn__mais" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></summary>
-            <p class="asn__resp">{{ PRECO_MENSAL }} por mês depois dos {{ DIAS_GRATIS }} dias grátis. Um teste por pessoa.</p>
-          </details>
-          <details class="asn__det">
-            <summary class="asn__sum">Como cancelo?<svg class="asn__mais" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></summary>
-            <p class="asn__resp">Em Conta, no portal da assinatura, quando quiser. Cancelou antes do fim do teste, não paga nada.</p>
-          </details>
-        </div>
+        <!-- o FAQ do canvas (S1Assinar): o cartão branco com o "+" no círculo creme; sem JSON-LD, como antes -->
+        <NuFaqAccordion :items="PERGUNTAS" variant="compact" :schema="false" />
       </section>
     </div>
 
@@ -213,14 +209,14 @@ usePageSeo({
 .asn__oferta {
   position: relative; z-index: 2; width: min(720px, calc(100% - 32px)); margin: -118px auto 0; box-sizing: border-box;
   display: flex; flex-direction: column; gap: 22px; padding: 36px 44px 30px;
-  border-radius: 24px; background: var(--nu-white); box-shadow: var(--nu-shadow-float);
+  border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra-azul);
   animation: asn-entra 800ms var(--nu-ease-saida) 350ms backwards;
 }
 .asn__cancelado { margin: 0; padding: 12px 16px; border-radius: var(--nu-r-tile); background: var(--nu-green-bg); color: var(--nu-green-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
 .asn__preco { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
 .asn__grande { font-size: clamp(40px, 5vw, 56px); line-height: 1; font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); }
 .asn__depois { color: var(--nu-gray); font-size: 19px; font-weight: var(--nu-w-texto); }
-.asn__fio { height: 1px; background: var(--nu-line-2); }
+.asn__fio { height: 1px; background: var(--nu-cartao-fio); }
 .asn__vem { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .asn__vem li { font-size: 17px; line-height: 1.35; font-weight: var(--nu-w-texto); }
 .asn__letra { margin: -4px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.4; text-align: center; }
@@ -229,8 +225,8 @@ usePageSeo({
 /* embaixo: os bancos (500px) e as perguntas */
 .asn__baixo { width: min(1080px, calc(100% - 48px)); margin: 56px auto 0; display: flex; gap: 48px; align-items: flex-start; }
 .asn__bancos { width: 500px; flex: none; display: flex; flex-direction: column; gap: 18px; }
-.asn__h2 { margin: 0; font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-display); letter-spacing: -0.03em; }
-.asn__logos { list-style: none; margin: 0; padding: 20px 18px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-radius: 20px; background: var(--nu-white); box-shadow: var(--nu-shadow-card); }
+.asn__h2 { margin: 0; font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; }
+.asn__logos { list-style: none; margin: 0; padding: 20px 18px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
 .asn__banco { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .asn__logo { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; background: var(--nu-white); box-shadow: 0 0 0 1px var(--nu-line-2); }
 .asn__logo :deep(.cil) { border: 0; border-radius: 50% !important; }
@@ -243,15 +239,6 @@ usePageSeo({
 
 .asn__perguntas { flex: 1; min-width: 0; }
 .asn__perguntas .asn__h2 { margin-bottom: 18px; }
-.asn__faq { border-radius: 20px; background: var(--nu-white); box-shadow: var(--nu-shadow-card); overflow: hidden; }
-.asn__det + .asn__det { border-top: 1px solid var(--nu-line-2); }
-.asn__sum { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; cursor: pointer; list-style: none; font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
-.asn__sum::-webkit-details-marker { display: none; }
-.asn__sum:hover { background: var(--nu-row-hover); }
-.asn__sum:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -3px; }
-.asn__mais { flex: none; color: var(--nu-gray); transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
-.asn__det[open] .asn__mais { transform: rotate(180deg); }
-.asn__resp { margin: 0; padding: 0 22px 20px; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; }
 
 .asn__pe { width: min(1080px, calc(100% - 48px)); margin: 40px auto 0; padding-bottom: 26px; display: flex; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; color: var(--nu-placeholder); font-size: 13px; font-weight: var(--nu-w-texto); }
 .asn__nav { display: flex; gap: 20px; color: var(--nu-gray); }
@@ -280,6 +267,5 @@ usePageSeo({
 }
 @media (prefers-reduced-motion: reduce) {
   .asn__brilho, .asn__titulo, .asn__dek, .asn__oferta { animation: none; }
-  .asn__mais { transition: none; }
 }
 </style>

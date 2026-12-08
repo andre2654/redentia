@@ -10,6 +10,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import * as vue from 'vue'
 import { globais, renderizar, urlDe } from './montar-sfc.ts'
 import * as format from '../app/utils/format.ts'
 import * as forma from '../app/utils/chat-forma.ts'
@@ -27,7 +28,9 @@ const Carrossel = await carregar('app/components/chat/ChatCarrosselDeAtivos.vue'
 const ChatFigurinha = await carregar('app/components/chat/ChatFigurinha.vue')
 const NuAssetLogo = await carregar('app/components/nu/NuAssetLogo.vue')
 const ChatLogoDoAtivo = await carregar('app/components/chat/ChatLogoDoAtivo.vue')
-const registrados = { ChatBandeira, NuAssetLogo, ChatLogoDoAtivo }
+// o NuxtLink do "Detalhar" (07/12/2026): sem Nuxt, um <a href> de verdade
+const NuxtLink = vue.defineComponent({ props: { to: { type: String, default: '' } }, setup: (p, { slots }) => () => vue.h('a', { href: p.to }, slots.default?.()) })
+const registrados = { ChatBandeira, NuAssetLogo, ChatLogoDoAtivo, NuxtLink }
 const textoDe = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ')
 const rotuloDe = (html: string) => (html.match(/role="group" aria-label="([^"]*)"/)?.[1] ?? '').replace(/&quot;/g, '"')
 
@@ -166,9 +169,11 @@ test('ChatCarrosselDeAtivos: cartões com posição, setas e pontos; o inválido
   assert.match(src, /scroll-snap-type: x mandatory/)
   assert.match(src, /@media \(hover: hover\) and \(pointer: fine\)/)
   assert.match(src, /prefers-reduced-motion/)
-  // a mesma altura para todos: duas linhas (cartão, legenda) e cada item nelas por subgrid
-  assert.match(src, /grid-template-rows: 1fr auto;/)
-  assert.match(src, /\.cca__item \{ grid-row: span 2; display: grid; grid-template-rows: subgrid;/)
+  // a mesma altura para todos: três linhas (cartão, legenda, Detalhar) e cada item nelas por subgrid
+  assert.match(src, /grid-template-rows: 1fr auto auto;/)
+  assert.match(src, /\.cca__item \{ grid-row: span 3; display: grid; grid-template-rows: subgrid;/)
+  // o "Detalhar" de cada cartão leva ao ativo (a janelinha de espiar o pega)
+  assert.equal((html.match(/<a href="\/asset\/[A-Z0-9]+" class="cca__detalhar" aria-label="Detalhar [A-Z0-9]+">/g) ?? []).length, 3)
 })
 
 test('ChatCarrosselDeAtivos: um cartão só não é carrossel; dez no máximo; nenhum, nada', async () => {

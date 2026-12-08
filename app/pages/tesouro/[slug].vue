@@ -196,14 +196,14 @@ const painel = useChatPainel()
     <CalcSplit tone="cream" wide>
       <template #title>Perguntas frequentes sobre o {{ shortName }}</template>
       <template #left>
-        <NuBotaoSeta variante="azul" tamanho="m" class="tsd__pill" @click="painel.abrir()">Perguntar à IA</NuBotaoSeta>
+        <NuBotaoSeta variante="carvao" tamanho="m" class="tsd__pill" @click="painel.abrir()">Perguntar à IA</NuBotaoSeta>
       </template>
       <NuFaqAccordion :items="titulo.faq" surface="white" />
     </CalcSplit>
 
     <!-- ============ Fecho (só deslogado): o painel azul da marca, com o corte de fundo ============ -->
     <MercadoFecho
-      v-if="!isAuthenticated" eyebrow="Sua carteira" fundo="faixa"
+      v-if="!isAuthenticated" eyebrow="Sua carteira" fundo="pagina"
       :primary="{ label: 'Criar conta grátis', gesto: 'resumo', comConta: '/assinar?quiz=1&de=tesouro-titulo' }"
       :secondary="{ label: 'Ver todos os títulos', to: '/tesouro' }"
     >
@@ -221,7 +221,7 @@ const painel = useChatPainel()
    "Continue a análise" sobem 2px e afundam ao apertar. */
 .tsd__topo {
   background: var(--nu-page);
-  padding: clamp(40px, 4.4vw, 64px) var(--nu-coluna) clamp(48px, 5vw, 72px);
+  padding: clamp(40px, 4.4vw, 64px) var(--nu-coluna) 0;
 }
 .tsd__topo-grade { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: clamp(32px, 3.4vw, 40px); }
 .tsd__guia { margin: 28px 0 0; max-width: 100%; font-size: 16px; font-weight: var(--nu-w-forte); overflow-wrap: anywhere; }
@@ -233,27 +233,26 @@ const painel = useChatPainel()
 /* ——— leituras: colunas sob o fio carvão (reto: o fio não acompanha o raio de um cartão) ——— */
 .tsd__readings {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-  gap: 32px clamp(24px, 3vw, 40px); margin-top: clamp(32px, 4vw, 48px);
-  max-width: 1080px; margin-left: auto; margin-right: auto;
+  gap: 12px; margin-top: var(--nu-respiro-titulo);
 }
-.tsd__reading { padding-top: 20px; border-top: 2px solid var(--nu-ink); }
-.tsd__reading-title { margin: 0 0 8px; color: var(--nu-ink); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); }
+/* repasse da identidade (07/12/2026): cada leitura é o cartão branco pequeno do canvas */
+.tsd__reading { padding: 20px 22px; border-radius: var(--nu-r-cartao-p); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
+.tsd__reading-title { margin: 0 0 6px; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
 .tsd__reading-body { margin: 0; color: var(--nu-gray-3); font-size: 15.5px; font-weight: var(--nu-w-texto); line-height: 1.55; }
 
 /* ——— ferramentas relacionadas: o cartão inteiro é o clique ——— */
 .tsd__grid-cards {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 16px; margin-top: clamp(32px, 4vw, 48px);
-  max-width: 980px; margin-left: auto; margin-right: auto;
+  gap: 12px; margin-top: var(--nu-respiro-titulo);
 }
 .tsd__card-link {
-  background: var(--nu-card); border-radius: var(--nu-r-panel); padding: 24px 24px 20px; box-shadow: var(--nu-shadow-quente);
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-p); padding: 20px 22px 16px; box-shadow: var(--nu-cartao-sombra);
   display: flex; flex-direction: column; gap: 8px; -webkit-tap-highlight-color: transparent;
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
 .tsd__card-link:active { transform: scale(.995); transition-duration: var(--nu-dur-rapida); }
 .tsd__card-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.tsd__card-link-title { margin: 0; color: var(--nu-ink); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); transition: color var(--nu-dur-rapida) var(--nu-ease-cor); }
+.tsd__card-link-title { margin: 0; color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; transition: color var(--nu-dur-rapida) var(--nu-ease-cor); }
 .tsd__card-link-desc { margin: 0; color: var(--nu-gray-3); font-size: 14.5px; font-weight: var(--nu-w-texto); line-height: 1.5; }
 /* o "Abrir →" fala como o NuLinkSeta (o cartão já é o link) */
 .tsd__card-link-ir {

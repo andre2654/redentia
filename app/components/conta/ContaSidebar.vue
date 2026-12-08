@@ -3,12 +3,14 @@
 // 2026-07-14). Uma página só com todas as seções empilhadas à direita; clicar
 // rola até a seção e o item ativo acende conforme o scroll — mesma mecânica do
 // NuTocSidebar (useNuScrollFrame + getBoundingClientRect < 40% do viewport).
-// Visual (Aportou, 11/11/2026): ícone + label; o item ativo é a pílula carvão
-// (o mesmo gesto das abas da marca), com o ícone no cobalto que lê sobre escuro.
+// A identidade nova (07/12/2026): ícone + rótulo; o item ativo é o mesmo da
+// lateral da moldura (o cartão branco, raio 16, a sombra fria), não mais a
+// pílula carvão. Os avisos sobem para logo depois do Perfil: é o que traz a
+// pessoa de volta, e a seção que ela mais procura aqui.
 const items = [
   { id: 'perfil', label: 'Perfil', icon: 'user' },
+  { id: 'notificacoes', label: 'Avisos', icon: 'bell' },
   { id: 'assinatura', label: 'Assinatura', icon: 'card' },
-  { id: 'notificacoes', label: 'Notificações', icon: 'bell' },
   { id: 'open-finance', label: 'Open Finance', icon: 'link' },
   { id: 'mcp', label: 'Aportou MCP', icon: 'mcp' },
   { id: 'seguranca', label: 'Segurança', icon: 'shield' },
@@ -80,26 +82,26 @@ function go(e: MouseEvent, id: string) {
 <style scoped>
 .csb { display: flex; flex-direction: column; gap: 4px; }
 .csb__item {
-  display: flex; align-items: center; gap: 13px; min-height: 48px;
-  padding: 0 18px; border-radius: var(--nu-r-pill);
-  color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio);
-  transition: background var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor);
+  display: flex; align-items: center; gap: 12px; min-height: 44px;
+  padding: 0 14px; border-radius: var(--nu-r-lateral);
+  color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto);
+  transition: background var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), box-shadow var(--nu-dur-media) var(--nu-ease-cor);
 }
-.csb__item:hover { color: var(--nu-ink); background: var(--nu-cream-2); }
+.csb__item:hover { color: var(--nu-ink); background: var(--nu-row-hover); }
 .csb__item--active,
-.csb__item--active:hover { background: var(--nu-ink); color: var(--nu-white); }
-.csb__icon { flex-shrink: 0; color: var(--nu-gray); transition: color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--nu-ease-saida); }
-.csb__item:hover .csb__icon { color: var(--nu-blue); transform: translateX(2px); }
-.csb__item--active .csb__icon,
-.csb__item--active:hover .csb__icon { color: var(--nu-blue-on-dark); transform: none; }
+.csb__item--active:hover { background: var(--nu-white); color: var(--nu-ink); font-weight: var(--nu-w-medio); box-shadow: var(--nu-cartao-sombra); }
+.csb__item:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
+.csb__icon { flex-shrink: 0; color: var(--nu-gray); transition: color var(--nu-dur-media) var(--nu-ease-cor); }
+.csb__item:hover .csb__icon,
+.csb__item--active .csb__icon { color: var(--nu-ink); }
 
 @media (max-width: 860px) {
-  .csb { flex-direction: row; overflow-x: auto; gap: 8px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .csb { flex-direction: row; overflow-x: auto; gap: 6px; padding: 2px 0 6px; scrollbar-width: none; overscroll-behavior-x: contain; }
   .csb::-webkit-scrollbar { display: none; }
-  .csb__item { flex-shrink: 0; min-height: 44px; padding: 0 16px; background: var(--nu-cream-2); }
-  .csb__item--active, .csb__item--active:hover { background: var(--nu-ink); }
+  .csb__item { flex-shrink: 0; padding: 0 16px; border-radius: var(--nu-r-pill); }
+  .csb__icon { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .csb__icon { transition: none; }
+  .csb__item, .csb__icon { transition: none; }
 }
 </style>

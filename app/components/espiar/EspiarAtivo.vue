@@ -440,7 +440,7 @@ onBeforeUnmount(() => {
             <NuLinkSeta tom="tinta" @click="carteira">Adicionar à carteira</NuLinkSeta>
           </div>
           <!-- com a barra do chat embaixo do cartão, ela é a pergunta: o botão sai -->
-          <NuBotaoSeta v-if="!espiar.aoLado.value || celular" class="esp__perguntar" variante="carvao" tamanho="m" largo @click="perguntar">Perguntar sobre {{ vm.ticker }}</NuBotaoSeta>
+          <NuBotaoSeta v-if="!espiar.aoLado.value || celular" class="esp__perguntar" variante="contorno" tamanho="m" largo @click="perguntar">Perguntar sobre {{ vm.ticker }}</NuBotaoSeta>
         </div>
       </Transition>
     </section>

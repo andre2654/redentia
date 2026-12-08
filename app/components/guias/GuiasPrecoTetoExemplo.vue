@@ -47,29 +47,29 @@ const view = computed(() => data.value)
 <style scoped>
 /* Robustez (11/11/2026): os quatro atalhos são o NuLinkSeta (a ação secundária); tudo em token. */
 .gpt {
+  /* repasse (07/12/2026): o cartão branco do canvas */
   margin-top: 28px;
-  background: var(--nu-band);
-  border-radius: var(--nu-r-card);
-  box-shadow: var(--nu-shadow-quente);
-  padding: clamp(22px, 2.8vw, 32px);
+  background: var(--nu-white);
+  border-radius: var(--nu-r-cartao-g);
+  box-shadow: var(--nu-cartao-sombra);
+  padding: clamp(20px, 2.8vw, 28px);
 }
 .gpt__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .gpt__kicker {
-  color: var(--nu-ink); font-size: var(--nu-fs-marca); font-weight: var(--nu-w-medio);
-  letter-spacing: var(--nu-ls-caixa); text-transform: uppercase;
+  color: var(--nu-blue-text); font-size: 14px; font-weight: var(--nu-w-medio);
 }
 .gpt__asof { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
 .gpt__h3 {
-  margin: 14px 0 0; color: var(--nu-ink); font-size: clamp(22px, 2.4vw, 28px);
-  font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.1;
+  margin: 10px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco);
+  font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3;
 }
 .gpt__lead {
   margin: 12px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md);
   font-weight: var(--nu-w-texto); line-height: 1.6;
 }
 .gpt__steps { margin: 20px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
-.gpt__steps li { margin: 0; padding: 16px 0; border-top: 1px solid var(--nu-line); }
-.gpt__h4 { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); }
+.gpt__steps li { margin: 0; padding: 16px 0; border-top: 1px solid var(--nu-cartao-fio); }
+.gpt__h4 { margin: 0; color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); }
 .gpt__steps p {
   margin: 6px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md);
   font-weight: var(--nu-w-texto); line-height: 1.55; font-variant-numeric: tabular-nums;

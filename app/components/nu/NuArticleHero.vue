@@ -41,17 +41,19 @@ defineProps<{
 </template>
 
 <style scoped>
+/* repasse (07/12/2026): o artigo de leitura não tem topo azul; a cabeça é
+   a trilha, o H1 de 52 (38 no celular) em 500 e o dek cinza, na coluna */
 .nah {
   background: var(--nu-page);
-  padding: clamp(48px, 7vw, 88px) var(--nu-coluna) clamp(40px, 5.6vw, 72px);
+  padding: clamp(32px, 5vw, 64px) var(--nu-coluna) clamp(32px, 4vw, 48px);
   animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both;
 }
-.nah__inner { max-width: 920px; }
+.nah__inner { max-width: 820px; }
 .nah__crumbs {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto);
 }
-.nah__sep { flex: none; width: 14px; height: 14px; color: var(--nu-sand); }
+.nah__sep { flex: none; width: 14px; height: 14px; color: var(--nu-botao-contorno); }
 .nah__crumb {
   display: inline-flex; align-items: center; min-height: 32px;
   text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-color: transparent;
@@ -61,14 +63,14 @@ defineProps<{
 .nah__crumb:active { opacity: .72; }
 .nah__title {
   margin: 16px 0 0; color: var(--nu-ink);
-  font-size: clamp(36px, 5vw, 68px); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display); line-height: 1.02; text-wrap: balance;
+  font-size: clamp(38px, 4.4vw, 52px); font-weight: var(--nu-w-display);
+  letter-spacing: -0.04em; line-height: 1.05; text-wrap: balance;
 }
 .nah__dek {
-  color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto);
-  line-height: 1.45; margin-top: 20px; max-width: 760px; text-wrap: pretty;
+  color: var(--nu-gray); font-size: clamp(17px, 1.4vw, 19px); font-weight: var(--nu-w-texto);
+  line-height: 1.55; margin-top: 16px; max-width: 720px; text-wrap: pretty;
 }
-.nah__byline { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 32px; }
+.nah__byline { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 24px; }
 .nah__author { display: block; color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
 .nah__meta { display: block; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); margin-top: 2px; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .nah { animation: none; } .nah__crumb { transition: none; } }

@@ -227,8 +227,11 @@ const hoje = { x: xDe(n - 1), y: yDe(logs.at(-1)!) }
           <p class="rec__assina"><span class="rec__assina-nome">André</span>, da Aportou</p>
 
           <div class="rec__acoes">
-            <NuxtLink to="/carteira" class="rec__cta" @click="fechar('carteira')">Ver minha carteira</NuxtLink>
-            <button type="button" class="rec__ok" @click="fechar('entendi')">Entendi</button>
+            <NuxtLink to="/carteira" class="nu-botao nu-botao--m rec__cta" @click="fechar('carteira')">
+              Ver minha carteira
+              <svg class="nu-botao__seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </NuxtLink>
+            <button type="button" class="nu-link-sublinhado rec__ok" @click="fechar('entendi')">Entendi</button>
           </div>
         </div>
       </div>
@@ -286,7 +289,7 @@ const hoje = { x: xDe(n - 1), y: yDe(logs.at(-1)!) }
   display: flex; align-items: center; justify-content: center; transition: background .2s;
 }
 .rec__x:hover { background: var(--nu-white-30); }
-.rec__x:focus-visible, .rec__cta:focus-visible, .rec__ok:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.rec__x:focus-visible, .rec__ok:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
 
 .rec__corpo { padding: 26px 34px 30px; }
 .rec__de { display: flex; align-items: center; gap: 12px; }
@@ -326,19 +329,8 @@ const hoje = { x: xDe(n - 1), y: yDe(logs.at(-1)!) }
 }
 
 .rec__acoes { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
-.rec__cta {
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--nu-blue); color: var(--nu-white); text-decoration: none;
-  border-radius: var(--nu-r-pill); padding: 13px 24px;
-  min-height: 52px; font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); transition: background .2s, transform .15s var(--nu-ease-saida);
-}
-.rec__cta:hover { background: var(--nu-blue-hover); color: var(--nu-white); }
-.rec__cta:active { transform: scale(.98); }
-.rec__ok {
-  border: none; background: none; padding: 10px 4px; cursor: pointer;
-  color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio);
-}
-.rec__ok:hover { color: var(--nu-ink); }
+/* o botão e o link do canvas (base.css): .nu-botao--m e .nu-link-sublinhado */
+.rec__ok { min-height: 44px; padding: 0 4px; font-size: var(--nu-fs-md); }
 
 @keyframes rec-desenha { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes rec-escreve { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }

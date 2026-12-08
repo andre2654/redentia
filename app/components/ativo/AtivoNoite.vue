@@ -186,7 +186,7 @@ const fonte = computed(() => {
   cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent;
 }
 .an__sum::-webkit-details-marker { display: none; }
-.an__h2 { margin: 0; font-size: 20px; font-weight: var(--nu-w-texto); letter-spacing: -0.02em; line-height: 1.25; color: var(--nu-ink); transition: color var(--nu-dur-media) var(--nu-ease-cor); }
+.an__h2 { margin: 0; font-size: 18px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.25; color: var(--nu-ink); transition: color var(--nu-dur-media) var(--nu-ease-cor); }
 .an__sum:hover .an__h2 { color: var(--nu-blue-text); }
 .an__sum:hover .an__mais-ic { background: var(--nu-blue); }
 .an__sum:focus-visible { outline: none; }
@@ -197,6 +197,18 @@ const fonte = computed(() => {
 /* os blocos que vêm prontos com banda própria (raio-X do ETF, o fundo, a cadeia) entram sem a banda */
 .an__corpo--embutida :deep(.axb), .an__corpo--embutida :deep(.afi), .an__corpo--embutida :deep(.crz) { background: transparent; padding-left: 0; padding-right: 0; }
 .an__corpo--embutida :deep(.axb__title), .an__corpo--embutida :deep(.afi__title) { font-size: var(--nu-fs-h2-sm); font-weight: var(--nu-w-texto); }
+/* Repasse da identidade (07/12/2026): o que mora nas sanfonas abre na mesma
+   escala do resto da página. Dentro de uma sanfona o título de bloco é o de
+   20px 600 (o título da sanfona já é o da seção); a cadeia não repete o
+   título grande nem o rótulo em caixa alta (o texto continua no HTML); a
+   manchete do noticiário desce para 22px. */
+.an__corpo--embutida :deep(.crz) { padding-top: 0; padding-bottom: 8px; }
+.an__corpo--embutida :deep(.crz__tipo) { display: none; }
+.an__corpo--embutida :deep(.crz__h2) { margin-top: 0; font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.an__corpo--embutida :deep(.axb__title), .an__corpo--embutida :deep(.afi__title) { font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.an__corpo--prosa { --a-h2: var(--nu-fs-bloco); --a-h2-peso: var(--nu-w-medio); }
+.an__corpo--prosa :deep(.aps__h2) { letter-spacing: -0.01em; line-height: 1.3; }
+.an__corpo--prosa :deep(.ano__titulo) { font-size: 22px; font-weight: var(--nu-w-medio); letter-spacing: -0.02em; line-height: 1.25; }
 
 .an__fonte { display: flex; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--nu-lateral-fio); font-size: 13px; line-height: 1.5; color: var(--nu-gray); }
 .an__aviso { flex: none; }

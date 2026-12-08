@@ -25,7 +25,7 @@ const conta = computed(() => {
 <template>
   <section class="agds" aria-labelledby="agds-titulo">
     <div class="agds__texto">
-      <h2 id="agds-titulo" class="agds__h2">Data com, data ex e pagamento</h2>
+      <h2 id="agds-titulo" class="nu-secao__titulo agds__h2">Data com, data ex e pagamento</h2>
       <p class="agds__lead">A agenda lista cada provento pelo dia em que o dinheiro cai na conta. O aviso da B3 traz mais duas datas, e são elas que dizem quem recebe.</p>
       <dl class="agds__dl">
         <div>
@@ -73,7 +73,7 @@ const conta = computed(() => {
 <style scoped>
 .agds { display: grid; grid-template-columns: minmax(0, 1fr) 452px; gap: 64px; align-items: start; }
 .agds__texto { max-width: 580px; }
-.agds__h2 { margin: 0; font-size: 26px; font-weight: var(--nu-w-medio); letter-spacing: -0.03em; line-height: 1.2; color: var(--nu-ink); }
+.agds__h2 { margin: 0; }
 .agds__lead { margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: var(--nu-gray-3); }
 .agds__dl { margin: 26px 0 0; display: flex; flex-direction: column; gap: 18px; }
 .agds__dl dt { font-size: 16px; font-weight: var(--nu-w-forte); color: var(--nu-ink); }
@@ -84,7 +84,7 @@ const conta = computed(() => {
 
 .agds__fig {
   margin: 6px 0 0; padding: 26px 28px 24px; background: var(--nu-white); border-radius: var(--nu-r-cartao-m, 24px);
-  box-shadow: var(--nu-cartao-sombra, 0 0 0 1px rgba(17, 24, 39, .06), 0 12px 32px -18px rgba(12, 21, 36, .18));
+  box-shadow: var(--nu-cartao-sombra);
 }
 .agds__papel { display: flex; align-items: center; gap: 12px; }
 .agds__nomes { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
@@ -113,11 +113,10 @@ const conta = computed(() => {
 
 @media (max-width: 1023px) {
   .agds { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .agds__h2 { font-size: 22px; }
   .agds__lead { font-size: 16px; }
   .agds__dl { margin-top: 20px; gap: 14px; }
   .agds__dl dt, .agds__dl dd { font-size: 15px; }
-  .agds__fig { margin: 0; padding: 20px 18px 18px; border-radius: 20px; }
+  .agds__fig { margin: 0; padding: 20px 18px 18px; border-radius: var(--nu-r-cartao-g); }
   .agds__valor-cel { display: block; margin-left: auto; font-size: 20px; font-weight: var(--nu-w-medio); letter-spacing: -0.03em; white-space: nowrap; }
   .agds__valor { display: none; }
   .agds__trilho { margin-top: 20px; }

@@ -397,8 +397,8 @@ test('a régua: nada da carteira sai do cliente', () => {
     assert.match(src, /if \(!import\.meta\.client/, `${p}: só no cliente`)
     assert.doesNotMatch(src, /useState<[^>]*>\('[^']*token/i, `${p}: o token não vai para o estado`)
   }
-  // a barra que gruda embaixo da régua usa a altura que ela publica
-  assert.match(ler('app/components/teses/TesesGrade.vue'), /top: calc\(var\(--nuh-h, 72px\) \+ var\(--nut-h, 44px\) - 1px\)/)
+  // a barra de filtros das teses gruda no alto da tela: a moldura nova não tem barra presa no topo (07/12/2026)
+  assert.match(ler('app/components/teses/TesesGrade.vue'), /position: sticky; top: 0;/)
 })
 
 test('o relógio do dev: 9h, 14h e 19h do pregão de hoje (ou do próximo) e o próximo feriado num dia útil', () => {

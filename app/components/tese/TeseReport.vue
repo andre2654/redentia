@@ -55,8 +55,8 @@ onMounted(() => abrirAncora(window.location.hash))
   <section id="relatorio" class="trp" @click="aoClicar">
     <div v-revelar class="trp__head">
       <div>
-        <NuEyebrow como="p">Relatório</NuEyebrow>
-        <h2 class="trp__titulo">O relatório completo.</h2>
+        <p class="nu-secao__rotulo">Relatório</p>
+        <h2 class="nu-secao__titulo trp__titulo">O relatório completo.</h2>
       </div>
       <span v-if="meta" class="trp__meta">{{ meta }}</span>
     </div>
@@ -207,11 +207,11 @@ onMounted(() => abrirAncora(window.location.hash))
 
 <style scoped>
 .trp {
-  background: var(--nu-page); scroll-margin-top: 120px;
-  padding: clamp(72px, 8vw, 128px) var(--nu-coluna);
+  background: var(--nu-page); scroll-margin-top: 24px;
+  padding: var(--nu-respiro-secao) var(--nu-coluna) 0;
 }
-.trp__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
-.trp__titulo { margin: 20px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-h2); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02; }
+.trp__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+.trp__head > div { display: flex; flex-direction: column; gap: 8px; }
 /* a legenda: tempo de leitura, publicação e versão */
 .trp__meta { color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
 
@@ -284,7 +284,7 @@ a.trp__chip:hover .trp__chip-icon { color: var(--nu-blue); }
 }
 
 /* valuation — premissas */
-.trp__assump { background: var(--nu-card); border-radius: var(--nu-r-panel); padding: 24px 28px; margin-top: 24px; box-shadow: var(--nu-shadow-quente); }
+.trp__assump { background: var(--nu-white); border-radius: var(--nu-r-cartao-g); padding: 24px 28px; margin-top: 24px; box-shadow: var(--nu-cartao-sombra); }
 .trp__assump-row { border-top: 1px solid var(--nu-line-2); padding: 16px 0; }
 .trp__assump-row:first-of-type { border-top: none; margin-top: 12px; padding-top: 0; }
 .trp__assump-row:last-child { padding-bottom: 0; }
@@ -334,7 +334,7 @@ a.trp__chip:hover .trp__chip-icon { color: var(--nu-blue); }
 
 /* marcos a acompanhar — checklist de observação (círculos, não checks:
    são marcos FUTUROS a vigiar, não itens cumpridos — estado honesto) */
-.trp__miles { background: var(--nu-card); border-radius: var(--nu-r-panel); padding: 24px 28px; margin-top: 24px; box-shadow: var(--nu-shadow-quente); }
+.trp__miles { background: var(--nu-white); border-radius: var(--nu-r-cartao-g); padding: 24px 28px; margin-top: 24px; box-shadow: var(--nu-cartao-sombra); }
 .trp__mile { display: flex; align-items: flex-start; gap: 12px; margin-top: 16px; }
 .trp__mile-icon { flex-shrink: 0; margin-top: 2px; color: var(--nu-blue); }
 .trp__mile-txt { color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.55; }

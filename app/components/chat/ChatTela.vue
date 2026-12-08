@@ -93,6 +93,13 @@ async function onEscolha(m: NuChatMsg, t: string) {
   m.escolha = t
   painel.perguntar(t)
 }
+/* o "Tentar de novo": a conversa antiga reabre; a pergunta sem resposta sai de novo */
+function onTentar(m: NuChatMsg) {
+  if (streaming.value) return
+  if (m.sessaoQueFalhou) { void abrirSessao(m.sessaoQueFalhou); return }
+  const q = chat.retirarFalha(m.id)
+  if (q) painel.perguntar(q)
+}
 function novaConversa() {
   chat.newConversation()
   historico.value = false
@@ -126,6 +133,9 @@ function pertoDoFim(): boolean {
 const ultima = computed(() => messages.value[messages.value.length - 1])
 watch(() => messages.value.length, () => rolarAoFim(true))
 watch(() => (ultima.value?.content.length ?? 0) + (ultima.value?.pecas?.length ?? 0), () => { if (pertoDoFim()) rolarAoFim(false) })
+
+// o teclado do celular: o quadro fica na área visível e o fio acompanha o fim
+useChatTeclado(() => { if (emTela.value && pertoDoFim()) rolarAoFim(false) })
 
 // aqui a conversa é a página: o painel não abre por cima dela (o "+" da caixa
 // e as Conversas da lateral pedem o painel; a conversa aparece aqui mesmo)
@@ -243,7 +253,8 @@ const nota = computed(() => {
             <span class="cte__convite-ico" aria-hidden="true"><ChatBandeira :largura="22" cor="var(--nu-blue)" /></span>
             <div class="cte__convite-txt">
               <h2 id="cte-convite" class="cte__convite-titulo">Converse sobre o seu dinheiro</h2>
-              <p class="cte__convite-p">Com a conta grátis você pergunta à Aportou sobre o mercado. Juntando os seus bancos, ela responde sobre a sua carteira.</p>
+              <!-- a conversa é de quem assina (07/12/2026): o texto não promete conversa grátis com a conta -->
+              <p class="cte__convite-p">A Aportou responde sobre o mercado e, juntando os seus bancos, sobre a sua carteira. O primeiro passo é a sua conta.</p>
             </div>
             <div class="cte__convite-acoes">
               <NuBotaoSeta variante="azul" tamanho="m" class="cte__criar" @click="criarConta">Criar conta grátis</NuBotaoSeta>
@@ -293,7 +304,7 @@ const nota = computed(() => {
               :sessions="sessions" :carregando="sessionsLoading" :ativa-id="sessionId"
               @abrir="abrirSessao" @apagar="chat.deleteSession"
             />
-            <ChatFio v-else :selo="selo" :login-href="loginHref" @followup="onFollowup" @escolher="onEscolha" />
+            <ChatFio v-else :selo="selo" :login-href="loginHref" @followup="onFollowup" @escolher="onEscolha" @tentar="onTentar" />
           </div>
         </div>
       </div>
@@ -420,8 +431,10 @@ const nota = computed(() => {
   .cte__apoio { font-size: 15px; }
   .cte__nota--vazio { margin: 24px auto 0; text-align: center; }
 
-  /* no celular a conversa cobre o topo fino e a barra de baixo (X1Chat_cel) */
-  .cte__tela { left: 0; z-index: 45; }
+  /* no celular a conversa cobre o topo fino e a barra de baixo (X1Chat_cel); com o
+     teclado aberto, o quadro encolhe para a área visível (useChatTeclado) e a caixa
+     fica logo acima dele */
+  .cte__tela { left: 0; z-index: 45; top: var(--chat-vv-topo, 0px); bottom: auto; height: var(--chat-vv-alto, 100dvh); }
   .cte__cab { height: calc(56px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 8px 0 4px; gap: 6px; }
   .cte__voltar, .cte__nova-cel { display: grid; width: 44px; height: 44px; color: var(--nu-ink); }
   .cte__marca { display: grid; }

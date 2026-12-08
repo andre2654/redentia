@@ -171,7 +171,7 @@ const idBase = useId()
 
 <style scoped>
 .tal {
-  background: var(--nu-card); border-radius: var(--nu-r-panel); box-shadow: var(--nu-shadow-quente);
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-p); box-shadow: var(--nu-cartao-sombra);
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
   interpolate-size: allow-keywords;
 }
@@ -186,7 +186,7 @@ const idBase = useId()
 /* ——— a linha fechada ——— */
 .tal__cab {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px 16px;
-  padding: 16px clamp(16px, 2vw, 24px); cursor: pointer; list-style: none; border-radius: var(--nu-r-panel);
+  padding: 16px clamp(16px, 2vw, 24px); cursor: pointer; list-style: none; border-radius: var(--nu-r-cartao-p);
   -webkit-tap-highlight-color: transparent;
 }
 .tal__cab::-webkit-details-marker { display: none; }

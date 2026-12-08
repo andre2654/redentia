@@ -37,11 +37,12 @@ const nums = computed(() => props.steps.map((_, i) => String(i + 1).padStart(2, 
 </template>
 
 <style scoped>
-.nst { background: var(--nu-card); border-radius: var(--nu-r-card); padding: clamp(24px, 3vw, 40px); box-shadow: var(--nu-shadow-quente); }
+/* o cartão branco do canvas; o trilho de 2px creme e o preenchimento cobalto */
+.nst { background: var(--nu-white); border-radius: var(--nu-r-cartao-g); padding: clamp(20px, 3vw, 32px); box-shadow: var(--nu-cartao-sombra); }
 .nst__rail { position: relative; padding-left: clamp(18px, 2.5vw, 30px); }
 .nst__track {
-  position: absolute; left: 0; top: 10px; bottom: 10px; width: 1.5px;
-  background: var(--nu-line);
+  position: absolute; left: 0; top: 10px; bottom: 10px; width: 2px;
+  background: var(--nu-painel-fio);
 }
 .nst__fill {
   position: absolute; left: -0.75px; top: 10px; height: 0; width: 3px; border-radius: 3px;
@@ -49,12 +50,12 @@ const nums = computed(() => props.steps.map((_, i) => String(i + 1).padStart(2, 
 }
 .nst__step { display: flex; align-items: flex-start; gap: clamp(18px, 3vw, 38px); padding: 14px 0; }
 .nst__num {
-  color: var(--nu-blue); font-size: clamp(24px, 2.4vw, 32px); font-weight: var(--nu-w-forte); letter-spacing: -0.035em; line-height: 1.1;
-  width: 48px; flex-shrink: 0; font-variant-numeric: tabular-nums;
+  color: var(--nu-blue-text); font-size: 20px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.4;
+  width: 32px; flex-shrink: 0; font-variant-numeric: tabular-nums;
 }
 .nst__text {
-  color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: 500;
-  line-height: 1.6; padding-top: 4px;
+  color: var(--nu-gray-3); font-size: 16px; font-weight: 500;
+  line-height: 1.6; padding-top: 1px;
 }
 .nst__text :deep(strong) { font-weight: var(--nu-w-forte); }
 </style>

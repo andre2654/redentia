@@ -34,13 +34,13 @@ usePageSeo({
 
 <template>
   <div class="szh">
-    <NuPageHero
-      size="lg"
-      eyebrow="Segmentos"
-      :subtitle="`Classificação do cadastro de ativos em ${SETORES_LISTA_DATA_PT}. Entra segmento com pelo menos cinco empresas, uma classe por empresa. A lista não é recomendação.`"
-    >
-      <template #title>Segmentos da B3.</template>
-    </NuPageHero>
+    <!-- topo azul curto (repasse da identidade, 07/12/2026): a trilha, o H1 e o texto de sempre -->
+    <MercadoAzul
+      rotulo="Segmentos da B3"
+      :trilha="[{ rotulo: 'Setores', to: '/setor' }, { rotulo: 'Segmentos' }]"
+      titulo="Segmentos da B3."
+      :lead="`Classificação do cadastro de ativos em ${SETORES_LISTA_DATA_PT}. Entra segmento com pelo menos cinco empresas, uma classe por empresa. A lista não é recomendação.`"
+    />
 
     <section class="szh__grade-wrap">
       <p class="szh__fonte">
@@ -51,7 +51,7 @@ usePageSeo({
         <NuxtLink v-for="s in SETORES_LISTA" :key="s.slug" :to="`/setores/${s.slug}`" class="szh__card">
           <div class="szh__card-top">
             <h2 class="szh__card-title">{{ s.nome }}</h2>
-            <NuSelo tom="carvao">{{ nf0.format(s.empresas.length) }} ativos</NuSelo>
+            <span class="nu-pilula nu-pilula--claro">{{ nf0.format(s.empresas.length) }} ativos</span>
           </div>
           <p v-if="s.setorAmplo" class="szh__card-desc">Dentro de {{ s.setorAmplo.nome.toLowerCase() }}.</p>
           <span class="szh__card-cta"><span class="szh__cta-txt">Ver segmento</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg></span>
@@ -71,10 +71,7 @@ usePageSeo({
 </template>
 
 <style scoped>
-.szh__grade-wrap {
-  background: var(--nu-page);
-  padding: 8px var(--nu-coluna) 16px;
-}
+.szh__grade-wrap { padding: 40px var(--nu-coluna) 16px; }
 .szh__fonte {
   margin: 0 0 16px;
   max-width: 68ch;
@@ -91,17 +88,17 @@ usePageSeo({
 .szh__grade {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
-  gap: 16px;
+  gap: 12px;
 }
 .szh__card {
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
-  background: var(--nu-card);
-  border-radius: var(--nu-r-panel);
+  background: var(--nu-white);
+  border-radius: var(--nu-r-cartao-g);
   padding: 24px;
-  box-shadow: var(--nu-shadow-quente);
+  box-shadow: var(--nu-cartao-sombra);
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
@@ -112,10 +109,10 @@ usePageSeo({
   margin: 0;
   min-width: 0;
   color: var(--nu-ink);
-  font-size: clamp(20px, 1.8vw, 24px);
-  font-weight: var(--nu-w-forte);
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+  font-size: var(--nu-fs-bloco);
+  font-weight: var(--nu-w-medio);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
   text-wrap: balance;
 }
 .szh__card-desc { margin: 0; color: var(--nu-gray-3); font-size: 14.5px; line-height: 1.5; }
@@ -131,7 +128,7 @@ usePageSeo({
 }
 .szh__card-cta svg { width: 16px; height: 16px; flex: none; }
 @media (hover: hover) {
-  .szh__card:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+  .szh__card:hover { transform: translateY(-2px); }
   .szh__card:hover .szh__card-title { color: var(--nu-blue-text); }
 }
 @media (prefers-reduced-motion: reduce) {

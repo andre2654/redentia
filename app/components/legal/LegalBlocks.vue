@@ -48,7 +48,7 @@ withDefaults(defineProps<{
   font-size: 17px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.65; text-wrap: pretty;
 }
 .lgb__p--lede {
-  color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5;
+  color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 19px); line-height: 1.55;
 }
 
 .lgb__list {
@@ -68,8 +68,8 @@ withDefaults(defineProps<{
 .lgb__sub { margin-top: 4px; }
 .lgb__h3 {
   margin: clamp(24px, 2.6vw, 32px) 0 0; color: var(--nu-ink);
-  font-size: clamp(19px, 1.7vw, 22px); font-weight: var(--nu-w-forte);
-  letter-spacing: var(--nu-ls-titulo); line-height: 1.25; text-wrap: balance;
-  scroll-margin-top: calc(var(--nuh-h, 72px) + 64px);
+  font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio);
+  letter-spacing: -0.01em; line-height: 1.3; text-wrap: balance;
+  scroll-margin-top: 32px;
 }
 </style>

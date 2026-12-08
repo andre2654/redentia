@@ -142,21 +142,21 @@ const estiloMarca = computed(() => ({ height: `${marca.value.h}px`, transform: `
   /* 250px de coluna; os 4px de folga em volta (devolvidos pela margem) deixam
      a sombra do cartão do slot inteira quando o sumário rola por dentro */
   width: 258px; margin: -4px -4px 0; padding: 4px 4px 8px; flex-shrink: 0; position: sticky; z-index: 2;
-  top: calc(var(--nuh-h, 72px) + 60px);
-  max-height: calc(100vh - var(--nuh-h, 72px) - 84px); overflow-y: auto; overscroll-behavior: contain;
+  /* a moldura nova não tem barra presa no topo; 72px deixam a faixa de seções (NuSectionRail, ~45px) livre */
+  top: 72px;
+  max-height: calc(100vh - 96px); overflow-y: auto; overscroll-behavior: contain;
   scrollbar-width: none;
 }
 .ntoc__label {
   display: flex; align-items: center; gap: 8px;
-  color: var(--nu-ink); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio);
-  letter-spacing: var(--nu-ls-caixa); text-transform: uppercase;
+  color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio);
 }
 .ntoc__list {
   position: relative; display: flex; flex-direction: column; margin-top: 16px;
-  border-left: 1px solid var(--nu-line);
+  border-left: 2px solid var(--nu-painel-fio);
 }
 .ntoc__item {
-  display: block; padding: 9px 0 9px 18px; margin-left: -1.5px;
+  display: block; padding: 9px 0 9px 18px; margin-left: -2px;
   border-left: 2px solid transparent; border-radius: 0 6px 6px 0;
   color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.4;
   transition: color var(--nu-dur-media) var(--nu-ease-cor), border-color var(--nu-dur-media) var(--nu-ease-cor);
@@ -168,7 +168,7 @@ const estiloMarca = computed(() => ({ height: `${marca.value.h}px`, transform: `
 /* medido: quem marca a atual é o traço que desliza (a borda do item some) */
 .ntoc--medido .ntoc__item--active { border-left-color: transparent; }
 .ntoc__marca {
-  position: absolute; left: -1.5px; top: 0; width: 2px; border-radius: 2px; background: var(--nu-blue); pointer-events: none;
+  position: absolute; left: -2px; top: 0; width: 2px; border-radius: 2px; background: var(--nu-blue); pointer-events: none;
   transition: transform var(--nu-dur-lenta) var(--nu-ease-troca), height var(--nu-dur-lenta) var(--nu-ease-troca);
 }
 .ntoc--quieto .ntoc__marca { transition: none; }

@@ -91,43 +91,39 @@ const MAIS = [
 .sob {
   --lado: var(--nu-coluna);
   display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(40px, 6vw, 96px); align-items: start;
-  background: var(--nu-page); padding: clamp(44px, 6vw, 84px) var(--lado) clamp(72px, 8vw, 128px);
+  background: var(--nu-page); padding: clamp(32px, 4.4vw, 56px) var(--lado) var(--nu-respiro-secao);
 }
-.sob__marca { position: sticky; top: calc(var(--nuh-h, 72px) + 64px); animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; }
+.sob__marca { position: sticky; top: 32px; animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; }
 .sob__frase {
-  margin: 22px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-h2); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display); line-height: 1.02; text-wrap: balance; max-width: 9em;
+  margin: 18px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display);
+  letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance; max-width: 9em;
 }
 .sob__casa {
-  display: inline-block; margin: 26px 0 0; padding-top: 16px; border-top: 1px solid var(--nu-line);
+  display: inline-block; margin: 20px 0 0; padding-top: 14px; border-top: 1px solid var(--nu-painel-fio);
   color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto);
 }
 .sob__texto { max-width: 720px; animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) var(--nu-passo-cascata) both; }
-.sob__texto :deep(.lgb__p:first-child) { margin-top: 0; color: var(--nu-ink); font-size: clamp(20px, 1.9vw, 25px); font-weight: var(--nu-w-medio); line-height: 1.4; letter-spacing: var(--nu-ls-titulo); }
+.sob__texto :deep(.lgb__p:first-child) { margin-top: 0; color: var(--nu-ink); font-size: clamp(19px, 1.7vw, 22px); font-weight: var(--nu-w-medio); line-height: 1.45; letter-spacing: -0.01em; }
 .sob__texto :deep(.lgb__p + .lgb__p) { margin-top: 20px; }
 
 .sob__mais {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: clamp(12px, 1.6vw, 20px);
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px;
   background: var(--nu-page);
-  padding: clamp(48px, 6vw, 80px) var(--nu-coluna) clamp(72px, 8vw, 128px);
+  padding: var(--nu-respiro-secao) var(--nu-coluna);
 }
+/* o cartão pequeno do canvas com a seta simples azul (sem a bolinha) */
 .sob__link {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 84px; padding: 18px 20px 18px 26px;
-  border-radius: var(--nu-r-panel); background: var(--nu-card); box-shadow: var(--nu-shadow-quente);
-  color: var(--nu-ink); font-size: clamp(19px, 1.7vw, 22px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.15;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; padding: 18px 22px;
+  border-radius: var(--nu-r-cartao-p); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
+  color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3;
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
 @media (hover: hover) { .sob__link:hover { color: var(--nu-ink); transform: translateY(-2px); box-shadow: var(--nu-shadow-card); } }
 .sob__link:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
 .sob__link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.sob__seta {
-  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px;
-  border-radius: 50%; background: var(--nu-ink); color: var(--nu-white);
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--nu-ease-saida);
-}
+.sob__seta { display: inline-flex; align-items: center; flex-shrink: 0; color: var(--nu-blue-text); }
 .sob__seta svg { width: 18px; height: 18px; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
-.sob__link:hover .sob__seta { background: var(--nu-blue); transform: scale(1.04); }
 .sob__link:hover .sob__seta svg { transform: translateX(3px); }
 
 @media (max-width: 900px) {

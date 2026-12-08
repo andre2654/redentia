@@ -374,7 +374,7 @@ const sugestoesDoAzul = [
 .irs__dica { margin: 10px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.5; }
 
 /* o DARF, como um comprovante, na coluna do gráfico: rótulo à esquerda, valor à direita */
-.irs__darf { padding: 20px 22px; border-radius: var(--nu-r-panel); background: var(--nu-band); }
+.irs__darf { padding: 20px 22px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
 .irs__darf-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -0.02em; }
 .irs__darf--zero .irs__darf-titulo { color: var(--nu-green-text); }
 .irs__campos { margin: 12px 0 0; padding: 2px 16px; border-radius: var(--nu-r-tile); background: var(--nu-white); }
@@ -391,7 +391,7 @@ const sugestoesDoAzul = [
 .irs__regras { max-width: 1080px; margin: clamp(28px, 3.4vw, 40px) auto 0; }
 .irs__regras-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: -0.02em; text-align: center; }
 .irs__regras-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px; margin-top: 18px; }
-.irs__regras-grade > div { padding: 18px 20px; border-radius: var(--nu-r-tile); background: var(--nu-white); box-shadow: var(--nu-shadow-quente); }
+.irs__regras-grade > div { padding: 18px 20px; border-radius: var(--nu-r-cartao-p); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
 .irs__regra-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); }
 .irs__regra-texto { margin: 6px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55; }
 </style>

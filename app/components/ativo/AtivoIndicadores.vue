@@ -177,8 +177,9 @@ const tomDoSelo = (v: AcaoTag['variant']) => (v === 'green' ? 'verde' : v === 'a
 
 /* a nota da IA: a linha "Em claro" da marca, com o corte azul */
 .ain__notas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; margin-top: 24px; }
-.ain__nota { margin: 0; padding: 24px; border-radius: var(--nu-r-tile); background: var(--nu-card); box-shadow: var(--nu-shadow-quente); }
-.ain__nota-r { display: flex; align-items: center; gap: 8px; color: var(--nu-ink); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
+/* repasse (07/12/2026): o cartão branco do canvas no lugar do creme, e o rótulo sem caixa alta */
+.ain__nota { margin: 0; padding: 24px; border-radius: var(--nu-r-cartao-p); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
+.ain__nota-r { display: flex; align-items: center; gap: 8px; color: var(--nu-blue-text); font-size: 14px; font-weight: var(--nu-w-medio); }
 .ain__nota-t { margin: 12px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.5; }
 .ain__nota-t b { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
 .ain__nota-cta { margin: 16px 0 0; font-size: var(--nu-fs-sm); }

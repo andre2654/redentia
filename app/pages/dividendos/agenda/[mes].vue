@@ -93,6 +93,9 @@ const veja = [
 
 const lidoEm = computed(() => pagina.value.hoje.split('-').reverse().join('/'))
 const gestos = useGestoDaPagina()
+
+// a sanfona "Sobre esta agenda": o "+" vira "−" ao abrir
+const sobreAberto = ref(false)
 </script>
 
 <template>
@@ -131,8 +134,8 @@ const gestos = useGestoDaPagina()
         <NuxtLink to="/dividendos/agenda" class="agm__chip">Todos os meses</NuxtLink>
       </nav>
 
-      <details class="agm__sobre">
-        <summary>Sobre esta agenda</summary>
+      <details class="agm__sobre" @toggle="sobreAberto = ($event.target as HTMLDetailsElement).open">
+        <summary>Sobre esta agenda<NuMais :tamanho="32" :aberto="sobreAberto" class="agm__sobre-mais" /></summary>
         <div class="agm__sobre-corpo">
           <p class="agm__olho">Proventos da B3</p>
           <p>{{ pagina.lead }}</p>
@@ -149,9 +152,9 @@ const gestos = useGestoDaPagina()
     </div>
 
     <div class="agm__fixo">
-      <button type="button" class="agm__fixo-botao" @click="gestos.pedir('resumo', '/avisos')">
+      <button type="button" class="nu-botao nu-botao--m nu-botao--largo" @click="gestos.pedir('resumo', '/avisos')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z" /><path d="M10 20.5a2.2 2.2 0 0 0 4 0" /></svg>
-        Me avise antes da data com
+        Receber o resumo diário
       </button>
     </div>
   </div>
@@ -174,18 +177,21 @@ const gestos = useGestoDaPagina()
 .agm__chip:hover { background: var(--nu-conversa-chip); color: var(--nu-ink); }
 .agm__chip:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 
-.agm__sobre { margin-top: 36px; border-top: 1px solid var(--nu-cream-line); }
+/* "Sobre esta agenda": a linha da sanfona de base (RankSanfona), no cartão do FAQ */
+.agm__sobre { margin-top: 64px; padding: 4px 28px; background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra); }
 .agm__sobre summary {
-  display: flex; align-items: center; justify-content: space-between; min-height: 48px; cursor: pointer; list-style: none;
-  font-size: 15px; font-weight: var(--nu-w-forte); color: var(--nu-ink); border-radius: 6px;
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; padding: 20px 0; cursor: pointer; list-style: none;
+  font-size: 18px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; color: var(--nu-ink); -webkit-tap-highlight-color: transparent;
+  transition: color var(--nu-dur-media) var(--nu-ease-cor);
 }
 .agm__sobre summary::-webkit-details-marker { display: none; }
-.agm__sobre summary::after { content: '+'; font-size: 20px; font-weight: var(--nu-w-texto); color: var(--nu-gray-3); }
-.agm__sobre[open] summary::after { content: '−'; }
 .agm__sobre summary:hover { color: var(--nu-blue-text); }
-.agm__sobre summary:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
-.agm__sobre-corpo { max-width: 720px; padding-bottom: 8px; }
-.agm__sobre-corpo p { margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: var(--nu-gray-3); }
+.agm__sobre summary:hover .agm__sobre-mais { background-color: var(--nu-band); }
+.agm__sobre summary:focus-visible { outline: none; }
+.agm__sobre summary:focus-visible::after { content: ''; position: absolute; inset: 8px -8px; border-radius: var(--nu-r-chip); pointer-events: none; outline: 3px solid var(--nu-blue); }
+.agm__sobre-mais { flex: none; }
+.agm__sobre-corpo { max-width: 720px; padding-bottom: 12px; }
+.agm__sobre-corpo p { margin: 0 0 12px; font-size: 17px; line-height: 1.6; color: var(--nu-gray); }
 .agm__olho { font-size: 13px !important; font-weight: var(--nu-w-forte); color: var(--nu-ink) !important; }
 
 .agm__rodape {
@@ -207,12 +213,5 @@ const gestos = useGestoDaPagina()
     padding: 10px var(--nu-coluna); background: rgba(249, 243, 236, .92); border-top: 1px solid var(--nu-cream-line);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   }
-  .agm__fixo-botao {
-    width: 100%; height: 50px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: var(--nu-r-pill);
-    background: var(--nu-blue); color: var(--nu-white); font: inherit; font-size: 15.5px; font-weight: var(--nu-w-forte); cursor: pointer;
-    box-shadow: 0 12px 24px -12px rgba(37, 99, 235, .9), inset 0 1px 0 rgba(255, 255, 255, .2);
-  }
-  .agm__fixo-botao:active { transform: scale(.98); }
-  .agm__fixo-botao:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
 }
 </style>

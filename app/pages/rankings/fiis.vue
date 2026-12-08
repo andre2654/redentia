@@ -206,8 +206,8 @@ const irmaos = irmaosDoRanking('fiis')
       <RankIrmaos class="rkf__bloco" :itens="irmaos" />
 
       <section class="rkf__bloco" aria-label="Mais sobre estes rankings">
-        <p class="rkf__mais-titulo">Mais sobre estes rankings</p>
-        <div class="rkf__mais-cartao">
+        <p class="nu-secao__titulo rkf__mais-titulo">Mais sobre estes rankings</p>
+        <div class="rsf-cartao rkf__mais-cartao">
           <RankSanfona v-for="bloco in blocos.filter((b) => b.recorte.itens.length)" :key="bloco.id" :titulo="`Cada fundo, com dividendos e quanto rende: ${bloco.rotulo.toLowerCase()}`" nivel="h3">
             <p>{{ bloco.criterio }}</p>
             <RecorteLista :itens="bloco.recorte.itens" />
@@ -235,16 +235,12 @@ const irmaos = irmaosDoRanking('fiis')
 .rkf__vazio p { margin: 0; color: var(--nu-gray); font-size: 15px; line-height: 1.55; }
 .rkf__conversa { margin-top: 28px; }
 .rkf__bloco { margin-top: 76px; }
-.rkf__mais-titulo { margin: 0 0 18px; font-size: 26px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.2; color: var(--nu-ink); }
-.rkf__mais-cartao { background: var(--nu-white); border-radius: 20px; box-shadow: var(--nu-cartao-sombra); overflow: hidden; }
-.rkf__mais-cartao > :first-child { border-top: 0; }
-.rkf__mais-cartao :deep(.rsf__corpo) { max-width: none; }
+.rkf__mais-titulo { margin-bottom: var(--nu-respiro-titulo); }
 .rkf__mais-cartao :deep(.rsf__corpo > p) { margin: 0 0 4px; }
 .rkf__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; }
 .rkf__atalhos :deep(.nls) { margin: 0; }
 @media (max-width: 1023px) {
   .rkf__corpo { padding-top: 16px; }
   .rkf__bloco { margin-top: 56px; }
-  .rkf__mais-titulo { font-size: 22px; margin-bottom: 14px; }
 }
 </style>

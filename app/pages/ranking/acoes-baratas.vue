@@ -150,8 +150,8 @@ const irmaos = irmaosDoRanking('acoes-baratas')
       <RankIrmaos class="abh__bloco" :itens="irmaos" />
 
       <section class="abh__bloco" aria-label="Mais sobre estas listas">
-        <p class="abh__mais-titulo">Mais sobre estas listas</p>
-        <div class="abh__mais-cartao">
+        <p class="nu-secao__titulo abh__mais-titulo">Mais sobre estas listas</p>
+        <div class="rsf-cartao abh__mais-cartao">
           <RankSanfona v-if="topoGraham" titulo="As cinco primeiras de Graham, com todas as colunas" nivel="h3">
             <p class="abh__dek">As cinco primeiras linhas da lista de Graham, com os números que a API já devolve. A lista inteira está na página do ranking.</p>
             <RankTable :rows="topoGraham.rows" :columns="topoGraham.columns" :primary="grahamMeta.primaryMetric" />
@@ -183,14 +183,10 @@ const irmaos = irmaosDoRanking('acoes-baratas')
 .abh__ir:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 .abh__conversa { margin-top: 28px; }
 .abh__bloco { margin-top: 76px; }
-.abh__mais-titulo { margin: 0 0 18px; font-size: 26px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.2; color: var(--nu-ink); }
-.abh__mais-cartao { background: var(--nu-white); border-radius: 20px; box-shadow: var(--nu-cartao-sombra); overflow: hidden; }
-.abh__mais-cartao > :first-child { border-top: 0; }
-.abh__mais-cartao :deep(.rsf__corpo) { max-width: none; }
+.abh__mais-titulo { margin-bottom: var(--nu-respiro-titulo); }
 .abh__dek { margin: 0 0 12px; }
 @media (max-width: 1023px) {
   .abh__corpo { padding-top: 16px; }
   .abh__bloco { margin-top: 56px; }
-  .abh__mais-titulo { font-size: 22px; margin-bottom: 14px; }
 }
 </style>

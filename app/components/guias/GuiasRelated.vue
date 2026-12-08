@@ -14,10 +14,10 @@ defineProps<{ items: { title: string; tag: GuideTag; minutes: number; to: string
   <section class="grl">
     <div v-revelar class="grl__head">
       <div>
-        <NuEyebrow como="p">Guias</NuEyebrow>
-        <h2 class="grl__title">Continue lendo.</h2>
+        <p class="nu-secao__rotulo">Guias</p>
+        <h2 class="nu-secao__titulo">Continue lendo.</h2>
       </div>
-      <p class="grl__todos"><NuLinkSeta to="/guias" tom="tinta">Ver todos os guias</NuLinkSeta></p>
+      <p class="grl__todos"><NuxtLink to="/guias" class="nu-secao__mais">Ver todos os guias<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7l5 5-5 5" /></svg></NuxtLink></p>
     </div>
     <div v-revelar="{ alvo: 'filhos' }" class="grl__grid">
       <GuiasCard
@@ -30,22 +30,17 @@ defineProps<{ items: { title: string; tag: GuideTag; minutes: number; to: string
 </template>
 
 <style scoped>
-.grl {
-  background: var(--nu-band);
-  padding: clamp(72px, 8vw, 128px) var(--nu-coluna);
-}
+/* repasse (07/12/2026): sem a faixa bege; o título de seção do canvas com o
+   "Ver todos" azul à direita e os cartões brancos, na régua da coluna */
+.grl { padding: 0 var(--nu-coluna) var(--nu-respiro-secao); }
 .grl__head {
   display: flex; align-items: flex-end; justify-content: space-between;
-  gap: 22px; flex-wrap: wrap;
+  gap: 12px 24px; flex-wrap: wrap; margin-bottom: var(--nu-respiro-titulo);
 }
-.grl__title {
-  margin: 18px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-h2-sm);
-  font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02;
-}
-.grl__todos { margin: 0; font-size: var(--nu-fs-md); }
+.grl__head > div { display: flex; flex-direction: column; gap: 8px; }
+.grl__todos { margin: 0; }
 .grl__grid {
   /* auto-fill: um cartão sozinho mantém a largura de coluna, não estica a faixa inteira */
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
-  gap: clamp(16px, 1.8vw, 24px); margin-top: 40px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px;
 }
 </style>

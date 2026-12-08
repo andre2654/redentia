@@ -19,6 +19,8 @@
 import { FEATURED_GUIDE, GUIDES, GUIDE_DOCS, guideCardTo } from '~/content/guias'
 
 const biblioteca = montarBibliotecaGuias(GUIDES, GUIDE_DOCS, FEATURED_GUIDE)
+// repasse (07/12/2026): o topo é o azul curto; no celular o topo fino vai por cima
+definePageMeta({ azul: true })
 
 // ——— SEO ———
 const origin = useSiteOrigin()

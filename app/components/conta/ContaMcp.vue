@@ -116,13 +116,11 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
 </script>
 
 <template>
-  <section class="mcp" :class="{ 'mcp--off': !mcpOn }">
-    <span class="mcp__corte nu-corte-fundo" aria-hidden="true"><MarcaCorte :largura="420" cor="var(--nu-white)" /></span>
+  <section class="mcp nu-cartao-b" :class="{ 'mcp--off': !mcpOn }">
 
     <div class="mcp__head">
       <div class="mcp__head-txt">
-        <NuEyebrow sobre="azul">Novo</NuEyebrow>
-        <h2 class="mcp__title">Aportou MCP</h2>
+        <h2 class="mcp__title">Aportou MCP <span class="nu-pilula nu-pilula--azul mcp__novo">Novo</span></h2>
         <p class="mcp__desc">Conecte sua carteira, o mercado e as teses ao seu assistente de IA. Pergunte sobre seus investimentos direto no Claude, ChatGPT ou Cursor: a Aportou responde com os seus dados.</p>
       </div>
       <button type="button" class="msw" :class="{ 'msw--on': mcpOn }" role="switch" :aria-checked="mcpOn" aria-label="Ativar Aportou MCP" @click="onToggleMain"><span class="msw__knob" /></button>
@@ -134,20 +132,20 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
       </span>
     </div>
 
-    <div class="mcp__panel">
+    <div class="mcp__panel nu-painel">
       <div class="mcp__panel-label">Sua chave de acesso</div>
 
       <template v-if="loadFailed">
         <p class="mcp__key-empty">Não consegui carregar sua chave agora.</p>
-        <NuBotaoSeta variante="creme" tamanho="m" class="mcp__gerar" @click="load">Tentar de novo</NuBotaoSeta>
+        <NuBotaoSeta variante="contorno" tamanho="m" sem-seta class="mcp__gerar" @click="load">Tentar de novo</NuBotaoSeta>
       </template>
 
       <template v-else-if="hasKey">
         <div class="mcp__key-row">
           <code class="mcp__key" data-clarity-mask="true">{{ tokenText }}</code>
-          <button v-if="plainKey" type="button" class="mcp__reveal" @click="reveal = !reveal">{{ reveal ? 'Ocultar' : 'Revelar' }}</button>
+          <button v-if="plainKey" type="button" class="mcp__reveal nu-botao nu-botao--p nu-botao--contorno" @click="reveal = !reveal">{{ reveal ? 'Ocultar' : 'Revelar' }}</button>
           <!-- sem a chave em claro (depois do reload), copiar copiaria o mascarado — some -->
-          <button v-if="plainKey" type="button" class="mcp__copy" :class="{ 'mcp__copy--done': copiedToken }" @click="copyToken">{{ copiedToken ? 'Copiado' : 'Copiar' }}</button>
+          <button v-if="plainKey" type="button" class="mcp__copy nu-botao nu-botao--p nu-botao--carvao" :class="{ 'mcp__copy--done': copiedToken }" @click="copyToken">{{ copiedToken ? 'Copiado' : 'Copiar' }}</button>
         </div>
         <p v-if="plainKey" class="mcp__key-warn">Copie agora. Por segurança, a chave não aparece de novo.</p>
         <div class="mcp__key-foot">
@@ -161,7 +159,7 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
 
       <template v-else>
         <p class="mcp__key-empty">Você ainda não tem uma chave. Gere a sua para conectar a Aportou ao seu assistente de IA.</p>
-        <NuBotaoSeta class="mcp__gerar" variante="creme" tamanho="m" :disabled="pending" @click="onRotate">Gerar minha chave</NuBotaoSeta>
+        <NuBotaoSeta class="mcp__gerar" variante="carvao" tamanho="m" :disabled="pending" @click="onRotate">Gerar minha chave</NuBotaoSeta>
       </template>
     </div>
 
@@ -204,51 +202,44 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
       </div>
     </div>
 
-    <p class="mcp__docs"><NuLinkSeta to="/mcp" tom="claro">Ler a documentação do MCP</NuLinkSeta></p>
+    <p class="mcp__docs"><NuLinkSeta to="/mcp">Ler a documentação do MCP</NuLinkSeta></p>
 
     <McpConexaoModal :open="conexaoAberta" :plain-key="plainKey" @close="conexaoAberta = false" />
   </section>
 </template>
 
 <style scoped>
-/* o painel azul da marca: gradiente cobalto, raio 32, o corte gigante branco a 8% no canto */
-.mcp {
-  position: relative; overflow: hidden;
-  border-radius: var(--nu-r-card-lg); padding: clamp(26px, 3vw, 40px);
-  background: var(--nu-grad-cobalto); color: var(--nu-white);
-  box-shadow: var(--nu-shadow-card);
-}
-/* a posição é da classe global .nu-corte-fundo (sai sempre do canto de cima à esquerda); aqui só a opacidade */
-.mcp__corte { opacity: .08; transition: opacity var(--nu-dur-media) var(--nu-ease-cor); }
+/* A identidade nova (07/12/2026): o MCP deixa de ser o painel azul e vira o cartão branco das outras
+   seções (o azul do canvas é só o topo das telas). A chave mora no painel creme (.nu-painel), as
+   permissões em linhas com o fio creme, os botões são os do canvas e os rótulos saem da caixa alta. */
+.mcp { position: relative; padding: 32px; color: var(--nu-ink); }
 
-/* DESLIGADO (dono 2026-07-14): card cinza, como se o MCP estivesse mesmo fora.
-   Fundo vira o carvão apagado + conteúdo dessatura/esmaece/trava; SÓ o
-   interruptor principal continua clicável (é como se religa). */
+/* DESLIGADO (dono 2026-07-14): o conteúdo esmaece e trava; SÓ o interruptor principal continua
+   clicável (é como se religa). */
 .mcp__head-txt,
 .mcp__apps,
 .mcp__panel,
 .mcp__perms-label,
 .mcp__perms,
 .mcp__docs { transition: filter var(--nu-dur-media) var(--nu-ease-cor), opacity var(--nu-dur-media) var(--nu-ease-cor); }
-.mcp--off { background: color-mix(in srgb, var(--nu-ink) 78%, var(--nu-sand)); box-shadow: none; }
-.mcp--off .mcp__corte { opacity: .04; }
 .mcp--off .mcp__head-txt,
 .mcp--off .mcp__apps,
 .mcp--off .mcp__panel,
 .mcp--off .mcp__perms-label,
 .mcp--off .mcp__perms,
-.mcp--off .mcp__docs { filter: grayscale(1); opacity: .62; pointer-events: none; }
+.mcp--off .mcp__docs { filter: grayscale(1); opacity: .55; pointer-events: none; }
 
-.mcp__head { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.mcp__head-txt { flex: 1 1 280px; max-width: 580px; min-width: 0; }
-.mcp__title { margin: 16px 0 0; color: var(--nu-white); font-size: var(--nu-fs-h3); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-titulo); line-height: 1.05; }
-.mcp__desc { margin: 12px 0 0; color: var(--nu-blue-on-blue); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.55; }
+.mcp__head { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.mcp__head-txt { flex: 1 1 280px; max-width: 620px; min-width: 0; }
+.mcp__title { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.mcp__novo { height: 22px; padding: 0 9px; font-size: 12px; }
+.mcp__desc { margin: 6px 0 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.5; }
 
-.mcp__apps { position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+.mcp__apps { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
 .mcp__app {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
-  background: var(--nu-white-14); color: var(--nu-white); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio);
-  padding: 0 15px 0 11px; border-radius: var(--nu-r-chip);
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px;
+  background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); color: var(--nu-ink);
+  font-size: 14px; font-weight: var(--nu-w-medio); padding: 0 14px 0 8px; border-radius: var(--nu-r-pill);
 }
 .mcp__app-ic {
   width: 24px; height: 24px; border-radius: 7px; background: var(--nu-white); overflow: hidden;
@@ -256,71 +247,62 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
 }
 .mcp__app-img { width: 100%; height: 100%; object-fit: contain; padding: 3px; display: block; }
 
-.mcp__panel { position: relative; background: color-mix(in srgb, var(--nu-ink) 46%, transparent); border: 1.5px solid var(--nu-white-18); border-radius: var(--nu-r-panel); padding: clamp(18px, 2.2vw, 24px); margin-top: 22px; }
-.mcp__panel-label, .mcp__perms-label { color: var(--nu-blue-on-blue); font-size: 13.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
-.mcp__key-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.mcp__panel { padding: 20px; margin-top: 20px; }
+.mcp__panel-label, .mcp__perms-label { color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); }
+.mcp__key-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .mcp__key {
   flex: 1; min-width: 200px; min-height: 44px; display: flex; align-items: center;
-  background: color-mix(in srgb, var(--nu-ink) 62%, transparent); color: var(--nu-green-soft);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto);
-  padding: 0 16px; border-radius: var(--nu-r-chip); letter-spacing: .3px; overflow-x: auto; white-space: nowrap;
+  background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); color: var(--nu-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; font-weight: var(--nu-w-texto);
+  padding: 0 16px; border-radius: 12px; letter-spacing: .3px; overflow-x: auto; white-space: nowrap;
 }
-.mcp__reveal, .mcp__copy {
-  min-height: 44px; border: none; font-family: inherit; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio);
-  cursor: pointer; padding: 0 16px; border-radius: var(--nu-r-chip); white-space: nowrap;
-  transition: background var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
-}
-.mcp__reveal:active, .mcp__copy:active { transform: scale(.98); }
-.mcp__reveal { background: var(--nu-white-14); color: var(--nu-white); }
-.mcp__reveal:hover { background: var(--nu-white-30); }
-.mcp__copy { background: var(--nu-white); color: var(--nu-blue-text); }
-.mcp__copy:hover { background: var(--nu-blue-on-blue); }
-.mcp__copy--done, .mcp__copy--done:hover { background: var(--nu-green-soft); color: var(--nu-ink); }
-.mcp__key-foot { display: flex; align-items: center; gap: 6px 16px; margin-top: 10px; flex-wrap: wrap; }
+.mcp__copy--done, .mcp__copy--done:hover { background: var(--nu-green-text); }
+.mcp__key-foot { display: flex; align-items: center; gap: 6px 16px; margin-top: 8px; flex-wrap: wrap; }
 .mcp__regen {
   display: inline-flex; align-items: center; gap: 7px; min-height: 44px; background: transparent; border: none;
-  color: var(--nu-blue-on-blue); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); cursor: pointer; padding: 0;
-  font-family: inherit; text-decoration: underline; text-underline-offset: 3px; transition: color var(--nu-dur-media) var(--nu-ease-cor);
+  color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); cursor: pointer; padding: 0;
+  font-family: inherit; text-decoration: underline; text-decoration-color: var(--nu-line); text-underline-offset: 3px;
+  transition: color var(--nu-dur-media) var(--nu-ease-cor);
 }
 .mcp__regen svg { transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
-.mcp__regen:hover:not(:disabled) { color: var(--nu-white); }
+.mcp__regen:hover:not(:disabled) { color: var(--nu-ink); }
 .mcp__regen:hover:not(:disabled) svg { transform: rotate(90deg); }
 .mcp__regen:disabled { opacity: .5; cursor: default; }
-.mcp__key-meta { color: var(--nu-blue-on-blue-2); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
-.mcp__key-warn { margin: 10px 0 0; color: var(--nu-green-soft); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); }
-.mcp__key-empty { margin: 12px 0 0; color: var(--nu-blue-on-blue); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5; }
-.mcp__gerar { margin-top: 16px; }
+.mcp__key-meta { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
+.mcp__key-warn { margin: 10px 0 0; color: var(--nu-green-text); font-size: 13px; font-weight: var(--nu-w-medio); }
+.mcp__key-empty { margin: 10px 0 0; color: var(--nu-gray-3); font-size: 14px; font-weight: var(--nu-w-texto); line-height: 1.5; }
+.mcp__gerar { margin-top: 14px; }
 
-.mcp__perms-label { position: relative; margin-top: 26px; }
-.mcp__perms { position: relative; margin-top: 10px; }
-.mcp__perm { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1.5px solid var(--nu-white-18); }
+.mcp__perms-label { margin-top: 24px; }
+.mcp__perms { margin-top: 6px; }
+.mcp__perm { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--nu-cartao-fio); }
+.mcp__perm:first-child { border-top: 0; }
 .mcp__perm-txt { flex: 1; min-width: 0; }
-.mcp__perm-name { color: var(--nu-white); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); }
-.mcp__perm-desc { color: var(--nu-blue-on-blue); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.45; margin-top: 2px; }
+.mcp__perm-name { color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); }
+.mcp__perm-desc { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.45; margin-top: 2px; }
 
-.mcp__docs { position: relative; margin: 24px 0 0; font-size: var(--nu-fs-sm); }
+.mcp__docs { margin: 16px 0 0; font-size: 15px; }
 
-/* o interruptor: trilho 50x30, o verde claro da marca ligado / branco translúcido desligado, botão 24 */
+/* o interruptor: o mesmo desenho do NuToggle (verde ligado, o fio creme desligado), 52x30 */
 .msw {
-  position: relative; flex-shrink: 0; width: 50px; height: 30px; border: none; cursor: pointer;
-  border-radius: var(--nu-r-pill); padding: 0; background: var(--nu-white-30); transition: background var(--nu-dur-media) var(--nu-ease-cor);
+  position: relative; flex-shrink: 0; width: 52px; height: 30px; border: none; cursor: pointer;
+  border-radius: var(--nu-r-pill); padding: 0; background: var(--nu-line); transition: background var(--nu-dur-media) var(--nu-ease-cor);
 }
 /* o alvo de toque chega a 44px sem mexer no desenho */
 .msw::after { content: ''; position: absolute; inset: -7px 0; }
-.msw--on { background: var(--nu-green-soft); }
+.msw--on { background: var(--nu-green); }
 .msw__knob {
   position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--nu-white);
   box-shadow: 0 1px 3px var(--nu-ink-30); transition: transform var(--nu-dur-media) var(--nu-ease-cor);
 }
-.msw--on .msw__knob { transform: translateX(20px); }
-.msw:focus-visible { outline: 3px solid var(--nu-white); outline-offset: 2px; }
+.msw--on .msw__knob { transform: translateX(22px); }
+.msw:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 
-@media (max-width: 520px) {
-  /* o interruptor fica na linha do eyebrow, e o texto usa a largura toda */
-  .mcp__head { display: block; }
-  .mcp__head > .msw { position: absolute; top: -4px; right: 0; }
+@media (max-width: 640px) {
+  .mcp { padding: 20px; }
+  .mcp__panel { padding: 16px; }
   .mcp__key { flex-basis: 100%; }
-  .mcp__reveal, .mcp__copy { flex: 1; }
+  .mcp__reveal, .mcp__copy { flex: 1; min-height: 44px; }
   .mcp__gerar { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {

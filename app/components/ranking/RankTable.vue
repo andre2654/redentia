@@ -118,7 +118,7 @@ function seloDe(key: RankingColumnKey, row: RankingRowApi): 'verde' | 'vermelho'
                   :size="32" :radius="10"
                 />
                 <span class="rkt__asset-id">
-                  <NuSelo tom="carvao" tamanho="p">{{ rankingTicker(row) }}</NuSelo>
+                  <span class="rkt__ticker">{{ rankingTicker(row) }}</span>
                   <span v-if="rankingName(row)" class="rkt__asset-name">{{ rankingName(row) }}</span>
                 </span>
               </NuxtLink>
@@ -176,6 +176,14 @@ function seloDe(key: RankingColumnKey, row: RankingRowApi): 'verde' | 'vermelho'
 
 <style scoped src="./tabela-mercado.css"></style>
 <style scoped>
+/* Repasse da identidade (07/12/2026): o ativo como na tabela calma (RankCalma):
+   o código em 15px 600 carvão e o nome em cinza embaixo, no lugar da etiqueta
+   carvão ao lado (era a única tabela do site com a etiqueta). */
+.rkt__asset-id { flex-direction: column; align-items: flex-start; gap: 2px; }
+.rkt__ticker { color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); letter-spacing: -0.005em; line-height: 20px; }
+.rkt__asset-id .rkt__asset-name { max-width: 240px; font-size: 13px; }
+@media (max-width: 760px) { .rkt__asset-id .rkt__asset-name { max-width: 120px; font-size: 12.5px; } .rkt__ticker { font-size: 14px; } }
+
 /* ——— o detalhe do score (redentia-score) ——— */
 /* o botão da coluna: carvão e calmo (são 50 iguais, um por linha), com a
    divisa que gira ao abrir; sob o ponteiro, cobalto e sublinhado. O alvo tem

@@ -11,6 +11,12 @@
 // linha e as legendas alinham entre si, curtas ou longas. O cartão que não
 // passa no ehCartaoDeAtivo fica de fora; com menos de dois, não é carrossel:
 // um só vira o cartão sozinho.
+// O "Detalhar" (X1Chat, 07/12/2026): embaixo de cada cartão, a pílula de
+// contorno cobalto do quadro, numa terceira linha da grade (alinhada entre os
+// cartões). É um link para /asset/<ticker>: o plugin espiar-ativo o pega e abre
+// a janelinha do ativo por cima da conversa (o painel e a tela cheia ficam
+// onde estão); sem JS, navega. E a posição "1 de 4" fica à vista, na pílula
+// creme ao lado das setas, como no quadro.
 import type { CartaoDeAtivo } from '~/types/chat-pecas'
 import { ehCartaoDeAtivo } from '~/types/chat-pecas'
 import PecaAtivo from './pecas/PecaAtivo.vue'
@@ -81,6 +87,9 @@ function aoTeclar(e: KeyboardEvent) {
         :aria-label="`${i + 1} de ${total}: ${c.ticker}`"
       >
         <PecaAtivo :cartao="c" no-carrossel />
+        <NuxtLink :to="`/asset/${c.ticker}`" class="cca__detalhar" :aria-label="`Detalhar ${c.ticker}`">
+          Detalhar<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7l5 5-5 5" /></svg>
+        </NuxtLink>
       </li>
     </ul>
 
@@ -112,7 +121,7 @@ function aoTeclar(e: KeyboardEvent) {
 <style scoped>
 .cca { min-width: 0; }
 .cca__faixa {
-  display: grid; grid-auto-flow: column; grid-auto-columns: min(300px, 86%); grid-template-rows: 1fr auto;
+  display: grid; grid-auto-flow: column; grid-auto-columns: min(300px, 86%); grid-template-rows: 1fr auto auto;
   column-gap: 10px; row-gap: 8px; margin: 0; padding: 4px 2px 10px; list-style: none;
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 2px;
   scrollbar-width: none; border-radius: var(--nu-r-panel);
@@ -120,7 +129,20 @@ function aoTeclar(e: KeyboardEvent) {
 .cca__faixa::-webkit-scrollbar { display: none; }
 .cca__faixa:focus-visible { outline: 2px solid var(--nu-blue); outline-offset: 2px; }
 /* um cartão por vez, com um pedaço do próximo à vista: convida a passar */
-.cca__item { grid-row: span 2; display: grid; grid-template-rows: subgrid; row-gap: inherit; min-width: 0; scroll-snap-align: start; }
+.cca__item { grid-row: span 3; display: grid; grid-template-rows: subgrid; row-gap: inherit; min-width: 0; scroll-snap-align: start; }
+
+/* o "Detalhar" do quadro: pílula branca de 42px com o contorno cobalto */
+.cca__detalhar {
+  display: flex; align-items: center; justify-content: center; gap: 6px; height: 42px; border-radius: var(--nu-r-pill);
+  background: var(--nu-white); box-shadow: inset 0 0 0 1.5px var(--nu-blue); color: var(--nu-blue-text);
+  font-size: var(--nu-fs-sm); font-weight: var(--nu-w-forte); text-decoration: none;
+  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
+}
+.cca__detalhar svg { transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
+.cca__detalhar:hover { background: var(--nu-blue); color: var(--nu-white); }
+.cca__detalhar:hover svg { transform: translateX(3px); }
+.cca__detalhar:active { transform: scale(.98); }
+.cca__detalhar:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 
 .cca__controles { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 4px; }
 .cca__pontos { display: flex; align-items: center; gap: 0; }
@@ -150,10 +172,13 @@ function aoTeclar(e: KeyboardEvent) {
   .cca__seta { display: grid; }
 }
 
-/* só para o leitor de tela: os pontos já dizem a posição ao olho */
-.cca__onde { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* a posição à vista, na pílula creme do quadro (base lisa sobre os rabiscos) */
+.cca__onde {
+  margin: 0 0 0 6px; padding: 3px 10px; border-radius: var(--nu-r-pill); background: var(--nu-painel);
+  color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); line-height: 1.4; font-variant-numeric: tabular-nums;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .cca__ponto::after, .cca__seta { transition: none; }
+  .cca__ponto::after, .cca__seta, .cca__detalhar, .cca__detalhar svg { transition: none; }
 }
 </style>

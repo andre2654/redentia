@@ -1207,15 +1207,21 @@ usePageSeo({
           </NuxtLink>
         </div>
 
-        <!-- a newsletter da semana, que morava ao lado do alerta (CalcCapturaTeto) -->
-        <CalcCapturaTeto :ticker="activeTicker" :alvo="null" :alerta="false" class="ptz__newsletter" />
+        <!-- Repasse da identidade (07/12/2026): a newsletter e o convite saíram
+             do creme solto e do painel azul; os dois são cartões brancos lado a
+             lado, na régua da coluna. O convite leva o único botão azul do pé
+             da página; "Ver ações" é a secundária de contorno. -->
+        <div class="ptz__fecho">
+          <!-- a newsletter da semana, que morava ao lado do alerta (CalcCapturaTeto) -->
+          <CalcCapturaTeto :ticker="activeTicker" :alvo="null" :alerta="false" class="ptz__newsletter" />
 
-        <div class="pt__cta">
-          <h2 class="pt__cta-title">Analise Ações na Aportou</h2>
-          <p class="pt__cta-sub">Acesse dados fundamentalistas em tempo real, compare indicadores e receba análises com IA.</p>
-          <div class="pt__cta-actions">
-            <NuxtLink to="/assinar?quiz=1&de=preco-teto" class="pt__pill pt__pill--light">Criar conta grátis</NuxtLink>
-            <NuxtLink to="/" class="pt__pill pt__pill--outline">Ver ações</NuxtLink>
+          <div class="pt__cta">
+            <h2 class="pt__cta-title">Analise Ações na Aportou</h2>
+            <p class="pt__cta-sub">Acesse dados fundamentalistas em tempo real, compare indicadores e receba análises com IA.</p>
+            <div class="pt__cta-actions">
+              <NuxtLink to="/assinar?quiz=1&de=preco-teto" class="pt__pill pt__pill--light">Criar conta grátis</NuxtLink>
+              <NuxtLink to="/" class="pt__pill pt__pill--outline">Ver ações</NuxtLink>
+            </div>
           </div>
         </div>
       </section>
@@ -1593,22 +1599,37 @@ section.ptz__azul.naz { padding-bottom: 136px; }
 
 /* ——— pills / CTA ——— */
 .pt__pill {
-  display: inline-flex; align-items: center; background: var(--nu-blue); color: var(--nu-white);
+  display: inline-flex; align-items: center; background: var(--nu-ink); color: var(--nu-white);
   border-radius: var(--nu-r-pill); padding: 12px 22px; font-size: 15px; font-weight: var(--nu-w-medio);
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor);
 }
-.pt__pill:hover { background: var(--nu-blue-hover); color: var(--nu-white); }
+.pt__pill:hover { background: var(--nu-ink-hover); color: var(--nu-white); }
 .pt__pill:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
-.pt__cta {
-  background: var(--nu-azul-fundo); border-radius: var(--nu-r-cartao-m);
-  padding: clamp(28px, 4vw, 44px); text-align: center; margin-top: 56px;
+/* o fecho: a newsletter e o convite, dois cartões brancos lado a lado */
+.ptz__fecho { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: stretch; margin-top: 56px; }
+.ptz__fecho .ptz__newsletter { max-width: none; margin-top: 0; }
+.ptz__fecho .ptz__newsletter :deep(.cct__bloco) { height: 100%; box-sizing: border-box; padding: 28px; background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra); }
+.pt__cta { display: flex; flex-direction: column; padding: 28px; background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra); }
+/* os dois botões do convite com as medidas do .nu-botao--m: o principal no
+   degradê azul com a seta simples, a secundária de contorno */
+.pt__cta .pt__pill { min-height: 48px; padding: 0 22px; gap: 10px; font-size: 15.5px; font-weight: var(--nu-w-medio); transition: background-color var(--nu-dur-media) var(--nu-ease-cor), box-shadow var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida); }
+.pt__cta .pt__pill:active { transform: scale(.98); }
+.pt__pill--light { background: var(--nu-botao-azul); color: var(--nu-white); box-shadow: var(--nu-botao-sombra-m); }
+.pt__pill--light::after {
+  content: ''; width: 17px; height: 17px; background: currentColor; transition: transform var(--nu-dur-media) var(--nu-ease-saida);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.pt__cta-title { margin: 0; color: var(--nu-white); font-size: 26px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; }
-.pt__cta-sub { margin: 10px auto 0; color: var(--nu-azul-apoio); font-size: 15px; font-weight: 500; line-height: 1.55; max-width: 520px; }
-.pt__cta-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
-.pt__pill--light { background: var(--nu-white); color: var(--nu-ink); }
-.pt__pill--light:hover { background: var(--nu-blue-on-blue); color: var(--nu-ink); }
-.pt__pill--light:focus-visible, .pt__pill--outline:focus-visible { outline-color: var(--nu-white); }
-.pt__pill--outline { background: var(--nu-azul-botao); box-shadow: inset 0 0 0 1px var(--nu-azul-botao-fio); color: var(--nu-white); }
-.pt__pill--outline:hover { background: var(--nu-azul-botao-hover); color: var(--nu-white); }
+.pt__pill--light:hover { background: var(--nu-botao-azul-hover); color: var(--nu-white); }
+.pt__pill--light:hover::after { transform: translateX(3px); }
+.pt__pill--outline { background: var(--nu-white); color: var(--nu-ink); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno); }
+.pt__pill--outline:hover { background: var(--nu-row-hover); color: var(--nu-ink); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno-hover); }
+@media (prefers-reduced-motion: reduce) { .pt__pill--light:hover::after, .pt__cta .pt__pill:active { transform: none; } }
+.pt__cta-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.pt__cta-sub { margin: 6px 0 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; max-width: 460px; }
+.pt__cta-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 20px; }
+@media (max-width: 1023px) {
+  .ptz__fecho { grid-template-columns: minmax(0, 1fr); margin-top: 40px; }
+  .ptz__fecho .ptz__newsletter :deep(.cct__bloco), .pt__cta { padding: 24px 20px; }
+}
 </style>

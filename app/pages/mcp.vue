@@ -19,6 +19,8 @@ const ctaTo = computed(() => (mounted.value && isAuthenticated.value ? '/conta#m
 
 /* O wizard de conexão é o McpConexaoModal (o mesmo da seção MCP da /conta). */
 const conexaoAberta = ref(false)
+// repasse (07/12/2026): o topo é o azul curto; no celular o topo fino vai por cima
+definePageMeta({ azul: true })
 
 /* ——— tabela comparativa (referência do dono 2026-07-18, perguntas de
        INVESTIDOR): o que muda quando a IA ganha os dados da Redentia ——— */
@@ -81,64 +83,62 @@ usePageSeo({
 
 <template>
   <div class="mdoc">
-    <!-- HERÓI — duas colunas (texto à esquerda, demo à direita) sobre o creme
-         da página, com o eyebrow da marca e a pílula da seta (11/11/2026). A
-         demo mora num palco creme: o filme começa no mini-dock e a janela
-         abre dentro dele, sem deixar a coluna vazia. -->
-    <section class="mdoc__hero">
-      <div class="mdoc__cols">
-        <div class="mdoc__left">
-          <NuEyebrow como="p">Aportou MCP</NuEyebrow>
-          <h1 class="mdoc__h1">Sua carteira,<br>dentro da sua IA.</h1>
-          <p class="mdoc__sub">
-            Conecte a Aportou ao Claude, ao Cursor e a outros assistentes compatíveis.
-            Sua IA passa a responder com a sua carteira, cotações da B3, teses e notícias,
-            e a rodar cenários sobre ela. Grátis, somente leitura e revogável a qualquer momento.
-          </p>
-          <NuBotaoSeta :to="ctaTo" class="mdoc__cta">Gerar minha chave</NuBotaoSeta>
-        </div>
-        <div class="mdoc__right">
-          <div class="mdoc__palco">
-            <McpHeroDemo />
-          </div>
-        </div>
+    <!-- O TOPO (repasse 07/12/2026): o azul curto com a trilha, o H1 e o texto
+         de sempre, e o passo principal ali mesmo (gerar a chave); o passo a
+         passo abre ao lado. "O que é e como ligar" cabe na primeira tela: o
+         azul diz o que é, a seção de baixo mostra os três passos. -->
+    <LeituraTopo
+      rotulo="Aportou MCP"
+      :trilha="[{ rotulo: 'Início', to: '/' }, { rotulo: 'Aportou MCP' }]"
+      dek="Conecte a Aportou ao Claude, ao Cursor e a outros assistentes compatíveis. Sua IA passa a responder com a sua carteira, cotações da B3, teses e notícias, e a rodar cenários sobre ela. Grátis, somente leitura e revogável a qualquer momento."
+    >
+      <template #titulo>Sua carteira,<br> dentro da sua IA.</template>
+      <div class="mdoc__topo-acoes">
+        <NuBotaoSeta :to="ctaTo" variante="creme" tamanho="m" class="mdoc__cta">Gerar minha chave</NuBotaoSeta>
+        <button type="button" class="nu-botao nu-botao--m nu-botao--fantasma" @click="conexaoAberta = true">Ver o passo a passo</button>
       </div>
-    </section>
+    </LeituraTopo>
 
-    <!-- COMO FUNCIONA — os três passos num painel carvão (o azul fica para o
-         fecho, como na home): número gigante no cobalto que lê sobre escuro,
-         em cima de um fio, e o endpoint em letra de código -->
+    <!-- COMO FUNCIONA — os três passos na linha do tempo do canvas, num cartão
+         branco, com o endpoint no painel creme; ao lado, o filme da conversa -->
     <section class="mdoc__band">
       <div v-revelar class="mdoc__painel">
-        <NuEyebrow como="p" sobre="escuro">Como funciona</NuEyebrow>
-        <h2 class="mdoc__band-title">Três passos e a sua IA <br>fica do lado de dentro.</h2>
-        <ol v-revelar="{ alvo: 'filhos' }" class="mdoc__steps">
-          <li class="mdoc__step">
-            <span class="mdoc__step-n">1</span>
-            <div>
-              <div class="mdoc__step-t">Gere a chave</div>
-              <p class="mdoc__step-p">Em Configurações, seção MCP. A chave aparece uma única vez, copie na hora.</p>
+        <div class="mdoc__painel-txt">
+          <p class="nu-secao__rotulo">Como funciona</p>
+          <h2 class="nu-secao__titulo mdoc__band-title">Três passos e a sua IA <br>fica do lado de dentro.</h2>
+          <div class="nu-cartao-b mdoc__passos">
+            <ol v-revelar="{ alvo: 'filhos' }" class="mdoc__steps">
+              <li class="mdoc__step">
+                <span class="mdoc__step-n">1</span>
+                <div>
+                  <div class="mdoc__step-t">Gere a chave</div>
+                  <p class="mdoc__step-p">Em Configurações, seção MCP. A chave aparece uma única vez, copie na hora.</p>
+                </div>
+              </li>
+              <li class="mdoc__step">
+                <span class="mdoc__step-n">2</span>
+                <div>
+                  <div class="mdoc__step-t">Conecte no assistente</div>
+                  <p class="mdoc__step-p">O passo a passo abre logo abaixo, no formato do Claude ou do ChatGPT.</p>
+                </div>
+              </li>
+              <li class="mdoc__step">
+                <span class="mdoc__step-n">3</span>
+                <div>
+                  <div class="mdoc__step-t">Pergunte</div>
+                  <p class="mdoc__step-p">"Como está a minha carteira hoje?" e a resposta vem com os seus dados reais.</p>
+                </div>
+              </li>
+            </ol>
+            <div class="mdoc__endpoint nu-painel">
+              <span class="mdoc__endpoint-label">Endpoint</span>
+              <code class="mdoc__endpoint-url">https://redentia-api.saraivada.com/mcp</code>
+              <span class="mdoc__endpoint-note">streamable HTTP · <code>Authorization: Bearer rdt_mcp_…</code></span>
             </div>
-          </li>
-          <li class="mdoc__step">
-            <span class="mdoc__step-n">2</span>
-            <div>
-              <div class="mdoc__step-t">Conecte no assistente</div>
-              <p class="mdoc__step-p">O passo a passo abre logo abaixo, no formato do Claude ou do ChatGPT.</p>
-            </div>
-          </li>
-          <li class="mdoc__step">
-            <span class="mdoc__step-n">3</span>
-            <div>
-              <div class="mdoc__step-t">Pergunte</div>
-              <p class="mdoc__step-p">"Como está a minha carteira hoje?" e a resposta vem com os seus dados reais.</p>
-            </div>
-          </li>
-        </ol>
-        <div class="mdoc__endpoint">
-          <span class="mdoc__endpoint-label">Endpoint</span>
-          <code class="mdoc__endpoint-url">https://redentia-api.saraivada.com/mcp</code>
-          <span class="mdoc__endpoint-note">streamable HTTP · <code>Authorization: Bearer rdt_mcp_…</code></span>
+          </div>
+        </div>
+        <div class="mdoc__palco nu-painel">
+          <McpHeroDemo />
         </div>
       </div>
     </section>
@@ -149,9 +149,9 @@ usePageSeo({
          ela (decisão do dono 2026-08-25). O texto de um lado, a porta do
          outro. -->
     <section id="como-conectar" class="mdoc__sec mdoc__sec--band mdoc__sec--porta">
-      <div v-revelar class="mdoc__in mdoc__porta">
+      <div v-revelar class="mdoc__in mdoc__porta nu-cartao-b">
         <div class="mdoc__porta-txt">
-          <NuEyebrow como="p">Passo a passo</NuEyebrow>
+          <p class="nu-secao__rotulo">Passo a passo</p>
           <h2 class="mdoc__h2">Como conectar</h2>
           <p class="mdoc__lead">
             Um passo a passo de um minuto, no formato do seu assistente: Claude ou ChatGPT.
@@ -163,7 +163,7 @@ usePageSeo({
             <span class="mdoc__porta-ia"><img src="/icons/logo-claude.webp" alt="" width="26" height="26" loading="lazy"></span>
             <span class="mdoc__porta-ia"><img src="/icons/logo-chatgpt.webp" alt="" width="26" height="26" loading="lazy"></span>
           </span>
-          <NuBotaoSeta variante="carvao" @click="conexaoAberta = true">Ver o passo a passo</NuBotaoSeta>
+          <NuBotaoSeta variante="carvao" tamanho="m" @click="conexaoAberta = true">Ver o passo a passo</NuBotaoSeta>
         </div>
       </div>
     </section>
@@ -174,7 +174,7 @@ usePageSeo({
       <div v-revelar class="mdoc__in">
         <div class="mdoc__cols">
           <div class="mdoc__left">
-            <NuEyebrow como="p">Open Finance</NuEyebrow>
+            <p class="nu-secao__rotulo">Open Finance</p>
             <h2 class="mdoc__h2">Bancos e corretoras<br>suportadas.</h2>
             <p class="mdoc__lead">
               A carteira que a sua IA lê chega na Aportou pelo <strong>Open Finance</strong>, a conexão oficial
@@ -207,7 +207,7 @@ usePageSeo({
     <section class="mdoc__sec mdoc__sec--band">
       <div class="mdoc__in">
         <div v-revelar class="mdoc__cmp-head">
-          <NuEyebrow como="p" class="mdoc__eyebrow-centro">O que muda quando você conecta</NuEyebrow>
+          <p class="nu-secao__rotulo">O que muda quando você conecta</p>
           <h2 class="mdoc__h2 mdoc__h2--center">O app da corretora <em>mostra</em> a carteira.<br>A sua IA com a Aportou <em>entende</em>.</h2>
           <p class="mdoc__lead mdoc__lead--center">
             Compare o que você consegue fazer hoje com o que passa a conseguir depois de colar uma configuração no seu assistente.
@@ -246,7 +246,7 @@ usePageSeo({
     <!-- FAQ — accordion padrão do site, sobre o creme da página -->
     <section class="mdoc__sec">
       <div v-revelar class="mdoc__faq">
-        <NuEyebrow como="p" class="mdoc__eyebrow-centro">Dúvidas</NuEyebrow>
+        <p class="nu-secao__rotulo">Dúvidas</p>
         <h2 class="mdoc__h2 mdoc__h2--center">Perguntas frequentes</h2>
         <div class="mdoc__faq-list">
           <NuFaqAccordion :items="FAQS.map((f) => ({ q: f.q, a: f.a }))" :default-open="-1" />
@@ -256,101 +256,73 @@ usePageSeo({
 
     <McpConexaoModal :open="conexaoAberta" :plain-key="null" @close="conexaoAberta = false" />
 
-    <!-- CHAMADA FINAL — o painel azul do contrato, como o fecho da home: o
-         corte gigante sai do canto de cima à esquerda (.nu-corte-fundo) e a
-         pílula é creme sobre o cobalto -->
+    <!-- CHAMADA FINAL — o cartão branco com o único botão azul da página (o
+         passo principal: gerar a chave), no lugar do painel cobalto -->
     <section class="mdoc__final">
-      <div v-revelar class="mdoc__final-painel">
-        <MarcaCorte class="mdoc__final-corte nu-corte-fundo" :largura="620" cor="var(--nu-white)" />
-        <NuEyebrow como="p" sobre="azul">Aportou MCP</NuEyebrow>
-        <h2 class="mdoc__final-t">Dois minutos e a sua IA <br>fica do lado de dentro.</h2>
-        <p class="mdoc__final-p">Gere a chave grátis e conecte a Aportou ao seu assistente hoje.</p>
-        <NuBotaoSeta :to="ctaTo" variante="creme" class="mdoc__final-cta">Gerar minha chave</NuBotaoSeta>
+      <div v-revelar class="mdoc__final-painel nu-cartao-b">
+        <div>
+          <p class="nu-secao__rotulo">Aportou MCP</p>
+          <h2 class="mdoc__final-t">Dois minutos e a sua IA <br>fica do lado de dentro.</h2>
+          <p class="mdoc__final-p">Gere a chave grátis e conecte a Aportou ao seu assistente hoje.</p>
+        </div>
+        <NuBotaoSeta :to="ctaTo" class="mdoc__final-cta">Gerar minha chave</NuBotaoSeta>
       </div>
     </section>
   </div>
 </template>
 
 <style scoped>
-/* A página na personalidade da Aportou (11/11/2026): creme da página, faixas
-   --nu-band, o painel carvão dos passos e o painel azul no fecho. Nenhuma
-   faixa branca de ponta a ponta: branco é só cartão. Cor só por token.
-   Robustez (11/11/2026): a coluna do site, a seção no ritmo do site
-   (clamp(72px, 8vw, 128px)), o que vem abaixo da dobra entra ao chegar
-   (v-revelar; os passos em cascata), o herói em token e tudo o mais em token. */
-.mdoc { --g: var(--nu-coluna); background: var(--nu-page); }
-.mdoc__in { max-width: 1240px; margin: 0 auto; }
+/* Repasse (07/12/2026): a linguagem do canvas. O topo azul curto
+   (LeituraTopo) com o passo principal; abaixo, o creme da página com cartões
+   brancos (os passos, a porta, a tabela, o FAQ, o fecho), títulos de seção de
+   30px à esquerda, sem faixa bege, sem painel carvão, sem painel cobalto.
+   Textos, títulos, ordem e links são os de antes. */
+.mdoc { --g: var(--nu-coluna); background: var(--nu-page); padding-bottom: var(--nu-respiro-secao); }
+.mdoc__in { max-width: 1080px; margin: 0 auto; }
 .mdoc__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ——— herói ——— */
-.mdoc__hero {
-  padding: clamp(40px, 5.5vw, 80px) var(--g) clamp(48px, 6vw, 80px);
-  animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both;
-}
-/* duas colunas na anatomia do herói da home: texto + demo */
-.mdoc__cols { display: flex; gap: clamp(28px, 5vw, 72px); align-items: center; flex-wrap: wrap; max-width: 1240px; margin: 0 auto; }
-.mdoc__left { flex: 1.1 1 460px; min-width: min(320px, 100%); }
-.mdoc__right { flex: 1 1 380px; min-width: min(320px, 100%); display: flex; justify-content: center; }
-/* o palco da demo: um painel quente onde o dock e a janela acontecem */
-.mdoc__palco {
-  display: flex; justify-content: center; width: 100%; max-width: 580px;
-  padding: clamp(18px, 3vw, 44px); border-radius: var(--nu-r-card-lg);
-  background: var(--nu-band); box-shadow: var(--nu-shadow-quente);
-}
-/* H1 no clamp do herói de duas colunas: divide a largura com a demo */
-.mdoc__h1 {
-  margin: 18px 0 0; color: var(--nu-ink);
-  font-size: clamp(44px, 5.4vw, 84px); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display); line-height: .98; text-wrap: balance;
-}
-.mdoc__sub {
-  color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto);
-  line-height: 1.45; margin: 20px 0 0; max-width: 600px; text-wrap: pretty;
-}
-.mdoc__cta { margin-top: 32px; }
+/* ——— o topo: o passo principal e o passo a passo ——— */
+.mdoc__topo-acoes { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
-/* ——— como funciona: painel carvão, raio de seção; passos numerados do
-       contrato (número gigante sobre um fio de 3px) ——— */
-.mdoc__band { padding: 0 var(--g) clamp(72px, 8vw, 128px); }
-.mdoc__painel {
-  max-width: 1240px; margin: 0 auto;
-  background: var(--nu-ink); border-radius: var(--nu-r-secao); box-shadow: var(--nu-shadow-escuro);
-  padding: clamp(36px, 5.2vw, 72px) clamp(24px, 5vw, 64px);
-}
-.mdoc__band-title {
-  margin: 18px 0 0; color: var(--nu-white);
-  font-size: var(--nu-fs-h2); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02; text-wrap: balance;
-}
-.mdoc__steps {
-  list-style: none; margin: clamp(32px, 4vw, 52px) 0 0; padding: 0;
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 44px);
-}
-.mdoc__step { display: flex; flex-direction: column; }
+/* ——— como funciona: a linha do tempo no cartão branco, o filme ao lado ——— */
+.mdoc__band { padding: 48px var(--g) 0; }
+.mdoc__painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 40px; align-items: start; }
+.mdoc__painel-txt { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mdoc__band-title { margin-bottom: 12px; }
+.mdoc__passos { padding: clamp(20px, 2.6vw, 28px); }
+.mdoc__steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.mdoc__step { position: relative; display: flex; gap: 16px; padding-bottom: 20px; }
+.mdoc__step:last-child { padding-bottom: 0; }
+/* o trilho de 2px entre os pontos (AssinaturaCobranca) */
+.mdoc__step:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 34px; bottom: 6px; width: 2px; background: var(--nu-painel-fio); }
 .mdoc__step-n {
-  display: block; padding-bottom: 14px; border-bottom: 3px solid var(--nu-dark-chip-line);
-  color: var(--nu-blue-on-dark); font-size: clamp(64px, 6vw, 88px); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display); line-height: .9; font-variant-numeric: tabular-nums;
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--nu-blue); color: var(--nu-white); box-shadow: 0 0 0 4px var(--nu-blue-on-blue-2);
+  font-size: 14px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums;
 }
-.mdoc__step-t { margin-top: 24px; color: var(--nu-white); font-size: clamp(20px, 1.8vw, 24px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.15; }
-.mdoc__step-p { margin: 8px 0 0; max-width: 34ch; color: var(--nu-on-dark); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.55; }
-.mdoc__endpoint {
-  display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap;
-  margin-top: clamp(28px, 3.6vw, 48px); padding-top: clamp(20px, 2.4vw, 28px); border-top: 1px solid var(--nu-dark-line);
-}
-.mdoc__endpoint-label { color: var(--nu-on-dark-2); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
+.mdoc__step:not(:first-child) .mdoc__step-n { background: var(--nu-white); color: var(--nu-ink); box-shadow: inset 0 0 0 2px var(--nu-botao-contorno); }
+.mdoc__step-t { color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.6; }
+.mdoc__step-p { margin: 2px 0 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.5; }
+.mdoc__endpoint { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: 24px; padding: 14px 16px; }
+.mdoc__endpoint-label { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); }
 .mdoc__endpoint-url {
-  background: var(--nu-dark-chip); box-shadow: inset 0 0 0 1px var(--nu-dark-chip-line); color: var(--nu-green-soft);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto);
-  padding: 11px 15px; border-radius: var(--nu-r-chip); max-width: 100%; overflow-wrap: anywhere;
+  background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); color: var(--nu-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; font-weight: var(--nu-w-texto);
+  padding: 8px 12px; border-radius: var(--nu-r-pill); max-width: 100%; overflow-wrap: anywhere;
 }
-.mdoc__endpoint-note { color: var(--nu-on-dark-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); overflow-wrap: anywhere; }
-.mdoc__endpoint-note code { color: var(--nu-on-dark); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--nu-fs-dense); }
+.mdoc__endpoint-note { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); overflow-wrap: anywhere; }
+.mdoc__endpoint-note code { color: var(--nu-ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+/* o palco do filme: o painel creme */
+.mdoc__palco { display: flex; justify-content: center; padding: clamp(16px, 2.6vw, 32px); }
+@media (min-width: 1100px) {
+  .mdoc__painel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .mdoc__palco { margin-top: 56px; }
+}
 
-/* ——— seções: página e faixa quente se alternam ——— */
-.mdoc__sec { padding: clamp(72px, 8vw, 128px) var(--g); }
-.mdoc__sec--band { background: var(--nu-band); }
-.mdoc__h2 { margin: 18px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-h2); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02; text-wrap: balance; }
-.mdoc__lead { color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); line-height: 1.45; margin: 20px 0 0; max-width: 720px; text-wrap: pretty; }
+/* ——— seções ——— */
+.mdoc__sec { padding: var(--nu-respiro-secao) var(--g) 0; }
+.mdoc__h2 { margin: 8px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance; }
+.mdoc__lead { color: var(--nu-gray); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.6; margin: 8px 0 0; max-width: 720px; text-wrap: pretty; }
 .mdoc__lead strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 .mdoc__link {
   color: var(--nu-blue-text); font-weight: var(--nu-w-medio);
@@ -359,92 +331,72 @@ usePageSeo({
 }
 .mdoc__link:hover { color: var(--nu-blue-hover); text-decoration-color: currentColor; }
 
-/* ——— como conectar: o texto de um lado, a porta (o botão) do outro ——— */
-.mdoc__sec--porta { padding-top: clamp(56px, 6vw, 88px); padding-bottom: clamp(56px, 6vw, 88px); }
-.mdoc__porta { display: flex; align-items: center; justify-content: space-between; gap: 28px 56px; flex-wrap: wrap; }
-.mdoc__porta-txt { flex: 1 1 520px; min-width: 0; }
+/* ——— como conectar: o cartão branco, o texto de um lado e a porta do outro ——— */
+.mdoc__porta { display: flex; align-items: center; justify-content: space-between; gap: 24px 48px; flex-wrap: wrap; padding: clamp(24px, 3vw, 32px); }
+.mdoc__porta-txt { flex: 1 1 480px; min-width: 0; }
 .mdoc__porta-acao { display: flex; align-items: center; gap: 16px; flex: none; }
 .mdoc__porta-ias { display: flex; }
 .mdoc__porta-ia {
-  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
-  background: var(--nu-white); box-shadow: 0 0 0 3px var(--nu-band), var(--nu-shadow-quente);
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  background: var(--nu-white); box-shadow: 0 0 0 3px var(--nu-white), inset 0 0 0 1px var(--nu-painel-fio);
 }
-.mdoc__porta-ia + .mdoc__porta-ia { margin-left: -12px; }
-.mdoc__porta-ia img { width: 26px; height: 26px; object-fit: contain; }
+.mdoc__porta-ia + .mdoc__porta-ia { margin-left: -10px; }
+.mdoc__porta-ia img { width: 24px; height: 24px; object-fit: contain; }
 
 /* ——— corretoras ——— */
-.mdoc__insts-note { display: flex; align-items: flex-start; gap: 9px; margin: 24px 0 0; color: var(--nu-gray-3); font-size: 15.5px; font-weight: var(--nu-w-medio); line-height: 1.5; max-width: 720px; }
+.mdoc__cols { display: flex; gap: clamp(28px, 5vw, 64px); align-items: center; flex-wrap: wrap; }
+.mdoc__left { flex: 1.1 1 440px; min-width: min(300px, 100%); }
+.mdoc__right { flex: 1 1 360px; min-width: min(300px, 100%); display: flex; justify-content: center; }
+.mdoc__insts-note { display: flex; align-items: flex-start; gap: 9px; margin: 20px 0 0; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-medio); line-height: 1.5; max-width: 720px; }
 .mdoc__insts-note svg { flex: none; margin-top: 3px; color: var(--nu-green-text); }
-/* faixa central de avatares sobrepostos + círculo de contagem */
-.mdoc__strip { display: flex; justify-content: center; align-items: center; margin-top: clamp(36px, 4.5vw, 56px); }
+.mdoc__strip { display: flex; justify-content: center; align-items: center; margin-top: 40px; }
 .mdoc__ava {
   width: 48px; height: 48px; border-radius: 50%; background: var(--nu-white);
-  border: 2.5px solid var(--nu-page); box-shadow: var(--nu-shadow-quente);
+  border: 2.5px solid var(--nu-page); box-shadow: var(--nu-cartao-sombra);
   display: flex; align-items: center; justify-content: center; overflow: hidden;
   margin-left: -10px;
 }
 .mdoc__ava:first-child { margin-left: 0; }
 .mdoc__ava img { width: 28px; height: 28px; object-fit: contain; }
-.mdoc__ava--more {
-  background: var(--nu-ink); color: var(--nu-white);
-  font-size: var(--nu-fs-dense); font-weight: var(--nu-w-forte); letter-spacing: -0.02em;
-}
+.mdoc__ava--more { background: var(--nu-ink); color: var(--nu-white); font-size: 13px; font-weight: var(--nu-w-medio); letter-spacing: -0.02em; }
 
-/* ——— comparativo: cartão branco dentro da faixa quente ——— */
-.mdoc__cmp-head { text-align: center; max-width: 1040px; margin: 0 auto; }
-.mdoc__eyebrow-centro { justify-content: center; }
-.mdoc__h2--center { font-size: clamp(30px, 4vw, 54px); }
+/* ——— comparativo: a tabela calma no cartão branco ——— */
+.mdoc__cmp-head { display: flex; flex-direction: column; gap: 0; }
+.mdoc__h2--center { margin-top: 8px; }
 .mdoc__h2 em { color: var(--nu-blue-text); font-style: normal; }
-.mdoc__lead--center { margin-left: auto; margin-right: auto; }
 .mdoc__cmp-card {
-  background: var(--nu-white); border-radius: var(--nu-r-card);
-  box-shadow: var(--nu-shadow-branco); margin: clamp(32px, 4vw, 48px) auto 0; max-width: 1080px;
-  overflow: hidden;
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-g);
+  box-shadow: var(--nu-cartao-sombra); margin-top: var(--nu-respiro-titulo); overflow: hidden;
 }
-.mdoc__cmp { width: 100%; border-collapse: collapse; }
+.mdoc__cmp { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .mdoc__cmp thead th {
-  color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase;
-  text-align: center; padding: 20px 14px; border-bottom: 1px solid var(--nu-line-2); line-height: 1.35;
+  height: 44px; background: var(--nu-tabela-cabeca); color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio);
+  text-align: center; padding: 8px 14px; border-bottom: 1px solid var(--nu-painel-fio); line-height: 1.3;
 }
-.mdoc__cmp thead th.mdoc__cmp-q { text-align: left; padding-left: 28px; }
-.mdoc__cmp td, .mdoc__cmp tbody th { text-align: center; padding: 15px 14px; border-bottom: 1px solid var(--nu-line-2); }
+.mdoc__cmp thead th.mdoc__cmp-q { text-align: left; padding-left: 24px; }
+.mdoc__cmp td, .mdoc__cmp tbody th { text-align: center; height: 56px; padding: 10px 14px; border-bottom: 1px solid var(--nu-cartao-fio); }
 .mdoc__cmp tbody tr:last-child td, .mdoc__cmp tbody tr:last-child th { border-bottom: 0; }
-.mdoc__cmp tbody th.mdoc__cmp-q { text-align: left; padding-left: 28px; color: var(--nu-ink); font-size: 15.5px; font-weight: var(--nu-w-medio); line-height: 1.4; }
+.mdoc__cmp tbody th.mdoc__cmp-q { text-align: left; padding-left: 24px; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); line-height: 1.4; }
 .mdoc__cmp tbody tr { transition: background-color var(--nu-dur-media) var(--nu-ease-cor); }
-.mdoc__cmp tbody tr:hover { background: var(--nu-row-hover); }
+.mdoc__cmp tbody tr:hover { background: var(--nu-linha-marcada); }
 .mdoc__cmp thead th.mdoc__cmp-us { color: var(--nu-blue-text); }
 .mdoc__cmp .mdoc__cmp-us { background: var(--nu-blue-bg); }
-/* as marcas: o sim da Aportou é o círculo cheio; o dos outros, só o traço */
 .mdoc__marca { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; vertical-align: middle; }
 .mdoc__marca--sim { color: var(--nu-blue); }
-.mdoc__marca--nao { color: var(--nu-sand); }
+.mdoc__marca--nao { color: var(--nu-botao-contorno); }
 .mdoc__cmp-us .mdoc__marca--sim { background: var(--nu-blue); color: var(--nu-white); }
-.mdoc__cell-txt { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
+.mdoc__cell-txt { color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); }
 
-/* ——— FAQ ——— */
-.mdoc__faq { max-width: 860px; margin: 0 auto; text-align: center; }
-.mdoc__faq-list { margin-top: clamp(28px, 3.5vw, 40px); text-align: left; }
+/* ——— FAQ: o título à esquerda e o cartão do canvas ——— */
+.mdoc__faq-list { margin-top: var(--nu-respiro-titulo); }
 
-/* ——— chamada final: o painel azul do contrato ——— */
-.mdoc__final { padding: 0 var(--g) clamp(72px, 8vw, 128px); }
-.mdoc__final-painel {
-  position: relative; isolation: isolate; overflow: hidden; max-width: 1240px; margin: 0 auto;
-  display: flex; flex-direction: column; align-items: flex-start;
-  padding: clamp(36px, 6vw, 88px) clamp(24px, 5vw, 64px);
-  border-radius: var(--nu-r-secao); background: var(--nu-grad-cobalto); color: var(--nu-white);
-}
-/* posição e tamanho são da classe global .nu-corte-fundo (sempre no canto de cima à esquerda) */
-.mdoc__final-corte { z-index: -1; opacity: .08; }
-.mdoc__final-t { margin: 18px 0 0; color: var(--nu-white); font-size: var(--nu-fs-hero); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: .98; text-wrap: balance; }
-.mdoc__final-p { margin: 20px 0 0; max-width: 46ch; color: var(--nu-blue-on-blue); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); line-height: 1.45; text-wrap: pretty; }
-.mdoc__final-cta { margin-top: clamp(32px, 3.4vw, 40px); }
+/* ——— chamada final: o cartão branco com o botão azul ——— */
+.mdoc__final { padding: var(--nu-respiro-secao) var(--g) 0; }
+.mdoc__final-painel { display: flex; align-items: center; justify-content: space-between; gap: 24px 48px; flex-wrap: wrap; padding: clamp(24px, 3vw, 32px); }
+.mdoc__final-t { margin: 8px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance; }
+.mdoc__final-p { margin: 8px 0 0; max-width: 52ch; color: var(--nu-gray); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.6; text-wrap: pretty; }
+.mdoc__final-cta { flex: none; }
 
-@media (max-width: 860px) {
-  .mdoc__steps { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .mdoc__step-n { font-size: 56px; padding-bottom: 10px; }
-  .mdoc__step-t { margin-top: 14px; }
-  .mdoc__step-p { max-width: none; }
-}
 /* ——— comparativo no celular: cada linha é um cartão. A pergunta em cima, as
        três respostas de hoje lado a lado e a da Aportou numa faixa azul ——— */
 @media (max-width: 760px) {
@@ -453,16 +405,16 @@ usePageSeo({
   .mdoc__cmp thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .mdoc__cmp tbody tr {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-    background: var(--nu-white); border-radius: var(--nu-r-panel); box-shadow: var(--nu-shadow-branco); overflow: hidden;
+    background: var(--nu-white); border-radius: var(--nu-r-cartao-p); box-shadow: var(--nu-cartao-sombra); overflow: hidden;
   }
   .mdoc__cmp tbody tr:hover { background: var(--nu-white); }
   .mdoc__cmp tbody tr + tr { margin-top: 12px; }
-  .mdoc__cmp tbody th.mdoc__cmp-q { grid-column: 1 / -1; padding: 16px 18px 13px; border-bottom: 0; font-size: 16.5px; line-height: 1.3; }
+  .mdoc__cmp tbody th.mdoc__cmp-q { grid-column: 1 / -1; height: auto; padding: 16px 18px 13px; border-bottom: 0; font-size: 16px; line-height: 1.3; }
   .mdoc__cmp td {
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px;
-    padding: 10px 6px; border-bottom: 0; border-top: 1px solid var(--nu-line-2);
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; height: auto;
+    padding: 10px 6px; border-bottom: 0; border-top: 1px solid var(--nu-cartao-fio);
   }
-  .mdoc__cmp td + td:not(.mdoc__cmp-us) { border-left: 1px solid var(--nu-line-2); }
+  .mdoc__cmp td + td:not(.mdoc__cmp-us) { border-left: 1px solid var(--nu-cartao-fio); }
   .mdoc__cmp td::before {
     content: attr(data-coluna); color: var(--nu-gray); font-size: 12.5px; font-weight: var(--nu-w-medio); line-height: 1.25; text-align: center; text-wrap: balance;
   }
@@ -470,21 +422,18 @@ usePageSeo({
     grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between;
     padding: 9px 18px; border-top: 0;
   }
-  .mdoc__cmp td.mdoc__cmp-us::before { color: var(--nu-blue-text); font-size: var(--nu-fs-xs); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
-  /* o eyebrow comprido cabe numa linha, com o corte ao lado */
-  .mdoc__cmp-head .mdoc__eyebrow-centro { font-size: 12px; letter-spacing: 0.12em; }
+  .mdoc__cmp td.mdoc__cmp-us::before { color: var(--nu-blue-text); font-size: 13px; }
 }
 @media (max-width: 640px) {
-  .mdoc__band, .mdoc__final { padding-left: 12px; padding-right: 12px; }
-  .mdoc__painel, .mdoc__final-painel { border-radius: var(--nu-r-card-lg); }
+  .mdoc__band { padding-top: 32px; }
   .mdoc__porta-acao { gap: 12px; }
-  .mdoc__porta-ia { width: 44px; height: 44px; }
-  .mdoc__porta-ia img { width: 22px; height: 22px; }
+  .mdoc__topo-acoes > * { flex: 1 1 100%; }
+  .mdoc__topo-acoes :deep(.nbs) { display: flex; width: 100%; }
+  .mdoc__final-cta, .mdoc__final-cta :deep(.nbs) { width: 100%; }
   /* no celular a quebra feita à mão atrapalha o text-wrap: balance */
   .mdoc__band-title br, .mdoc__final-t br { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mdoc__hero { animation: none; }
   .mdoc__cmp tbody tr, .mdoc__link { transition: none; }
 }
 </style>

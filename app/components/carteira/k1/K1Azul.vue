@@ -71,7 +71,7 @@ const tom = (i: number) => TONS[i] ?? 0.08
       </button>
     </template>
     <template #numero>
-      <NuAzulNumero class="k1a__numero" moeda="R$" :valor="valor" :maximo="124" :minimo="50" :rotulo="visiveis ? `Patrimônio: ${reais(patrimonio)}` : 'Patrimônio escondido'" />
+      <NuAzulNumero class="k1a__numero" :class="{ 'k1a__escondido': !visiveis }" moeda="R$" :valor="valor" :maximo="124" :minimo="50" :rotulo="visiveis ? `Patrimônio: ${reais(patrimonio)}` : 'Patrimônio escondido'" />
     </template>
     <template v-if="pos || dia" #lado>
       <span v-if="pos" class="k1a__pos">Você pôs <b>{{ pos }}</b>.</span>
@@ -111,6 +111,8 @@ const tom = (i: number) => TONS[i] ?? 0.08
 .k1a :deep(.naz__linha-numero) { justify-content: space-between; flex-wrap: wrap; gap: 16px 40px; margin-top: 30px; }
 .k1a :deep(.k1a__numero .nan__moeda) { color: var(--nu-azul-apoio); font-size: .355em; margin-top: .097em; margin-right: .097em; }
 .k1a :deep(.k1a__numero .nan__valor) { letter-spacing: -0.045em; }
+/* valores escondidos: os pontos na altura do "R$", menores e espaçados */
+.k1a :deep(.k1a__escondido .nan__valor) { font-size: .36em; letter-spacing: .12em; margin-top: .2em; }
 .k1a :deep(.naz__lado) { display: flex; flex-direction: column; gap: 6px; width: 312px; max-width: 100%; padding-bottom: 4px; font-size: 17px; line-height: 1.35; color: var(--nu-azul-apoio); }
 .k1a__pos b { color: var(--nu-white); font-weight: var(--nu-w-medio); white-space: nowrap; }
 .k1a__dia { font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }

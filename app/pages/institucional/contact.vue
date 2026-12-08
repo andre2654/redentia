@@ -131,38 +131,38 @@ const painel = useChatPainel()
    chegar (v-revelar), o e-mail com o sublinhado que escurece; tudo em token. */
 .ctc {
   background: var(--nu-page);
-  padding: clamp(44px, 6vw, 76px) var(--nu-coluna) clamp(72px, 8vw, 128px);
+  padding: clamp(32px, 4.4vw, 56px) var(--nu-coluna) var(--nu-respiro-secao);
   animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) var(--nu-passo-cascata) both;
 }
 .ctc__inner { max-width: 760px; }
 
 .ctc__lede {
   margin: 0; color: var(--nu-gray-3);
-  font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); line-height: 1.45;
+  font-size: clamp(18px, 1.5vw, 19px); font-weight: var(--nu-w-texto); line-height: 1.55;
 }
 .ctc__form { margin-top: clamp(28px, 3.5vw, 40px); }
 
 .ctc__h2 {
   margin: clamp(48px, 5.5vw, 68px) 0 0; color: var(--nu-ink);
-  font-size: var(--nu-fs-h3); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-titulo); line-height: 1.05;
+  font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio);
+  letter-spacing: -0.01em; line-height: 1.3;
 }
 
 .ctc__channels {
-  margin-top: 24px; display: grid; gap: 16px;
+  margin-top: 16px; display: grid; gap: 12px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .ctc__channel {
-  background: var(--nu-card); border-radius: var(--nu-r-panel); box-shadow: var(--nu-shadow-quente);
-  padding: 24px 26px;
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-p); box-shadow: var(--nu-cartao-sombra);
+  padding: 20px 22px;
 }
 .ctc__channel-icon {
   display: inline-flex; align-items: center; justify-content: center;
   width: 44px; height: 44px; border-radius: 50%;
-  background: var(--nu-ink); color: var(--nu-white); margin-bottom: 16px;
+  background: var(--nu-blue-bg); color: var(--nu-blue-text); margin-bottom: 16px;
 }
-.ctc__channel-label { color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
-.ctc__channel-value { margin-top: 8px; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-medio); line-height: 1.35; overflow-wrap: anywhere; }
+.ctc__channel-label { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); }
+.ctc__channel-value { margin-top: 6px; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); line-height: 1.35; overflow-wrap: anywhere; }
 .ctc__channel-value--link {
   display: inline-block; color: var(--nu-blue-text);
   text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; text-decoration-color: var(--nu-blue-soft);
@@ -170,16 +170,16 @@ const painel = useChatPainel()
 }
 .ctc__channel-value--link:hover { color: var(--nu-blue-hover); text-decoration-color: currentColor; }
 
-/* FAQ — seção padrão: 2 colunas, título + texto + chamada à esquerda,
-   accordion à direita, sobre a faixa quente */
+/* FAQ — sem a faixa bege: título à esquerda, o cartão do FAQ à direita, no
+   creme da página e na régua da coluna */
 .cfq {
-  background: var(--nu-band);
-  padding: clamp(72px, 8vw, 128px) var(--nu-coluna);
+  background: var(--nu-page);
+  padding: 0 var(--nu-coluna) var(--nu-respiro-secao);
 }
-.cfq__cols { display: flex; gap: clamp(28px, 5vw, 80px); align-items: flex-start; flex-wrap: wrap; max-width: 1240px; margin: 0 auto; }
+.cfq__cols { display: flex; gap: clamp(28px, 5vw, 64px); align-items: flex-start; flex-wrap: wrap; }
 .cfq__left { flex: 1 1 300px; min-width: min(280px, 100%); }
-.cfq__copy { color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); line-height: 1.5; margin-top: 20px; max-width: 420px; }
-.cfq__cta { margin-top: 32px; }
+.cfq__copy { color: var(--nu-gray); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.6; margin-top: 12px; max-width: 420px; }
+.cfq__cta { margin-top: 24px; }
 .cfq__right { flex: 1.6 1 480px; min-width: min(340px, 100%); }
 
 /* ——— computador: a conversa de um lado (a frase e os canais), o formulário
@@ -189,9 +189,9 @@ const painel = useChatPainel()
     max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 640px);
     grid-template-rows: auto auto 1fr; column-gap: clamp(48px, 6vw, 96px); align-items: start;
   }
-  .ctc__lede { grid-column: 1; grid-row: 1; color: var(--nu-ink); font-size: clamp(22px, 2vw, 27px); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-titulo); line-height: 1.35; text-wrap: pretty; }
+  .ctc__lede { grid-column: 1; grid-row: 1; color: var(--nu-ink); font-size: clamp(20px, 1.8vw, 22px); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.45; text-wrap: pretty; }
   .ctc__form { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
-  .ctc__h2 { grid-column: 1; grid-row: 2; margin-top: clamp(40px, 4.4vw, 56px); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; line-height: 1.3; }
+  .ctc__h2 { grid-column: 1; grid-row: 2; margin-top: clamp(40px, 4.4vw, 56px); font-size: var(--nu-fs-cartao); }
   .ctc__channels { grid-column: 1; grid-row: 3; grid-template-columns: 1fr; margin-top: 16px; gap: 12px; }
   .ctc__channel { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 20px 22px; }
   .ctc__channel-icon { grid-row: 1 / span 2; margin-bottom: 0; }

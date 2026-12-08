@@ -139,14 +139,17 @@ const avgPerPayment = computed(() =>
 </template>
 
 <style scoped>
+/* repasse da identidade (07/12/2026): o cartão branco do canvas; a tabela com o
+   cabeçalho creme de 13px sem caixa alta e os fios de dentro do cartão */
 .car {
-  background: var(--nu-band);
-  border-radius: var(--nu-r-card);
+  background: var(--nu-white);
+  box-shadow: var(--nu-cartao-sombra);
+  border-radius: var(--nu-r-cartao-g);
   padding: clamp(24px, 3vw, 32px);
 }
 /* o cartão branco sobre o creme da página (Aportou, 11/11/2026) */
-.car--branco { background: var(--nu-white); box-shadow: var(--nu-shadow-branco); }
-.car__title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); }
+.car--branco { background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
+.car__title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; }
 .car__name { margin: 4px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
 .car__eyebrow { margin: 24px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
 .car__value {
@@ -176,16 +179,14 @@ const avgPerPayment = computed(() =>
 }
 .car__table { width: 100%; border-collapse: collapse; min-width: 560px; }
 .car__table th {
-  position: sticky; top: 0; background: var(--nu-white); text-align: left;
-  padding: 12px 14px; color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio);
-  letter-spacing: var(--nu-ls-caixa); text-transform: uppercase;
-  box-shadow: inset 0 -1px 0 var(--nu-line-2); white-space: nowrap;
+  position: sticky; top: 0; background: var(--nu-tabela-cabeca); text-align: left;
+  height: 44px; padding: 0 14px; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio);
+  box-shadow: inset 0 -1px 0 var(--nu-cartao-fio); white-space: nowrap;
 }
-.car--branco .car__table th { background: var(--nu-white); }
-.car:not(.car--branco) .car__table th { background: var(--nu-band); }
+.car__table th { background: var(--nu-tabela-cabeca); }
 .car__table td {
   padding: 11px 14px; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto);
-  border-bottom: 1px solid var(--nu-line-2); font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--nu-cartao-fio); font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .car__table th:first-child, .car__table td:first-child { padding-left: 0; }

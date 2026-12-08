@@ -39,7 +39,11 @@ const props = defineProps<{
   /** botões e lista aceitam toque (só na última resposta, fora do streaming) */
   escolhasAtivas?: boolean
 }>()
-const emit = defineEmits<{ (e: 'followup', t: string): void; (e: 'escolher', t: string): void }>()
+const emit = defineEmits<{ (e: 'followup', t: string): void; (e: 'escolher', t: string): void; (e: 'tentar'): void }>()
+
+/** o erro dá saída (07/12/2026): "Tentar de novo" na última resposta, menos na
+ *  sessão vencida (o "Entrar de novo") e na assinatura (o quiz já abriu) */
+const podeTentar = computed(() => !!props.msg.error && !props.msg.authExpired && !props.msg.semNovaTentativa && props.mostrarFollowups)
 
 // Só anima a resposta que nasceu no painel: conversa reaberta do histórico
 // entra inteira. Decidido uma vez, no setup.
@@ -144,6 +148,10 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
             <svg class="cms__erro-icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg>
             <span class="cms__erro-txt">{{ msg.error }}</span>
             <NuxtLink v-if="msg.authExpired" :to="loginHref" class="cms__entrar">Entrar de novo</NuxtLink>
+            <button v-else-if="podeTentar" type="button" class="cms__entrar" @click="emit('tentar')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" /><path d="M20 4v5h-5" /></svg>
+              Tentar de novo
+            </button>
           </div>
 
           <div v-if="msg.citations.length && (msg.done || !aoVivo)" class="cms__fontes" aria-label="Fontes">
@@ -290,12 +298,13 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
 .cms__erro-icone { flex: none; margin-top: 1px; }
 .cms__erro-txt { flex: 1; min-width: min(200px, 100%); }
 .cms__entrar {
-  display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: var(--nu-r-pill);
-  background: var(--nu-ink); color: var(--nu-white); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio);
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--nu-r-pill); cursor: pointer;
+  background: var(--nu-ink); color: var(--nu-white); font: inherit; font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); text-decoration: none;
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
 .cms__entrar:hover { background: var(--nu-gray-3); color: var(--nu-white); }
 .cms__entrar:active { transform: scale(.98); }
+.cms__entrar:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 
 /* as fontes: chips de contorno, dentro do balão */
 .cms__fontes { display: flex; flex-wrap: wrap; gap: 6px; animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; }

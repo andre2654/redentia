@@ -14,6 +14,8 @@
 const { cards, favoritos, loading, dataDate } = await useTesesPage()
 // o chat saiu da /busca (02/11/2026): o botão do FAQ abre o painel do chat
 const painel = useChatPainel()
+// repasse (07/12/2026): o topo é o azul curto; no celular o topo fino vai por cima
+definePageMeta({ azul: true })
 
 usePageSeo({
   title: 'Teses de investimento',
@@ -25,36 +27,36 @@ usePageSeo({
 </script>
 
 <template>
-  <div>
+  <div class="tsp">
     <TesesGrade :cards="cards" :favoritos="favoritos" :carregando="loading" />
 
-    <!-- FAQ -->
+    <!-- FAQ: o título de seção à esquerda e o cartão do canvas (R1Rankings),
+         sem a faixa bege; os textos são os de antes -->
     <section class="tsf">
-      <div class="tsf__cols">
-        <div v-revelar class="tsf__left">
-          <NuEyebrow como="p">Perguntas</NuEyebrow>
-          <h2 class="tsf__title">Ficou com alguma<br>dúvida?</h2>
-          <div class="tsf__copy">Respostas para as principais dúvidas sobre teses de investimento na Aportou.</div>
-          <NuBotaoSeta variante="carvao" tamanho="m" class="tsf__cta" @click="painel.abrir()">Perguntar à IA</NuBotaoSeta>
+      <div v-revelar class="tsf__cabeca">
+        <div>
+          <p class="nu-secao__rotulo">Perguntas</p>
+          <h2 class="nu-secao__titulo tsf__titulo">Ficou com alguma<br> dúvida?</h2>
+          <p class="nu-secao__dek">Respostas para as principais dúvidas sobre teses de investimento na Aportou.</p>
         </div>
-        <div v-revelar class="tsf__right">
-          <NuFaqAccordion :items="TESES_FAQS" :default-open="-1" surface="white" />
-        </div>
+        <NuBotaoSeta variante="contorno" tamanho="p" class="tsf__cta" @click="painel.abrir()">Perguntar à IA</NuBotaoSeta>
+      </div>
+      <div v-revelar>
+        <NuFaqAccordion :items="TESES_FAQS" :default-open="-1" surface="white" />
       </div>
     </section>
   </div>
 </template>
 
 <style scoped>
-/* ——— FAQ (Aportou: a faixa quente, o eyebrow, o H2 em 800, a pílula com a seta) ——— */
-.tsf { background: var(--nu-band); padding: clamp(72px, 8vw, 128px) var(--nu-coluna); }
-.tsf__cols { display: flex; gap: 40px clamp(40px, 5vw, 80px); align-items: flex-start; flex-wrap: wrap; }
-.tsf__left { flex: 1 1 300px; min-width: min(280px, 100%); }
-.tsf__title {
-  margin: 20px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-h2);
-  font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02;
+.tsp { background: var(--nu-page); }
+/* o FAQ na régua da coluna, no ritmo de seção da identidade nova */
+.tsf { padding: 0 var(--nu-coluna) var(--nu-respiro-secao); }
+.tsf__cabeca {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap;
+  margin-bottom: var(--nu-respiro-titulo);
 }
-.tsf__copy { color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.45; margin-top: 20px; max-width: 420px; }
-.tsf__cta { margin-top: 32px; }
-.tsf__right { flex: 1.6 1 480px; min-width: min(340px, 100%); }
+.tsf__cabeca > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tsf__titulo br { display: none; }
+.tsf__cta { flex: none; }
 </style>

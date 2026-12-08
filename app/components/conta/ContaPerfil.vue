@@ -84,7 +84,7 @@ function relativeTimePt(iso: string): string {
 </script>
 
 <template>
-  <ContaSection title="Perfil" subtitle="Seus dados de identificação na Aportou.">
+  <ContaSection title="Perfil" subtitle="Seu nome e os contatos por onde a Aportou fala com você.">
     <form class="pf" @submit.prevent="save">
       <div class="pf__grid">
         <ContaField v-model="form.name" label="Nome completo" autocomplete="name" placeholder="Seu nome" />
@@ -94,17 +94,16 @@ function relativeTimePt(iso: string): string {
           readonly
           hint="Para trocar o e-mail usamos verificação por código."
         />
-        <ContaField v-model="form.celular" label="Telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000" />
+        <ContaField v-model="form.celular" label="Celular" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000" hint="É o número dos avisos pelo WhatsApp." />
       </div>
 
       <p v-if="errorMsg" class="pf__err">{{ errorMsg }}</p>
 
       <div class="pf__actions">
-        <span class="pf__save">
-          <NuPillButton type="submit" :disabled="!dirty && !saving" :loading="saving">
-            {{ saving ? 'Salvando' : saved ? 'Salvo' : 'Salvar alterações' }}
-          </NuPillButton>
-        </span>
+        <!-- salvar não leva a outro lugar: o carvão sem seta (o azul da página é o do Open Finance) -->
+        <NuBotaoSeta class="pf__save" type="submit" variante="carvao" tamanho="m" sem-seta :disabled="!dirty && !saving" :loading="saving">
+          {{ saving ? 'Salvando' : saved ? 'Salvo' : 'Salvar alterações' }}
+        </NuBotaoSeta>
         <span v-if="updatedLabel" class="pf__meta">Última atualização {{ updatedLabel }}</span>
       </div>
     </form>
@@ -112,15 +111,13 @@ function relativeTimePt(iso: string): string {
 </template>
 
 <style scoped>
-.pf__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(18px, 2.5vw, 26px); }
-.pf__err { margin: 18px 0 0; color: var(--nu-red-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
-.pf__actions { display: flex; align-items: center; gap: 14px 18px; flex-wrap: wrap; margin-top: clamp(24px, 3vw, 34px); }
-/* a pílula da marca (NuPillButton) é de largura cheia: aqui ela tem a largura do rótulo */
-.pf__save { display: inline-block; min-width: 230px; }
-.pf__meta { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
+.pf__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.pf__err { margin: 16px 0 0; color: var(--nu-red-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
+.pf__actions { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; margin-top: 24px; }
+.pf__meta { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); }
 
 @media (max-width: 620px) {
   .pf__grid { grid-template-columns: 1fr; }
-  .pf__save { display: block; width: 100%; }
+  .pf__save { width: 100%; }
 }
 </style>

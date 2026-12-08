@@ -27,19 +27,15 @@ usePageSeo({
 
 <template>
   <div class="gr">
-    <NuPageHero
-      eyebrow="Gráficos"
-      subtitle="CDI líquido, proventos com pagamento nesta semana e FIIs ordenados por dividend yield. Atualizam todo dia. Uso livre com crédito."
-    >
-      <template #title>Números para citar.</template>
-    </NuPageHero>
+    <!-- topo azul curto (repasse da identidade, 07/12/2026): a trilha, o H1 e o texto de sempre -->
+    <MercadoAzul
+      rotulo="Gráficos"
+      :trilha="[{ rotulo: 'Gráficos' }]"
+      titulo="Números para citar."
+      lead="CDI líquido, proventos com pagamento nesta semana e FIIs ordenados por dividend yield. Atualizam todo dia. Uso livre com crédito."
+    />
     <p class="gr-aviso">{{ AVISO }}</p>
-    <div
-      v-for="(grafico, i) in graficos"
-      :key="grafico.id"
-      class="gr-banda"
-      :class="{ 'gr-banda--branca': i % 2 === 0 }"
-    >
+    <div v-for="grafico in graficos" :key="grafico.id" class="gr-banda">
       <GraficoPainel :grafico="grafico" />
     </div>
     <p v-if="!graficos.length" class="gr-vazio">Os dados destas séries não estão disponíveis agora.</p>
@@ -47,23 +43,13 @@ usePageSeo({
 </template>
 
 <style scoped>
-.gr {
-  background: #f5f1ea;
-  color: #0c1524;
-  font-family: var(--nu-font);
-  overflow-wrap: break-word;
-}
+/* repasse da identidade (07/12/2026): sem hex nem faixas alternadas; cada
+   gráfico é um cartão branco na coluna da moldura */
+.gr { overflow-wrap: break-word; padding-bottom: 16px; }
 .gr-aviso, .gr-vazio {
-  width: min(920px, calc(100% - 32px));
-  margin: 8px auto 0;
-  color: #0c1524;
-  font-size: 16px;
-  font-weight: 800;
-  line-height: 1.4;
+  margin: 0; padding: 32px var(--nu-coluna) 0;
+  color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-medio); line-height: 1.5;
 }
-.gr-vazio {
-  padding: 28px 0 72px;
-  font-weight: 500;
-}
-.gr-banda--branca { background: #fff; }
+.gr-vazio { padding-bottom: 72px; font-weight: var(--nu-w-texto); }
+.gr-banda { padding: 0 var(--nu-coluna); margin-top: 24px; }
 </style>

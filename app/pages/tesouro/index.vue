@@ -167,7 +167,7 @@ usePageSeo({
 
     <!-- ============ Fecho (só deslogado): o painel azul da marca, com o corte de fundo ============ -->
     <MercadoFecho
-      v-if="!isAuthenticated" eyebrow="Sua carteira" fundo="faixa"
+      v-if="!isAuthenticated" eyebrow="Sua carteira" fundo="pagina"
       :primary="{ label: 'Criar conta grátis', gesto: 'resumo', comConta: '/assinar?quiz=1&de=tesouro' }"
       :secondary="{ label: 'Ver rankings', to: '/rankings' }"
     >
@@ -192,7 +192,7 @@ usePageSeo({
 .tsh__toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .tsh__toolbar-meta { display: flex; flex-direction: column; gap: 8px; }
 .tsh__toolbar-count {
-  margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte);
+  margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio);
   font-variant-numeric: tabular-nums; letter-spacing: var(--nu-ls-titulo); line-height: 1.1;
 }
 /* a troca de estado (esqueleto → tabela, erro → tabela) entra num fade curto */
@@ -204,25 +204,25 @@ usePageSeo({
 
 /* ——— prosa educacional (mesma família das calculadoras/rankings) ——— */
 .tsh__prose p {
-  margin: 0 0 16px; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); line-height: 1.6;
+  margin: 0 0 16px; color: var(--nu-gray-3); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.6;
 }
 .tsh__prose p:last-child { margin-bottom: 0; }
-.tsh__prose strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
+.tsh__prose strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 
 /* ——— ferramentas relacionadas: o cartão inteiro é o clique ——— */
 .tsh__grid-cards {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 16px; margin-top: clamp(32px, 4vw, 48px);
-  max-width: 980px; margin-left: auto; margin-right: auto;
+  gap: 12px; margin-top: var(--nu-respiro-titulo);
 }
+/* repasse da identidade (07/12/2026): o cartão branco pequeno do canvas, na régua da coluna */
 .tsh__card-link {
-  background: var(--nu-white); border-radius: var(--nu-r-panel); padding: 24px 24px 20px; box-shadow: var(--nu-shadow-branco);
+  background: var(--nu-white); border-radius: var(--nu-r-cartao-p); padding: 20px 22px 16px; box-shadow: var(--nu-cartao-sombra);
   display: flex; flex-direction: column; gap: 8px; -webkit-tap-highlight-color: transparent;
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
 .tsh__card-link:active { transform: scale(.995); transition-duration: var(--nu-dur-rapida); }
 .tsh__card-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.tsh__card-link-title { margin: 0; color: var(--nu-ink); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); transition: color var(--nu-dur-rapida) var(--nu-ease-cor); }
+.tsh__card-link-title { margin: 0; color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; transition: color var(--nu-dur-rapida) var(--nu-ease-cor); }
 .tsh__card-link-desc { margin: 0; color: var(--nu-gray-3); font-size: 14.5px; font-weight: var(--nu-w-texto); line-height: 1.5; }
 /* o "Abrir →" fala como o NuLinkSeta (o cartão já é o link) */
 .tsh__card-link-ir {

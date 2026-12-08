@@ -189,7 +189,8 @@ const rotulo = computed(() => {
 .pat__classe {
   flex: none; padding: 4px 11px; border-radius: var(--nu-r-pill);
   background: var(--pat-veu); color: var(--pat-tinta);
-  font-size: var(--nu-fs-xs); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; line-height: 1.5;
+  /* "Ação", como no quadro: sem caixa alta espaçada (identidade nova, 07/12/2026) */
+  font-size: var(--nu-fs-dense); font-weight: var(--nu-w-forte); line-height: 1.5;
 }
 
 .pat__ticker { margin: 14px 0 0; font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.1; overflow-wrap: anywhere; }
@@ -232,8 +233,14 @@ const rotulo = computed(() => {
 .pat__rodape-rot { min-width: 0; color: var(--pat-tinta-suave); font-weight: var(--nu-w-medio); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pat__rodape-val { flex: none; font-weight: var(--nu-w-forte); }
 
-/* a legenda embaixo do cartão: texto simples sobre o creme do painel */
-.pat__legenda { margin: 0; padding: 0 4px; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); line-height: 1.45; overflow-wrap: break-word; }
+/* a legenda embaixo do cartão (X1Chat, 07/12/2026): na base lisa do creme, que
+   o fundo de rabiscos da conversa não deixa ler texto solto */
+.pat__legenda {
+  width: fit-content; max-width: 100%; margin: 0; padding: 3px 8px; border-radius: 10px; background: var(--nu-painel);
+  color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); line-height: 1.45; overflow-wrap: break-word;
+}
+/* no carrossel as legendas alinham entre si: a base ocupa a célula inteira */
+.pta--carrossel .pat__legenda { width: auto; min-height: 41px; box-sizing: border-box; }
 
 @media (prefers-reduced-motion: reduce) {
   .pat, .pat__svg { animation: none; }

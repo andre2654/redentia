@@ -92,10 +92,13 @@ const subiuOuCaiu = (v: number) => (v >= 0 ? 'subiu' : 'caiu')
 
 /**
  * "Na sua carteira": o dia da carteira (o mesmo ResumoDoDia do Início). Até
- * três perguntas: o dia, quem mais pesou e a queda que pede atenção. Sem o
- * resumo (carregando, sem posição), lista vazia.
+ * três perguntas, uma de cada assunto que traz a pessoa de volta (07/12/2026):
+ * o dia ("por que subiu/caiu"), o papel que pede atenção (a queda forte; sem
+ * ela, quem mais pesou no dia) e os proventos (os que caíram hoje; sem eles,
+ * os do mês, que é a pergunta que todo mundo com carteira faz). Sem o resumo
+ * (carregando, sem posição), lista vazia.
  */
-export function perguntasDaCarteira(dia: Pick<ResumoDoDia, 'carteiraPct' | 'diaValor' | 'maiorPeso' | 'alerta' | 'proventoDoDia'> | null | undefined): PerguntaDoVazio[] {
+export function perguntasDaCarteira(dia: Pick<ResumoDoDia, 'carteiraPct' | 'diaValor' | 'maiorPeso' | 'alerta' | 'proventoDoDia'> | null | undefined, agora: Date = new Date()): PerguntaDoVazio[] {
   if (!dia) return []
   const lista: PerguntaDoVazio[] = []
   if (typeof dia.carteiraPct === 'number' && Number.isFinite(dia.carteiraPct)) {
@@ -107,8 +110,7 @@ export function perguntasDaCarteira(dia: Pick<ResumoDoDia, 'carteiraPct' | 'diaV
   }
   if (dia.alerta) {
     lista.push({ texto: `Por que ${dia.alerta.nome} caiu ${porcento(dia.alerta.pct, 1, false)}?`, apoio: 'A maior queda da sua carteira hoje', ticker: dia.alerta.ticker })
-  }
-  if (dia.maiorPeso && dia.maiorPeso.fracao > 0) {
+  } else if (dia.maiorPeso && dia.maiorPeso.fracao > 0) {
     // mais de 100% acontece quando os outros papéis andaram para o outro lado: aí a fração confunde
     const f = dia.maiorPeso.fracao
     const apoio = f <= 1 ? `${Math.round(f * 100)}% do resultado do dia` : 'Foi quem mais pesou no dia'
@@ -116,9 +118,14 @@ export function perguntasDaCarteira(dia: Pick<ResumoDoDia, 'carteiraPct' | 'diaV
   }
   if (dia.proventoDoDia && dia.proventoDoDia.valor > 0) {
     lista.push({ texto: 'Quais proventos caíram hoje?', apoio: `${reais(dia.proventoDoDia.valor)} na conta`, icone: 'calendario' })
+  } else {
+    const mes = MES_SP.format(agora)
+    lista.push({ texto: `Quanto vou receber de proventos em ${mes}?`, apoio: 'Os pagamentos já anunciados dos seus papéis', icone: 'calendario' })
   }
   return lista.slice(0, 3)
 }
+
+const MES_SP = new Intl.DateTimeFormat('pt-BR', { month: 'long', timeZone: 'America/Sao_Paulo' })
 
 /** "sexta" do dia do pregão ("2026-12-04"); sem data, "" */
 export function diaDoPregao(data: string | null | undefined): string {

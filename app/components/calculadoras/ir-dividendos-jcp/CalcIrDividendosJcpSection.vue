@@ -373,7 +373,7 @@ const sugestoesDoAzul = [
 .irj__ticker:focus { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 .irj__ticker::placeholder { color: color-mix(in srgb, var(--nu-blue-text) 45%, transparent); text-transform: none; }
 
-.irj__quadro { padding: 12px 12px 10px; border-radius: var(--nu-r-panel); background: var(--nu-band); }
+.irj__quadro { padding: 12px 12px 10px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
 .irj__quadro-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: -0.02em; }
 .irj__dupla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 10px; }
 .irj__campos { margin: 0; padding: 2px 12px; border-radius: var(--nu-r-tile); background: var(--nu-white); }

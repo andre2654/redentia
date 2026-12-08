@@ -45,11 +45,16 @@ test('na sua carteira: só pergunta com número de verdade, sem recomendação',
   assert.equal(p.length, 3)
   assert.deepEqual(p[0], { texto: 'Por que a minha carteira subiu hoje?', apoio: '+R$ 437,17 hoje (+0,16%)', icone: 'carteira' })
   assert.deepEqual(p[1], { texto: 'Por que Bradesco caiu 6,2%?', apoio: 'A maior queda da sua carteira hoje', ticker: 'BBDC4' })
-  assert.equal(p[2]!.apoio, '43% do resultado do dia')
+  // um de cada assunto: o dia, a atenção e os proventos (07/12/2026)
+  assert.deepEqual(p[2], { texto: 'Quais proventos caíram hoje?', apoio: 'R$ 120,50 na conta', icone: 'calendario' })
   // fração acima de 100% (os outros andaram ao contrário) não vira "132%"
-  const q = perguntasDaCarteira({ carteiraPct: -0.2, diaValor: -50, maiorPeso: { nome: 'Vale', fracao: 1.32 }, alerta: null, proventoDoDia: null })
+  const q = perguntasDaCarteira({ carteiraPct: -0.2, diaValor: -50, maiorPeso: { nome: 'Vale', fracao: 1.32 }, alerta: null, proventoDoDia: null }, AGORA)
   assert.equal(q[0]!.texto, 'Por que a minha carteira caiu hoje?')
   assert.equal(q[1]!.apoio, 'Foi quem mais pesou no dia')
+  // sem provento hoje, a pergunta de todo mês: o que vem
+  assert.equal(q[2]!.texto, 'Quanto vou receber de proventos em dezembro?')
+  const r = perguntasDaCarteira({ carteiraPct: 0.1, diaValor: 10, maiorPeso: { nome: 'Vale', fracao: 0.4 }, alerta: null, proventoDoDia: null }, AGORA)
+  assert.equal(r[1]!.apoio, '40% do resultado do dia')
   for (const x of [...p, ...q]) assert.doesNotMatch(x.texto, /compr|vend/i)
 })
 
