@@ -54,7 +54,7 @@ function lerHistorico(ticker: string): Promise<Historico | null> {
 // &tickers= (e o fragmento #tickers= de /asset e /dividendos).
 // Matemática EXATA em ./stock-math (porte do server antigo).
 import { brl } from '~/components/calc/compound-math'
-import { avisoDeHistoricoCurto, mergeChartData, simulateStock, type StockSimulation } from './stock-math'
+import { anosDepoisDoEvento, avisoDeHistoricoCurto, avisoDeRevisao, mergeChartData, simulateStock, type StockSimulation } from './stock-math'
 
 // AVISO (08/12/2026, decisão do dono): a série sem base=cru vem ajustada por
 // proventos até maio de 2026 e crua depois, e a conta reinveste os proventos por
@@ -234,7 +234,7 @@ function simular(ativos: AssetItem[], total: number, mensal: number, anos: numbe
   for (const a of ativos) {
     const h = lidos.value[a.id]
     // os proventos entram sempre: reinvestindo, compram ações; sacando, ficam em dinheiro
-    const sim = h ? simulateStock(a.id, h.precos, h.proventos, perInitial, perMonthly, anos, reinvest, { historicoDesde: h.meta.inicio }) : null
+    const sim = h ? simulateStock(a.id, h.precos, h.proventos, perInitial, perMonthly, anos, reinvest, { historicoDesde: h.meta.inicio, eventos: h.meta.eventos }) : null
     if (sim) {
       validos.push({ ...sim, name: a.suffix })
       if (h?.meta.base !== 'cru') serieMista = true
@@ -251,7 +251,10 @@ function simular(ativos: AssetItem[], total: number, mensal: number, anos: numbe
     { totalInvested: 0, finalValue: 0, totalDividends: 0 },
   )
   const totalReturn = totals.totalInvested > 0 ? ((totals.finalValue - totals.totalInvested) / totals.totalInvested) * 100 : 0
-  return { validos, falhos, serieMista, resumo: { ...totals, return: totalReturn, assetCount: validos.length } }
+  // papel com desdobramento, grupamento ou bonificação grande antes de DADO_CRU_DESDE: o número
+  // dele está errado (stock-math), e um papel errado estraga a soma da carteira inteira
+  const revisao = avisoDeRevisao(validos)
+  return { validos, falhos, serieMista, revisao, resumo: { ...totals, return: totalReturn, assetCount: validos.length } }
 }
 
 const calculo = computed(() => {
@@ -260,6 +263,12 @@ const calculo = computed(() => {
   if (ativos.some((a) => !(a.id in lidos.value))) return { estado: 'lendo' as const }
   const conta = simular(ativos, Number(initialInvestment.value) || 0, Number(monthlyInvestment.value) || 0, Number(periodYears.value) || 1, reinvestDividends.value)
   if (!conta.validos.length) return { estado: 'sem-dados' as const, falhos: conta.falhos }
+  if (conta.revisao.length) {
+    // o maior período (anos inteiros) que começa depois do último evento de todos os papéis travados
+    const travados = conta.validos.filter((v) => v.emRevisao && v.revisaoDesde)
+    const anos = Math.min(...travados.map((v) => anosDepoisDoEvento(v.fim, v.revisaoDesde!)))
+    return { estado: 'revisao' as const, avisos: conta.revisao, anosSeguros: anos > 0 && anos < (Number(periodYears.value) || 1) ? anos : 0 }
+  }
   return { estado: 'pronto' as const, ...conta, curva: mergeChartData(conta.validos) }
 })
 const pronto = computed(() => (calculo.value.estado === 'pronto' ? calculo.value : null))
@@ -335,14 +344,19 @@ watch([pronto, initialInvestment, monthlyInvestment, periodYears, reinvestDivide
     const total = Number(initialInvestment.value) || 0
     const mensal = Number(monthlyInvestment.value) || 0
     const anos = Number(periodYears.value) || 1
-    const final = (t: number, m: number, a: number, rv: boolean) => brlCurto(simular(ativos, t, m, a, rv).resumo.finalValue)
+    // conta que cairia num papel em revisão não vira número
+    const final = (t: number, m: number, a: number, rv: boolean) => {
+      const c = simular(ativos, t, m, a, rv)
+      return c.revisao.length ? null : brlCurto(c.resumo.finalValue)
+    }
     const maisMensal = Math.max(mensal * 2, 500)
     const maisAnos = Math.min(30, anos + 3)
-    ese.value = [
+    const itens = [
       { texto: reinvestDividends.value ? 'Sem reinvestir os proventos' : 'Reinvestindo os proventos', valor: final(total, mensal, anos, !reinvestDividends.value) },
       { texto: `Guardando ${brl(maisMensal)}/mês`, valor: final(total, maisMensal, anos, reinvestDividends.value) },
       ...(maisAnos > anos ? [{ texto: `Começando há ${anosTxt(maisAnos)}`, valor: final(total, mensal, maisAnos, reinvestDividends.value) }] : []),
     ]
+    ese.value = itens.filter((x): x is { texto: string; valor: string } => x.valor !== null)
   }, 250)
 }, { immediate: true })
 onBeforeUnmount(() => { if (eseRelogio) clearTimeout(eseRelogio) })
@@ -445,6 +459,11 @@ const sugestoesDoAzul = [
         <p class="cas__erro-texto">Não deu para ler o histórico de {{ calculo.falhos.join(', ') }} agora.</p>
         <button type="button" class="cas__de-novo" @click="carregar">Tentar de novo</button>
       </div>
+      <!-- papel com evento societário antes de 08/05/2026: o histórico dele está sendo corrigido, sem número -->
+      <div v-else-if="calculo.estado === 'revisao'" class="cas__erro" role="status">
+        <p v-for="aviso in calculo.avisos" :key="aviso" class="cas__erro-texto">{{ aviso }}</p>
+        <button v-if="calculo.anosSeguros" type="button" class="cas__de-novo" @click="periodYears = calculo.anosSeguros">Ver os últimos {{ anosTxt(calculo.anosSeguros) }}</button>
+      </div>
       <!-- carregando: o esqueleto no tamanho do resultado (número, selo e a linha que explica), sem pulo quando ele chega.
            É também o que o HTML do servidor entrega (o histórico só é lido no navegador, em carregar()),
            então a linha diz o que a conta faz, e não "Lendo…". Sem número de retorno aqui: o número
@@ -510,6 +529,7 @@ const sugestoesDoAzul = [
 .cas__pulso { width: 8px; height: 8px; border-radius: 50%; background: var(--nu-blue); animation: cas-pulsa 1.2s var(--nu-ease-cor) infinite; }
 @keyframes cas-pulsa { 50% { opacity: .3; } }
 
+.cas__erro-texto + .cas__erro-texto { margin-top: 10px; }
 .cas__erro-texto { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
 .cas__de-novo {
   margin-top: 14px; min-height: 44px; padding: 0 20px; border-radius: var(--nu-r-pill); border: 1.5px solid var(--nu-ink);

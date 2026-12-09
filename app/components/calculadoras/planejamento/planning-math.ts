@@ -145,9 +145,11 @@ async function calculateSingleStockReturn(
       monthlyInvestment,
       periodYears,
       reinvestDividends,
-      { historicoDesde: meta.inicio },
+      { historicoDesde: meta.inicio, eventos: meta.eventos },
     )
     if (!sim) return null
+    // evento societário antes de DADO_CRU_DESDE: a série desse papel está errada, ele fica fora (como sem dado)
+    if (sim.emRevisao) return null
     // anos que a conta cobriu de fato (o histórico pode ser mais curto que o pedido)
     const anosCobertos = (Date.parse(sim.fim) - Date.parse(sim.inicio)) / (365.25 * 24 * 3600 * 1000)
     return {
