@@ -119,7 +119,9 @@ test('a página de PETR4 usa a mesma conta da calculadora, a tabela de 4% a 12% 
   assert.ok(view.description.length <= TETO_DESCRICAO, String(view.description.length))
   assert.match(view.description, /^Preço teto PETR4 \(Petrobras, Energia\): /)
   assert.match(view.description, /38,00/)
-  assert.match(view.description, /dividendos/)
+  // a cotação vai rotulada (antes o número solto depois de "Preço teto PETR4:" parecia o teto);
+  // com o rótulo, os dividendos só entram quando sobram caracteres
+  assert.match(view.description, /: cotação R\$\s38,00/)
   assert.match(view.description, /Bazin/)
   assert.match(view.description, /abaixo da média/)
   assert.match(view.paragrafo, /Graham/)
