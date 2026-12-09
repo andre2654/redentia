@@ -126,7 +126,7 @@ const sections: MetSection[] = [
       ] },
       { kind: 'subsection', title: 'Planejamento patrimonial', blocks: [
         { kind: 'p', text: [
-          { text: 'Backtesting com séries históricas reais da B3 desde 2010, considerando reinvestimento de dividendos e JCP. Otimização por estratégia escolhida pelo usuário: ' },
+          { text: 'Backtesting com as séries históricas de preços e proventos guardadas, que começam em abril de 2021, considerando reinvestimento de dividendos e JCP. Otimização por estratégia escolhida pelo usuário: ' },
           { text: 'rentabilidade', bold: true },
           { text: ' (maximiza retorno esperado, aceitando volatilidade) ou ' },
           { text: 'segurança', bold: true },
@@ -135,9 +135,9 @@ const sections: MetSection[] = [
       ] },
       { kind: 'subsection', title: 'Simulador de ações', blocks: [
         { kind: 'p', text: [
-          { text: 'Backtest real ticker a ticker com dados B3 históricos. Considera ' },
+          { text: 'Backtest ticker a ticker com os preços de fechamento e os proventos guardados, que começam em abril de 2021; um período maior começa nessa data, e o resultado avisa. O valor inicial compra no primeiro pregão do período e o aporte no primeiro pregão de cada mês. Com a opção de ' },
           { text: 'dividendos e JCP reinvestidos', bold: true },
-          { text: ' na data ex-, ajusta para splits, grupamentos e bonificações via fator de ajuste. Resultado mostra retorno total (capital + proventos), retorno anualizado (CAGR) e drawdown máximo da janela. Não inclui custos de corretagem nem emolumentos da B3 (aproximadamente 0,03% por operação), valores brutos antes de qualquer custo transacional.' },
+          { text: ', cada provento compra mais ações na data de pagamento. O resultado mostra o total investido, o valor final, a rentabilidade do período e os proventos recebidos. Não inclui custos de corretagem nem emolumentos da B3 (aproximadamente 0,03% por operação), valores brutos antes de qualquer custo transacional.' },
         ] },
       ] },
     ],
