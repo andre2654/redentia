@@ -429,13 +429,13 @@ const indicatorItems = [
 const exampleItub = {
   data: ['Preço atual: R$ 28,00', 'LPA: R$ 3,50', 'VPA: R$ 18,00', 'Dividendo anual: R$ 1,80', 'P/L médio setor bancário: 10'],
   boxes: [
-    { label: 'Graham', value: '√(22.5 × 3.50 × 18) = R$ 35,55' },
+    { label: 'Graham', value: '√(22.5 × 3.50 × 18) = R$ 37,65' },
     { label: 'Bazin', value: '1.80 ÷ 0.06 = R$ 30,00' },
     { label: 'P/L setorial', value: '3.50 × 10 = R$ 35,00' },
     { label: 'Valor patrimonial', value: '18 × 1.5 = R$ 27,00' },
   ],
-  resultMain: 'Preço Teto Médio: R$ 31,89',
-  resultSub: 'Preço atual (R$ 28,00) está 12% abaixo do teto médio. Boa margem de segurança!',
+  resultMain: 'Preço Teto Médio: R$ 32,41',
+  resultSub: 'Preço atual (R$ 28,00) está 14% abaixo do teto médio. Boa margem de segurança!',
 }
 
 const examplePetr = {
@@ -876,7 +876,7 @@ usePageSeo({
           <template #titulo>Simulador de preço teto grátis e online</template>
           <div class="pt__prose">
             <!-- 1º parágrafo = lead de SEO que saiu do hero compacto (verbatim) -->
-            <p>O preço teto é o valor máximo que a régua de um método aceita para uma ação, a partir dos fundamentos. Calcula-se por <strong>Graham</strong> (√(22.5×LPA×VPA)), <strong>Bazin</strong> (Dividendo÷0,06), <strong>P/L</strong> setorial ou <strong>VPA</strong>×1,5. Exemplo: ITUB4 com LPA R$ 3,50 e VPA R$ 18,00 tem preço teto Graham de R$ 35,55. Cotação abaixo desse número está abaixo da régua. Não é recomendação de compra.</p>
+            <p>O preço teto é o valor máximo que a régua de um método aceita para uma ação, a partir dos fundamentos. Calcula-se por <strong>Graham</strong> (√(22.5×LPA×VPA)), <strong>Bazin</strong> (Dividendo÷0,06), <strong>P/L</strong> setorial ou <strong>VPA</strong>×1,5. Exemplo: ITUB4 com LPA R$ 3,50 e VPA R$ 18,00 tem preço teto Graham de R$ 37,65. Cotação abaixo desse número está abaixo da régua. Não é recomendação de compra.</p>
             <p>Use a calculadora acima para simular o preço teto de qualquer ação da B3 em segundos. O resultado é a distância até a régua, não uma orientação de compra ou venda.</p>
           </div>
         </CalcSanfona>

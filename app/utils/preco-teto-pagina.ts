@@ -312,7 +312,8 @@ export function descricaoPrecoTeto(partes: {
   const media = partes.consenso ? `Média ${partes.consenso}.` : null
   const corpo = comDados
     ? descricaoCurta({
-        cabeca: `Preço teto ${partes.ticker} (${onde}): ${partes.preco}`,
+        // a cotação vai dita como cotação: sem o rótulo, o número lido depois de "Preço teto X:" parecia o teto
+        cabeca: `Preço teto ${partes.ticker} (${onde}): cotação ${partes.preco}`,
         extras: [
           partes.bazin ? `Bazin ${partes.bazin}` : null,
           partes.diferenca,
@@ -530,7 +531,7 @@ export function montarPrecoTeto(i: MontarPrecoTetoInput): PrecoTetoView | null {
 
 /**
  * (cotação − média) ÷ média. É a fração da régua (diferencaSobreTeto) e dos
- * exemplos do hub ("28 está 12% abaixo de 31,89"). Negativo: a cotação está
+ * exemplos do hub ("28 está 14% abaixo de 32,41"). Negativo: a cotação está
  * |X| abaixo da média. Positivo: |X| acima. Não é o upside média/cotação − 1.
  */
 function fracaoSobreMedia(preco: number, media: number): number | null {
