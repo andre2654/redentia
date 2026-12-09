@@ -1,14 +1,23 @@
 /**
- * PR10 — matemática do simulador de ações, porte EXATO do backend antigo:
- *  - cleanChart / cleanDividends: Frontend/server/utils/market.ts
- *  - simulateStock: calculateSingleStockReturn de
- *    Frontend/server/utils/calculators.ts (loop de aportes mensais +
- *    reinvestimento de proventos sobre preços históricos reais)
- *  - mergeChartData: agregação multi-ticker de calculateStockReturn
- * A RedentiaNu não tem rotas Nitro próprias, então o cálculo roda no client
- * com dados do Laravel via proxy same-origin /api/backend
- * (GET /tickers/{t}/prices?mode=full e GET /dividends/{t}).
- * Nenhuma mudança de fórmula — só a remoção do transporte HTTP interno.
+ * Matemática do simulador de ações (/calculadora/acoes), também usada pelo
+ * planejamento patrimonial (planning-math.ts).
+ *
+ * Desde 09/12/2026 a conta lê a série numa base só (PR3 do plano em
+ * Claude outputs/seo-revisao-2026-12-08/9-plano-serie-base-unica.md):
+ *  - GET /tickers/{t}/prices?mode=full&base=cru: o fechamento de fato de cada
+ *    pregão, já levado à base de ações de hoje (desdobramento, grupamento e
+ *    bonificação ajustados pelo backend; aqui NÃO se ajusta de novo). O `meta`
+ *    traz `base`, `inicio` (primeiro pregão guardado) e os eventos.
+ *  - GET /dividends/{t}?base=cru: o provento por ação na mesma base de ações.
+ *
+ * Antes a série era de retorno total até maio de 2026 (StatusInvest) e crua
+ * depois, e a conta reinvestia os proventos por cima: o provento entrava duas
+ * vezes (PETR4, R$ 10 mil + R$ 500/mês, 5 anos: R$ 451 mil no lugar de ~R$ 100
+ * mil). Com o preço de fato, o provento entra uma vez só:
+ *  - tem direito quem tinha a ação no fim da data-com (`ex_date` da API);
+ *  - o dinheiro chega na data de pagamento; reinvestindo, compra ações pelo
+ *    fechamento desse dia (sem pregão no dia, o do último pregão anterior);
+ *  - sacando, o provento fica em dinheiro, fora do valor das ações.
  */
 
 export interface StockChartPoint {
@@ -29,9 +38,12 @@ export interface StockDividendEvent {
 export interface StockSimulation {
   ticker: string
   totalInvested: number
+  /** Valor das ações no último pregão. Sacando, os proventos ficam fora (em `totalDividends`). */
   finalValue: number
   returnPercentage: number
+  /** Proventos recebidos no período: reinvestidos ou em dinheiro, conforme `reinvested`. */
   totalDividends: number
+  reinvested: boolean
   totalShares: number
   averagePrice: number
   chartData: StockChartPoint[]
@@ -39,24 +51,65 @@ export interface StockSimulation {
   dividendsHistory: StockDividendEvent[]
   /** Primeiro pregão que a conta usou (AAAA-MM-DD). */
   inicio: string
+  /** Último pregão que a conta usou (AAAA-MM-DD). */
+  fim: string
   /** Começo pedido: o último pregão menos `periodYears` anos (AAAA-MM-DD). Quando
    *  o histórico do ativo começa depois disso, `inicio` vem depois de `inicioPedido`. */
   inicioPedido: string
+  /** Desde quando há histórico do ativo: o `meta.inicio` da API, ou o primeiro ponto da série. */
+  historicoDesde: string
 }
+
+/** O que a conta usa do `meta` do /prices. Sem `meta` (resposta antiga), tudo null. */
+export interface SerieMeta {
+  /** 'cru' quando o backend atendeu o `base=cru`; null na resposta antiga (série mista). */
+  base: string | null
+  /** Primeiro pregão guardado do papel (AAAA-MM-DD). */
+  inicio: string | null
+}
+
+export interface ProventoLimpo {
+  /** data de pagamento (AAAA-MM-DD) */
+  date: string
+  /** data-com (AAAA-MM-DD); null quando a API não manda */
+  dataCom: string | null
+  value: number | string
+  type: string | undefined
+  /** pagamento ainda não confirmado: fica fora da conta */
+  pendente: boolean
+}
+
+/**
+ * Até onde a série base=cru foi conferida contra o fechamento oficial da B3
+ * (diagnóstico de 08/12/2026 e plano 9: datas de 23/04/2021 a 04/12/2026).
+ * Antes disso há erro conhecido no backend (ITUB4: salto de 20,68 para 30,62 na
+ * bonificação de 11/2018, e proventos antigos fora da base de hoje), então a
+ * conta ignora preços e proventos anteriores. O início efetivo é o maior entre
+ * o `meta.inicio` do papel e esta data. Sai quando o backend for conferido para trás.
+ */
+export const INICIO_CONFERIDO = '2021-04-23'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-/** Porte de cleanChart (market.ts): acha o array e normaliza date/close. */
-export function cleanChart(data: any): { date: any; close: any }[] {
-  let arr = data
+const ISO = /^\d{4}-\d{2}-\d{2}/
+const dia = (v: unknown): string | null => {
+  if (typeof v !== 'string') return null
+  const m = v.match(ISO)
+  return m ? m[0] : null
+}
+
+function acharLista(data: any, chaves: string[]): any[] | null {
+  if (Array.isArray(data)) return data
   if (data && typeof data === 'object') {
-    if (Array.isArray(data)) arr = data
-    else if (Array.isArray(data.data)) arr = data.data
-    else if (Array.isArray(data.prices)) arr = data.prices
-    else if (Array.isArray(data.results)) arr = data.results
-    else if (Array.isArray(data.history)) arr = data.history
+    for (const k of chaves) if (Array.isArray(data[k])) return data[k]
   }
-  if (!Array.isArray(arr)) return []
+  return null
+}
+
+/** Acha o array de preços e normaliza date/close. */
+export function cleanChart(data: any): { date: any; close: any }[] {
+  const arr = acharLista(data, ['data', 'prices', 'results', 'history'])
+  if (!arr) return []
   return arr
     .map((p: any) => ({
       date: p.date || p.created_at || p.time || p.price_at,
@@ -65,178 +118,159 @@ export function cleanChart(data: any): { date: any; close: any }[] {
     .filter((p) => p.close !== undefined && p.close !== null)
 }
 
-/** Porte de cleanDividends (market.ts): normaliza date/value/type e inverte. */
-export function cleanDividends(data: any): { date: any; value: any; type: any }[] {
-  let arr = data
-  if (data && typeof data === 'object') {
-    if (Array.isArray(data)) arr = data
-    else if (Array.isArray(data.data)) arr = data.data
-    else if (Array.isArray(data.dividends)) arr = data.dividends
-    else if (Array.isArray(data.results)) arr = data.results
-  }
-  if (!Array.isArray(arr)) return []
+/** O `meta` do /prices?base=cru. Resposta sem `meta` (ou sem base) → nulls. */
+export function metaDaSerie(data: any): SerieMeta {
+  const m = data && typeof data === 'object' && !Array.isArray(data) ? data.meta : null
+  if (!m || typeof m !== 'object') return { base: null, inicio: null }
+  return { base: typeof m.base === 'string' ? m.base : null, inicio: dia(m.inicio) }
+}
+
+/** Normaliza os proventos do /dividends/{t} (data de pagamento, data-com, valor, tipo). */
+export function cleanDividends(data: any): ProventoLimpo[] {
+  const arr = acharLista(data, ['data', 'dividends', 'results'])
+  if (!arr) return []
   return arr
     .map((d: any) => ({
       date: d.payment_date || d.date || d.approved_date || d.last_date_prior,
+      dataCom: dia(d.ex_date ?? d.last_date_prior ?? d.data_com),
       value: d.value || d.amount || d.rate || d.value_cash,
       // a API devolve a chave com um espaço no fim, "label " (medido em 08/12/2026)
       type: d.type_description || d.type || d.label || d['label '],
+      pendente: d.payment_pending === true || d.payment_pending === 1 || d.payment_pending === '1',
     }))
     .filter((d) => d.value !== undefined && d.value !== null)
     .reverse()
 }
 
+/** 'AAAA-MM-DD' menos N anos, no calendário (29/02 vira 28/02 se preciso). */
+function menosAnos(iso: string, anos: number): string {
+  const [a, m, d] = iso.split('-').map(Number) as [number, number, number]
+  const ano = a - anos
+  const ultimo = new Date(Date.UTC(ano, m, 0)).getUTCDate()
+  return `${ano}-${String(m).padStart(2, '0')}-${String(Math.min(d, ultimo)).padStart(2, '0')}`
+}
+/** número do mês corrido (ano×12 + mês), sem fuso: '2021-12-01' é dezembro em qualquer lugar */
+const mesCorrido = (iso: string) => Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7)) - 1
+/** 'AAAA-MM-DD' → 'DD/MM/AA', sem passar por Date (fuso) */
+const curta = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}`
+const quando = (iso: string) => Date.parse(`${iso}T12:00:00Z`)
+
 /**
- * Porte de calculateSingleStockReturn (calculators.ts), incluindo o fallback
- * do wrapper calculateStockReturn (sem nenhum valor → R$ 1.000 inicial).
- * Recebe os dados já buscados (priceHistory = cleanChart, dividendsRaw =
- * cleanDividends) e devolve a simulação — null quando faltam dados.
+ * A conta: compra com o valor inicial no primeiro pregão do período e com o
+ * aporte no primeiro pregão de cada mês (mês sem pregão na série, por buraco,
+ * tem o aporte feito no primeiro pregão seguinte). Os proventos entram uma vez
+ * só (regras no topo do arquivo). Recebe o que cleanChart e cleanDividends
+ * devolvem; null quando faltam dados.
+ *
+ * `opcoes.historicoDesde`: o `meta.inicio` do /prices (sem ele, vale o
+ * primeiro ponto da série).
  */
 export function simulateStock(
   ticker: string,
   priceHistory: { date: any; close: any }[],
-  dividendsRaw: { date: any; value: any; type: any }[],
+  dividendsRaw: { date: any; value: any; type: any; dataCom?: string | null; pendente?: boolean }[],
   initialInvestmentInput: number,
   monthlyInvestmentInput: number,
   periodYears: number,
   reinvestDividends: boolean,
+  opcoes: { historicoDesde?: string | null } = {},
 ): StockSimulation | null {
   try {
     if (!priceHistory || priceHistory.length === 0) return null
 
-    // Ensure inputs are numbers (handle undefined/null)
     let initialInvestment = Number(initialInvestmentInput)
     let monthlyInvestment = Number(monthlyInvestmentInput)
-    if (isNaN(initialInvestment)) initialInvestment = 0
-    if (isNaN(monthlyInvestment)) monthlyInvestment = 0
-    // Fallback: If user didn't specify any value (both are 0), default to R$ 1000 initial
+    if (!Number.isFinite(initialInvestment) || initialInvestment < 0) initialInvestment = 0
+    if (!Number.isFinite(monthlyInvestment) || monthlyInvestment < 0) monthlyInvestment = 0
+    // sem nenhum valor, a conta usa R$ 1.000 no começo (comportamento antigo)
     if (initialInvestment === 0 && monthlyInvestment === 0) initialInvestment = 1000
 
-    // Normalize Prices
-    const normalizedPrices = priceHistory
-      .map((p: any) => {
-        const priceDate = new Date(p.date || p.price_at)
+    // preços: um por dia, positivos, em ordem
+    const porDia = new Map<string, number>()
+    for (const p of priceHistory) {
+      const d = dia(p?.date)
+      const v = Number(p?.close)
+      if (d && d >= INICIO_CONFERIDO && Number.isFinite(v) && v > 0) porDia.set(d, v)
+    }
+    const precos = [...porDia].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+    if (!precos.length) return null
+
+    const fim = precos[precos.length - 1]![0]
+    const inicioPedido = menosAnos(fim, Math.max(0, Number(periodYears) || 0))
+    const usados = precos.filter(([d]) => d >= inicioPedido)
+    if (!usados.length) return null
+    const inicio = usados[0]![0]
+    // o maior entre o meta.inicio, INICIO_CONFERIDO e o primeiro ponto (a série já vem cortada nele)
+    const metaInicio = dia(opcoes.historicoDesde)
+    const historicoDesde = metaInicio && metaInicio > precos[0]![0] ? metaInicio : precos[0]![0]
+    // proventos com data-com antes de INICIO_CONFERIDO ficam fora (abaixo, data-com >= inicio >= INICIO_CONFERIDO)
+
+    // proventos com direito no período (data-com no período) e pagos até o último pregão
+    const proventos = dividendsRaw
+      .map((d) => {
+        const pagamento = dia(d.date)
+        const dataCom = dia(d.dataCom)
         return {
-          price_at: p.date || p.price_at,
-          market_price: Number(p.close || p.price || p.market_price),
-          priceDate,
+          pagamento,
+          // sem data-com (ou com uma depois do pagamento, dado torto), vale a data de pagamento
+          dataCom: dataCom && pagamento && dataCom <= pagamento ? dataCom : pagamento,
+          rate: parseFloat(String(d.value)) || 0,
+          label: String(d.type ?? '').trim() || 'Dividendo',
+          pendente: d.pendente === true,
         }
       })
-      .filter(
-        (p: any) =>
-          Number.isFinite(p.market_price) &&
-          p.market_price > 0 &&
-          !isNaN(p.priceDate.getTime()),
-      )
-      .sort((a: any, b: any) => a.priceDate.getTime() - b.priceDate.getTime())
+      .filter((d): d is typeof d & { pagamento: string; dataCom: string } =>
+        !!d.pagamento && !!d.dataCom && !d.pendente && Number.isFinite(d.rate) && d.rate > 0 &&
+        d.dataCom >= inicio && d.pagamento <= fim)
+      .sort((a, b) => (a.pagamento < b.pagamento ? -1 : a.pagamento > b.pagamento ? 1 : 0))
+    // quantas ações cada provento remunera: as do fim da data-com (ou do último pregão antes dela)
+    const acoesNaDataCom = new Map<number, number>()
 
-    if (!normalizedPrices.length) return null
-
-    const latestEntry = normalizedPrices[normalizedPrices.length - 1]!
-    const endDate = new Date(latestEntry.priceDate)
-    const startDate = new Date(endDate)
-    startDate.setFullYear(startDate.getFullYear() - periodYears)
-
-    const relevantPrices = normalizedPrices.filter((p: any) => p.priceDate >= startDate)
-    if (!relevantPrices.length) return null
-
-    // Process Dividends
-    const processedDividends = dividendsRaw
-      .map((d: any) => ({
-        payment_date: d.date || d.payment_date,
-        rate: parseFloat(d.value || d.rate) || 0,
-        label: d.type || d.label || 'Dividendo',
-        date: new Date(d.date || d.payment_date),
-      }))
-      .filter(
-        (d: any) =>
-          Number.isFinite(d.rate) &&
-          d.rate > 0 &&
-          !isNaN(d.date.getTime()) &&
-          d.date >= startDate &&
-          d.date <= endDate,
-      )
-      .sort((a: any, b: any) => a.date.getTime() - b.date.getTime())
-
-    // Simulation Loop
     let totalShares = 0
     let totalInvested = 0
     let totalDividends = 0
     const chartData: StockChartPoint[] = []
     const dividendsHistory: StockDividendEvent[] = []
 
-    const firstPrice = relevantPrices[0]!
-    const initialPrice = firstPrice.market_price
+    let mesDoUltimoAporte = mesCorrido(inicio)
+    for (let i = 0; i < usados.length; i++) {
+      const [hoje, preco] = usados[i]!
+      const amanha = usados[i + 1]?.[0] ?? '9999-12-31'
 
-    const initialShares = initialInvestment > 0 ? initialInvestment / initialPrice : 0
-    totalShares = initialShares
-    totalInvested = initialInvestment
-
-    const firstDate = new Date(firstPrice.price_at)
-    chartData.push({
-      date: firstDate.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }),
-      value: totalShares * initialPrice,
-      timestamp: firstDate.getTime(),
-    })
-
-    let lastMonthProcessed = firstDate.getMonth()
-    let lastYearProcessed = firstDate.getFullYear()
-
-    for (let i = 1; i < relevantPrices.length; i++) {
-      const currentPrice = relevantPrices[i]!
-      const priceDate = currentPrice.priceDate
-      const priceValue = currentPrice.market_price
-      const currentMonth = priceDate.getMonth()
-      const currentYear = priceDate.getFullYear()
-
-      // Monthly Contribution
-      if (monthlyInvestment > 0 && (currentMonth !== lastMonthProcessed || currentYear !== lastYearProcessed)) {
-        const newShares = monthlyInvestment / priceValue
-        totalShares += newShares
-        totalInvested += monthlyInvestment
-        lastMonthProcessed = currentMonth
-        lastYearProcessed = currentYear
+      // 1. compras do dia: o valor inicial no primeiro pregão; o aporte no primeiro pregão do mês
+      if (i === 0) {
+        totalShares += initialInvestment / preco
+        totalInvested += initialInvestment
+      } else if (monthlyInvestment > 0 && mesCorrido(hoje) > mesDoUltimoAporte) {
+        const meses = mesCorrido(hoje) - mesDoUltimoAporte
+        totalShares += (monthlyInvestment * meses) / preco
+        totalInvested += monthlyInvestment * meses
       }
+      mesDoUltimoAporte = Math.max(mesDoUltimoAporte, mesCorrido(hoje))
 
-      // Reinvest Dividends
-      if (reinvestDividends && processedDividends.length > 0) {
-        const previousDate = relevantPrices[i - 1]!.priceDate
-        const relevantDivs = processedDividends.filter(
-          (d: any) => d.date > previousDate && d.date <= priceDate,
-        )
+      // 2. data-com entre hoje e o próximo pregão: vale a posição do fim de hoje
+      proventos.forEach((p, k) => {
+        if (p.dataCom >= hoje && p.dataCom < amanha) acoesNaDataCom.set(k, totalShares)
+      })
 
-        for (const div of relevantDivs) {
-          const dividendValue = totalShares * div.rate
-          totalDividends += dividendValue
-          dividendsHistory.push({
-            ticker,
-            payment_date: div.payment_date,
-            rate: div.rate,
-            totalReceived: dividendValue,
-            sharesAtTime: totalShares,
-            label: div.label,
-          })
+      // 3. pagamentos entre hoje e o próximo pregão: entram pelo preço de hoje
+      proventos.forEach((p, k) => {
+        if (!(p.pagamento >= hoje && p.pagamento < amanha)) return
+        const acoes = acoesNaDataCom.get(k) ?? 0
+        if (acoes <= 0) return
+        const recebido = acoes * p.rate
+        totalDividends += recebido
+        dividendsHistory.push({ ticker, payment_date: p.pagamento, rate: p.rate, label: p.label, totalReceived: recebido, sharesAtTime: acoes })
+        if (reinvestDividends) totalShares += recebido / preco
+      })
 
-          if (priceValue > 0) {
-            const newShares = dividendValue / priceValue
-            totalShares += newShares
-          }
-        }
-      }
-
-      const portfolioValue = totalShares * priceValue
-
-      // Sample chart data (mesma amostragem do backend antigo: semanal + último)
-      if (i % 7 === 0 || i === relevantPrices.length - 1) {
-        chartData.push({
-          date: priceDate.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }),
-          value: portfolioValue,
-          timestamp: priceDate.getTime(),
-        })
+      // a curva: o primeiro pregão, um a cada 7 e o último
+      if (i % 7 === 0 || i === usados.length - 1) {
+        chartData.push({ date: curta(hoje), value: totalShares * preco, timestamp: quando(hoje) })
       }
     }
 
-    const finalValue = totalShares * relevantPrices[relevantPrices.length - 1]!.market_price
+    const finalValue = totalShares * usados[usados.length - 1]![1]
     const returnPercentage = totalInvested > 0 ? ((finalValue - totalInvested) / totalInvested) * 100 : 0
     const averagePrice = totalShares > 0 ? totalInvested / totalShares : 0
 
@@ -246,29 +280,35 @@ export function simulateStock(
       finalValue,
       returnPercentage,
       totalDividends,
+      reinvested: reinvestDividends,
       totalShares,
       averagePrice,
       chartData,
       periodYears,
       dividendsHistory,
-      inicio: String(firstPrice.price_at).slice(0, 10),
-      inicioPedido: startDate.toISOString().slice(0, 10),
+      inicio,
+      fim,
+      inicioPedido,
+      historicoDesde,
     }
   } catch {
     return null
   }
 }
 
-// O histórico guardado começa em abril de 2021 (medido em 08/12/2026). Quem pede
-// mais anos do que existe recebe a conta desde o primeiro pregão guardado: a
-// frase diz isso, em vez de deixar "há 10 anos" valer por 5 anos e meio.
+// Quem pede mais anos do que o histórico do papel tem recebe a conta desde o
+// primeiro pregão guardado: a frase diz isso, em vez de deixar "há 30 anos"
+// valer pelo que existe. A data é a do histórico daquele papel: o maior entre o
+// `meta.inicio` do /prices e INICIO_CONFERIDO (hoje, 23/04/2021 para os papéis
+// antigos, porque o trecho anterior da série não foi conferido).
 // Devolve a frase (com espaço na frente) ou '' quando a conta cobre o pedido.
-export function avisoDeHistoricoCurto(validos: Pick<StockSimulation, 'ticker' | 'inicio' | 'inicioPedido'>[]): string {
+export function avisoDeHistoricoCurto(validos: (Pick<StockSimulation, 'ticker' | 'inicio' | 'inicioPedido'> & { historicoDesde?: string })[]): string {
   const FOLGA_MS = 10 * 24 * 3600 * 1000 // feriado e fim de semana no começo pedido
-  const curtos = validos.filter((v) => Date.parse(v.inicio) - Date.parse(v.inicioPedido) > FOLGA_MS)
+  const comeco = (v: (typeof validos)[number]) => (v.historicoDesde && v.historicoDesde > v.inicio ? v.historicoDesde : v.inicio)
+  const curtos = validos.filter((v) => Date.parse(comeco(v)) - Date.parse(v.inicioPedido) > FOLGA_MS)
   if (!curtos.length) return ''
   const porData = new Map<string, string[]>()
-  for (const v of curtos) porData.set(v.inicio, [...(porData.get(v.inicio) ?? []), v.ticker])
+  for (const v of curtos) porData.set(comeco(v), [...(porData.get(comeco(v)) ?? []), v.ticker])
   const grupos = [...porData].map(([iso, tickers]) => ({
     nomes: tickers.length > 1 ? `${tickers.slice(0, -1).join(', ')} e ${tickers[tickers.length - 1]}` : tickers[0]!,
     data: iso.split('-').reverse().join('/'),
@@ -277,7 +317,7 @@ export function avisoDeHistoricoCurto(validos: Pick<StockSimulation, 'ticker' | 
   return ` O histórico começa depois do período pedido: ${grupos.map((g) => `${g.nomes} em ${g.data}`).join('; ')}. A conta de cada um começa nesse dia.`
 }
 
-/** Porte da agregação de chartData multi-ticker (calculateStockReturn). */
+/** Soma as curvas de vários ativos, ponto a ponto pela data. */
 export function mergeChartData(results: StockSimulation[]): StockChartPoint[] {
   const dateMap = new Map<number, StockChartPoint>()
   results.forEach((res) => {

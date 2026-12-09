@@ -4,11 +4,15 @@
  * calculateSingleStockReturn, e Frontend/server/utils/market.ts → cleaners).
  * A única diferença é ONDE roda: aqui a simulação executa no client contra o
  * proxy same-origin /api/backend (mesmos endpoints Laravel que o antigo
- * getMarketData consumia: /tickers/{t}/prices?mode=full e /dividends/{t}).
- * Nenhuma constante, peso ou fórmula foi alterada. O calculatePlanning antigo
+ * getMarketData consumia: /tickers/{t}/prices?mode=full e /dividends/{t},
+ * hoje com base=cru).
+ * Desde 09/12/2026 a série é a base=cru e a conta de cada ativo é a do
+ * simulador de ações (../acoes/stock-math.ts). O calculatePlanning antigo
  * virou duas partes (21/10/2026): analisarCarteira, que lê a B3, e
  * projetarPlanejamento, o resto da conta, sem rede.
  */
+
+import { cleanChart, cleanDividends, metaDaSerie, simulateStock } from '../acoes/stock-math'
 
 export type PlanningStrategy = 'rentabilidade' | 'seguranca'
 
@@ -54,47 +58,6 @@ const planningUniverse = {
   seguranca: {
     fixedIncomeAnnualRate: 0.1,
   },
-}
-
-// --- Cleaners (porte de market.ts: cleanChart / cleanDividends) ---
-
-function cleanChart(data: unknown) {
-  let arr: unknown = data
-  if (data && typeof data === 'object') {
-    const d = data as Record<string, unknown>
-    if (Array.isArray(data)) arr = data
-    else if (Array.isArray(d.data)) arr = d.data
-    else if (Array.isArray(d.prices)) arr = d.prices
-    else if (Array.isArray(d.results)) arr = d.results
-    else if (Array.isArray(d.history)) arr = d.history
-  }
-  if (!Array.isArray(arr)) return []
-  return (arr as Record<string, unknown>[])
-    .map((p) => ({
-      date: (p.date || p.created_at || p.time || p.price_at) as string,
-      close: (p.close ?? p.price ?? p.value ?? p.amount ?? p.market_price) as number | string,
-    }))
-    .filter((p) => p.close !== undefined && p.close !== null)
-}
-
-function cleanDividends(data: unknown) {
-  let arr: unknown = data
-  if (data && typeof data === 'object') {
-    const d = data as Record<string, unknown>
-    if (Array.isArray(data)) arr = data
-    else if (Array.isArray(d.data)) arr = d.data
-    else if (Array.isArray(d.dividends)) arr = d.dividends
-    else if (Array.isArray(d.results)) arr = d.results
-  }
-  if (!Array.isArray(arr)) return []
-  return (arr as Record<string, unknown>[])
-    .map((d) => ({
-      date: (d.payment_date || d.date || d.approved_date || d.last_date_prior) as string,
-      value: (d.value || d.amount || d.rate || d.value_cash) as number | string,
-      type: (d.type_description || d.type || d.label) as string,
-    }))
-    .filter((d) => d.value !== undefined && d.value !== null)
-    .reverse()
 }
 
 // --- Helpers (verbatim de calculators.ts) ---
@@ -146,7 +109,12 @@ function buildProjectionChart(months: number, monthly: number, rate: number): Pl
   return data
 }
 
-// --- Simulação com dados reais (porte de calculateSingleStockReturn) ---
+// --- Simulação com dados reais ---
+// Desde 09/12/2026 lê a série numa base só (base=cru: fechamento de fato na base
+// de ações de hoje, provento na mesma base) e faz a conta do simulador de ações
+// (simulateStock), com o provento entrando uma vez só. Antes a série era de
+// retorno total até maio de 2026 e a conta somava o provento por cima (TAEE11
+// saía 25,9% ao ano onde o certo era ~14%).
 
 async function calculateSingleStockReturn(
   base: string,
@@ -157,138 +125,38 @@ async function calculateSingleStockReturn(
   reinvestDividends: boolean,
 ) {
   try {
-    // Fetch price history (mesmo endpoint do getMarketData(ticker,'chart',{period:'full'}))
-    const priceRaw = await $fetch(`${base}/tickers/${ticker}/prices?mode=full`, {
-      headers: { Accept: 'application/json' },
-      timeout: MARKET_FETCH_TIMEOUT_MS,
-    })
-    const priceHistory = cleanChart(priceRaw)
-
-    if (!priceHistory || priceHistory.length === 0) return null
-
-    // Fetch dividends
-    let dividendsRaw: { date: string; value: number | string; type: string }[] = []
-    if (reinvestDividends) {
-      try {
-        const divRaw = await $fetch(`${base}/dividends/${ticker}`, {
-          headers: { Accept: 'application/json' },
-          timeout: MARKET_FETCH_TIMEOUT_MS,
-        })
-        dividendsRaw = cleanDividends(divRaw)
-      } catch {
+    const opcoes = { headers: { Accept: 'application/json' }, timeout: MARKET_FETCH_TIMEOUT_MS }
+    const [priceRaw, divRaw] = await Promise.all([
+      $fetch(`${base}/tickers/${ticker}/prices?mode=full&base=cru`, opcoes),
+      // sem proventos, a conta segue só com o preço
+      $fetch(`${base}/dividends/${ticker}?base=cru`, opcoes).catch(() => {
         console.warn('Failed to fetch dividends for', ticker)
-      }
-    }
-
-    // Normalize Prices
-    const normalizedPrices = priceHistory
-      .map((p) => {
-        const priceDate = new Date(p.date)
-        return {
-          price_at: p.date,
-          market_price: Number(p.close),
-          priceDate,
-        }
-      })
-      .filter(
-        (p) =>
-          Number.isFinite(p.market_price) &&
-          p.market_price > 0 &&
-          !isNaN(p.priceDate.getTime()),
-      )
-      .sort((a, b) => a.priceDate.getTime() - b.priceDate.getTime())
-
-    if (!normalizedPrices.length) return null
-
-    const latestEntry = normalizedPrices[normalizedPrices.length - 1]!
-    const endDate = new Date(latestEntry.priceDate)
-    const startDate = new Date(endDate)
-    startDate.setFullYear(startDate.getFullYear() - periodYears)
-
-    const relevantPrices = normalizedPrices.filter((p) => p.priceDate >= startDate)
-
-    if (!relevantPrices.length) return null
-
-    // Process Dividends
-    const processedDividends = dividendsRaw
-      .map((d) => ({
-        payment_date: d.date,
-        rate: parseFloat(String(d.value)) || 0,
-        label: d.type || 'Dividendo',
-        date: new Date(d.date),
-      }))
-      .filter(
-        (d) =>
-          Number.isFinite(d.rate) &&
-          d.rate > 0 &&
-          !isNaN(d.date.getTime()) &&
-          d.date >= startDate &&
-          d.date <= endDate,
-      )
-      .sort((a, b) => a.date.getTime() - b.date.getTime())
-
-    // Simulation Loop
-    let totalShares = 0
-    let totalInvested = 0
-    let totalDividends = 0
-
-    const firstPrice = relevantPrices[0]!
-    const initialPrice = firstPrice.market_price
-
-    const initialShares = initialInvestment > 0 ? initialInvestment / initialPrice : 0
-    totalShares = initialShares
-    totalInvested = initialInvestment
-
-    const firstDate = new Date(firstPrice.price_at)
-    let lastMonthProcessed = firstDate.getMonth()
-    let lastYearProcessed = firstDate.getFullYear()
-
-    for (let i = 1; i < relevantPrices.length; i++) {
-      const currentPrice = relevantPrices[i]!
-      const priceDate = currentPrice.priceDate
-      const priceValue = currentPrice.market_price
-      const currentMonth = priceDate.getMonth()
-      const currentYear = priceDate.getFullYear()
-
-      // Monthly Contribution
-      if (
-        monthlyInvestment > 0 &&
-        (currentMonth !== lastMonthProcessed || currentYear !== lastYearProcessed)
-      ) {
-        const newShares = monthlyInvestment / priceValue
-        totalShares += newShares
-        totalInvested += monthlyInvestment
-        lastMonthProcessed = currentMonth
-        lastYearProcessed = currentYear
-      }
-
-      // Reinvest Dividends
-      if (reinvestDividends && processedDividends.length > 0) {
-        const previousDate = relevantPrices[i - 1]!.priceDate
-        const relevantDivs = processedDividends.filter(
-          (d) => d.date > previousDate && d.date <= priceDate,
-        )
-
-        for (const div of relevantDivs) {
-          const dividendValue = totalShares * div.rate
-          totalDividends += dividendValue
-
-          if (priceValue > 0) {
-            const newShares = dividendValue / priceValue
-            totalShares += newShares
-          }
-        }
-      }
-    }
-
-    const finalValue = totalShares * relevantPrices[relevantPrices.length - 1]!.market_price
-
+        return null
+      }),
+    ])
+    const meta = metaDaSerie(priceRaw)
+    // resposta sem base=cru (backend antigo): a série é mista e o provento entraria duas vezes
+    if (meta.base !== 'cru') return null
+    const sim = simulateStock(
+      ticker,
+      cleanChart(priceRaw),
+      divRaw ? cleanDividends(divRaw) : [],
+      initialInvestment,
+      monthlyInvestment,
+      periodYears,
+      reinvestDividends,
+      { historicoDesde: meta.inicio },
+    )
+    if (!sim) return null
+    // anos que a conta cobriu de fato (o histórico pode ser mais curto que o pedido)
+    const anosCobertos = (Date.parse(sim.fim) - Date.parse(sim.inicio)) / (365.25 * 24 * 3600 * 1000)
     return {
       ticker,
-      totalInvested,
-      finalValue,
-      totalDividends,
+      totalInvested: sim.totalInvested,
+      finalValue: sim.finalValue,
+      totalDividends: sim.totalDividends,
       periodYears,
+      anosCobertos,
     }
   } catch (error) {
     console.error('Error calculating single stock return:', error)
@@ -317,8 +185,10 @@ async function simulateAssetPerformance(
     const finalValue = result.finalValue
     const initialValue = result.totalInvested
 
-    // CAGR: r = (FV/PV)^(1/n) - 1
-    const years = 5
+    // CAGR: r = (FV/PV)^(1/n) - 1, com n = os anos que o histórico cobriu (5, ou menos
+    // num papel mais novo; abaixo de 1 ano a taxa anualizada não diz nada)
+    if (!(result.anosCobertos >= 1)) return null
+    const years = Math.min(5, result.anosCobertos)
     const cagr = Math.pow(finalValue / initialValue, 1 / years) - 1
     const monthlyRate = Math.pow(1 + cagr, 1 / 12) - 1
 
@@ -410,6 +280,8 @@ export async function analisarCarteira(base: string, strategy: PlanningStrategy)
       const validFiis = fiiPerformances.filter((p) => p !== null)
 
       const allAssets = [...validStocks, ...validFiis]
+      // sem nenhum ativo lido, a "carteira" seria só a renda fixa sintética: melhor dizer que falhou
+      if (allAssets.length === 0) throw new Error('No data available for selected assets')
 
       // Average rate including Fixed Income
       const totalParts = allAssets.length + 1
