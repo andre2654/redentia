@@ -7,14 +7,27 @@
  *     mais anos recebe a conta desde o primeiro pregão, e a simulação devolve
  *     o começo usado e o pedido, para a frase avisar.
  *
- * A conta do provento (a série é de retorno total até meados de maio de 2026
- * e o simulador soma os proventos por cima) NÃO muda aqui: diagnóstico em
- * Claude outputs/seo-revisao-2026-12-08/7-simulador-diagnostico.md.
+ *  3. (09/12/2026) A série numa base só: o simulador pede
+ *     /prices?mode=full&base=cru e /dividends/{t}?base=cru (fechamento de fato
+ *     e provento na base de ações de hoje) e o provento entra uma vez só, para
+ *     quem tinha a ação na data-com, pelo preço do dia do pagamento. Antes a
+ *     série era de retorno total até maio de 2026 e o provento entrava duas
+ *     vezes (PETR4 5 anos: R$ 451 mil onde o certo é ~R$ 100 mil). Diagnóstico
+ *     e plano em Claude outputs/seo-revisao-2026-12-08/7-… e 9-plano-….
+ *     Fixture: recorte da produção de 09/12/2026, até 04/12/2026.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { avisoDeHistoricoCurto, cleanChart, cleanDividends, simulateStock } from '../app/components/calculadoras/acoes/stock-math.ts'
+import { INICIO_CONFERIDO, avisoDeHistoricoCurto, cleanChart, cleanDividends, metaDaSerie, simulateStock } from '../app/components/calculadoras/acoes/stock-math.ts'
+
+const ler = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
+const fixture = JSON.parse(ler('tests/fixtures/simulador-base-cru-2026-12-09.json'))
+/** a conta como a página faz: R$ 10 mil + R$ 500/mês, com o histórico da fixture */
+function conta(ticker: 'PETR4' | 'ITUB4' | 'TAEE11', anos: number, reinvest: boolean) {
+  const { precos: p, proventos: d } = fixture[ticker]
+  return simulateStock(ticker, cleanChart(p), cleanDividends(d), 10000, 500, anos, reinvest, { historicoDesde: metaDaSerie(p).inicio })!
+}
 
 const precos = cleanChart({
   data: [
@@ -72,4 +85,126 @@ test('a página não promete 10 anos que o histórico não tem', () => {
   assert.doesNotMatch(pagina, /ITUB4 nos últimos 10 anos/)
   const metodologia = readFileSync(new URL('../app/pages/metodologia.vue', import.meta.url), 'utf8')
   assert.doesNotMatch(metodologia, /desde 2010/)
+})
+
+test('PETR4, R$ 10 mil + R$ 500/mês, 5 anos até 04/12/2026: reinvestindo fica entre R$ 95 mil e R$ 105 mil', () => {
+  const r = conta('PETR4', 5, true)
+  assert.equal(r.fim, '2026-12-04')
+  assert.equal(r.inicio, '2021-12-06') // primeiro pregão depois de 04/12/2021
+  assert.equal(r.totalInvested, 40000) // 10 mil + 60 aportes de 500
+  assert.ok(r.finalValue > 95000 && r.finalValue < 105000, `final ${r.finalValue}`)
+  // a conta antiga, sobre a série mista, dava R$ 470 mil com R$ 205 mil de proventos
+  assert.ok(r.totalDividends > 30000 && r.totalDividends < 45000, `proventos ${r.totalDividends}`)
+  // o provento de data-com 01/12/2021 (pago em 15/12) é de quem já tinha a ação: fica fora
+  assert.ok(!r.dividendsHistory.some((d) => d.payment_date === '2021-12-15'))
+  assert.equal(r.historicoDesde, '2021-11-01') // o meta diz 2000, mas a fixture é um recorte
+  assert.equal(avisoDeHistoricoCurto([r]), '')
+})
+
+test('PETR4 5 anos sacando os proventos: perto de R$ 50 mil em ações, e os proventos em dinheiro à parte', () => {
+  const r = conta('PETR4', 5, false)
+  assert.ok(r.finalValue > 47000 && r.finalValue < 55000, `final ${r.finalValue}`)
+  assert.equal(r.reinvested, false)
+  // sem reinvestir, recebe menos (tem menos ações), mas recebe
+  assert.ok(r.totalDividends > 15000 && r.totalDividends < conta('PETR4', 5, true).totalDividends)
+  // as ações compradas só com dinheiro novo: 10 mil + 500/mês, nenhuma vinda de provento
+  const semProvento = simulateStock('PETR4', cleanChart(fixture.PETR4.precos), [], 10000, 500, 5, false)!
+  assert.equal(r.totalShares, semProvento.totalShares)
+})
+
+test('ITUB4 2 anos (o cenário que abre a página), com a bonificação de 3% de 12/2025: sem degrau e sem reajuste no front', () => {
+  const { precos: p, proventos: d } = fixture.ITUB4
+  assert.deepEqual(metaDaSerie(p), { base: 'cru', inicio: '2000-12-21' })
+  // a série já vem na base de ações de hoje: nada de salto de 3% na data-com da bonificação
+  const preco = (dia: string) => p.data.find((x: { price_at: string }) => x.price_at === dia).market_price
+  assert.ok(Math.abs(preco('2025-12-23') / preco('2025-12-22') - 1) < 0.025)
+  // o provento também: o JCP mensal de R$ 0,01765 da época vem dividido por 1,03
+  const jcp = cleanDividends(d).find((x) => x.date === '2025-12-01')!
+  assert.equal(Number(jcp.value).toFixed(5), (0.01765 / 1.03).toFixed(5))
+  const r = conta('ITUB4', 2, true)
+  assert.equal(r.totalInvested, 22000)
+  // a conta antiga dava R$ 34.221; o diagnóstico de 08/12 estimou ~R$ 28,7 mil (fim em 08/12)
+  assert.ok(r.finalValue > 28000 && r.finalValue < 33000, `final ${r.finalValue}`)
+  assert.ok(r.dividendsHistory.some((x) => x.label === 'JCP') && r.dividendsHistory.some((x) => x.label === 'Dividendo'))
+})
+
+test('TAEE11 5 anos: reinvestindo perto de R$ 55 mil (a conta antiga dava R$ 74,6 mil)', () => {
+  const r = conta('TAEE11', 5, true)
+  assert.ok(r.finalValue > 50000 && r.finalValue < 60000, `final ${r.finalValue}`)
+  const s = conta('TAEE11', 5, false)
+  assert.ok(s.finalValue < r.finalValue && s.totalDividends > 0)
+})
+
+test('robustez: sem meta, provento pendente, pagamento sem pregão no dia, buraco na série', () => {
+  // resposta antiga, sem meta: base null (a página volta o aviso de conta em revisão)
+  assert.deepEqual(metaDaSerie({ data: [] }), { base: null, inicio: null })
+  assert.deepEqual(metaDaSerie([{ price_at: '2026-01-02', market_price: 1 }]), { base: null, inicio: null })
+  assert.equal(simulateStock('X', [], [], 1000, 0, 1, true), null)
+  assert.equal(simulateStock('X', cleanChart({ data: [{ price_at: '2026-01-02', market_price: 0 }] }), [], 1000, 0, 1, true), null)
+
+  const serie = cleanChart({
+    data: [
+      { price_at: '2026-01-02', market_price: 10 },
+      { price_at: '2026-01-09', market_price: 10 }, // sexta; pagamento no sábado 10/01 entra por este preço
+      { price_at: '2026-01-12', market_price: 20 },
+      // buraco: fevereiro e março sem pregão na série
+      { price_at: '2026-04-01', market_price: 20 },
+    ],
+  })
+  const provs = cleanDividends({
+    data: [
+      { payment_date: '2026-01-10', ex_date: '2026-01-05', payment_pending: false, rate: '1', 'label ': 'Dividendo' },
+      { payment_date: '2026-01-12', ex_date: '2026-01-06', payment_pending: true, rate: '5', label: 'JCP' },
+      { payment_date: '2026-06-01', ex_date: '2026-03-20', payment_pending: false, rate: '9', type: 'JCP' }, // paga depois do último pregão
+    ],
+  })
+  const r = simulateStock('X', serie, provs, 1000, 100, 1, true)!
+  // 100 ações; o dividendo de R$ 1 (R$ 100) compra 10 ações a R$ 10 (preço de sexta), não 5 a R$ 20
+  assert.deepEqual(r.dividendsHistory.map((d) => [d.payment_date, d.totalReceived, d.sharesAtTime]), [['2026-01-10', 100, 100]])
+  // abril recebe os aportes de fevereiro, março e abril (o buraco não some com dinheiro)
+  assert.equal(r.totalInvested, 1000 + 3 * 100)
+  assert.equal(r.totalShares, 100 + 10 + 300 / 20)
+})
+
+test('o simulador e o planejamento pedem a série e os proventos com base=cru', () => {
+  for (const p of ['app/components/calculadoras/acoes/CalcAcoesSimulator.vue', 'app/components/calculadoras/planejamento/planning-math.ts']) {
+    const src = ler(p)
+    assert.match(src, /\/prices\?mode=full&base=cru/, p)
+    assert.match(src, /\/dividends\/\$\{ticker\}\?base=cru/, p)
+    assert.doesNotMatch(src, /prices\?mode=full[`'"]/, p)
+  }
+  // o aviso de conta em revisão só volta com a série antiga (sem meta.base = 'cru')
+  assert.match(ler('app/components/calculadoras/acoes/CalcAcoesSimulator.vue'), /c\.serieMista \? AVISO_CONTA_EM_REVISAO : ''/)
+})
+
+test('o aviso do histórico curto usa o maior entre meta.inicio e INICIO_CONFERIDO', () => {
+  assert.equal(INICIO_CONFERIDO, '2021-04-23')
+  const precos = cleanChart({ data: ['2007-11-13', '2016-12-05', '2021-12-06', '2026-12-04'].map((price_at, i) => ({ price_at, market_price: 4 + i })) })
+  // 30 anos de TAEE11 (meta.inicio 2007): o trecho antes de 23/04/2021 não foi conferido, a conta começa depois
+  const longo = simulateStock('TAEE11', precos, [], 1000, 0, 30, true, { historicoDesde: '2007-11-13' })!
+  assert.equal(longo.inicio, '2021-12-06')
+  // papel novo (meta.inicio depois da data conferida): vale o meta.inicio
+  const novo = simulateStock('NOVO11', cleanChart({ data: [{ price_at: '2023-03-01', market_price: 10 }, { price_at: '2026-12-04', market_price: 12 }] }), [], 1000, 0, 10, true, { historicoDesde: '2023-03-01' })!
+  assert.equal(avisoDeHistoricoCurto([novo]), ' O histórico de NOVO11 começa em 01/03/2023, e a conta começa nesse dia.')
+  assert.doesNotMatch(ler('app/components/calculadoras/acoes/stock-math.ts').replace(/INICIO_CONFERIDO = '2021-04-23'/, ''), /23\/04\/2021'|abril de 2021/)
+})
+
+test('10 anos começam em 23/04/2021 (ou no primeiro pregão depois), avisam, e nenhum provento de data-com anterior entra', () => {
+  const datas = ['2016-12-05', '2019-06-03', '2021-04-22', '2021-04-23', '2021-05-03', '2026-12-04']
+  const precos = cleanChart({ data: datas.map((price_at) => ({ price_at, market_price: 10 })) })
+  const provs = cleanDividends({ data: [
+    { payment_date: '2019-07-01', ex_date: '2019-06-20', rate: '1', 'label ': 'Dividendo' }, // tudo antes
+    { payment_date: '2021-05-10', ex_date: '2021-04-20', rate: '1', 'label ': 'JCP' }, // data-com antes, pago depois
+    { payment_date: '2021-05-10', ex_date: '2021-04-26', rate: '0.5', 'label ': 'JCP' }, // entra
+  ] })
+  const r = simulateStock('ITUB4', precos, provs, 1000, 0, 10, true, { historicoDesde: '2000-12-21' })!
+  assert.equal(r.inicio, '2021-04-23')
+  assert.equal(r.historicoDesde, '2021-04-23')
+  assert.equal(r.inicioPedido, '2016-12-04')
+  assert.deepEqual(r.dividendsHistory.map((d) => [d.payment_date, d.rate]), [['2021-05-10', 0.5]])
+  assert.equal(avisoDeHistoricoCurto([r]), ' O histórico de ITUB4 começa em 23/04/2021, e a conta começa nesse dia.')
+  // com a série real da fixture (PETR4 recortada desde 11/2021) e no ar: o aviso sai ao pedir 10 anos
+  const { precos: p, proventos: d } = fixture.PETR4
+  const dez = simulateStock('PETR4', cleanChart(p), cleanDividends(d), 10000, 500, 10, true, { historicoDesde: metaDaSerie(p).inicio })!
+  assert.match(avisoDeHistoricoCurto([dez]), /O histórico de PETR4 começa em/)
 })

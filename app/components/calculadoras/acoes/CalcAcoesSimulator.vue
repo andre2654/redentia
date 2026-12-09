@@ -1,15 +1,20 @@
 <script lang="ts">
-import { cleanChart, cleanDividends } from './stock-math'
+import { cleanChart, cleanDividends, metaDaSerie, type SerieMeta } from './stock-math'
 
 /** O histórico de um ativo: os preços e os proventos, como a matemática pede. */
 interface Historico {
   precos: ReturnType<typeof cleanChart>
   proventos: ReturnType<typeof cleanDividends>
+  /** o `meta` do /prices: a base ('cru' quando o backend atendeu) e o primeiro pregão guardado */
+  meta: SerieMeta
 }
 
 // o histórico de cada ativo sai da B3 uma vez por visita: o valor, o aporte, o
 // período e o reinvestimento não mudam o que se lê, só a conta. Só no client;
 // o que falhou não fica guardado, para tentar de novo.
+// base=cru (09/12/2026): o fechamento de fato, na base de ações de hoje, e o
+// provento na mesma base. Sem o base, a série é de retorno total até maio de
+// 2026 e a conta contaria o provento duas vezes.
 const historicos = new Map<string, Promise<Historico | null>>()
 const AO_BACKEND = { timeout: 15_000, headers: { Accept: 'application/json' } }
 
@@ -17,11 +22,11 @@ function lerHistorico(ticker: string): Promise<Historico | null> {
   let pedido = historicos.get(ticker)
   if (!pedido) {
     pedido = Promise.all([
-      $fetch<unknown>(`/api/backend/tickers/${ticker}/prices?mode=full`, AO_BACKEND),
-      // sem proventos → segue sem reinvestimento (comportamento antigo)
-      $fetch<unknown>(`/api/backend/dividends/${ticker}`, AO_BACKEND).catch(() => null),
+      $fetch<unknown>(`/api/backend/tickers/${ticker}/prices?mode=full&base=cru`, AO_BACKEND),
+      // sem proventos → a conta segue só com o preço
+      $fetch<unknown>(`/api/backend/dividends/${ticker}?base=cru`, AO_BACKEND).catch(() => null),
     ])
-      .then(([precos, proventos]) => ({ precos: cleanChart(precos), proventos: proventos ? cleanDividends(proventos) : [] }))
+      .then(([precos, proventos]) => ({ precos: cleanChart(precos), proventos: proventos ? cleanDividends(proventos) : [], meta: metaDaSerie(precos) }))
       .catch(() => null)
       .then((h) => {
         if (!h) historicos.delete(ticker)
@@ -51,11 +56,11 @@ function lerHistorico(ticker: string): Promise<Historico | null> {
 import { brl } from '~/components/calc/compound-math'
 import { avisoDeHistoricoCurto, mergeChartData, simulateStock, type StockSimulation } from './stock-math'
 
-// AVISO PROVISÓRIO (08/12/2026, decisão do dono): a série de preços vem ajustada
-// por proventos até maio de 2026 e crua depois, e a conta reinveste os proventos
-// por cima. O resultado sai maior que o real (PETR4, 5 anos: R$ 451 mil onde o
-// certo é cerca de R$ 100 mil). Sai quando o simulador passar a pedir base=cru
-// (plano em 9-plano-serie-base-unica.md).
+// AVISO (08/12/2026, decisão do dono): a série sem base=cru vem ajustada por
+// proventos até maio de 2026 e crua depois, e a conta reinveste os proventos por
+// cima (PETR4, 5 anos: R$ 451 mil onde o certo é cerca de R$ 100 mil). Desde
+// 09/12/2026 o simulador pede base=cru; o aviso só volta se a resposta vier sem
+// meta.base = 'cru' (backend antigo ou revertido).
 const AVISO_CONTA_EM_REVISAO = ' Conta em revisão: em períodos que começam antes de maio de 2026, o resultado pode sair maior que o real.'
 
 interface AssetItem {
@@ -225,11 +230,15 @@ function simular(ativos: AssetItem[], total: number, mensal: number, anos: numbe
   const perMonthly = tickerCount > 0 ? mensal / tickerCount : 0
   const validos: (StockSimulation & { name?: string })[] = []
   const falhos: string[] = []
+  let serieMista = false
   for (const a of ativos) {
     const h = lidos.value[a.id]
-    const sim = h ? simulateStock(a.id, h.precos, reinvest ? h.proventos : [], perInitial, perMonthly, anos, reinvest) : null
-    if (sim) validos.push({ ...sim, name: a.suffix })
-    else falhos.push(a.label)
+    // os proventos entram sempre: reinvestindo, compram ações; sacando, ficam em dinheiro
+    const sim = h ? simulateStock(a.id, h.precos, h.proventos, perInitial, perMonthly, anos, reinvest, { historicoDesde: h.meta.inicio }) : null
+    if (sim) {
+      validos.push({ ...sim, name: a.suffix })
+      if (h?.meta.base !== 'cru') serieMista = true
+    } else falhos.push(a.label)
   }
   // agregado consolidado (porte do aggregatedSummary antigo)
   const totals = validos.reduce(
@@ -242,7 +251,7 @@ function simular(ativos: AssetItem[], total: number, mensal: number, anos: numbe
     { totalInvested: 0, finalValue: 0, totalDividends: 0 },
   )
   const totalReturn = totals.totalInvested > 0 ? ((totals.finalValue - totals.totalInvested) / totals.totalInvested) * 100 : 0
-  return { validos, falhos, resumo: { ...totals, return: totalReturn, assetCount: validos.length } }
+  return { validos, falhos, serieMista, resumo: { ...totals, return: totalReturn, assetCount: validos.length } }
 }
 
 const calculo = computed(() => {
@@ -297,13 +306,17 @@ const numero = computed(() => {
   const proventos = reinvestDividends.value
     ? (r.totalDividends > 0 ? `, e ${brl(r.totalDividends)} em proventos voltaram para a carteira` : '')
     : ''
-  const semReinvestir = reinvestDividends.value ? '' : ' Sem reinvestir, os proventos não entram nesta conta.'
+  const semReinvestir = reinvestDividends.value
+    ? ''
+    : (r.totalDividends > 0
+        ? ` Sem reinvestir, ${brl(r.totalDividends)} em proventos ficaram em dinheiro, fora desse valor.`
+        : ' Sem reinvestir, os proventos não entram nesta conta.')
   return {
     legenda: 'Hoje você teria',
     valor: brl(r.finalValue),
     selo: `${pct(r.return)} sobre ${brl(r.totalInvested)} investidos`,
     tom: r.return >= 0 ? ('ok' as const) : ('falta' as const),
-    explica: `Você teria posto ${brl(r.totalInvested)}${proventos}.${semReinvestir}${divididos}${ignorados}${avisoDeHistoricoCurto(c.validos)}${AVISO_CONTA_EM_REVISAO}`,
+    explica: `Você teria posto ${brl(r.totalInvested)}${proventos}.${semReinvestir}${divididos}${ignorados}${avisoDeHistoricoCurto(c.validos)}${c.serieMista ? AVISO_CONTA_EM_REVISAO : ''}`,
   }
 })
 
@@ -434,8 +447,8 @@ const sugestoesDoAzul = [
       </div>
       <!-- carregando: o esqueleto no tamanho do resultado (número, selo e a linha que explica), sem pulo quando ele chega.
            É também o que o HTML do servidor entrega (o histórico só é lido no navegador, em carregar()),
-           então a linha diz o que a conta faz, e não "Lendo…". Sem número de retorno aqui: a conta
-           ainda soma provento duas vezes na parte ajustada da série longa (revisão de SEO, 08/12/2026). -->
+           então a linha diz o que a conta faz, e não "Lendo…". Sem número de retorno aqui: o número
+           só sai da conta com o histórico lido no navegador. -->
       <div v-else class="cas__lendo" aria-busy="true">
         <p class="cas__lendo-legenda">Hoje você teria</p>
         <NuSkeleton class="cas__esq-numero" width="min(320px, 80%)" height="clamp(46px, 5.2vw, 68px)" radius="tile" />
