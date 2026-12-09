@@ -96,7 +96,7 @@ const dyTableRows = [
   ['FIIs Tijolo', '8-12%', 'Logística, lajes corporativas, shoppings'],
   ['FIIs Papel', '9-13%', 'CRIs, debêntures'],
   ['Small Caps', '2-6%', 'Foco em crescimento, DY menor'],
-  ['ETFs de Dividendos', '6-9%', 'DIVO11, BOVA11 (parcial), FIND11, ETFs internacionais (MSTY com cuidado)'],
+  ['ETFs de Dividendos', '6-9%', 'Repassam os proventos das ações da carteira do fundo'],
 ]
 
 // Tributação em 2026: Lei 15.270/2025 (art. 6º-A e 16-A da Lei 9.250/1995) e LC 224/2025, art. 8º.
@@ -122,15 +122,15 @@ const fiiItems = [
 // Como usar — steps 01-05 (títulos h4 + texto verbatim).
 const howToSteps = [
   { title: 'Escolha o Ativo (ou Insira Valores Manualmente)', html: 'Busque por ticker (PETR4, ITUB4, TAEE11) na lista. A calculadora também aceita valores manuais, útil pra ações fora da B3 ou simulações hipotéticas.' },
-  { title: 'Veja o DY Atual', html: 'Modo Simples mostra o DY anual com base no preço atual e dividendos dos últimos 12 meses. É o número que você vê em rankings de "melhores pagadoras de dividendos".' },
-  { title: 'Calcule o DY On Cost', html: 'Modo On Cost compara o DY atual com o DY no seu preço de compra original. Mostra o "verdadeiro" retorno do investimento, separando dividendos de ganho de capital.' },
-  { title: 'Projete o DY Futuro', html: 'Modo Projeção usa LPA, payout ratio e crescimento estimado do lucro pra prever o DY em 1 e 3 anos. Útil pra avaliar se a ação ainda compensa em horizonte longo.' },
+  { title: 'Veja o DY Atual', html: 'Modo Simples mostra o DY anual com base no preço atual e dividendos dos últimos 12 meses. É o mesmo número que aparece nos rankings de dividend yield.' },
+  { title: 'Calcule o DY On Cost', html: 'Modo On Cost compara o DY atual com o DY no seu preço de compra original. Mostra quanto o dividendo de hoje representa sobre o que você pagou, separado da variação do preço.' },
+  { title: 'Projete o DY Futuro', html: 'Modo Projeção usa LPA, payout ratio e crescimento estimado do lucro pra prever o DY em 1 e 3 anos. O resultado depende das premissas que você põe, e não é previsão.' },
   { title: 'Compare com a Média do Setor', html: 'Use a tabela de DY típico por categoria (blue chips, FIIs, growth) pra contextualizar o resultado. DY de 12% num blue chip pode ser sinal de risco, num FII de papel é normal.' },
 ]
 
 const relatedRankings = [
   { to: '/ranking/maiores-dividend-yield', title: 'Maiores DY da B3', sub: 'Top 50 ações e FIIs por dividend yield' },
-  { to: '/ranking/buy-and-hold', title: 'Buy and Hold (score 10)', sub: 'Carteira otimizada pra longo prazo' },
+  { to: '/ranking/buy-and-hold', title: 'Buy and Hold (score 10)', sub: 'A nota de longo prazo, da maior para a menor' },
   { to: '/ranking/mais-baratas-bazin', title: 'Mais baratas pelo Bazin', sub: 'Desconto pelo método de Décio Bazin' },
 ]
 
@@ -141,24 +141,24 @@ const faqItems = [
   // no topo porque o NuFaqAccordion abre a primeira por padrão e o Google
   // costuma puxar as primeiras entradas do FAQPage pro rich result.
   { q: 'Quanto rende R$ 100 mil em dividendos por mês?', a: 'Depende do dividend yield médio da carteira. A conta é Renda mensal = (Patrimônio × DY) ÷ 12. Com R$ 100.000 numa carteira a 8% de DY ao ano, são cerca de R$ 667 por mês. A 6%, R$ 500 por mês. A 10% (perfil mais carregado em FIIs), R$ 833 por mês. Esses números são ilustrativos: o DY de uma carteira real oscila conforme o payout das empresas e o preço das cotas, e dividendo não é contratual. Use o modo Renda mensal da calculadora acima pra rodar com o seu patrimônio e o seu yield.' },
-  { q: 'Quanto preciso investir pra viver de dividendos?', a: 'Divida a renda anual desejada pelo dividend yield médio esperado: Patrimônio = (Renda mensal × 12) ÷ DY. Pra R$ 5.000 por mês a 8% de DY, são R$ 750.000. A 6%, R$ 1 milhão. A 10%, R$ 600.000. Duas ressalvas importantes: reserve uma margem de 15-20% acima do número, porque corte de payout numa pagadora derruba a renda sem aviso; e diversifique em 10-15 pagadoras pra reduzir o risco de depender de uma só. O modo Quanto preciso da calculadora mostra também em quanto tempo você chega lá com o seu aporte mensal.' },
+  { q: 'Quanto preciso investir pra viver de dividendos?', a: 'Divida a renda anual desejada pelo dividend yield médio esperado: Patrimônio = (Renda mensal × 12) ÷ DY. Pra R$ 5.000 por mês a 8% de DY, são R$ 750.000. A 6%, R$ 1 milhão. A 10%, R$ 600.000. Duas ressalvas: o DY usado é passado, e um corte de payout reduz a renda sem aviso; e quanto mais a renda depende de poucos pagadores, mais um corte isolado pesa no total. O modo Quanto preciso da calculadora mostra também em quanto tempo você chega lá com o seu aporte mensal.' },
   // As duas de 08/12/2026: a pergunta da busca, com o valor da busca. Entram
   // no FAQPage pelo NuFaqAccordion, como as outras.
   { q: 'Quanto preciso investir para receber R$ 1.000 por mês em dividendos?', a: 'Multiplique a renda por 12 e divida pelo dividend yield: Patrimônio = (Renda mensal × 12) ÷ DY. Para R$ 1.000 por mês a 8% de DY, são R$ 12.000 ÷ 0,08 = R$ 150.000. A 6%, R$ 200.000; a 10%, R$ 120.000; a 12%, R$ 100.000. A conta é bruta e usa um DY passado, que não garante o dividendo dos próximos anos.' },
   { q: 'Quanto preciso investir para receber R$ 5.000 por mês em dividendos?', a: 'Pela mesma conta, R$ 60.000 por ano divididos pelo DY: R$ 750.000 a 8%, R$ 1 milhão a 6%, R$ 600.000 a 10% e R$ 500.000 a 12%. Se parte da renda vier como JCP, ela chega com 17,5% de IR retido na fonte, e o patrimônio para a mesma renda líquida sobe. Dividendo oscila e pode ser cortado, então o número é uma estimativa, não uma renda garantida.' },
-  { q: 'A projeção considera a valorização das ações?', a: 'Não, e isso é proposital. A projeção aplica apenas o reinvestimento dos dividendos, usando a taxa mensal equivalente ao DY anual sobre o patrimônio acumulado mais os aportes. O preço da cota entra como constante. Projetar valorização transformaria a simulação em promessa de rendimento, e preço de ação não é previsível. O resultado é conservador de propósito: uma carteira de boas pagadoras tende a somar valorização a esse número no mundo real, mas também pode sofrer cortes de dividendo que a conta não antecipa.' },
-  { q: 'Qual é um bom Dividend Yield?', a: 'Para ações: 4-8% é considerado bom no Brasil. Menos de 3% é baixo (típico de empresas growth). Acima de 10% levanta suspeitas, pode ser ação em forte queda ou dividendo extraordinário não recorrente. Para FIIs: 8-12% é a média histórica. FIIs de papel pagam mais (9-13%) que FIIs de tijolo (8-12%). Acima de 13% num FII, investigue se é sustentável (vacância alta, distribuição de receita não recorrente).' },
-  { q: 'DY alto é sempre melhor?', a: 'Não. DY muito alto pode indicar três armadilhas: 1) Preço da ação caiu muito por algum problema na empresa (DY virou alto matematicamente, mas o ativo está em crise); 2) Dividendo extraordinário pontual que não vai se repetir (venda de ativo, distribuição de reserva); 3) Payout insustentável, empresa distribui mais do que deveria e vai cortar dividendo no próximo ciclo. Sempre verifique payout ratio, lucro recorrente e dívida líquida antes de comprar por DY alto.' },
-  { q: 'O que é Payout Ratio e qual o ideal?', a: 'Payout é a porcentagem do lucro líquido que a empresa distribui em dividendos. Payout = (Dividendos ÷ Lucro Líquido) × 100. Para ações: 40-60% é o ideal (a empresa equilibra dividendos com reinvestimento no negócio). Para FIIs: 95% ou mais é obrigatório por lei (Lei 8.668/93). Payout acima de 80% em ação tradicional é um sinal de alerta, qualquer queda no lucro força um corte do dividendo.' },
-  { q: 'Como projetar o Dividend Yield futuro?', a: 'Use a fórmula: DY Futuro = (LPA × Payout × (1 + Crescimento)^n) ÷ Preço Atual. Exemplo: ação a R$ 25, LPA de R$ 3, payout 50%, crescimento de 10% a.a. DY ano 1 = (3 × 1,1 × 0,5) ÷ 25 = 6,6%. DY ano 3 = (3 × 1,1³ × 0,5) ÷ 25 = 8%. DY ano 5 = (3 × 1,1⁵ × 0,5) ÷ 25 = 9,67%. Com crescimento consistente, o DY on cost dispara, é a "máquina de juros" do Bazin.' },
+  { q: 'A projeção considera a valorização das ações?', a: 'Não, e isso é proposital. A projeção aplica apenas o reinvestimento dos dividendos, usando a taxa mensal equivalente ao DY anual sobre o patrimônio acumulado mais os aportes. O preço da cota entra como constante. Projetar valorização transformaria a simulação em promessa de rendimento, e preço de ação não é previsível. O resultado deixa o preço de fora de propósito: no mundo real, a cota pode subir ou cair, e o dividendo pode ser cortado, e a conta não antecipa nenhum dos dois.' },
+  { q: 'Qual é um bom Dividend Yield?', a: 'O DY sozinho não diz se um ativo é bom. Ele mede quanto foi pago nos últimos 12 meses em relação ao preço de hoje. Um DY baixo é comum em empresas que reinvestem o lucro no próprio negócio. Um DY muito alto pode vir de uma queda forte do preço ou de um pagamento extraordinário que não se repete. Em FIIs, o número costuma ser maior porque a lei obriga a distribuir a maior parte do resultado. Para ler o DY, olhe também o payout, o lucro recorrente e o histórico de pagamentos.' },
+  { q: 'DY alto é sempre melhor?', a: 'Não. DY muito alto pode indicar três armadilhas: 1) Preço da ação caiu muito por algum problema na empresa (DY virou alto matematicamente, mas o ativo está em crise); 2) Dividendo extraordinário pontual que não vai se repetir (venda de ativo, distribuição de reserva); 3) Payout insustentável, empresa distribui mais do que deveria e vai cortar dividendo no próximo ciclo. Por isso o DY alto costuma ser lido junto com o payout ratio, o lucro recorrente e a dívida líquida.' },
+  { q: 'O que é Payout Ratio e qual o ideal?', a: 'Payout é a porcentagem do lucro líquido que a empresa distribui em dividendos. Payout = (Dividendos ÷ Lucro Líquido) × 100. Não existe um payout certo para todas as empresas. Um payout baixo indica que a empresa retém mais lucro para reinvestir; um payout alto deixa menos folga, e uma queda no lucro tende a reduzir o dividendo. Para FIIs, a lei manda distribuir ao menos 95% do resultado apurado em regime de caixa (Lei 8.668/93).' },
+  { q: 'Como projetar o Dividend Yield futuro?', a: 'Use a fórmula: DY Futuro = (LPA × Payout × (1 + Crescimento)^n) ÷ Preço Atual. Exemplo: ação a R$ 25, LPA de R$ 3, payout 50%, crescimento de 10% a.a. DY ano 1 = (3 × 1,1 × 0,5) ÷ 25 = 6,6%. DY ano 3 = (3 × 1,1³ × 0,5) ÷ 25 = 8%. DY ano 5 = (3 × 1,1⁵ × 0,5) ÷ 25 = 9,67%. O resultado só vale se as premissas se confirmarem: lucro, payout e crescimento mudam, e a fórmula não antecipa isso.' },
   { q: 'Dividendos têm imposto de renda no Brasil?', a: 'Desde 1º de janeiro de 2026, dividendos de ações seguem isentos de IR para a pessoa física até R$ 50.000 por mês pagos pela mesma empresa. Acima disso, a empresa retém 10% na fonte sobre o total pago no mês (Lei 15.270/2025). Rendimentos de FIIs continuam isentos nas condições da lei. Dois casos pagam imposto: 1) JCP (Juros sobre Capital Próprio) tem 17,5% de IR retido na fonte desde 2026 (eram 15% até 2025); 2) ganho de capital na venda de ações paga 15% sobre o lucro quando as vendas do mês passam de R$ 20 mil. Regra tributária muda: confira a legislação vigente antes de decidir.' },
   { q: 'Como ficou a tributação de dividendos em 2026?', a: 'A Lei 15.270/2025 vale desde 1º de janeiro de 2026. Quando a mesma empresa paga mais de R$ 50.000 no mesmo mês à mesma pessoa física, ela retém 10% na fonte sobre o total pago. Quem recebe menos que isso de cada empresa não tem retenção. Lucros apurados até 2025 com distribuição aprovada até 31 de dezembro de 2025 ficam fora, nas condições de transição da lei. Rendimentos de FIIs seguem isentos. Quem soma mais de R$ 600.000 de rendimentos no ano entra na tributação mínima, apurada na declaração a partir de 2027.' },
-  { q: 'Qual a diferença entre FIIs de tijolo e FIIs de papel?', a: 'FIIs de tijolo investem em imóveis físicos (logística, lajes corporativas, shoppings, hospitais) e geram receita via aluguel. DY típico 8-10%, valor da cota oscila com o ciclo imobiliário. FIIs de papel investem em CRIs (Certificados de Recebíveis Imobiliários) e debêntures, recebem juros. DY típico 9-13%, mais correlacionado com Selic e CDI. Uma carteira diversificada costuma ter ambos.' },
-  { q: 'Qual a diferença entre DY atual e DY on cost?', a: 'DY atual usa o preço de mercado de hoje. DY on cost usa o seu preço de compra. Exemplo: comprou ITUB4 a R$ 18 quando pagava R$ 1,20/ano. Hoje vale R$ 30 e paga R$ 1,80/ano. DY atual = 1,80÷30 = 6%. DY on cost = 1,80÷18 = 10%. O DY on cost é o seu retorno real e tende a crescer ao longo dos anos enquanto a empresa elevar dividendos. É a métrica que importa pra investidor de longo prazo.' },
-  { q: 'DY de FII e DY de ação são comparáveis?', a: 'Em parte. Ambos calculam dividendos sobre preço, mas são instrumentos diferentes. FIIs distribuem aluguéis ou juros recebidos (pago mensalmente, payout ~95%). Ações distribuem parte do lucro corporativo (frequência variável, payout 30-60% típico). FII de papel se compara mais com renda fixa indexada (CDI, IPCA+), enquanto FII de tijolo se compara com aluguel real. Ações de blue chip pagadoras (Itaú, Cemig, Taesa) competem mais com FIIs no perfil de renda passiva. Use sempre DY líquido (após custos) e considere volatilidade.' },
-  { q: 'Quantas ações de dividendos preciso pra viver de renda?', a: 'Depende do gasto mensal e DY médio da carteira. Fórmula: Patrimônio = (Gasto Anual ÷ DY líquido). Exemplo: gasto de R$ 8.000/mês = R$ 96.000/ano. Carteira com DY médio de 8% líquido = R$ 1,2 milhão de patrimônio. Se for DY 6% = R$ 1,6 milhão. Se for 10% = R$ 960 mil. Reserve uma margem de segurança (15-20%) pra inflação e cortes pontuais de dividendo. Diversifique em pelo menos 10-15 pagadoras pra reduzir risco específico.' },
-  { q: 'Como o crescimento dos dividendos impacta o DY on cost no longo prazo?', a: 'É o multiplicador silencioso. Empresas que aumentam o dividendo todo ano em ~8-10% (ex: Taesa, Itaú histórico) dobram o pagamento a cada 7-9 anos. Comprou ITUB4 a R$ 18 em 2010 com DY 6% (R$ 1,08). Em 2024 paga ~R$ 2,80, DY on cost de 15,5%. Em 20 anos vira 25%+. Por isso o segredo é comprar boas empresas no preço certo e segurar décadas, não capturar DY pontual de 12% que não cresce.' },
-  { q: 'Posso usar essa calculadora para qualquer ativo?', a: 'Sim, a fórmula DY = Dividendos ÷ Preço funciona pra qualquer ativo gerador de renda: ações brasileiras, FIIs, ETFs (cuidado com reinvestimento automático), BDRs (cota de empresa estrangeira), até REITs americanos. Para ETFs de dividendos (DIVO11, BOVA11), considere o yield distribuído líquido. Para investimentos no exterior, lembre da tributação local + tratado de bitributação. A calculadora cobre o caso brasileiro padrão; para outros mercados, ajuste o input manualmente.' },
+  { q: 'Qual a diferença entre FIIs de tijolo e FIIs de papel?', a: 'FIIs de tijolo investem em imóveis físicos (logística, lajes corporativas, shoppings, hospitais) e geram receita via aluguel. DY típico 8-10%, valor da cota oscila com o ciclo imobiliário. FIIs de papel investem em CRIs (Certificados de Recebíveis Imobiliários) e debêntures, recebem juros. DY típico 9-13%, mais correlacionado com Selic e CDI. Os dois respondem a riscos diferentes: vacância e ciclo imobiliário no tijolo, crédito e juros no papel.' },
+  { q: 'Qual a diferença entre DY atual e DY on cost?', a: 'DY atual usa o preço de mercado de hoje. DY on cost usa o seu preço de compra. Exemplo hipotético: uma ação comprada a R$ 18 hoje vale R$ 30 e paga R$ 1,80 por ano. DY atual = 1,80÷30 = 6%. DY on cost = 1,80÷18 = 10%. O DY on cost mostra o dividendo de hoje sobre o que você pagou; ele sobe se o dividendo subir e cai se o dividendo cair. Não inclui a variação do preço, que entra no retorno total.' },
+  { q: 'DY de FII e DY de ação são comparáveis?', a: 'Em parte. Ambos calculam dividendos sobre preço, mas são instrumentos diferentes. FIIs distribuem aluguéis ou juros recebidos (pago mensalmente, payout ~95%). Ações distribuem parte do lucro corporativo (frequência variável, payout 30-60% típico). FII de papel se compara mais com renda fixa indexada (CDI, IPCA+), enquanto FII de tijolo se compara com aluguel real. Ações que distribuem boa parte do lucro ficam mais perto dos FIIs nesse ponto, com mais oscilação de preço. Para comparar, use o DY líquido (após custos e imposto).' },
+  { q: 'Quantas ações de dividendos preciso pra viver de renda?', a: 'Depende do gasto mensal e DY médio da carteira. Fórmula: Patrimônio = (Gasto Anual ÷ DY líquido). Exemplo: gasto de R$ 8.000/mês = R$ 96.000/ano. Carteira com DY médio de 8% líquido = R$ 1,2 milhão de patrimônio. Se for DY 6% = R$ 1,6 milhão. Se for 10% = R$ 960 mil. A conta não inclui inflação nem cortes de dividendo, e o DY usado é o passado. O número de ativos não sai da fórmula: depende do quanto a renda total oscila quando um pagador corta.' },
+  { q: 'Como o crescimento dos dividendos impacta o DY on cost no longo prazo?', a: 'O DY on cost acompanha o dividendo, porque o preço de compra fica fixo. Um dividendo que cresce 8% ao ano dobra em cerca de 9 anos; um que cresce 10% ao ano, em cerca de 7. Exemplo hipotético: uma ação comprada a R$ 18 que pagava R$ 1,08 por ano (6% sobre a compra) e hoje paga R$ 2,80 tem DY on cost de 15,5%. O mesmo vale ao contrário: se o dividendo cair, o DY on cost cai junto. Dividendo passado não garante o futuro.' },
+  { q: 'Posso usar essa calculadora para qualquer ativo?', a: 'Sim, a fórmula DY = Dividendos ÷ Preço funciona pra qualquer ativo gerador de renda: ações brasileiras, FIIs, ETFs (cuidado com reinvestimento automático), BDRs (cota de empresa estrangeira), até REITs americanos. Para ETFs que distribuem proventos, considere o yield distribuído líquido. Para investimentos no exterior, lembre da tributação local + tratado de bitributação. A calculadora cobre o caso brasileiro padrão; para outros mercados, ajuste o input manualmente.' },
 ]
 
 // CANIBALIZAÇÃO, DESFEITA em 23/09/2026. Em 03/08 esta página assumiu
@@ -204,7 +204,7 @@ usePageSeo({
         'DY atual com preço e dividendos reais do ticker (deep-link)',
         'DY on cost (rentabilidade sobre o preço de compra)',
         'Projeção de DY em 1 e 3 anos via LPA + payout + crescimento',
-        'Análise automática (DY baixo / bom / excelente / suspeito)',
+        'Régua que mostra em que faixa de DY o resultado cai',
         'Cenários populares pré-preenchidos via URL (deep-link)',
         'Compatível com BDRs, ETFs e REITs (input manual)',
         // Era "Sem cadastro, sem propaganda, gratuito". featureList é a lista de
@@ -298,8 +298,8 @@ definePageMeta({ azul: true })
         <template #title>Simulador de dividend yield grátis e online</template>
         <div class="dy__prose">
           <!-- 1º parágrafo = lead de SEO que saiu do hero compacto (verbatim) -->
-          <p>Dividend Yield (DY) é o percentual de dividendos pagos em relação ao preço da ação: <strong>DY = (Dividendos Anuais ÷ Preço) × 100</strong>. Exemplo: ITUB4 a R$ 28,00 com R$ 1,80 anual tem DY de 6,4%. Considerado bom: 4-8% para ações, 8-12% para FIIs. Esta calculadora mostra DY atual, projetado e on cost (no seu preço de compra).</p>
-          <p>Use a calculadora acima para simular o DY de qualquer ação ou FII da B3 em segundos. Ideal pra comparar pagadoras antes de montar a carteira de renda passiva.</p>
+          <p>Dividend Yield (DY) é o percentual de dividendos pagos em relação ao preço da ação: <strong>DY = (Dividendos Anuais ÷ Preço) × 100</strong>. Exemplo: ITUB4 a R$ 28,00 com R$ 1,80 anual tem DY de 6,4%. O número mostra quanto foi pago sobre o preço de hoje, não se o pagamento vai se repetir. Esta calculadora mostra DY atual, projetado e on cost (no seu preço de compra).</p>
+          <p>Use a calculadora acima para simular o DY de qualquer ação ou FII da B3 em segundos. Serve para ver, lado a lado, quanto cada ativo pagou em relação ao preço.</p>
         </div>
       </CalcSplit>
       <!-- ============ Modos de renda: a conta em reais (SEO do cluster
@@ -331,7 +331,7 @@ definePageMeta({ azul: true })
         <template #title>Dividendos reinvestidos: como a projeção é feita</template>
         <div class="dy__prose">
           <p>Quando você reinveste os dividendos, cada pagamento compra mais cotas, que passam a pagar dividendos também. A projeção da calculadora aplica a taxa mensal equivalente ao DY anual, <strong>(1 + DY)<sup>1/12</sup> − 1</strong>, sobre o patrimônio acumulado mais os aportes do período.</p>
-          <p>Uma escolha deliberada: a projeção considera <strong>apenas o reinvestimento dos dividendos</strong>. A valorização da cota não entra na conta. Projetar valorização transformaria a simulação em promessa de rendimento, e o preço de uma ação não é previsível. O número que sai é conservador de propósito: no mundo real, uma carteira de boas pagadoras tende a somar valorização a esse resultado, mas também pode ter cortes de dividendo que a conta não antecipa.</p>
+          <p>Uma escolha deliberada: a projeção considera <strong>apenas o reinvestimento dos dividendos</strong>. A valorização da cota não entra na conta. Projetar valorização transformaria a simulação em promessa de rendimento, e o preço de uma ação não é previsível. O número deixa o preço de fora de propósito: no mundo real, a cota pode subir ou cair, e o dividendo pode ser cortado, e a conta não antecipa nenhum dos dois.</p>
           <p>Duas coisas que a calculadora não desconta e você deve considerar: JCP tem 17,5% de imposto retido na fonte desde 2026 (dividendos de ações são isentos pra pessoa física até R$ 50 mil por mês da mesma empresa, e rendimentos de FII seguem isentos nas condições da lei), e o DY médio de uma carteira real oscila ano a ano conforme o payout das empresas.</p>
         </div>
       </CalcSplit>
@@ -352,7 +352,7 @@ definePageMeta({ azul: true })
         <template #title>DY On Cost, O Verdadeiro Retorno</template>
         <div class="dy__prose">
           <p>DY on cost é o dividend yield calculado sobre o seu preço de compra, não o preço atual. Se você comprou uma ação por R$ 20 e ela vale R$ 30 hoje, mas continua pagando R$ 1,50 de dividendo, seu DY on cost é 7,5% (1,50÷20), não 5% (1,50÷30).</p>
-          <p>Este é o conceito mais importante para investidores de dividendos. Com o tempo, conforme os dividendos crescem e você mantém seu preço de compra baixo, seu DY on cost pode chegar a 10%, 15% ou até 20% ao ano, é a chamada "máquina de juros" defendida por Décio Bazin e Luiz Barsi.</p>
+          <p>O preço de compra fica fixo, então o DY on cost sobe quando o dividendo sobe e cai quando o dividendo cai. Ele não mede o retorno total, porque deixa de fora a variação do preço, e um DY on cost alto não diz nada sobre o que o ativo vai pagar daqui para frente.</p>
         </div>
       </CalcSplit>
       <CalcBand sanfona title="Média de DY por Tipo de Ativo">
@@ -397,7 +397,7 @@ definePageMeta({ azul: true })
       <CalcSplit sanfona title-tag="h3" size="sm">
         <template #title>FIIs com Dividendos Mensais</template>
         <template #dek>
-          <p>FIIs (Fundos de Investimento Imobiliário) são o veículo preferido de quem busca dividendos mensais e isenção de IR no Brasil. Por lei, distribuem 95% ou mais do lucro do fundo, geralmente todo mês (até o dia 25). Existem dois grandes blocos com perfis distintos.</p>
+          <p>FIIs (Fundos de Investimento Imobiliário) costumam pagar rendimentos todo mês, isentos de IR para a pessoa física nas condições da lei. Por lei, distribuem 95% ou mais do lucro do fundo, geralmente todo mês (até o dia 25). Existem dois grandes blocos com perfis distintos.</p>
         </template>
         <div class="dy__tile">
           <ul class="dy__list">
@@ -405,7 +405,7 @@ definePageMeta({ azul: true })
             <li v-for="(item, i) in fiiItems" :key="i" v-html="item" />
           </ul>
           <p class="dy__card-p dy__card-p--mt">
-            Exemplos com track record consistente: HGLG11 (logística), KNCR11 (papel), MXRF11 (papel), VISC11 (shoppings), HSML11 (shoppings), GGRC11 (logística), DIVD11 (paga DY+ alto), SNLG11 (papel high-yield). Uma carteira diversificada de renda passiva costuma combinar tijolo (proteção real e estabilidade) com papel (yield maior e menor exposição ao ciclo imobiliário).
+            Os dois tipos reagem a coisas diferentes. No tijolo, o rendimento depende de aluguel e vacância, e a cota acompanha o ciclo imobiliário. No papel, depende dos juros e da inflação dos títulos da carteira e do risco de crédito de quem os emitiu. O rendimento de um mês não garante o do mês seguinte.
           </p>
         </div>
       </CalcSplit>
@@ -433,7 +433,7 @@ definePageMeta({ azul: true })
     <!-- ============ Rankings + outras ferramentas + E-E-A-T + CTA ============ -->
       <CalcBand secao class="cpa-fim" title="Rankings Relacionados">
         <template #dek>
-          <p>Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p>
+          <p>Listas atualizadas diariamente com os ativos da B3 ordenados por indicador.</p>
         </template>
         <ul class="nu-grade-cartoes dy__grade">
           <li v-for="r in relatedRankings" :key="r.to"><NuCartaoLink :to="r.to" :titulo="r.title" :texto="r.sub" tag="h3" /></li>
@@ -444,7 +444,7 @@ definePageMeta({ azul: true })
           <!-- A dona de "calculadora/simulador de dividendos" (bloco DONO DO
                CLUSTER em pages/calculadora/acoes.vue), com a âncora dela. -->
           <li><NuCartaoLink to="/calculadora/acoes" titulo="Simulador de Dividendos" texto="Quanto uma ação teria rendido com dividendos reinvestidos" tag="h3" /></li>
-          <li><NuCartaoLink to="/calculadora/planejamento" titulo="Planejamento Patrimonial" texto="Carteira com foco em dividendos" tag="h3" /></li>
+          <li><NuCartaoLink to="/calculadora/planejamento" titulo="Planejamento Patrimonial" texto="Tempo até a meta com aporte mensal" tag="h3" /></li>
           <li><NuCartaoLink to="/calculadora/preco-teto" titulo="Preço Teto" texto="Veja se a ação está barata" tag="h3" /></li>
         </ul>
       </CalcBand>
@@ -452,7 +452,7 @@ definePageMeta({ azul: true })
     <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
       <CalcFaixaCta
       class="cpa-final"
-        titulo="Encontre as melhores pagadoras de dividendos"
+        titulo="Compare o dividend yield da B3"
         texto="Compare dividend yield de todas as ações e FIIs da B3 em tempo real."
         :primario="{ label: 'Ver ranking de dividendos', to: '/ranking/maiores-dividend-yield' }"
         :secundario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=dividend-yield' }"
