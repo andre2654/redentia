@@ -24,7 +24,7 @@ const passos = computed(() => [
   {
     n: 2,
     t: props.primeiraAssinatura ? `${DIAS_GRATIS} dias grátis` : 'Cartão',
-    d: props.primeiraAssinatura ? 'O cartão na Stripe. Nada é cobrado agora.' : 'O cartão na Stripe, com a cobrança mensal.',
+    d: props.primeiraAssinatura ? 'Tudo liberado na hora.' : 'O cartão na Stripe, com a cobrança mensal.',
   },
   { n: 3, t: 'Seu banco', d: 'Pelo Open Finance. A carteira chega com os 2.000 cenários.' },
 ])

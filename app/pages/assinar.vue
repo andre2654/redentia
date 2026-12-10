@@ -150,7 +150,7 @@ usePageSeo({
       <p v-if="erroVisivel" class="asn__erro" role="alert">{{ erroVisivel }}</p>
       <p class="asn__letra">
         <template v-if="pendente">O portal é da Stripe. Nada muda na sua carteira.</template>
-        <template v-else-if="primeiraAssinatura">Pede cartão. Avisamos por e-mail na véspera. Cancele quando quiser.</template>
+        <template v-else-if="primeiraAssinatura">Avisamos por e-mail na véspera. Cancele quando quiser.</template>
         <template v-else>Cobrança hoje, no cartão. Cancele quando quiser.</template>
       </p>
     </section>

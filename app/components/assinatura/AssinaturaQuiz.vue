@@ -481,7 +481,7 @@ const ICONES: Record<string, string> = {
                 <div class="aqz__fio" />
                 <AssinaturaCobranca v-if="primeiraAssinatura" />
                 <div :ref="vigiarBotaoDaOferta" class="aqz__oferta-botao">
-                  <NuBotaoSeta largo :loading="abrindo" @click="irParaPagamento">{{ abrindo ? 'Abrindo o pagamento' : primeiraAssinatura ? `Começar os ${DIAS_GRATIS} dias grátis` : `Assinar por ${PRECO_MENSAL}/mês` }}</NuBotaoSeta>
+                  <NuBotaoSeta largo :loading="abrindo" @click="irParaPagamento">{{ abrindo ? 'Abrindo' : primeiraAssinatura ? `Começar os ${DIAS_GRATIS} dias grátis` : `Assinar por ${PRECO_MENSAL}/mês` }}</NuBotaoSeta>
                 </div>
                 <p v-if="erro" class="aqz__erro" role="alert"><svg class="aqz__erro-icone" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg><span>{{ erro }}</span></p>
                 <p class="aqz__oferta-letra">
@@ -553,7 +553,7 @@ const ICONES: Record<string, string> = {
               <template v-if="falta.email">
                 <label class="aqz__rotulo" :class="{ 'aqz__rotulo--depois': falta.cpf }" for="aqz-email-real">{{ falta.relay ? 'O seu e-mail de verdade' : 'E-mail' }}</label>
                 <input id="aqz-email-real" v-model="emailReal" class="aqz__campo" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" required aria-describedby="aqz-email-porque">
-                <span id="aqz-email-porque" class="aqz__porque">{{ falta.relay ? 'O da Apple fica oculto. ' : '' }}Por onde chegam os recibos e o aviso da véspera.</span>
+                <span id="aqz-email-porque" class="aqz__porque">{{ falta.relay ? 'O da Apple fica oculto. ' : '' }}Por onde chegam os avisos da Aportou.</span>
               </template>
               <template v-if="falta.celular">
                 <label class="aqz__rotulo" :class="{ 'aqz__rotulo--depois': falta.cpf || falta.email }" for="aqz-cel">Celular</label>
@@ -591,7 +591,7 @@ const ICONES: Record<string, string> = {
                 <template v-if="primeiraAssinatura"><strong>{{ DIAS_GRATIS }} dias grátis</strong>, depois {{ PRECO_MENSAL }} por mês</template>
                 <template v-else><strong>{{ PRECO_MENSAL }}</strong> por mês, cobrado hoje no cartão</template>
               </p>
-              <NuBotaoSeta largo :loading="abrindo" @click="irParaPagamento">{{ abrindo ? 'Abrindo o pagamento' : primeiraAssinatura ? `Começar os ${DIAS_GRATIS} dias grátis` : `Assinar por ${PRECO_MENSAL}/mês` }}</NuBotaoSeta>
+              <NuBotaoSeta largo :loading="abrindo" @click="irParaPagamento">{{ abrindo ? 'Abrindo' : primeiraAssinatura ? `Começar os ${DIAS_GRATIS} dias grátis` : `Assinar por ${PRECO_MENSAL}/mês` }}</NuBotaoSeta>
             </div>
           </div>
         </Transition>
