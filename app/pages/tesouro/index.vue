@@ -56,7 +56,7 @@ const itemListScript = computed(() => {
 useHead({ script: itemListScript })
 
 usePageSeo({
-  title: 'Tesouro Direto hoje: taxas de todos os títulos',
+  title: 'Taxas do Tesouro Direto hoje: todos os títulos',
   description:
     'Taxas e preços de todos os títulos do Tesouro Direto hoje: Tesouro IPCA+, Prefixado, Selic e Renda+. Vencimento, preço de compra e histórico de cada título, atualizados diariamente.',
   path: '/tesouro',
@@ -67,7 +67,7 @@ usePageSeo({
   structuredData: [
     {
       '@type': 'WebApplication',
-      name: `Tesouro Direto hoje - ${MARCA.nome}`,
+      name: `Taxas do Tesouro Direto hoje - ${MARCA.nome}`,
       applicationCategory: 'FinanceApplication',
       applicationSubCategory: 'Taxas do Tesouro Direto',
       operatingSystem: 'Web',
@@ -84,8 +84,8 @@ usePageSeo({
     <MercadoAzul
       rotulo="Tesouro Direto"
       :trilha="[{ rotulo: 'Renda fixa' }]"
-      titulo="Tesouro Direto hoje."
-      lead="As taxas e os preços de todos os títulos públicos, atualizados diariamente com os dados do Tesouro Nacional. Clique em um título pra ver o histórico completo."
+      titulo="Taxas do Tesouro Direto hoje."
+      lead="As taxas e os preços de todos os títulos do Tesouro Direto hoje: Tesouro Selic, Prefixado, IPCA+ e Renda+, atualizados diariamente com os dados do Tesouro Nacional. Clique em um título para ver o histórico completo."
     />
 
     <!-- ============ A lista: o cabeçalho da seção, o filtro por indexador e a tabela ============ -->

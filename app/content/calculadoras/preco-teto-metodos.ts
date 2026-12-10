@@ -138,7 +138,7 @@ export const PRECO_TETO_METODOS: Record<string, PrecoTetoMetodo> = {
   graham: {
     slug: 'graham',
     id: 'graham',
-    metaTitle: 'Fórmula de Graham: calculadora do preço justo √(22,5 × LPA × VPA)',
+    metaTitle: 'Fórmula de Graham: calculadora do preço justo',
     metaDescription: 'Calcule o valor intrínseco de uma ação pela fórmula de Benjamin Graham: raiz de 22,5 × LPA × VPA. De onde vem o 22,5, exemplo numérico e as limitações que o próprio Graham reconhecia.',
     h1: 'Fórmula de Graham: o preço justo pela raiz de 22,5 × LPA × VPA',
     answerFirst: 'A fórmula de Graham calcula o valor intrínseco como a raiz quadrada de 22,5 multiplicado pelo LPA e pelo VPA. Uma empresa com LPA de R$ 3,50 e VPA de R$ 18,00 tem valor intrínseco de R$ 37,65, porque √(22,5 × 3,50 × 18) = 37,65. Cotação abaixo desse número está abaixo da régua de Graham, o que o método chama de margem de segurança. Não é recomendação de compra.',
