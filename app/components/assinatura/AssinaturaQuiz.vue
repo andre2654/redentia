@@ -22,8 +22,7 @@
 // vai para o título (o leitor de tela anuncia a pergunta nova).
 // As regras e as frases estão em utils/quizAssinatura.
 import type { AppleCredencial } from '~/composables/useAppleAuth'
-import { TEXTO_ACEITE_WHATSAPP, DIAS_GRATIS, emailValido, oQueFaltaNoTitular, PRECO_MENSAL, cpfValido, formatarCelular, formatarCpf, normalizarCelular } from '~/utils/assinatura'
-import { datasDoTeste } from '~/utils/cobranca'
+import { TEXTO_ACEITE_WHATSAPP, emailValido, oQueFaltaNoTitular, PRECO_MENSAL, cpfValido, formatarCelular, formatarCpf, normalizarCelular } from '~/utils/assinatura'
 import { INSTITUICOES } from '~/content/instituicoes'
 import LoginCodigo from '~/components/login/LoginCodigo.vue'
 import {
@@ -283,9 +282,6 @@ const retrato = computed(() => retratoDoResultado(respostas.value))
 const aviso = computed(() => avisoDoResultado(respostas.value))
 const bancosMarcados = computed(() => (respostas.value.bancos ?? []).filter((b) => (BANCOS_DO_QUIZ as readonly string[]).includes(b)))
 const logosDoTopo = computed(() => bancosMarcados.value.slice(0, 3).map(instituicao).filter((i): i is (typeof INSTITUICOES)[number] => !!i))
-const datas = datasDoTeste()
-/** "10/12": a data da primeira cobrança, sem o dia da semana */
-const diaDaCobranca = datas.cobrancaTxt.split(', ')[1] ?? datas.cobrancaTxt
 /** o número da última pergunta, para o "voltar à pergunta 3" */
 const passoDaUltimaPergunta = totalDePerguntas
 
@@ -420,7 +416,7 @@ const ICONES: Record<string, string> = {
               </p>
               <div class="aqz__acoes">
                 <NuBotaoSeta largo :disabled="!marcados(passo.pergunta).length" @click="avancar">{{ rotuloDosBancos(marcados(passo.pergunta)) }}</NuBotaoSeta>
-                <p class="aqz__nota">3 perguntas. Depois, o teste de {{ DIAS_GRATIS }} dias.</p>
+                <p class="aqz__nota">3 perguntas rápidas.</p>
               </div>
             </template>
 
@@ -468,26 +464,22 @@ const ICONES: Record<string, string> = {
               <AssinaturaQuizRetrato class="aqz__retrato" :retrato="retrato" :aviso="aviso" :bancos="bancosMarcados" />
 
               <section class="aqz__oferta" aria-label="A oferta">
-                <div class="aqz__oferta-topo">
-                  <template v-if="primeiraAssinatura">
-                    <span class="aqz__oferta-grande">{{ DIAS_GRATIS }} dias grátis</span>
-                    <span class="aqz__oferta-depois">depois {{ PRECO_MENSAL }} por mês</span>
-                  </template>
-                  <template v-else>
+                <!-- quem chega pela primeira vez: só o convite a continuar, sem falar de grátis, preço ou
+                     cobrança (pedido do dono, 10/12/2026); o teste e o preço aparecem no Checkout da Stripe.
+                     Quem já usou o teste é cobrado no dia: para ele o preço e a cobrança de hoje ficam aqui -->
+                <h2 v-if="primeiraAssinatura" class="aqz__oferta-titulo">Agora é só conectar os seus bancos.</h2>
+                <template v-else>
+                  <div class="aqz__oferta-topo">
                     <span class="aqz__oferta-grande">{{ PRECO_MENSAL }}</span>
                     <span class="aqz__oferta-depois">por mês, cobrado hoje no cartão</span>
-                  </template>
-                </div>
-                <div class="aqz__fio" />
-                <AssinaturaCobranca v-if="primeiraAssinatura" />
+                  </div>
+                  <div class="aqz__fio" />
+                </template>
                 <div :ref="vigiarBotaoDaOferta" class="aqz__oferta-botao">
-                  <NuBotaoSeta largo :loading="abrindo" @click="irParaPagamento">{{ abrindo ? 'Abrindo' : primeiraAssinatura ? `Começar os ${DIAS_GRATIS} dias grátis` : `Assinar por ${PRECO_MENSAL}/mês` }}</NuBotaoSeta>
+                  <NuBotaoSeta largo :loading="abrindo" @click="irParaPagamento">{{ abrindo ? 'Abrindo' : primeiraAssinatura ? 'Continuar' : `Assinar por ${PRECO_MENSAL}/mês` }}</NuBotaoSeta>
                 </div>
                 <p v-if="erro" class="aqz__erro" role="alert"><svg class="aqz__erro-icone" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg><span>{{ erro }}</span></p>
-                <p class="aqz__oferta-letra">
-                  <template v-if="primeiraAssinatura">Cancele quando quiser, em Conta. Cancelou antes de {{ diaDaCobranca }}, não paga nada.</template>
-                  <template v-else>Cancele quando quiser, em Conta.</template>
-                </p>
+                <p v-if="!primeiraAssinatura" class="aqz__oferta-letra">Cancele quando quiser, em Conta.</p>
                 <button type="button" class="aqz__agora-nao" @click="fechar">Agora não</button>
               </section>
             </div>
@@ -587,11 +579,8 @@ const ICONES: Record<string, string> = {
         <Transition name="aqz-fixa">
           <div v-if="barraDaOferta" class="aqz__fixa">
             <div class="aqz__fixa-miolo">
-              <p class="aqz__fixa-t">
-                <template v-if="primeiraAssinatura"><strong>{{ DIAS_GRATIS }} dias grátis</strong>, depois {{ PRECO_MENSAL }} por mês</template>
-                <template v-else><strong>{{ PRECO_MENSAL }}</strong> por mês, cobrado hoje no cartão</template>
-              </p>
-              <NuBotaoSeta largo :loading="abrindo" @click="irParaPagamento">{{ abrindo ? 'Abrindo' : primeiraAssinatura ? `Começar os ${DIAS_GRATIS} dias grátis` : `Assinar por ${PRECO_MENSAL}/mês` }}</NuBotaoSeta>
+              <p v-if="!primeiraAssinatura" class="aqz__fixa-t"><strong>{{ PRECO_MENSAL }}</strong> por mês, cobrado hoje no cartão</p>
+              <NuBotaoSeta largo :loading="abrindo" @click="irParaPagamento">{{ abrindo ? 'Abrindo' : primeiraAssinatura ? 'Continuar' : `Assinar por ${PRECO_MENSAL}/mês` }}</NuBotaoSeta>
             </div>
           </div>
         </Transition>
@@ -728,6 +717,7 @@ const ICONES: Record<string, string> = {
   animation: aqz-entra 800ms var(--nu-ease-saida) 350ms backwards;
 }
 .aqz__oferta-topo { display: flex; flex-direction: column; gap: 4px; }
+.aqz__oferta-titulo { margin: 0; font-size: 28px; line-height: 1.12; font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); text-wrap: balance; }
 .aqz__oferta-botao { display: flex; flex-direction: column; }
 /* a oferta presa no pé: a mesma frase e o mesmo botão, enquanto o cartão está fora da tela */
 .aqz__fixa {
