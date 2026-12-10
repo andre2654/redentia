@@ -108,6 +108,14 @@ const calculators = [
     cta: 'Calcular rendimento',
   },
   {
+    to: '/calculadora/cdi',
+    icon: ['M4 19h16', 'M5 16l4-5 4 3 6-7', 'M15 7h4v4'],
+    eyebrow: 'Renda fixa',
+    title: 'CDI',
+    body: 'Calcule quanto rende um percentual do CDI com aporte mensal, com o IR de cada aporte e a evolução mês a mês.',
+    cta: 'Calcular CDI',
+  },
+  {
     to: '/calculadora/dividend-yield',
     icon: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z', 'M12 7v10M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-1.9-.4-2.5-1.2'],
     eyebrow: 'Renda passiva',
