@@ -97,7 +97,7 @@ onBeforeUnmount(() => olho?.disconnect())
 }
 .acn__texto { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 28px 24px 28px 28px; }
 .acn__titulo {
-  margin: 10px 0 0; max-width: 18ch; color: var(--nu-ink);
+  margin: 10px 0 0; max-width: 24ch; color: var(--nu-ink);
   font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance;
 }
 .acn__dek { margin: 14px 0 0; max-width: 52ch; color: var(--nu-gray); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.6; }
