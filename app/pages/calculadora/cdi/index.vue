@@ -178,6 +178,14 @@ definePageMeta({ azul: true })
         <template #titulo>Perguntas sobre o CDI</template>
       </CalcPerguntas>
 
+      <CalcFaixaCta
+        class="cpa-final"
+        titulo="Quer ver os seus investimentos num lugar só?"
+        texto="Com a conta grátis da Aportou, você guarda as suas contas e acompanha a carteira com os seus números de verdade."
+        :primario="{ label: 'Criar conta grátis', gesto: 'geral', comConta: '/assinar?quiz=1&de=cdi' }"
+        :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
+      />
+
       <CalcBand secao class="cpa-fim" title="Continue a leitura">
         <ul class="nu-grade-cartoes cdip__grade">
           <li><NuCartaoLink to="/calculadora/cdb" titulo="Calculadora de CDB, LCI e LCA" texto="O líquido de um valor único, com IR e IOF, e a equivalência entre os títulos." tag="h3" /></li>

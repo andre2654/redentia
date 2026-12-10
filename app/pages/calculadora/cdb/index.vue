@@ -248,11 +248,20 @@ definePageMeta({ azul: true })
         <template #titulo>Perguntas sobre CDB, LCI e LCA</template>
       </CalcPerguntas>
 
+      <CalcFaixaCta
+        class="cpa-final"
+        titulo="Quer ver os seus investimentos num lugar só?"
+        texto="Com a conta grátis da Aportou, você guarda as suas contas e acompanha a carteira com os seus números de verdade."
+        :primario="{ label: 'Criar conta grátis', gesto: 'geral', comConta: '/assinar?quiz=1&de=cdb' }"
+        :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
+      />
+
       <CalcBand secao class="cpa-fim" title="Continue a leitura">
         <ul class="nu-grade-cartoes cdbp__grade">
           <li><NuCartaoLink to="/guias/cdb-lci-lca" titulo="Guia de CDB, LCI e LCA" texto="Pós, pré e IPCA +, o FGC, a liquidez e como comparar duas ofertas." tag="h3" /></li>
           <li><NuCartaoLink to="/tesouro" titulo="Tesouro Direto" texto="Os títulos públicos e as taxas de hoje, por indexador e vencimento." tag="h3" /></li>
           <li><NuCartaoLink to="/calculadora/juros-compostos" titulo="Calculadora de juros compostos" texto="Quanto um valor vira com aportes mensais ao longo dos anos." tag="h3" /></li>
+          <li><NuCartaoLink to="/calculadora/cdi" titulo="Calculadora de CDI" texto="Quanto rende o seu dinheiro no CDI com aporte todo mês, já com o IR." tag="h3" /></li>
         </ul>
       </CalcBand>
 

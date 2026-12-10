@@ -385,6 +385,9 @@ useChatDaPagina(() => ({
         <li><NuCartaoLink :to="`/calculadora/dividend-yield?ticker=${ticker}`" titulo="Calculadora de dividend yield" :texto="`Simule o DY de ${ticker} com preço e proventos reais, já preenchidos`" tag="h3" acao="Abrir" /></li>
         <li><NuCartaoLink to="/ranking/maiores-dividend-yield" titulo="Maiores dividend yields da B3" texto="Ranking diário das ações e FIIs que mais pagam proventos" tag="h3" acao="Abrir" /></li>
         <li><NuCartaoLink to="/dividendos/agenda" titulo="Agenda de dividendos" texto="Pagamentos do mês na B3, com data com e data de pagamento" tag="h3" acao="Abrir" /></li>
+        <!-- SEO (10/12/2026): as páginas de dividendos são as mais citadas pelas IAs; daqui a força vai para as calculadoras com busca (juros compostos e CDI). -->
+        <li><NuCartaoLink to="/calculadora/juros-compostos" titulo="Calculadora de juros compostos" :texto="`Quanto um valor vira com os ${div.isFii ? 'rendimentos' : 'dividendos'} reinvestidos e aporte todo mês`" tag="h3" acao="Abrir" /></li>
+        <li><NuCartaoLink to="/calculadora/cdi" titulo="Calculadora de CDI" texto="Quanto o mesmo dinheiro renderia no CDI, já com o imposto de renda" tag="h3" acao="Abrir" /></li>
       </ul>
       <div v-revelar class="dvt__cta">
         <!-- quieta: o azul da tela é o convite de conectar, lá em cima -->
