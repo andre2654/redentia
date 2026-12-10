@@ -190,6 +190,7 @@ definePageMeta({ azul: true })
         <ul class="nu-grade-cartoes cdip__grade">
           <li><NuCartaoLink to="/calculadora/cdb" titulo="Calculadora de CDB, LCI e LCA" texto="O líquido de um valor único, com IR e IOF, e a equivalência entre os títulos." tag="h3" /></li>
           <li><NuCartaoLink to="/calculadora/juros-compostos" titulo="Calculadora de juros compostos" texto="Quanto um valor vira com aportes mensais a uma taxa fixa." tag="h3" /></li>
+          <li><NuCartaoLink to="/calculadora/selic" titulo="Calculadora da Selic" texto="Quanto rende o Tesouro Selic com aporte todo mês, com IR e custódia." tag="h3" /></li>
           <li><NuCartaoLink to="/tesouro" titulo="Tesouro Direto" texto="Os títulos públicos e as taxas de hoje, por indexador e vencimento." tag="h3" /></li>
         </ul>
       </CalcBand>

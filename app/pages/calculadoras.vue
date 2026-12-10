@@ -116,6 +116,14 @@ const calculators = [
     cta: 'Calcular CDI',
   },
   {
+    to: '/calculadora/selic',
+    icon: ['M4 19h16', 'M5 16l4-5 4 3 6-7', 'M15 7h4v4'],
+    eyebrow: 'Renda fixa',
+    title: 'Selic',
+    body: 'Calcule quanto rende o Tesouro Selic com aporte mensal, com o IR de cada aporte, a taxa de custódia e a comparação com a poupança.',
+    cta: 'Calcular Selic',
+  },
+  {
     to: '/calculadora/dividend-yield',
     icon: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z', 'M12 7v10M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-1.9-.4-2.5-1.2'],
     eyebrow: 'Renda passiva',
