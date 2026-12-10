@@ -246,3 +246,10 @@ test('a página renderiza os H2s, o aviso da CVM e não abre URL nova de DY', ()
   assert.doesNotMatch(comp, /Lei 15\.270\/2025 art\. 6º-A/)
   assert.doesNotMatch(vue, /#148f4e|#d6323b|#2f6aff/i)
 })
+
+test('a página de dividendos do papel mostra a data do último pregão lido (a mesma do JSON-LD)', async () => {
+  const { readFileSync } = await import('node:fs')
+  const pagina = readFileSync(new URL('../app/pages/dividendos/[ticker].vue', import.meta.url), 'utf8')
+  assert.match(pagina, /<NuPeMeta :fontes="fontesDoPe" :atualizado="div\.dataDate" fim regua \/>/)
+  assert.match(pagina, /dateModified: div\.value\.dataDate/)
+})

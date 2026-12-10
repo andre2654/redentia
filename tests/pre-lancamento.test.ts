@@ -24,7 +24,7 @@ test('o robots do pré-lançamento libera o rastreio (para o Google ler o noinde
   assert.doesNotMatch(pre, /Sitemap:|Disallow|llms/)
   const normal = textoDoRobots('https://aportou.com.br', false)
   assert.match(normal, /Sitemap: https:\/\/aportou\.com\.br\/sitemap\.xml/)
-  for (const bot of ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended']) {
+  for (const bot of ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'PerplexityBot', 'Perplexity-User', 'Claude-SearchBot', 'Claude-User', 'MistralAI-User', 'DuckAssistBot', 'meta-externalagent', 'CCBot', 'Google-Extended', 'Applebot-Extended']) {
     assert.match(normal, new RegExp(`User-agent: ${bot}\\nAllow: /`), bot)
   }
   assert.doesNotMatch(normal, /Disallow/)

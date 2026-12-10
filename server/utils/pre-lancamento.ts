@@ -26,6 +26,13 @@ export function textoDoRobots(origin: string, preLancamento: boolean): string {
     'ChatGPT-User',
     'ClaudeBot',
     'PerplexityBot',
+    'Perplexity-User',
+    'Claude-SearchBot',
+    'Claude-User',
+    'MistralAI-User',
+    'DuckAssistBot',
+    'meta-externalagent',
+    'CCBot',
     'Google-Extended',
     'Applebot-Extended',
   ]
