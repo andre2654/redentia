@@ -127,7 +127,7 @@ test('title e description cortam no espaço e respeitam o teto', () => {
 test('metas reescritas para CTR cabem no SERP', () => {
   const metas: Array<[string, string]> = [
     ['Quanto investir por mês para sua meta', 'Calcule o aporte mensal para juntar R$ 100 mil, R$ 500 mil ou R$ 1 milhão. Com taxa, prazo e patrimônio. Grátis.'],
-    ['Calculadora de juros compostos com aporte mensal', 'Simule quanto você junta guardando R$ 500 ou outro valor por mês, de 5 a 30 anos. Compare poupança, Tesouro Selic e CDB na tabela. Grátis.'],
+    ['Calculadora de juros compostos com aporte mensal', 'Simule juros compostos com aporte mensal, taxa ao mês ou ao ano e inflação. Exemplo: R$ 1.000 a 1% ao mês por 12 meses viram R$ 1.126,83. Tabela ano a ano.'],
     ['Simulador de ações com dividendos reinvestidos', 'Simule quanto PETR4, ITUB4, VALE3 e outras ações da B3 teriam rendido com dividendos reinvestidos, com o histórico real da B3. Grátis.'],
     ['IR swing trade e day trade: calcule o DARF 2026', 'Swing trade paga 15% de IR e day trade 20%, com isenção de R$ 20 mil em vendas de ações no mês no swing trade. Calcule o DARF 6015. Grátis.'],
     ['Quem lucrou mais na B3 em 2026', 'Ranking das empresas com maior lucro líquido na B3: Petrobras, Itaú, Vale e os bancos. Atualizado com o último balanço.'],
@@ -146,7 +146,7 @@ test('title e description das calculadoras de CTR estão na página, sem o sufix
     [
       'app/pages/calculadora/juros-compostos/index.vue',
       'Calculadora de juros compostos com aporte mensal',
-      'Simule quanto você junta guardando R$ 500 ou outro valor por mês, de 5 a 30 anos. Compare poupança, Tesouro Selic e CDB na tabela. Grátis.',
+      'Simule juros compostos com aporte mensal, taxa ao mês ou ao ano e inflação. Exemplo: R$ 1.000 a 1% ao mês por 12 meses viram R$ 1.126,83. Tabela ano a ano.',
     ],
     [
       'app/pages/calculadora/acoes.vue',

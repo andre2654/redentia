@@ -135,7 +135,7 @@ export const CDB_LCI_LCA_GUIDE: GuideDoc = {
         },
         {
           kind: 'p',
-          html: 'É por isso que a pergunta "isento rende mais?" não tem resposta fixa. Uma LCI isenta com taxa menor pode perder de um CDB tributado com taxa maior, e o inverso também acontece; o ponto de virada depende do prazo, porque a alíquota do CDB cai com o tempo. Faça a conta nos dois casos com o prazo real que você tem em mente. As <a href="/calculadoras">calculadoras da Aportou</a> ajudam a projetar o valor final, e o guia de <a href="/guias/como-declarar-investimentos-no-ir">como declarar investimentos no IR</a> cobre o que aparece na declaração anual, inclusive os papéis isentos, que também são declarados.',
+          html: 'É por isso que a pergunta "isento rende mais?" não tem resposta fixa. Uma LCI isenta com taxa menor pode perder de um CDB tributado com taxa maior, e o inverso também acontece; o ponto de virada depende do prazo, porque a alíquota do CDB cai com o tempo. Faça a conta nos dois casos com o prazo real que você tem em mente. A <a href="/calculadora/cdb">calculadora de CDB, LCI e LCA</a> faz essa conta com o IR e o IOF e mostra a taxa que empata os dois. As outras <a href="/calculadoras">calculadoras da Aportou</a> ajudam a projetar o valor final, e o guia de <a href="/guias/como-declarar-investimentos-no-ir">como declarar investimentos no IR</a> cobre o que aparece na declaração anual, inclusive os papéis isentos, que também são declarados.',
         },
       ],
     },
