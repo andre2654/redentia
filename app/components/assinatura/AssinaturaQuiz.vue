@@ -535,10 +535,11 @@ const ICONES: Record<string, string> = {
             </template>
           </section>
 
-          <!-- os dados do titular: CPF, e-mail e celular, cada um com o porquê, antes do cartão -->
+          <!-- os dados do titular: CPF, e-mail e celular, cada um com o porquê. Este passo não fala de
+               pagamento, cartão nem cobrança (pedido do dono, 10/12/2026): isso fica no resultado e no Checkout -->
           <section v-else key="dados" class="aqz__passo aqz__estreito">
             <div class="aqz__voltar"><NuLinkSeta seta="voltar" tom="tinta" @click="voltar">Voltar</NuLinkSeta></div>
-            <h1 :id="tituloId" ref="tituloRef" class="aqz__titulo" tabindex="-1">Último passo antes do cartão.</h1>
+            <h1 :id="tituloId" ref="tituloRef" class="aqz__titulo" tabindex="-1">Confirme os seus dados.</h1>
 
             <!-- a conta acabou de nascer: espera o snapshot dizer o que falta -->
             <div v-if="relendo" class="aqz__conferindo" role="status">Conferindo os seus dados</div>
@@ -565,24 +566,15 @@ const ICONES: Record<string, string> = {
                 <span>{{ TEXTO_ACEITE_WHATSAPP }}</span>
               </label>
               <p v-if="erroAceite" id="aqz-aceite-erro" class="aqz__erro" role="alert"><svg class="aqz__erro-icone" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg><span>{{ erroAceite }}</span></p>
-              <div v-if="primeiraAssinatura" class="aqz__caixa-cobranca">
-                <AssinaturaCobranca compacta />
-                <span class="aqz__caixa-letra">Cancele quando quiser, em Conta.</span>
-              </div>
               <p v-if="erroDados || erro" class="aqz__erro" role="alert"><svg class="aqz__erro-icone" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg><span>{{ erroDados || erro }}</span></p>
-              <NuBotaoSeta type="submit" largo class="aqz__enviar" :loading="abrindo" :disabled="!dadosProntos">{{ abrindo ? 'Abrindo o pagamento' : 'Continuar para o cartão' }}</NuBotaoSeta>
+              <NuBotaoSeta type="submit" largo class="aqz__enviar" :loading="abrindo" :disabled="!dadosProntos">{{ abrindo ? 'Abrindo' : 'Continuar' }}</NuBotaoSeta>
             </form>
 
-            <!-- nada falta (a conta já tinha tudo): só a cobrança e o cartão -->
+            <!-- nada falta (a conta já tinha tudo): só o botão -->
             <div v-else class="aqz__form">
-              <div v-if="primeiraAssinatura" class="aqz__caixa-cobranca">
-                <AssinaturaCobranca compacta />
-                <span class="aqz__caixa-letra">Cancele quando quiser, em Conta.</span>
-              </div>
               <p v-if="erro" class="aqz__erro" role="alert"><svg class="aqz__erro-icone" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg><span>{{ erro }}</span></p>
-              <NuBotaoSeta largo class="aqz__enviar" :loading="abrindo" @click="abrirPagamento">{{ abrindo ? 'Abrindo o pagamento' : 'Continuar para o cartão' }}</NuBotaoSeta>
+              <NuBotaoSeta largo class="aqz__enviar" :loading="abrindo" @click="abrirPagamento">{{ abrindo ? 'Abrindo' : 'Continuar' }}</NuBotaoSeta>
             </div>
-            <p class="aqz__miudo">O cartão fica na Stripe. A Aportou não vê o número.</p>
           </section>
         </Transition>
 
@@ -795,8 +787,6 @@ const ICONES: Record<string, string> = {
 .aqz__aceite-caixa { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--nu-blue); cursor: pointer; }
 .aqz__aceite-caixa--erro { outline: 2px solid var(--nu-red); outline-offset: 2px; }
 .aqz__isca { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.aqz__caixa-cobranca { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; padding: 14px 16px; border-radius: var(--nu-r-cartao-p); background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
-.aqz__caixa-letra { color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-texto); }
 .aqz__enviar { margin-top: 16px; }
 .aqz__conferindo { margin-top: 24px; color: var(--nu-gray); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); animation: aqz-respira var(--nu-dur-respiro) var(--nu-ease-cor) infinite alternate; }
 @keyframes aqz-respira { to { opacity: .45; } }
