@@ -7,6 +7,7 @@
 // ordem de tags (h1 → h2/h3/h4 → p → li → tabela → FAQ). Muda o visual.
 // Path antigo mantido (/calculadora/aposentadoria) — preserva URL equity.
 import type { RetirementSeed } from '~/components/calculadoras/aposentadoria/CalcRetirementSection.vue'
+import { linhasViverDeRenda, patrimonioParaRenda, reaisInteiros, TAXA_PADRAO_CALCULADORA, TAXA_REGRA_4 } from '~/utils/aposentadoria'
 
 const route = useRoute()
 
@@ -69,6 +70,26 @@ const popularScenarios = [
   { label: 'Aposentar em 10 anos (Fat FIRE)', sub: 'Curto prazo extremo', to: '/calculadora/aposentadoria?age=40&retire=50&income=15000&monthly=15000&rate=12' },
   { label: 'Calcular meta com 4% de saque seguro', sub: 'Regra dos 4%', to: '/calculadora/aposentadoria?age=35&retire=60&income=6000&monthly=2000&rate=10&withdrawal=4' },
   { label: 'Aposentar com previdência privada (PGBL)', sub: 'Aporte com benefício fiscal', to: '/calculadora/aposentadoria?age=35&retire=60&income=8000&monthly=2000&rate=10' },
+]
+
+// VIVER DE RENDA (revisão de SEO, 10/12/2026). No Search Console, a página
+// ficava entre a posição 21 e a 36 em "calculadora viver de renda" e "quanto
+// preciso ter para viver de renda", e nenhum texto dela dizia "viver de renda".
+// A resposta e a tabela saem da MESMA função da calculadora
+// (patrimonioParaRenda, utils/aposentadoria.ts): renda mensal × 12 ÷ taxa de
+// saque. 4% é a regra do texto da página; 6% é o "Retorno depois" padrão da
+// calculadora. Reais de hoje, sem INSS (a calculadora corrige pela inflação).
+const viverDeRenda = {
+  cinco4: reaisInteiros(patrimonioParaRenda(5000, TAXA_REGRA_4)),
+  cinco6: reaisInteiros(patrimonioParaRenda(5000, TAXA_PADRAO_CALCULADORA)),
+  tres4: reaisInteiros(patrimonioParaRenda(3000, TAXA_REGRA_4)),
+  dez4: reaisInteiros(patrimonioParaRenda(10000, TAXA_REGRA_4)),
+}
+const viverDeRendaLinhas = linhasViverDeRenda()
+const viverDeRendaColunas = [
+  'Renda por mês',
+  { rotulo: `Sacando ${TAXA_REGRA_4}% ao ano`, forte: true },
+  { rotulo: `Sacando ${TAXA_PADRAO_CALCULADORA}% ao ano`, celular: 1, rotuloCel: `a ${TAXA_PADRAO_CALCULADORA}%:` },
 ]
 
 const pillarCards = [
@@ -165,7 +186,22 @@ const relatedRankings = [
 // FAQs verbatim da página antiga (14). O FAQPage JSON-LD é emitido pelo
 // NuFaqAccordion — fonte única, mesmo padrão do app antigo.
 const faqItems = [
-  { q: 'Quanto preciso acumular para me aposentar?', a: 'Use a regra dos 4%: multiplique sua despesa mensal desejada por 300. Para R$ 5.000/mês, você precisa de R$ 1,5 milhão. Para R$ 10.000/mês, R$ 3 milhões. Para R$ 20.000/mês (Fat FIRE), R$ 6 milhões. Ajuste pelo INSS que vai receber e considere a inflação acumulada até a aposentadoria, pode ser que R$ 5.000 daqui a 25 anos exija renda nominal de R$ 12.000 pra preservar o poder de compra.' },
+  // As três primeiras (10/12/2026) são perguntas reais de quem quer viver de renda
+  // (autocompletar do Google e r/investimentos, relatório de SEO de 08/12, parte B.2).
+  // A primeira substitui "Quanto preciso acumular para me aposentar?", que dizia o mesmo.
+  {
+    q: 'Quanto preciso ter investido para viver de renda?',
+    a: `Uma conta comum é renda mensal × 12 ÷ taxa de saque anual. Pela regra dos 4%, R$ 3.000 por mês pedem ${viverDeRenda.tres4}, R$ 5.000 pedem ${viverDeRenda.cinco4} e R$ 10.000 pedem ${viverDeRenda.dez4}, em reais de hoje. Sacando ${TAXA_PADRAO_CALCULADORA}% ao ano, o ponto de partida da calculadora, os mesmos R$ 5.000 pedem ${viverDeRenda.cinco6}. O resultado muda muito com a taxa escolhida. Desconte o INSS que você vai receber e lembre da inflação até lá: a calculadora faz as duas contas.`,
+  },
+  {
+    q: 'Dá para viver só de dividendos?',
+    a: 'Dá, quando o patrimônio é grande o bastante para que os proventos cubram o custo de vida. Mas o provento varia: a empresa decide quanto distribui conforme o lucro de cada ano e pode cortar. Por isso muita gente mistura renda fixa e renda variável nessa fase. Para estimar quanto investir por uma renda em dividendos, use a calculadora de dividend yield.',
+    link: { texto: 'calculadora de dividend yield', to: '/calculadora/dividend-yield' },
+  },
+  {
+    q: 'Reinvisto os dividendos ou saco?',
+    a: 'Na fase de acumular, reinvestir faz os proventos comprarem mais ativos, que pagam mais proventos. Na fase de viver de renda, você saca. A calculadora separa as duas fases: um retorno até se aposentar e outro depois, que é o que você saca para viver.',
+  },
   { q: 'É possível se aposentar aos 40 ou 45 anos no Brasil (FIRE)?', a: 'Sim, mas exige disciplina extrema e algumas condições. Você precisa: 1) Poupar 50-70% da renda durante 15-20 anos, 2) Começar cedo (idealmente aos 22-25 anos), 3) Ter renda alta ou múltiplas fontes (side hustles, freelas), 4) Investir bem (carteira diversificada com 11-12% a.a.), 5) Viver de forma frugal e estabelecer um padrão sustentável pro resto da vida. É desafiador mas comprovadamente viável, há comunidade FIRE crescente no Brasil.' },
   { q: 'Devo contar com o INSS no planejamento da aposentadoria?', a: 'Depende muito da sua idade. Se você tem 45+ anos e contribui regularmente há 20+ anos, pode contar com INSS como complemento confiável (R$ 1.500-7.500 dependendo do salário de contribuição). Se tem 25-40 anos, seja conservador, o sistema previdenciário brasileiro pode mudar muito até você se aposentar (idade mínima, fator previdenciário, alíquotas). Trate o INSS como bônus de R$ 1.000-3.000/mês, não como pilar do seu plano.' },
   { q: 'O que é a regra dos 4% (Safe Withdrawal Rate)?', a: 'A regra dos 4% diz que você pode sacar 4% do seu patrimônio inicial por ano, corrigido pela inflação, com altíssima probabilidade (95%+) do dinheiro durar 30+ anos. Vem do Trinity Study (1998), que analisou dados históricos do mercado americano. Quem é mais conservador usa 3,5% (multiplicar despesa anual por ~285). Quem aceita mais risco de erosão usa 5% (multiplicar por 240). No Brasil, com taxa real de juros mais alta, a regra é até mais segura.' },
@@ -175,7 +211,7 @@ const faqItems = [
   { q: 'Como a inflação afeta o planejamento de aposentadoria?', a: 'A inflação corrói brutalmente o poder de compra ao longo de 20-30 anos. Com inflação anual de 4,5% (média histórica brasileira), R$ 5.000 hoje viram R$ 16.500 em 25 anos só pra manter o mesmo padrão. Por isso a calculadora ajusta a renda desejada pela inflação até a aposentadoria, e em fase de fruição calcula o saque crescente nominal pra preservar o real. Sempre pense em renda real, não nominal.' },
   { q: 'Por que retorno na acumulação é diferente do retorno na fruição?', a: 'Na acumulação você pode ter carteira mais agressiva (60% renda variável, 40% renda fixa) com retorno esperado de 10-12% a.a., porque tem 20-30 anos pra absorver volatilidade. Na fruição (já aposentado), prioridade é preservação de capital e renda estável, então a carteira fica mais conservadora (30% renda variável, 70% renda fixa) com retorno menor (5-8% a.a.). A calculadora separa as duas fases pra projetar com mais realismo.' },
   { q: 'Vale a pena ter previdência privada (PGBL/VGBL)?', a: 'Em casos específicos: PGBL faz sentido pra quem declara IR no modelo completo e quer reduzir base tributária no presente (até 12% da renda bruta). VGBL é melhor pra quem usa modelo simplificado ou já estourou o limite do PGBL. Em ambos, fuja de planos com taxa de administração acima de 1% a.a., a maioria entrega rendimento pior que Tesouro Direto comprado direto. Compare sempre o líquido após taxa.' },
-  { q: 'Quanto preciso poupar por mês pra aposentar com R$ 5.000/mês?', a: 'Depende do prazo: Em 30 anos a 10% a.a. (do zero), você precisa aportar R$ 745/mês. Em 25 anos, R$ 1.135/mês. Em 20 anos, R$ 1.973/mês. Em 15 anos, R$ 3.601/mês. Em 10 anos, R$ 7.221/mês. Note como cada década adicional reduz o aporte em 40-50%. Quem começa cedo tem vantagem desproporcional sobre quem começa tarde.' },
+  { q: 'Quanto preciso poupar por mês pra aposentar com R$ 5.000/mês?', a: 'Depende do prazo: Em 30 anos a 10% a.a. (do zero), você precisa aportar R$ 664/mês. Em 25 anos, R$ 1.131/mês. Em 20 anos, R$ 1.975/mês. Em 15 anos, R$ 3.619/mês. Em 10 anos, R$ 7.323/mês. Note como cada década adicional reduz o aporte em mais de 60%. Quem começa cedo tem vantagem desproporcional sobre quem começa tarde.' },
   { q: 'É melhor focar em acumular ou em renda passiva imediata (FIIs)?', a: 'Depende do seu prazo e perfil. Quem tem 20+ anos pra aposentar deve focar em acumulação total (juros compostos sobre o patrimônio inteiro). Quem está perto da aposentadoria ou já aposentado deve gradualmente migrar pra ativos pagadores de renda (FIIs, ações dividendos, Tesouro IPCA+). Estratégia híbrida: 70% acumulação durante 20-30 anos, depois rebalanceia pra 50-50 nos últimos 5 anos antes de parar de trabalhar.' },
   { q: 'O que faço se a calculadora mostrar que meu plano não é viável?', a: 'Você tem 5 alavancas: 1) Aumentar aporte mensal (revisão do orçamento, side hustle), 2) Estender prazo até aposentar (trabalhar 3-5 anos a mais reduz drasticamente o aporte exigido), 3) Reduzir renda desejada (Fat FIRE para Regular, Regular para Lean), 4) Buscar maior retorno (carteira mais agressiva, com mais risco), 5) Aumentar a renda atual (promoção, mudança de carreira, empreendedorismo). A calculadora mostra os 3 cenários alternativos pra ajudar a escolher.' },
   { q: 'Como compartilhar uma simulação específica de aposentadoria?', a: 'Basta copiar a URL com os parâmetros: https://aportou.com.br/calculadora/aposentadoria?age=30&retire=55&income=8000&monthly=4000&rate=11 já abre a calculadora preenchida e calcula automaticamente. Útil pra mandar para o cônjuge, planejador financeiro ou salvar diferentes cenários (otimista, realista, pessimista) nos favoritos.' },
@@ -189,9 +225,11 @@ const trilha = [
 ]
 
 usePageSeo({
-  title: 'Calculadora de Aposentadoria 2026 - Grátis',
+  // revisão de SEO (10/12/2026): "viver de renda" no title, no H1 e na resposta;
+  // a description traz a resposta com o número (a mesma conta da tabela)
+  title: 'Calculadora de aposentadoria e viver de renda',
   description:
-    'Calcule quanto investir para se aposentar com R$ 5.000, R$ 10.000 ou R$ 20.000/mês. PGBL, VGBL, regra dos 4%, FIRE, INSS. Grátis.',
+    `Para viver de R$ 5.000 por mês, você precisa de cerca de ${viverDeRenda.cinco4} pela regra dos 4% (renda × 12 ÷ 0,04). Simule com sua idade, aporte, inflação e INSS.`,
   path: '/calculadora/aposentadoria',
   breadcrumbs: trilha,
   structuredData: [
@@ -242,7 +280,7 @@ definePageMeta({ azul: true })
     <!-- "calculadora de aposentadoria" fica no <title>, no JSON-LD e na faixa "Como Usar…" -->
     <!-- ============ Calculadora na frase ============ -->
     <CalcRetirementSection :seed="seed" section-id="aposentadoria" :trilha="trilha">
-      <template #h1>Quanto preciso para me aposentar?</template>
+      <template #h1>Quanto preciso ter para viver de renda e me aposentar?</template>
       <template #apoio>Responda quatro coisas. O resto já vem preenchido com valores de mercado.</template>
     </CalcRetirementSection>
 
@@ -256,6 +294,34 @@ definePageMeta({ azul: true })
         :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=aposentadoria' }"
         :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
       />
+    <!-- ============ Viver de renda (10/12/2026): a resposta direta e a tabela, na
+         primeira dobra de texto. O porquê está no bloco viverDeRenda do script. ============ -->
+      <CalcBand id="viver-de-renda" secao title="Quanto preciso ter para viver de renda">
+        <template #dek>
+          <p>Para viver de R$ 5.000 por mês, você precisa de cerca de <strong>{{ viverDeRenda.cinco4 }}</strong> investidos, com a premissa de sacar 4% ao ano (a regra dos 4%): R$ 5.000 × 12 ÷ 0,04. Se você aceitar sacar {{ TAXA_PADRAO_CALCULADORA }}% ao ano, o ponto de partida da calculadora acima, a conta cai para {{ viverDeRenda.cinco6 }}.</p>
+        </template>
+        <div class="ap__band-body">
+          <div class="ap__prose">
+            <p><strong>Patrimônio = renda mensal × 12 ÷ taxa de saque anual</strong>, com a taxa em decimal (4% = 0,04). Quanto maior a taxa, menos patrimônio a conta pede, e maior o risco de o dinheiro acabar antes.</p>
+          </div>
+          <NuTabelaCartao
+            class="ap__viver-tabela"
+            titulo="Patrimônio para viver de renda"
+            :colunas="viverDeRendaColunas"
+            :linhas="viverDeRendaLinhas"
+            nota="Em reais de hoje, sem INSS e antes de imposto. Conta: renda mensal × 12 ÷ taxa de saque."
+          />
+          <div class="ap__prose ap__prose--push">
+            <p>O que a tabela não diz:</p>
+            <ul class="ap__list ap__list--prosa">
+              <li><strong>A inflação até lá.</strong> A calculadora corrige a renda pela inflação até o dia de se aposentar, por isso o número dela, em reais do futuro, sai maior que o da tabela.</li>
+              <li><strong>O INSS.</strong> Quem vai receber aposentadoria do INSS tira esse valor da renda antes da conta. A calculadora faz isso no campo INSS, nas premissas.</li>
+              <li><strong>De onde vem a renda.</strong> Se a ideia é viver de dividendos, a taxa é o dividend yield da carteira, que muda todo ano. A conta de <NuxtLink to="/calculadora/dividend-yield#quanto-investir-renda">quanto investir para receber uma renda em dividendos</NuxtLink> está na calculadora de dividend yield.</li>
+            </ul>
+            <p>Para saber quanto guardar por mês até chegar ao patrimônio, use a <NuxtLink to="/calculadora/quanto-investir">calculadora de quanto investir por mês</NuxtLink>. O plano de <NuxtLink to="/calculadora/aposentadoria/aposentar-com-5000-mes">renda passiva de 5 mil por mês</NuxtLink> e o de <NuxtLink to="/calculadora/aposentadoria/aposentar-com-10000-mes">10 mil por mês</NuxtLink> estão detalhados nos cenários abaixo.</p>
+          </div>
+        </div>
+      </CalcBand>
     <!-- ============ Cenários populares (deep-links, texto verbatim) ============ -->
       <CalcBand secao title="Cenários populares de aposentadoria">
         <template #dek>
@@ -479,6 +545,14 @@ definePageMeta({ azul: true })
 .ap__prose strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 .ap__prose--push { margin-top: 20px; }
 .ap__band-body { margin-top: var(--nu-respiro-titulo); }
+.ap__prose a {
+  color: var(--nu-blue-text); font-weight: var(--nu-w-medio); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); transition: text-decoration-color var(--nu-dur-media) var(--nu-ease-cor);
+}
+.ap__prose a:hover { text-decoration-color: currentColor; }
+/* viver de renda (10/12/2026): a tabela e a lista na régua da seção */
+.ap__viver-tabela { margin-top: 18px; }
+.ap__list--prosa { margin: 0 0 16px; font-size: var(--nu-fs-md); }
 
 /* a grade de cartões de link: o vão vem do título (20) */
 .ap__grade { margin-top: var(--nu-respiro-titulo); }

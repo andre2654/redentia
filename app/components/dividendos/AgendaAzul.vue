@@ -7,6 +7,7 @@
 // Os botões do topo são os da moldura: Entrar e Criar conta grátis (o quiz)
 // para o visitante; quem tem conta não vê botão aqui.
 import type { TopoAgenda } from '~/utils/agendaVisual'
+import { dataBrAgenda } from '~/utils/agendaDividendos'
 
 defineProps<{
   rotulo: string
@@ -15,6 +16,8 @@ defineProps<{
   /** a troca de mês (Novembro · Dezembro · Janeiro); o atual não é link */
   meses: { rotulo: string, to: string, atual: boolean }[]
   topo: TopoAgenda
+  /** o dia da leitura dos avisos da B3 ('YYYY-MM-DD'): "Atualizado em dd/mm/aaaa" sob o H1 (revisão de SEO, 10/12/2026) */
+  atualizado?: string
 }>()
 
 const { perfil } = useMoldura()
@@ -38,7 +41,10 @@ const fmt = new Intl.NumberFormat('pt-BR')
     </template>
 
     <div class="aga__cabeca">
-      <h1 class="aga__h1 nu-t4-in">{{ titulo }}</h1>
+      <div class="aga__titulos">
+        <h1 class="aga__h1 nu-t4-in">{{ titulo }}</h1>
+        <p v-if="atualizado" class="aga__atualizado nu-t4-in">Atualizado em <time :datetime="atualizado">{{ dataBrAgenda(atualizado) }}</time>, com os avisos de proventos da B3.</p>
+      </div>
       <nav v-if="meses.length > 1" class="aga__meses" aria-label="Mês da agenda">
         <template v-for="m in meses" :key="m.to">
           <span v-if="m.atual" class="aga__mes aga__mes--atual" aria-current="page">{{ m.rotulo }}</span>
@@ -87,6 +93,8 @@ const fmt = new Intl.NumberFormat('pt-BR')
 
 .aga__cabeca { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 22px; }
 .aga__h1 { margin: 0; font-size: 18px; font-weight: var(--nu-w-texto); color: var(--nu-azul-apoio); letter-spacing: -0.005em; line-height: 1.3; }
+.aga__titulos { min-width: 0; }
+.aga__atualizado { margin: 4px 0 0; font-size: 14px; font-weight: var(--nu-w-texto); color: var(--nu-azul-apoio); line-height: 1.4; }
 
 .aga__meses {
   display: flex; gap: 2px; padding: 3px; border-radius: var(--nu-r-pill); flex: none;
@@ -142,6 +150,7 @@ a.aga__mes:focus-visible { outline: 2px solid var(--nu-white); outline-offset: 1
   .aga__trilha { font-size: 13px; }
   .aga__cabeca { margin-top: 10px; }
   .aga__h1 { font-size: 14px; }
+  .aga__atualizado { font-size: 12.5px; }
   .aga__cabeca .aga__meses { display: none; }
   .aga__meses--cel { display: flex; align-self: flex-start; margin-top: 20px; }
   .aga__numero-linha { flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 8px; }

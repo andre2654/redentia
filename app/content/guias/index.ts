@@ -226,8 +226,8 @@ export const GUIDES: GuideMeta[] = [
     slug: 'tesouro-renda-mais-educa-mais',
   },
   {
-    title: 'Imposto sobre dividendos: quem paga, quanto e o que mudou',
-    description: 'A regra dos R$ 50 mil por mês, o efeito degrau, por que JCP é tributado diferente e por que o rendimento de FII é um regime à parte.',
+    title: 'Imposto sobre dividendos 2026 para quem investe na bolsa',
+    description: 'Para quem tem ações, a retenção de 10% só vale acima de R$ 50 mil no mês da mesma empresa. JCP a 17,5% e o FII isento.',
     tag: 'Dividendos',
     minutes: 10,
     slug: 'imposto-sobre-dividendos',

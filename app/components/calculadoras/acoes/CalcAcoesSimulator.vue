@@ -54,7 +54,7 @@ function lerHistorico(ticker: string): Promise<Historico | null> {
 // &tickers= (e o fragmento #tickers= de /asset e /dividendos).
 // Matemática EXATA em ./stock-math (porte do server antigo).
 import { brl } from '~/components/calc/compound-math'
-import { anosDepoisDoEvento, avisoDeHistoricoCurto, avisoDeRevisao, mergeChartData, simulateStock, type StockSimulation } from './stock-math'
+import { anosDepoisDoEvento, avisoDeHistoricoCurto, avisoDeRevisao, mergeChartData, proventosPorMes, simulateStock, type StockSimulation } from './stock-math'
 
 // AVISO (08/12/2026, decisão do dono): a série sem base=cru vem ajustada por
 // proventos até maio de 2026 e crua depois, e a conta reinveste os proventos por
@@ -329,6 +329,26 @@ const numero = computed(() => {
   }
 })
 
+// "Quanto essas ações pagaram por mês" (10/12/2026, busca "calculadora de dividendos
+// mensais"): a média mensal de proventos que a própria conta registrou, no período e
+// nos últimos 12 meses. Fato do histórico, sem projeção. Sai do `pronto`, que é null
+// em revisão (papel com evento: nenhum número). No HTML do servidor (estado "lendo")
+// o bloco leva o título e uma frase sem número, dizendo o que vai aparecer.
+const porMes = computed(() => (pronto.value ? proventosPorMes(pronto.value.validos) : null))
+const reais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+const dataBr = (iso: string) => iso.split('-').reverse().join('/')
+const PORMES_ESPERA = 'Com o histórico lido, aqui aparece a média de proventos que a carteira recebeu por mês no período escolhido e nos últimos 12 meses. É o que aconteceu, não uma previsão.'
+const porMesTabela = computed(() => {
+  const m = porMes.value
+  if (!m) return null
+  const apoio = m.totalPeriodo <= 0
+    ? 'No período, a carteira não recebeu proventos.'
+    : `No período, a carteira recebeu em média ${reais.format(m.mediaPeriodo)} por mês em proventos${m.media12m !== null ? `; nos últimos 12 meses, ${reais.format(m.media12m)}` : ''}.`
+  const linhas = [[`De ${dataBr(m.inicio)} a ${dataBr(m.fim)}`, reais.format(m.totalPeriodo), reais.format(m.mediaPeriodo)]]
+  if (m.total12m !== null && m.media12m !== null) linhas.push(['Últimos 12 meses', reais.format(m.total12m), reais.format(m.media12m)])
+  return { apoio, linhas }
+})
+
 // "E se…": três contas a mais por mudança, então elas esperam a pessoa parar de arrastar
 const ese = shallowRef<{ texto: string; valor: string }[]>([])
 let eseRelogio: ReturnType<typeof setTimeout> | null = null
@@ -498,6 +518,18 @@ const sugestoesDoAzul = [
 
     <template #depois>
       <CalcEse :itens="ese" aviso="Histórico real da B3. Rentabilidade passada não garante rentabilidade futura.">
+        <!-- quanto a carteira recebeu por mês: com a conta pronta, os números; no HTML do
+             servidor (lendo), o título e a frase sem número; em revisão ou sem dado, nada -->
+        <NuTabelaCartao
+          v-if="porMes || calculo.estado === 'lendo'"
+          class="cas__mes" titulo="Quanto essas ações pagaram por mês" titulo-tag="h2"
+          :apoio="porMesTabela?.apoio ?? PORMES_ESPERA"
+          :colunas="['Período', 'Proventos recebidos', 'Média por mês']"
+          :linhas="porMesTabela?.linhas ?? []" :forte="2"
+          :carregando="!porMesTabela" :linhas-esqueleto="2" :colunas-esqueleto="3"
+          :contexto="false" rotulo-tabela="Proventos recebidos por mês na simulação"
+          nota="Soma dos proventos pagos às ações da conta, pela data de pagamento. É a média do passado, não uma previsão."
+        />
         <!-- ativo por ativo: composição e proventos (com mais de um, o resultado de cada um) -->
         <div v-if="pronto" class="cas__detalhes">
           <CalcAcoesAssetResult
@@ -540,5 +572,6 @@ const sugestoesDoAzul = [
 .cas__de-novo:hover { background: var(--nu-ink); color: var(--nu-white); }
 .cas__de-novo:active { transform: scale(.98); }
 
+.cas__mes { margin-top: 24px; }
 .cas__detalhes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 0 32px; margin-top: 24px; }
 </style>

@@ -12,7 +12,7 @@ export const JCP_PATH = '/jcp'
 export const JCP_TITLE = 'JCP: o que é juros sobre capital próprio'
 export const JCP_DESCRIPTION = 'O que é JCP, a diferença para o dividendo e a retenção de 17,5% desde 1º de janeiro de 2026. Data com, data ex e informe de rendimentos.'
 export const JCP_H1 = 'Juros sobre capital próprio.'
-export const JCP_LEAD = 'Juros sobre capital próprio, ou JCP, é um provento em dinheiro. A regra fiscal não é a do dividendo. Não é recomendação de compra ou venda.'
+export const JCP_LEAD = 'Desde 01/01/2026 o JCP tem 17,5% de IR na fonte, pela Lei Complementar 224/2025. Juros sobre capital próprio é um provento em dinheiro, como o dividendo, com outra regra de imposto. Não é recomendação de compra ou venda.'
 export const JCP_PUBLICADO = '2026-11-24'
 
 /**
@@ -60,6 +60,16 @@ export const JCP_FAQ: NuFaqItem[] = [
 ]
 
 export const JCP_LINKS = [
+  {
+    to: '/calculadora/ir-dividendos-jcp',
+    titulo: 'Calculadora de IR sobre dividendos e JCP',
+    texto: 'O líquido de um mês: 17,5% no JCP e a regra dos R$ 50 mil no dividendo.',
+  },
+  {
+    to: '/guias/imposto-sobre-dividendos',
+    titulo: 'Imposto sobre dividendos em 2026',
+    texto: 'O guia para quem investe na bolsa: dividendo, JCP e FII, cada um com a sua regra.',
+  },
   {
     to: '/calculadora/imposto-renda',
     titulo: 'Calculadora de imposto de renda',

@@ -19,7 +19,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { DADO_CRU_DESDE, INICIO_CONFERIDO, TOLERANCIA_EVENTO, anosDepoisDoEvento, avisoDeHistoricoCurto, avisoDeRevisao, eventosNaoConferidos, cleanChart, cleanDividends, metaDaSerie, simulateStock } from '../app/components/calculadoras/acoes/stock-math.ts'
+import { DADO_CRU_DESDE, INICIO_CONFERIDO, TOLERANCIA_EVENTO, anosDepoisDoEvento, avisoDeHistoricoCurto, avisoDeRevisao, eventosNaoConferidos, cleanChart, cleanDividends, metaDaSerie, proventosPorMes, simulateStock } from '../app/components/calculadoras/acoes/stock-math.ts'
 
 const ler = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 const fixture = JSON.parse(ler('tests/fixtures/simulador-base-cru-2026-12-09.json'))
@@ -268,4 +268,46 @@ test('carteira de dois papéis com um em revisão: o resultado inteiro vira o av
   assert.match(vue, /eventos: h\.meta\.eventos/)
   // o planejamento deixa o papel em revisão de fora, como sem dado
   assert.match(ler('app/components/calculadoras/planejamento/planning-math.ts'), /if \(sim\.emRevisao\) return null/)
+})
+
+// 4. (10/12/2026) "Quanto essas ações pagaram por mês": a média mensal de
+// proventos sai da própria conta (dividendsHistory, inicio e fim), sem projeção.
+test('média mensal de proventos: período e últimos 12 meses, a partir da própria conta', () => {
+  const r = conta('PETR4', 5, true)
+  const m = proventosPorMes([r])!
+  assert.equal(m.inicio, r.inicio)
+  assert.equal(m.fim, r.fim)
+  assert.equal(m.totalPeriodo, r.totalDividends)
+  assert.ok(m.meses > 59.5 && m.meses < 60.5, `meses ${m.meses}`)
+  assert.equal(m.mediaPeriodo, r.totalDividends / m.meses)
+  // os 12 meses: só pagamentos depois de 04/12/2025, divididos por 12
+  const doze = r.dividendsHistory.filter((d) => d.payment_date > '2025-12-04').reduce((a, d) => a + d.totalReceived, 0)
+  assert.ok(doze > 0)
+  assert.equal(m.total12m, doze)
+  assert.equal(m.media12m, doze / 12)
+})
+
+test('média mensal: um ano só não repete a conta; carteira soma os papéis; vazio é null', () => {
+  const umAno = proventosPorMes([conta('PETR4', 1, true)])!
+  assert.equal(umAno.total12m, null)
+  assert.equal(umAno.media12m, null)
+  assert.ok(umAno.meses > 11 && umAno.meses < 12.5)
+  const a = conta('PETR4', 2, false)
+  const b = conta('TAEE11', 2, false)
+  const junto = proventosPorMes([a, b])!
+  assert.ok(Math.abs(junto.totalPeriodo - (a.totalDividends + b.totalDividends)) < 1e-6)
+  // sacando, o dinheiro recebido conta do mesmo jeito
+  assert.ok(junto.mediaPeriodo > 0 && junto.media12m! > 0)
+  assert.equal(proventosPorMes([]), null)
+  // período curtíssimo não divide por menos de um mês
+  assert.equal(proventosPorMes([{ inicio: '2026-12-01', fim: '2026-12-04', dividendsHistory: [] }])!.meses, 1)
+})
+
+test('o bloco mensal só aparece com a conta pronta ou no HTML do servidor, nunca em revisão', () => {
+  const vue = ler('app/components/calculadoras/acoes/CalcAcoesSimulator.vue')
+  assert.match(vue, /Quanto essas ações pagaram por mês/)
+  assert.match(vue, /proventosPorMes\(/)
+  // a média vem do pronto (que é null em revisão); o texto sem número só no estado "lendo"
+  assert.match(vue, /const porMes = computed\(\(\) => \(pronto\.value \? proventosPorMes\(pronto\.value\.validos\) : null\)\)/)
+  assert.match(vue, /v-if="porMes \|\| calculo\.estado === 'lendo'"/)
 })

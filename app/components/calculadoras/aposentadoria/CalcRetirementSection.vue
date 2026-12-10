@@ -12,6 +12,7 @@
 // simulação é reativa (sem botão), no padrão do design Nu; `seed` pré-preenche
 // (deep-links ?age=&retire=&income=… e cenários long-tail).
 import { brl } from '~/components/calc/compound-math'
+import { patrimonioParaRenda } from '~/utils/aposentadoria'
 
 export interface RetirementSeed {
   age?: number
@@ -136,7 +137,8 @@ const results = computed<Results | null>(() => {
 
   const adjustedIncome = monthlyIncome.value * Math.pow(1 + monthlyInflation, monthsToRetirement)
   const netIncome = adjustedIncome - inss.value
-  const requiredWealth = (netIncome * 12) / (withdrawalRate.value / 100)
+  // a mesma função da resposta e da tabela "viver de renda" da página (utils/aposentadoria.ts)
+  const requiredWealth = patrimonioParaRenda(netIncome, withdrawalRate.value)
 
   const viable = wealth >= requiredWealth
   const gap = requiredWealth - wealth
@@ -172,7 +174,7 @@ const results = computed<Results | null>(() => {
     scenarios: {
       work3More: calculateScenario(retirementAge.value + 3 - currentAge.value, monthlyContribution.value),
       increase20Percent: calculateScenario(yearsToRetirement, monthlyContribution.value * 1.2),
-      reduce20Percent: (monthlyIncome.value * 0.8 * 12) / (withdrawalRate.value / 100),
+      reduce20Percent: patrimonioParaRenda(monthlyIncome.value * 0.8, withdrawalRate.value),
     },
   }
 })

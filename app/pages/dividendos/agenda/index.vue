@@ -8,7 +8,7 @@
 // número de pagamentos do primeiro mês da lista e uma barra por mês; os
 // meses em cartões brancos; as perguntas e as páginas irmãs nos cartões do
 // quadro. A abertura, a nota e a fonte ficam em "Sobre esta agenda".
-import { PATH_HUB, type HubAgenda } from '~/utils/agendaDividendos'
+import { PATH_HUB, mesesDeAgora, type HubAgenda } from '~/utils/agendaDividendos'
 import type { TopoAgenda } from '~/utils/agendaVisual'
 
 definePageMeta({ azul: true })
@@ -40,6 +40,9 @@ usePageSeo({
 })
 
 const fmt = new Intl.NumberFormat('pt-BR')
+
+// o mês corrente e o seguinte, com o nome inteiro na âncora (revisão de SEO, 10/12/2026)
+const agora = computed(() => mesesDeAgora(hub.value))
 
 /** o topo: os pagamentos do primeiro mês com contagem e uma barra por mês */
 const topo = computed<TopoAgenda | null>(() => {
@@ -103,6 +106,11 @@ useChatDaPagina(() => ({
       <section aria-labelledby="agh-meses">
         <h2 id="agh-meses" class="nu-secao__titulo agh__h2">Meses com pagamento anunciado.</h2>
         <p class="agh__lead">{{ hub.fonte }}</p>
+        <ul v-if="agora.length" class="agh__agora" aria-label="Este mês e o próximo">
+          <li v-for="m in agora" :key="m.to">
+            <NuLinhaLink :to="m.to" :rotulo="m.rotulo" :apoio="m.apoio" icone="cal" />
+          </li>
+        </ul>
         <p v-if="hub.indisponivel" class="agh__aviso">A contagem por mês não carregou agora. Os links de novembro e dezembro de 2026 continuam aqui.</p>
         <ul class="nu-grade-cartoes agh__meses">
           <li v-for="mes in hub.meses" :key="mes.slug">
@@ -140,6 +148,7 @@ useChatDaPagina(() => ({
 .agh__miolo { display: flex; flex-direction: column; padding: var(--nu-respiro-topo) var(--nu-coluna) 0; }
 .agh__h2 { margin: 0; }
 .agh__lead { margin: 8px 0 0; max-width: 720px; font-size: var(--nu-fs-secao-dek); line-height: 1.6; color: var(--nu-gray); }
+.agh__agora { list-style: none; max-width: 720px; margin: var(--nu-respiro-titulo) 0 0; padding: 0; }
 .agh__aviso { margin: 12px 0 0; font-size: 15px; color: var(--nu-gray-3); }
 .agh__meses { list-style: none; margin-top: var(--nu-respiro-titulo); padding: 0; }
 .agh__fim { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--nu-respiro-bloco); margin-top: var(--nu-respiro-bloco); }

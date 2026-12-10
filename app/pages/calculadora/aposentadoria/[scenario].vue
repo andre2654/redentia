@@ -42,12 +42,16 @@ const scenarios: Record<string, ScenarioConfig> = {
     h1: 'Quanto Preciso Investir Pra Aposentar Com R$ 5.000 por Mês?',
     title: 'Quanto Preciso Pra Aposentar Com R$ 5.000/mês?',
     metaDescription: 'Para R$ 5.000/mês na aposentadoria você precisa de R$ 1,5 milhão pela regra dos 4%. Aporte de R$ 1.500/mês começando aos 30. Calcule.',
+    // revisão de SEO (10/12/2026): a primeira frase traz o número e a premissa, e
+    // "renda passiva" (a busca do autocompletar). Os prazos foram refeitos com a
+    // conta da calculadora (aporte mensal, 10% ao ano capitalizados por mês): a
+    // frase antiga dizia 56 e 51 anos, e a conta dá 22,5 e 18 anos de aporte.
     answerFirst:
-      'Para ter R$ 5.000 por mês na aposentadoria via regra dos 4%, você precisa acumular R$ 1,5 milhão (5.000 × 12 ÷ 0,04). Começando aos 30 anos com aporte de R$ 1.500/mês a 10% a.a., você atinge essa meta aos 56 anos. Aumentando o aporte para R$ 2.500/mês, antecipa para 51 anos. R$ 5.000/mês é considerado padrão de classe média confortável no Brasil, equivale a 2x o salário mínimo de aposentadoria do INSS.',
+      'Para ter renda passiva de R$ 5.000 por mês, você precisa de cerca de R$ 1,5 milhão investidos, com a premissa de sacar 4% ao ano (5.000 × 12 ÷ 0,04, em reais de hoje). Começando do zero aos 30 anos e guardando R$ 1.500 por mês a 10% ao ano, você chega lá em cerca de 22 anos e meio, antes dos 53. Guardando R$ 2.500 por mês, em 18 anos, aos 48.',
     preview: 'R$ 5.000/mês exige R$ 1,5 milhão acumulados.',
     badges: baseBadges,
     inputs: { age: 30, retire: 60, income: 5000, wealth: 0, monthly: 1500, rate: 10 },
-    eduH2: 'Aposentar com R$ 5.000/mês: o plano detalhado',
+    eduH2: 'Renda passiva de 5 mil por mês: o plano detalhado',
     eduBlocks: [
       {
         h3: 'Por que R$ 5.000/mês é a meta mais buscada',
@@ -59,7 +63,7 @@ const scenarios: Record<string, ScenarioConfig> = {
       {
         h3: 'Quanto e por quanto tempo aportar',
         paragraphs: [
-          'A 10% a.a., os aportes mensais variam por horizonte: 30 anos = R$ 745/mês, 25 anos = R$ 1.135/mês, 20 anos = R$ 1.973/mês, 15 anos = R$ 3.601/mês, 10 anos = R$ 7.221/mês. Note como esticar o prazo em 5 anos quase divide o aporte pela metade. Quem começa aos 30 com 30 anos de prazo tem vantagem desproporcional sobre quem começa aos 40.',
+          'A 10% a.a., começando do zero, os aportes mensais variam por horizonte: 30 anos = R$ 664/mês, 25 anos = R$ 1.131/mês, 20 anos = R$ 1.975/mês, 15 anos = R$ 3.619/mês, 10 anos = R$ 7.323/mês. Note como esticar o prazo em 5 anos quase divide o aporte pela metade. Quem começa aos 30 com 30 anos de prazo tem vantagem desproporcional sobre quem começa aos 40.',
           'Vale considerar o INSS no plano. Para quem contribui pelo teto durante 35+ anos, o INSS pode pagar R$ 4-7 mil/mês na aposentadoria por idade ou tempo de contribuição. Nesse caso, R$ 5.000/mês adicionais via patrimônio próprio podem virar R$ 9-12 mil/mês totais, padrão de vida bem confortável.',
         ],
       },
@@ -67,19 +71,22 @@ const scenarios: Record<string, ScenarioConfig> = {
     faq: [
       {
         q: 'Quanto tempo leva pra juntar R$ 1,5 milhão investindo R$ 1.500/mês?',
-        a: 'A 10% a.a., R$ 1.500/mês acumula R$ 1,5 milhão em aproximadamente 26 anos. A 11% a.a. cai para 24 anos. A 12% a.a. cai para 22 anos. A 8% a.a. sobe para 31 anos. Cada ponto percentual a mais reduz o tempo em ~1,5-2 anos, vale buscar carteira diversificada com retorno acima de 10%.',
+        a: 'Começando do zero, a 10% ao ano R$ 1.500 por mês chegam a R$ 1,5 milhão em cerca de 22 anos e meio. A 11% ao ano, em 21 anos. A 12% ao ano, em 20 anos. A 8% ao ano, em 25 anos e meio. Cada ponto a mais de retorno tira pouco mais de um ano do prazo, e retorno maior costuma vir com mais risco.',
       },
       {
         q: 'Posso descontar o INSS desses R$ 5.000?',
         a: 'Sim, e é recomendado. Se você espera receber R$ 2.500 do INSS, precisa apenas de R$ 2.500 de renda passiva via patrimônio. Isso reduz a meta de R$ 1,5 milhão para R$ 750 mil (R$ 2.500 × 300). Aporte mensal exigido cai pela metade: R$ 750/mês em 25 anos a 10% a.a.',
       },
+      // 10/12/2026: entra a pergunta do autocompletar no lugar de "Onde investir pra
+      // ter retorno de 10% a.a.?", que listava ativos para comprar (a Aportou não
+      // recomenda compra ou venda).
       {
-        q: 'Onde investir pra ter retorno de 10% a.a. no longo prazo?',
-        a: 'Carteira diversificada brasileira: 40% Tesouro IPCA+ (proteção de longo prazo), 20% FIIs (HGLG11, KNRI11, MXRF11 cobrem logística, lajes e papel), 30% ações de dividendos (TAEE11, ITSA4, BBSE3) ou ETF DIVO11, 10% ETF internacional (IVVB11). Histórico mostra retorno médio 10-12% a.a. no longo prazo (15+ anos).',
+        q: 'Quanto investir para ter renda passiva de 5 mil por mês?',
+        a: 'Pela regra dos 4%, cerca de R$ 1,5 milhão em reais de hoje: R$ 5.000 × 12 ÷ 0,04. Sacando 6% ao ano, o ponto de partida da calculadora, a conta cai para R$ 1 milhão, com mais risco de o dinheiro acabar antes. Quem vai receber INSS tira esse valor da renda antes da conta: com R$ 2.500 de INSS, a meta pela regra dos 4% cai para R$ 750 mil.',
       },
       {
         q: 'E se eu já tenho R$ 200 mil acumulados?',
-        a: 'Excelente, isso reduz drasticamente o aporte exigido. R$ 200 mil aplicados a 10% a.a. viram R$ 2,2 milhões em 24 anos sem novos aportes. Combinado com aporte de R$ 1.000/mês, você atinge R$ 1,5 milhão em apenas 18 anos, antecipando a aposentadoria em 8 anos.',
+        a: 'Excelente, isso reduz drasticamente o aporte exigido. R$ 200 mil aplicados a 10% a.a. viram R$ 2,2 milhões em 24 anos sem novos aportes. Somando aporte de R$ 1.000/mês, você chega a R$ 1,5 milhão em cerca de 16 anos, seis a menos que começando do zero com R$ 1.500/mês.',
       },
       {
         q: 'R$ 5.000/mês é o suficiente pra viver bem?',

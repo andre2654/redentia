@@ -37,19 +37,48 @@ import type { GuideDoc } from '~/types/guias'
 export const IMPOSTO_SOBRE_DIVIDENDOS_GUIDE: GuideDoc = {
   slug: 'imposto-sobre-dividendos',
   tag: 'Dividendos',
-  title: 'Imposto sobre dividendos: quem paga, quanto e o que mudou',
-  dek: 'Por décadas o dividendo caía limpo na conta da pessoa física. Isso mudou, mas não para todo mundo: veja onde fica a linha, por que JCP segue outra regra e por que o rendimento de FII é um regime à parte.',
+  title: 'Imposto sobre dividendos 2026 para quem investe na bolsa',
+  dek: 'Para quem recebe dividendos de ações na bolsa, quase nada muda em 2026: os 10% retidos na fonte só aparecem quando a mesma empresa paga mais de R$ 50 mil no mês à mesma pessoa. O JCP tem outra regra, e o rendimento de FII segue isento.',
   description:
-    'Imposto sobre dividendos no Brasil: a regra dos R$ 50 mil por mês, o efeito degrau, por que JCP é tributado diferente, o regime próprio dos FIIs e a tributação mínima das altas rendas. Guia claro e honesto da Aportou.',
+    'Imposto sobre dividendos 2026 para quem investe na bolsa: 10% retidos só acima de R$ 50 mil no mês da mesma empresa, JCP a 17,5% e o FII isento.',
   summary:
-    'A isenção total dos dividendos acabou, mas o novo imposto tem um limite alto que a maioria dos investidores da B3 nunca encosta. Veja onde fica a linha, o que muda em JCP e FII e o que a regra de transição ainda protege.',
+    'Para quem tem ações na bolsa, quase nada muda em 2026: a retenção de 10% só vale acima de R$ 50 mil no mês da mesma empresa. Veja onde fica a linha, o que muda no JCP e por que o FII segue isento.',
   minutes: 10,
   author: 'Equipe Aportou',
   datePublished: '2026-08-26',
-  dateModified: '2026-12-08',
-  updatedLine: 'Atualizado em 8 dez 2026 · 10 min de leitura',
+  dateModified: '2026-12-10',
+  updatedLine: 'Atualizado em 10 dez 2026 · 10 min de leitura',
   updatedShort: 'atualizado em dez 2026',
   sections: [
+    {
+      // a resposta de quem tem ações na bolsa vem primeiro (10/12/2026): o topo do
+      // Google para "imposto sobre dividendos" fala com empresa e contador
+      id: 'resposta-curta',
+      title: 'A resposta curta para quem investe na bolsa',
+      blocks: [
+        {
+          kind: 'p',
+          html: 'Quem recebe dividendos de ações pela corretora quase não sente a regra nova. A Lei 15.270/2025 criou uma retenção de 10% na fonte, mas ela só existe quando <strong>a mesma empresa</strong> paga à mesma pessoa física <strong>mais de R$ 50 mil no mesmo mês</strong>. O resto do que muda cabe em quatro linhas.',
+        },
+        {
+          kind: 'checks',
+          items: [
+            '<strong>Dividendo:</strong> até R$ 50 mil no mês da mesma empresa, nada é retido. Acima disso, a empresa retém 10% sobre o total do mês, e não só sobre o que passou do limite.',
+            '<strong>JCP:</strong> desde 1º de janeiro de 2026 tem 17,5% de IR na fonte sobre qualquer valor, pela Lei Complementar 224/2025. Não há faixa de isenção. Veja a página de <a href="/jcp">juros sobre capital próprio (JCP)</a>.',
+            '<strong>FII:</strong> o rendimento segue isento para a pessoa física quando o fundo tem 100 cotistas ou mais, as cotas são negociadas em bolsa e você tem menos de 10% das cotas (Lei 11.033/2004).',
+            '<strong>A conta é por empresa e por mês.</strong> Dividendos de empresas diferentes não se somam para chegar aos R$ 50 mil.',
+          ],
+        },
+        {
+          kind: 'p',
+          html: 'O que isso quer dizer pelo tamanho da carteira, sem nenhuma indicação do que fazer com ela. <strong>Carteira pequena ou média:</strong> o que cada empresa paga num mês costuma ficar longe de R$ 50 mil, então o dividendo chega sem retenção e só o JCP vem com os 17,5% descontados. <strong>Carteira grande:</strong> a pergunta é se alguma empresa paga mais de R$ 50 mil num só mês. Para ter uma ideia da escala, com um dividendo de R$ 0,50 por ação seriam mais de 100 mil ações da mesma empresa. Quem tem renda total acima de R$ 600 mil no ano também entra na tributação mínima anual, explicada mais abaixo.',
+        },
+        {
+          kind: 'p',
+          html: 'Para ver o líquido de um mês, a <a href="/calculadora/ir-dividendos-jcp">calculadora de IR sobre dividendos e JCP</a> faz a conta com o valor que a empresa pagou. Para comparar quanto cada ação distribui em relação ao preço, use a <a href="/calculadora/dividend-yield">calculadora de dividend yield</a>.',
+        },
+      ],
+    },
     {
       id: 'sec-1',
       title: 'A pergunta que mudou de resposta',
@@ -158,15 +187,15 @@ export const IMPOSTO_SOBRE_DIVIDENDOS_GUIDE: GuideDoc = {
     },
     {
       id: 'sec-5',
-      title: 'FII: um regime separado, que não seguiu as ações',
+      title: 'E os FIIs? Vão ser tributados em 2026?',
       blocks: [
         {
           kind: 'p',
-          html: 'O rendimento mensal distribuído por fundo imobiliário à pessoa física segue com <strong>isenção de imposto de renda</strong>, e essa isenção não foi absorvida pela regra dos dividendos de ações. São regimes separados, escritos em leis diferentes, e é por isso que a resposta muda conforme o ativo.',
+          html: 'Pela regra em vigor, não. O rendimento mensal distribuído por fundo imobiliário à pessoa física segue com <strong>isenção de imposto de renda</strong>, e essa isenção não foi absorvida pela regra dos dividendos de ações. São regimes separados, escritos em leis diferentes, e é por isso que a resposta muda conforme o ativo.',
         },
         {
           kind: 'p',
-          html: 'A isenção não é automática: ela depende de condições do fundo e do cotista. Como referência geral, exige-se que as cotas sejam negociadas em bolsa, que o fundo tenha um número mínimo de cotistas e que o investidor não detenha participação relevante demais no próprio fundo. Fundo que não cumpre as condições não gera rendimento isento.',
+          html: 'A isenção não é automática: ela depende de condições do fundo e do cotista, que estão na Lei 11.033/2004. O fundo precisa ter <strong>100 cotistas ou mais</strong>, as cotas precisam ser <strong>negociadas em bolsa</strong>, e você precisa ter <strong>menos de 10% das cotas</strong> do fundo. Fundo que não cumpre as condições não gera rendimento isento.',
         },
         {
           kind: 'checks',
@@ -239,24 +268,24 @@ export const IMPOSTO_SOBRE_DIVIDENDOS_GUIDE: GuideDoc = {
   faqTitle: 'Perguntas frequentes',
   faq: [
     {
-      q: 'Dividendo paga imposto de renda no Brasil?',
-      a: 'Desde 2026 existe retenção na fonte de 10% sobre lucros e dividendos, mas só quando uma mesma empresa paga a uma mesma pessoa física mais de R$ 50 mil no mesmo mês. Abaixo desse limite não há retenção, o que na prática mantém o dividendo integral para a grande maioria dos investidores pessoa física da bolsa. Confirme a regra vigente, porque legislação tributária muda.',
+      q: 'Dividendo agora paga imposto em 2026?',
+      a: 'Só acima de um limite. Desde janeiro de 2026, a empresa retém 10% na fonte quando paga à mesma pessoa física mais de R$ 50 mil em lucros e dividendos no mesmo mês (Lei 15.270/2025, que incluiu o art. 6º-A na Lei 9.250/1995). Até esse valor não há retenção, e é aí que fica quase todo mundo que recebe dividendos de ações na bolsa.',
     },
     {
       q: 'O imposto de 10% incide só sobre o que passar de R$ 50 mil?',
       a: 'Não. Quando o pagamento do mês ultrapassa o limite, a alíquota incide sobre o valor total distribuído naquele mês, e não apenas sobre o excedente. É o chamado efeito degrau: diferente da tabela progressiva do salário, aqui um valor pouco acima do limite muda a base de cálculo inteira.',
     },
     {
-      q: 'O limite de R$ 50 mil vale para a carteira toda?',
-      a: 'Não. O limite é medido por empresa pagadora e por beneficiário, dentro de cada mês. Dividendos recebidos de companhias diferentes no mesmo mês não se somam para verificar o limite. Só somam os pagamentos feitos pela mesma fonte pagadora ao mesmo CPF no mesmo mês.',
+      q: 'Esse limite de R$ 50 mil é por empresa ou somando tudo?',
+      a: 'Por empresa. O limite é medido por empresa pagadora e por beneficiário, dentro de cada mês. Dividendos recebidos de companhias diferentes no mesmo mês não se somam para verificar o limite. Só somam os pagamentos feitos pela mesma fonte pagadora ao mesmo CPF no mesmo mês.',
     },
     {
-      q: 'Qual a diferença de imposto entre dividendo e JCP?',
-      a: 'Juros sobre capital próprio nunca foi isento: ele sofre retenção na fonte sobre o valor pago, sem o limite mensal que existe no dividendo, e a alíquota passou de 15% para 17,5% a partir de 2026. O dividendo só sofre retenção acima do limite mensal. Por isso o valor anunciado de um provento não é comparável direto entre os dois sem olhar o regime.',
+      q: 'O JCP continua com 15% de imposto?',
+      a: 'Não. Desde 1º de janeiro de 2026 o JCP tem 17,5% de IR na fonte, pela Lei Complementar 224/2025. A retenção vale sobre o valor pago, sem o limite mensal que existe no dividendo. O dividendo só sofre retenção acima de R$ 50 mil no mês da mesma empresa. Por isso o valor anunciado de um provento não é comparável direto entre os dois sem olhar o regime.',
     },
     {
-      q: 'O rendimento de FII passou a ser tributado?',
-      a: 'Não. O rendimento mensal distribuído por fundo imobiliário à pessoa física segue isento, respeitadas as condições legais do fundo, como cotas negociadas em bolsa e número mínimo de cotistas. É um regime separado do dos dividendos de ações. O ganho na venda das cotas continua tributado, e o rendimento isento continua obrigatório na declaração.',
+      q: 'FII vai ser tributado em 2026?',
+      a: 'Pela regra em vigor, o rendimento de FII segue isento para a pessoa física quando o fundo tem 100 cotistas ou mais, as cotas são negociadas em bolsa e o investidor tem menos de 10% das cotas (Lei 11.033/2004). É um regime separado do dos dividendos de ações. O ganho na venda das cotas é tributado, e o rendimento isento continua obrigatório na declaração.',
     },
     {
       q: 'Por que recebi dividendo sem desconto mesmo depois da mudança?',

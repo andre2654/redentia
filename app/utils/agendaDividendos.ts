@@ -179,6 +179,8 @@ export interface CartaoMes {
 }
 
 export interface HubAgenda {
+  /** o dia da leitura dos avisos; null quando os dois feeds caíram */
+  hoje: string | null
   titulo: string
   description: string
   lead: string
@@ -257,12 +259,36 @@ export function pathDoMes(slug: string): string {
   return `${PATH_HUB}/${slug}`
 }
 
+// Revisão de SEO (10/12/2026): o autocompletar do Google pede "agenda de
+// dividendos dezembro 2026" e variantes por mês. O título leva o mês e o ano por
+// extenso e cabe no teto do SERP com o sufixo da marca (serp.ts); o H1 pode ir
+// além, com a promessa da página ("quem paga e quando").
 export function tituloDoMes(nome: string, ano: number): string {
-  return `Agenda de dividendos ${nome} ${ano}`
+  return `Agenda de dividendos de ${nome} de ${ano}`
 }
 
-export function descricaoDoMes(nome: string, ano: number): string {
-  return `Agenda de dividendos de ${nome} de ${ano}: pagamentos de ações, FIIs e BDRs, com valor e data com. Avisos da B3. Não é recomendação.`
+export function h1DoMes(nome: string, ano: number): string {
+  return `${tituloDoMes(nome, ano)}: quem paga e quando`
+}
+
+/** '2026-12-10' → '10/12/2026' */
+export function dataBrAgenda(iso: string): string {
+  const [y, m, d] = iso.split('-')
+  return y && m && d ? `${d}/${m}/${y}` : iso
+}
+
+/**
+ * Sem `conta` (o sitemap e a busca do site, que não leem o feed): a frase geral.
+ * Com `conta` (a página do mês): quantos pagamentos há e o dia da leitura dos
+ * avisos, que é a data do dado (não a do build).
+ */
+export function descricaoDoMes(nome: string, ano: number, conta?: { total: number, hoje: string }): string {
+  if (!conta) {
+    return `Agenda de dividendos de ${nome} de ${ano}: pagamentos de ações, FIIs e BDRs, com valor e data com. Avisos da B3. Não é recomendação.`
+  }
+  const n = new Intl.NumberFormat('pt-BR').format(conta.total)
+  const palavra = conta.total === 1 ? 'pagamento' : 'pagamentos'
+  return `Agenda de dividendos de ${nome} de ${ano}: ${n} ${palavra} de ações, FIIs e BDRs, com valor e data com. Atualizado em ${dataBrAgenda(conta.hoje)}. Não é recomendação.`
 }
 
 function semAcento(s: string): string {
@@ -675,7 +701,7 @@ export function paginaDoMes(fontes: FontesAgenda, alvo: MesAlvo): PaginaMes | nu
     slug: alvo.slug,
     path: pathDoMes(alvo.slug),
     titulo: tituloDoMes(alvo.nome, alvo.ano),
-    description: descricaoDoMes(alvo.nome, alvo.ano),
+    description: descricaoDoMes(alvo.nome, alvo.ano, { total, hoje: fontes.hoje }),
     nome: alvo.nome,
     nomeTitulo: alvo.nomeTitulo,
     ano: alvo.ano,
@@ -748,6 +774,7 @@ export function hubDeAgenda(fontes: FontesAgenda | null): HubAgenda {
         fiis: dias.reduce((n, d) => n + d.eventos.filter((e) => e.classe === 'fii').length, 0),
       }))
   return {
+    hoje: fontes?.hoje ?? null,
     titulo: TITULO_HUB,
     description: DESC_HUB,
     lead: 'A agenda de dividendos lista, mês a mês, os proventos com data de pagamento naquele mês: ações, FIIs e BDRs, com o valor do aviso, a data com e a data de pagamento.',
@@ -757,6 +784,31 @@ export function hubDeAgenda(fontes: FontesAgenda | null): HubAgenda {
     meses,
     faq: FAQ_HUB,
   }
+}
+
+/**
+ * O mês corrente e o seguinte, quando têm página (revisão de SEO, 10/12/2026):
+ * o hub aponta para os dois com a âncora "Agenda de dividendos de janeiro de
+ * 2027". Mês sem lista publicável não ganha link (a página seria 404).
+ */
+export function mesesDeAgora(hub: HubAgenda): { to: string, rotulo: string, apoio: string }[] {
+  if (!hub.hoje) return []
+  const [ano, mes] = hub.hoje.split('-').map(Number)
+  if (!ano || !mes) return []
+  const fmt = new Intl.NumberFormat('pt-BR')
+  const out: { to: string, rotulo: string, apoio: string }[] = []
+  for (const [i, quando] of ['Este mês', 'Próximo mês'].entries()) {
+    const m0 = mes - 1 + i
+    const meta = MESES[m0 % 12]
+    const alvo = meta ? parseMesAgenda(`${meta.slug}-${ano + Math.floor(m0 / 12)}`) : null
+    const cartao = alvo ? hub.meses.find((c) => c.slug === alvo.slug) : undefined
+    if (!alvo || !cartao) continue
+    const apoio = cartao.total != null
+      ? `${quando} · ${fmt.format(cartao.total)} ${cartao.total === 1 ? 'pagamento' : 'pagamentos'}`
+      : quando
+    out.push({ to: cartao.path, rotulo: tituloDoMes(alvo.nome, alvo.ano), apoio })
+  }
+  return out
 }
 
 function entradaDoSlug(slug: string): EntradaAgenda {

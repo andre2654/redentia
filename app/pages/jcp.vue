@@ -74,7 +74,7 @@ usePageSeo({
     <CalcBand tone="white" title="A diferença para o dividendo.">
       <div class="jcp__prose">
         <p>
-          Dividendo e JCP não seguem a mesma retenção. O texto abaixo é a redação já publicada no site, com os links para o Planalto.
+          Dividendo e JCP não seguem a mesma retenção. O texto abaixo é a redação já publicada no site, com os links para o Planalto. O <NuxtLink to="/guias/imposto-sobre-dividendos">guia de imposto sobre dividendos em 2026</NuxtLink> explica a regra para quem investe na bolsa.
         </p>
         <!-- eslint-disable-next-line vue/no-v-html -->
         <p v-html="REGRA_DIVIDENDO" />
@@ -87,6 +87,7 @@ usePageSeo({
         <!-- eslint-disable-next-line vue/no-v-html -->
         <p v-html="REGRA_JCP" />
         <p>
+          A <NuxtLink to="/calculadora/ir-dividendos-jcp">calculadora de IR sobre dividendos e JCP</NuxtLink> mostra o líquido de um mês com essa retenção, e a <NuxtLink to="/calculadora/dividend-yield">calculadora de dividend yield</NuxtLink> mostra quanto uma ação distribuiu em relação ao preço.
           A <NuxtLink to="/calculadora/imposto-renda">calculadora de imposto de renda</NuxtLink> descreve a mesma retenção. Ela não calcula um líquido por investidor e não projeta resultado.
         </p>
       </div>

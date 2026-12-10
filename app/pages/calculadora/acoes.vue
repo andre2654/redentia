@@ -276,7 +276,7 @@ definePageMeta({ azul: true })
         </template>
         <div class="sa__prose">
           <!-- 1º parágrafo = lead de SEO que saiu do hero compacto (verbatim) -->
-          <p>Este simulador mostra quanto você teria ganhado investindo em qualquer ação da B3 usando <strong>dados históricos reais</strong>, incluindo dividendos e JCP reinvestidos. Escolhe ticker(s), valor inicial, aporte mensal e período. O histórico de preços e proventos começa em abril de 2021: um período mais longo começa nessa data.</p>
+          <p>Este simulador mostra quanto você teria ganhado investindo em qualquer ação da B3 usando <strong>dados históricos reais</strong>, incluindo dividendos e JCP reinvestidos. Escolhe ticker(s), valor inicial, aporte mensal e período. O histórico de preços e proventos começa em abril de 2021: um período mais longo começa nessa data. O resultado também mostra quanto essas ações pagaram por mês: a média mensal de proventos recebidos no período e nos últimos 12 meses.</p>
           <p>Nosso simulador usa dados históricos reais da Bolsa de Valores brasileira (B3) para mostrar exatamente quanto você teria ganho (ou perdido) investindo em ações específicas. Diferente de calculadoras genéricas que usam taxas fixas, aqui você vê o resultado real, com todas as oscilações do mercado.</p>
           <p>O simulador considera preços históricos de fechamento, dividendos pagos, juros sobre capital próprio (JCP) e permite reinvestimento automático de proventos - exatamente como acontece na realidade com muitos investidores.</p>
         </div>
