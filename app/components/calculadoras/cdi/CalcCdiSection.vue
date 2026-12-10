@@ -208,7 +208,7 @@ const fonteCdi = computed(() => {
           <input id="cdi-percentual" v-model="percentualTxt" class="nu-campo cdi__curto" inputmode="decimal" autocomplete="off" :aria-invalid="!(percentual >= 0)">
           <p class="cdi__porque">100 é o CDI inteiro. 110 é 110% do CDI.</p>
         </div>
-        <div class="cdi__campo">
+        <div class="cdi__campo cdi__campo--inteiro">
           <span id="cdi-titulo" class="cdi__rotulo">Título</span>
           <NuTrilho v-model="titulo" :opcoes="opcoesTitulo" aria-labelledby="cdi-titulo" />
           <p class="cdi__porque">
@@ -261,7 +261,7 @@ const fonteCdi = computed(() => {
         solto class="cdi__evolucao"
         titulo="Quanto você teria se resgatasse antes"
         :apoio="`O resgate em cada ${meses <= 24 ? 'mês' : 'ano'}, com o IR de cada aplicação pela idade dela naquele dia.`"
-        :colunas="colunasEvolucao" :linhas="linhasEvolucao" :forte="4"
+        :colunas="colunasEvolucao" :linhas="linhasEvolucao" :forte="4" :visiveis="12"
       />
       <p class="cdi__nota">
         O % do CDI vai sobre o CDI de cada dia útil, na base de 252, e o prazo conta em dias corridos sobre 365.
@@ -276,6 +276,8 @@ const fonteCdi = computed(() => {
 .cdi__campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; margin: 0; }
 .cdi__campo { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .cdi__campo--estreito { max-width: 420px; }
+/* o trilho do título não cabe em meia coluna ao lado da conta: ocupa a linha */
+.cdi__campo--inteiro { grid-column: 1 / -1; }
 .cdi__rotulo { color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); line-height: 1.3; }
 .cdi__porque { margin: 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.45; }
 .cdi__linha { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
