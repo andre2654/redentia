@@ -50,6 +50,7 @@ const CALCULADORAS: Omit<PaginaDaBusca, 'id' | 'grupo'>[] = [
   { titulo: 'Imposto de renda', sub: 'O imposto sobre ações e FIIs', href: '/calculadora/imposto-renda', icone: 'imposto', kw: 'ir darf' },
   { titulo: 'CDB, LCI e LCA', sub: 'Quanto rende a renda fixa do banco, líquido', href: '/calculadora/cdb', icone: 'juros', kw: 'renda fixa cdi rendimento poupanca isento' },
   { titulo: 'CDI', sub: 'Quanto rende um % do CDI com aporte mensal', href: '/calculadora/cdi', icone: 'juros', kw: 'cdi rendimento aporte mensal renda fixa 100% do cdi selic' },
+  { titulo: 'Selic', sub: 'Quanto rende o Tesouro Selic com aporte mensal', href: '/calculadora/selic', icone: 'juros', kw: 'selic tesouro selic rendimento aporte mensal custodia poupanca' },
   { titulo: 'IR de dividendos e JCP', sub: 'O imposto sobre proventos', href: '/calculadora/ir-dividendos-jcp', icone: 'imposto', kw: 'imposto juros sobre capital proprio' },
 ]
 
