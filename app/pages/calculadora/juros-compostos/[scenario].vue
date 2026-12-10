@@ -6,7 +6,7 @@
 // Visual Nu (hero creme + calculadora do design pré-preenchida via seed,
 // sem redirect de query como no app antigo). Path antigo mantido (URL equity).
 
-interface ScenarioFaq { q: string; a: string }
+interface ScenarioFaq { q: string; a: string; link?: { texto: string; to: string } }
 interface ScenarioBadge { label: string; color?: string }
 interface ScenarioBlock { h3: string; paragraphs: string[] }
 interface ScenarioConfig {
@@ -30,39 +30,48 @@ const baseBadges: ScenarioBadge[] = [
   { label: 'Link compartilhável' },
 ]
 
+// 10/12/2026: os números conferidos contra a função da calculadora
+// (utils/juros-compostos.ts; tests/juros-compostos.test.ts confere cada um).
+// Estavam errados: o R$ 500/mês em 20 e 30 anos (R$ 410 mil e R$ 1,12 milhão),
+// o R$ 1.000/mês em 20 e 30 anos (R$ 820 mil e R$ 2,24 milhões), os aportes para
+// R$ 1 milhão (R$ 1.300 em 20 anos não chega lá; R$ 11.500 a 12% em 5 anos) e
+// para R$ 100 mil (R$ 1.280 em 5 anos não chega lá). Saíram as carteiras
+// sugeridas, os tickers, a "regra dos 4%" e as taxas atribuídas a produto
+// (regra do dono: nada de recomendação nem número sem fonte). A taxa de 10,5%
+// ao ano é um exemplo, dito assim no texto.
 const scenarios: Record<string, ScenarioConfig> = {
   '500-reais-por-mes': {
     h1: 'Quanto Rende R$ 500 por Mês em Juros Compostos?',
     title: 'Quanto Rende R$ 500 por Mês em 20 Anos?',
-    metaDescription: 'Investindo R$ 500/mês a 10,5% a.a. você acumula R$ 410 mil em 20 anos e R$ 1,12 milhão em 30 anos. Calcule grátis.',
+    metaDescription: 'R$ 500 por mês a 10,5% ao ano viram R$ 380.976 em 20 anos e R$ 1,14 milhão em 30 anos. Veja a tabela ano a ano e simule com a sua taxa.',
     answerFirst:
-      'Investindo R$ 500 por mês a 10,5% ao ano (média histórica do CDI), você acumula aproximadamente R$ 410 mil em 20 anos, sendo R$ 120 mil de aportes e R$ 290 mil só de juros. Em 30 anos, sobe para R$ 1,12 milhão. A fórmula é M = P × [((1+i)ⁿ - 1) / i], onde P é o aporte, i a taxa mensal e n os meses. Esta página simula exatamente esse cenário com gráfico mês a mês.',
-    preview: 'R$ 500/mês a 10,5% rende R$ 410 mil em 20 anos.',
+      'R$ 500 por mês a 10,5% ao ano viram R$ 380.976 em 20 anos: R$ 120.000 investidos e R$ 260.976 de juros. Em 30 anos, R$ 1.136.577. A taxa é um exemplo; troque pela sua na conta abaixo.',
+    preview: 'R$ 500/mês a 10,5% ao ano viram R$ 380.976 em 20 anos.',
     badges: baseBadges,
     inputs: { initial: 0, monthly: 500, rate: 10.5, years: 20 },
-    eduH2: 'Investir R$ 500 por mês: análise completa',
+    eduH2: 'Investir R$ 500 por mês: a conta em cada prazo',
     eduBlocks: [
       {
-        h3: 'Por que R$ 500 por mês é o aporte mais simulado do Brasil',
+        h3: 'O que acontece com R$ 500 por mês em 5, 10, 20 e 30 anos',
         paragraphs: [
-          'R$ 500/mês é o ponto de equilíbrio onde alguém com salário entre R$ 3 mil e R$ 6 mil consegue investir sem comprometer o orçamento. Equivale a 10-15% da renda, faixa recomendada pela regra 50/30/20 de finanças pessoais. Por isso é o cenário mais procurado em buscas como "quanto rende 500 reais por mês" ou "investir 500 reais".',
-          'A 10,5% ao ano (próximo da Selic atual e do CDI), o resultado em prazos diferentes mostra o efeito exponencial dos juros compostos: R$ 38 mil em 5 anos, R$ 102 mil em 10 anos, R$ 410 mil em 20 anos e R$ 1,12 milhão em 30 anos. Note como triplicar o tempo (de 10 para 30 anos) multiplica o resultado por mais de 10x.',
+          'A 10,5% ao ano, com o aporte no fim de cada mês: R$ 38.745 em 5 anos, R$ 102.576 em 10 anos, R$ 380.976 em 20 anos e R$ 1.136.577 em 30 anos. Do 10º ao 30º ano o prazo triplica e o valor final fica 11 vezes maior.',
+          'É o efeito dos juros compostos: os juros de cada mês entram no saldo e passam a render junto. Em 5 anos os juros são 23% do total; em 30 anos, 84%.',
         ],
       },
       {
-        h3: 'Onde investir R$ 500 por mês com 10,5% líquido',
+        h3: 'Como a taxa e o prazo mudam o resultado',
         paragraphs: [
-          'Para alcançar essa rentabilidade média, considere uma carteira diversificada: 50% em Tesouro Selic ou CDB de bancos médios (rende ~CDI), 25% em Tesouro IPCA+ (proteção de longo prazo), 15% em fundos imobiliários (FIIs) e 10% em ações de dividendos. Aportes automáticos via débito programado garantem disciplina e aproveitam o efeito custo médio.',
-          'Lembre que R$ 500/mês investidos durante 30 anos dá R$ 180 mil em aportes, mas R$ 1,12 milhão de patrimônio. O que faz a diferença não é o valor do aporte, é o tempo. Quem começa aos 25 e investe R$ 500/mês até os 65 acumula 3x mais que quem começa aos 35 com o mesmo aporte.',
+          'A taxa de 10,5% ao ano é só um exemplo. Na calculadora acima você informa a taxa da aplicação que quer simular, ao ano ou ao mês, e o prazo, em anos ou meses. O resultado é bruto, antes do imposto de renda.',
+          'Em Ajustes, a inflação mostra quanto o total vale em dinheiro de hoje, e a correção do aporte sobe os R$ 500 pela inflação uma vez por ano.',
         ],
       },
     ],
     faq: [
-      { q: 'Quanto rende R$ 500 por mês em 5 anos?', a: 'A 10,5% ao ano, R$ 500/mês durante 5 anos viram aproximadamente R$ 38.700, sendo R$ 30 mil de aportes e R$ 8.700 de juros. Em 5 anos os juros compostos ainda são modestos (multiplicador 1,29x), o efeito acelera depois dos 10 anos.' },
-      { q: 'Quanto rende R$ 500 por mês em 10 anos?', a: 'A 10,5% ao ano, R$ 500/mês durante 10 anos rendem R$ 102 mil, sendo R$ 60 mil em aportes e R$ 42 mil em juros. Aqui já se vê o efeito bola de neve, os juros equivalem a 70% dos aportes.' },
-      { q: 'Quanto rende R$ 500 por mês em 20 anos?', a: 'A 10,5% ao ano, R$ 500/mês durante 20 anos rendem aproximadamente R$ 410 mil. Os juros (R$ 290 mil) já superam os aportes (R$ 120 mil) em mais de 2x, o que é a marca do efeito composto bem desenvolvido.' },
-      { q: 'Quanto rende R$ 500 por mês em 30 anos?', a: 'A 10,5% ao ano, R$ 500/mês durante 30 anos rendem aproximadamente R$ 1,12 milhão. Os aportes totais são R$ 180 mil, ou seja, mais de R$ 940 mil vieram só de juros sobre juros, exemplo perfeito do crescimento exponencial.' },
-      { q: 'É melhor R$ 500/mês ou R$ 6 mil de uma vez por ano?', a: 'Mensal rende mais. Embora o total anual seja igual, R$ 500/mês começa rendendo desde janeiro, enquanto R$ 6 mil em dezembro perde 11 meses de juros. Em 20 anos a 10,5% a.a., a diferença chega a 5-7% no patrimônio final.' },
+      { q: 'Quanto rende R$ 500 por mês em 5 anos?', a: 'A 10,5% ao ano, R$ 500 por mês durante 5 anos viram R$ 38.745: R$ 30.000 investidos e R$ 8.745 de juros. Em prazo curto, a maior parte do total ainda é o que você guardou.' },
+      { q: 'Quanto rende R$ 500 por mês em 10 anos?', a: 'A 10,5% ao ano, R$ 500 por mês durante 10 anos viram R$ 102.576: R$ 60.000 investidos e R$ 42.576 de juros. Os juros já somam 71% do que foi investido.' },
+      { q: 'Quanto rende R$ 500 por mês em 20 anos?', a: 'A 10,5% ao ano, R$ 500 por mês durante 20 anos viram R$ 380.976: R$ 120.000 investidos e R$ 260.976 de juros, mais que o dobro do que foi guardado.' },
+      { q: 'Quanto rende R$ 500 por mês em 30 anos?', a: 'A 10,5% ao ano, R$ 500 por mês durante 30 anos viram R$ 1.136.577: R$ 180.000 investidos e R$ 956.577 de juros sobre juros.' },
+      { q: 'É melhor R$ 500 por mês ou R$ 6 mil de uma vez por ano?', a: 'Com a mesma taxa, o mensal termina com mais, porque cada parcela começa a render antes. Comparando R$ 500 no fim de cada mês com R$ 6.000 no fim de cada ano, a 10,5% ao ano por 20 anos, o mensal chega a R$ 380.976 e o anual a R$ 363.785: 4,7% a mais.' },
     ],
     related: ['1000-reais-por-mes', 'aposentar-com-1-milhao', '100-mil-em-5-anos'],
   },
@@ -70,35 +79,35 @@ const scenarios: Record<string, ScenarioConfig> = {
   '1000-reais-por-mes': {
     h1: 'Quanto Rende R$ 1.000 por Mês em Juros Compostos?',
     title: 'Quanto Rende R$ 1.000 por Mês em 20 Anos?',
-    metaDescription: 'Investindo R$ 1.000/mês a 10,5% a.a. você acumula R$ 820 mil em 20 anos e R$ 2,24 milhões em 30 anos. Calcule grátis.',
+    metaDescription: 'R$ 1.000 por mês a 10,5% ao ano viram R$ 761.953 em 20 anos e R$ 2,27 milhões em 30 anos. Veja a tabela ano a ano e simule com a sua taxa.',
     answerFirst:
-      'Investindo R$ 1.000 por mês a 10,5% ao ano, você acumula aproximadamente R$ 820 mil em 20 anos, sendo R$ 240 mil de aportes e R$ 580 mil só de juros. Em 30 anos, sobe para R$ 2,24 milhões, suficiente para uma renda passiva de R$ 9 mil/mês pela regra dos 4%. A fórmula é M = P × [((1+i)ⁿ - 1) / i], com P = aporte, i = taxa mensal, n = meses. Simulação completa abaixo com gráfico interativo.',
-    preview: 'R$ 1.000/mês a 10,5% rende R$ 820 mil em 20 anos.',
+      'R$ 1.000 por mês a 10,5% ao ano viram R$ 761.953 em 20 anos: R$ 240.000 investidos e R$ 521.953 de juros. Em 30 anos, R$ 2.273.154. A taxa é um exemplo; troque pela sua na conta abaixo.',
+    preview: 'R$ 1.000/mês a 10,5% ao ano viram R$ 761.953 em 20 anos.',
     badges: baseBadges,
     inputs: { initial: 0, monthly: 1000, rate: 10.5, years: 20 },
-    eduH2: 'Investir R$ 1.000 por mês: o caminho da independência financeira',
+    eduH2: 'Investir R$ 1.000 por mês: a conta em cada prazo',
     eduBlocks: [
       {
-        h3: 'R$ 1.000 por mês: o aporte que muda o jogo',
+        h3: 'R$ 1.000 por mês em 10, 20 e 30 anos',
         paragraphs: [
-          'R$ 1.000/mês é o aporte que separa "investir por hábito" de "construir patrimônio relevante". Para quem ganha entre R$ 5 mil e R$ 10 mil, equivale a 10-20% da renda, dentro da faixa recomendada pela regra 50/30/20. Em 20 anos a 10,5% a.a., R$ 1.000/mês entrega R$ 820 mil, suficiente para complementar aposentadoria com R$ 3.300/mês de renda passiva pela regra dos 4%.',
-          'O salto entre R$ 500 e R$ 1.000/mês é mais que o dobro no resultado final, é exatamente o dobro porque o cálculo é linear no aporte. Mas o impacto psicológico é maior: dobra a velocidade até qualquer meta, divide pela metade o tempo até R$ 1 milhão.',
+          'A 10,5% ao ano, com o aporte no fim de cada mês: R$ 205.152 em 10 anos, R$ 761.953 em 20 anos e R$ 2.273.154 em 30 anos. Em 20 anos, os juros são 68,5% do total.',
+          'O resultado é exatamente o dobro do de R$ 500 por mês, porque a conta é proporcional ao aporte. O que muda a curva é o prazo: de 20 para 30 anos, o valor final quase triplica.',
         ],
       },
       {
-        h3: 'Como organizar a carteira para R$ 1.000/mês',
+        h3: 'Em quanto tempo R$ 1.000 por mês chegam a R$ 1 milhão',
         paragraphs: [
-          'Com R$ 1.000/mês cabe diversificação real, sem comprar fração ridícula de cada classe. Sugestão: R$ 400 em Tesouro IPCA+ ou CDB acima de 110% CDI, R$ 300 em FIIs (HGLG11, KNRI11, MXRF11 cobrem logística, lajes corporativas e papel), R$ 200 em ações pagadoras de dividendos (TAEE11, ITSA4) ou ETF dividendos (DIVO11) e R$ 100 em ETF amplo (BOVA11 ou IVVB11) para exposição internacional.',
-          'Se você reinvestir todos os dividendos e proventos (em vez de gastar), o retorno efetivo sobe para 11-12% a.a. e o patrimônio em 20 anos chega a R$ 950 mil. Pequenas decisões de gestão fazem diferença gigante no longo prazo, e o reinvestimento é a mais barata e poderosa delas.',
+          'A 10,5% ao ano, R$ 1.000 por mês passam de R$ 1 milhão no 269º mês, com 22 anos e 5 meses. A 12% ao ano, no 249º mês, com 20 anos e 9 meses.',
+          'Para chegar a R$ 1 milhão em 20 anos a 10,5% ao ano, o aporte precisa ser de R$ 1.313 por mês. A taxa é um exemplo: na calculadora acima você usa a sua, e o resultado é bruto, antes do imposto de renda.',
         ],
       },
     ],
     faq: [
-      { q: 'Quanto rende R$ 1.000 por mês em 10 anos?', a: 'A 10,5% ao ano, R$ 1.000/mês durante 10 anos rendem aproximadamente R$ 205 mil, sendo R$ 120 mil em aportes e R$ 85 mil em juros. Já é um valor que dá entrada em imóvel ou compõe reserva substancial.' },
-      { q: 'Quanto rende R$ 1.000 por mês em 20 anos?', a: 'A 10,5% ao ano, R$ 1.000/mês durante 20 anos rendem aproximadamente R$ 820 mil. Os juros sozinhos (R$ 580 mil) representam 71% do patrimônio final, demonstração clara do efeito composto.' },
-      { q: 'R$ 1.000 por mês dá pra aposentar?', a: 'Em 30 anos a 10,5% a.a., R$ 1.000/mês acumula R$ 2,24 milhões. Pela regra dos 4%, isso gera R$ 7.500/mês de renda passiva, equivalente a aposentadoria classe média confortável. Combinado com INSS, vira R$ 9-12 mil/mês.' },
-      { q: 'Em quantos anos R$ 1.000 por mês vira R$ 1 milhão?', a: 'A 10,5% ao ano, R$ 1.000/mês atinge R$ 1 milhão em aproximadamente 22 anos. Aumentando a taxa para 12% a.a. (carteira mais agressiva), cai para 20 anos. Aumentando o aporte para R$ 1.300/mês a 10,5%, atinge em 20 anos.' },
-      { q: 'É melhor R$ 1.000/mês ou R$ 12 mil no fim do ano?', a: 'Mensal sempre rende mais. R$ 1.000 em janeiro tem 11 meses a mais de juros que R$ 12 mil em dezembro. Em 20 anos, a diferença chega a 6-8% (cerca de R$ 50-65 mil) só pela ordem dos aportes, com mesmo total investido.' },
+      { q: 'Quanto rende R$ 1.000 por mês em 10 anos?', a: 'A 10,5% ao ano, R$ 1.000 por mês durante 10 anos viram R$ 205.152: R$ 120.000 investidos e R$ 85.152 de juros.' },
+      { q: 'Quanto rende R$ 1.000 por mês em 20 anos?', a: 'A 10,5% ao ano, R$ 1.000 por mês durante 20 anos viram R$ 761.953: R$ 240.000 investidos e R$ 521.953 de juros, 68,5% do total.' },
+      { q: 'Quanto rende R$ 1.000 por mês em 30 anos?', a: 'A 10,5% ao ano, R$ 1.000 por mês durante 30 anos viram R$ 2.273.154: R$ 360.000 investidos e R$ 1.913.154 de juros. Para saber quanto juntar para parar de trabalhar, use a calculadora de aposentadoria.', link: { texto: 'calculadora de aposentadoria', to: '/calculadora/aposentadoria' } },
+      { q: 'Em quantos anos R$ 1.000 por mês vira R$ 1 milhão?', a: 'A 10,5% ao ano, em 22 anos e 5 meses (269 meses). A 12% ao ano, em 20 anos e 9 meses (249 meses). Para chegar em 20 anos a 10,5% ao ano, o aporte precisa ser de R$ 1.313 por mês.' },
+      { q: 'É melhor R$ 1.000 por mês ou R$ 12 mil no fim do ano?', a: 'Com a mesma taxa, o mensal termina com mais, porque cada parcela começa a render antes. A 10,5% ao ano por 20 anos, R$ 1.000 no fim de cada mês chegam a R$ 761.953 e R$ 12.000 no fim de cada ano a R$ 727.570: R$ 34.383 a mais, ou 4,7%.' },
     ],
     related: ['500-reais-por-mes', 'aposentar-com-1-milhao', 'dobrar-dinheiro-regra-72'],
   },
@@ -106,35 +115,35 @@ const scenarios: Record<string, ScenarioConfig> = {
   'aposentar-com-1-milhao': {
     h1: 'Como Juntar R$ 1 Milhão Investindo por Mês',
     title: 'Como Juntar R$ 1 Milhão Investindo Mensalmente',
-    metaDescription: 'Para juntar R$ 1 milhão em 20 anos a 10,5% a.a. invista R$ 1.300/mês. Em 30 anos cai para R$ 450/mês. Simule grátis.',
+    metaDescription: 'Para juntar R$ 1 milhão em 20 anos a 10,5% ao ano, são R$ 1.313 por mês. Em 30 anos, R$ 440 por mês. Veja o aporte de cada prazo e simule.',
     answerFirst:
-      'Para acumular R$ 1 milhão em 20 anos a 10,5% ao ano, você precisa investir R$ 1.300 por mês. Em 30 anos, o aporte cai para R$ 450/mês, diferença gigante por causa do efeito composto. Em 10 anos, exige R$ 4.825/mês. Esta página simula exatamente o cenário de 20 anos, mas você pode ajustar o prazo direto na calculadora abaixo. Cada década adicionada divide o aporte exigido em quase 50%.',
-    preview: 'R$ 1 milhão em 20 anos exige R$ 1.300/mês a 10,5%.',
+      'Para juntar R$ 1 milhão em 20 anos a 10,5% ao ano, você precisa de R$ 1.313 por mês. Em 30 anos, R$ 440 por mês; em 10 anos, R$ 4.875. A taxa é um exemplo; ajuste a taxa e o prazo na conta abaixo.',
+    preview: 'R$ 1 milhão em 20 anos pede R$ 1.313/mês a 10,5% ao ano.',
     badges: baseBadges,
-    inputs: { initial: 0, monthly: 1300, rate: 10.5, years: 20 },
-    eduH2: 'Construir R$ 1 milhão: aporte vs prazo',
+    inputs: { initial: 0, monthly: 1313, rate: 10.5, years: 20 },
+    eduH2: 'Juntar R$ 1 milhão: aporte e prazo',
     eduBlocks: [
       {
-        h3: 'O efeito do prazo na meta de R$ 1 milhão',
+        h3: 'O aporte mensal para R$ 1 milhão em cada prazo',
         paragraphs: [
-          'R$ 1 milhão é a meta psicológica mais comum no Brasil porque marca o limiar entre "investidor amador" e "patrimônio relevante". O insight crítico: quanto mais cedo você começar, menor o aporte. Em 10 anos, exige R$ 4.825/mês. Em 15 anos, R$ 2.404/mês. Em 20 anos, R$ 1.300/mês. Em 25 anos, R$ 745/mês. Em 30 anos, apenas R$ 450/mês. Cada década reduz o aporte em ~50%.',
-          'Esse comportamento exponencial vem dos juros compostos. Quanto mais tempo o dinheiro fica investido, mais os juros geram juros, e menor é a parte do patrimônio que precisa vir do seu bolso. No cenário de 30 anos, dos R$ 1 milhão acumulados, R$ 162 mil são aportes (16%) e R$ 838 mil são juros (84%).',
+          'A 10,5% ao ano, com o aporte no fim de cada mês: R$ 12.905 por mês em 5 anos, R$ 4.875 em 10 anos, R$ 2.407 em 15 anos, R$ 1.313 em 20 anos, R$ 751 em 25 anos e R$ 440 em 30 anos.',
+          'Quanto mais longo o prazo, maior a parte que vem dos juros. Em 10 anos, os juros são 41,5% do milhão; em 20 anos, 68,5%; em 30 anos, 84%: R$ 158.400 investidos e R$ 841.788 de juros.',
         ],
       },
       {
-        h3: 'Estratégia prática para R$ 1.300 por mês',
+        h3: 'Como usar a conta para a sua meta',
         paragraphs: [
-          'Com aporte de R$ 1.300/mês, dá para montar carteira realmente diversificada. Sugestão de alocação: R$ 500 em renda fixa (Tesouro IPCA+, CDB de bancos médios), R$ 400 em FIIs com 5-7 papéis para diversificar setor, R$ 300 em ações de dividendos ou ETF DIVO11, R$ 100 em ETF internacional (IVVB11 ou WRLD11). Aportes automáticos via débito programado eliminam a fricção mental.',
-          'Aumente o aporte sempre que receber promoção ou aumento. Se sua renda subir 10%, sobe o aporte 10% também, mantém padrão de vida estável e antecipa a meta em anos. Quem nunca aumenta o aporte abre mão do principal acelerador da independência financeira.',
+          'A taxa de 10,5% ao ano é um exemplo. Troque pela taxa que você quer simular e veja o resultado na hora. O valor é bruto, antes do imposto de renda, e em reais de daqui a 20 anos: em Ajustes, a inflação mostra quanto ele vale em dinheiro de hoje.',
+          'Para começar pela meta e chegar ao aporte, use a calculadora de quanto investir por mês. Para pensar na aposentadoria inteira, a calculadora de aposentadoria.',
         ],
       },
     ],
     faq: [
-      { q: 'Quanto preciso investir por mês para juntar R$ 1 milhão em 10 anos?', a: 'Em 10 anos a 10,5% a.a., você precisa investir aproximadamente R$ 4.825 por mês. Total de aportes: R$ 579 mil. Total de juros: R$ 421 mil. É um aporte alto, viável apenas para quem ganha R$ 18-25 mil/mês ou usa renda extra (sócio em negócio, side hustles).' },
-      { q: 'Quanto preciso investir por mês para juntar R$ 1 milhão em 20 anos?', a: 'Em 20 anos a 10,5% a.a., R$ 1.300/mês é suficiente. Total de aportes: R$ 312 mil. Total de juros: R$ 688 mil. Os juros já representam 69% do patrimônio final, comprovando o poder do tempo.' },
-      { q: 'Quanto preciso investir por mês para juntar R$ 1 milhão em 30 anos?', a: 'Em 30 anos a 10,5% a.a., apenas R$ 450/mês. Total de aportes: R$ 162 mil. Total de juros: R$ 838 mil. Praticamente todo o patrimônio vem de juros sobre juros, é o cenário mais "barato" matematicamente, exige só começar cedo.' },
-      { q: 'Tem como juntar R$ 1 milhão em 5 anos?', a: 'Tem, mas exige aporte alto: aproximadamente R$ 12.880/mês a 10,5% a.a. ou R$ 11.500/mês a 12% a.a. Geralmente só viável com herança, venda de empresa, bônus extraordinário ou casal de alta renda combinando esforço. Para a maioria, esticar o prazo é mais realista.' },
-      { q: 'R$ 1 milhão dá pra viver de renda hoje?', a: 'Pela regra dos 4%, R$ 1 milhão gera R$ 3.333/mês de renda passiva sustentável. Equivale a aposentadoria modesta (Lean FIRE no Brasil). Para Fat FIRE com R$ 10 mil/mês, você precisa de R$ 3 milhões. R$ 1 milhão é ótimo complemento ao INSS, não substituto integral da renda atual.' },
+      { q: 'Quanto preciso investir por mês para juntar R$ 1 milhão em 10 anos?', a: 'A 10,5% ao ano, R$ 4.875 por mês. São R$ 585.000 investidos e R$ 415.118 de juros.' },
+      { q: 'Quanto preciso investir por mês para juntar R$ 1 milhão em 20 anos?', a: 'A 10,5% ao ano, R$ 1.313 por mês. São R$ 315.120 investidos e R$ 685.324 de juros, 68,5% do total.' },
+      { q: 'Quanto preciso investir por mês para juntar R$ 1 milhão em 30 anos?', a: 'A 10,5% ao ano, R$ 440 por mês. São R$ 158.400 investidos e R$ 841.788 de juros, 84% do total.' },
+      { q: 'Tem como juntar R$ 1 milhão em 5 anos?', a: 'A conta fecha com R$ 12.905 por mês a 10,5% ao ano, ou R$ 12.447 por mês a 12% ao ano. Em 5 anos, mais de três quartos do milhão são o que você guarda; os juros pesam pouco em prazo curto.' },
+      { q: 'Como saber quanto investir por mês para a minha meta?', a: 'Use a calculadora de quanto investir por mês: você informa a meta, o prazo e a taxa, e ela mostra o aporte. Nesta página, mude o aporte e o prazo até o valor final chegar à meta.', link: { texto: 'calculadora de quanto investir por mês', to: '/calculadora/quanto-investir' } },
     ],
     related: ['1000-reais-por-mes', '500-reais-por-mes', '100-mil-em-5-anos'],
   },
@@ -142,35 +151,35 @@ const scenarios: Record<string, ScenarioConfig> = {
   '100-mil-em-5-anos': {
     h1: 'Como Juntar R$ 100 Mil em 5 Anos?',
     title: 'Como Juntar R$ 100 Mil em 5 Anos Investindo',
-    metaDescription: 'Para juntar R$ 100 mil em 5 anos a 10,5% a.a. invista R$ 1.280/mês. Ideal para entrada de imóvel ou meta de curto prazo.',
+    metaDescription: 'Para juntar R$ 100 mil em 5 anos a 10,5% ao ano, são R$ 1.291 por mês: R$ 77.460 investidos e R$ 22.580 de juros. Simule com a sua taxa.',
     answerFirst:
-      'Para juntar R$ 100 mil em 5 anos a 10,5% ao ano, você precisa investir aproximadamente R$ 1.280 por mês. Total de aportes: R$ 76.800. Total de juros: R$ 23.200. Em metas de curto prazo (até 5 anos), os juros têm peso menor (23% do patrimônio final) e o que mais importa é a disciplina nos aportes. Esta calculadora simula exatamente esse cenário, ideal para entrada de imóvel, troca de carro ou meta intermediária definida.',
-    preview: 'R$ 100 mil em 5 anos exige R$ 1.280/mês a 10,5%.',
+      'Para juntar R$ 100 mil em 5 anos a 10,5% ao ano, você precisa de R$ 1.291 por mês: R$ 77.460 investidos e R$ 22.580 de juros. A taxa é um exemplo; ajuste a taxa e o prazo na conta abaixo.',
+    preview: 'R$ 100 mil em 5 anos pede R$ 1.291/mês a 10,5% ao ano.',
     badges: baseBadges,
-    inputs: { initial: 0, monthly: 1280, rate: 10.5, years: 5 },
-    eduH2: 'R$ 100 mil em 5 anos: estratégia de curto prazo',
+    inputs: { initial: 0, monthly: 1291, rate: 10.5, years: 5 },
+    eduH2: 'R$ 100 mil em 5 anos: a conta de curto prazo',
     eduBlocks: [
       {
-        h3: 'Curto prazo exige menos juros, mais disciplina',
+        h3: 'Em prazo curto, o aporte pesa mais que os juros',
         paragraphs: [
-          'Em prazos de 3 a 5 anos, o efeito dos juros compostos ainda é discreto. Para R$ 100 mil em 5 anos, dos R$ 100 mil finais apenas R$ 23 mil vêm de juros, o restante (R$ 77 mil) é aporte direto. Por isso a chave em metas curtas é proteger o principal e manter a regularidade dos aportes, não buscar retorno alto com risco.',
-          'A taxa de 10,5% a.a. usada nesta simulação é conservadora e bate com Tesouro Selic, CDBs com liquidez diária ou Tesouro Prefixado de prazo equivalente. Não use renda variável (ações, FIIs) para metas de até 3 anos, a volatilidade pode te entregar o pior preço justo na hora de sacar.',
+          'Em 5 anos a 10,5% ao ano, dos R$ 100 mil finais, R$ 77.460 são o que você guarda e R$ 22.580 são juros, 23% do total. Em 10 anos, os juros já seriam 41,5%.',
+          'Por isso, numa meta curta, o que mais muda o resultado é o valor guardado por mês e a regularidade. Esticar o prazo de 5 para 10 anos reduz o aporte de R$ 1.291 para R$ 488.',
         ],
       },
       {
-        h3: 'Onde investir para R$ 100 mil em 5 anos',
+        h3: 'Como ajustar a conta',
         paragraphs: [
-          'Estratégia conservadora (recomendada): 60% em Tesouro Selic ou CDB pós-fixado de banco com FGC, 30% em Tesouro IPCA+ 2029 (proteção de inflação no prazo), 10% em CDB prefixado de 110% CDI para travar uma parte da rentabilidade. Resultado esperado: 10-11% a.a. líquido após IR de 15% (alíquota mínima após 2 anos).',
-          'Se quiser acelerar e aceita risco moderado, troque parte da renda fixa por LCI/LCA isentas de IR ou um pouco de FIIs de logística (HGLG11, BTLG11) para 5-10% da carteira. Mas mantenha pelo menos 70% em renda fixa, prazo curto não perdoa erros.',
+          'A taxa de 10,5% ao ano é um exemplo. Troque pela taxa da aplicação que você quer simular, ao ano ou ao mês. Com o prazo em meses (em Ajustes), a tabela mostra a conta mês a mês até 24 meses.',
+          'O resultado é bruto, antes do imposto de renda. Para comparar CDB, LCI e LCA já com o imposto, use a calculadora de CDB, LCI e LCA.',
         ],
       },
     ],
     faq: [
-      { q: 'Quanto preciso poupar por mês para juntar R$ 100 mil em 3 anos?', a: 'Em 3 anos a 10,5% a.a., você precisa aportar aproximadamente R$ 2.400/mês. Total de aportes: R$ 86.400. Total de juros: R$ 13.600. Prazo curto demais para juros compostos render bastante, esforço mensal alto.' },
-      { q: 'Quanto preciso poupar por mês para juntar R$ 100 mil em 5 anos?', a: 'Em 5 anos a 10,5% a.a., aproximadamente R$ 1.280/mês. Total de aportes: R$ 76.800. Total de juros: R$ 23.200. Equilíbrio razoável entre aporte e tempo.' },
-      { q: 'Quanto preciso poupar por mês para juntar R$ 100 mil em 10 anos?', a: 'Em 10 anos a 10,5% a.a., apenas R$ 482/mês. Total de aportes: R$ 57.840. Total de juros: R$ 42.160. Esticar o prazo de 5 para 10 anos divide o aporte exigido em ~63%.' },
-      { q: 'Qual o melhor investimento para juntar R$ 100 mil em 5 anos?', a: 'Carteira conservadora com 70%+ renda fixa: Tesouro Selic, CDBs pós-fixados de bancos médios com FGC, LCI/LCA isentas de IR. Evite ações e FIIs concentrados, volatilidade não compensa em prazo tão curto. Tesouro IPCA+ 2029 também serve para travar inflação.' },
-      { q: 'Vale a pena financiar imóvel se eu ainda não tenho R$ 100 mil de entrada?', a: 'Depende do prazo. Se você precisa do imóvel em 1-2 anos, financiar e pagar juros bancários é caro mas necessário. Se aceita esperar 4-5 anos, juntar R$ 100 mil de entrada e financiar 80% reduz juros totais em R$ 100-300 mil dependendo do valor do imóvel. Geralmente compensa esperar.' },
+      { q: 'Quanto preciso poupar por mês para juntar R$ 100 mil em 3 anos?', a: 'A 10,5% ao ano, R$ 2.393 por mês: R$ 86.148 investidos e R$ 13.876 de juros. Em 3 anos, quase todo o valor vem do que você guarda.' },
+      { q: 'Quanto preciso poupar por mês para juntar R$ 100 mil em 5 anos?', a: 'A 10,5% ao ano, R$ 1.291 por mês: R$ 77.460 investidos e R$ 22.580 de juros.' },
+      { q: 'Quanto preciso poupar por mês para juntar R$ 100 mil em 10 anos?', a: 'A 10,5% ao ano, R$ 488 por mês: R$ 58.560 investidos e R$ 41.554 de juros. Dobrar o prazo de 5 para 10 anos reduz o aporte em 62%.' },
+      { q: 'Quanto o imposto de renda tira de R$ 100 mil em 5 anos?', a: 'A calculadora mostra o valor bruto. No CDB e no Tesouro Direto, o imposto de renda incide sobre o rendimento pela tabela regressiva, de 22,5% (até 180 dias) a 15% (depois de 720 dias). LCI e LCA são isentas de imposto de renda para pessoa física hoje. A calculadora de CDB, LCI e LCA faz a conta com o imposto.', link: { texto: 'calculadora de CDB, LCI e LCA', to: '/calculadora/cdb' } },
+      { q: 'Como calcular o aporte para outra meta?', a: 'Use a calculadora de quanto investir por mês: informe a meta, o prazo e a taxa, e ela mostra o aporte. Nesta página, mude o aporte até o valor final chegar à meta.', link: { texto: 'calculadora de quanto investir por mês', to: '/calculadora/quanto-investir' } },
     ],
     related: ['500-reais-por-mes', '1000-reais-por-mes', 'aposentar-com-1-milhao'],
   },
@@ -178,35 +187,35 @@ const scenarios: Record<string, ScenarioConfig> = {
   'dobrar-dinheiro-regra-72': {
     h1: 'Em Quantos Anos Meu Dinheiro Dobra? (Regra de 72)',
     title: 'Regra de 72: Em Quantos Anos Meu Dinheiro Dobra?',
-    metaDescription: 'Pela Regra de 72, divida 72 pela taxa anual para saber em quantos anos seu dinheiro dobra. A 10% rende em 7,2 anos. Calcule grátis.',
+    metaDescription: 'Pela regra do 72, divida 72 pela taxa anual: a 10% ao ano, o dinheiro dobra em cerca de 7,2 anos (7,27 na conta exata). Simule com a sua taxa.',
     answerFirst:
-      'A Regra de 72 é o atalho matemático para descobrir em quantos anos seu dinheiro dobra: divida 72 pela taxa de juros anual. A 6% a.a. dobra em 12 anos. A 10% a.a. dobra em 7,2 anos. A 12% a.a. dobra em 6 anos. A 15% a.a. dobra em 4,8 anos. Esta calculadora simula R$ 10 mil parados (sem aporte) a 10% a.a. por 8 anos, mostrando que o valor inicial mais que dobra para R$ 21,4 mil. Aproximação precisa para taxas entre 6% e 15%.',
-    preview: 'A 10% a.a. seu dinheiro dobra em 7,2 anos.',
+      'A 10% ao ano, o dinheiro dobra em cerca de 7,2 anos: é 72 dividido pela taxa, a regra do 72. A conta exata dá 7,27 anos. A 6% ao ano, 12 anos; a 12%, 6. A conta abaixo mostra R$ 10.000 sem aporte a 10% ao ano por 8 anos: R$ 21.436.',
+    preview: 'A 10% ao ano, o dinheiro dobra em cerca de 7,2 anos.',
     badges: baseBadges,
     inputs: { initial: 10000, monthly: 0, rate: 10, years: 8 },
-    eduH2: 'Regra de 72: o atalho mental dos juros compostos',
+    eduH2: 'Regra de 72: o atalho dos juros compostos',
     eduBlocks: [
       {
-        h3: 'Como surgiu e por que funciona',
+        h3: 'De onde vem e quando acerta',
         paragraphs: [
-          'A Regra de 72 vem do logaritmo natural de 2 (≈0,693). A fórmula exata para dobrar capital é ln(2) ÷ ln(1+i), o que dá 7,27 anos a 10% a.a. A simplificação 72÷10 = 7,2 está apenas 1% errada e cabe no cálculo de cabeça. É um dos truques mentais mais úteis em finanças pessoais, atribuído a Luca Pacioli (1494) e popularizado por Albert Einstein.',
-          'A regra funciona porque os juros compostos crescem em progressão geométrica. Cada período aplica a taxa sobre o saldo anterior, então dobrar o capital exige um número fixo de períodos para qualquer taxa, e esse número é aproximadamente 72÷taxa. Funciona muito bem entre 6% e 15%; fora dessa faixa, use 70 (taxas baixas) ou 76 (taxas altas) para mais precisão.',
+          'A conta exata para dobrar um valor é ln 2 ÷ ln(1 + taxa), o que dá 7,27 anos a 10% ao ano. A regra troca isso por 72 ÷ taxa, que dá 7,2 e cabe na cabeça. Ela aparece já em 1494, na Summa de Luca Pacioli.',
+          'A regra acerta mais perto de 8% ao ano (9 anos na regra, 9,01 na conta exata). Em taxas baixas, 70 aproxima melhor; em taxas altas, 76.',
         ],
       },
       {
-        h3: 'Aplicações práticas no Brasil',
+        h3: 'A regra serve também para a inflação',
         paragraphs: [
-          'Tesouro Selic com Selic em 12% a.a.: seu dinheiro dobra a cada 6 anos. R$ 50 mil viram R$ 100 mil em 6 anos, R$ 200 mil em 12, R$ 400 mil em 18, R$ 800 mil em 24, R$ 1,6 milhão em 30 anos. Essa progressão é a essência da independência financeira no Brasil.',
-          'A regra também serve como termômetro de inflação. Se a inflação acumula 6% a.a., seu poder de compra cai pela metade em 12 anos. Por isso renda fixa que paga apenas inflação + 0,5% (poupança em Selic baixa) destrói patrimônio no longo prazo. Sempre busque retorno real (acima da inflação) de pelo menos 4-5% a.a.',
+          'Com inflação de 4,5% ao ano, o poder de compra cai pela metade em cerca de 16 anos (72 ÷ 4,5). Um rendimento de 8% ao ano com inflação de 4,5% dá um ganho real de cerca de 3,35% ao ano, que dobra o poder de compra em cerca de 21 anos, e não em 9.',
+          'Na calculadora acima, a inflação em Ajustes mostra o valor final em dinheiro de hoje.',
         ],
       },
     ],
     faq: [
-      { q: 'Em quantos anos meu dinheiro dobra a 6% ao ano?', a: 'Pela Regra de 72: 72 ÷ 6 = 12 anos. R$ 100 mil viram R$ 200 mil em 12 anos, R$ 400 mil em 24 anos, R$ 800 mil em 36 anos. A 6% a.a. é o piso defensável em renda fixa, abaixo disso você está perdendo da inflação a maior parte do tempo.' },
-      { q: 'Em quantos anos meu dinheiro dobra a 10% ao ano?', a: 'Pela Regra de 72: 72 ÷ 10 = 7,2 anos. R$ 10 mil viram R$ 20 mil em 7,2 anos, R$ 40 mil em 14,4 anos, R$ 80 mil em 21,6 anos. Taxa próxima ao CDI histórico brasileiro, base do planejamento de longo prazo.' },
-      { q: 'Em quantos anos meu dinheiro dobra a 12% ao ano?', a: 'Pela Regra de 72: 72 ÷ 12 = 6 anos. R$ 50 mil viram R$ 100 mil em 6 anos, R$ 200 mil em 12 anos, R$ 400 mil em 18 anos. Taxa atingível com CDB 110% CDI ou Selic alta, ótimo cenário para acumulação.' },
-      { q: 'A Regra de 72 funciona com inflação?', a: 'Sim, e é poderosa. Inflação de 4,5% a.a. faz seu poder de compra cair pela metade em 16 anos (72÷4,5). Por isso retorno nominal de 8% com inflação de 4,5% representa retorno real de apenas ~3,3%, e dobra o patrimônio real em 22 anos, não 9. Sempre raciocine em retorno real para metas de longo prazo.' },
-      { q: 'Existe Regra de 144 para triplicar dinheiro?', a: 'Quase. Para triplicar (×3), use a Regra de ~115. A 10% a.a., 115÷10 = 11,5 anos para triplicar. A 12% a.a., 9,6 anos. Existe também a Regra de 144 para quadruplicar (×4), mas o uso prático é menor, na maioria dos planejamentos a Regra de 72 cobre as necessidades.' },
+      { q: 'Em quantos anos meu dinheiro dobra a 6% ao ano?', a: 'Pela regra do 72: 72 ÷ 6 = 12 anos. A conta exata dá 11,9 anos. R$ 100 mil viram R$ 200 mil em cerca de 12 anos e R$ 400 mil em cerca de 24.' },
+      { q: 'Em quantos anos meu dinheiro dobra a 10% ao ano?', a: 'Pela regra do 72: 72 ÷ 10 = 7,2 anos. A conta exata dá 7,27 anos. R$ 10 mil viram R$ 20 mil em cerca de 7 anos e R$ 40 mil em cerca de 14,5.' },
+      { q: 'Em quantos anos meu dinheiro dobra a 12% ao ano?', a: 'Pela regra do 72: 72 ÷ 12 = 6 anos. A conta exata dá 6,12 anos. R$ 50 mil viram R$ 100 mil em cerca de 6 anos e R$ 200 mil em cerca de 12.' },
+      { q: 'A regra de 72 funciona com inflação?', a: 'Sim. Com inflação de 4,5% ao ano, o poder de compra cai pela metade em cerca de 16 anos (72 ÷ 4,5). Para o ganho real, desconte a inflação da taxa: 8% ao ano com inflação de 4,5% dá cerca de 3,35% ao ano de ganho real, que dobra em cerca de 21 anos.' },
+      { q: 'Existe regra para triplicar o dinheiro?', a: 'Sim, a regra de cerca de 115: divida 115 pela taxa anual. A 10% ao ano, 11,5 anos (11,53 na conta exata). Para quadruplicar, a regra de 144, que é dobrar duas vezes.' },
     ],
     related: ['500-reais-por-mes', '1000-reais-por-mes', 'aposentar-com-1-milhao'],
   },
@@ -237,9 +246,11 @@ const seed = {
   rate: scenario.inputs.rate,
   years: scenario.inputs.years,
 }
+// o estado da conta na página: a tabela ano a ano sai no HTML com o cenário
+const conta = useJurosCompostos(seed)
 
 // Data de atualização dinâmica (sinal de frescor pro Google — portado).
-const CONTENT_VERSION = '2026-05-01'
+const CONTENT_VERSION = '2026-12-10'
 const lastUpdated = new Date(CONTENT_VERSION)
 const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
 const lastUpdatedISO = lastUpdated.toISOString()
@@ -279,13 +290,16 @@ useHead({ link: [{ rel: 'prev', href: '/calculadora/juros-compostos' }] })
 <template>
   <div class="jcs">
     <!-- ============ O cenário no azul: o H1 de sempre, a resposta e a conta pré-preenchida ============ -->
-    <CalcCompoundSection :seed="seed" section-id="juros" :trilha="trilha">
+    <CalcCompoundSection :conta="conta" section-id="juros" :trilha="trilha">
       <template #h1>{{ scenario.h1 }}</template>
       <template #apoio>{{ scenario.answerFirst }}</template>
       <template #title>Juros compostos.</template>
     </CalcCompoundSection>
 
     <div class="cpa-corpo">
+      <!-- ============ A tabela do cenário, ano a ano (no HTML do servidor) ============ -->
+      <CalcJurosTabela :conta="conta" />
+
       <!-- ============ Outros cenários populares, à vista ============ -->
       <section class="cpa-secao cpa-secao--perto">
         <h2 class="cpa-h2">Outros cenários populares</h2>

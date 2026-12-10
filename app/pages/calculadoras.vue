@@ -100,6 +100,14 @@ const calculators = [
     cta: 'Calcular líquido',
   },
   {
+    to: '/calculadora/cdb',
+    icon: ['M4 19h16', 'M5 19V9l7-4 7 4v10', 'M9 19v-6M15 19v-6'],
+    eyebrow: 'Renda fixa',
+    title: 'CDB, LCI e LCA',
+    body: 'Calcule o líquido de CDB, LCI e LCA com IR e IOF, a equivalência entre o isento e o tributado e a poupança no mesmo prazo.',
+    cta: 'Calcular rendimento',
+  },
+  {
     to: '/calculadora/dividend-yield',
     icon: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z', 'M12 7v10M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-1.9-.4-2.5-1.2'],
     eyebrow: 'Renda passiva',

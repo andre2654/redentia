@@ -72,29 +72,37 @@ test('o acordeão emite um FAQPage e o JSON-LD repete a pergunta e a resposta vi
 })
 
 test('juros compostos: um FAQPage, perguntas do autocomplete e title intacto', () => {
+  // 10/12/2026: as perguntas factuais da página antiga continuam (cauda longa); saíram
+  // só as de produto ou número sem fonte. Sete à vista, o resto no HTML.
   const src = ler('app/pages/calculadora/juros-compostos/index.vue')
   assertUmAcordeao(src, 'juros')
   assert.match(src, /title: 'Calculadora de juros compostos com aporte mensal'/)
-  assert.match(src, /Simule quanto você junta guardando R\$ 500 ou outro valor por mês/)
+  assert.match(src, /Simule juros compostos com aporte mensal, taxa ao mês ou ao ano e inflação/)
   const faq = paresDoVue(src)
   assertUmFaqPage(faq, 'juros')
+  assert.ok(faq.length >= 15, String(faq.length))
+  assert.match(src, /<CalcPerguntas :items="faqItems" :visiveis="7">/)
   for (const q of [
-    'Como calcular juros compostos?',
-    'Como calcular juros compostos com aportes mensais?',
-    'Qual a fórmula de juros compostos?',
     'O que é juros compostos?',
+    'Como calcular juros compostos?',
+    'Qual a fórmula de juros compostos?',
+    'Como calcular juros compostos com aportes mensais?',
+    'Qual a diferença entre juros simples e compostos?',
+    'Como calcular juros compostos e juros simples?',
+    'Quanto tempo leva para dobrar meu dinheiro? (Regra de 72)',
+    'Os impostos afetam os juros compostos? Quanto?',
+    'Devo considerar a inflação no cálculo dos juros compostos?',
     'Como calcular juros compostos no Excel?',
     'Como calcular juros compostos na HP 12C?',
-    'Como calcular juros compostos e juros simples?',
     'Onde investir com juros compostos?',
   ]) assert.ok(faq.some((f) => f.q === q), q)
-  const novas = faq.filter((f) => f.q.startsWith('Como calcular juros') || f.q.startsWith('Qual a fórmula de juros') || f.q.startsWith('O que é juros') || f.q.startsWith('Onde investir com juros'))
-  const texto = novas.map((f) => f.a).join('\n')
+  for (const fora of ['Poupança ou Tesouro Selic: qual rende mais?', 'LCI e LCA valem a pena com juros compostos?', 'Qual é uma taxa de retorno realista para investimentos no Brasil?', 'Com que frequência devo revisar meus investimentos?'])
+    assert.equal(faq.some((f) => f.q === fora), false, fora)
+  const texto = faq.map((f) => f.a).join('\n')
   assert.doesNotMatch(texto, PROMESSA)
   assert.doesNotMatch(texto, /15% (de IR )?retid/)
   assert.match(texto, /taxa mensal equivalente/)
   assert.match(texto, /não indica compra nem venda/)
-  assert.match(src, /até R\$ 50 mil por mês/)
 })
 
 test('calculadora de preço teto: um FAQPage, perguntas do autocomplete e title intacto', () => {

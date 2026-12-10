@@ -48,6 +48,7 @@ const CALCULADORAS: Omit<PaginaDaBusca, 'id' | 'grupo'>[] = [
   { titulo: 'Quanto investir', sub: 'O aporte mensal para chegar a uma meta', href: '/calculadora/quanto-investir', icone: 'juros', kw: 'meta aporte milhao' },
   { titulo: 'Planejamento patrimonial', sub: 'Quanto tempo e quanto investir até a meta', href: '/calculadora/planejamento', icone: 'juros', kw: 'meta patrimonio' },
   { titulo: 'Imposto de renda', sub: 'O imposto sobre ações e FIIs', href: '/calculadora/imposto-renda', icone: 'imposto', kw: 'ir darf' },
+  { titulo: 'CDB, LCI e LCA', sub: 'Quanto rende a renda fixa do banco, líquido', href: '/calculadora/cdb', icone: 'juros', kw: 'renda fixa cdi rendimento poupanca isento' },
   { titulo: 'IR de dividendos e JCP', sub: 'O imposto sobre proventos', href: '/calculadora/ir-dividendos-jcp', icone: 'imposto', kw: 'imposto juros sobre capital proprio' },
 ]
 

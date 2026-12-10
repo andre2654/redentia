@@ -105,6 +105,7 @@ test('copy: glossário, ranking de DY e calculadoras seguem a Lei 15.270, o JCP 
   assert.match(ler('app/content/glossario/grupo-2.ts'), /17,5% de IR retido na fonte/)
   assert.match(ler('app/content/rankings/copy/maiores-dividend-yield.ts'), /Lei 15\.270\/2025/)
   // onde o erro era "isento" sem limite, o limite tem de estar escrito
-  for (const f of ['app/content/glossario/grupo-1.ts', 'app/content/glossario/grupo-4.ts', 'app/pages/calculadora/juros-compostos/index.vue'])
+  // a juros compostos saiu daqui em 10/12/2026: o texto de dividendos (o limite de R$ 50 mil) deixou a página
+  for (const f of ['app/content/glossario/grupo-1.ts', 'app/content/glossario/grupo-4.ts'])
     assert.match(ler(f), /até R\$ 50 mil por mês/, f)
 })
