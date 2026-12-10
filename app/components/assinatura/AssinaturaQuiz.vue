@@ -161,7 +161,8 @@ const indice = ref(0)
 const respostas = ref<Respostas>({})
 const indo = ref<'frente' | 'tras'>('frente')
 const passo = computed(() => PASSOS_.value[indice.value]!)
-const total = computed(() => PASSOS_.value.length)
+/** as perguntas vêm primeiro: o índice do passo é o número da pergunta menos um */
+const totalDePerguntas = computed(() => PASSOS_.value.filter((p) => p.tipo === 'pergunta').length)
 const noResultado = computed(() => passo.value.tipo === 'resultado')
 
 const instituicao = (slug: string) => INSTITUICOES.find((i) => i.slug === slug)
@@ -223,7 +224,7 @@ function voltar() {
   indo.value = 'tras'
   indice.value = i
 }
-/** "Mudar as respostas: voltar ao passo 3" */
+/** "Mudar as respostas: voltar à pergunta 3" */
 function mudarRespostas() {
   indo.value = 'tras'
   indice.value = passoDaUltimaPergunta.value - 1
@@ -285,8 +286,23 @@ const logosDoTopo = computed(() => bancosMarcados.value.slice(0, 3).map(institui
 const datas = datasDoTeste()
 /** "10/12": a data da primeira cobrança, sem o dia da semana */
 const diaDaCobranca = datas.cobrancaTxt.split(', ')[1] ?? datas.cobrancaTxt
-/** o passo da última pergunta, para o "voltar ao passo 3" */
-const passoDaUltimaPergunta = computed(() => PASSOS_.value.filter((p) => p.tipo === 'pergunta').length)
+/** o número da última pergunta, para o "voltar à pergunta 3" */
+const passoDaUltimaPergunta = totalDePerguntas
+
+// a barra presa no pé do resultado (10/12/2026): no celular o botão da oferta
+// fica a mais de uma tela do topo; enquanto ele não está à vista, a barra traz
+// a mesma frase e o mesmo botão. Some quando o botão de verdade aparece.
+const botaoDaOfertaAVista = ref(true)
+let vigia: IntersectionObserver | null = null
+function vigiarBotaoDaOferta(el: unknown) {
+  vigia?.disconnect()
+  vigia = null
+  botaoDaOfertaAVista.value = true
+  if (!(el instanceof HTMLElement) || typeof IntersectionObserver === 'undefined') return
+  vigia = new IntersectionObserver(([e]) => { botaoDaOfertaAVista.value = !!e?.isIntersecting }, { root: cardRef.value })
+  vigia.observe(el)
+}
+const barraDaOferta = computed(() => noResultado.value && !botaoDaOfertaAVista.value)
 
 // o topo ganha fundo quando a tela rola (o "Sair" fica sempre à vista)
 const rolou = ref(false)
@@ -331,6 +347,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('keydown', onKey)
   document.documentElement.style.overflow = ''
   if (atraso) clearTimeout(atraso)
+  vigia?.disconnect()
   fechar()
 })
 
@@ -356,10 +373,11 @@ const ICONES: Record<string, string> = {
         <!-- o topo: a marca, o andamento e o "Sair" -->
         <header class="aqz__topo" :class="{ 'aqz__topo--rolou': rolou }">
           <span class="aqz__marca"><MarcaAportou :altura="26" :sobre="noResultado ? 'azul' : 'claro'" rotulo="Aportou" /></span>
-          <div class="aqz__andamento">
-            <span class="aqz__passo-n">Passo {{ indice + 1 }} de {{ total }}</span>
-            <span class="aqz__barra" role="progressbar" aria-valuemin="0" :aria-valuemax="total" :aria-valuenow="indice + 1" :aria-label="`Passo ${indice + 1} de ${total}`">
-              <span v-for="n in total" :key="n" class="aqz__seg" :class="{ 'aqz__seg--feito': n <= indice + 1 }" />
+          <!-- o andamento conta só as perguntas (10/12/2026): "Passo 1 de 6" desmentia o "3 perguntas" do pé -->
+          <div v-if="passo.tipo === 'pergunta'" class="aqz__andamento">
+            <span class="aqz__passo-n">Pergunta {{ indice + 1 }} de {{ totalDePerguntas }}</span>
+            <span class="aqz__barra" role="progressbar" aria-valuemin="0" :aria-valuemax="totalDePerguntas" :aria-valuenow="indice + 1" :aria-label="`Pergunta ${indice + 1} de ${totalDePerguntas}`">
+              <span v-for="n in totalDePerguntas" :key="n" class="aqz__seg" :class="{ 'aqz__seg--feito': n <= indice + 1 }" />
             </span>
           </div>
           <span class="aqz__sair-lugar">
@@ -462,7 +480,9 @@ const ICONES: Record<string, string> = {
                 </div>
                 <div class="aqz__fio" />
                 <AssinaturaCobranca v-if="primeiraAssinatura" />
-                <NuBotaoSeta largo :loading="abrindo" @click="irParaPagamento">{{ abrindo ? 'Abrindo o pagamento' : primeiraAssinatura ? `Começar os ${DIAS_GRATIS} dias grátis` : `Assinar por ${PRECO_MENSAL}/mês` }}</NuBotaoSeta>
+                <div :ref="vigiarBotaoDaOferta" class="aqz__oferta-botao">
+                  <NuBotaoSeta largo :loading="abrindo" @click="irParaPagamento">{{ abrindo ? 'Abrindo o pagamento' : primeiraAssinatura ? `Começar os ${DIAS_GRATIS} dias grátis` : `Assinar por ${PRECO_MENSAL}/mês` }}</NuBotaoSeta>
+                </div>
                 <p v-if="erro" class="aqz__erro" role="alert"><svg class="aqz__erro-icone" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg><span>{{ erro }}</span></p>
                 <p class="aqz__oferta-letra">
                   <template v-if="primeiraAssinatura">Cancele quando quiser, em Conta. Cancelou antes de {{ diaDaCobranca }}, não paga nada.</template>
@@ -473,7 +493,7 @@ const ICONES: Record<string, string> = {
             </div>
 
             <div class="aqz__res-pe">
-              <span>Mudar as respostas: <button type="button" class="aqz__link" @click="mudarRespostas">voltar ao passo {{ passoDaUltimaPergunta }}</button></span>
+              <span>Mudar as respostas: <button type="button" class="aqz__link" @click="mudarRespostas">voltar à pergunta {{ passoDaUltimaPergunta }}</button></span>
               <span class="aqz__so-pc">A Aportou não é corretora e não recomenda compra ou venda.</span>
             </div>
           </section>
@@ -570,6 +590,19 @@ const ICONES: Record<string, string> = {
           <span><kbd class="nu-kbd">Enter</kbd> continua · <kbd class="nu-kbd">Esc</kbd> sai</span>
           <span>A Aportou não é corretora e não recomenda compra ou venda.</span>
         </footer>
+
+        <!-- a oferta presa no pé do resultado, enquanto o botão do cartão não está à vista -->
+        <Transition name="aqz-fixa">
+          <div v-if="barraDaOferta" class="aqz__fixa">
+            <div class="aqz__fixa-miolo">
+              <p class="aqz__fixa-t">
+                <template v-if="primeiraAssinatura"><strong>{{ DIAS_GRATIS }} dias grátis</strong>, depois {{ PRECO_MENSAL }} por mês</template>
+                <template v-else><strong>{{ PRECO_MENSAL }}</strong> por mês, cobrado hoje no cartão</template>
+              </p>
+              <NuBotaoSeta largo :loading="abrindo" @click="irParaPagamento">{{ abrindo ? 'Abrindo o pagamento' : primeiraAssinatura ? `Começar os ${DIAS_GRATIS} dias grátis` : `Assinar por ${PRECO_MENSAL}/mês` }}</NuBotaoSeta>
+            </div>
+          </div>
+        </Transition>
       </div>
     </Transition>
   </Teleport>
@@ -703,6 +736,19 @@ const ICONES: Record<string, string> = {
   animation: aqz-entra 800ms var(--nu-ease-saida) 350ms backwards;
 }
 .aqz__oferta-topo { display: flex; flex-direction: column; gap: 4px; }
+.aqz__oferta-botao { display: flex; flex-direction: column; }
+/* a oferta presa no pé: a mesma frase e o mesmo botão, enquanto o cartão está fora da tela */
+.aqz__fixa {
+  position: sticky; bottom: 0; z-index: 3; flex: none; box-sizing: border-box;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: color-mix(in srgb, var(--nu-page) 94%, transparent); box-shadow: 0 -1px 0 var(--nu-line-2);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.aqz__fixa-miolo { width: min(380px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+.aqz__fixa-t { margin: 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); text-align: center; }
+.aqz__fixa-t strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
+.aqz-fixa-enter-active, .aqz-fixa-leave-active { transition: opacity var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--nu-ease-cor); }
+.aqz-fixa-enter-from, .aqz-fixa-leave-to { opacity: 0; transform: translateY(12px); }
 .aqz__oferta-grande { font-size: 48px; line-height: 1; font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); }
 .aqz__oferta-depois { color: var(--nu-gray); font-size: 17px; font-weight: var(--nu-w-texto); }
 .aqz__fio { height: 1px; background: var(--nu-cartao-fio); }
@@ -826,7 +872,7 @@ const ICONES: Record<string, string> = {
   .aqz__res-pe { width: auto; margin: 20px 20px 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .aqz-frente-enter-active, .aqz-frente-leave-active, .aqz-tras-enter-active, .aqz-tras-leave-active, .aqz-leave-active, .aqz__seg { transition: none; }
+  .aqz-frente-enter-active, .aqz-frente-leave-active, .aqz-tras-enter-active, .aqz-tras-leave-active, .aqz-leave-active, .aqz-fixa-enter-active, .aqz-fixa-leave-active, .aqz__seg { transition: none; }
   .aqz, .aqz__titulo, .aqz__retrato, .aqz__oferta, .aqz__erro, .aqz__conferindo { animation: none; }
   .aqz__banco:hover, .aqz__opcao:hover, .aqz__banco:active, .aqz__opcao:active { transform: none; }
 }
