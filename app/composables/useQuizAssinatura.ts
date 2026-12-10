@@ -12,7 +12,7 @@ import { corpoDoEventoDoQuiz, novaSessaoDoQuiz, type Respostas } from '~/utils/q
  * dizia quem abriu, quem terminou, nem o que respondeu quem assinou. A
  * `sessao` junta os passos de uma mesma abertura.
  *
- * Quiz novo (07/12/2026, três perguntas e a conta depois do resultado): os
+ * Quiz novo (07/12/2026, três perguntas; a conta antes do resultado desde 10/12): os
  * nomes dos eventos não mudaram (quiz_aberto, quiz_passo, quiz_resultado,
  * quiz_oferta), porque o funil lê esses nomes. Os passos sem conta sobem
  * sem token, como já subiam (a rota é pública); quando a conta nasce, o

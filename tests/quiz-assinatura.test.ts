@@ -1,6 +1,6 @@
 /**
  * O quiz da assinatura (Q1Quiz, 07/12/2026): três perguntas, o resultado com
- * o retrato parado, a conta depois do resultado (só para quem chega sem ela)
+ * o retrato parado, a conta antes do resultado (só para quem chega sem ela)
  * e os dados. O preço só aparece no resultado; nada recomenda comprar ou
  * vender; o evento que sobe ao backend só leva as chaves que ele aceita.
  */
@@ -48,10 +48,11 @@ test('passos com conta: as perguntas, o resultado e os dados', () => {
   assert.equal(passosDoQuiz(false), PASSOS)
 })
 
-test('passos sem conta: a conta vem DEPOIS do resultado, antes dos dados', () => {
-  assert.deepEqual(passosDoQuiz(true).map(nomeDoPasso), ['bancos', 'ver', 'chamar', 'resultado', 'conta', 'dados'])
+test('passos sem conta: a conta vem ANTES do resultado, depois das perguntas', () => {
+  assert.deepEqual(passosDoQuiz(true).map(nomeDoPasso), ['bancos', 'ver', 'chamar', 'conta', 'resultado', 'dados'])
   const p = passosDoQuiz(true).map(nomeDoPasso)
-  assert.ok(p.indexOf('resultado') < p.indexOf('conta'))
+  assert.ok(p.indexOf('chamar') < p.indexOf('conta'))
+  assert.ok(p.indexOf('conta') < p.indexOf('resultado'))
 })
 
 test('o preço não aparece nas perguntas', () => {

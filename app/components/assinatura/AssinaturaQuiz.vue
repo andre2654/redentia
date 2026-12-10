@@ -1,16 +1,18 @@
 <script setup lang="ts">
 // O quiz da assinatura (Q1Quiz, 07/12/2026): tela cheia, três perguntas, um
 // retrato parado e o cartão. Substitui o quiz de 31/10/2026 (seis perguntas,
-// dois respiros, a conta antes do plano, a montagem animada).
+// dois respiros, a montagem animada). A conta voltou para antes do resultado
+// em 10/12/2026 (ver passosDoQuiz).
 //
 //  1. Onde estão os seus investimentos? (vários; "Continuar com N bancos")
 //  2. O que você quer ver primeiro?     (um só, avança sozinha)
 //  3. Quando a Aportou deve te chamar?  (um só, avança sozinha)
-//  4. O resultado: o retrato do assunto escolhido (selo "Ilustração"), os
+//  4. A conta, só para quem chega sem ela: Apple, Google ou e-mail com o
+//     código de 6 números (useCadastroInline, o mesmo cadastro do /login).
+//     É grátis e não fala de preço.
+//  5. O resultado: o retrato do assunto escolhido (selo "Ilustração"), os
 //     bancos marcados, o aviso escolhido e a oferta com as datas. O PREÇO SÓ
 //     APARECE AQUI (decisão do dono).
-//  5. A conta, só para quem chega sem ela: Apple, Google ou e-mail com o
-//     código de 6 números (useCadastroInline, o mesmo cadastro do /login).
 //  6. Os dados do titular (CPF, e-mail, celular), cada campo com o porquê, e a
 //     caixa do WhatsApp, que continua obrigatória (15/11/2026).
 //
@@ -87,7 +89,7 @@ function registrarRecusa() {
 async function irParaPagamento() {
   evento('quiz_oferta', { nome: escolhasNoNome(respostas.value) }, respostas.value)
   erroDados.value = null
-  // sem conta: o passo da conta (quem abriu logado e caiu da sessão segue pelo /login do comecar)
+  // sem conta no resultado (a sessão caiu): volta ao passo da conta; quem abriu logado segue pelo /login do comecar
   if (!isAuthenticated.value) {
     if (PASSOS_.value.some((p) => p.tipo === 'conta')) irPara('conta')
     else await abrirPagamento()
@@ -142,8 +144,8 @@ async function enviarDados() {
 onMounted(() => { montado.value = true })
 onBeforeUnmount(() => { montado.value = false })
 const { isAuthenticated } = useAuthState()
-// sem conta, a conta vem DEPOIS do resultado (passosDoQuiz): a pessoa vê o
-// retrato e o preço antes de dar o e-mail; a conta nasce aqui mesmo
+// sem conta, a conta vem ANTES do resultado (passosDoQuiz): a pessoa cria a
+// conta grátis aqui mesmo e só então vê o retrato e o preço
 const semConta = ref(false)
 const PASSOS_ = computed(() => passosDoQuiz(semConta.value))
 const cad = useCadastroInline()
@@ -206,14 +208,17 @@ function irPara(tipo: 'resultado' | 'conta' | 'dados') {
   irParaIndice(PASSOS_.value.findIndex((p) => p.tipo === tipo))
 }
 function avancar() {
-  irParaIndice(indice.value + 1)
+  let i = indice.value + 1
+  // a conta já feita não se pede de novo (quem voltou às perguntas e respondeu outra vez)
+  while (i < PASSOS_.value.length - 1 && PASSOS_.value[i]!.tipo === 'conta' && isAuthenticated.value) i++
+  irParaIndice(i)
 }
 function voltar() {
   // quem abriu direto nos dados fecha
   if (passo.value.tipo === 'dados' && direto.value === 'dados') return fechar()
   if (indice.value === 0) return
   let i = indice.value - 1
-  // a conta já feita não tem volta: pula para o resultado
+  // a conta já feita não tem volta: pula para a última pergunta
   while (i > 0 && PASSOS_.value[i]!.tipo === 'conta' && isAuthenticated.value) i--
   indo.value = 'tras'
   indice.value = i
@@ -221,7 +226,7 @@ function voltar() {
 /** "Mudar as respostas: voltar ao passo 3" */
 function mudarRespostas() {
   indo.value = 'tras'
-  indice.value = PASSOS_.value.findIndex((p) => p.tipo === 'resultado') - 1
+  indice.value = passoDaUltimaPergunta.value - 1
 }
 
 // o passo da conta: o e-mail, o código e, confirmado, os dados
@@ -281,7 +286,7 @@ const datas = datasDoTeste()
 /** "10/12": a data da primeira cobrança, sem o dia da semana */
 const diaDaCobranca = datas.cobrancaTxt.split(', ')[1] ?? datas.cobrancaTxt
 /** o passo da última pergunta, para o "voltar ao passo 3" */
-const passoDaUltimaPergunta = computed(() => PASSOS_.value.findIndex((p) => p.tipo === 'resultado'))
+const passoDaUltimaPergunta = computed(() => PASSOS_.value.filter((p) => p.tipo === 'pergunta').length)
 
 // o topo ganha fundo quando a tela rola (o "Sair" fica sempre à vista)
 const rolou = ref(false)
@@ -473,12 +478,12 @@ const ICONES: Record<string, string> = {
             </div>
           </section>
 
-          <!-- a conta: só para quem chega sem ela, depois do resultado -->
+          <!-- a conta: só para quem chega sem ela, antes do resultado -->
           <section v-else-if="passo.tipo === 'conta'" :key="`c-${indice}`" class="aqz__passo aqz__estreito">
             <div class="aqz__voltar"><NuLinkSeta seta="voltar" tom="tinta" @click="voltar">Voltar</NuLinkSeta></div>
             <template v-if="cad.etapa.value === 'contato'">
-              <h1 :id="tituloId" ref="tituloRef" class="aqz__titulo" tabindex="-1">Falta a sua conta.</h1>
-              <p class="aqz__sub">Ela guarda os bancos que você marcou e o seu teste.</p>
+              <h1 :id="tituloId" ref="tituloRef" class="aqz__titulo" tabindex="-1">Crie a conta para ver o resultado.</h1>
+              <p class="aqz__sub">É grátis. Ela guarda os bancos que você marcou.</p>
               <LoginSocial
                 v-if="socialNoQuiz" class="aqz__social" divisor="ou com o e-mail" :disabled="cad.enviando.value"
                 @google="entrarSocial('google', $event)" @apple="entrarSocial('apple', $event)" @error="erroDoSocial = true; cad.erro.value = $event"
