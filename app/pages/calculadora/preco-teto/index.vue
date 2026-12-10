@@ -794,6 +794,15 @@ usePageSeo({
         </div>
       </section>
 
+      <!-- ============ Os 2.000 cenários (10/12/2026): logo depois da conta, a pergunta da carteira inteira.
+           A conta diz até quanto pagar por UMA ação; o convite leva ao teste da carteira (AssinaturaCenarios). -->
+      <AssinaturaCenarios
+        de="preco-teto-cenarios"
+        class="ptz__cenarios"
+        titulo="Você sabe até quanto pagar por uma ação. E a sua carteira, é boa?"
+        texto="A Aportou junta os seus bancos e testa a carteira inteira em 2.000 cenários para os próximos cinco anos. Você vê o caminho pessimista, o do meio e o otimista, em reais de hoje, e sabe se ela aguenta."
+      />
+
 
       <!-- ============ Os papéis: a tabela das 48 (no HTML do servidor) e as populares ============
            Na ordem do HTML, as populares vêm antes (os H2 não mudam de ordem);
@@ -1195,11 +1204,11 @@ usePageSeo({
              mesma); o convite fica sozinho, na largura da coluna. -->
         <div class="ptz__fecho">
           <div class="pt__cta">
-            <h2 class="pt__cta-title">Analise Ações na Aportou</h2>
-            <p class="pt__cta-sub">Acesse dados fundamentalistas em tempo real, compare indicadores e receba análises com IA.</p>
+            <h2 class="pt__cta-title">Teste a sua carteira em 2.000 cenários</h2>
+            <p class="pt__cta-sub">Junte os seus bancos e veja os próximos cinco anos da carteira: o caminho pessimista, o do meio e o otimista, em reais de hoje.</p>
             <div class="pt__cta-actions">
-              <NuxtLink to="/assinar?quiz=1&de=preco-teto" class="pt__pill pt__pill--light">Criar conta grátis</NuxtLink>
-              <NuxtLink to="/" class="pt__pill pt__pill--outline">Ver ações</NuxtLink>
+              <NuxtLink to="/assinar?quiz=1&de=preco-teto" class="pt__pill pt__pill--light">Testar a minha carteira</NuxtLink>
+              <NuxtLink to="/institucional/how-works" class="pt__pill pt__pill--outline">Como funciona</NuxtLink>
             </div>
           </div>
         </div>
@@ -1308,6 +1317,7 @@ section.ptz__azul.naz { padding-bottom: 136px; }
 .ptz__ver:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: 6px; }
 
 /* os papéis: a tabela vem antes na tela, as populares depois (a ordem do HTML não muda) */
+.ptz__cenarios { margin-top: 24px; }
 .ptz__papeis { display: flex; flex-direction: column; gap: 20px; margin-top: 96px; }
 .ptz__buscadas { order: 1; display: flex; flex-direction: column; gap: 20px; }
 .ptz__populares { order: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }

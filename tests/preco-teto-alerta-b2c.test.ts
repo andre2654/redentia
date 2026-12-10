@@ -61,8 +61,9 @@ test('o banner final do hub abre o quiz, no mesmo padrão do topo', () => {
   const inicio = hub.indexOf('class="pt__cta"')
   const fim = hub.indexOf('</CalcBand>', inicio)
   const banner = hub.slice(inicio, fim)
-  assert.match(banner, /Analise Ações na Aportou/)
-  assert.match(banner, /to="\/assinar\?quiz=1&de=preco-teto" class="pt__pill pt__pill--light">Criar conta grátis<\/NuxtLink>/)
+  // os 2.000 cenários viram a chamada (10/12/2026)
+  assert.match(banner, /Teste a sua carteira em 2\.000 cenários/)
+  assert.match(banner, /to="\/assinar\?quiz=1&de=preco-teto" class="pt__pill pt__pill--light">Testar a minha carteira<\/NuxtLink>/)
   assert.doesNotMatch(banner, /to="\/login"/)
   assert.ok('preco-teto'.length <= 24)
   // o topo é a moldura nova desde 07/12/2026 (o NuHeader saiu): o convite da lateral
