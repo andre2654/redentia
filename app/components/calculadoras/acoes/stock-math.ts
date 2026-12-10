@@ -390,6 +390,54 @@ export function anosDepoisDoEvento(fim: string, evento: string): number {
   return n
 }
 
+/** O que a carteira recebeu de proventos por mês, em média (fato do período, sem projeção). */
+export interface ProventosPorMes {
+  /** Proventos recebidos no período inteiro da conta (R$). */
+  totalPeriodo: number
+  /** Meses do período (fracionário: dias ÷ 30,44), no mínimo 1. */
+  meses: number
+  /** totalPeriodo ÷ meses. */
+  mediaPeriodo: number
+  /** Proventos com pagamento nos 12 meses até o último pregão; null quando o período não passa de um ano
+   *  (aí as duas médias seriam a mesma conta, ou a de 12 meses contaria meses sem a carteira). */
+  total12m: number | null
+  /** total12m ÷ 12, ou null. */
+  media12m: number | null
+  /** Primeiro e último pregão da conta (AAAA-MM-DD), somando todos os papéis. */
+  inicio: string
+  fim: string
+}
+
+const DIAS_POR_MES = 365.2425 / 12
+
+/**
+ * A média mensal de proventos da simulação: no período e nos últimos 12 meses.
+ * Lê só o `dividendsHistory` (o que cada papel recebeu, reinvestido ou não), o
+ * `inicio` e o `fim` da própria conta. Com vários papéis, soma tudo e usa do
+ * primeiro começo ao último fim. null sem nenhum papel.
+ */
+export function proventosPorMes(sims: Pick<StockSimulation, 'dividendsHistory' | 'inicio' | 'fim'>[]): ProventosPorMes | null {
+  if (!sims.length) return null
+  const inicio = sims.reduce((m, s) => (s.inicio < m ? s.inicio : m), sims[0]!.inicio)
+  const fim = sims.reduce((m, s) => (s.fim > m ? s.fim : m), sims[0]!.fim)
+  const dias = (quando(fim) - quando(inicio)) / 86_400_000
+  const meses = Math.max(1, dias / DIAS_POR_MES)
+  const pagamentos = sims.flatMap((s) => s.dividendsHistory)
+  const totalPeriodo = pagamentos.reduce((acc, p) => acc + p.totalReceived, 0)
+  // a janela de 12 meses só existe quando o período passa de um ano (folga de meio mês)
+  const ha12 = menosAnos(fim, 1)
+  const total12m = meses > 12.5 ? pagamentos.filter((p) => p.payment_date > ha12).reduce((acc, p) => acc + p.totalReceived, 0) : null
+  return {
+    totalPeriodo,
+    meses,
+    mediaPeriodo: totalPeriodo / meses,
+    total12m,
+    media12m: total12m === null ? null : total12m / 12,
+    inicio,
+    fim,
+  }
+}
+
 /** Soma as curvas de vários ativos, ponto a ponto pela data. */
 export function mergeChartData(results: StockSimulation[]): StockChartPoint[] {
   const dateMap = new Map<number, StockChartPoint>()

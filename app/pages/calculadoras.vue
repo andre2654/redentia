@@ -46,8 +46,8 @@ const calculators = [
     to: '/calculadora/aposentadoria',
     icon: ['M6 3h12M6 21h12', 'M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9', 'M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9'],
     eyebrow: 'Longo prazo',
-    title: 'Aposentadoria',
-    body: 'Calcule quanto investir pra se aposentar. Considera INSS, inflação, expectativa de vida e a regra dos 4%.',
+    title: 'Aposentadoria e viver de renda',
+    body: 'Calcule quanto ter investido para parar de trabalhar. Considera INSS, inflação, expectativa de vida e a regra dos 4%.',
     cta: 'Planejar aposentadoria',
   },
   {

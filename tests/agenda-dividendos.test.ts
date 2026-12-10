@@ -11,14 +11,17 @@ import {
   PATH_HUB,
   SLUGS_FIXOS,
   TITULO_HUB,
+  dataBrAgenda,
   descricaoDoMes,
   entradasAgenda,
+  h1DoMes,
   httpDaAgenda,
   hubDeAgenda,
   isoMaisDias,
   itensDoMes,
   lerFontesAgenda,
   lerItensDoCorpo,
+  mesesDeAgora,
   paginaDoMes,
   parseMesAgenda,
   statusDoMes,
@@ -103,8 +106,8 @@ test('novembro e dezembro de 2026 são 200, com títulos únicos, e mês inváli
   const titulos = [TITULO_HUB, dez.titulo, nov.titulo]
   assert.deepEqual(titulos, [
     'Agenda de dividendos',
-    'Agenda de dividendos dezembro 2026',
-    'Agenda de dividendos novembro 2026',
+    'Agenda de dividendos de dezembro de 2026',
+    'Agenda de dividendos de novembro de 2026',
   ])
   assert.equal(new Set(titulos).size, titulos.length)
   for (const titulo of titulos) assert.ok(titulo.length + SUFIXO_MARCA.length <= TETO_TITULO, titulo)
@@ -212,7 +215,9 @@ test('as páginas, o sitemap e o llms publicam as três URLs e o 404', () => {
   const azul = ler('app/components/dividendos/AgendaAzul.vue')
   assert.match(azul, /<h1 class="aga__h1 nu-t4-in">\{\{ titulo \}\}<\/h1>/)
   assert.equal((azul.match(/<h1\b/g) ?? []).length, 1)
-  assert.match(mes, /:titulo="pagina\.titulo"/)
+  // revisão de SEO (10/12/2026): o H1 é o título com a promessa (h1DoMes), e a data da leitura vai junto
+  assert.match(mes, /:titulo="h1DoMes\(pagina\.nome, pagina\.ano\)"/)
+  assert.match(mes, /:atualizado="pagina\.hoje"/)
   assert.match(mes, /<AgendaPerguntas :itens="pagina\.faq"/)
   assert.match(mes, /Não é recomendação|pagina\.nota/)
   assert.match(hub, /:titulo="hub\.titulo"/)
@@ -278,4 +283,34 @@ test('a linha de novembro não traz pagamento de outro mês', () => {
   assert.ok(datas.every((d) => d.startsWith('2026-11')))
   assert.equal(datas.includes('2026-12-15'), false)
   assert.equal(datas.includes('2026-10-20'), false)
+})
+
+test('página do mês: H1 com a promessa, description com a contagem e a data da leitura (revisão de SEO, 10/12/2026)', () => {
+  assert.equal(h1DoMes('dezembro', 2026), 'Agenda de dividendos de dezembro de 2026: quem paga e quando')
+  assert.equal(dataBrAgenda('2026-12-10'), '10/12/2026')
+  const dez = paginaDoMes(BASE, parseMesAgenda('dezembro-2026')!)!
+  assert.match(dez.description, new RegExp(`: ${dez.total} pagamentos? `))
+  assert.match(dez.description, new RegExp(`Atualizado em ${dataBrAgenda(dez.hoje)}`))
+  // o pior caso: o mês de nome mais longo, com quatro dígitos de pagamentos
+  for (const nome of ['fevereiro', 'setembro']) {
+    const desc = descricaoDoMes(nome, 2027, { total: 1234, hoje: '2027-02-28' })
+    assert.ok(desc.length <= TETO_DESCRICAO, `${desc.length} ${desc}`)
+    assert.match(desc, /1\.234 pagamentos/)
+    assert.match(desc, /Não é recomendação/)
+  }
+})
+
+test('o hub aponta para o mês corrente e o próximo, com o nome inteiro na âncora', () => {
+  const hub = { ...hubDeAgenda(BASE), hoje: '2026-12-10' }
+  const links = mesesDeAgora(hub)
+  assert.deepEqual(links.map((l) => l.rotulo), [
+    'Agenda de dividendos de dezembro de 2026',
+    'Agenda de dividendos de janeiro de 2027',
+  ])
+  assert.deepEqual(links.map((l) => l.to), ['/dividendos/agenda/dezembro-2026', '/dividendos/agenda/janeiro-2027'])
+  assert.match(links[0]!.apoio, /^Este mês/)
+  assert.match(links[1]!.apoio, /^Próximo mês/)
+  // mês sem página não ganha link; sem leitura, nenhum
+  assert.deepEqual(mesesDeAgora({ ...hub, hoje: '2027-01-15' }).map((l) => l.to), ['/dividendos/agenda/janeiro-2027'])
+  assert.deepEqual(mesesDeAgora({ ...hub, hoje: null }), [])
 })

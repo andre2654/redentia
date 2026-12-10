@@ -265,5 +265,5 @@ export const DATA_COM_E_DATA_EX_GUIDE: GuideDoc = {
       a: 'Por convenção de mercado, não por obrigação de periodicidade. A lei exige que o fundo distribua no mínimo 95% dos lucros apurados pelo regime de caixa, com base em balanço ou balancete semestral encerrado em 30 de junho e 31 de dezembro. A obrigação é semestral; a maioria dos fundos antecipa em parcelas mensais, que podem variar de valor ou ser suspensas.',
     },
   ],
-  related: ['Imposto sobre dividendos: quem paga, quanto e o que mudou', 'Dividendos todo mês', 'Melhores FIIs 2026'],
+  related: ['Imposto sobre dividendos 2026 para quem investe na bolsa', 'Dividendos todo mês', 'Melhores FIIs 2026'],
 }

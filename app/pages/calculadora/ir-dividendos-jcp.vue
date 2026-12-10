@@ -6,18 +6,23 @@
 import { TEXTO_ALIQUOTA_JCP } from '~/utils/dividendosBlocos'
 import { URL_LC_224, URL_LEI_15270 } from '~/utils/impostoRendaPagina'
 
-const CONTENT_VERSION = '2026-11-24'
+const CONTENT_VERSION = '2026-12-10'
 const lastUpdated = new Date(`${CONTENT_VERSION}T12:00:00Z`)
 const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
+// as três primeiras são perguntas reais de quem investe (busca e fóruns, revisão de 08/12/2026)
 const faqItems = [
   {
-    q: 'Quando o dividendo tem retenção de IR?',
-    a: 'Quando uma mesma empresa paga a uma mesma pessoa física mais de R$ 50.000 em lucros e dividendos num mesmo mês, desde janeiro de 2026. A retenção é de 10% sobre o total pago no mês, não só sobre o que excedeu. Até R$ 50.000, não há retenção. A base é o art. 6º-A da Lei 9.250/1995, incluído pelo art. 2º da Lei 15.270/2025.',
+    q: 'Dividendo agora paga imposto em 2026?',
+    a: 'Só acima de um limite. Desde janeiro de 2026, quando uma mesma empresa paga a uma mesma pessoa física mais de R$ 50.000 em lucros e dividendos num mesmo mês, retém 10% sobre o total pago no mês, não só sobre o que excedeu. Até R$ 50.000, não há retenção. A base é o art. 6º-A da Lei 9.250/1995, incluído pelo art. 2º da Lei 15.270/2025.',
   },
   {
-    q: 'O JCP paga 17,5% sobre o valor todo?',
-    a: `${TEXTO_ALIQUOTA_JCP} Não há a faixa de R$ 50.000 do dividendo: a retenção incide sobre o valor pago.`,
+    q: 'Esse limite de R$ 50 mil é por empresa ou somando tudo?',
+    a: 'Por empresa e por mês. A lei fala no que uma mesma pessoa jurídica paga a uma mesma pessoa física num mesmo mês. Dividendos de empresas diferentes não se somam. Se a mesma empresa pagar duas vezes no mês, os dois pagamentos se somam.',
+  },
+  {
+    q: 'O JCP continua com 15% de IR?',
+    a: `Não. ${TEXTO_ALIQUOTA_JCP} Não há a faixa de R$ 50.000 do dividendo: a retenção incide sobre o valor pago.`,
   },
   {
     q: 'R$ 50.000 exatos têm retenção?',
@@ -72,7 +77,7 @@ definePageMeta({ azul: true })
     <!-- ============ O resultado no azul, a conta encaixada e a conversa (CalcPaginaAzul, site novo 07/12/2026) ============ -->
     <CalcIrDividendosJcpSection section-id="ir-dividendos" :trilha="trilha">
       <template #h1>Quanto sobra de dividendos e JCP?</template>
-      <template #apoio>Uma mesma empresa, num mesmo mês. Acima de R$ 50 mil, os 10% incidem sobre o total. O JCP sai com 17,5% retidos.</template>
+      <template #apoio>Desde 01/01/2026 o JCP tem 17,5% de IR na fonte (LC 224/2025). No dividendo, a retenção de 10% só vale quando a mesma empresa paga mais de R$ 50 mil no mês, e incide sobre o total.</template>
     </CalcIrDividendosJcpSection>
 
     <div class="cpa-corpo">
@@ -105,7 +110,8 @@ definePageMeta({ azul: true })
           </p>
           <p>
             A soma é de uma empresa e de um mês. Receber de várias companhias não junta os limites.
-            Rendimento de FII e provento de BDR ficam de fora: a página de <NuxtLink to="/quanto-rende/PETR4">quanto rende</NuxtLink> já separa esses regimes.
+            Rendimento de FII e provento de BDR ficam de fora: a página de <NuxtLink to="/quanto-rende/PETR4">quanto rende</NuxtLink> já separa esses regimes,
+            e o <NuxtLink to="/guias/imposto-sobre-dividendos">guia de imposto sobre dividendos em 2026</NuxtLink> explica as condições da isenção do FII.
             A tributação mínima anual de quem recebe mais de R$ 600 mil no ano também não entra nesta conta.
           </p>
           <p>Conteúdo educativo. Não é consultoria tributária e não é recomendação de investimento, de compra, de venda ou de como declarar.</p>
@@ -120,6 +126,8 @@ definePageMeta({ azul: true })
           <li><NuCartaoLink to="/jcp" titulo="JCP" texto="Juros sobre capital próprio, a retenção na fonte e a diferença para o dividendo." tag="h3" /></li>
           <li><NuCartaoLink to="/dividendos/PETR4" titulo="Dividendos de PETR4" texto="Histórico, data com e valor por ação. O ticker da conta troca este caminho." tag="h3" /></li>
           <li><NuCartaoLink to="/calculadora/imposto-renda" titulo="IR sobre a venda de ações" texto="Swing trade, day trade e o DARF. Não calcula a retenção de dividendo e JCP." tag="h3" /></li>
+          <li><NuCartaoLink to="/guias/imposto-sobre-dividendos" titulo="Guia do imposto sobre dividendos em 2026" texto="O que muda para quem investe na bolsa: dividendo, JCP e FII, com a regra de cada um." tag="h3" /></li>
+          <li><NuCartaoLink to="/calculadora/dividend-yield" titulo="Calculadora de dividend yield" texto="Quanto uma ação distribui em proventos em relação ao preço." tag="h3" /></li>
         </ul>
       </CalcBand>
 

@@ -10,7 +10,7 @@
 // as perguntas, "Veja também" e os outros meses. O que a página tinha e o
 // quadro não mostra (a abertura, a nota e a fonte longa) fica no fim, em
 // "Sobre esta agenda", fechado num <details>.
-import { parseMesAgenda, pathDoMes, type PaginaMes } from '~/utils/agendaDividendos'
+import { h1DoMes, parseMesAgenda, pathDoMes, type PaginaMes } from '~/utils/agendaDividendos'
 import { topoDaAgenda } from '~/utils/agendaVisual'
 
 definePageMeta({ azul: true })
@@ -106,7 +106,8 @@ const sobreAberto = ref(false)
     <AgendaAzul
       :rotulo="`Pagamentos de ${pagina.nome} de ${pagina.ano}`"
       :trilha="[{ rotulo: 'Dividendos', to: '/acoes-que-pagam-dividendos' }, { rotulo: 'Agenda', to: '/dividendos/agenda' }, { rotulo: `${pagina.nomeTitulo} ${pagina.ano}` }]"
-      :titulo="pagina.titulo"
+      :titulo="h1DoMes(pagina.nome, pagina.ano)"
+      :atualizado="pagina.hoje"
       :meses="meses"
       :topo="topo"
     />

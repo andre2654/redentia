@@ -286,6 +286,7 @@ definePageMeta({ azul: true })
               <li><strong>A média mensal não é o depósito do mês.</strong> A conta divide a renda do ano por 12; ações costumam pagar algumas vezes por ano.</li>
             </ul>
             <p>No modo <strong>Quanto preciso</strong> da calculadora, você põe a renda, o DY, quanto já tem investido e quanto guarda por mês, e a conta mostra o patrimônio que falta e em quanto tempo você chega lá, com os dividendos reinvestidos.</p>
+            <p>Para a conta de viver de renda com a inflação, o INSS e a idade de parar, use a <NuxtLink to="/calculadora/aposentadoria">calculadora de viver de renda e aposentadoria</NuxtLink>.</p>
           </div>
           <div class="dy__meta-acao">
             <NuBotaoSeta :to="metaRendaLink" variante="contorno" tamanho="m">Fazer a conta com os seus números</NuBotaoSeta>
@@ -482,6 +483,11 @@ definePageMeta({ azul: true })
 .dy__prose p:last-child { margin-bottom: 0; }
 .dy__prose strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
 .dy__prose--mt { margin-top: 18px; }
+.dy__prose a {
+  color: var(--nu-blue-text); font-weight: var(--nu-w-medio); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); transition: text-decoration-color var(--nu-dur-media) var(--nu-ease-cor);
+}
+.dy__prose a:hover { text-decoration-color: currentColor; }
 
 /* ——— sub-heading dentro da coluna esquerda do split ——— */
 .dy__sub { margin: clamp(24px, 3vw, 34px) 0 0; color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: -.3px; }
