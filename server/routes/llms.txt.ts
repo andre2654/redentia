@@ -176,6 +176,7 @@ Proventos dos últimos 12 meses aplicados a um valor, em /quanto-rende/{TICKER},
 - [Calculadora de IR sobre Ações](${o}/calculadora/imposto-renda): 15% swing trade, 20% day trade, isenção de até R$ 20 mil/mês (DARF 6015 nos dois casos)
 - [Calculadora de IR sobre dividendos e JCP](${o}/calculadora/ir-dividendos-jcp): líquido de dividendos (10% sobre o total acima de R$ 50 mil no mês, Lei 15.270/2025) e de JCP (17,5% retidos na fonte desde 1º de janeiro de 2026)
 - [Calculadora de CDB, LCI e LCA](${o}/calculadora/cdb): rendimento líquido com IR regressivo (22,5% a 15%, Lei 11.033/2004) e IOF nos primeiros 30 dias, a equivalência entre LCI ou LCA e CDB, e a poupança no mesmo prazo. Exemplo: R$ 10.000 a 100% de um CDI de 14% por 1 ano = R$ 11.155 líquidos no CDB
+- [Calculadora de CDI](${o}/calculadora/cdi): quanto rende um percentual do CDI com valor inicial e aporte mensal, com o IR regressivo e o IOF de cada aporte, a taxa ao ano e ao mês e a evolução no tempo. Exemplo: R$ 1.000 por mês a 100% de um CDI de 14% por 5 anos = R$ 80.541 líquidos no CDB
 - [Calculadora de Aposentadoria](${o}/calculadora/aposentadoria): regra dos 4% aplicada com inflação, INSS e expectativa de vida (FIRE)
 - [Calculadora: Quanto Investir por Mês](${o}/calculadora/quanto-investir): quanto aportar pra atingir uma meta em prazo definido
 - [Planejamento Patrimonial](${o}/calculadora/planejamento): carteira recomendada da B3 baseada em dados históricos reais
