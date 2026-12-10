@@ -19,14 +19,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { INICIO_CONFERIDO, avisoDeHistoricoCurto, cleanChart, cleanDividends, metaDaSerie, simulateStock } from '../app/components/calculadoras/acoes/stock-math.ts'
+import { DADO_CRU_DESDE, INICIO_CONFERIDO, TOLERANCIA_EVENTO, anosDepoisDoEvento, avisoDeHistoricoCurto, avisoDeRevisao, eventosNaoConferidos, cleanChart, cleanDividends, metaDaSerie, simulateStock } from '../app/components/calculadoras/acoes/stock-math.ts'
 
 const ler = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 const fixture = JSON.parse(ler('tests/fixtures/simulador-base-cru-2026-12-09.json'))
 /** a conta como a página faz: R$ 10 mil + R$ 500/mês, com o histórico da fixture */
 function conta(ticker: 'PETR4' | 'ITUB4' | 'TAEE11', anos: number, reinvest: boolean) {
   const { precos: p, proventos: d } = fixture[ticker]
-  return simulateStock(ticker, cleanChart(p), cleanDividends(d), 10000, 500, anos, reinvest, { historicoDesde: metaDaSerie(p).inicio })!
+  return simulateStock(ticker, cleanChart(p), cleanDividends(d), 10000, 500, anos, reinvest, { historicoDesde: metaDaSerie(p).inicio, eventos: metaDaSerie(p).eventos })!
 }
 
 const precos = cleanChart({
@@ -114,7 +114,7 @@ test('PETR4 5 anos sacando os proventos: perto de R$ 50 mil em ações, e os pro
 
 test('ITUB4 2 anos (o cenário que abre a página), com a bonificação de 3% de 12/2025: sem degrau e sem reajuste no front', () => {
   const { precos: p, proventos: d } = fixture.ITUB4
-  assert.deepEqual(metaDaSerie(p), { base: 'cru', inicio: '2000-12-21' })
+  assert.deepEqual(metaDaSerie(p), { base: 'cru', inicio: '2000-12-21', eventos: [{ data_com: '2011-10-31', fator: 0.01 }, { data_com: '2018-11-19', fator: 1.5 }, { data_com: '2025-12-23', fator: 1.03 }] })
   // a série já vem na base de ações de hoje: nada de salto de 3% na data-com da bonificação
   const preco = (dia: string) => p.data.find((x: { price_at: string }) => x.price_at === dia).market_price
   assert.ok(Math.abs(preco('2025-12-23') / preco('2025-12-22') - 1) < 0.025)
@@ -137,8 +137,8 @@ test('TAEE11 5 anos: reinvestindo perto de R$ 55 mil (a conta antiga dava R$ 74,
 
 test('robustez: sem meta, provento pendente, pagamento sem pregão no dia, buraco na série', () => {
   // resposta antiga, sem meta: base null (a página volta o aviso de conta em revisão)
-  assert.deepEqual(metaDaSerie({ data: [] }), { base: null, inicio: null })
-  assert.deepEqual(metaDaSerie([{ price_at: '2026-01-02', market_price: 1 }]), { base: null, inicio: null })
+  assert.deepEqual(metaDaSerie({ data: [] }), { base: null, inicio: null, eventos: [] })
+  assert.deepEqual(metaDaSerie([{ price_at: '2026-01-02', market_price: 1 }]), { base: null, inicio: null, eventos: [] })
   assert.equal(simulateStock('X', [], [], 1000, 0, 1, true), null)
   assert.equal(simulateStock('X', cleanChart({ data: [{ price_at: '2026-01-02', market_price: 0 }] }), [], 1000, 0, 1, true), null)
 
@@ -207,4 +207,65 @@ test('10 anos começam em 23/04/2021 (ou no primeiro pregão depois), avisam, e 
   const { precos: p, proventos: d } = fixture.PETR4
   const dez = simulateStock('PETR4', cleanChart(p), cleanDividends(d), 10000, 500, 10, true, { historicoDesde: metaDaSerie(p).inicio })!
   assert.match(avisoDeHistoricoCurto([dez]), /O histórico de PETR4 começa em/)
+})
+
+// Trava de eventos (09/12/2026): antes de DADO_CRU_DESDE o market_prices já vinha ajustado por
+// desdobramento/bonificação e a rota base=cru divide de novo; papel com evento na janela trava.
+const serieSemanal = cleanChart({
+  data: Array.from({ length: 300 }, (_, i) => {
+    const d = new Date(Date.UTC(2021, 11, 6 + i * 7))
+    return { price_at: d.toISOString().slice(0, 10), market_price: 10 }
+  }).filter((p) => p.price_at <= '2026-12-04').concat([{ price_at: '2026-12-04', market_price: 10 }]),
+})
+const simCom = (ticker: string, eventos: { data_com: string; fator: number }[], anos = 5) =>
+  simulateStock(ticker, serieSemanal, [], 10000, 500, anos, true, { historicoDesde: '2000-01-03', eventos })!
+
+test('trava de eventos: constantes e a conta dos fatores', () => {
+  assert.equal(DADO_CRU_DESDE, '2026-05-08')
+  assert.equal(TOLERANCIA_EVENTO, 0.04)
+  const r = eventosNaoConferidos([{ data_com: '2024-04-15', fator: 2 }, { data_com: '2004-01-23', fator: 0.001 }, { data_com: '2026-06-01', fator: 2 }], '2021-12-06')
+  assert.deepEqual(r, { eventos: [{ data_com: '2024-04-15', fator: 2 }], produto: 2, trava: true, ultimo: '2024-04-15' })
+  // desdobramento e grupamento que se anulam no produto travam do mesmo jeito (o trecho do meio está errado)
+  assert.equal(eventosNaoConferidos([{ data_com: '2022-01-10', fator: 2 }, { data_com: '2023-01-10', fator: 0.5 }], '2021-12-06').trava, true)
+  // meta.eventos lido da resposta; resposta sem meta → sem eventos
+  assert.deepEqual(metaDaSerie({ data: [], meta: { base: 'cru', inicio: '2000-01-03', eventos: [{ data_com: '2024-04-15', fator: 2 }] } }).eventos, [{ data_com: '2024-04-15', fator: 2 }])
+  assert.deepEqual(metaDaSerie({ data: [] }).eventos, [])
+})
+
+test('BBAS3-like (×2 em 15/04/2024, dentro da janela de 5 anos) trava, com a data do evento', () => {
+  const r = simCom('BBAS3', [{ data_com: '2004-01-23', fator: 0.001 }, { data_com: '2024-04-15', fator: 2 }])
+  assert.equal(r.emRevisao, true)
+  assert.equal(r.revisaoDesde, '2024-04-15')
+  assert.deepEqual(avisoDeRevisao([r]), ['A conta de BBAS3 está em revisão: o papel teve desdobramento, grupamento ou bonificação em 15/04/2024 e o histórico antes dessa data está sendo corrigido. Um período que comece depois dessa data sai certo.'])
+  assert.doesNotMatch(avisoDeRevisao([r])[0]!, /—|–/)
+  // 2 anos (desde 12/2024) começam depois do evento: a conta sai, e o botão oferece 2 anos
+  assert.equal(simCom('BBAS3', [{ data_com: '2024-04-15', fator: 2 }], 2).emRevisao, false)
+  assert.equal(anosDepoisDoEvento('2026-12-04', '2024-04-15'), 2)
+  // MGLU3-like ×1,05 em 29/12/2025: nem 1 ano cabe depois, sem botão
+  assert.equal(simCom('MGLU3', [{ data_com: '2025-12-29', fator: 1.05 }], 1).emRevisao, true)
+  assert.equal(anosDepoisDoEvento('2026-12-04', '2025-12-29'), 0)
+})
+
+test('ITUB4-like (×1,03), evento antes do início e evento depois de 08/05/2026 não travam', () => {
+  assert.equal(simCom('ITUB4', [{ data_com: '2025-12-23', fator: 1.03 }], 2).emRevisao, false)
+  assert.equal(simCom('ITUB4', [{ data_com: '2018-11-19', fator: 1.5 }]).emRevisao, false)
+  assert.equal(simCom('XPTO3', [{ data_com: '2026-06-15', fator: 2 }]).emRevisao, false)
+  assert.equal(simCom('XPTO3', [{ data_com: DADO_CRU_DESDE, fator: 2 }]).emRevisao, false)
+  // sem eventos (PETR4 e TAEE11 na janela): conta normal; a fixture real também
+  assert.equal(conta('PETR4', 5, true).emRevisao, false)
+  assert.equal(conta('ITUB4', 2, true).emRevisao, false)
+})
+
+test('carteira de dois papéis com um em revisão: o resultado inteiro vira o aviso', () => {
+  const ok = simCom('PETR4', [])
+  const trava = simCom('BBAS3', [{ data_com: '2024-04-15', fator: 2 }])
+  assert.equal(avisoDeRevisao([ok, trava]).length, 1)
+  assert.deepEqual(avisoDeRevisao([ok]), [])
+  const vue = ler('app/components/calculadoras/acoes/CalcAcoesSimulator.vue')
+  assert.match(vue, /const revisao = avisoDeRevisao\(validos\)/)
+  assert.match(vue, /if \(conta\.revisao\.length\) \{[\s\S]*?estado: 'revisao' as const/)
+  assert.match(vue, /calculo\.estado === 'revisao'/)
+  assert.match(vue, /eventos: h\.meta\.eventos/)
+  // o planejamento deixa o papel em revisão de fora, como sem dado
+  assert.match(ler('app/components/calculadoras/planejamento/planning-math.ts'), /if \(sim\.emRevisao\) return null/)
 })

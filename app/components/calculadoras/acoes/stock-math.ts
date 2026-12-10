@@ -58,6 +58,11 @@ export interface StockSimulation {
   inicioPedido: string
   /** Desde quando há histórico do ativo: o `meta.inicio` da API, ou o primeiro ponto da série. */
   historicoDesde: string
+  /** O papel teve desdobramento, grupamento ou bonificação grande entre o começo da conta e
+   *  DADO_CRU_DESDE: o preço dessa parte da série está errado e o número não deve aparecer. */
+  emRevisao: boolean
+  /** Data-com do último evento que trava a conta (AAAA-MM-DD), ou null. */
+  revisaoDesde: string | null
 }
 
 /** O que a conta usa do `meta` do /prices. Sem `meta` (resposta antiga), tudo null. */
@@ -66,6 +71,8 @@ export interface SerieMeta {
   base: string | null
   /** Primeiro pregão guardado do papel (AAAA-MM-DD). */
   inicio: string | null
+  /** Desdobramentos, grupamentos e bonificações (`meta.eventos`). */
+  eventos: EventoDaSerie[]
 }
 
 export interface ProventoLimpo {
@@ -88,6 +95,49 @@ export interface ProventoLimpo {
  * o `meta.inicio` do papel e esta data. Sai quando o backend for conferido para trás.
  */
 export const INICIO_CONFERIDO = '2021-04-23'
+
+/**
+ * Desde quando o `market_prices` é de fato o fechamento cru (investigação do
+ * backend, 09/12/2026). Antes de 08/05/2026 as linhas vieram de lotes JÁ
+ * ajustados por desdobramento e bonificação (Yahoo até 17/10/2025; outro lote de
+ * 03/11/2025 a 07/05/2026), e a rota base=cru divide de novo pelos eventos de
+ * `meta.eventos`: papel com evento entre o começo da conta e esta data sai com o
+ * preço antigo dividido duas vezes (BBAS3 ×2 em 15/04/2024: R$ 14,12 vira
+ * R$ 27,91 no dia seguinte). Sai quando o `market_prices` for regravado pelo
+ * COTAHIST da B3.
+ */
+export const DADO_CRU_DESDE = '2026-05-08'
+
+/**
+ * Quanto o produto dos fatores dos eventos não conferidos pode se afastar de 1
+ * sem travar a conta. 4% deixa passar bonificação pequena, como a de 3% da
+ * ITUB4 em 23/12/2025: o erro conhecido é o preço antes dela 3% baixo (compra
+ * ~3% mais ações que o real; no cenário de 2 anos, o resultado sai uns 2% a
+ * 3% alto). MGLU3 ×1,05 e todo desdobramento ou grupamento travam.
+ */
+export const TOLERANCIA_EVENTO = 0.04
+
+export interface EventoDaSerie {
+  /** data-com do evento (AAAA-MM-DD) */
+  data_com: string
+  /** multiplicador de ações (2 = desdobramento 1:2; 0,1 = grupamento 10:1; 1,03 = bonificação de 3%) */
+  fator: number
+}
+
+/**
+ * Os eventos com data-com em [início da conta, DADO_CRU_DESDE): é neles que a
+ * série base=cru está dividida duas vezes. Devolve os eventos, o produto dos
+ * fatores, se a conta trava (produto, ou um evento sozinho, longe de 1 mais
+ * que TOLERANCIA_EVENTO) e a data do último evento da janela.
+ */
+export function eventosNaoConferidos(eventos: EventoDaSerie[] | null | undefined, inicio: string) {
+  const naJanela = (eventos ?? []).filter((e) => e.data_com >= inicio && e.data_com < DADO_CRU_DESDE && Number.isFinite(e.fator) && e.fator > 0)
+    .sort((a, b) => (a.data_com < b.data_com ? -1 : a.data_com > b.data_com ? 1 : 0))
+  const produto = naJanela.reduce((acc, e) => acc * e.fator, 1)
+  const longe = (f: number) => Math.abs(f - 1) > TOLERANCIA_EVENTO
+  const trava = longe(produto) || naJanela.some((e) => longe(e.fator))
+  return { eventos: naJanela, produto, trava, ultimo: naJanela.length ? naJanela[naJanela.length - 1]!.data_com : null }
+}
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -121,8 +171,11 @@ export function cleanChart(data: any): { date: any; close: any }[] {
 /** O `meta` do /prices?base=cru. Resposta sem `meta` (ou sem base) → nulls. */
 export function metaDaSerie(data: any): SerieMeta {
   const m = data && typeof data === 'object' && !Array.isArray(data) ? data.meta : null
-  if (!m || typeof m !== 'object') return { base: null, inicio: null }
-  return { base: typeof m.base === 'string' ? m.base : null, inicio: dia(m.inicio) }
+  if (!m || typeof m !== 'object') return { base: null, inicio: null, eventos: [] }
+  const eventos = (Array.isArray(m.eventos) ? m.eventos : [])
+    .map((e: any) => ({ data_com: dia(e?.data_com) ?? '', fator: Number(e?.fator) }))
+    .filter((e: EventoDaSerie) => e.data_com && Number.isFinite(e.fator) && e.fator > 0)
+  return { base: typeof m.base === 'string' ? m.base : null, inicio: dia(m.inicio), eventos }
 }
 
 /** Normaliza os proventos do /dividends/{t} (data de pagamento, data-com, valor, tipo). */
@@ -163,7 +216,8 @@ const quando = (iso: string) => Date.parse(`${iso}T12:00:00Z`)
  * devolvem; null quando faltam dados.
  *
  * `opcoes.historicoDesde`: o `meta.inicio` do /prices (sem ele, vale o
- * primeiro ponto da série).
+ * primeiro ponto da série). `opcoes.eventos`: o `meta.eventos`, para a trava
+ * de DADO_CRU_DESDE (ver eventosNaoConferidos).
  */
 export function simulateStock(
   ticker: string,
@@ -173,7 +227,7 @@ export function simulateStock(
   monthlyInvestmentInput: number,
   periodYears: number,
   reinvestDividends: boolean,
-  opcoes: { historicoDesde?: string | null } = {},
+  opcoes: { historicoDesde?: string | null; eventos?: EventoDaSerie[] | null } = {},
 ): StockSimulation | null {
   try {
     if (!priceHistory || priceHistory.length === 0) return null
@@ -203,6 +257,7 @@ export function simulateStock(
     // o maior entre o meta.inicio, INICIO_CONFERIDO e o primeiro ponto (a série já vem cortada nele)
     const metaInicio = dia(opcoes.historicoDesde)
     const historicoDesde = metaInicio && metaInicio > precos[0]![0] ? metaInicio : precos[0]![0]
+    const revisao = eventosNaoConferidos(opcoes.eventos, inicio)
     // proventos com data-com antes de INICIO_CONFERIDO ficam fora (abaixo, data-com >= inicio >= INICIO_CONFERIDO)
 
     // proventos com direito no período (data-com no período) e pagos até o último pregão
@@ -290,6 +345,8 @@ export function simulateStock(
       fim,
       inicioPedido,
       historicoDesde,
+      emRevisao: revisao.trava,
+      revisaoDesde: revisao.trava ? revisao.ultimo : null,
     }
   } catch {
     return null
@@ -315,6 +372,22 @@ export function avisoDeHistoricoCurto(validos: (Pick<StockSimulation, 'ticker' |
   }))
   if (grupos.length === 1) return ` O histórico de ${grupos[0]!.nomes} começa em ${grupos[0]!.data}, e a conta começa nesse dia.`
   return ` O histórico começa depois do período pedido: ${grupos.map((g) => `${g.nomes} em ${g.data}`).join('; ')}. A conta de cada um começa nesse dia.`
+}
+
+/** "A conta de X está em revisão: …" para cada papel travado (sem espaço na frente). */
+export function avisoDeRevisao(sims: Pick<StockSimulation, 'ticker' | 'emRevisao' | 'revisaoDesde'>[]): string[] {
+  return sims.filter((s) => s.emRevisao && s.revisaoDesde).map((s) =>
+    `A conta de ${s.ticker} está em revisão: o papel teve desdobramento, grupamento ou bonificação em ${s.revisaoDesde!.split('-').reverse().join('/')} e o histórico antes dessa data está sendo corrigido. Um período que comece depois dessa data sai certo.`)
+}
+
+/**
+ * O maior período em anos inteiros (o campo da frase) que começa depois da
+ * data-com do evento, contando do último pregão. 0 quando nem 1 ano cabe.
+ */
+export function anosDepoisDoEvento(fim: string, evento: string): number {
+  let n = 0
+  while (n < 30 && menosAnos(fim, n + 1) > evento) n++
+  return n
 }
 
 /** Soma as curvas de vários ativos, ponto a ponto pela data. */
