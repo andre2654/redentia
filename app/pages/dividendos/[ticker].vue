@@ -397,8 +397,9 @@ useChatDaPagina(() => ({
       </div>
     </CalcBand>
     <NuVejaTambem forma="lista" :links="veja" :colunas="2" :visiveis="8" />
-    <!-- as fontes de cada bloco num pé só (o texto é o mesmo, sem repetir) -->
-    <NuPeMeta :fontes="fontesDoPe" fim regua />
+    <!-- as fontes de cada bloco num pé só (o texto é o mesmo, sem repetir); a data do
+         último pregão lido sai visível (é a mesma do dateModified do JSON-LD) -->
+    <NuPeMeta :fontes="fontesDoPe" :atualizado="div.dataDate" fim regua />
   </div>
 </template>
 
