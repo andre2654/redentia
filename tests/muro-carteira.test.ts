@@ -38,7 +38,11 @@ test('o muro não mostra preço: ele vem no fim do quiz', () => {
 test('o botão do muro abre o quiz com a origem muro; pendente vai ao portal', () => {
   const src = ler(MURO)
   assert.match(src, /abrir\(origem\('muro'\)\)/)
-  assert.match(tela(src), />Ver a minha carteira</)
+  assert.match(tela(src), />Conectar minha carteira</)
+  // a frase sob o botão saiu e o selo dos bancos usa as logos de verdade (10/12/2026)
+  assert.doesNotMatch(tela(src), /A carteira abre depois de conectar/)
+  assert.doesNotMatch(tela(src), /Só para quem assina/)
+  assert.match(src, /<ClienteInstLogo :inst="b"/)
   assert.match(src, /gerenciar\(\)/)
   // a ajuda do WhatsApp sai da fonte única
   assert.match(src, /import \{ linkDoWhatsapp \} from '~\/utils\/converse'/)

@@ -20,21 +20,20 @@
 //  - "Nenhum banco conectado ainda" no topo (quem já assinou e cancelou pode
 //    ter banco conectado).
 import { linkDoWhatsapp } from '~/utils/converse'
+import { INSTITUICOES } from '~/content/instituicoes'
 
 const props = defineProps<{ pendente?: boolean }>()
 
 const { abrir } = useQuizAssinatura()
 const { origem, medir } = useConvites()
-const { primeiraAssinatura, abrindoPortal, erroPortal, gerenciar } = useAssinatura()
+const { abrindoPortal, erroPortal, gerenciar } = useAssinatura()
 
 const whatsapp = linkDoWhatsapp(undefined, 'Oi! Meu banco não conectou na Aportou.')
 
-// os bancos do selo (as iniciais, como no esboço): a fila de avatares antes da frase
-const BANCOS = [
-  { sigla: 'xp', nome: 'XP', tom: 'tinta' },
-  { sigla: 'it', nome: 'Itaú', tom: 'creme' },
-  { sigla: 'nu', nome: 'Nubank', tom: 'azul' },
-] as const
+// os bancos do selo: as logos de verdade (pedido do dono, 10/12/2026), na ordem da frase
+const BANCOS = ['xp', 'itau', 'nubank']
+  .map((slug) => INSTITUICOES.find((i) => i.slug === slug))
+  .filter((i): i is (typeof INSTITUICOES)[number] => !!i)
 
 // o que a carteira faz, em números que o produto cumpre hoje
 const NUMEROS = [
@@ -81,17 +80,18 @@ onMounted(() => medir('muro_visto', { origem: origem('muro'), pendente: String(!
       <section class="amu__cartao" :aria-label="pendente ? 'Atualizar o pagamento para ver a sua carteira' : 'Assinar para ver a sua carteira'">
         <div class="amu__corpo">
           <div class="amu__texto">
-            <span class="amu__selo">
+            <!-- o selo "Só para quem assina" saiu (pedido do dono, 10/12/2026); o da cobrança pendente fica -->
+            <span v-if="pendente" class="amu__selo">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>
-              {{ pendente ? 'Pagamento pendente' : 'Só para quem assina' }}
+              Pagamento pendente
             </span>
             <h2 class="amu__h2">
               <template v-if="pendente">A cobrança não passou. Atualize o cartão e a sua carteira volta na hora.</template>
-              <template v-else>Conecte os seus bancos. A sua carteira aparece aqui, com tudo somado.</template>
+              <template v-else>Veja os detalhes da sua carteira.</template>
             </h2>
             <span v-if="!pendente" class="amu__bancos">
               <span class="amu__avas" aria-hidden="true">
-                <span v-for="b in BANCOS" :key="b.sigla" class="amu__ava" :class="`amu__ava--${b.tom}`">{{ b.sigla }}</span>
+                <span v-for="b in BANCOS" :key="b.slug" class="amu__ava"><ClienteInstLogo :inst="b" :size="32" /></span>
               </span>
               XP, Itaú, Nubank e mais de 100 bancos.
             </span>
@@ -101,13 +101,10 @@ onMounted(() => medir('muro_visto', { origem: origem('muro'), pendente: String(!
             <NuBotaoSeta v-if="pendente" tamanho="g" largo :loading="abrindoPortal" @click="atualizarPagamento">
               {{ abrindoPortal ? 'Abrindo o portal' : 'Atualizar o pagamento' }}
             </NuBotaoSeta>
-            <NuBotaoSeta v-else tamanho="g" largo @click="verCarteira">Ver a minha carteira</NuBotaoSeta>
+            <NuBotaoSeta v-else tamanho="g" largo @click="verCarteira">Conectar minha carteira</NuBotaoSeta>
             <p v-if="pendente && erroPortal" class="amu__erro" role="alert">{{ erroPortal }}</p>
-            <p class="amu__nota">
-              <template v-if="pendente">O cartão é trocado no portal seguro da Stripe.</template>
-              <template v-else-if="primeiraAssinatura">Três perguntas e o teste de 3 dias. A carteira abre depois de conectar.</template>
-              <template v-else>Três perguntas e a assinatura. A carteira abre depois de conectar.</template>
-            </p>
+            <!-- a frase sob o botão de quem não assina saiu (pedido do dono, 10/12/2026) -->
+            <p v-if="pendente" class="amu__nota">O cartão é trocado no portal seguro da Stripe.</p>
           </div>
         </div>
 
@@ -147,7 +144,6 @@ onMounted(() => medir('muro_visto', { origem: origem('muro'), pendente: String(!
         </div>
       </section>
 
-      <p class="amu__legal">A Aportou não é corretora e não recomenda compra ou venda.</p>
     </div>
   </div>
 </template>
@@ -196,13 +192,12 @@ onMounted(() => medir('muro_visto', { origem: origem('muro'), pendente: String(!
 .amu__bancos { display: flex; align-items: center; gap: 12px; color: var(--nu-gray); font-size: var(--nu-fs-sm); }
 .amu__avas { display: flex; flex: none; }
 .amu__ava {
-  display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: var(--nu-r-pill);
-  font-size: 11px; font-weight: var(--nu-w-medio); box-shadow: 0 0 0 2px var(--nu-white);
+  display: flex; box-sizing: border-box; width: 30px; height: 30px; border-radius: var(--nu-r-pill); overflow: hidden;
+  border: 1px solid var(--nu-cream-line); background: var(--nu-white); box-shadow: 0 0 0 2px var(--nu-white);
 }
 .amu__ava + .amu__ava { margin-left: -6px; }
-.amu__ava--tinta { background: var(--nu-ink); color: var(--nu-white); }
-.amu__ava--creme { background: var(--nu-sand-2); color: var(--nu-ink); }
-.amu__ava--azul { background: var(--nu-blue-pale); color: var(--nu-ink); }
+/* a logo de verdade enche a bolinha (o ClienteInstLogo nasce quadrado, com borda) */
+.amu__ava :deep(.cil) { width: 100% !important; height: 100% !important; border: 0; border-radius: 0 !important; }
 
 .amu__acao { width: 250px; flex: none; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
 .amu__nota { margin: 0; color: var(--nu-gray); font-size: 13.5px; line-height: 1.45; text-align: center; }
@@ -237,7 +232,6 @@ a.amu__garantia:focus-visible { outline: 2px solid var(--nu-blue); outline-offse
 .amu__rotulo { font-size: 14.5px; font-weight: var(--nu-w-medio); }
 .amu__num-d { color: var(--nu-gray); font-size: 14.5px; line-height: 1.45; }
 
-.amu__legal { margin: 20px 0 6px; color: var(--nu-gray); font-size: var(--nu-fs-dense); }
 
 /* o celular (C1Muro_cel): o cartão em coluna, o botão de ponta a ponta e os números em linhas */
 @media (max-width: 760px) {
@@ -253,7 +247,7 @@ a.amu__garantia:focus-visible { outline: 2px solid var(--nu-blue); outline-offse
   .amu__texto { gap: 14px; }
   .amu__h2 { margin-top: -2px; font-size: 22px; line-height: 1.18; }
   .amu__bancos { font-size: 13.5px; }
-  .amu__ava { width: 28px; height: 28px; font-size: 10px; }
+  .amu__ava { width: 28px; height: 28px; }
   .amu__acao { width: auto; }
   .amu__nota { margin-top: -4px; font-size: var(--nu-fs-dense); line-height: 1.4; }
   .amu__pe { flex-direction: column; align-items: flex-start; gap: 7px; padding: 14px 18px 18px; background: none; border-top: 0; font-size: var(--nu-fs-dense); line-height: 1.4; }
@@ -272,7 +266,6 @@ a.amu__garantia:focus-visible { outline: 2px solid var(--nu-blue); outline-offse
   .amu__rotulo { color: var(--nu-gray); font-size: 13.5px; }
   .amu__num-d { font-size: var(--nu-fs-sm); line-height: 1.42; }
 
-  .amu__legal { margin: 16px 4px 4px; font-size: 12.5px; line-height: 1.45; }
 }
 @media (min-width: 761px) and (max-width: 980px) {
   /* tablet: o cartão em coluna, os números em dois por linha não cabem bem: ficam três, mais estreitos */
