@@ -79,6 +79,8 @@ const notaDoPe = computed(() => {
       <template v-else-if="aberta">
         <HomeConviteCel v-if="perfil !== 'assinante'" />
         <HomeAbertoCartoes />
+        <!-- os 2.000 cenários (10/12/2026): a chamada da assinatura fora da sanfona, logo depois das portas -->
+        <AssinaturaCenarios de="inicio-cenarios" class="hct__cenarios" />
         <HomeSobre>
           <!-- a home de antes, fechada na sanfona: o como funciona, o que a Aportou não é, a bolsa do dia,
                os rankings e as ferramentas abertas (o texto e os links que o Google já lia) -->
@@ -106,6 +108,7 @@ const notaDoPe = computed(() => {
 .hct__corpo { padding: 26px var(--nu-coluna) var(--nu-respiro-pe); } /* 26px: das sugestões da conversa aos cartões, como no quadro */
 .hct__esq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .hct__pe { margin-top: var(--nu-respiro-bloco); }
+.hct__cenarios { margin-top: 12px; }
 @media (max-width: 1023px) {
   .hct__corpo { padding-top: 20px; padding-bottom: 24px; }
   .hct__esq { grid-template-columns: minmax(0, 1fr); gap: 12px; }
