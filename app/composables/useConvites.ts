@@ -10,6 +10,7 @@
  * chama `useAssinatura().carregar()` (a /carteira e o /assinar já carregam).
  */
 import type { ComputedRef } from 'vue'
+import { medirNaVercel } from '~/utils/funilVercel'
 import { lerVisita, marcarJanela, origemDoConvite, perfilDe, type Peca, type Perfil } from '~/utils/convites'
 
 function armazem(): Storage | null {
@@ -45,6 +46,7 @@ export function useConvites(): {
   /** O GA4, do jeito do NuConverse: sem gtag (bloqueado, sem consentimento), não mede. */
   function medir(nome: string, params: Record<string, unknown> = {}): void {
     if (!import.meta.client) return
+    medirNaVercel(nome, params)
     try {
       ;(window as Window & { gtag?: (...a: unknown[]) => void }).gtag?.('event', nome, params)
     }

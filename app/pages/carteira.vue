@@ -19,6 +19,7 @@
 // (até ~20 s); liberou → busca a carteira e mostra a faixa "Seu teste de 3 dias
 // começou." em cima dela.
 import { voltouDoCheckout } from '~/utils/assinatura'
+import { medirNaVercel } from '~/utils/funilVercel'
 import type { CarteiraPayload } from '~/types/carteira'
 
 definePageMeta({
@@ -73,6 +74,7 @@ async function confirmar() {
 // o ?assinatura=ok sai da URL logo na chegada)
 function medirChegada() {
   ;(window as any).gtag?.('event', 'assinatura_iniciada', { situacao: assinatura.situacao.value })
+  medirNaVercel('assinatura_iniciada', { situacao: assinatura.situacao.value })
 }
 
 onMounted(() => {

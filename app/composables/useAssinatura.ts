@@ -15,6 +15,7 @@
  * serializar nada da sessão em página que a borda cacheia.
  */
 import type { EntitlementsApi } from '~/types/assinatura'
+import { medirNaVercel } from '~/utils/funilVercel'
 import {
   criarControleAssinatura,
   estadoDaAssinatura,
@@ -79,7 +80,10 @@ export function useAssinatura() {
     postCheckout: (dados) => assinaturaPostCheckout(base, headers(), dados),
     postPortal: () => assinaturaPostPortal(base, headers()),
     irPara: (url) => { window.location.assign(url) },
-    medir: (evento, params) => { ;(window as any).gtag?.('event', evento, params) },
+    medir: (evento, params) => {
+      ;(window as any).gtag?.('event', evento, params)
+      medirNaVercel(evento, params)
+    },
     navegar: (caminho) => navigateTo(caminho),
     esperar: (ms) => new Promise((r) => setTimeout(r, ms)),
   })

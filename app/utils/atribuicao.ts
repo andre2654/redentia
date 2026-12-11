@@ -9,6 +9,8 @@
  * mesma aba não cobre a primeira.
  */
 
+import { medirNaVercel } from './funilVercel.ts'
+
 export const CHAVE_ATRIBUICAO_ENTRADA = 'nu:atribuicao-entrada'
 export const HEADER_ATRIBUICAO = 'X-Redentia-Attribution'
 export const MAX_BYTES_ATRIBUICAO = 2048
@@ -248,6 +250,7 @@ export function nomeEventoAuth(contaNova: boolean): 'sign_up' | 'login' {
  */
 export function dispararEventoAuth(metodo: MetodoAuth, contaNova: boolean): void {
   if (typeof window === 'undefined') return
+  medirNaVercel(nomeEventoAuth(contaNova), { method: metodo })
   try {
     ;(window as { gtag?: (comando: string, nome: string, params: { method: MetodoAuth }) => void }).gtag?.('event', nomeEventoAuth(contaNova), { method: metodo })
   }

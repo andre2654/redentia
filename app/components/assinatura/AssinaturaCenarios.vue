@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { medirNaVercel } from '~/utils/funilVercel'
 // O convite dos 2.000 cenários (10/12/2026, pedido do dono: "acho forte a parte
 // dos cenários, que testamos em 2k de cenários, mas mostramos pouco e usamos
 // pouco como CTA"). O leque (HomeLeque, a ilustração do método) morava só no
@@ -43,6 +44,7 @@ const destino = computed(() => {
 function medir(evento: string) {
   if (import.meta.server) return
   ;(window as any).gtag?.('event', evento, { origem: props.de, perfil: perfil.value })
+  medirNaVercel(evento, { origem: props.de, perfil: perfil.value })
 }
 
 function tocar() {

@@ -304,3 +304,37 @@ export function avisoDoResultado(r: Respostas): AvisoDeExemplo {
   // A "linha de 15% de um papel só" de antes não existe no motor.
   return { rotulo: 'Aportou · aviso', quando: 'agora', texto: 'O BOVA11 e a sua VALE3 somam 12% da carteira na Vale. Passou da linha de 10%.' }
 }
+
+/* ——— quem veio pelos cenários; a conta diz o que vem depois (11/12/2026) ——— */
+
+/** Quem chegou pelo convite dos 2.000 cenários ou pela preço teto (origens "inicio-cenarios", "preco-teto…"). */
+export function veioPelosCenarios(origem: string): boolean {
+  return /cenarios|preco-teto/.test(origem || '')
+}
+
+/**
+ * As opções da pergunta, na ordem de quem chegou: quem tocou em "Testar a
+ * minha carteira em 2.000 cenários" acha os cenários no topo da pergunta 2,
+ * marcados como o caminho de onde veio. Nada é escolhido por ela.
+ */
+export function opcoesNaOrdem(p: Pergunta, origem: string): Opcao[] {
+  if (p.id !== 'ver' || !veioPelosCenarios(origem)) return p.opcoes
+  const risco = p.opcoes.find((o) => o.id === 'risco')
+  return risco ? [risco, ...p.opcoes.filter((o) => o.id !== 'risco')] : p.opcoes
+}
+
+/** O título da conta antes do resultado: diz o que a pessoa vai ver, não "o resultado". */
+export function tituloDaConta(r: Respostas): string {
+  return {
+    risco: 'Crie a conta para ver os 2.000 cenários.',
+    proventos: 'Crie a conta para ver quanto a carteira paga.',
+    indo: 'Crie a conta para ver se está indo bem.',
+    somado: 'Crie a conta para ver tudo somado.',
+  }[retratoDoResultado(r)]
+}
+
+/** A opção escolhida na pergunta 2, para a conta lembrar o que vem depois dela. */
+export function opcaoEscolhida(r: Respostas): Opcao | undefined {
+  const v = r.ver?.[0]
+  return PERGUNTAS.find((p) => p.id === 'ver')?.opcoes.find((o) => o.id === v)
+}
