@@ -7,6 +7,7 @@
  * Sem gtag, sem aceite ou com aceite negado, a função não chama nada.
  */
 import { lerConsentimento, type ConsentChoice } from './consent.ts'
+import { medirNaVercel } from './funilVercel.ts'
 
 export const TITULO_CONVITE_PRECO_TETO = 'Acompanhar este ticker'
 
@@ -95,6 +96,8 @@ export function dispararEventoConvitePrecoTeto(
 ): ResultadoConvitePrecoTeto {
   const t = normalizarTickerConvite(ticker)
   if (!t) return 'sem-ticker'
+  // a Vercel (sem cookie) conta mesmo sem o aceite; o GA4 continua atrás dele
+  medirNaVercel(nome, { ticker: t })
   if (ambiente.consentimento !== 'granted') return 'recusado'
   if (typeof ambiente.gtag !== 'function') return 'recusado'
   try {

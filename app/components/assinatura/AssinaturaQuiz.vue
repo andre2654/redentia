@@ -34,16 +34,22 @@ import {
   guardarChamarDoQuiz,
   linhaDosBancos,
   nomeDoPasso,
+  opcaoEscolhida,
+  opcoesNaOrdem,
   retratoDoResultado,
   rotuloDosBancos,
+  tituloDaConta,
   tituloDoRetrato,
+  veioPelosCenarios,
   BANCOS_DO_QUIZ,
   type Opcao,
   type Pergunta,
   type Respostas,
 } from '~/utils/quizAssinatura'
 
-const { aberto, direto, montado, fechar, evento } = useQuizAssinatura()
+const { aberto, direto, montado, fechar, evento, origem } = useQuizAssinatura()
+// quem veio pelo convite dos cenários acha os cenários no topo da pergunta 2 (11/12/2026)
+const pelosCenarios = computed(() => veioPelosCenarios(origem.value))
 const assinatura = useAssinatura()
 const { erro, primeiraAssinatura, abrindo } = assinatura
 
@@ -279,6 +285,8 @@ async function entrarSocial(provedor: 'google' | 'apple', credencial: string | A
 
 // o resultado
 const retrato = computed(() => retratoDoResultado(respostas.value))
+// a conta lembra o que vem depois dela: a opção da pergunta 2, com o cadeado
+const escolhida = computed(() => opcaoEscolhida(respostas.value))
 const aviso = computed(() => avisoDoResultado(respostas.value))
 const bancosMarcados = computed(() => (respostas.value.bancos ?? []).filter((b) => (BANCOS_DO_QUIZ as readonly string[]).includes(b)))
 const logosDoTopo = computed(() => bancosMarcados.value.slice(0, 3).map(instituicao).filter((i): i is (typeof INSTITUICOES)[number] => !!i))
@@ -424,7 +432,7 @@ const ICONES: Record<string, string> = {
             <template v-else>
               <div class="aqz__lista">
                 <button
-                  v-for="o in passo.pergunta.opcoes" :key="o.id" type="button" class="aqz__opcao"
+                  v-for="o in opcoesNaOrdem(passo.pergunta, origem)" :key="o.id" type="button" class="aqz__opcao"
                   :class="{ 'aqz__opcao--sim': marcados(passo.pergunta).includes(o.id) }"
                   :aria-pressed="marcados(passo.pergunta).includes(o.id)"
                   @click="escolher(passo.pergunta, o)"
@@ -433,6 +441,7 @@ const ICONES: Record<string, string> = {
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path :d="ICONES[o.icone ?? ''] ?? ''" /></svg>
                   </span>
                   <span class="aqz__opcao-txt">
+                    <span v-if="pelosCenarios && o.id === 'risco'" class="aqz__veio">Você veio por aqui</span>
                     <span class="aqz__opcao-t">{{ o.t }}</span>
                     <span v-if="o.d" class="aqz__opcao-d">{{ o.d }}</span>
                   </span>
@@ -494,8 +503,20 @@ const ICONES: Record<string, string> = {
           <section v-else-if="passo.tipo === 'conta'" :key="`c-${indice}`" class="aqz__passo aqz__estreito">
             <div class="aqz__voltar"><NuLinkSeta seta="voltar" tom="tinta" @click="voltar">Voltar</NuLinkSeta></div>
             <template v-if="cad.etapa.value === 'contato'">
-              <h1 :id="tituloId" ref="tituloRef" class="aqz__titulo" tabindex="-1">Crie a conta para ver o resultado.</h1>
+              <h1 :id="tituloId" ref="tituloRef" class="aqz__titulo" tabindex="-1">{{ tituloDaConta(respostas) }}</h1>
               <p class="aqz__sub">É grátis. Ela guarda os bancos que você marcou.</p>
+              <!-- o que vem logo depois da conta: a escolha da pergunta 2, com o cadeado -->
+              <div v-if="escolhida" class="aqz__prox">
+                <span class="aqz__opcao-icone" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path :d="ICONES[escolhida.icone ?? ''] ?? ''" /></svg>
+                </span>
+                <span class="aqz__opcao-txt">
+                  <span class="aqz__prox-rotulo">Logo depois da conta</span>
+                  <span class="aqz__opcao-t">{{ escolhida.t }}</span>
+                  <span v-if="escolhida.d" class="aqz__opcao-d">{{ escolhida.d }}</span>
+                </span>
+                <svg class="aqz__prox-cadeado" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+              </div>
               <LoginSocial
                 v-if="socialNoQuiz" class="aqz__social" divisor="ou com o e-mail" :disabled="cad.enviando.value"
                 @google="entrarSocial('google', $event)" @apple="entrarSocial('apple', $event)" @error="erroDoSocial = true; cad.erro.value = $event"
@@ -690,6 +711,21 @@ const ICONES: Record<string, string> = {
 .aqz__opcao-d { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.35; }
 .aqz__opcao-seta { flex: none; color: var(--nu-gray); }
 .aqz__opcao--sim .aqz__opcao-seta { color: var(--nu-blue); }
+/* quem veio pelo convite dos cenários: a opção de onde veio ganha a etiqueta (11/12/2026) */
+.aqz__veio {
+  align-self: flex-start; margin-bottom: 2px; padding: 2px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--nu-blue) 12%, transparent); color: var(--nu-blue);
+  font-size: 11px; font-weight: var(--nu-w-medio); letter-spacing: .02em; line-height: 1.5;
+}
+/* a conta lembra o que vem depois dela: a opção escolhida, parada, com o cadeado */
+.aqz__prox {
+  display: flex; align-items: center; gap: 14px; margin-top: 22px; padding: 12px 18px 12px 14px;
+  border-radius: var(--nu-r-cartao-p); background: var(--nu-white);
+  box-shadow: inset 0 0 0 2px var(--nu-blue), 0 10px 24px -16px var(--nu-blue);
+}
+.aqz__prox .aqz__opcao-icone { background: var(--nu-blue); color: var(--nu-white); }
+.aqz__prox-rotulo { color: var(--nu-blue); font-size: 12px; font-weight: var(--nu-w-medio); letter-spacing: .02em; }
+.aqz__prox-cadeado { flex: none; color: var(--nu-blue); }
 
 /* o pé: o atalho e a frase legal */
 /* o pé: a legenda quieta do NuPeMeta (13,5 cinza), a mesma do login e da /assinar */

@@ -1,4 +1,5 @@
 import { marcarJanela } from '~/utils/convites'
+import { medirNaVercel } from '~/utils/funilVercel'
 import { corpoDoEventoDoQuiz, novaSessaoDoQuiz, type Respostas } from '~/utils/quizAssinatura'
 
 /**
@@ -33,6 +34,8 @@ export function useQuizAssinatura() {
   function evento(nome: string, params: Record<string, unknown> = {}, respostas?: Respostas) {
     if (import.meta.server) return
     ;(window as any).gtag?.('event', nome, { origem: origem.value, ...params })
+    // a Vercel conta toda visita, sem cookie: o funil fica visível sem o aceite (utils/funilVercel)
+    medirNaVercel(nome, { origem: origem.value, ...params })
     if (!sessao.value) sessao.value = novaSessaoDoQuiz()
     // o registro nunca atrapalha o quiz: rede fora ou backend antigo, segue sem ele
     $fetch('/api/backend/quiz/eventos', {

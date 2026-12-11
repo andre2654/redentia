@@ -9,6 +9,7 @@
  * escreve aqui (o módulo é dividido entre requests no SSR).
  */
 import { marcarJanela } from '~/utils/convites'
+import { medirNaVercel } from '~/utils/funilVercel'
 export type CadastroContexto =
   | { gesto: 'seguir'; ticker: string }
   | { gesto: 'resumo' }
@@ -78,6 +79,7 @@ export function useCadastroFolha() {
 export function eventoCadastro(nome: string, params: Record<string, string | number | boolean>) {
   if (import.meta.server) return
   ;(window as any).gtag?.('event', nome, params)
+  medirNaVercel(nome, params)
 }
 
 /* ————— o gesto do assunto, pelos botões das páginas de ferramenta —————

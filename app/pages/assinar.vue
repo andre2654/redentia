@@ -92,7 +92,9 @@ function clicar() {
   void assinatura.comecar().then((r) => { if (r === 'dados') void quiz.abrirNosDados('assinar') })
 }
 
-const O_QUE_VEM = ['Sua carteira inteira', 'Todos os seus bancos, só leitura', 'IA que responde sobre a sua carteira']
+// os 2.000 cenários entram na oferta (11/12/2026): quem chega pelo "Testar a minha carteira em
+// 2.000 cenários" lê aqui a mesma promessa. O preço e o teste não mudam.
+const O_QUE_VEM = ['Sua carteira inteira, de todos os bancos', 'Testada em 2.000 cenários dos próximos 5 anos', 'IA que responde sobre a sua carteira']
 const VITRINE = ['nubank', 'itau', 'bradesco', 'bb', 'santander', 'inter']
 const bancos = VITRINE.map((s) => INSTITUICOES.find((i) => i.slug === s)).filter((i): i is (typeof INSTITUICOES)[number] => !!i)
 const NOMES_CURTOS: Record<string, string> = { bb: 'BB' }
@@ -121,11 +123,13 @@ usePageSeo({
       <div class="asn__ceu-miolo">
         <h1 class="asn__titulo">
           <template v-if="pendente">A cobrança não passou.</template>
-          <template v-else>Sua carteira inteira, numa tela <span class="asn__so">só.<span class="asn__ponto" aria-hidden="true" /></span></template>
+          <!-- a frase de quem chega com medo de a carteira não ser boa (11/12/2026, a entrevista do dono:
+               "nao precisa mais ter inseguranca na propria carteira") -->
+          <template v-else>Saiba se a sua carteira é <span class="asn__so">boa.<span class="asn__ponto" aria-hidden="true" /></span></template>
         </h1>
         <p class="asn__dek">
           <template v-if="pendente">Atualize o cartão e a sua carteira, os cenários e a IA voltam na hora.</template>
-          <template v-else>De todos os bancos. A Aportou avisa quando algo pede atenção.</template>
+          <template v-else>Todos os seus bancos numa tela, testados em 2.000 cenários. A Aportou avisa quando algo pede atenção.</template>
         </p>
       </div>
     </section>
