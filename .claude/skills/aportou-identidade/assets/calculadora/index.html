@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Preço Teto 2026 - Grátis · Aportou</title>
+<meta name="description" content="Calcule o preço teto de uma ação da B3 por Graham, Bazin, P/L e VPA. Resultado em segundos, grátis e sem cadastro: é só digitar o ticker.">
+<link rel="canonical" href="https://aportou.com.br/calculadora/preco-teto">
+<meta property="og:title" content="Fórmula de Graham">
+<meta property="og:description" content="Calcule o preço teto de uma ação da B3 por Graham, Bazin, P/L e VPA. Resultado em segundos, grátis e sem cadastro: é só digitar o ticker.">
+<meta property="og:url" content="https://aportou.com.br/calculadora/preco-teto">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Aportou">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Calculadora de Preço Teto Aportou","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"pt-BR","dateModified":"2026-11-24","description":"Calculadora gratuita de preço teto para ações da B3. Calcula Graham, Bazin, P/L setorial e valor patrimonial automaticamente a partir do ticker.","featureList":["Cálculo automático a partir do ticker","Fórmula de Benjamin Graham","Método Décio Bazin","P/L Setorial","Valor Patrimonial (VPA x 1.5)","Margem de segurança por metodologia","Consenso dos métodos com número","Comparação visual entre métodos"],"about":[{"@type":"Organization","name":"B3","url":"https://www.b3.com.br"},{"@type":"Organization","name":"CVM","url":"https://www.gov.br/cvm"},{"@type":"Person","name":"Benjamin Graham"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aportou.com.br/"},{"@type":"ListItem","position":2,"name":"Calculadoras","item":"https://aportou.com.br/calculadoras"},{"@type":"ListItem","position":3,"name":"Preço Teto","item":"https://aportou.com.br/calculadora/preco-teto"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"O que é preço teto e por que calcular?","acceptedAnswer":{"@type":"Answer","text":"Preço teto é o valor máximo que a régua de um método aceita para uma ação, a partir dos fundamentos e de uma margem de segurança. Cotação abaixo do teto significa margem em relação a essa régua; cotação acima significa que o preço passou do teto. Não é recomendação de compra ou venda."}},{"@type":"Question","name":"Qual a diferença entre preço teto e preço justo?","acceptedAnswer":{"@type":"Answer","text":"São praticamente sinônimos. \"Preço teto\" enfatiza o limite máximo aceitável de compra (com margem de segurança); \"preço justo\" enfatiza o valor intrínseco da empresa pelos fundamentos. As 4 metodologias (Graham, Bazin, P/L Setorial, VPA) calculam o preço justo, e por convenção esse valor é tratado como o preço teto, ou seja, o limite acima do qual a ação fica cara."}},{"@type":"Question","name":"Qual a melhor metodologia: Graham ou Bazin?","acceptedAnswer":{"@type":"Answer","text":"Depende do perfil. Bazin é ideal para quem busca renda passiva com dividendos e exige DY mínimo de 6% ao ano. Graham é mais conservador e equilibra lucro e patrimônio líquido, sendo ideal para empresas maduras e rentáveis. Na prática, use as duas e compare com P/L setorial e VPA para ter uma visão completa."}},{"@type":"Question","name":"Se a ação está abaixo do preço teto, é garantia de boa compra?","acceptedAnswer":{"@type":"Answer","text":"Não. O preço teto é um filtro inicial, não uma garantia e não uma recomendação. A cotação pode estar abaixo do teto porque o mercado antecipa problemas: queda de lucro, concorrência, setor em declínio ou mudança regulatória. Investigar o porquê evita ler um desconto como margem quando o problema está no balanço."}},{"@type":"Question","name":"Como calcular a margem de segurança?","acceptedAnswer":{"@type":"Answer","text":"Margem de Segurança = (Preço Teto − Preço Atual) ÷ Preço Teto × 100. Se o teto é R$ 40 e a ação está R$ 30, a margem é de 25%. Benjamin Graham sugeria no mínimo 20% a 30% de margem como folga da régua. Quanto maior a margem, maior a distância até o teto. Não é recomendação de compra ou venda."}},{"@type":"Question","name":"A calculadora serve para FIIs (Fundos Imobiliários)?","acceptedAnswer":{"@type":"Answer","text":"Parcialmente. Para FIIs use principalmente o Método Bazin (Dividendo ÷ Yield mínimo) e a análise de P/VP. Um bom FII costuma ter P/VP abaixo de 1,0, DY acima de 8% e vacância baixa. A fórmula de Graham não se aplica bem porque FIIs não têm \"lucro\" tradicional."}},{"@type":"Question","name":"E para empresas de crescimento como Magazine Luiza?","acceptedAnswer":{"@type":"Answer","text":"As fórmulas tradicionais de preço teto não capturam bem growth stocks. Empresas que reinvestem todo o lucro têm LPA baixo ou negativo, mas podem ter um futuro excelente. Para essas, prefira múltiplos de receita (P/S ou EV/Sales), fluxo de caixa descontado (DCF) ou comparação com pares de mercado."}},{"@type":"Question","name":"Com que frequência devo recalcular o preço teto?","acceptedAnswer":{"@type":"Answer","text":"Recalcule trimestralmente, após cada balanço da empresa. LPA, VPA e dividendos mudam a cada trimestre. Se você acompanha a empresa de perto, revise a cada 3 meses. Para investidores de longo prazo, uma vez por ano pode bastar, desde que não haja eventos materiais no meio do caminho."}},{"@type":"Question","name":"De onde vêm os dados da calculadora?","acceptedAnswer":{"@type":"Answer","text":"A Aportou utiliza dados públicos da B3 (Bolsa brasileira), Comissão de Valores Mobiliários (CVM) e demonstrações financeiras oficiais das empresas, atualizados automaticamente após cada pregão e divulgação de balanço."}},{"@type":"Question","name":"Vale usar preço teto para small caps?","acceptedAnswer":{"@type":"Answer","text":"Sim, com cautela. Small caps tendem a ter P/L mais alto porque o mercado paga pelo crescimento futuro. Use P/L setorial ajustado para small caps (15-20), exija margem de segurança maior (30-40%) e diversifique, já que esses papéis têm volatilidade e risco de liquidez maiores."}},{"@type":"Question","name":"O que fazer se as 4 metodologias derem resultados muito diferentes?","acceptedAnswer":{"@type":"Answer","text":"É normal. Cada método olha a empresa por um ângulo. Se Graham, Bazin, P/L e VPA divergem bastante, dê mais peso ao método que faz mais sentido para aquela empresa: bancos tendem a responder bem a VPA e P/L, pagadoras de dividendos ao Bazin, industriais a Graham. Use a média ponderada como consenso."}},{"@type":"Question","name":"O que é preço teto de uma ação?","acceptedAnswer":{"@type":"Answer","text":"Preço teto de uma ação é o valor máximo que a régua de um método aceita, calculado com fundamentos como lucro por ação, valor patrimonial e dividendos dos últimos 12 meses. Esta calculadora mostra quatro réguas: Graham, raiz de 22,5 × LPA × VPA; Bazin, dividendo de 12 meses ÷ 0,06; P/L setorial, LPA × P/L médio do setor; e valor patrimonial, VPA × 1,5. Cotação abaixo do teto é distância até essa régua. Cotação acima significa que o preço passou do teto. Não é recomendação de compra ou venda."}},{"@type":"Question","name":"O que é preço teto de Bazin?","acceptedAnswer":{"@type":"Answer","text":"O preço teto de Bazin é o dividendo por ação dos últimos 12 meses dividido pelo dividend yield mínimo da régua. Na régua clássica de Décio Bazin, esse rendimento é 6% ao ano, escrito como 0,06. A conta olha o dividendo já pago. Não diz o que a empresa vai distribuir depois e não é recomendação de compra ou venda. A página do método escreve a fórmula e um exemplo hipotético fechado."}},{"@type":"Question","name":"O que é preço teto projetivo?","acceptedAnswer":{"@type":"Answer","text":"O preço teto projetivo aplica a régua de Bazin ao dividendo estimado do próximo ciclo, não ao dividendo já pago: dividendo projetado dividido pelo yield desejado. Com crescimento zero, o projetivo repete o Bazin, porque sem estimativa não há projeção. A premissa entra dividida por um número pequeno, então um erro de dividendo futuro muda bastante o teto. É um cenário, não um fato e não uma recomendação de compra ou venda."}},{"@type":"Question","name":"Qual a fórmula do preço teto de Bazin?","acceptedAnswer":{"@type":"Answer","text":"Preço teto de Bazin = dividendos por ação dos últimos 12 meses ÷ 0,06. O 0,06 é o yield de 6% ao ano da régua clássica. Em um exemplo hipotético, R$ 1,20 de dividendos por ação levam a R$ 20,00, porque 1,20 ÷ 0,06 = 20. Trocar o percentual produz outra régua e deixa de ser o preço teto de Bazin. O número é estimativa educacional, não recomendação de compra ou venda."}},{"@type":"Question","name":"Qual a diferença entre o preço teto de Bazin e o de Graham?","acceptedAnswer":{"@type":"Answer","text":"Bazin divide o dividendo dos últimos 12 meses por 0,06. Graham tira a raiz de 22,5 × LPA × VPA e não usa o dividendo. As duas contas olham números diferentes da mesma empresa, então os tetos podem se afastar. Esta calculadora mostra as duas e a média dos métodos que têm número. Nenhuma das duas é recomendação de compra ou venda."}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
+<style>
+/* ——— a base, copiada da página de referência da identidade (assets/home/index.html) ——— */
+.ad { --papel: #f7f5f1; --painel: #efece6; --tinta: #0e0d0b; --cinza: #6e6c69; --claro: #a39f98; --fio: rgba(14,13,11,.1); --azul: #2563eb; --noite: #0c0b0a;
+  --serifa: Newsreader, Georgia, serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+  margin: 0; background: var(--papel); color: var(--tinta); font-family: Figtree, system-ui, sans-serif; font-size: 16px; line-height: 1.4; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+.ad *, .ad *::before, .ad *::after { box-sizing: border-box; }
+.ad h1, .ad h2, .ad h3, .ad p, .ad ul { margin: 0; padding: 0; }
+.ad a { color: inherit; text-decoration: none; }
+.ad-serifa { font-family: var(--serifa); font-weight: 300; letter-spacing: -0.02em; line-height: 1.02; font-optical-sizing: auto; }
+.ad-mono { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.ad-borda { padding-inline: clamp(16px, 2.4vw, 36px); }
+.ad-emb { display: grid; place-items: center; width: var(--t, 72px); height: var(--t, 72px); flex: none; border-radius: 28%; background: #fff; box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 22px 44px -20px rgba(14,13,11,.38); }
+.ad-emb svg { width: 50%; margin: 6% 0 0 8%; fill: var(--azul); transform-origin: 6% 60%; animation: ad-tremula 5.5s ease-in-out infinite; }
+.ad-emb--vidro { background: linear-gradient(160deg, rgba(255,255,255,.3), rgba(255,255,255,.08)); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), 0 20px 50px -20px rgba(6,14,60,.6); }
+.ad-emb--vidro svg { fill: #fff; filter: drop-shadow(0 4px 10px rgba(8,24,90,.35)); }
+.ad-emb--azul { background: linear-gradient(160deg, #4a82f8, #1d4ed8); box-shadow: 0 12px 24px -12px rgba(37,99,235,.7), inset 0 1px 0 rgba(255,255,255,.4); }
+.ad-emb--azul svg { fill: #fff; }
+@keyframes ad-tremula { 0%, 100% { transform: skewY(0) scaleX(1); } 50% { transform: skewY(-5deg) scaleX(1.04); } }
+.ad-bt { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 6px; font-size: 14px; font-weight: 500; white-space: nowrap; transition: transform .25s cubic-bezier(.2,.8,.2,1), background-color .25s; }
+.ad .ad-bt--tinta { background: var(--tinta); color: #fff; }
+.ad .ad-bt--claro { background: #fff; color: var(--tinta); }
+.ad .ad-bt--vidro { background: rgba(255,255,255,.14); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.ad-bt:hover { transform: translateY(-1px); }
+.ad-menu { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: clamp(8px, 2vw, 28px); height: 48px; padding: 0 6px 0 16px; border-radius: 10px; background: rgba(255,255,255,.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 18px 40px -22px rgba(14,13,11,.35); }
+.ad-marca { display: flex; align-items: center; color: var(--tinta); }
+.ad-marca svg { display: block; height: 19px; width: auto; }
+.ad-menu nav { display: flex; gap: 22px; font-size: 14px; color: var(--cinza); white-space: nowrap; }
+.ad-menu nav a:hover { color: var(--tinta); }
+.ad-menu-acoes { display: flex; gap: 4px; }
+.ad-menu .ad-bt { height: 36px; }
+.ad .ad-bt--nada { color: var(--tinta); }
+.ad-quadro { position: relative; height: 100%; border-radius: 14px; overflow: hidden; background: linear-gradient(#0d1a4d, #2f5fd0 52%, #f3c39a 56%, #24418f 60%, #0b153e); color: #fff; }
+.ad-ceu { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ad-grao { position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.ad-emb-abre { margin: 0 auto clamp(18px, 3vh, 30px); opacity: 0; animation: ad-entra 1.1s cubic-bezier(.2,.8,.2,1) .05s forwards; }
+.ad-painel--noite { background: radial-gradient(90% 120% at 4% 60%, #2a56d6 0%, #12297c 26%, #0a1338 54%, #04060f 86%); color: #fff; }
+.ad-painel--noite::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(130% 100% at 50% 58%, transparent 58%, rgba(2,3,10,.6)); }
+.ad-faixas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ad-painel--noite .ad-ilus { color: rgba(255,255,255,.5); }
+.ad .ad-bt--zap { background: #1faa59; color: #fff; box-shadow: 0 12px 26px -12px rgba(31,170,89,.8); }
+.ad-seta { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--fio); display: grid; place-items: center; }
+.ad-fecho { padding: 8px; height: 100svh; min-height: 600px; }
+.ad-fecho-logo { position: absolute; left: 50%; bottom: clamp(18px, 4.5vh, 48px); transform: translateX(-50%); width: min(calc(100% - clamp(36px, 8vw, 140px)), 1500px); height: auto; color: #fff; opacity: .96; filter: drop-shadow(0 10px 50px rgba(20,8,40,.45)); pointer-events: none; }
+.ad-fecho-band { fill: #ffd2a8; }
+.ad-fecho .ad-quadro { display: grid; place-items: start center; text-align: center; padding-top: clamp(84px, 11vh, 120px); background: linear-gradient(#1a1440, #8a4a6a 50%, #f7a777 56%, #4a2c5a 62%, #120d2c); }
+.ad-fecho-txt { position: relative; padding: 0 20px; }
+.ad-fecho h2 { font-size: clamp(36px, 4.4vw, 66px); max-width: 16ch; margin: 0 auto; text-wrap: balance; text-shadow: 0 2px 40px rgba(20,8,40,.4); }
+.ad-fecho p { margin: 16px auto 22px; max-width: 34ch; color: rgba(255,255,255,.94); text-shadow: 0 1px 14px rgba(30,10,40,.6); }
+/* ——— o que é desta página: o topo em torno do ativo, os 2.000 e a biblioteca ——— */
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+.ad h4, .ad ol, .ad figure { margin: 0; padding: 0; }
+.ad button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.ad :focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; border-radius: 4px; }
+.ad-so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ——— 1. o topo: papel claro, o ativo como rosto, o número gigante e a linha do preço ao fundo ——— */
+.ad-pt { min-height: 100svh; display: flex; flex-direction: column; padding-top: 74px; padding-bottom: 14px; }
+.ad-pt-palco { position: relative; flex: 1; display: flex; align-items: flex-end; min-height: 300px; padding-block: 8px 18px; }
+.ad-pt-texto { position: relative; width: min(100%, 720px); animation: ad-pt-entra .9s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes ad-pt-entra { from { opacity: 0; transform: translateY(14px); } }
+.ad-pt-trilha { display: flex; gap: 8px; color: var(--claro); }
+.ad .ad-pt-trilha a:hover { color: var(--tinta); }
+.ad-pt-trilha [aria-current] { color: var(--cinza); }
+.ad .ad-pt-h1 { margin-top: 12px; max-width: 30ch; font-size: clamp(18px, 1.55vw, 24px); line-height: 1.15; letter-spacing: -0.01em; font-weight: 400; color: var(--cinza); text-wrap: balance; }
+.ad-pt-h1 em { font-style: normal; color: var(--tinta); }
+/* o rosto: o monograma no lugar do logo (o site busca o logo num serviço de fora), o nome e o código */
+.ad-pt-rosto { display: flex; align-items: center; gap: 14px; margin-top: clamp(14px, 2.6vh, 30px); }
+.ad-pt-logo { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; background: #fff; color: var(--cinza); font-size: 12.5px; font-weight: 600; letter-spacing: .06em; box-shadow: 0 0 0 1px var(--fio), 0 14px 28px -18px rgba(14,13,11,.35); }
+.ad-pt-logo--p { width: 28px; height: 28px; border-radius: 8px; font-size: 7.5px; box-shadow: 0 0 0 1px var(--fio); }
+.ad-pt-nome { font-size: clamp(30px, 3.1vw, 46px); }
+.ad .ad-pt-cod { margin-top: 5px; color: var(--cinza); }
+.ad-pt-troca { display: flex; margin-left: 8px; padding: 3px; border-radius: 8px; background: var(--painel); }
+.ad-pt-troca button { height: 30px; padding: 0 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--cinza); transition: background-color .25s, color .25s; }
+.ad-pt-troca button[aria-pressed="true"] { background: #fff; color: var(--tinta); box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 6px 14px -8px rgba(14,13,11,.3); }
+.ad .ad-pt-legenda { margin-top: clamp(12px, 2vh, 22px); max-width: 44ch; font-size: 14px; color: var(--cinza); }
+.ad .ad-pt-numero { display: flex; align-items: flex-start; gap: .08em; margin-top: 12px; font-size: clamp(76px, min(12.5vw, 17vh), 196px); line-height: .92; letter-spacing: -0.045em; white-space: nowrap; }
+.ad-pt-numero small { margin-top: .16em; font-size: .3em; letter-spacing: -0.01em; color: var(--cinza); }
+.ad-pt-numero.ad-pt-numero--texto { font-size: clamp(44px, 6vw, 84px); line-height: 1.1; color: var(--cinza); }
+.ad-pt-numero--texto small { display: none; }
+.ad .ad-pt-hoje { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin-top: clamp(10px, 1.8vh, 18px); font-size: 15px; color: var(--cinza); }
+.ad-pt-hoje b { font-weight: 500; color: var(--tinta); }
+.ad-pt-selo { padding: 4px 10px; border-radius: 6px; background: #fff; color: var(--tinta); font-size: 13px; box-shadow: 0 0 0 1px var(--fio); }
+.ad-pt-selo::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--azul); vertical-align: 1px; }
+.ad-pt-selo[data-tom="falta"]::before { background: var(--tinta); }
+.ad-pt-selo[data-tom="sem"]::before { background: var(--claro); }
+.ad .ad-pt-explica { margin-top: 6px; max-width: 62ch; min-height: 2.8em; font-size: 13px; color: var(--cinza); }
+/* a linha do preço, fina, com a régua do teto atravessando */
+.ad-pt-graf { position: absolute; inset: 0 0 0 34%; pointer-events: none; }
+.ad-pt-graf canvas { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask: linear-gradient(90deg, transparent 10%, #000 40%); mask: linear-gradient(90deg, transparent 10%, #000 40%); }
+.ad-pt-etq { position: absolute; right: 0; padding: 3px 7px; border-radius: 5px; white-space: nowrap; transform: translateY(-50%); transition: top .7s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+.ad-pt-etq--teto { background: var(--azul); color: #fff; }
+.ad-pt-etq--hoje { background: var(--tinta); color: #fff; }
+.ad-pt-etq[hidden] { display: block; opacity: 0; }
+.ad-pt-ilus { position: absolute; right: 0; top: 0; color: rgba(14,13,11,.42); }
+
+/* a base: a bandeira de faixas atrás do cartão branco dos campos */
+.ad-pt-base { position: relative; flex: none; padding: clamp(10px, 1.4vw, 18px); border-radius: 8px; overflow: hidden; background: var(--painel); }
+.ad-pt-cartao { position: relative; background: #fff; border-radius: 10px; padding: 6px clamp(16px, 1.8vw, 26px) 14px; box-shadow: 0 0 0 1px rgba(14,13,11,.05), 0 40px 80px -40px rgba(14,13,11,.3); animation: ad-pt-entra 1s cubic-bezier(.2,.8,.2,1) .08s both; }
+.ad-pt-cab { display: flex; align-items: center; gap: 20px; border-bottom: 1px solid var(--fio); }
+.ad-pt-abas { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; }
+.ad-pt-abas::-webkit-scrollbar { display: none; }
+.ad-pt-abas button { position: relative; height: 44px; font-size: 14px; font-weight: 500; color: var(--cinza); white-space: nowrap; transition: color .25s; }
+.ad-pt-abas button::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--tinta); transform: scaleX(0); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.ad-pt-abas button[aria-pressed="true"] { color: var(--tinta); }
+.ad-pt-abas button[aria-pressed="true"]::after { transform: none; }
+.ad .ad-pt-desc { margin-left: auto; font-size: 13px; color: var(--cinza); white-space: nowrap; }
+.ad .ad-pt-como { font-size: 13px; font-weight: 500; white-space: nowrap; }
+.ad-pt-campos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 26px); padding-top: 14px; }
+.ad-pt-campos label { display: block; }
+.ad-pt-campos span { display: block; font-size: 12px; color: var(--cinza); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-pt-campos input { width: 100%; height: 40px; margin-top: 2px; padding: 0; border: 0; border-bottom: 1px solid rgba(14,13,11,.22); border-radius: 0; background: none; font: inherit; font-size: 22px; letter-spacing: -0.02em; color: var(--tinta); font-variant-numeric: tabular-nums; transition: border-color .25s; }
+.ad-pt-campos input:hover { border-color: var(--tinta); }
+.ad-pt-campos input:focus { outline: 0; border-color: var(--azul); box-shadow: 0 1px 0 var(--azul); }
+.ad-pt-atalhos { display: flex; justify-content: flex-end; gap: 4px 14px; flex-wrap: wrap; margin-top: 6px; }
+.ad-pt-atalhos button { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--claro); transition: color .2s; }
+.ad-pt-atalhos button:hover, .ad-pt-atalhos button[aria-pressed="true"] { color: var(--tinta); }
+/* o que cada método deu, com a barra na mesma escala do preço */
+.ad-pt-metodos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 10px; border-top: 1px solid var(--fio); }
+.ad-pt-met { padding: 10px 18px 9px 0; text-align: left; }
+.ad-pt-met + .ad-pt-met { padding-left: 18px; border-left: 1px solid var(--fio); }
+.ad-pt-met-t { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; color: var(--cinza); }
+.ad-pt-met-t i { font-style: normal; font-family: var(--mono); font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--claro); white-space: nowrap; }
+.ad-pt-met[data-tom="positivo"] .ad-pt-met-t i { color: var(--azul); }
+.ad-pt-met-v { display: block; margin-top: 2px; font-size: 22px; letter-spacing: -0.02em; }
+.ad-pt-met[data-fora] .ad-pt-met-v { color: var(--claro); }
+.ad-pt-met-barra { position: relative; display: block; height: 3px; margin-top: 8px; border-radius: 2px; background: var(--painel); }
+.ad-pt-met-barra b { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--tinta); transition: width .7s cubic-bezier(.2,.8,.2,1); }
+.ad-pt-met-barra u { position: absolute; top: -4px; width: 2px; height: 11px; margin-left: -1px; border-radius: 2px; background: var(--azul); transition: left .7s cubic-bezier(.2,.8,.2,1); }
+.ad-pt-met-m { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--cinza); }
+.ad-pt-met-m span:last-child { color: var(--claro); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-pt-pe { display: flex; justify-content: space-between; gap: 20px; padding-top: 9px; border-top: 1px solid var(--fio); font-size: 12px; color: var(--claro); }
+.ad .ad-pt-pe a { color: var(--tinta); font-weight: 500; white-space: nowrap; }
+
+/* ——— 2. os 2.000 cenários: uma tela escura, o leque que se abre de um ponto de luz ——— */
+.ad-cen { padding: clamp(40px, 8vh, 90px) 8px 0; }
+.ad-cen-quadro { position: relative; min-height: min(78svh, 640px); border-radius: 14px; overflow: hidden; display: flex; align-items: flex-end; }
+.ad-cen-leque { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ad-cen-texto { position: relative; z-index: 1; width: min(100%, 620px); padding: clamp(22px, 4vw, 64px); }
+.ad .ad-cen-rotulo { color: rgba(255,255,255,.6); }
+.ad-cen h2 { margin-top: 14px; font-size: clamp(28px, 3vw, 44px); text-wrap: balance; text-shadow: 0 2px 40px rgba(2,4,20,.7); }
+.ad .ad-cen-dek { margin-top: 14px; max-width: 46ch; color: rgba(255,255,255,.76); }
+.ad-cen ul { margin-top: 18px; list-style: none; max-width: 420px; }
+.ad-cen li { padding: 10px 0; border-top: 1px solid rgba(255,255,255,.14); font-size: 14px; color: rgba(255,255,255,.86); }
+.ad-cen .ad-bt { margin-top: 20px; }
+.ad .ad-cen-topo, .ad .ad-cen-pe { position: absolute; z-index: 1; right: 14px; color: rgba(255,255,255,.5); }
+.ad .ad-cen-topo { top: 14px; } .ad .ad-cen-pe { bottom: 12px; }
+
+/* ——— 3. a biblioteca: uma coluna de leitura, capítulos com respiro, texto longo em sanfona ——— */
+.ad-bib { padding-block: clamp(70px, 12vh, 140px) 0; }
+.ad-cap { padding-block: clamp(70px, 12vh, 140px); }
+.ad-cap--painel { background: var(--painel); }
+.ad-cap-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); align-items: start; }
+.ad .ad-cap-rotulo { position: sticky; top: 84px; padding-top: 10px; color: var(--cinza); }
+.ad-col { min-width: 0; }
+.ad .ad-h2 { font-size: clamp(28px, 3vw, 44px); text-wrap: balance; }
+.ad .ad-h2--mais { margin-top: clamp(56px, 9vh, 96px); }
+.ad .ad-dek { margin-top: 12px; max-width: 56ch; color: var(--cinza); }
+.ad-respiro { height: clamp(40px, 7vh, 72px); }
+/* a lista de fios (a mesma do "Para estudar antes de investir") */
+.ad-fios { list-style: none; border-top: 1px solid var(--fio); }
+.ad .ad-h2 + .ad-fios, .ad .ad-dek + .ad-fios, .ad .ad-dek + .ad-faq-l { margin-top: 24px; }
+.ad-fios li { border-bottom: 1px solid var(--fio); }
+.ad-fios li a { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 16px 0; transition: padding .35s cubic-bezier(.2,.8,.2,1); }
+.ad-fios li a:hover { padding-left: 10px; }
+.ad-fios li b { font-weight: 500; font-size: 17px; }
+.ad-fios li span { color: var(--cinza); font-size: 14px; }
+.ad-fios li span.ad-mono { font-size: 11px; }
+.ad-indice li a { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; padding: 18px 0; }
+.ad-fios--h3 li a { grid-template-columns: minmax(0, 1fr) auto; }
+.ad .ad-fios--h3 h3, .ad-fios--h3 .ad-t { display: block; font-size: 17px; font-weight: 500; line-height: 1.3; }
+.ad .ad-fios--h3 p { margin-top: 3px; font-size: 14px; color: var(--cinza); }
+.ad-lista.ad-curta > :nth-child(n+9) { display: none; }
+.ad .ad-ver { display: inline-flex; align-items: center; height: 40px; margin-top: 16px; padding: 0 16px; border-radius: 6px; background: #fff; font-size: 14px; font-weight: 500; box-shadow: 0 0 0 1px var(--fio); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.ad .ad-ver:hover { transform: translateY(-1px); }
+.ad .ad-ver[hidden] { display: none; }
+/* as ações populares: etiquetas quase retas */
+.ad-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 22px; }
+.ad .ad-chips a { padding: 9px 12px; border-radius: 6px; font-size: 14px; color: var(--cinza); box-shadow: inset 0 0 0 1px var(--fio); transition: background-color .25s, color .25s; }
+.ad .ad-chips a:hover { background: #fff; color: var(--tinta); }
+.ad-chips b { font-weight: 500; color: var(--tinta); margin-right: 4px; }
+/* a sanfona: o título continua sendo o H2 de sempre */
+.ad-san, .ad-sub { border-bottom: 1px solid var(--fio); }
+.ad-san:first-child, .ad-como + .ad-san, .ad-respiro + .ad-san { border-top: 1px solid var(--fio); }
+.ad-san summary, .ad-sub summary, .ad-faq-l summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.ad-san summary::-webkit-details-marker, .ad-sub summary::-webkit-details-marker, .ad-faq-l summary::-webkit-details-marker { display: none; }
+.ad-san summary::after, .ad-sub summary::after, .ad-faq-l summary::after { content: '+'; flex: none; font-weight: 300; font-size: 24px; line-height: 1; color: var(--cinza); transition: transform .3s; }
+.ad-san[open] > summary::after, .ad-sub[open] > summary::after, .ad-faq-l details[open] summary::after { transform: rotate(45deg); }
+.ad-san summary { padding: 22px 0; }
+.ad .ad-san summary h2 { font-size: clamp(22px, 2vw, 28px); line-height: 1.12; letter-spacing: -0.015em; }
+.ad-san-corpo { padding: 0 0 30px; }
+.ad-sub { margin-top: 28px; border-top: 1px solid var(--fio); }
+.ad-sub summary { padding: 18px 0; font-size: 17px; font-weight: 500; }
+.ad .ad-prosa p { max-width: 68ch; font-size: 16px; line-height: 1.62; color: #45433f; }
+.ad .ad-prosa p + p { margin-top: 14px; }
+.ad .ad-prosa strong, .ad-ind strong { font-weight: 500; color: var(--tinta); }
+.ad .ad-prosa a, .ad .ad-dek--link a { text-decoration: underline; text-decoration-color: var(--claro); text-underline-offset: 3px; color: var(--tinta); }
+.ad .ad-prosa a:hover, .ad .ad-dek--link a:hover { text-decoration-color: var(--tinta); }
+.ad .ad-san-corpo h3 { margin-top: 30px; font-size: 18px; font-weight: 500; }
+.ad .ad-san-corpo h3:first-child { margin-top: 4px; }
+.ad .ad-san-corpo > .ad-prosa:not(:first-child) { margin-top: 14px; }
+.ad-form { margin-top: 12px; padding: 18px 20px 12px; border-radius: 8px; background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px var(--fio); }
+.ad .ad-form-f { font-size: clamp(20px, 2vw, 26px); line-height: 1.2; padding-bottom: 12px; }
+.ad .ad-form-t { padding: 9px 0; border-top: 1px solid var(--fio); font-size: 14px; color: var(--cinza); }
+.ad-form-t b { font-weight: 500; color: var(--tinta); }
+.ad-ind { list-style: none; margin-top: 18px; border-top: 1px solid var(--fio); }
+.ad-ind li { padding: 13px 0; border-bottom: 1px solid var(--fio); font-size: 15px; line-height: 1.55; color: #45433f; }
+.ad-passos-l { list-style: none; counter-reset: passo; }
+.ad-passos-l li { position: relative; padding: 16px 0 16px 44px; border-top: 1px solid var(--fio); counter-increment: passo; }
+.ad-passos-l li:first-child { border-top: 0; padding-top: 4px; }
+.ad-passos-l li::before { content: counter(passo); position: absolute; left: 0; top: 16px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: var(--cinza); box-shadow: inset 0 0 0 1px rgba(14,13,11,.2); }
+.ad-passos-l li:first-child::before { top: 4px; }
+.ad .ad-passos-l h4, .ad .ad-blocos h4 { font-size: 16px; font-weight: 500; }
+.ad .ad-passos-l p, .ad .ad-blocos p { margin-top: 4px; max-width: 64ch; font-size: 15px; line-height: 1.58; color: #45433f; }
+.ad .ad-passos-l p strong { font-weight: 500; color: var(--tinta); }
+.ad .ad-passos-l + .ad-prosa { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--fio); }
+.ad-blocos > div { padding: 16px 0; border-top: 1px solid var(--fio); }
+.ad-blocos > div:first-child { border-top: 0; padding-top: 4px; }
+.ad .ad-blocos p.ad-nota { font-size: 13px; color: var(--cinza); }
+.ad-ex + .ad-ex { margin-top: 30px; padding-top: 26px; border-top: 1px solid var(--fio); }
+.ad .ad-ex h4 { margin-top: 12px; font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--cinza); }
+.ad-ex-dados { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 8px; font-size: 15px; color: #45433f; }
+.ad-ex-contas { margin-top: 14px; border-top: 1px solid var(--fio); }
+.ad-ex-contas div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--fio); font-size: 15px; }
+.ad .ad-ex-contas .ad-mono { color: var(--cinza); }
+.ad .ad-ex-res { margin-top: 16px; font-family: var(--serifa); font-weight: 300; font-size: 26px; letter-spacing: -0.02em; }
+.ad .ad-ex-sub { margin-top: 4px; font-size: 14px; color: var(--cinza); max-width: 60ch; }
+/* como calcular: a resposta primeiro, aberta, com a fórmula viva (os números da conta de cima) */
+.ad-como { padding-block: clamp(44px, 7vh, 72px); }
+.ad-como .ad-prosa { margin-top: 18px; }
+.ad .ad-formula { margin-top: 28px; padding: 20px 22px 14px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px rgba(14,13,11,.05), 0 40px 80px -40px rgba(14,13,11,.3); }
+.ad-formula figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fio); font-size: 14px; color: var(--cinza); }
+.ad .ad-formula-ativo { display: flex; align-items: center; gap: 10px; padding: 14px 0 6px; font-size: 14px; color: var(--cinza); }
+.ad-formula-ativo #f-ativo { color: var(--tinta); margin-left: -6px; }
+.ad-formula-linha { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-top: 1px solid var(--fio); font-size: 15px; color: var(--cinza); }
+.ad-formula-linha b { font-weight: 500; color: var(--tinta); }
+.ad-formula-linha--total b { font-weight: 300; font-size: 34px; letter-spacing: -0.03em; line-height: 1; }
+.ad .ad-formula-pe { padding-top: 12px; border-top: 1px solid var(--fio); color: rgba(14,13,11,.42); }
+/* as perguntas */
+.ad-faq-l { border-top: 1px solid var(--fio); }
+.ad-faq-l details { border-bottom: 1px solid var(--fio); }
+.ad-faq-l summary { padding: 18px 0; font-size: 17px; font-weight: 500; }
+.ad .ad-faq-l details p { padding: 0 0 20px; max-width: 62ch; line-height: 1.6; color: #45433f; }
+.ad-veja { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: clamp(56px, 9vh, 96px); padding-top: 18px; border-top: 1px solid var(--fio); font-size: 14px; }
+.ad .ad-veja p { color: var(--cinza); }
+.ad .ad-veja a { font-weight: 500; }
+.ad .ad-veja a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ad .ad-fonte { margin-top: 22px; max-width: 68ch; font-size: 13px; line-height: 1.55; color: var(--cinza); }
+.ad-fonte strong { font-weight: 500; color: var(--tinta); }
+.ad-fonte span { display: block; margin-top: 6px; color: var(--claro); }
+/* o fecho: o segundo link é só texto, para o pedido continuar um só */
+.ad .ad-fecho-link { display: block; width: fit-content; margin: 14px auto 0; font-size: 14px; color: rgba(255,255,255,.86); text-decoration: underline; text-decoration-color: rgba(255,255,255,.4); text-underline-offset: 4px; }
+
+@media (max-height: 800px) and (min-width: 861px) {
+  .ad-pt { padding-top: 70px; }
+  .ad-pt-logo { width: 46px; height: 46px; border-radius: 12px; font-size: 11px; }
+  .ad .ad-pt-explica { display: none; }
+  .ad-pt-met-m span:last-child { display: none; }
+  .ad-pt-campos input { height: 34px; font-size: 20px; }
+  .ad-pt-met { padding-block: 9px 8px; } .ad-pt-met-v { font-size: 20px; }
+}
+@media (max-width: 1100px) {
+  .ad .ad-pt-desc { display: none; }
+  .ad-pt-cab { justify-content: space-between; }
+  .ad-cap-grade { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .ad .ad-cap-rotulo { position: static; padding-top: 0; }
+  .ad-col, .ad-indice { width: min(100%, 680px); }
+}
+@media (max-width: 860px) {
+  .ad-menu nav { display: none; }
+  .ad-pt { min-height: 0; padding-top: 74px; }
+  .ad-pt-palco { display: flex; flex-direction: column; align-items: stretch; min-height: 0; padding-bottom: 12px; }
+  .ad-pt-trilha { display: none; }
+  .ad .ad-pt-h1 { margin-top: 4px; font-size: 16px; }
+  .ad-pt-texto { animation: none; }
+  .ad-pt-rosto { gap: 10px; margin-top: 14px; }
+  .ad-pt-nome { font-size: 26px; }
+  .ad-pt-troca button { padding: 0 9px; }
+  .ad-pt-logo { width: 46px; height: 46px; border-radius: 12px; font-size: 11px; }
+  .ad-pt-logo--p { width: 28px; height: 28px; border-radius: 8px; font-size: 7.5px; }
+  .ad-pt-troca { margin-left: auto; }
+  .ad .ad-pt-legenda { margin-top: 12px; font-size: 13px; }
+  .ad .ad-pt-numero { font-size: clamp(64px, 21vw, 110px); }
+  .ad .ad-pt-hoje { font-size: 14px; gap: 4px 16px; }
+  .ad .ad-pt-explica { display: none; }
+  .ad-pt-graf { order: 2; position: relative; inset: auto; height: 104px; margin-top: 12px; }
+  .ad-pt-graf canvas { -webkit-mask: none; mask: none; }
+  .ad .ad-pt-ilus { top: auto; bottom: -4px; right: auto; left: 0; font-size: 8px; letter-spacing: .04em; white-space: nowrap; }
+  .ad-pt-base { padding: 8px; margin-inline: -6px; }
+  .ad-pt-cartao { padding: 4px 14px 12px; animation: none; }
+  .ad .ad-pt-como { display: none; }
+  .ad-pt-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .ad-pt-campos label:first-child { grid-column: 1 / -1; }
+  .ad-pt-atalhos { justify-content: flex-start; margin-top: 10px; }
+  .ad-pt-metodos { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 14px; }
+  .ad-pt-met, .ad-pt-met + .ad-pt-met { padding: 12px 12px 10px 0; border-left: 0; border-bottom: 1px solid var(--fio); }
+  .ad-pt-met:nth-child(even) { padding-left: 12px; padding-right: 0; border-left: 1px solid var(--fio); }
+  .ad-pt-met:nth-child(n+3) { border-bottom: 0; }
+  .ad-pt-met-m span:last-child { display: none; }
+  .ad-pt-met-t { flex-direction: column; gap: 2px; }
+  .ad-pt-pe { flex-direction: column; gap: 8px; }
+  .ad-cen-quadro { min-height: 0; display: block; padding-top: 200px; }
+  .ad .ad-cen-pe { position: relative; right: auto; bottom: auto; padding: 0 22px 16px; font-size: 9px; }
+  .ad-indice li a, .ad-fios li a { grid-template-columns: minmax(0, 1fr) auto; }
+  .ad-indice li span { display: none; }
+  .ad-lista li a { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .ad-formula figcaption { flex-direction: column; gap: 4px; }
+  .ad-fecho h2 { font-size: clamp(32px, 9vw, 44px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ad-pt-texto, .ad-pt-cartao { animation: none; }
+  .ad-pt-etq, .ad-pt-met-barra b, .ad-pt-met-barra u { transition: none; }
+}
+
+
+/* ——— o topo no céu, calmo: o título, o número, uma linha; o sol no meio; os números numa faixa de vidro embaixo ——— */
+.ad-pt { min-height: 0; padding: 8px; display: block; }
+.ad .ad-pt-palco { display: block; height: calc(100svh - 16px); min-height: 600px; padding: 0; }
+.ad-pt-trilha, .ad-pt-rosto, .ad-pt-legenda, .ad-pt-selo, .ad-pt-explica, .ad-pt-cab, .ad-pt-atalhos, .ad-pt-met-t i, .ad-pt-met-m span:last-child, .ad-pt-pe p { display: none !important; }
+.ad-pt-graf { opacity: 0; }
+.ad .ad-pt-texto { animation: none; position: absolute; left: 50%; top: clamp(96px, 15vh, 150px); transform: translateX(-50%); width: min(92%, 980px); text-align: center; color: #fff; }
+.ad .ad-pt-h1 { max-width: none; margin-inline: auto; font-size: clamp(22px, 2.3vw, 34px); line-height: 1.12; color: rgba(255,255,255,.72); }
+.ad .ad-pt-h1 em { display: block; color: rgba(255,255,255,.72); }
+.ad .ad-pt-numero { justify-content: center; margin-top: clamp(18px, 4vh, 44px); font-size: clamp(96px, 14vw, 220px); line-height: .92; color: #fff; text-shadow: 0 10px 60px rgba(8,20,80,.35); }
+.ad .ad-pt-numero small { color: rgba(255,255,255,.7); }
+.ad .ad-pt-hoje { justify-content: center; gap: 0; margin-top: clamp(14px, 2.4vh, 26px); font-size: clamp(15px, 1.3vw, 19px); color: rgba(255,255,255,.78); }
+.ad .ad-pt-hoje b { color: #fff; }
+.ad .ad-pt-hoje span + span::before { content: '·'; margin: 0 12px; color: rgba(255,255,255,.5); }
+.ad-pt-vidro { position: absolute; left: clamp(12px, 2vw, 28px); right: clamp(12px, 2vw, 28px); bottom: clamp(12px, 2vw, 28px); display: flex; align-items: flex-end; gap: clamp(16px, 2.4vw, 40px); padding: 18px clamp(16px, 2vw, 28px) 20px; border-radius: 12px; background: linear-gradient(160deg, rgba(14,24,72,.46), rgba(10,16,52,.6)); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.ad-pt-vidro .ad-pt-troca { flex: none; margin: 0; background: rgba(255,255,255,.12); }
+.ad-pt-vidro .ad-pt-troca button { color: rgba(255,255,255,.8); }
+.ad-pt-vidro .ad-pt-troca button[aria-pressed="true"] { background: #fff; color: var(--tinta); }
+.ad-pt-vidro .ad-pt-campos { flex: 1; padding: 0; }
+.ad-pt-vidro .ad-pt-campos span { color: rgba(255,255,255,.66); }
+.ad-pt-vidro .ad-pt-campos input { color: #fff; border-bottom-color: rgba(255,255,255,.3); }
+.ad-pt-vidro .ad-pt-campos input:hover, .ad-pt-vidro .ad-pt-campos input:focus { border-color: #fff; box-shadow: 0 1px 0 #fff; }
+.ad-pt-base { margin-top: 8px; padding: clamp(18px, 4vw, 64px); }
+.ad-pt-cartao { max-width: 980px; margin-inline: auto; padding: clamp(20px, 2.6vw, 36px); }
+.ad .ad-pt-cartao-t { font-size: clamp(22px, 2.2vw, 30px); margin-bottom: 6px; }
+.ad-pt-metodos { margin-top: 0; border-top: 0; }
+.ad-pt-met { padding-block: 18px 14px; }
+.ad-pt-pe { justify-content: flex-end; }
+@media (max-width: 860px) {
+  .ad .ad-pt-palco { height: calc(100svh - 16px); min-height: 560px; display: flex; flex-direction: column; justify-content: space-between; gap: 0; padding: 92px 12px 16px; }
+  .ad .ad-pt-texto { position: relative; left: auto; top: auto; transform: none; width: 100%; }
+  .ad .ad-pt-numero { font-size: clamp(78px, 23vw, 140px); }
+  .ad .ad-pt-hoje { flex-direction: column; align-items: center; gap: 2px; }
+  .ad .ad-pt-hoje span + span::before { content: none; }
+  .ad-pt-vidro { position: relative; left: auto; right: auto; bottom: auto; flex-direction: column; align-items: stretch; gap: 14px; }
+  .ad-pt-vidro .ad-pt-troca { align-self: flex-start; }
+  .ad-pt-vidro .ad-pt-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .ad-menu { max-width: calc(100% - 16px); gap: 6px; padding-left: 12px; }
+  .ad-menu .ad-bt { padding: 0 11px; }
+}
+
+/* a faixa só escolhe a ação; os números próprios ficam no cartão de baixo, para quem quiser */
+.ad-pt-vidro { left: 50%; right: auto; transform: translateX(-50%); align-items: center; gap: 18px; padding: 12px 14px 12px 24px; border-radius: 14px; white-space: nowrap; }
+.ad .ad-pt-pergunta { font-size: clamp(20px, 1.9vw, 28px); color: #fff; }
+.ad-pt-vidro .ad-pt-troca { padding: 4px; border-radius: 10px; }
+.ad-pt-vidro .ad-pt-troca button { height: 40px; padding: 0 18px; border-radius: 7px; font-size: 15px; }
+.ad-pt-meus { margin-top: 6px; border-top: 1px solid var(--fio); }
+.ad-pt-meus summary { display: flex; align-items: center; justify-content: space-between; height: 52px; font-size: 14px; font-weight: 500; cursor: pointer; list-style: none; }
+.ad-pt-meus summary::-webkit-details-marker { display: none; }
+.ad-pt-meus summary::after { content: '+'; font-size: 20px; font-weight: 300; color: var(--cinza); transition: transform .3s; }
+.ad-pt-meus[open] summary::after { transform: rotate(45deg); }
+.ad-pt-meus .ad-pt-campos { padding: 4px 0 22px; }
+.ad-pt-pe { border-top: 1px solid var(--fio); }
+@media (max-width: 860px) {
+  .ad-pt-vidro { left: auto; transform: none; align-self: center; flex-direction: column; align-items: center; gap: 12px; padding: 18px 18px 14px; white-space: normal; text-align: center; }
+  .ad-pt-vidro .ad-pt-troca { align-self: center; }
+  .ad-pt-meus .ad-pt-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+}
+
+/* o fundo ligado à ação: o preço dela é a serra no horizonte, e o teto é um fio de luz */
+.ad .ad-pt-graf { inset: 0; opacity: 1; }
+.ad .ad-pt-graf canvas { -webkit-mask: none; mask: none; }
+.ad .ad-pt-etq { right: auto; background: rgba(9,16,58,.5); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+.ad .ad-pt-etq--teto { background: #fff; color: var(--tinta); box-shadow: none; }
+.ad .ad-pt-ilus { top: auto; right: auto; left: clamp(14px, 2vw, 28px); bottom: clamp(14px, 2vw, 28px); max-width: 30ch; color: rgba(255,255,255,.42); }
+@media (max-width: 860px) { .ad .ad-pt-graf { position: absolute; height: auto; min-height: 0; order: 0; } .ad .ad-pt-ilus { display: none; } }
+
+/* ——— revisão cena a cena ——— */
+/* a banda dos 2.000: uma ideia e um pedido; a lista de três linhas repetia o parágrafo */
+.ad-cen-texto ul { display: none; }
+.ad .ad-cen-dek { max-width: 44ch; }
+/* a lista das ações: cada linha traz a serra da ação, o mesmo motivo da abertura */
+#lista-acoes li a { grid-template-columns: minmax(0, 1fr) 132px auto auto; }
+.ad-serrinha { width: 132px; height: 30px; overflow: visible; opacity: .55; transition: opacity .3s; }
+.ad-serrinha path { fill: none; stroke: var(--tinta); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ad-serrinha path:first-child { fill: url(#ad-serrinha-g); stroke: none; }
+#lista-acoes li a:hover .ad-serrinha { opacity: 1; }
+#lista-acoes li a:hover .ad-serrinha path:last-child { stroke: var(--azul); }
+/* como calcular: o texto corre à esquerda e a conta viva acompanha ao lado, presa */
+@media (min-width: 1500px) {
+  .ad-como { --lado: clamp(300px, 20vw, 340px); --vao: clamp(16px, 3vw, 48px); display: grid; grid-template-columns: minmax(0, 1fr) var(--lado); column-gap: var(--vao); margin-right: calc(-1 * (var(--lado) + var(--vao))); align-items: start; }
+  .ad-como > * { grid-column: 1; }
+  .ad .ad-como > .ad-formula { grid-column: 2; grid-row: 1 / span 4; position: sticky; top: 96px; margin: 0; }
+}
+@media (max-width: 860px) { #lista-acoes li a { grid-template-columns: minmax(0, 1fr) 84px auto; } .ad-serrinha { width: 84px; } #lista-acoes li .ad-seta { display: none; } }
+
+/* ——— responsividade: o texto do topo se mede pela ALTURA da tela, para acabar antes do sol
+   em tela deitada (1024×768, 1280×800, 1920×1080) e não só pela largura ——— */
+@media (min-width: 861px) {
+  .ad .ad-pt-texto { top: clamp(84px, 12vh, 150px); }
+  .ad .ad-pt-h1 { font-size: clamp(18px, min(2.3vw, 3.3vh), 34px); }
+  .ad .ad-pt-numero { margin-top: clamp(8px, 2.2vh, 44px); font-size: clamp(72px, min(14vw, 20vh), 220px); }
+  .ad .ad-pt-hoje { margin-top: clamp(6px, 1.4vh, 26px); font-size: clamp(14px, min(1.3vw, 2.1vh), 19px); }
+}
+.ad .ad-pt-hoje { text-shadow: 0 1px 14px rgba(8,20,80,.55); }
+/* telas baixas (notebook pequeno, celular deitado): a pílula encolhe e o aviso de ilustração some */
+@media (min-width: 861px) and (max-height: 700px) {
+  .ad .ad-pt-palco { min-height: 520px; }
+  .ad-pt-vidro { padding: 8px 10px 8px 18px; }
+  .ad .ad-pt-pergunta { font-size: 18px; }
+  .ad-pt-vidro .ad-pt-troca button { height: 34px; }
+  .ad .ad-pt-ilus { display: none; }
+}
+/* tablet em pé: o cartão dos métodos e a biblioteca usam a largura toda */
+@media (max-width: 1100px) {
+  .ad-cap-grade { grid-template-columns: minmax(0, 1fr); }
+  .ad-cap-grade > .ad-col { max-width: 720px; width: 100%; margin-inline: auto; }
+  .ad-cap-grade > .ad-cap-rotulo { max-width: 720px; width: 100%; margin-inline: auto; }
+}
+
+/* celular deitado: não há altura para a serra; ficam o céu, o título, o número e a escolha da ação */
+@media (max-width: 860px) and (max-height: 520px) {
+  .ad .ad-pt-palco { height: auto; min-height: 0; gap: 22px; padding-top: 76px; }
+  .ad .ad-pt-graf { opacity: 0; }
+  .ad .ad-pt-numero { font-size: clamp(64px, 24vh, 120px); margin-top: 14px; }
+  .ad .ad-pt-hoje { flex-direction: row; gap: 0; }
+  .ad .ad-pt-hoje span + span::before { content: '·'; margin: 0 10px; }
+  .ad-pt-vidro { flex-direction: row; padding: 8px 10px 8px 18px; }
+}
+</style>
+</head>
+<body class="ad">
+
+<header class="ad-menu">
+  <a class="ad-marca" href="/" aria-label="Aportou, início"><svg viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path fill="#2563eb" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></a>
+  <nav><a href="#teto">Calculadora</a><a href="#como-calcular">Como funciona</a><a href="#perguntas">Perguntas</a></nav>
+  <div class="ad-menu-acoes"><a class="ad-bt ad-bt--nada" href="/login">Entrar</a><a class="ad-bt ad-bt--tinta" href="/assinar?quiz=1&amp;de=topo">Criar conta</a></div>
+</header>
+
+<main>
+<!-- ============ o topo: a ferramenta, em papel, em torno do ativo ============ -->
+<section class="ad-pt ad-borda" id="topo">
+  <div class="ad-pt-palco ad-quadro"><canvas class="ad-ceu" data-hora="0"></canvas><span class="ad-grao"></span>
+    <div class="ad-pt-graf" id="pt-graf" role="img" aria-label="Régua do preço teto">
+      <canvas id="pt-linha" aria-hidden="true"></canvas>
+      <span class="ad-pt-etq ad-pt-etq--teto ad-mono" id="pt-etq-teto" aria-hidden="true"></span>
+      <span class="ad-pt-etq ad-pt-etq--hoje ad-mono" id="pt-etq-hoje" aria-hidden="true"></span>
+      <span class="ad-pt-ilus ad-mono">Ilustração: o contorno é um exemplo do preço da ação, não a série real</span>
+    </div>
+    <div class="ad-pt-texto">
+      <nav class="ad-pt-trilha ad-mono" aria-label="Trilha"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/calculadoras">Calculadoras</a><span aria-hidden="true">/</span><span aria-current="page">Preço Teto</span></nav>
+      <h1 class="ad-pt-h1 ad-serifa">Calculadora de Preço Teto e Preço Justo: <em>Graham, Bazin, P/L e VPA.</em></h1>
+      <div class="ad-pt-rosto">
+        <span class="ad-pt-logo" id="pt-logo" aria-hidden="true">ITUB</span>
+        <div class="ad-pt-quem"><p class="ad-pt-nome ad-serifa" id="pt-nome">Itaú Unibanco</p><p class="ad-pt-cod ad-mono" id="pt-cod">ITUB4</p></div>
+        
+      </div>
+      <p class="ad-pt-legenda" id="pt-legenda">Pelas metodologias com número, com os fundamentos ao lado, o preço teto médio é</p>
+      <p class="ad-pt-numero ad-serifa" id="pt-numero" aria-live="polite"><small>R$</small><span id="pt-valor">32,41</span></p>
+      <p class="ad-pt-hoje" aria-live="polite"><span>Preço atual <b id="pt-hoje">R$ 28,00</b></span><span id="pt-margem-l">Margem de segurança <b id="pt-margem">15,8%</b></span><span class="ad-pt-selo" id="pt-selo">Posição em relação ao teto: Na faixa</span></p>
+      <p class="ad-pt-explica" id="pt-explica"></p>
+    </div>
+    <div class="ad-pt-vidro">
+      <p class="ad-pt-pergunta ad-serifa">Até quanto vale pagar por</p>
+      <div class="ad-pt-troca" role="group" aria-label="Escolha a ação"><button type="button" data-ticker="ITUB4" aria-pressed="true">ITUB4</button><button type="button" data-ticker="PETR4" aria-pressed="false">PETR4</button></div>
+    </div>
+  </div>
+
+  <div class="ad-pt-base">
+    <canvas class="ad-faixas" aria-hidden="true"></canvas>
+    <section id="teto" class="ad-pt-cartao" aria-label="Calculadora de preço teto">
+      <h2 class="ad-so-leitor">Preço teto.</h2>
+      <p class="ad-pt-cartao-t ad-serifa">Quatro métodos para a mesma ação</p>
+      <div class="ad-pt-cab">
+        <div class="ad-pt-abas" role="group" aria-label="Qual número vai grande">
+          <button type="button" data-aba="media" aria-pressed="true">Média</button><button type="button" data-aba="graham" aria-pressed="false">Graham</button><button type="button" data-aba="bazin" aria-pressed="false">Bazin</button><button type="button" data-aba="plSector" aria-pressed="false">P/L setorial</button><button type="button" data-aba="bookValue" aria-pressed="false">Valor patrimonial</button>
+        </div>
+        <p class="ad-pt-desc">Descubra até quanto vale pagar por uma ação, em segundos.</p>
+        <a class="ad-pt-como" href="#como-calcular">Como a conta funciona <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="ad-pt-atalhos" role="group" aria-label="P/L Médio do Setor, atalhos"><button type="button" data-pl="6">Petróleo 6</button><button type="button" data-pl="10">Bancos 10</button><button type="button" data-pl="15">Varejo 15</button><button type="button" data-pl="25">Tecnologia 25</button></div>
+      <div class="ad-pt-metodos" id="pt-metodos"></div>
+      <details class="ad-pt-meus"><summary>Usar os meus números</summary>
+      <div class="ad-pt-campos">
+        <label><span>Preço Atual (R$)</span><input id="c-price" type="text" inputmode="decimal" autocomplete="off" value="28,00"></label>
+        <label><span>Lucro por Ação - LPA (R$)</span><input id="c-lpa" type="text" inputmode="decimal" autocomplete="off" value="3,50"></label>
+        <label><span>Valor Patrimonial - VPA (R$)</span><input id="c-vpa" type="text" inputmode="decimal" autocomplete="off" value="18,00"></label>
+        <label><span>Dividendo Anual (R$)</span><input id="c-dividend" type="text" inputmode="decimal" autocomplete="off" value="1,80"></label>
+        <label><span>P/L Médio do Setor</span><input id="c-pl" type="text" inputmode="decimal" autocomplete="off" value="10" list="pl-atalhos"></label>
+      </div>
+      </details>
+      <div class="ad-pt-pe">
+        <p>Valores ilustrativos, ajuste com os fundamentos reais da ação (LPA, VPA e dividendos dos últimos 12 meses).</p>
+        <a href="/asset/ITUB4" id="pt-asset">Ver análise completa de <span id="pt-asset-t">ITUB4</span> <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- ============ os 2.000 cenários: o único momento de espanto, e não é a abertura ============ -->
+<section class="ad-cen" aria-labelledby="cen-titulo">
+  <div class="ad-cen-quadro ad-painel--noite">
+    <canvas class="ad-cen-leque" id="cen-leque" aria-hidden="true"></canvas>
+    <span class="ad-grao"></span>
+    <div class="ad-cen-texto">
+      <p class="ad-mono ad-cen-rotulo">Os 2.000 cenários</p>
+      <h2 class="ad-serifa" id="cen-titulo">Você sabe até quanto pagar por uma ação. E a sua carteira, é boa?</h2>
+      <p class="ad-cen-dek">A Aportou junta os seus bancos e testa a carteira inteira em 2.000 cenários para os próximos cinco anos. Você vê o caminho pessimista, o do meio e o otimista, em reais de hoje, e sabe se ela aguenta.</p>
+      <ul><li>2.000 futuros para os próximos 5 anos</li><li>O pessimista, o do meio e o otimista, em reais</li><li>Só leitura, pelo Open Finance</li></ul>
+      <a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=preco-teto-cenarios">Testar a minha carteira</a>
+    </div>
+    <p class="ad-mono ad-cen-topo" aria-hidden="true">Daqui a 5 anos</p>
+    <p class="ad-mono ad-cen-pe">2.000 cenários possíveis · ilustração do método</p>
+  </div>
+</section>
+
+<!-- ============ a biblioteca: o que o Google lê, numa coluna de leitura, em quatro capítulos ============ -->
+<section class="ad-bib ad-borda" aria-label="Nesta página">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Nesta página</p>
+    <ul class="ad-fios ad-indice">
+      <li><a href="#cap-acao"><b>Por ação</b><span>As contas prontas das ações mais buscadas</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+      <li><a href="#cap-entender"><b>Entender</b><span>Como calcular, os quatro métodos e os exemplos</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+      <li><a href="#perguntas"><b>Tirar dúvidas</b><span>As 16 perguntas e as dicas</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+      <li><a href="#cap-alem"><b>Ir além</b><span>Cada método em detalhe, termos, rankings e outras contas</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="ad-cap ad-borda" id="cap-acao">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Por ação</p>
+    <div class="ad-col">
+      <h2 class="ad-serifa ad-h2">Ações populares para calcular preço teto</h2>
+      <p class="ad-dek">Acesse o cálculo pronto das ações mais buscadas da Bolsa brasileira.</p>
+      <div class="ad-chips"><a href="/calculadora/preco-teto/PETR4"><b>PETR4</b> Petrobras</a><a href="/calculadora/preco-teto/ITUB4"><b>ITUB4</b> Itaú Unibanco</a><a href="/calculadora/preco-teto/VALE3"><b>VALE3</b> Vale</a><a href="/calculadora/preco-teto/BBAS3"><b>BBAS3</b> Banco do Brasil</a><a href="/calculadora/preco-teto/BBDC4"><b>BBDC4</b> Bradesco</a><a href="/calculadora/preco-teto/BBSE3"><b>BBSE3</b> BB Seguridade</a><a href="/calculadora/preco-teto/WEGE3"><b>WEGE3</b> WEG</a><a href="/calculadora/preco-teto/ITSA4"><b>ITSA4</b> Itaúsa</a><a href="/calculadora/preco-teto/B3SA3"><b>B3SA3</b> B3</a><a href="/calculadora/preco-teto/MGLU3"><b>MGLU3</b> Magazine Luiza</a><a href="/calculadora/preco-teto/ABEV3"><b>ABEV3</b> Ambev</a><a href="/calculadora/preco-teto/SUZB3"><b>SUZB3</b> Suzano</a><a href="/calculadora/preco-teto/RENT3"><b>RENT3</b> Localiza</a></div>
+
+      <h2 class="ad-serifa ad-h2 ad-h2--mais">Preço teto das ações mais buscadas</h2>
+      <p class="ad-dek">Bazin, Graham e o consenso de cada papel, com a conta passo a passo.</p>
+      <ul class="ad-fios ad-lista" id="lista-acoes" data-visiveis="8"><li><a href="/calculadora/preco-teto/PETR4"><b>Petrobras</b><span class="ad-mono">PETR4</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/PETR3"><b>Petrobras ON</b><span class="ad-mono">PETR3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/VALE3"><b>Vale</b><span class="ad-mono">VALE3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/ITUB4"><b>Itaú</b><span class="ad-mono">ITUB4</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/ITUB3"><b>Itaú ON</b><span class="ad-mono">ITUB3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/BBDC4"><b>Bradesco</b><span class="ad-mono">BBDC4</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/BBDC3"><b>Bradesco ON</b><span class="ad-mono">BBDC3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/BBAS3"><b>Banco do Brasil</b><span class="ad-mono">BBAS3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/SANB11"><b>Santander</b><span class="ad-mono">SANB11</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/SANB4"><b>Santander PN</b><span class="ad-mono">SANB4</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/ABEV3"><b>Ambev</b><span class="ad-mono">ABEV3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/WEGE3"><b>WEG</b><span class="ad-mono">WEGE3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/B3SA3"><b>B3</b><span class="ad-mono">B3SA3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/ITSA4"><b>Itaúsa</b><span class="ad-mono">ITSA4</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/BPAC11"><b>BTG Pactual</b><span class="ad-mono">BPAC11</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/BPAC5"><b>BTG PN</b><span class="ad-mono">BPAC5</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/BBSE3"><b>BB Seguridade</b><span class="ad-mono">BBSE3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/EQTL3"><b>Equatorial</b><span class="ad-mono">EQTL3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/RENT3"><b>Localiza</b><span class="ad-mono">RENT3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/SUZB3"><b>Suzano</b><span class="ad-mono">SUZB3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/RADL3"><b>RaiaDrogasil</b><span class="ad-mono">RADL3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/PRIO3"><b>PRIO</b><span class="ad-mono">PRIO3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/EMBJ3"><b>Embraer</b><span class="ad-mono">EMBJ3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/VIVT3"><b>Telefônica</b><span class="ad-mono">VIVT3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/TIMS3"><b>TIM</b><span class="ad-mono">TIMS3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/UGPA3"><b>Ultrapar</b><span class="ad-mono">UGPA3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/VBBR3"><b>Vibra</b><span class="ad-mono">VBBR3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/CSAN3"><b>Cosan</b><span class="ad-mono">CSAN3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/GGBR4"><b>Gerdau</b><span class="ad-mono">GGBR4</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/CMIG4"><b>Cemig</b><span class="ad-mono">CMIG4</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/CPLE6"><b>Copel</b><span class="ad-mono">CPLE6</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/EGIE3"><b>Engie</b><span class="ad-mono">EGIE3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/SBSP3"><b>Sabesp</b><span class="ad-mono">SBSP3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/TOTS3"><b>Totvs</b><span class="ad-mono">TOTS3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/LREN3"><b>Renner</b><span class="ad-mono">LREN3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/MGLU3"><b>Magazine Luiza</b><span class="ad-mono">MGLU3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/RDOR3"><b>Rede D'Or</b><span class="ad-mono">RDOR3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/HAPV3"><b>Hapvida</b><span class="ad-mono">HAPV3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/TAEE11"><b>Taesa</b><span class="ad-mono">TAEE11</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/KLBN11"><b>Klabin</b><span class="ad-mono">KLBN11</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/JBSS3"><b>JBS</b><span class="ad-mono">JBSS3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/DIRR3"><b>Direcional</b><span class="ad-mono">DIRR3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/JHSF3"><b>JHSF</b><span class="ad-mono">JHSF3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/EVEN3"><b>Even</b><span class="ad-mono">EVEN3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/ALUP11"><b>Alupar</b><span class="ad-mono">ALUP11</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/CXSE3"><b>Caixa Seguridade</b><span class="ad-mono">CXSE3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/RAIL3"><b>Rumo</b><span class="ad-mono">RAIL3</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/MULT3"><b>Multiplan</b><span class="ad-mono">MULT3</span><i class="ad-seta" aria-hidden="true">→</i></a></li></ul>
+      <button type="button" class="ad-ver" data-lista="lista-acoes" data-mais="Ver as 48 ações" data-menos="Ver menos" hidden>Ver as 48 ações</button>
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-cap--painel ad-borda" id="cap-entender">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Entender</p>
+    <div class="ad-col">
+      <details class="ad-san" open><summary><h2 class="ad-serifa">Simulador de preço teto grátis e online</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>O preço teto é o valor máximo que a régua de um método aceita para uma ação, a partir dos fundamentos. Calcula-se por <strong>Graham</strong> (√(22.5×LPA×VPA)), <strong>Bazin</strong> (Dividendo÷0,06), <strong>P/L</strong> setorial ou <strong>VPA</strong>×1,5. Exemplo: ITUB4 com LPA R$ 3,50 e VPA R$ 18,00 tem preço teto Graham de R$ 37,65. Cotação abaixo desse número está abaixo da régua. Não é recomendação de compra.</p><p>Use a calculadora acima para simular o preço teto de qualquer ação da B3 em segundos. O resultado é a distância até a régua, não uma orientação de compra ou venda.</p></div></div></details>
+
+      <section id="como-calcular" class="ad-como">
+        <h2 class="ad-serifa ad-h2">Como calcular o preço teto de uma ação</h2>
+        <div class="ad-prosa"><p>A conta mais usada no Brasil é a de Décio Bazin: <strong>divida o dividendo anual da ação por 0,06</strong>. Uma ação que pagou R$ 3,00 por ação em 12 meses tem preço teto de R$ 50,00 (3 ÷ 0,06). Acima disso, o dividend yield cai abaixo dos 6% que o método exige. Os outros três métodos partem de lucro, patrimônio ou do múltiplo do setor, e a calculadora acima roda os quatro de uma vez em qualquer ação da B3.</p><p><strong>Bazin.</strong> Dividendo por ação dos últimos 12 meses dividido por 0,06. É a conta do dividend yield mínimo de 6% ao ano. O passo a passo e a fórmula estão na <a href="/calculadora/preco-teto/bazin">página do método de Bazin</a>.</p><p><strong>Barsi.</strong> Luiz Barsi trabalha com a mesma régua de 6%: dividendo dividido por 0,06. A aritmética é a do Bazin. O que ele acrescenta não é outra fórmula, e sim o filtro anterior à conta: anos seguidos de dividendo, dívida sob controle e um negócio que ele entende. Por isso não há uma equação separada.</p><p><strong>Graham.</strong> Preço justo igual à raiz de 22,5 × LPA × VPA. O 22,5 é o produto do P/L máximo de 15 pelo P/VP máximo de 1,5, e a conta exige lucro e patrimônio positivos. A fórmula está na <a href="/calculadora/preco-teto/graham">página da fórmula de Graham</a>.</p><p><strong>Projetivo.</strong> A mesma divisão do Bazin, aplicada ao dividendo estimado do próximo ciclo: (dividendo × (1 + crescimento)) ÷ 0,06. Com crescimento zero, o resultado é idêntico ao Bazin. O crescimento é premissa de quem calcula, não um dado publicado pela empresa. A conta está na <a href="/calculadora/preco-teto/projetivo">página do preço teto projetivo</a>.</p><p>Nenhuma dessas contas é recomendação de compra ou venda. O preço teto diz até onde a régua do método chega com os números de hoje. Não diz o que fazer com o papel.</p><p>O passo a passo das cinco fórmulas, os erros comuns e a diferença entre preço teto e preço justo estão no <a href="/guias/como-calcular-preco-teto">guia de como calcular preço teto</a>.</p></div>
+        <figure class="ad-formula" aria-live="polite">
+          <figcaption><span class="ad-mono">A fórmula de Bazin</span><span>Dividendo de 12 meses ÷ 0,06</span></figcaption>
+          <p class="ad-formula-ativo"><span class="ad-pt-logo ad-pt-logo--p" id="f-logo" aria-hidden="true">ITUB</span>Exemplo com <span id="f-ativo">ITUB4 · Itaú Unibanco</span></p>
+          <div class="ad-formula-linha"><span>Dividendo por ação em 12 meses</span><b id="f-div">R$ 1,80</b></div>
+          <div class="ad-formula-linha"><span>Dividido pela régua de 6%</span><b>÷ 0,06</b></div>
+          <div class="ad-formula-linha ad-formula-linha--total"><span>Preço teto</span><b class="ad-serifa" id="f-teto">R$ 30,00</b></div>
+          <div class="ad-formula-linha"><span>Preço de hoje</span><b id="f-hoje">R$ 28,00</b></div>
+          <div class="ad-formula-linha" id="f-margem-l"><span>Margem de segurança</span><b id="f-margem">7,1%</b></div>
+          <p class="ad-mono ad-formula-pe">Com os números da conta de cima</p>
+        </figure>
+        <details class="ad-sub"><summary>O passo a passo, com um exemplo completo</summary><div class="ad-san-corpo"><ol class="ad-passos-l"><li><h4>Escolha o método pelo tipo de empresa</h4><p>Pagadora consistente de dividendos (bancos, energia, saneamento) pede <strong>Bazin</strong>. Empresa com lucro estável e patrimônio relevante pede <strong>Graham</strong>. Setor com múltiplo bem definido pede <strong>P/L setorial</strong>. Empresa cíclica ou com lucro negativo pede <strong>valor patrimonial</strong>.</p></li><li><h4>Levante os números dos últimos 12 meses</h4><p>Bazin precisa do <strong>dividendo por ação</strong> pago em 12 meses. Graham precisa de <strong>LPA</strong> (lucro por ação) e <strong>VPA</strong> (valor patrimonial por ação). Todos vêm do balanço, e a calculadora acima busca sozinha ao digitar o ticker.</p></li><li><h4>Aplique a fórmula</h4><p>Bazin: <strong>dividendo ÷ 0,06</strong>. Graham: <strong>√(22,5 × LPA × VPA)</strong>. P/L setorial: <strong>LPA × múltiplo do setor</strong>. Valor patrimonial: <strong>VPA × 1,5</strong>.</p></li><li><h4>Compare com o preço de hoje</h4><p>Preço de mercado abaixo do teto significa margem de segurança positiva. Acima do teto, o preço passou <strong>da régua daquele método</strong>. Isso descreve a conta, não o papel em termos absolutos.</p></li><li><h4>Cruze os métodos antes de decidir</h4><p>Um número sozinho engana. Quando Bazin e Graham apontam para a mesma faixa, a leitura é mais firme. Quando divergem muito, geralmente há um detalhe do balanço (dividendo extraordinário, prejuízo pontual, ativo reavaliado) que merece ser olhado antes de qualquer decisão.</p></li></ol><div class="ad-prosa"><p><strong>Exemplo completo, com números redondos:</strong> uma ação cotada a R$ 42,00 que pagou R$ 3,00 de dividendos em 12 meses, com LPA de R$ 4,00 e VPA de R$ 28,00.</p><p>Por Bazin, o preço teto é 3,00 ÷ 0,06 = <strong>R$ 50,00</strong>. Por Graham, é √(22,5 × 4 × 28) = √2.520 = <strong>R$ 50,20</strong>. Os dois métodos convergem perto de R$ 50, e o papel negocia a R$ 42 — cerca de 16% de margem de segurança. Números ilustrativos, escolhidos para mostrar a mecânica.</p><p>Vale a ressalva de sempre: preço teto é régua de disciplina, não previsão. Ele diz quanto <em>você</em> aceita pagar dado o que a empresa entrega hoje. Não diz que a ação vai subir, nem protege de uma tese que se deteriora.</p></div></div></details>
+      </section>
+
+      <details class="ad-san"><summary><h2 class="ad-serifa">O que é preço teto?</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>O preço teto é o valor máximo que você deveria pagar por uma ação, considerando seus fundamentos e uma margem de segurança. É um conceito fundamental da análise fundamentalista, popularizado por Benjamin Graham (o "pai do value investing") e adaptado por investidores brasileiros como Décio Bazin.</p><p>Diferente de apenas olhar o preço atual da ação, o preço teto considera indicadores como lucro, patrimônio, dividendos e múltiplos do setor para estimar um teto de preço. Se a cotação estiver abaixo desse teto, há margem em relação à régua do método. Se estiver acima, a cotação passou dessa régua. A distância descreve o cálculo. Não é recomendação de compra ou venda.</p></div></div></details>
+      <details class="ad-san"><summary><h2 class="ad-serifa">Metodologias de cálculo</h2></summary><div class="ad-san-corpo"><h3>1. Fórmula de Benjamin Graham</h3><div class="ad-form"><p class="ad-form-f ad-serifa">Preço Teto = √(22.5 × LPA × VPA)</p><p class="ad-form-t"><b>LPA</b> <span>=</span> Lucro por Ação (últimos 12 meses)</p><p class="ad-form-t"><b>VPA</b> <span>=</span> Valor Patrimonial por Ação</p><p class="ad-form-t"><b>22.5</b> <span>=</span> Constante de Graham (P/L 15 × P/VP 1.5)</p></div><div class="ad-prosa"><p>Graham defendia que empresas deveriam ser compradas com P/L máximo de 15 e P/VP máximo de 1.5. A fórmula combina esses dois critérios em um único número. É ideal para empresas maduras e lucrativas.</p></div><h3>2. Método Bazin (dividendos)</h3><div class="ad-form"><p class="ad-form-f ad-serifa">Preço Teto = Dividendo Anual ÷ 0.06</p><p class="ad-form-t"><b>Dividendo Anual</b> <span>=</span> Soma dos dividendos por ação nos últimos 12 meses</p><p class="ad-form-t"><b>0.06 (6%)</b> <span>=</span> Dividend Yield mínimo aceitável segundo Bazin</p></div><div class="ad-prosa"><p>Décio Bazin focava em dividendos consistentes. Segundo ele, uma ação só vale a pena se pagar pelo menos 6% de dividend yield. O método é excelente para quem busca renda passiva e empresas consolidadas que distribuem lucros regularmente.</p></div><h3>3. P/L setorial</h3><div class="ad-form"><p class="ad-form-f ad-serifa">Preço Teto = LPA × P/L Médio do Setor</p><p class="ad-form-t"><b>P/L Médio</b> <span>=</span> Média do Price/Earnings ratio das empresas do mesmo setor</p></div><div class="ad-prosa"><p>Cada setor tem um P/L considerado "normal". Bancos costumam ter P/L de 8-12, enquanto tecnologia pode ter 20-30. Comparar com o setor evita julgar uma empresa por padrões inadequados.</p></div><h3>4. Valor patrimonial (Graham modificado)</h3><div class="ad-form"><p class="ad-form-f ad-serifa">Preço Teto = VPA × 1.5</p><p class="ad-form-t"><b>VPA</b> <span>=</span> Patrimônio Líquido ÷ Número de Ações</p><p class="ad-form-t"><b>1.5</b> <span>=</span> Margem máxima sobre valor contábil (Graham)</p></div><div class="ad-prosa"><p>Graham sugeria não pagar mais que 1.5x o valor patrimonial. Útil para empresas com muitos ativos tangíveis (bancos, seguradoras, indústrias). Menos efetivo para empresas de serviço ou tecnologia.</p></div></div></details>
+      <details class="ad-san"><summary><h2 class="ad-serifa">Indicadores de análise fundamentalista</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>O preço teto é apenas uma parte da análise fundamentalista. Cruze o resultado com os indicadores de qualidade da empresa. Eles ajudam a ver se a distância até o teto vem do balanço ou de um múltiplo alto. Não é recomendação de compra ou venda.</p></div><ul class="ad-ind"><li><strong>P/L (Preço/Lucro):</strong> quantos anos de lucro o preço atual representa. Bancos 8-12, varejo 12-18, tecnologia 20-30.</li><li><strong>P/VP (Preço/Valor Patrimonial):</strong> quantas vezes o patrimônio líquido o preço representa. Abaixo de 1,5 é o limite Graham; abaixo de 1,0 indica desconto sobre o valor contábil.</li><li><strong>ROE (Retorno sobre Patrimônio):</strong> quanto a empresa gera de lucro para cada R$ 1 de patrimônio. Bom: acima de 15% ao ano; excelente: acima de 20%.</li><li><strong>ROIC (Retorno sobre Capital Investido):</strong> mede eficiência operacional descontando dívida. ROIC acima do custo de capital (~12% no Brasil) significa que a empresa cria valor.</li><li><strong>Dívida Líquida/EBITDA:</strong> quantos anos de geração de caixa para quitar a dívida. Saudável: abaixo de 3x; alerta: acima de 4x.</li><li><strong>Margem Líquida:</strong> percentual do faturamento que vira lucro. Varia por setor: bancos 25-35%, varejo 2-6%, software 15-30%.</li><li><strong>Payout:</strong> percentual do lucro distribuído em dividendos. Sustentável: 40-60% para empresas tradicionais; FIIs distribuem 95%+ por lei.</li><li><strong>Dividend Yield (DY):</strong> dividendos anuais sobre o preço atual. Bazin exige no mínimo 6% para considerar a ação atrativa.</li></ul></div></details>
+      <details class="ad-san"><summary><h2 class="ad-serifa">Exemplos práticos</h2></summary><div class="ad-san-corpo"><div class="ad-ex"><h3>Exemplo 1: Itaú Unibanco (ITUB4)</h3><h4>Dados (valores ilustrativos):</h4><ul class="ad-ex-dados"><li>Preço atual: R$ 28,00</li><li>LPA: R$ 3,50</li><li>VPA: R$ 18,00</li><li>Dividendo anual: R$ 1,80</li><li>P/L médio setor bancário: 10</li></ul><div class="ad-ex-contas"><div><p class="ad-mono">Graham</p><p>√(22.5 × 3.50 × 18) = R$ 37,65</p></div><div><p class="ad-mono">Bazin</p><p>1.80 ÷ 0.06 = R$ 30,00</p></div><div><p class="ad-mono">P/L setorial</p><p>3.50 × 10 = R$ 35,00</p></div><div><p class="ad-mono">Valor patrimonial</p><p>18 × 1.5 = R$ 27,00</p></div></div><p class="ad-ex-res">Preço Teto Médio: R$ 32,41</p><p class="ad-ex-sub">Preço atual (R$ 28,00) está 14% abaixo do teto médio. Boa margem de segurança!</p></div><div class="ad-ex"><h3>Exemplo 2: Petrobras (PETR4)</h3><h4>Dados (valores ilustrativos):</h4><ul class="ad-ex-dados"><li>Preço atual: R$ 38,00</li><li>LPA: R$ 8,00</li><li>VPA: R$ 35,00</li><li>Dividendo anual: R$ 5,00</li><li>P/L médio setor petróleo: 6</li></ul><div class="ad-ex-contas"><div><p class="ad-mono">Graham</p><p>√(22.5 × 8 × 35) = R$ 79,37</p></div><div><p class="ad-mono">Bazin</p><p>5 ÷ 0.06 = R$ 83,33</p></div><div><p class="ad-mono">P/L setorial</p><p>8 × 6 = R$ 48,00</p></div><div><p class="ad-mono">Valor patrimonial</p><p>35 × 1.5 = R$ 52,50</p></div></div><p class="ad-ex-res">Preço Teto Médio: R$ 65,80</p><p class="ad-ex-sub">Preço atual (R$ 38,00) está 42% abaixo do teto médio. A distância é margem em relação à régua, não uma recomendação.</p></div></div></details>
+      <details class="ad-san"><summary><h2 class="ad-serifa">Como usar a calculadora</h2></summary><div class="ad-san-corpo"><ol class="ad-passos-l"><li><h4>Reúna os dados da ação</h4><p>Use a própria página do ativo aqui na Aportou ou o site de RI da empresa. Você precisa de: LPA, VPA, dividendos dos últimos 12 meses e P/L médio do setor.</p></li><li><h4>Preencha os campos</h4><p>Insira ticker, preço atual e os indicadores. Use valores dos últimos 12 meses (TTM - Trailing Twelve Months) para maior precisão.</p></li><li><h4>Analise as 4 metodologias</h4><p>Cada método tem seus pontos fortes. Graham é conservador, Bazin foca dividendos, P/L setorial contextualiza, e VPA é bom para empresas com ativos.</p></li><li><h4>Veja o consenso</h4><p>A média das metodologias com número é o consenso. Se a maioria ficar abaixo do preço de tela, há margem em relação a essas réguas. Isso não diz se a pessoa deve comprar.</p></li><li><h4>Analise outros fundamentos</h4><p>Preço teto é um filtro, não a decisão final. Avalie também: endividamento, ROE, crescimento de receita, perspectivas do setor e qualidade da gestão.</p></li></ol></div></details>
+      <details class="ad-san"><summary><h2 class="ad-serifa">Value investing vs. growth investing</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>A calculadora de preço teto é uma ferramenta clássica do value investing, escola que busca empresas negociadas abaixo do valor intrínseco. Antes de aplicar as fórmulas, vale entender se o ativo analisado faz sentido pra essa filosofia ou se ele pertence ao outro lado, growth investing.</p></div><div class="ad-blocos"><div><h4>Value investing</h4><p>Foco em preço teto, fórmulas Graham e Bazin, dividendos consistentes, ROE alto, P/L baixo e margem de segurança. O investidor procura empresas maduras pagando bom dividendo, com lucro previsível e múltiplos esticados pra baixo. Resultado costuma vir devagar, com renda recorrente.</p><p class="ad-nota">Exemplos clássicos na B3: ITUB4, BBAS3, TAEE11.</p></div><div><h4>Growth investing</h4><p>Foco em receita crescente, reinvestimento de lucros e expansão de margem futura. P/L alto é tolerado quando justificado por crescimento de dois dígitos por vários anos. As fórmulas tradicionais subestimam essas empresas porque o lucro presente é pequeno comparado ao potencial. Para essas, prefira múltiplos de receita (P/S, EV/Sales) ou fluxo de caixa descontado (DCF).</p><p class="ad-nota">Exemplos: WEGE3, MGLU3 (em fase forte), Stone, Magalu nos anos bons.</p></div></div></div></details>
+      <details class="ad-san"><summary><h2 class="ad-serifa">Limitações e quando não usar</h2></summary><div class="ad-san-corpo"><div class="ad-blocos"><div><h4>Empresas de crescimento (growth)</h4><p>Empresas como Magazine Luiza, Mercado Livre, que crescem rápido mas têm lucro baixo ou prejuízo, não funcionam bem com essas fórmulas. Prefira análise de múltiplos de receita ou fluxo de caixa descontado.</p></div><div><h4>Empresas com prejuízo</h4><p>Se o LPA é negativo, as fórmulas não funcionam. A empresa pode estar em reestruturação ou em setor cíclico no momento ruim.</p></div><div><h4>Setores muito cíclicos</h4><p>Commodities (mineração, siderurgia) têm lucros que variam muito. Use LPA médio de vários anos ou análise de ciclos.</p></div><div><h4>Empresas com dívida altíssima</h4><p>Se a empresa está super endividada, o valor patrimonial pode estar inflado. Verifique Dívida Líquida / EBITDA antes.</p></div></div></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-borda" id="perguntas">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Tirar dúvidas</p>
+    <div class="ad-col">
+      <h2 class="ad-serifa ad-h2">Perguntas frequentes</h2>
+      <p class="ad-dek">Sobre preço teto, Bazin, Graham e margem de segurança.</p>
+      <div class="ad-faq-l ad-lista" id="lista-faq" data-visiveis="8"><details name="ad-faq" open><summary><div>O que é preço teto e por que calcular?</div></summary><p>Preço teto é o valor máximo que a régua de um método aceita para uma ação, a partir dos fundamentos e de uma margem de segurança. Cotação abaixo do teto significa margem em relação a essa régua; cotação acima significa que o preço passou do teto. Não é recomendação de compra ou venda.</p></details><details name="ad-faq"><summary><div>Qual a diferença entre preço teto e preço justo?</div></summary><p>São praticamente sinônimos. "Preço teto" enfatiza o limite máximo aceitável de compra (com margem de segurança); "preço justo" enfatiza o valor intrínseco da empresa pelos fundamentos. As 4 metodologias (Graham, Bazin, P/L Setorial, VPA) calculam o preço justo, e por convenção esse valor é tratado como o preço teto, ou seja, o limite acima do qual a ação fica cara.</p></details><details name="ad-faq"><summary><div>Qual a melhor metodologia: Graham ou Bazin?</div></summary><p>Depende do perfil. Bazin é ideal para quem busca renda passiva com dividendos e exige DY mínimo de 6% ao ano. Graham é mais conservador e equilibra lucro e patrimônio líquido, sendo ideal para empresas maduras e rentáveis. Na prática, use as duas e compare com P/L setorial e VPA para ter uma visão completa.</p></details><details name="ad-faq"><summary><div>Se a ação está abaixo do preço teto, é garantia de boa compra?</div></summary><p>Não. O preço teto é um filtro inicial, não uma garantia e não uma recomendação. A cotação pode estar abaixo do teto porque o mercado antecipa problemas: queda de lucro, concorrência, setor em declínio ou mudança regulatória. Investigar o porquê evita ler um desconto como margem quando o problema está no balanço.</p></details><details name="ad-faq"><summary><div>Como calcular a margem de segurança?</div></summary><p>Margem de Segurança = (Preço Teto − Preço Atual) ÷ Preço Teto × 100. Se o teto é R$ 40 e a ação está R$ 30, a margem é de 25%. Benjamin Graham sugeria no mínimo 20% a 30% de margem como folga da régua. Quanto maior a margem, maior a distância até o teto. Não é recomendação de compra ou venda.</p></details><details name="ad-faq"><summary><div>A calculadora serve para FIIs (Fundos Imobiliários)?</div></summary><p>Parcialmente. Para FIIs use principalmente o Método Bazin (Dividendo ÷ Yield mínimo) e a análise de P/VP. Um bom FII costuma ter P/VP abaixo de 1,0, DY acima de 8% e vacância baixa. A fórmula de Graham não se aplica bem porque FIIs não têm "lucro" tradicional.</p></details><details name="ad-faq"><summary><div>E para empresas de crescimento como Magazine Luiza?</div></summary><p>As fórmulas tradicionais de preço teto não capturam bem growth stocks. Empresas que reinvestem todo o lucro têm LPA baixo ou negativo, mas podem ter um futuro excelente. Para essas, prefira múltiplos de receita (P/S ou EV/Sales), fluxo de caixa descontado (DCF) ou comparação com pares de mercado.</p></details><details name="ad-faq"><summary><div>Com que frequência devo recalcular o preço teto?</div></summary><p>Recalcule trimestralmente, após cada balanço da empresa. LPA, VPA e dividendos mudam a cada trimestre. Se você acompanha a empresa de perto, revise a cada 3 meses. Para investidores de longo prazo, uma vez por ano pode bastar, desde que não haja eventos materiais no meio do caminho.</p></details><details name="ad-faq"><summary><div>De onde vêm os dados da calculadora?</div></summary><p>A Aportou utiliza dados públicos da B3 (Bolsa brasileira), Comissão de Valores Mobiliários (CVM) e demonstrações financeiras oficiais das empresas, atualizados automaticamente após cada pregão e divulgação de balanço.</p></details><details name="ad-faq"><summary><div>Vale usar preço teto para small caps?</div></summary><p>Sim, com cautela. Small caps tendem a ter P/L mais alto porque o mercado paga pelo crescimento futuro. Use P/L setorial ajustado para small caps (15-20), exija margem de segurança maior (30-40%) e diversifique, já que esses papéis têm volatilidade e risco de liquidez maiores.</p></details><details name="ad-faq"><summary><div>O que fazer se as 4 metodologias derem resultados muito diferentes?</div></summary><p>É normal. Cada método olha a empresa por um ângulo. Se Graham, Bazin, P/L e VPA divergem bastante, dê mais peso ao método que faz mais sentido para aquela empresa: bancos tendem a responder bem a VPA e P/L, pagadoras de dividendos ao Bazin, industriais a Graham. Use a média ponderada como consenso.</p></details><details name="ad-faq"><summary><div>O que é preço teto de uma ação?</div></summary><p>Preço teto de uma ação é o valor máximo que a régua de um método aceita, calculado com fundamentos como lucro por ação, valor patrimonial e dividendos dos últimos 12 meses. Esta calculadora mostra quatro réguas: Graham, raiz de 22,5 × LPA × VPA; Bazin, dividendo de 12 meses ÷ 0,06; P/L setorial, LPA × P/L médio do setor; e valor patrimonial, VPA × 1,5. Cotação abaixo do teto é distância até essa régua. Cotação acima significa que o preço passou do teto. Não é recomendação de compra ou venda.</p></details><details name="ad-faq"><summary><div>O que é preço teto de Bazin?</div></summary><p>O preço teto de Bazin é o dividendo por ação dos últimos 12 meses dividido pelo dividend yield mínimo da régua. Na régua clássica de Décio Bazin, esse rendimento é 6% ao ano, escrito como 0,06. A conta olha o dividendo já pago. Não diz o que a empresa vai distribuir depois e não é recomendação de compra ou venda. A página do método escreve a fórmula e um exemplo hipotético fechado.</p></details><details name="ad-faq"><summary><div>O que é preço teto projetivo?</div></summary><p>O preço teto projetivo aplica a régua de Bazin ao dividendo estimado do próximo ciclo, não ao dividendo já pago: dividendo projetado dividido pelo yield desejado. Com crescimento zero, o projetivo repete o Bazin, porque sem estimativa não há projeção. A premissa entra dividida por um número pequeno, então um erro de dividendo futuro muda bastante o teto. É um cenário, não um fato e não uma recomendação de compra ou venda.</p></details><details name="ad-faq"><summary><div>Qual a fórmula do preço teto de Bazin?</div></summary><p>Preço teto de Bazin = dividendos por ação dos últimos 12 meses ÷ 0,06. O 0,06 é o yield de 6% ao ano da régua clássica. Em um exemplo hipotético, R$ 1,20 de dividendos por ação levam a R$ 20,00, porque 1,20 ÷ 0,06 = 20. Trocar o percentual produz outra régua e deixa de ser o preço teto de Bazin. O número é estimativa educacional, não recomendação de compra ou venda.</p></details><details name="ad-faq"><summary><div>Qual a diferença entre o preço teto de Bazin e o de Graham?</div></summary><p>Bazin divide o dividendo dos últimos 12 meses por 0,06. Graham tira a raiz de 22,5 × LPA × VPA e não usa o dividendo. As duas contas olham números diferentes da mesma empresa, então os tetos podem se afastar. Esta calculadora mostra as duas e a média dos métodos que têm número. Nenhuma das duas é recomendação de compra ou venda.</p></details></div>
+      <button type="button" class="ad-ver" data-lista="lista-faq" data-mais="Ver as 16 perguntas" data-menos="Ver menos perguntas" hidden>Ver as 16 perguntas</button>
+      <div class="ad-respiro"></div>
+      <details class="ad-san"><summary><h2 class="ad-serifa">Dicas para investir com preço teto</h2></summary><div class="ad-san-corpo"><div class="ad-blocos"><div><h4>1. Use como filtro inicial</h4><p>Calcule o preço teto de 10-20 ações que você gosta. Descarte as que estão muito acima do teto. Foque análise profunda nas que estão abaixo.</p></div><div><h4>2. Combine com outros indicadores</h4><p>Não use apenas preço teto. Veja também: ROE &gt; 15%, Dívida/EBITDA &lt; 3, Crescimento de receita &gt; 5% a.a., Payout sustentável.</p></div><div><h4>3. Exija margem de segurança</h4><p>Graham tratava a margem como filtro da régua, não como ordem. Uma distância de pelo menos 20% abaixo do teto é a folga que o método pede. Em crise, a distância pode chegar a 40-50%. Continua sendo distância, não recomendação.</p></div><div><h4>4. Reavalie periodicamente</h4><p>Fundamentos mudam. Uma ação que estava barata pode ficar cara se o lucro cair. Recalcule após cada balanço trimestral.</p></div><div><h4>5. Entenda o porquê</h4><p>Se uma ação está 50% abaixo do preço teto, investigue o porquê. A distância pode ser margem na régua ou um problema que o mercado já colocou no preço.</p></div><div><h4>6. Seja paciente</h4><p>Value investing exige paciência. Pode levar meses ou anos para o mercado reconhecer o valor. Não espere ganhos rápidos.</p></div></div></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-cap--painel ad-borda" id="cap-alem">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Ir além</p>
+    <div class="ad-col">
+      <h2 class="ad-serifa ad-h2">Cada método, em detalhe</h2>
+      <p class="ad-dek ad-dek--link">A fórmula, de onde vem cada constante, onde o método falha e um exemplo numérico fechado. O conjunto das cinco contas está no <a href="/guias/como-calcular-preco-teto">guia de como calcular preço teto</a>.</p>
+      <ul class="ad-fios ad-fios--h3"><li><a href="/calculadora/preco-teto/bazin"><div><h3>Preço teto de Bazin: a conta do dividendo dividido por 6%</h3><p>Preço teto = dividendos por ação dos últimos 12 meses ÷ dividend yield mínimo desejado</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/graham"><div><h3>Fórmula de Graham: o preço justo pela raiz de 22,5 × LPA × VPA</h3><p>Valor intrínseco = √(22,5 × LPA × VPA)</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/pl-setorial"><div><h3>Preço teto por P/L setorial: LPA vezes o múltiplo dos pares</h3><p>Preço teto = LPA × P/L médio do setor</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/valor-patrimonial"><div><h3>Preço teto pelo valor patrimonial: VPA vezes 1,5</h3><p>Preço teto = VPA × 1,5</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/projetivo"><div><h3>Preço teto projetivo: Bazin sobre o dividendo que ainda vai vir</h3><p>Preço teto = [Dividendo × (1 + crescimento)] ÷ Yield desejado</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul>
+
+      <div class="ad-respiro"></div>
+      <details class="ad-san"><summary><h2 class="ad-serifa">Termos usados neste cálculo</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Os indicadores que entram em cada fórmula de preço teto, explicados um a um.</p></div><ul class="ad-fios ad-fios--h3"><li><a href="/glossario/analise-fundamentalista"><div><span class="ad-t">Análise Fundamentalista</span><p>Análise fundamentalista avalia os números e a qualidade de uma empresa para estimar seu valor justo e decidir se a ação está cara ou barata. É a base do investimento de longo prazo.</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/lpa"><div><span class="ad-t">LPA</span><p>LPA (Lucro por Ação) é o lucro líquido dividido pelo número de ações, mostrando quanto de resultado cabe a cada ação e servindo de base para o P/L.</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/vpa"><div><span class="ad-t">VPA</span><p>VPA (Valor Patrimonial por Ação) é o patrimônio líquido dividido pelo número de ações, indicando quanto cada ação vale em termos contábeis.</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/p-l"><div><span class="ad-t">P/L</span><p>P/L (Preço sobre Lucro) mostra quantos anos de lucro atual seriam necessários pra recuperar o preço pago pela ação, o múltiplo de valuation mais usado da bolsa.</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/p-vp"><div><span class="ad-t">P/VP</span><p>P/VP divide o preço da ação pelo valor patrimonial por ação. A fórmula, um exemplo ilustrativo e os limites de ler o balanço como se fosse o preço.</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/dividend-yield"><div><span class="ad-t">Dividend Yield</span><p>Dividend yield (DY) é o percentual dos proventos dos últimos 12 meses sobre o preço atual. A fórmula, um exemplo ilustrativo e o que o número não mede.</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/payout"><div><span class="ad-t">Payout</span><p>Payout é a fatia do lucro líquido que a empresa distribui aos acionistas como proventos, o percentual do resultado que vira dividendo em vez de ser reinvestido.</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/blue-chips"><div><span class="ad-t">Blue Chips</span><p>Blue chips são ações de empresas grandes, consolidadas e líderes de mercado, geralmente com alta liquidez, resultados consistentes e menor volatilidade.</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/preco-teto-bazin"><div><span class="ad-t">Preço teto de Bazin</span><p>O preço teto de Bazin divide os proventos de 12 meses por 6% ao ano. A fórmula, um exemplo ilustrativo e as limitações do método. Não é recomendação.</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/graham"><div><span class="ad-t">Fórmula de Graham</span><p>A fórmula de Graham é a raiz de 22,5 vezes o lucro e o patrimônio por ação. A conta, um exemplo ilustrativo e os limites. Não é recomendação.</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul></div></details>
+
+      <h2 class="ad-serifa ad-h2 ad-h2--mais">Rankings relacionados</h2>
+      <p class="ad-dek">Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p>
+      <ul class="ad-fios ad-fios--h3"><li><a href="/ranking/mais-baratas-graham"><div><h3>Ações mais baratas pelo Graham</h3><p>Maior desconto em relação ao preço justo de Graham</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/ranking/mais-baratas-bazin"><div><h3>Ações mais baratas pelo Bazin</h3><p>Top desconto pelo método de Décio Bazin</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/ranking/maior-potencial-upside"><div><h3>Maior potencial de upside</h3><p>Consenso de analistas vs preço atual</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul>
+
+      <h2 class="ad-serifa ad-h2 ad-h2--mais">Outras ferramentas</h2>
+      <ul class="ad-fios ad-fios--h3"><li><a href="/calculadora/dividend-yield"><div><h3>Calculadora de Dividend Yield</h3><p>Calcule DY atual e projetado</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/acoes"><div><h3>Simulador de Ações</h3><p>Histórico real de investimentos</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/juros-compostos"><div><h3>Juros compostos</h3><p>Aporte, taxa e prazo na mesma conta</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/fii"><div><h3>Preço-teto de FII</h3><p>Rendimentos de 12 meses por cota divididos pelo yield que você escolhe. Não é recomendação.</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/planilha/preco-teto"><div><h3>Planilha de preço-teto</h3><p>Bazin, Graham e projetivo, para baixar. Sem cadastro.</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul>
+
+      <nav class="ad-veja"><p>Veja também</p><a href="/dividendos/VALE3">Dividendos de VALE3</a><a href="/dividendos/EMBJ3">Dividendos de EMBJ3</a><a href="/dividendos/PETR4">Dividendos de PETR4</a><a href="/dividendos/ITUB4">Dividendos de ITUB4</a><a href="/dividendos/agenda">Agenda de dividendos</a><a href="/fiis">Fundos imobiliários</a><a href="/rankings">Rankings da B3</a></nav>
+      <p class="ad-fonte"><strong>Fonte dos dados:</strong> preço e fundamentos calculados com dados públicos da B3, fechamento do último pregão. O preço teto é uma referência, não uma garantia. Analise sempre os fundamentos da empresa, perspectivas futuras e seu perfil de risco antes de investir. <span>Atualizado em 24 de novembro de 2026.</span></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ o fecho: o céu ao entardecer, um pedido só ============ -->
+<section class="ad-fecho">
+  <div class="ad-quadro">
+    <canvas class="ad-ceu" data-hora="1"></canvas><span class="ad-grao"></span>
+    <div class="ad-fecho-txt"><h2 class="ad-serifa">Teste a sua carteira em 2.000 cenários</h2><p>Junte os seus bancos e veja os próximos cinco anos da carteira: o caminho pessimista, o do meio e o otimista, em reais de hoje.</p><a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=preco-teto">Testar a minha carteira</a><a class="ad-fecho-link" href="/institucional/how-works">Como funciona</a></div>
+    <svg class="ad-fecho-logo" viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path class="ad-fecho-band" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg>
+  </div>
+</section>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const trava = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const suave = (p) => 1 - Math.pow(1 - p, 3);
+
+  // ——— a conta: app/utils/preco-teto.ts do site, só sem os tipos ———
+  
+function grahamPrice(lpa        , vpa        )         {
+  return lpa > 0 && vpa > 0 ? Math.sqrt(22.5 * lpa * vpa) : 0
+}
+function bazinPrice(dividend        , targetYield = 0.06)         {
+  return dividend > 0 && targetYield > 0 ? dividend / targetYield : 0
+}
+function plSectorPrice(lpa        , sectorPL        )         {
+  return lpa > 0 && sectorPL > 0 ? lpa * sectorPL : 0
+}
+function bookValuePrice(vpa        , premium = 1.5)         {
+  return vpa > 0 ? vpa * premium : 0
+}
+function projectivePrice(dividend        , growth = 0, targetYield = 0.06)         {
+  if (dividend <= 0 || targetYield <= 0) return 0
+  return (dividend * (1 + growth)) / targetYield
+}
+function metrics(fairPrice        , currentPrice        )               {
+  if (!(currentPrice > 0)) return { fairPrice, margin: 0, ratio: 0 }
+  return {
+    fairPrice,
+    margin: fairPrice > 0 ? (fairPrice - currentPrice) / currentPrice : 0,
+    ratio: fairPrice > 0 ? currentPrice / fairPrice : 0,
+  }
+}
+function priceByMethod(id          , i                 )         {
+  const targetYield = i.targetYield ?? 0.06
+  switch (id) {
+    case 'graham': return grahamPrice(i.lpa, i.vpa)
+    case 'bazin': return bazinPrice(i.dividend, targetYield)
+    case 'pl-setorial': return plSectorPrice(i.lpa, i.sectorPL)
+    case 'valor-patrimonial': return bookValuePrice(i.vpa)
+    case 'projetivo': return projectivePrice(i.dividend, i.dividendGrowth ?? 0, targetYield)
+  }
+}
+function consensusOf(prices          , currentPrice        )            {
+  const valid = prices.filter((p) => p > 0)
+  const averageFairPrice = valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : 0
+  const averageMargin =
+    averageFairPrice > 0 && currentPrice > 0 ? (averageFairPrice - currentPrice) / currentPrice : 0
+  if (averageMargin > 0.2) {
+    return {
+      averageFairPrice,
+      averageMargin,
+      recommendation: 'Abaixo do teto',
+      explanation:
+        'A cotação está mais de 20% abaixo do preço teto médio. Isso é margem em relação à régua dos métodos, não uma recomendação de compra ou venda.',
+    }
+  }
+  if (averageMargin >= 0) {
+    return {
+      averageFairPrice,
+      averageMargin,
+      recommendation: 'Na faixa',
+      explanation:
+        'A cotação está perto do preço teto médio, com margem menor que 20%. A distância descreve a régua. Não diz o que fazer com o papel.',
+    }
+  }
+  return {
+    averageFairPrice,
+    averageMargin,
+    recommendation: 'Acima do teto',
+    explanation:
+      'A cotação está acima do preço teto médio. Pela régua dos métodos, passou do teto. Não é um juízo de que o papel vá cair.',
+  }
+}
+function computeAll(i                 ) {
+  if (!(i.price > 0)) return null
+  const graham = grahamPrice(i.lpa, i.vpa)
+  const bazin = bazinPrice(i.dividend, i.targetYield ?? 0.06)
+  const plSector = plSectorPrice(i.lpa, i.sectorPL)
+  const book = bookValuePrice(i.vpa)
+  return {
+    graham: metrics(graham, i.price),
+    bazin: metrics(bazin, i.price),
+    plSector: metrics(plSector, i.price),
+    bookValue: metrics(book, i.price),
+    consensus: consensusOf([graham, bazin, plSector, book], i.price),
+  }
+}
+
+
+  const EXAMPLES = {"ITUB4":{"price":28,"lpa":3.5,"vpa":18,"dividend":1.8,"pl":10},"PETR4":{"price":38,"lpa":8,"vpa":35,"dividend":5,"pl":6}}, NOMES = {"PETR4":"Petrobras","PETR3":"Petrobras ON","VALE3":"Vale","ITUB4":"Itaú Unibanco","ITUB3":"Itaú ON","BBDC4":"Bradesco","BBDC3":"Bradesco ON","BBAS3":"Banco do Brasil","SANB11":"Santander","SANB4":"Santander PN","ABEV3":"Ambev","WEGE3":"WEG","B3SA3":"B3","ITSA4":"Itaúsa","BPAC11":"BTG Pactual","BPAC5":"BTG PN","BBSE3":"BB Seguridade","EQTL3":"Equatorial","RENT3":"Localiza","SUZB3":"Suzano","RADL3":"RaiaDrogasil","PRIO3":"PRIO","EMBJ3":"Embraer","VIVT3":"Telefônica","TIMS3":"TIM","UGPA3":"Ultrapar","VBBR3":"Vibra","CSAN3":"Cosan","GGBR4":"Gerdau","CMIG4":"Cemig","CPLE6":"Copel","EGIE3":"Engie","SBSP3":"Sabesp","TOTS3":"Totvs","LREN3":"Renner","MGLU3":"Magazine Luiza","RDOR3":"Rede D'Or","HAPV3":"Hapvida","TAEE11":"Taesa","KLBN11":"Klabin","JBSS3":"JBS","DIRR3":"Direcional","JHSF3":"JHSF","EVEN3":"Even","ALUP11":"Alupar","CXSE3":"Caixa Seguridade","RAIL3":"Rumo","MULT3":"Multiplan"}, LEGENDA_MEDIA = "Pelas metodologias com número, com os fundamentos ao lado, o preço teto médio é";
+
+  // ——— a calculadora (o mesmo estado da página atual: cinco números, um ativo e a aba do número grande) ———
+  const e = { ticker: 'ITUB4', price: 28, lpa: 3.5, vpa: 18, dividend: 1.8, sectorPL: 10, aba: 'media' };
+  const CAMPOS = { price: $('#c-price'), lpa: $('#c-lpa'), vpa: $('#c-vpa'), dividend: $('#c-dividend'), sectorPL: $('#c-pl') };
+  const METODOS = [
+    { key: 'graham', title: 'Fórmula de Graham', formula: '√(22.5 × LPA × VPA)' },
+    { key: 'bazin', title: 'Método Bazin', formula: 'Dividendo ÷ 0.06 (DY mín 6%)' },
+    { key: 'plSector', title: 'P/L setorial', formula: 'LPA × P/L Médio do Setor' },
+    { key: 'bookValue', title: 'Valor patrimonial', formula: 'VPA × 1.5 (margem Graham)' },
+  ];
+  const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  const formatCurrency = (v) => moeda.format(Number.isFinite(v) ? v : 0);
+  const pct = (v) => `${(v * 100).toFixed(1).replace('.', ',')}%`;
+  const getStatusText = (ratio) => (!ratio ? 'Sem dado' : ratio <= 0.8 ? 'Abaixo da régua' : ratio <= 1.0 ? 'Na régua' : 'Acima da régua');
+  const ler = (txt) => { const s = String(txt).trim().replace(/[^\d.,-]/g, ''); const n = parseFloat(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s); return Number.isFinite(n) && n >= 0 ? n : 0; };
+  const escrever = (k) => (k === 'sectorPL' ? e[k].toLocaleString('pt-BR') : e[k].toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+
+  $('#pt-metodos').innerHTML = METODOS.map((m) => `<div class="ad-pt-met" data-m="${m.key}"><span class="ad-pt-met-t">${m.title}<i></i></span><b class="ad-pt-met-v"></b><span class="ad-pt-met-barra" aria-hidden="true"><b></b><u></u></span><span class="ad-pt-met-m"><span></span><span>${m.formula}</span></span></div>`).join('');
+
+  let destaque = { valor: 0, margem: 0, disponivel: false }, mostrado = 0, giro = 0;
+  function numeroGrande(alvo, disponivel) {
+    const caixa = $('#pt-numero'), v = $('#pt-valor'); cancelAnimationFrame(giro);
+    caixa.classList.toggle('ad-pt-numero--texto', !disponivel);
+    caixa.setAttribute('aria-label', disponivel ? `Preço teto: ${formatCurrency(alvo)}` : 'Preço teto indisponível');
+    if (!disponivel) { v.textContent = 'Indisponível'; mostrado = 0; return; }
+    const de = mostrado, t0 = performance.now(), fmt = (n) => formatCurrency(n).replace(/^R\$\s*/, '');
+    if (reduz || !de) { v.textContent = fmt(alvo); mostrado = alvo; return; }
+    const passo = (agora) => { const p = trava((agora - t0) / 450); mostrado = de + (alvo - de) * suave(p); v.textContent = fmt(mostrado); if (p < 1) giro = requestAnimationFrame(passo); else mostrado = alvo; };
+    giro = requestAnimationFrame(passo);
+  }
+
+  function render(entrada) {
+    const r = computeAll({ price: e.price, lpa: e.lpa, vpa: e.vpa, dividend: e.dividend, sectorPL: e.sectorPL });
+    const m = METODOS.find((x) => x.key === e.aba);
+    if (!r) destaque = { valor: 0, margem: 0, disponivel: false, legenda: LEGENDA_MEDIA };
+    else if (e.aba === 'media') destaque = { valor: r.consensus.averageFairPrice, margem: r.consensus.averageMargin, disponivel: r.consensus.averageFairPrice > 0, legenda: LEGENDA_MEDIA };
+    else destaque = { valor: r[e.aba].fairPrice, margem: r[e.aba].margin, disponivel: r[e.aba].fairPrice > 0, legenda: `${m.title}: o preço teto de ${e.ticker} é` };
+
+    $('#pt-legenda').textContent = destaque.legenda;
+    numeroGrande(destaque.valor, destaque.disponivel);
+    $('#pt-hoje').textContent = formatCurrency(e.price);
+    $('#pt-margem-l').innerHTML = destaque.disponivel ? `Margem de segurança <b id="pt-margem">${pct(destaque.margem)}</b>` : 'Sem número por este método.';
+    const selo = $('#pt-selo'), explica = $('#pt-explica');
+    if (r && e.aba === 'media') {
+      const rec = r.consensus.recommendation;
+      selo.hidden = false; selo.textContent = `Posição em relação ao teto: ${rec}`; selo.dataset.tom = rec === 'Abaixo do teto' ? 'ok' : rec === 'Acima do teto' ? 'falta' : 'azul';
+      explica.textContent = r.consensus.explanation;
+    } else if (r && destaque.disponivel) {
+      selo.hidden = false; selo.textContent = getStatusText(r[e.aba].ratio); selo.dataset.tom = r[e.aba].ratio <= 1 ? 'ok' : 'falta';
+      explica.textContent = m.formula;
+    } else { selo.hidden = true; explica.textContent = ''; }
+
+    // os quatro métodos, cada um com a barra na mesma escala do preço atual
+    const valores = r ? [e.price, r.graham.fairPrice, r.bazin.fairPrice, r.plSector.fairPrice, r.bookValue.fairPrice] : [e.price];
+    const maior = Math.max(...valores.filter((v) => Number.isFinite(v) && v > 0), 0.01);
+    for (const mt of METODOS) {
+      const c = $(`[data-m="${mt.key}"]`), res = r ? r[mt.key] : { fairPrice: 0, margin: 0, ratio: 0 }, fora = !(res.fairPrice > 0);
+      c.toggleAttribute('data-fora', fora); c.dataset.tom = !fora && res.ratio <= 0.8 ? 'positivo' : '';
+      $('i', c).textContent = fora ? 'Indisponível' : getStatusText(res.ratio);
+      $('.ad-pt-met-v', c).textContent = fora ? 'Indisponível' : formatCurrency(res.fairPrice);
+      $('.ad-pt-met-barra b', c).style.width = fora ? '0%' : `${trava(res.fairPrice / maior) * 100}%`;
+      $('.ad-pt-met-barra u', c).style.left = `${trava(e.price / maior) * 100}%`;
+      $('.ad-pt-met-m span', c).textContent = fora ? 'Fora do consenso.' : `Margem: ${pct(res.margin)}`;
+    }
+
+    // a fórmula de Bazin do "Como calcular", com os números da conta de cima
+    const bz = r ? r.bazin : { fairPrice: 0, margin: 0 };
+    $('#f-div').textContent = formatCurrency(e.dividend);
+    $('#f-teto').textContent = bz.fairPrice > 0 ? formatCurrency(bz.fairPrice) : 'Indisponível';
+    $('#f-hoje').textContent = formatCurrency(e.price);
+    $('#f-margem-l').hidden = !(bz.fairPrice > 0); $('#f-margem').textContent = pct(bz.margin);
+
+    $('#pt-graf').setAttribute('aria-label', destaque.disponivel ? `Régua: hoje ${formatCurrency(e.price)}, teto ${formatCurrency(destaque.valor)}.` : `Hoje ${formatCurrency(e.price)}.`);
+    if (entrada) { traco.p = reduz ? 1 : 0; traco.t0 = performance.now(); }
+    desenharLinha();
+  }
+
+  // o rosto da tela: trocar de ativo troca monograma, nome, código, a linha e os cinco números
+  function escolher(t, entrada = true) {
+    const ex = EXAMPLES[t]; if (!ex) return;
+    Object.assign(e, { ticker: t, price: ex.price, lpa: ex.lpa, vpa: ex.vpa, dividend: ex.dividend, sectorPL: ex.pl });
+    for (const k in CAMPOS) CAMPOS[k].value = escrever(k);
+    const raiz = t.replace(/\d+$/, ''), nome = NOMES[t] || '';
+    $('#pt-logo').textContent = raiz; $('#f-logo').textContent = raiz; $('#pt-nome').textContent = nome || t; $('#pt-cod').textContent = t;
+    $('#f-ativo').textContent = nome ? `${t} · ${nome}` : t; $('#pt-asset-t').textContent = t; $('#pt-asset').setAttribute('href', `/asset/${t}`);
+    $$('[data-ticker]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ticker === t)));
+    marcarAtalho(); serie = null; render(entrada);
+  }
+  const marcarAtalho = () => $$('[data-pl]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.pl === e.sectorPL)));
+  $$('[data-ticker]').forEach((b) => b.addEventListener('click', () => escolher(b.dataset.ticker)));
+  $$('[data-aba]').forEach((b) => b.addEventListener('click', () => { e.aba = b.dataset.aba; $$('[data-aba]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); render(false); }));
+  $$('[data-pl]').forEach((b) => b.addEventListener('click', () => { e.sectorPL = +b.dataset.pl; CAMPOS.sectorPL.value = escrever('sectorPL'); marcarAtalho(); render(false); }));
+  for (const k in CAMPOS) {
+    CAMPOS[k].addEventListener('input', () => { e[k] = ler(CAMPOS[k].value); if (k === 'sectorPL') marcarAtalho(); render(false); });
+    CAMPOS[k].addEventListener('change', () => { CAMPOS[k].value = escrever(k); });
+    CAMPOS[k].addEventListener('focus', () => CAMPOS[k].select());
+  }
+
+  // ——— a linha do preço ao fundo, com a régua do teto atravessando. A série é uma ilustração:
+  // um passeio de semente fixa por ativo, que termina no preço atual da conta ———
+  const tela = $('#pt-linha'), g = tela.getContext('2d'), traco = { p: 1, t0: 0 }; let serie = null, G = { W: 0, H: 0 };
+  function gerarSerie() {
+    let s = [...e.ticker].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const acaso = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296, normal = () => (acaso() + acaso() + acaso() + acaso() - 2) * 1.2;
+    const n = 120, w = [1]; for (let i = 1; i <= n; i++) w.push(w[i - 1] * (1 + normal() * .017 + .0006));
+    return w.map((v) => v / w[n]);
+  }
+  function medirLinha() { const d = Math.min(2, devicePixelRatio || 1); G.W = tela.offsetWidth; G.H = tela.offsetHeight; tela.width = G.W * d; tela.height = G.H * d; g.setTransform(d, 0, 0, d, 0, 0); }
+  function desenharLinha() {
+    if (!G.W) medirLinha(); if (!G.W) return;
+    serie = serie || gerarSerie();
+    const { W, H } = G, n = serie.length - 1, pts = serie.map((v) => v * e.price), teto = destaque.disponivel ? destaque.valor : null;
+    const fino = W < 520, xf = W * (fino ? .58 : .8), topo = H * (fino ? .5 : .5), pe = H * (fino ? .3 : .26), chao = H * (fino ? .86 : .9);
+    let lo = Math.min(...pts), hi = Math.max(...pts); if (teto) { lo = Math.min(lo, teto); hi = Math.max(hi, teto); }
+    if (hi - lo < 1e-6) { hi += 1; lo -= 1; }
+    const X = (i) => i / n * xf, Y = (v) => topo + (1 - (v - lo) / (hi - lo)) * (H - topo - pe);
+    const ate = Math.max(1, Math.round(suave(traco.p) * n));
+    g.clearRect(0, 0, W, H);
+    // a régua do teto
+    if (teto) { g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1; g.setLineDash([2, 6]); g.beginPath(); g.moveTo(0, Y(teto)); g.lineTo(W, Y(teto)); g.stroke(); g.setLineDash([]); }
+    // a linha do preço e a sombra leve embaixo
+    // a serra: o contorno é o preço; o corpo é sombra azul que se desfaz na água
+    const serra = () => { g.beginPath(); g.moveTo(X(0), Y(pts[0])); for (let i = 1; i <= ate; i++) g.lineTo(X(i), Y(pts[i])); };
+    serra(); g.lineTo(X(ate), chao); g.lineTo(0, chao); g.closePath(); const corpo = g.createLinearGradient(0, topo, 0, chao); corpo.addColorStop(0, 'rgba(9,16,58,.82)'); corpo.addColorStop(.45, 'rgba(9,16,58,.5)'); corpo.addColorStop(1, 'rgba(9,16,58,0)'); g.fillStyle = corpo; g.fill();
+    // o corpo se desfaz antes do ponto de hoje, para não acabar num corte reto
+    g.save(); g.globalCompositeOperation = 'destination-out'; const some = g.createLinearGradient(X(ate) - W * .16, 0, X(ate), 0); some.addColorStop(0, 'rgba(0,0,0,0)'); some.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = some; g.fillRect(X(ate) - W * .16, 0, W * .16 + 2, H); g.restore();
+    serra(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.2; g.lineJoin = 'round'; g.stroke();
+    const xh = X(ate), yh = Y(pts[ate]);
+    // a distância de hoje até o teto
+    if (teto && ate === n) { g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(xh, yh); g.lineTo(xh, Y(teto)); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(xh, Y(teto), 3, 0, 6.3); g.fill(); }
+    g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.arc(xh, yh, 8, 0, 6.3); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(xh, yh, 3.5, 0, 6.3); g.fill();
+    // as etiquetas, em HTML para a letra sair nítida; se encostarem, afastam
+    const et = $('#pt-etq-teto'), eh = $('#pt-etq-hoje'); let yt = teto ? Y(teto) : -99, y2 = Y(e.price);
+    if (teto && Math.abs(yt - y2) < 24) { const meio = (yt + y2) / 2, s = yt <= y2 ? -1 : 1; yt = meio + s * 12; y2 = meio - s * 12; }
+    et.hidden = !teto; if (teto) { et.textContent = `Teto ${formatCurrency(teto)}`; et.style.top = `${yt}px`; }
+    eh.textContent = `Hoje ${formatCurrency(e.price)}`; eh.style.top = `${y2}px`; et.style.left = eh.style.left = `${xh + 14}px`;
+    if (traco.p < 1) requestAnimationFrame((agora) => { traco.p = trava((agora - traco.t0) / 1100); desenharLinha(); });
+  }
+
+  // ——— o céu do fecho (copiado da página de referência) ———
+  const FRAG = `precision highp float; uniform vec2 r; uniform float t; uniform float m;
+  float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float ru(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+  float fbm(vec2 p){ float a = .5, s = 0.; for(int i=0;i<5;i++){ s += a*ru(p); p = p*2.03 + 11.7; a *= .5; } return s; }
+  void main(){ vec2 uv = gl_FragCoord.xy / r; float asp = r.x / r.y; float hz = .43; vec2 sol = vec2(.5, hz + .03);
+    vec3 alto = mix(vec3(.035,.075,.27), vec3(.07,.05,.19), m), meio = mix(vec3(.16,.33,.80), vec3(.46,.24,.44), m), luz = mix(vec3(1.,.80,.62), vec3(1.,.60,.40), m);
+    vec3 c;
+    if(uv.y > hz){ float y = (uv.y - hz) / (1. - hz);
+      c = mix(luz, meio, smoothstep(0., .34, y)); c = mix(c, alto, smoothstep(.26, 1., y));
+      float nu = fbm(vec2(uv.x * asp * 1.6 + t * .012, y * 5. + 3.)); c += luz * .22 * smoothstep(.5, .85, nu) * (1. - y) * (1. - y);
+      float d = distance(vec2(uv.x * asp, uv.y), vec2(sol.x * asp, sol.y)); c += luz * exp(-d * 7.) * .75; c = mix(c, vec3(1., .97, .92), smoothstep(.02, .014, d));
+    } else { float y = (hz - uv.y) / hz; float fundo = 1. / (y + .035);
+      float on = fbm(vec2((uv.x - .5) * asp * fundo * .9, fundo * 1.6 + t * .22));
+      c = mix(luz * .82, meio * .62, smoothstep(0., .42, y)); c = mix(c, alto * .7, smoothstep(.3, 1., y));
+      float dx = (uv.x - sol.x) * asp + (on - .5) * .09 * (y + .08); float rastro = exp(-dx * dx / (.0006 + y * y * .05));
+      c += luz * rastro * (.25 + .75 * smoothstep(.42, .78, on)) * (1. - y * .55); c += (on - .5) * .05 * (1. - y);
+      c = mix(c, luz, smoothstep(.012, 0., y) * .5);
+    }
+    vec2 q = uv - .5; c *= 1. - dot(q, q) * .55; gl_FragColor = vec4(c, 1.); }`;
+  const ceus = [];
+  function ligarCeu(tela) {
+    const gl = tela.getContext('webgl', { antialias: false, alpha: false }); if (!gl) return;
+    const sh = (tipo, src) => { const s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error('céu: ' + gl.getProgramInfoLog(pr)); tela.style.display = 'none'; return; }
+    gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    const c = { tela, gl, r: gl.getUniformLocation(pr, 'r'), t: gl.getUniformLocation(pr, 't'), m: gl.getUniformLocation(pr, 'm'), hora: +tela.dataset.hora, vivo: false };
+    c.mede = () => { const b = tela.getBoundingClientRect(), d = Math.min(1.5, devicePixelRatio || 1); tela.width = Math.max(2, b.width * d); tela.height = Math.max(2, b.height * d); gl.viewport(0, 0, tela.width, tela.height); };
+    c.pinta = (s) => { gl.uniform2f(c.r, tela.width, tela.height); gl.uniform1f(c.t, s); gl.uniform1f(c.m, c.hora); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+    c.mede(); c.pinta(8); ceus.push(c);
+    new IntersectionObserver((es) => { c.vivo = es[0].isIntersecting; }).observe(tela);
+  }
+  $$('.ad-ceu').forEach(ligarCeu);
+
+  // ——— a bandeira de faixas atrás do cartão (copiada da página de referência) ———
+  const BAND = (() => { // o contorno da bandeira, lido uma vez: para cada coluna, onde ela começa e acaba
+    const c = document.createElement('canvas').getContext('2d'), forma = new Path2D('M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z'), N = 200, topo = new Float32Array(N + 1), base = new Float32Array(N + 1);
+    for (let i = 0; i <= N; i++) { const x = 408.2 + i / N * 65.4; let a = -1, b = -1; for (let y = -8; y <= 44; y += .2) if (c.isPointInPath(forma, x, y)) { if (a < 0) a = y; b = y; } topo[i] = a < 0 ? 2 : (a + 8) / 52; base[i] = a < 0 ? 2 : (b + 8) / 52; }
+    return { N, topo, base };
+  })();
+  const faixas = $$('.ad-faixas').map((tela) => ({ tela, g: tela.getContext('2d'), vivo: false, fase: Math.random() * 6 }));
+  function medirFaixas() { for (const f of faixas) { const d = Math.min(2, devicePixelRatio || 1); f.W = f.tela.offsetWidth; f.H = f.tela.offsetHeight; f.tela.width = f.W * d; f.tela.height = f.H * d; f.g.setTransform(d, 0, 0, d, 0, 0); } }
+  function camada(f, s, o) {
+    const { g, W, H } = f, fw = W * o.larg, fh = H * o.alt, fx = (W - fw) * o.px, fy = (H - fh) * o.py, luz = ((s * .09 + o.atraso) % 1.5) - .25;
+    for (let x = (fx % o.passo + o.passo) % o.passo - o.passo; x < W; x += o.passo) {
+      const u = (x - fx) / fw; if (u < 0 || u > 1) continue; const i = Math.round(u * BAND.N), t = BAND.topo[i]; if (t > 1) continue;
+      // a onda cresce do mastro para a ponta; duas ondas somadas dão o tremular
+      const onda = (Math.sin(u * 5.2 - s * 1.1 + f.fase + o.atraso * 6) * .05 + Math.sin(u * 11 - s * 2 + f.fase) * .016) * H * (.1 + u * 1.2);
+      const y1 = fy + t * fh + onda, y2 = fy + BAND.base[i] * fh + onda * 1.2, brilho = Math.exp(-Math.pow(u - luz, 2) / .008);
+      const cor = g.createLinearGradient(0, y1, 0, y2); cor.addColorStop(0, `rgba(${14 + 23 * brilho | 0},${13 + 86 * brilho | 0},${11 + 224 * brilho | 0},${(.13 + .34 * brilho) * o.forca})`); cor.addColorStop(1, `rgba(14,13,11,${.035 * o.forca})`);
+      g.fillStyle = cor; g.fillRect(x, y1, o.barra, Math.max(0, y2 - y1));
+    }
+  }
+  function pintarFaixas(s) { for (const f of faixas) { if (!f.vivo && s) continue; f.g.clearRect(0, 0, f.W, f.H); camada(f, s, { larg: .9, alt: 1.05, px: -.9, py: 1.9, passo: 11, barra: 3, forca: .45, atraso: .45 }); camada(f, s, { larg: 1.04, alt: 1.12, px: .5, py: .3, passo: 17, barra: 5, forca: 1, atraso: 0 }); } }
+  faixas.forEach((f) => new IntersectionObserver((es) => { f.vivo = es[0].isIntersecting; }).observe(f.tela));
+
+  // ——— os 2.000: o leque que se abre de um ponto de luz, ao chegar ———
+  const lq = $('#cen-leque'), L = { feito: false };
+  function leque(parado) {
+    const d = Math.min(2, devicePixelRatio || 1), W = lq.offsetWidth, H = lq.offsetHeight; if (!W) return;
+    lq.width = W * d; lq.height = H * d; const c = lq.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
+    let s = 20261211; const acaso = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296, normal = () => (acaso() + acaso() + acaso() + acaso() - 2) * 1.2;
+    const fino = W < 700, x0 = fino ? 22 : W * .44, y0 = fino ? 104 : H * .44, alt = fino ? 190 : H, n = 64, larg = W - x0, caminhos = [];
+    for (let k = 0; k < 420; k++) { const ys = new Float32Array(n + 1); let y = y0; ys[0] = y0; for (let i = 1; i <= n; i++) { y += normal() * alt * .024 - alt * .0018; ys[i] = y; } ys.f = .55 + acaso() * .45; caminhos.push(ys); }
+    const x = (i) => x0 + i / n * larg, t0 = performance.now();
+    const pintar = (p) => {
+      c.clearRect(0, 0, W, H); c.globalCompositeOperation = 'lighter'; c.lineWidth = .8;
+      for (const ys of caminhos) { const ate = Math.round(trava(p / ys.f) * n); if (!ate) continue; c.strokeStyle = 'rgba(120,165,255,.085)'; c.beginPath(); c.moveTo(x0, y0); for (let i = 1; i <= ate; i++) c.lineTo(x(i), ys[i]); c.stroke(); }
+      c.globalCompositeOperation = 'source-over'; const ate = Math.round(trava(p / .8) * n);
+      c.shadowColor = 'rgba(160,195,255,.95)'; c.shadowBlur = 14; c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x0, y0); let fim = y0;
+      for (let i = 1; i <= ate; i++) { fim = y0 - i * alt * .0018 + Math.sin(i * .2) * 3; c.lineTo(x(i), fim); } c.stroke(); c.shadowBlur = 0;
+      const luz = c.createRadialGradient(x0, y0, 0, x0, y0, 70); luz.addColorStop(0, 'rgba(255,255,255,.95)'); luz.addColorStop(.12, 'rgba(160,195,255,.5)'); luz.addColorStop(1, 'rgba(60,110,255,0)'); c.fillStyle = luz; c.beginPath(); c.arc(x0, y0, 70, 0, 6.3); c.fill();
+    };
+    if (reduz || parado) return pintar(1);
+    const passo = (agora) => { const p = trava((agora - t0) / 2200); pintar(suave(p)); if (p < 1) requestAnimationFrame(passo); };
+    requestAnimationFrame(passo);
+  }
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting && !L.feito) { L.feito = true; o.disconnect(); leque(); } }, { threshold: .3 }).observe(lq);
+
+  // ——— listas grandes: oito à vista e o "ver todas" (sem script, tudo aparece) ———
+  $$('.ad-ver').forEach((b) => { const l = document.getElementById(b.dataset.lista); l.classList.add('ad-curta'); b.hidden = false; b.setAttribute('aria-expanded', 'false');
+    b.addEventListener('click', () => { const curta = l.classList.toggle('ad-curta'); b.textContent = curta ? b.dataset.mais : b.dataset.menos; b.setAttribute('aria-expanded', String(!curta)); }); });
+
+  // ——— o que se mexe: as faixas e o céu, só enquanto estão na tela ———
+  const t0 = performance.now();
+  function quadroAQuadro(agora) { const s = (agora - t0) / 1000; pintarFaixas(s); for (const c of ceus) if (c.vivo) c.pinta(s); if (!reduz) requestAnimationFrame(quadroAQuadro); }
+  let espera = 0;
+  addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { medirFaixas(); ceus.forEach((c) => c.mede()); medirLinha(); desenharLinha(); if (L.feito) leque(true); }, 120); });
+
+  medirFaixas();
+  const pedido = (new URLSearchParams(location.search).get('ticker') || '').trim().toUpperCase();
+  escolher(EXAMPLES[pedido] ? pedido : 'ITUB4');
+  requestAnimationFrame(quadroAQuadro);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { medirLinha(); desenharLinha(); });
+})();
+
+</script>
+<script>
+  // ——— a serra de cada ação na lista: o mesmo passeio de semente fixa da abertura, em miniatura ———
+  (() => {
+    const lista = document.querySelector('#lista-acoes'); if (!lista) return;
+    const NS = 'http://www.w3.org/2000/svg', defs = document.createElementNS(NS, 'svg'); defs.setAttribute('width', 0); defs.setAttribute('height', 0); defs.style.position = 'absolute';
+    defs.innerHTML = '<defs><linearGradient id="ad-serrinha-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(14,13,11,.1)"/><stop offset="1" stop-color="rgba(14,13,11,0)"/></linearGradient></defs>'; document.body.appendChild(defs);
+    for (const a of lista.querySelectorAll('li a')) {
+      const cod = a.querySelector('.ad-mono'); if (!cod) continue; const t = cod.textContent.trim();
+      let s = [...t].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7); const acaso = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296, normal = () => (acaso() + acaso() + acaso() + acaso() - 2) * 1.2;
+      const n = 60, w = [1]; for (let i = 1; i <= n; i++) w.push(w[i - 1] * (1 + normal() * .024 + .0008));
+      const lo = Math.min(...w), hi = Math.max(...w), pt = w.map((v, i) => `${(i / n * 132).toFixed(1)} ${(27 - (v - lo) / (hi - lo || 1) * 24).toFixed(1)}`), d = 'M' + pt.join(' L');
+      const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'ad-serrinha'); svg.setAttribute('viewBox', '0 0 132 30'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+      svg.innerHTML = `<path d="${d} L132 30 L0 30 Z"/><path d="${d}"/>`; a.insertBefore(svg, cod);
+    }
+  })();
+</script>
+</body>
+</html>
