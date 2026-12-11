@@ -314,7 +314,7 @@ test('a /carteira não busca a carteira de quem não assina', () => {
   // a moldura nova (07/12/2026): o middleware decide o azul e já busca a carteira, mas só de quem assina
   const mw = src.slice(src.indexOf('async (to) =>'), src.indexOf('to.meta.azul'))
   assert.ok(mw.indexOf('useAssinaturaDaPagina()') < mw.indexOf('useCarteira('))
-  assert.match(mw, /if \(sessaoMorta\.value \|\| !assinatura\.assinante\.value\) return\n\s+const carteira = await useCarteira\(/)
+  assert.match(mw, /if \(sessaoMorta\.value \|\| !assinatura\.assinante\.value\) return\n\s+const carteira = await nuxtApp\.runWithContext\(\(\) => useCarteira\(/)
   // a página reaproveita o que o middleware buscou; sem ele, só busca para quem assina
   assert.match(src, /useCarteira\(\{ immediate: assinatura\.assinante\.value && !carteiraNoMiddleware \}\)/)
   assert.ok(src.lastIndexOf('useAssinaturaDaPagina()') < src.lastIndexOf('useCarteira('))
