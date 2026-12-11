@@ -152,6 +152,7 @@ usePageSeo({
       :itens="[
         { titulo: 'Como funciona o Tesouro Reserva', texto: 'Guia do título: rendimento de 100% da Selic, imposto, liquidez e a diferença para o Tesouro Selic.', to: '/tesouro/tesouro-reserva' },
         { titulo: 'Ranking do Tesouro Direto', texto: 'Os títulos ordenados pela maior taxa de hoje, em uma lista só.', to: '/ranking/tesouro-direto' },
+        { titulo: 'Calculadora da Selic', texto: 'Quanto rende o Tesouro Selic com aporte mensal, IR e custódia, comparado à poupança e ao CDB.', to: '/calculadora/selic' },
         { titulo: 'Calculadora de juros compostos', texto: 'Simule quanto rende um aporte mensal na taxa do título que você escolher.', to: '/calculadora/juros-compostos' },
       ]"
     />
