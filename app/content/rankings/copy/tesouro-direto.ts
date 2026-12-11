@@ -34,6 +34,16 @@ const copy: RankingCopy = {
   ],
   crossLinks: [
     {
+      title: 'Tesouro Direto hoje',
+      desc: 'Todos os títulos, com a taxa e o preço de compra e venda de hoje.',
+      href: '/tesouro',
+    },
+    {
+      title: 'Calculadora da Selic',
+      desc: 'Quanto rende o Tesouro Selic com aporte mensal, IR e custódia.',
+      href: '/calculadora/selic',
+    },
+    {
       title: 'Calculadora de Juros Compostos',
       desc: 'Simule quanto seu dinheiro rende ao longo do tempo com aportes mensais.',
       href: '/calculadora/juros-compostos',

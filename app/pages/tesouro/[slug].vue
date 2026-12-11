@@ -133,7 +133,18 @@ usePageSeo({
 // lançador do canto, identidade-nova §7c); as perguntas prontas vão para o painel.
 useChatDaPagina(() => ({ sugestoes: titulo.value.faq.slice(0, 3).map((f) => f.q) }))
 
+// Títulos atrelados à Selic (Tesouro Selic e Reserva) levam à conta com aporte
+// mensal de /calculadora/selic: "calculadora selic" tem índice 26 no Trends
+// (Brasil, 12 meses, lido em 10/12/2026) e a página nasceu sem link de entrada
+// além de /calculadoras e /calculadora/cdi.
+const ehSelic = computed(() => classeDeTesouro({
+  slug,
+  name: titulo.value.raw.name,
+  indexer: titulo.value.raw.indexer,
+}) === 'selic')
+
 const continuar = computed(() => [
+  ...(ehSelic.value ? [{ titulo: 'Calculadora da Selic com aporte mensal', texto: 'Quanto rende o Tesouro Selic com valor inicial, aporte por mês, IR e custódia.', to: '/calculadora/selic' }] : []),
   { titulo: 'Ranking do Tesouro Direto', texto: 'Compare este título com os demais, ordenados pela maior taxa de hoje.', to: '/ranking/tesouro-direto' },
   ...(quantoRendeHref.value ? [{ titulo: 'Quanto rende um valor neste título', texto: 'A taxa de hoje aplicada a um valor, com o bruto e o IR quando a conta fecha.', to: quantoRendeHref.value }] : []),
   { titulo: 'Simular na calculadora de juros compostos', texto: 'Abre a simulação já preenchida com uma taxa nominal estimada pra este título.', to: titulo.value.calcHref },
