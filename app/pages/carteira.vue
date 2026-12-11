@@ -38,11 +38,15 @@ definePageMeta({
     async (to) => {
       // a volta do checkout tem a tela de boas-vindas no alto: sem o azul
       if (voltouDoCheckout(to.query)) return
-      const { assinatura, sessaoMorta } = await useAssinaturaDaPagina()
+      // Depois de um await o Nuxt perde a instância no servidor ("[nuxt]
+      // instance unavailable" e a /carteira de quem assina caía em 500 no SSR).
+      // A instância é guardada antes e cada composable roda dentro dela.
+      const nuxtApp = useNuxtApp()
+      const { assinatura, sessaoMorta } = await nuxtApp.runWithContext(() => useAssinaturaDaPagina())
       if (sessaoMorta.value || !assinatura.assinante.value) return
-      const carteira = await useCarteira({ immediate: true })
+      const carteira = await nuxtApp.runWithContext(() => useCarteira({ immediate: true }))
       const p = carteira.data.value
-      const temCarteira = !!p && !p.semAssinatura && !p.unauthenticated && p.hero.state === 'patrimonio' && !!p.agora && !!p.ativos?.length
+      const temCarteira = !!p && !p.semAssinatura && !p.unauthenticated && p.hero?.state === 'patrimonio' && !!p.agora && !!p.ativos?.length
       to.meta.azul = temCarteira
     },
   ],
