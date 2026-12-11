@@ -43,7 +43,7 @@ test('quiz: o componente usa a ordem, a etiqueta e o título da conta', () => {
 test('/assinar: a oferta fala dos 2.000 cenários e o preço não mudou', () => {
   const a = ler('pages/assinar.vue')
   assert.match(a, /Saiba se a sua carteira é/)
-  assert.match(a, /Testada em 2\.000 cenários dos próximos 5 anos/)
+  assert.match(a, /Testada em 2\.000 cenários futuros/)
   const u = ler('utils/assinatura.ts')
   assert.match(u, /value: 19\.99/)
 })

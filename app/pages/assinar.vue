@@ -94,7 +94,7 @@ function clicar() {
 
 // os 2.000 cenários entram na oferta (11/12/2026): quem chega pelo "Testar a minha carteira em
 // 2.000 cenários" lê aqui a mesma promessa. O preço e o teste não mudam.
-const O_QUE_VEM = ['Sua carteira inteira, de todos os bancos', 'Testada em 2.000 cenários dos próximos 5 anos', 'IA que responde sobre a sua carteira']
+const O_QUE_VEM = ['Sua carteira inteira, de todos os bancos', 'Testada em 2.000 cenários futuros', 'IA que responde sobre a sua carteira']
 const VITRINE = ['nubank', 'itau', 'bradesco', 'bb', 'santander', 'inter']
 const bancos = VITRINE.map((s) => INSTITUICOES.find((i) => i.slug === s)).filter((i): i is (typeof INSTITUICOES)[number] => !!i)
 const NOMES_CURTOS: Record<string, string> = { bb: 'BB' }
