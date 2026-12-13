@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imposto sobre dividendos e JCP em 2026 · Aportou</title>
+<meta name="description" content="Calcule o líquido de dividendos e JCP em 2026. Acima de R$ 50 mil no mês, a mesma empresa retém 10% sobre o total. No JCP, a retenção é de 17,5%. Grátis.">
+<link rel="canonical" href="https://aportou.com.br/calculadora/ir-dividendos-jcp">
+<meta property="og:title" content="Imposto sobre dividendos e JCP em 2026">
+<meta property="og:description" content="Calcule o líquido de dividendos e JCP em 2026. Acima de R$ 50 mil no mês, a mesma empresa retém 10% sobre o total. No JCP, a retenção é de 17,5%. Grátis.">
+<meta property="og:url" content="https://aportou.com.br/calculadora/ir-dividendos-jcp">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Aportou">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Calculadora de IR sobre dividendos e JCP","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"pt-BR","dateModified":"2026-12-10T12:00:00Z","description":"Calcula o líquido de dividendos e de JCP de uma mesma empresa num mesmo mês, com a retenção de 10% sobre o total acima de R$ 50.000 e a retenção de 17,5% no JCP.","featureList":["Retenção de dividendos acima de R$ 50.000 no mês","JCP líquido com retenção de 17,5%","Preenchimento opcional com avisos de proventos da B3"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aportou.com.br/"},{"@type":"ListItem","position":2,"name":"Calculadoras","item":"https://aportou.com.br/calculadoras"},{"@type":"ListItem","position":3,"name":"IR dividendos e JCP","item":"https://aportou.com.br/calculadora/ir-dividendos-jcp"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Dividendo agora paga imposto em 2026?","acceptedAnswer":{"@type":"Answer","text":"Só acima de um limite. Desde janeiro de 2026, quando uma mesma empresa paga a uma mesma pessoa física mais de R$ 50.000 em lucros e dividendos num mesmo mês, retém 10% sobre o total pago no mês, não só sobre o que excedeu. Até R$ 50.000, não há retenção. A base é o art. 6º-A da Lei 9.250/1995, incluído pelo art. 2º da Lei 15.270/2025."}},{"@type":"Question","name":"Esse limite de R$ 50 mil é por empresa ou somando tudo?","acceptedAnswer":{"@type":"Answer","text":"Por empresa e por mês. A lei fala no que uma mesma pessoa jurídica paga a uma mesma pessoa física num mesmo mês. Dividendos de empresas diferentes não se somam. Se a mesma empresa pagar duas vezes no mês, os dois pagamentos se somam."}},{"@type":"Question","name":"O JCP continua com 15% de IR?","acceptedAnswer":{"@type":"Answer","text":"Não. JCP tem 17,5% de IR retido na fonte desde 1º de janeiro de 2026, pelo art. 8º da Lei Complementar 224/2025. Não há a faixa de R$ 50.000 do dividendo: a retenção incide sobre o valor pago."}},{"@type":"Question","name":"R$ 50.000 exatos têm retenção?","acceptedAnswer":{"@type":"Answer","text":"Não. A retenção só começa no montante superior a R$ 50.000. Em R$ 50.000 o dividendo segue sem retenção. Um real acima faz os 10% incidirem sobre o total do mês."}},{"@type":"Question","name":"Esta conta substitui um contador?","acceptedAnswer":{"@type":"Answer","text":"Não. É uma conta educativa de uma empresa e um mês. Não é consultoria tributária e não é recomendação. A tributação mínima anual de quem recebe mais de R$ 600 mil no ano não entra aqui."}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_base/aportou.css">
+<link rel="stylesheet" href="../_base/familia.css">
+<link rel="stylesheet" href="../_base/acabamento.css">
+<link rel="stylesheet" href="../_base/aberturas.css">
+<style>
+/* ——— desta página: o que a empresa pagou vira um mapa, em áreas do tamanho do valor ——— */
+.ad-irj-tab { margin-top: 10px; }
+.ad .ad-irj-h3 { margin-top: 28px; font-size: 17px; font-weight: 500; }
+.ad .ad-irj-base { margin-top: 18px; font-size: 14px; line-height: 1.6; color: var(--cinza); }
+.ad-irj-base .ad-campo input { font-size: 15px; height: 30px; color: var(--azul); }
+.ad .ad-irj-base-msg { margin-top: 6px; font-size: 13px; color: var(--tinta); }
+.ad-irj-base-msg[hidden] { display: none; }
+.ad-irj-leia { list-style: none; margin-top: 18px; border-top: 1px solid var(--fio); }
+.ad-irj-leia li a { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--fio); font-size: 14px; color: var(--cinza); transition: padding .35s cubic-bezier(.2,.8,.2,1); }
+.ad-irj-leia li a b { font-weight: 500; color: var(--tinta); }
+@media (hover: hover) and (pointer: fine) { .ad-irj-leia li a:hover { padding-left: 10px; } }
+@media (max-width: 760px) { .ad .ad-irj-base .ad-campo input { height: 40px; } }
+@media (max-width: 860px) { .ad-irj-leia li a { grid-template-columns: minmax(0, 1fr) auto; } .ad-irj-leia li a span { grid-column: 1; grid-row: 2; } .ad-irj-leia li a i { grid-row: 1 / span 2; grid-column: 2; } }
+/* ——— a abertura: o mapa. O que a empresa pagou no mês, em áreas do tamanho do valor: uma coluna para os
+   dividendos e outra para o JCP, cada uma partida no que fica com você e no que é retido na fonte ——— */
+.ad .ad-irj-ab { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+.ad .ad-irj-texto { display: flex; flex-direction: column; padding: clamp(96px, 15vh, 160px) clamp(24px, 4vw, 72px) clamp(20px, 3.4vh, 36px) clamp(24px, 5vw, 96px); }
+.ad .ad-irj-pede { margin-top: clamp(22px, 5vh, 56px); }
+.ad .ad-irj-ilus { margin-top: auto; padding-top: 28px; max-width: 46ch; }
+.ad-irj-mapa { position: relative; display: flex; gap: 3px; margin-top: clamp(76px, 10vh, 96px); padding: 3px; background: var(--papel); }
+.ad .ad-irj-ab .ad-ab-num { font-size: clamp(60px, min(6.6vw, 15vh), 140px); }
+.ad .ad-irj-ab .ad-ab-linha { flex-direction: column; gap: 2px; }
+.ad .ad-irj-ab .ad-ab-linha > span + span::before { content: none; }
+.ad-irj-col { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: var(--w, 1) 1 0; transition: flex-grow .8s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+.ad-irj-col[data-zero] { flex-grow: 0; flex-basis: 0; margin-left: -3px; overflow: hidden; }
+.ad-irj-t { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 0; flex: var(--h, 1) 1 0; padding: clamp(14px, 1.6vw, 24px); border-radius: 10px; overflow: hidden; transition: flex-grow .8s cubic-bezier(.2,.8,.2,1), opacity .3s, padding .3s; }
+.ad-irj-t[data-zero] { flex-grow: 0; flex-basis: 0; padding-block: 0; margin-top: -3px; }
+.ad .ad-irj-t p { color: rgba(255,255,255,.78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad .ad-irj-t b { font-size: clamp(30px, min(3.6vw, 6vh), 64px); line-height: 1; letter-spacing: -0.035em; white-space: nowrap; color: #fff; }
+.ad-irj-t--div { background: var(--tinta); }
+.ad-irj-t--jcp { background: radial-gradient(120% 120% at 0% 100%, #2a56d6, #12297c 55%, #0a1338); }
+.ad-irj-t--ret { justify-content: flex-start; background: linear-gradient(160deg, #ffd2a8, #f3c39a); }
+.ad .ad-irj-t--ret p { color: rgba(14,13,11,.72); }
+.ad .ad-irj-t--ret b { color: var(--tinta); font-size: clamp(22px, min(2.2vw, 4vh), 36px); }
+/* área pequena demais para o rótulo: o nome some e o valor fica, ou nada fica e o mouse mostra */
+.ad-irj-t[data-curto] p { display: none; }
+.ad-irj-t[data-mudo] > * { visibility: hidden; }
+/* o mouse numa área: as outras recuam e a dica diz o nome e o valor, mesmo na área pequena */
+.ad-irj-mapa[data-foco] .ad-irj-t:not([data-on]) { opacity: .38; }
+.ad-irj-mapa .ad-ab-dica { transform: translate(-50%, -100%); }
+@media (min-width: 861px) and (max-height: 760px) { .ad .ad-irj-texto { padding-top: 84px; } }
+@media (max-width: 1100px) and (min-width: 861px) { .ad .ad-irj-pede { flex-direction: column; align-items: flex-start; } .ad .ad-irj-ab { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .ad .ad-irj-ab { grid-template-columns: minmax(0, 1fr); }
+  .ad .ad-irj-texto { padding: 88px 18px 8px; }
+  .ad .ad-irj-pede { flex-direction: column; align-items: flex-start; margin-top: 22px; }
+  .ad .ad-irj-ilus { margin-top: 22px; padding-top: 0; }
+  .ad-irj-mapa { height: 320px; margin: 10px 6px 6px; padding: 0; }
+  .ad .ad-irj-ab .ad-ab-num { font-size: clamp(54px, 15vw, 110px); }
+  .ad-irj-t { padding: 12px; }
+  .ad .ad-irj-t b { font-size: clamp(20px, 6vw, 30px); }
+  .ad .ad-irj-t--ret b { font-size: clamp(18px, 5vw, 24px); }
+}
+@media (max-width: 860px) and (max-height: 520px) { .ad .ad-irj-texto { padding-top: 76px; } .ad-irj-mapa { height: 240px; } }
+@media (prefers-reduced-motion: reduce) { .ad-irj-col, .ad-irj-t { transition: none; } }
+</style>
+</head>
+<body class="ad">
+
+<header class="ad-menu">
+  <a class="ad-marca" href="/" aria-label="Aportou, início"><svg viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path fill="#2563eb" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></a>
+  <nav><a href="#ir-dividendos">Calculadora</a><a href="#de-onde">De onde vem a conta</a><a href="#perguntas">Perguntas</a></nav>
+  <div class="ad-menu-acoes"><a class="ad-bt ad-bt--nada" href="/login">Entrar</a><a class="ad-bt ad-bt--tinta" href="/assinar?quiz=1&amp;de=topo">Criar conta</a></div>
+</header>
+
+<main>
+<!-- ============ o topo: o mapa do que a empresa pagou, o líquido gigante ============ -->
+<section class="ad-pt" id="topo">
+  <div class="ad-ab-palco ad-irj-ab">
+    <div class="ad-irj-texto">
+      <h1 class="ad-ab-h1 ad-serifa">Quanto sobra de dividendos e JCP?</h1>
+      <p class="ad-ab-num ad-serifa" aria-live="polite"><small>R$</small><span id="pt-valor">1.412,50</span></p>
+      <p class="ad-ab-linha"><span>Líquido no mês, desta empresa</span><span id="pt-selo">Dividendos sem retenção</span></p>
+      <div class="ad-ab-pede ad-irj-pede">
+        <p class="ad-ab-pergunta ad-serifa">O que sobra de</p>
+        <div class="ad-ab-troca" id="pt-exemplos" role="group" aria-label="Escolha um exemplo"><button type="button" data-v="1000|500" aria-pressed="true">R$ 1.000 e JCP</button><button type="button" data-v="50000|0" aria-pressed="false">R$ 50 mil</button><button type="button" data-v="60000|0" aria-pressed="false">R$ 60 mil</button></div>
+      </div>
+      <p class="ad-mono ad-ab-ilus ad-irj-ilus">Cada área tem o tamanho do valor: o que a empresa pagou, dividido no que fica e no que é retido</p>
+    </div>
+    <div class="ad-irj-mapa" id="pt-graf" role="img" aria-label="Dividendos e JCP do mês: o que fica e o que é retido">
+      <div class="ad-irj-col" id="irj-div"><div class="ad-irj-t ad-irj-t--ret" data-k="dr"><p class="ad-mono">Retido, dividendos</p><b class="ad-serifa"></b></div><div class="ad-irj-t ad-irj-t--div" data-k="dl"><p class="ad-mono">Dividendos, fica com você</p><b class="ad-serifa"></b></div></div>
+      <div class="ad-irj-col" id="irj-jcp"><div class="ad-irj-t ad-irj-t--ret" data-k="jr"><p class="ad-mono">Retido, JCP 17,5%</p><b class="ad-serifa"></b></div><div class="ad-irj-t ad-irj-t--jcp" data-k="jl"><p class="ad-mono">JCP, fica com você</p><b class="ad-serifa"></b></div></div>
+    </div>
+  </div>
+
+  <div class="ad-pt-base">
+    <canvas class="ad-faixas" aria-hidden="true"></canvas>
+    <section id="ir-dividendos" class="ad-pt-cartao">
+      <h2 class="ad-serifa ad-conta-t">IR sobre dividendos e JCP</h2>
+      <p class="ad-conta-dek">Desde 01/01/2026 o JCP tem 17,5% de IR na fonte (LC 224/2025). No dividendo, a retenção de 10% só vale quando a mesma empresa paga mais de R$ 50 mil no mês, e incide sobre o total.</p>
+      <p class="ad-frase">Recebi <label class="ad-campo"><span class="ad-so-leitor">Dividendos recebidos no mês, de uma mesma empresa</span><i>R$</i><input id="c-div" type="text" inputmode="decimal" autocomplete="off" value="1.000,00"></label> em dividendos e <label class="ad-campo"><span class="ad-so-leitor">JCP recebido no mês, bruto, de uma mesma empresa</span><i>R$</i><input id="c-jcp" type="text" inputmode="decimal" autocomplete="off" value="500,00"></label> em JCP de uma mesma empresa em dezembro de 2026.</p>
+      <div class="ad-atalhos" role="group" aria-label="Dividendos, atalhos"><button type="button" data-div="1000">R$ 1 mil</button><button type="button" data-div="10000">R$ 10 mil</button><button type="button" data-div="50000">R$ 50 mil</button><button type="button" data-div="60000">R$ 60 mil</button></div>
+      <div class="ad-res">
+        <p class="ad-res-leg">Líquido no mês, desta empresa</p>
+        <p class="ad-res-num" id="r-liq" aria-live="polite">R$ 1.412,50</p>
+        <div class="ad-res-lado"><span class="ad-selo" id="r-selo" data-tom="ok">Dividendos sem retenção</span><p class="ad-explica" id="r-nota">Até R$ 50.000 da mesma empresa no mês, o dividendo segue sem retenção. O JCP tem 17,5% sobre o valor pago.</p></div>
+      </div>
+      <h3 class="ad-irj-h3">O que fica e o que é retido</h3>
+      <div class="ad-tab-rolo"><table class="ad-tab ad-irj-tab"><thead><tr><th scope="col">Valor</th><th scope="col">Dividendos</th><th scope="col">JCP 17,5%</th></tr></thead>
+        <tbody><tr><th scope="row">Bruto</th><td id="t-db">R$ 1.000,00</td><td id="t-jb">R$ 500,00</td></tr><tr><th scope="row">Retenção</th><td id="t-dr">R$ 0,00</td><td id="t-jr">R$ 87,50</td></tr><tr class="ad-tab-total"><th scope="row">Líquido</th><td id="t-dl">R$ 1.000,00</td><td id="t-jl">R$ 412,50</td></tr></tbody></table></div>
+      <p class="ad-irj-base">Para preencher com os avisos da base, use <label class="ad-campo"><span class="ad-so-leitor">Quantidade de ações</span><input id="c-qtd" type="text" inputmode="numeric" autocomplete="off" value="0"></label> ações de <label class="ad-campo"><span class="ad-so-leitor">Ticker, opcional</span><input id="c-ticker" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="PETR4" aria-label="Ticker, opcional"></label>. O valor do aviso é por ação. A quantidade multiplica.</p>
+      <p class="ad-irj-base-msg" id="base-msg" aria-live="polite" hidden></p>
+      <p class="ad-conta-pe">Conteúdo educativo. Não é consultoria tributária e não é recomendação de investimento, de compra, de venda ou de como declarar.</p>
+      <ul class="ad-irj-leia">
+        <li><a href="/jcp"><b>JCP</b><span>O que são os juros sobre capital próprio e por que o imposto já sai na fonte.</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+        <li><a href="/dividendos/PETR4" id="leia-div"><b>Dividendos de <span id="leia-tk">PETR4</span></b><span>Histórico, data com e o valor por ação na página de proventos.</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+        <li><a href="/calculadora/imposto-renda"><b>IR sobre ações</b><span>Swing trade, day trade e o DARF da venda. Outra conta, outra regra.</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+      </ul>
+      <p class="ad-conta-pe">JCP tem 17,5% de IR retido na fonte desde 1º de janeiro de 2026, pelo art. 8º da Lei Complementar 224/2025. Fonte: <a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp224.htm">Lei Complementar 224/2025</a> e <a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm">Lei 15.270/2025</a>.</p>
+    </section>
+  </div>
+</section>
+
+<!-- ============ a biblioteca: os exemplos, de onde vem a conta, as perguntas e o que ler depois ============ -->
+<section class="ad-cap ad-borda" id="exemplos">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Exemplos</p>
+    <div class="ad-col">
+      <h2 class="ad-serifa ad-h2">Exemplos da mesma regra</h2>
+<p class="ad-dek">Cada exemplo é o que uma mesma empresa pagou a uma mesma pessoa no mês. Outra empresa tem outro limite.</p>
+<ul class="ad-fios ad-fios--h3"><li><a href="/calculadora/ir-dividendos-jcp?dividendos=1000&amp;jcp=500"><div><span class="ad-t">R$ 1.000 e JCP de R$ 500</span><span class="ad-desc">Dividendo sem retenção, JCP com 17,5%</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/ir-dividendos-jcp?dividendos=50000&amp;jcp=0"><div><span class="ad-t">R$ 50.000 exatos</span><span class="ad-desc">No limite: dividendo sem retenção</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/ir-dividendos-jcp?dividendos=60000&amp;jcp=0"><div><span class="ad-t">R$ 60.000 em dividendos</span><span class="ad-desc">10% sobre o total, R$ 6.000 retidos</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/ir-dividendos-jcp?dividendos=50000.01&amp;jcp=0"><div><span class="ad-t">Um real acima do limite</span><span class="ad-desc">Os 10% passam a incidir sobre o total</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul>
+      <div class="ad-respiro" id="de-onde"></div>
+      <details class="ad-san" open><summary><h2 class="ad-serifa">De onde vem a conta</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Pelo <a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm">art. 6º-A da Lei 9.250/1995, incluído pelo art. 2º da Lei 15.270/2025</a>, há retenção na fonte de 10% sobre o total do valor pago quando o montante que uma mesma pessoa jurídica paga a uma mesma pessoa física residente no Brasil, num mesmo mês, é superior a R$ 50.000. O caput fixa esse marco a partir de janeiro de 2026. O art. 8º da Lei 15.270/2025 produz efeitos a partir de 1º de janeiro de 2026. Até R$ 50.000, o dividendo segue sem retenção. A alíquota não incide só sobre o excedente.</p>
+
+<p>JCP tem 17,5% de IR retido na fonte desde 1º de janeiro de 2026, pelo art. 8º da Lei Complementar 224/2025. A redação está no <a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp224.htm">art. 8º da Lei Complementar 224/2025</a>, que altera o § 2º do art. 9º da Lei 9.249/1995. O art. 14, III, da lei complementar produz efeitos a partir de 1º de janeiro de 2026 para esse dispositivo. Não há a faixa mensal de R$ 50.000: a retenção incide sobre o valor pago.</p>
+
+<p>A soma é de uma empresa e de um mês. Receber de várias companhias não junta os limites. Rendimento de FII e provento de BDR ficam de fora: a página de <a href="/quanto-rende/PETR4">quanto rende</a> já separa esses regimes, e o <a href="/guias/imposto-sobre-dividendos">guia de imposto sobre dividendos em 2026</a> explica as condições da isenção do FII. A tributação mínima anual de quem recebe mais de R$ 600 mil no ano também não entra nesta conta.</p>
+
+<p>Conteúdo educativo. Não é consultoria tributária e não é recomendação de investimento, de compra, de venda ou de como declarar.</p></div></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-cap--painel ad-borda" id="perguntas">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Tirar dúvidas</p>
+    <div class="ad-col">
+      <h2 class="ad-serifa ad-h2">Perguntas sobre o imposto</h2>
+<div class="ad-faq-l ad-lista" id="lista-faq" data-visiveis="8"><details name="ad-faq" open><summary><div>Dividendo agora paga imposto em 2026?</div></summary><p>Só acima de um limite. Desde janeiro de 2026, quando uma mesma empresa paga a uma mesma pessoa física mais de R$ 50.000 em lucros e dividendos num mesmo mês, retém 10% sobre o total pago no mês, não só sobre o que excedeu. Até R$ 50.000, não há retenção. A base é o art. 6º-A da Lei 9.250/1995, incluído pelo art. 2º da Lei 15.270/2025.</p></details><details name="ad-faq"><summary><div>Esse limite de R$ 50 mil é por empresa ou somando tudo?</div></summary><p>Por empresa e por mês. A lei fala no que uma mesma pessoa jurídica paga a uma mesma pessoa física num mesmo mês. Dividendos de empresas diferentes não se somam. Se a mesma empresa pagar duas vezes no mês, os dois pagamentos se somam.</p></details><details name="ad-faq"><summary><div>O JCP continua com 15% de IR?</div></summary><p>Não. JCP tem 17,5% de IR retido na fonte desde 1º de janeiro de 2026, pelo art. 8º da Lei Complementar 224/2025. Não há a faixa de R$ 50.000 do dividendo: a retenção incide sobre o valor pago.</p></details><details name="ad-faq"><summary><div>R$ 50.000 exatos têm retenção?</div></summary><p>Não. A retenção só começa no montante superior a R$ 50.000. Em R$ 50.000 o dividendo segue sem retenção. Um real acima faz os 10% incidirem sobre o total do mês.</p></details><details name="ad-faq"><summary><div>Esta conta substitui um contador?</div></summary><p>Não. É uma conta educativa de uma empresa e um mês. Não é consultoria tributária e não é recomendação. A tributação mínima anual de quem recebe mais de R$ 600 mil no ano não entra aqui.</p></details></div>
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-borda" id="leitura">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Ir além</p>
+    <div class="ad-col">
+      <h2 class="ad-serifa ad-h2">Continue a leitura</h2>
+<ul class="ad-fios ad-fios--h3"><li><a href="/jcp"><div><h3>JCP</h3><span class="ad-desc">Juros sobre capital próprio, a retenção na fonte e a diferença para o dividendo.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/dividendos/PETR4"><div><h3>Dividendos de PETR4</h3><span class="ad-desc">Histórico, data com e valor por ação. O ticker da conta troca este caminho.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/imposto-renda"><div><h3>IR sobre a venda de ações</h3><span class="ad-desc">Swing trade, day trade e o DARF. Não calcula a retenção de dividendo e JCP.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/guias/imposto-sobre-dividendos"><div><h3>Guia do imposto sobre dividendos em 2026</h3><span class="ad-desc">O que muda para quem investe na bolsa: dividendo, JCP e FII, com a regra de cada um.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield"><div><h3>Calculadora de dividend yield</h3><span class="ad-desc">Quanto uma ação distribui em proventos em relação ao preço.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul>
+      <p class="ad-fonte">Atualizado em 10/12/2026</p>
+      <nav class="ad-trilha ad-mono" aria-label="Trilha"><ol><li><a href="/">Home</a></li><li><a href="/calculadoras">Calculadoras</a></li><li>IR dividendos e JCP</li></ol></nav>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ o fecho: o céu ao entardecer, um pedido só ============ -->
+<section class="ad-fecho">
+  <div class="ad-quadro">
+    <canvas class="ad-ceu" data-hora="1"></canvas><span class="ad-grao"></span>
+    <div class="ad-fecho-txt"><p class="ad-serifa ad-fecho-t">Toda a sua carteira, em um só lugar</p><p>Junte os seus bancos pelo Open Finance, só leitura, e veja o que cada empresa pagou a você no mês.</p><a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=ir-dividendos-jcp">Conectar minha carteira</a><a class="ad-fecho-link" href="/calculadoras">Ver mais calculadoras</a></div>
+    <svg class="ad-fecho-logo" viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path class="ad-fecho-band" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg>
+  </div>
+</section>
+
+<script src="../_base/aportou.js"></script>
+<script>
+(() => {
+  const { $, $$, brl, ler, campo, grupo, numero, reduz, comecar } = AD;
+  // ——— a conta: app/utils/ir-dividendos-jcp.ts do site, só sem os tipos ———
+  const LIMITE = 50000, AL_DIV = 0.1, AL_JCP = 0.175;
+  const centavos = (n) => (!Number.isFinite(n) || n <= 0 ? 0 : Math.round(n * 100) / 100);
+  function irSobreDividendos(bruto) { const b = centavos(bruto), acima = b > LIMITE, retencao = acima ? centavos(b * AL_DIV) : 0; return { bruto: b, retencao, liquido: centavos(b - retencao), acimaDoLimite: acima }; }
+  function irSobreJcp(bruto) { const b = centavos(bruto), retencao = centavos(b * AL_JCP); return { bruto: b, retencao, liquido: centavos(b - retencao) }; }
+
+  const e = { div: 1000, jcp: 500 };
+  const cDiv = campo($('#c-div'), { moedaCampo: true, aoMudar: () => { e.div = cDiv.v; marcar(); conta(false); } });
+  const cJcp = campo($('#c-jcp'), { moedaCampo: true, aoMudar: () => { e.jcp = cJcp.v; marcar(); conta(false); } });
+  const grande = numero($('#pt-valor'), (v) => brl(v).replace(/^R\$\s*/, ''));
+  const marcarPilula = grupo($('#pt-exemplos'), (v) => { const [d, j] = v.split('|').map(Number); usar(d, j); });
+  const marcar = () => { marcarPilula(`${e.div}|${e.jcp}`); $$('[data-div]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.div === e.div))); };
+  $$('[data-div]').forEach((b) => b.addEventListener('click', () => { e.div = +b.dataset.div; cDiv.v = e.div; marcar(); conta(true); }));
+  function usar(d, j) { e.div = d; e.jcp = j; cDiv.v = d; cJcp.v = j; marcar(); conta(true); }
+
+  function conta(entrada) {
+    const d = irSobreDividendos(e.div), j = irSobreJcp(e.jcp), liq = d.liquido + j.liquido;
+    grande(liq);
+    const selo = d.acimaDoLimite ? '10% sobre o total dos dividendos' : 'Dividendos sem retenção';
+    $('#pt-selo').textContent = selo; $('#r-selo').textContent = selo; $('#r-selo').dataset.tom = d.acimaDoLimite ? 'falta' : 'ok';
+    $('#r-liq').textContent = brl(liq);
+    $('#r-nota').textContent = d.acimaDoLimite
+      ? `Os 10% incidem sobre o total do mês, não só sobre o que passou de R$ 50.000.${d.liquido < LIMITE ? ' O líquido dos dividendos fica abaixo de quem recebeu R$ 50.000.' : ''}`
+      : 'Até R$ 50.000 da mesma empresa no mês, o dividendo segue sem retenção. O JCP tem 17,5% sobre o valor pago.';
+    const t = { db: d.bruto, dr: d.retencao, dl: d.liquido, jb: j.bruto, jr: j.retencao, jl: j.liquido };
+    for (const k in t) $('#t-' + k).textContent = brl(t[k]);
+    $('#pt-graf').setAttribute('aria-label', `Dividendos de ${brl(d.bruto)} e JCP de ${brl(j.bruto)} no mês, contra o limite de R$ 50.000 por empresa.`);
+    mapear(d, j);
+  }
+
+  // ——— a abertura: o mapa. Uma coluna por tipo, da largura do que foi pago; dentro, o retido em cima e o que fica
+  // embaixo, da altura da parte. Área pequena demais perde o rótulo, e o mouse o devolve numa dica ———
+  const mapa = $('#pt-graf'), dicaM = Object.assign(document.createElement('span'), { className: 'ad-ab-dica', ariaHidden: 'true' }); mapa.appendChild(dicaM);
+  const NOMES = { dr: 'Retido dos dividendos', dl: 'Dividendos que ficam com você', jr: 'Retido do JCP', jl: 'JCP que fica com você' }, valores = {};
+  function rotular() { for (const t of $$('.ad-irj-t', mapa)) { const r = t.getBoundingClientRect(); t.toggleAttribute('data-curto', r.height < 84 || r.width < 170); const b = $('b', t); t.toggleAttribute('data-mudo', r.height < 46 || r.width < 80 || b.scrollWidth > t.clientWidth - 16); } }
+  let espera = 0;
+  function mapear(d, j) {
+    const total = d.bruto + j.bruto || 1, partes = { dr: d.retencao, dl: d.liquido, jr: j.retencao, jl: j.liquido };
+    const colD = $('#irj-div'), colJ = $('#irj-jcp');
+    colD.style.setProperty('--w', (d.bruto / total).toFixed(4)); colD.toggleAttribute('data-zero', !(d.bruto > 0));
+    colJ.style.setProperty('--w', Math.max(j.bruto > 0 ? .05 : 0, j.bruto / total).toFixed(4)); colJ.toggleAttribute('data-zero', !(j.bruto > 0));
+    for (const t of $$('.ad-irj-t', mapa)) { const k = t.dataset.k, bruto = k[0] === 'd' ? d.bruto : j.bruto, v = partes[k]; valores[k] = v;
+      t.style.setProperty('--h', bruto > 0 ? (v / bruto).toFixed(4) : '0'); t.toggleAttribute('data-zero', !(v > 0)); $('b', t).textContent = brl(v); }
+    clearTimeout(espera); espera = setTimeout(rotular, reduz ? 0 : 850);
+  }
+  const focoM = (t) => { mapa.toggleAttribute('data-foco', !!t); for (const x of $$('.ad-irj-t', mapa)) x.toggleAttribute('data-on', x === t); dicaM.toggleAttribute('data-on', !!t); };
+  for (const t of $$('.ad-irj-t', mapa)) {
+    t.addEventListener('pointerenter', () => { const m = mapa.getBoundingClientRect(), r = t.getBoundingClientRect(); focoM(t);
+      dicaM.textContent = `${NOMES[t.dataset.k]}: ${brl(valores[t.dataset.k])}`; dicaM.style.left = `${Math.min(Math.max(r.left - m.left + r.width / 2, 130), m.width - 130)}px`; dicaM.style.top = `${Math.max(r.top - m.top + 4, 34)}px`; });
+    t.addEventListener('pointerleave', () => focoM(null));
+  }
+  addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(rotular, 150); });
+
+  // ——— os avisos da base: no protótipo a base não responde, e a página diz isso em vez de inventar ———
+  const msg = $('#base-msg'), cTk = $('#c-ticker'), cQtd = campo($('#c-qtd'), { casas: 0, aoMudar: () => {} });
+  cTk.addEventListener('input', () => AD.ajustar(cTk));
+  cTk.addEventListener('change', () => {
+    const t = cTk.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); cTk.value = t; AD.ajustar(cTk);
+    if (!t) { msg.hidden = true; $('#leia-tk').textContent = 'PETR4'; $('#leia-div').href = '/dividendos/PETR4'; return; }
+    msg.hidden = false;
+    if (!/^[A-Z]{4}\d{1,2}$/.test(t)) { msg.textContent = 'Esse código não tem o formato de um ticker da B3.'; return; }
+    $('#leia-tk').textContent = t; $('#leia-div').href = `/dividendos/${t}`;
+    msg.textContent = 'Não deu para ler os avisos desta base agora. Informe os valores recebidos.';
+  });
+  AD.ajustar(cTk);
+
+  // os exemplos e o endereço com ?dividendos= e ?jcp= abrem a conta já preenchida, sem sair da página
+  function doEndereco(u) { const q = new URL(u, location.href).searchParams, d = q.get('dividendos'), j = q.get('jcp'); if (d == null && j == null) return false; usar(d != null ? Math.max(0, +d || 0) : e.div, j != null ? Math.max(0, +j || 0) : e.jcp); return true; }
+  $$('a[href^="/calculadora/ir-dividendos-jcp?"]').forEach((a) => a.addEventListener('click', (ev) => { if (doEndereco(a.getAttribute('href'))) { ev.preventDefault(); $('#ir-dividendos').scrollIntoView({ behavior: reduz ? 'auto' : 'smooth', block: 'start' }); } }));
+
+  comecar();
+  if (!doEndereco(location.href)) usar(1000, 500);
+})();
+</script>
+<script src="../_base/inteiro.js"></script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--@cabeca-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_base/aportou.css">
+<link rel="stylesheet" href="../_base/familia.css">
+<link rel="stylesheet" href="../_base/acabamento.css">
+<link rel="stylesheet" href="../_base/aberturas.css">
+<style>
+/* ——— desta página: o código da ação é a janela, e o patrimônio mês a mês corre dentro das letras.
+   Os proventos de cada mês viram barras no cartão ——— */
+.ad .ad-ac-lead { margin-top: 6px; max-width: 64ch; font-size: 14px; line-height: 1.55; color: var(--cinza); }
+.ad .ad-ac-ilus { margin-top: 14px; color: var(--cinza); }
+.ad-ac-tk input { min-width: 6ch; text-transform: uppercase; }
+.ad-ac-linhas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 20px; border-top: 1px solid var(--fio); }
+.ad-ac-linhas > div { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--fio); }
+.ad-ac-linhas > div + div { padding-left: 14px; border-left: 1px solid var(--fio); }
+.ad .ad-ac-linhas p { font-size: 12px; color: var(--cinza); }
+.ad .ad-ac-linhas b { display: block; margin-top: 2px; font-size: 20px; font-weight: 400; letter-spacing: -0.01em; white-space: nowrap; }
+.ad .ad-ac-h2 { margin-top: 34px; font-size: clamp(22px, 2.2vw, 30px); }
+.ad .ad-ac-dek { margin-top: 6px; max-width: 62ch; font-size: 14px; line-height: 1.55; color: var(--cinza); }
+.ad-ac-medias { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 16px; }
+.ad .ad-ac-medias p { font-size: 13px; color: var(--cinza); }
+.ad .ad-ac-medias b { display: block; font-family: var(--serifa); font-weight: 300; font-size: 34px; letter-spacing: -0.02em; color: var(--tinta); white-space: nowrap; }
+.ad-ac-barras { position: relative; display: flex; align-items: flex-end; gap: 3px; height: 120px; margin-top: 18px; padding-bottom: 1px; border-bottom: 1px solid var(--fio); }
+.ad-ac-barras span { flex: 1; min-width: 2px; height: var(--h, 0%); border-radius: 2px 2px 0 0; background: var(--tinta); opacity: .85; transition: height .7s cubic-bezier(.2,.8,.2,1), opacity .25s, background-color .25s; }
+.ad-ac-barras span[data-zero] { height: 2px; background: var(--painel); opacity: 1; }
+.ad-ac-barras:hover span { opacity: .3; }
+.ad-ac-barras span:hover { opacity: 1; background: linear-gradient(#4a82f8, #2563eb 60%, #f3c39a); }
+.ad .ad-ac-dica { min-height: 1.5em; margin-top: 8px; font-size: 13px; color: var(--cinza); }
+.ad .ad-ac-pe { margin-top: 14px; font-size: 13px; line-height: 1.55; color: var(--cinza); }
+.ad-cen .ad-cen-h2 { margin-top: 14px; }
+@media (max-width: 860px) {
+  .ad-ac-linhas { grid-template-columns: minmax(0, 1fr); }
+  .ad-ac-linhas > div + div { padding-left: 0; border-left: 0; }
+  .ad-ac-barras { height: 90px; gap: 2px; }
+}
+/* ——— a abertura: a palavra como janela. O código da ação em serifa enorme, e por dentro das letras o patrimônio mês
+   a mês, subindo do pé; o fio pontilhado é o que saiu do bolso. Trocar a ação troca a palavra e o que corre nela ——— */
+.ad .ad-ac-ab { display: flex; flex-direction: column; height: calc(100svh - 16px); min-height: 600px; padding: clamp(96px, 14vh, 150px) clamp(24px, 5vw, 96px) clamp(18px, 3vh, 32px); }
+.ad .ad-ac-cima { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px 40px; }
+.ad .ad-ac-ab .ad-ab-num { font-size: clamp(60px, min(8vw, 13vh), 150px); }
+.ad .ad-ac-palavra { position: relative; flex: 1 1 0; display: flex; flex-direction: column; min-height: 180px; margin-top: clamp(16px, 3vh, 36px); }
+.ad-ac-palavra canvas { flex: 1 1 0; width: 100%; height: 0; min-height: 0; cursor: crosshair; }
+.ad .ad-ac-pe-ab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 10px; }
+.ad .ad-ac-leg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px; color: var(--cinza); }
+.ad-ac-leg i { width: 14px; height: 8px; border-radius: 2px; background: linear-gradient(90deg, #12297c, #2563eb, #f3c39a); }
+.ad-ac-leg i[data-tom="bolso"] { width: 16px; height: 0; margin-left: 12px; border-radius: 0; background: none; border-top: 2px dotted var(--tinta); }
+@media (max-width: 1100px) and (min-width: 861px) { .ad .ad-ac-pede { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 860px) {
+  .ad .ad-ac-ab { height: auto; min-height: 0; padding: 88px 18px 18px; }
+  .ad .ad-ac-cima { flex-direction: column; align-items: flex-start; }
+  .ad .ad-ac-ab .ad-ab-num { font-size: clamp(54px, 15vw, 110px); }
+  .ad .ad-ac-pede { flex-direction: column; align-items: flex-start; }
+  .ad .ad-ac-palavra { flex: none; margin-top: 22px; }
+  .ad-ac-palavra canvas { flex: none; height: 150px; }
+  .ad .ad-ac-pe-ab { flex-direction: column; }
+}
+@media (max-width: 860px) and (max-height: 520px) { .ad .ad-ac-ab { padding-top: 76px; } .ad .ad-ac-pede { flex-direction: row; align-items: center; } }
+</style>
+</head>
+<body class="ad">
+
+<header class="ad-menu">
+  <a class="ad-marca" href="/" aria-label="Aportou, início"><!--@menu--></a>
+  <nav><a href="#simulador">Simulador</a><a href="#cap-entender">Como funciona</a><a href="#perguntas">Perguntas</a></nav>
+  <div class="ad-menu-acoes"><a class="ad-bt ad-bt--nada" href="/login">Entrar</a><a class="ad-bt ad-bt--tinta" href="/assinar?quiz=1&amp;de=topo">Criar conta</a></div>
+</header>
+
+<main>
+<!-- ============ o topo: a palavra como janela, o patrimônio dentro do código da ação ============ -->
+<section class="ad-pt" id="topo">
+  <div class="ad-ab-palco ad-ac-ab">
+    <div class="ad-ac-cima">
+      <div>
+        <h1 class="ad-ab-h1 ad-serifa">Simulador de ações e dividendos</h1>
+        <p class="ad-ab-num ad-serifa" aria-live="polite"><small>R$</small><span id="pt-valor">0</span></p>
+        <p class="ad-ab-linha"><span>Hoje você teria</span><span id="pt-linha"></span></p>
+      </div>
+      <div class="ad-ab-pede ad-ac-pede">
+        <p class="ad-ab-pergunta ad-serifa">Se eu tivesse investido em</p>
+        <div class="ad-ab-troca" id="pt-acoes" role="group" aria-label="Escolha a ação"><button type="button" data-v="ITUB4" aria-pressed="true">ITUB4</button><button type="button" data-v="PETR4" aria-pressed="false">PETR4</button><button type="button" data-v="VALE3" aria-pressed="false">VALE3</button></div>
+      </div>
+    </div>
+    <figure class="ad-ac-palavra" id="pt-graf" role="img" aria-label="O patrimônio mês a mês">
+      <canvas id="ac-tela" aria-hidden="true"></canvas>
+      <span class="ad-ab-dica" id="ac-dica" aria-hidden="true"></span>
+      <figcaption class="ad-ac-pe-ab"><span class="ad-ac-leg" aria-hidden="true"><i></i>Patrimônio mês a mês<i data-tom="bolso"></i><span id="ac-leg-bolso">Do bolso</span></span><span class="ad-mono ad-ab-ilus">Ilustração: série de exemplo, não é o histórico real da ação</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="ad-pt-base">
+    <canvas class="ad-faixas" aria-hidden="true"></canvas>
+    <section id="simulador" class="ad-pt-cartao">
+      <h2 class="ad-serifa ad-conta-t">Simulador de ações</h2>
+      <p class="ad-ac-lead">Histórico real da B3: quanto teria rendido investir em qualquer ação ou FII, com dividendos e JCP reinvestidos.</p>
+      <p class="ad-frase">Se eu tivesse investido <label class="ad-campo"><span class="ad-so-leitor">Valor inicial</span><i>R$</i><input id="c-ini" type="text" inputmode="decimal" autocomplete="off" value="10.000"></label> em <label class="ad-campo ad-ac-tk"><span class="ad-so-leitor">Ações ou FIIs, separados por vírgula</span><input id="c-tk" type="text" autocomplete="off" spellcheck="false" value="ITUB4"></label> há <label class="ad-campo"><span class="ad-so-leitor">Período</span><select id="c-anos"><option value="1">1 ano</option><option value="2" selected>2 anos</option><option value="3">3 anos</option><option value="4">4 anos</option><option value="5">5 anos</option></select></label>, guardando <label class="ad-campo"><span class="ad-so-leitor">Aporte mensal</span><i>R$</i><input id="c-ap" type="text" inputmode="decimal" autocomplete="off" value="500"></label> por mês e <label class="ad-campo"><span class="ad-so-leitor">O que fazer com os proventos</span><select id="c-re"><option value="1">reinvestindo os proventos</option><option value="0">sacando os proventos</option></select></label>.</p>
+      <div class="ad-res">
+        <p class="ad-res-leg">Hoje você teria</p>
+        <p class="ad-res-num" id="r-num" aria-live="polite">—</p>
+        <div class="ad-res-lado"><span class="ad-selo" id="r-selo"></span><p class="ad-explica" id="r-exp">A conta compra ITUB4 com R$ 10.000 no começo e R$ 500 a cada mês, pelos preços do histórico da B3, e os proventos pagos no período compram mais.</p></div>
+      </div>
+      <div class="ad-ac-linhas"><div><p>Do seu bolso</p><b id="l-bolso">—</b></div><div><p>Proventos recebidos</p><b id="l-prov">—</b></div><div><p>Ganho sobre o que pôs</p><b id="l-ganho">—</b></div></div>
+      <p class="ad-mono ad-ac-ilus">Neste protótipo, preços e proventos são uma série de exemplo, a mesma para o mesmo código</p>
+
+      <h2 class="ad-serifa ad-ac-h2">Quanto essas ações pagaram por mês</h2>
+      <p class="ad-ac-dek">Com o histórico lido, aqui aparece a média de proventos que a carteira recebeu por mês no período escolhido e nos últimos 12 meses. É o que aconteceu, não uma previsão.</p>
+      <div class="ad-ac-medias"><p>No período<b id="m-per">—</b></p><p>Nos últimos 12 meses<b id="m-12">—</b></p></div>
+      <div class="ad-ac-barras" id="barras" aria-hidden="true"></div>
+      <p class="ad-ac-dica" id="dica" aria-live="polite">Passe o mouse num mês para ver o que caiu nele.</p>
+      <p class="ad-ac-pe">Soma dos proventos pagos às ações da conta, pela data de pagamento. É a média do passado, não uma previsão.</p>
+      <p class="ad-ac-pe">Histórico real da B3. Rentabilidade passada não garante rentabilidade futura.</p>
+    </section>
+  </div>
+</section>
+
+<!-- ============ o convite: uma ideia e um botão, sobre a noite ============ -->
+<section class="ad-cen" aria-labelledby="cen-titulo">
+  <div class="ad-cen-quadro ad-painel--noite">
+    <canvas class="ad-cen-leque" id="cen-leque" aria-hidden="true"></canvas>
+    <span class="ad-grao"></span>
+    <div class="ad-cen-texto">
+      <h2 class="ad-serifa ad-cen-h2" id="cen-titulo">Veja como essa conta se adapta à sua vida.</h2>
+      <p class="ad-cen-dek">Na Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade.</p>
+      <a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=acoes">Criar conta</a><a class="ad-cen-mais" href="/calculadoras">Ver mais calculadoras</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ a biblioteca ============ -->
+<section class="ad-bib ad-borda" aria-label="Nesta página">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Nesta página</p>
+    <ul class="ad-fios ad-indice">
+      <li><a href="#cap-usar"><b>Usar</b><span>Os cenários mais buscados, prontos para abrir</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+      <li><a href="#cap-entender"><b>Entender</b><span>Como o simulador funciona, os proventos e os exemplos</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+      <li><a href="#perguntas"><b>Tirar dúvidas</b><span>As 15 perguntas, buy and hold e as dicas</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+      <li><a href="#cap-alem"><b>Ir além</b><span>Termos, rankings e outras contas</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="ad-cap ad-borda" id="cap-usar">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Usar</p>
+    <div class="ad-col">
+      <!--@lista Cenários populares de simulação-->
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-cap--painel ad-borda" id="cap-entender">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Entender</p>
+    <div class="ad-col">
+      <!--@san Calculadora de Dividendos e Investimento em Ações Online [aberto]-->
+      <!--@san Por que Simular Investimentos em Ações?-->
+      <!--@san Como Usar o Simulador-->
+      <!--@san O Poder dos Dividendos-->
+      <!--@san Tipos de Proventos-->
+      <!--@san Reinvestimento vs Saque-->
+      <!--@san Exemplos de Simulações-->
+      <!--@san Comparativo: PETR4 vs VALE3 (10 anos)-->
+      <!--@san Diversificação de Carteira-->
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-borda" id="perguntas">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Tirar dúvidas</p>
+    <div class="ad-col">
+      <!--@faq Perguntas Frequentes-->
+      <div class="ad-respiro"></div>
+      <!--@san Estratégia Buy and Hold: Comprar e Manter-->
+      <!--@san Dicas para Investir em Ações-->
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-cap--painel ad-borda" id="cap-alem">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Ir além</p>
+    <div class="ad-col">
+      <!--@termos Termos usados neste cálculo-->
+      <!--@fios Rankings Relacionados [mais]-->
+      <!--@fios Outras Ferramentas [mais]-->
+      <!--@veja-->
+      <p class="ad-fonte"><!--@p Atualizado em--></p>
+      <nav class="ad-trilha ad-mono" aria-label="Trilha"><ol><li><a href="/">Home</a></li><li><a href="/calculadoras">Calculadoras</a></li><li>Simulador de Ações e Dividendos</li></ol></nav>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ o fecho: o céu ao entardecer, um pedido só ============ -->
+<section class="ad-fecho">
+  <div class="ad-quadro">
+    <canvas class="ad-ceu" data-hora="1"></canvas><span class="ad-grao"></span>
+    <div class="ad-fecho-txt"><h2 class="ad-serifa">Descubra as melhores ações para investir</h2><p>Use a Aportou para analisar ações em tempo real, tirar dúvidas com a IA e acompanhar sua carteira.</p><a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=acoes-fecho">Criar conta</a><a class="ad-fecho-link" href="/">Ver ações em alta</a></div>
+    <!--@logo-->
+  </div>
+</section>
+
+<script src="../_base/aportou.js"></script>
+<script>
+(() => {
+  const { $, $$, brl, curto, pct, campo, grupo, numero, semente, comecar, reduz } = AD;
+  const brl0 = (v) => brl(Math.round(v)).replace(/,00$/, '');
+  // ——— a série de exemplo de cada código: preço mês a mês (passeio de semente fixa) e proventos em meses fixos.
+  // No site, os dois vêm do histórico da B3; aqui são ilustração, e a página diz isso ———
+  const MESES = 60;
+  function serieDe(tk) {
+    let s = semente(tk); const acaso = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296, normal = () => (acaso() + acaso() + acaso() + acaso() - 2) * 1.2;
+    const fii = /11$/.test(tk), vol = fii ? .035 : .07, deriva = (acaso() - .35) * .012, p0 = 10 + acaso() * 40, preco = [p0];
+    for (let i = 1; i <= MESES; i++) preco.push(Math.max(1, preco[i - 1] * (1 + normal() * vol + deriva)));
+    const dyAno = fii ? .08 + acaso() * .04 : .03 + acaso() * .07, freq = fii ? 12 : [2, 4, 4, 12][Math.floor(acaso() * 4)], meses = Array.from({ length: freq }, (_, k) => Math.round(k * 12 / freq + acaso() * (12 / freq - 1)) % 12);
+    const prov = preco.map((p, i) => (meses.includes(i % 12) ? p * dyAno / freq * (.7 + acaso() * .6) : 0));
+    return { preco, prov };
+  }
+  const tickers = (txt) => [...new Set(String(txt).toUpperCase().split(/[\s,;]+/).map((t) => t.replace(/[^A-Z0-9]/g, '')).filter((t) => /^[A-Z]{4}\d{1,2}$/.test(t)))].slice(0, 6);
+
+  // ——— a conta: compra no começo e a cada mês pelo preço do mês; os proventos compram mais (ou ficam em caixa) ———
+  function simular({ lista, inicial, aporte, anos, reinvestir }) {
+    const n = anos * 12, ini = MESES - n, ss = lista.map(serieDe), parte = 1 / lista.length;
+    const cotas = lista.map(() => 0); let caixa = 0, bolso = 0, provTotal = 0; const patr = [], provMes = [];
+    for (let m = 0; m <= n; m++) {
+      const i = ini + m; let recebido = 0;
+      ss.forEach((x, k) => { const pago = cotas[k] * x.prov[i]; recebido += pago; if (pago && reinvestir) cotas[k] += pago / x.preco[i]; });
+      if (!reinvestir) caixa += recebido; provTotal += recebido; if (m > 0) provMes.push(recebido);
+      const entra = m === 0 ? inicial : aporte; bolso += entra; ss.forEach((x, k) => { cotas[k] += entra * parte / x.preco[i]; });
+      patr.push(ss.reduce((t, x, k) => t + cotas[k] * x.preco[i], 0) + caixa);
+    }
+    const ult12 = provMes.slice(-12);
+    return { final: patr[n], bolso, provTotal, patr, provMes, mediaPer: provMes.length ? provTotal / provMes.length : 0, media12: ult12.reduce((a, b) => a + b, 0) / Math.max(1, ult12.length) };
+  }
+
+  const e = { lista: ['ITUB4'], inicial: 10000, aporte: 500, anos: 2, reinvestir: true };
+  const cI = campo($('#c-ini'), { casas: 0, aoMudar: () => { e.inicial = cI.v; conta(false); } });
+  const cA = campo($('#c-ap'), { casas: 0, aoMudar: () => { e.aporte = cA.v; conta(false); } });
+  const cT = $('#c-tk'); AD.ajustar(cT);
+  cT.addEventListener('input', () => { AD.ajustar(cT); const l = tickers(cT.value); if (l.length) { e.lista = l; marcar(l.length === 1 ? l[0] : ''); conta(false); } });
+  cT.addEventListener('change', () => { cT.value = e.lista.join(', '); AD.ajustar(cT); });
+  const selAnos = $('#c-anos'), selRe = $('#c-re'), largura = AD.larguraSelect;
+  selAnos.addEventListener('change', () => { e.anos = +selAnos.value; largura(selAnos); conta(true); });
+  selRe.addEventListener('change', () => { e.reinvestir = selRe.value === '1'; largura(selRe); conta(true); });
+  largura(selAnos); largura(selRe);
+  const grande = numero($('#pt-valor'), (v) => brl0(v).replace(/^R\$\s*/, ''));
+  const marcar = grupo($('#pt-acoes'), (t) => { e.lista = [t]; cT.value = t; AD.ajustar(cT); conta(true); });
+  const nomeLista = () => e.lista.join(', ');
+
+  function conta(entrada) {
+    const r = simular(e), ganho = r.bolso > 0 ? (r.final - r.bolso) / r.bolso * 100 : 0, anosTxt = `${e.anos} ${e.anos === 1 ? 'ano' : 'anos'}`;
+    grande(r.final); $('#pt-linha').textContent = `${nomeLista()} há ${anosTxt}, com ${brl0(r.bolso)} do bolso`;
+    $('#r-num').textContent = brl0(r.final);
+    $('#r-selo').textContent = `${ganho >= 0 ? '+' : '−'}${pct(Math.abs(ganho), 1)} sobre o que pôs`; $('#r-selo').dataset.tom = ganho >= 0 ? 'ok' : 'falta';
+    $('#r-exp').textContent = `A conta compra ${nomeLista()} com ${brl0(e.inicial)} no começo e ${brl0(e.aporte)} a cada mês, pelos preços da série de exemplo, e os proventos pagos no período ${e.reinvestir ? 'compram mais' : 'ficam em caixa'}. É uma conta sobre o passado, não uma recomendação.`;
+    $('#l-bolso').textContent = brl0(r.bolso); $('#l-prov').textContent = brl0(r.provTotal); $('#l-ganho').textContent = brl0(r.final - r.bolso);
+    $('#m-per').textContent = `${brl(r.mediaPer)}/mês`; $('#m-12').textContent = `${brl(r.media12)}/mês`;
+    const maior = Math.max(...r.provMes, .01), hoje = new Date();
+    $('#barras').innerHTML = r.provMes.map((v, k) => { const d = new Date(hoje.getFullYear(), hoje.getMonth() - (r.provMes.length - k), 1); return `<span ${v ? '' : 'data-zero'} style="--h:${(v / maior * 100).toFixed(1)}%" data-dica="${d.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '')}: ${v ? brl(v) : 'nada caiu'}"></span>`; }).join('');
+    janela(r, entrada);
+    $('#pt-graf').setAttribute('aria-label', `Patrimônio de ${nomeLista()} em ${anosTxt}: ${brl0(r.final)}, com ${brl0(r.bolso)} do bolso.`);
+  }
+  $('#barras').addEventListener('pointerover', (ev) => { const b = ev.target.closest('span'); if (b) $('#dica').textContent = b.dataset.dica; });
+  $('#barras').addEventListener('pointerleave', () => { $('#dica').textContent = 'Passe o mouse num mês para ver o que caiu nele.'; });
+
+  // ——— a abertura: a palavra como janela. O código em serifa enorme; dentro das letras, a área do patrimônio mês a
+  // mês sobe do pé; o fio pontilhado é o que saiu do bolso. O mouse vira um fio de luz com o mês e o valor ———
+  const tela = $('#ac-tela'), g = tela.getContext('2d'), pal = { r: null, nome: '', p: 1, t0: 0 }, G = {}, dicaA = $('#ac-dica');
+  const medirPal = () => { const r = Math.min(2, devicePixelRatio || 1); G.W = tela.offsetWidth; G.H = tela.offsetHeight; tela.width = G.W * r; tela.height = G.H * r; g.setTransform(r, 0, 0, r, 0, 0); };
+  function geometria() {
+    const { W, H } = G; g.font = '400 100px Newsreader, Georgia, serif'; const m = g.measureText(pal.nome), alto = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent || 70;
+    const tam = Math.min(W * .99 / m.width * 100, H * .94 / alto * 100), larg = m.width * tam / 100, topo = (H - alto * tam / 100) / 2 + m.actualBoundingBoxAscent * tam / 100;
+    return { tam, x0: (W - larg) / 2, x1: (W + larg) / 2, base: topo, cima: topo - m.actualBoundingBoxAscent * tam / 100, pe: topo + m.actualBoundingBoxDescent * tam / 100 };
+  }
+  function palavra() {
+    if (!pal.r || !G.W) return; const { W, H } = G, k = geometria(), serie = pal.r.patr, n = serie.length - 1, p = AD.suave(pal.p);
+    const lo = Math.min(...serie, pal.r.bolso) * .82, hi = Math.max(...serie, pal.r.bolso) * 1.04, X = (i) => k.x0 + i / n * (k.x1 - k.x0), Y = (v) => k.base - (v - lo) / (hi - lo) * (k.base - k.cima) * p;
+    g.clearRect(0, 0, W, H); g.font = `400 ${k.tam}px Newsreader, Georgia, serif`; g.textBaseline = 'alphabetic';
+    g.fillStyle = '#e6e2da'; g.fillText(pal.nome, k.x0, k.base);
+    g.save(); g.globalCompositeOperation = 'source-atop';
+    g.beginPath(); g.moveTo(X(0), k.pe + 2); for (let i = 0; i <= n; i++) g.lineTo(X(i), Y(serie[i])); g.lineTo(X(n), k.pe + 2); g.closePath();
+    const cor = g.createLinearGradient(0, k.cima, 0, k.pe); cor.addColorStop(0, '#f3c39a'); cor.addColorStop(.35, '#4a82f8'); cor.addColorStop(.7, '#2563eb'); cor.addColorStop(1, '#12297c'); g.fillStyle = cor; g.fill();
+    g.beginPath(); for (let i = 0; i <= n; i++) { if (i) g.lineTo(X(i), Y(serie[i])); else g.moveTo(X(i), Y(serie[i])); } g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2; g.stroke();
+    g.restore();
+    // o que saiu do bolso: um fio pontilhado atravessando a palavra
+    const yb = k.base - (pal.r.bolso - lo) / (hi - lo) * (k.base - k.cima); g.strokeStyle = 'rgba(14,13,11,.55)'; g.lineWidth = 1; g.setLineDash([2, 5]); g.beginPath(); g.moveTo(k.x0 - 6, yb); g.lineTo(k.x1 + 6, yb); g.stroke(); g.setLineDash([]);
+    if (pal.mouse != null) { const i = Math.round(AD.trava((pal.mouse - k.x0) / (k.x1 - k.x0)) * n), x = X(i), y = Y(serie[i]);
+      g.strokeStyle = 'rgba(14,13,11,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, k.cima - 8); g.lineTo(x, k.pe + 4); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 4.5, 0, 6.3); g.fill(); g.strokeStyle = '#2563eb'; g.lineWidth = 2; g.stroke();
+      const d = new Date(), mes = new Date(d.getFullYear(), d.getMonth() - (n - i), 1); dicaA.textContent = `${mes.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }).replace('.', '').replace(' de ', '/')} · ${brl0(serie[i])}`; dicaA.style.left = `${Math.min(Math.max(x, 70), W - 70)}px`; dicaA.style.top = `${Math.max(y - 8, 24)}px`; }
+    if (pal.p < 1) setTimeout(() => { pal.p = AD.trava((performance.now() - pal.t0) / 1100); palavra(); }, 16);
+  }
+  tela.addEventListener('pointermove', (ev) => { const b = tela.getBoundingClientRect(), k = geometria(), x = ev.clientX - b.left; if (x < k.x0 || x > k.x1) { pal.mouse = null; dicaA.toggleAttribute('data-on', false); } else { pal.mouse = x; dicaA.toggleAttribute('data-on', true); } palavra(); });
+  tela.addEventListener('pointerleave', () => { pal.mouse = null; dicaA.toggleAttribute('data-on', false); palavra(); });
+  function janela(r, entrada) { pal.r = r; pal.nome = e.lista.length === 1 ? e.lista[0] : e.lista.length <= 2 ? e.lista.join(' ') : `${e.lista[0]} +${e.lista.length - 1}`; if (entrada && !reduz) { pal.p = 0; pal.t0 = performance.now(); } else pal.p = 1; $('#ac-leg-bolso').textContent = `Do bolso, ${curto(r.bolso)}`; palavra(); }
+  addEventListener('resize', () => { medirPal(); palavra(); });
+  medirPal();
+  if (document.fonts && document.fonts.load) document.fonts.load('400 100px Newsreader').then(() => { medirPal(); palavra(); });
+
+  // ——— os cenários abrem a simulação já preenchida, sem sair da página ———
+  function doEndereco(u) {
+    const q = new URL(u, location.href).searchParams, num = (k) => (q.get(k) != null && q.get(k) !== '' && Number.isFinite(+q.get(k)) ? +q.get(k) : null);
+    const l = tickers(q.get('tickers') || ''), ini = num('initial'), ap = num('monthly'), an = num('years'), re = q.get('reinvest');
+    if (!l.length && ini == null && ap == null) return false;
+    if (l.length) { e.lista = l; cT.value = l.join(', '); AD.ajustar(cT); }
+    if (ini != null) { e.inicial = ini; cI.v = ini; } if (ap != null) { e.aporte = ap; cA.v = ap; }
+    if (an != null) { e.anos = Math.max(1, Math.min(5, Math.round(an))); selAnos.value = String(e.anos); largura(selAnos); }
+    if (re != null) { e.reinvestir = re !== '0'; selRe.value = e.reinvestir ? '1' : '0'; largura(selRe); }
+    marcar(e.lista.length === 1 ? e.lista[0] : ''); conta(true); return true;
+  }
+  $$('a[href^="/calculadora/acoes?"]').forEach((a) => a.addEventListener('click', (ev) => { if (doEndereco(a.getAttribute('href'))) { ev.preventDefault(); $('#simulador').scrollIntoView({ behavior: reduz ? 'auto' : 'smooth', block: 'start' }); } }));
+
+  comecar();
+  if (!doEndereco(location.href)) conta(true);
+})();
+</script>
+<script src="../_base/inteiro.js"></script>
+</body>
+</html>

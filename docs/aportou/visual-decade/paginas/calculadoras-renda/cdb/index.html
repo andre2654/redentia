@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de CDB, LCI e LCA: rendimento líquido · Aportou</title>
+<meta name="description" content="Calcule o líquido de CDB, LCI e LCA com IR e IOF. Ex.: R$ 10.000 a 100% de um CDI de 14% por 1 ano rendem R$ 1.155 líquidos no CDB. Compare.">
+<meta property="og:title" content="Calculadora de CDB, LCI e LCA: rendimento líquido">
+<meta property="og:description" content="Calcule o líquido de CDB, LCI e LCA com IR e IOF. Ex.: R$ 10.000 a 100% de um CDI de 14% por 1 ano rendem R$ 1.155 líquidos no CDB. Compare.">
+<meta property="og:url" content="https://aportou.com.br/calculadora/cdb">
+<meta property="og:image" content="https://aportou.com.br/og-aportou.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Aportou: investir fica mais claro">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Aportou">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Calculadora de CDB, LCI e LCA: rendimento líquido">
+<meta name="twitter:description" content="Calcule o líquido de CDB, LCI e LCA com IR e IOF. Ex.: R$ 10.000 a 100% de um CDI de 14% por 1 ano rendem R$ 1.155 líquidos no CDB. Compare.">
+<meta name="twitter:image" content="https://aportou.com.br/og-aportou.png">
+<link rel="canonical" href="https://aportou.com.br/calculadora/cdb">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://aportou.com.br/#organization","name":"Aportou","slogan":"Investir fica mais claro.","parentOrganization":{"@type":"Organization","name":"Redentia","url":"https://www.redentia.com.br"},"legalName":"AVSJOBS LTDA","taxID":"54.565.008/0001-24","url":"https://aportou.com.br","logo":"https://aportou.com.br/icone-aportou.svg","description":"A Aportou explica ações, FIIs e a sua carteira em português claro, com uma IA do seu lado. Não é corretora. O mercado do dia, as calculadoras, os rankings e os guias são grátis e não pedem conta. A carteira conectada pelo Open Finance, os 2.000 cenários e a IA fazem parte da assinatura: R$ 19,99 por mês. Os 3 primeiros dias são grátis; o cartão é pedido no começo e a primeira cobrança vem no fim do teste.","sameAs":["https://www.instagram.com/aportou.app/","https://apps.apple.com/app/id6823992050"],"founder":{"@type":"Person","@id":"https://aportou.com.br/#andre-saraiva","name":"André Saraiva","sameAs":["https://x.com/andrevisaraiva","https://www.threads.com/@andrevsaraiva"]},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"relacionamento@redentia.com.br","url":"https://aportou.com.br/institucional/contact"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Calculadora de CDB, LCI e LCA","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"pt-BR","dateModified":"2026-12-10T12:00:00Z","description":"Calcula o valor bruto, o IOF, o IR regressivo e o valor líquido de CDB, LCI e LCA em % do CDI, prefixados ou IPCA +, a equivalência entre o título tributado e o isento, e a poupança no mesmo prazo.","featureList":["Valor bruto, IOF, IR e valor líquido do CDB","LCI e LCA isentas de IR para pessoa física","Rentabilidade em % do CDI, prefixada ou IPCA +","Equivalência entre LCI ou LCA e CDB no mesmo prazo","Comparação com a poupança","CDI e Selic meta do Banco Central, editáveis"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aportou.com.br/"},{"@type":"ListItem","position":2,"name":"Calculadoras","item":"https://aportou.com.br/calculadoras"},{"@type":"ListItem","position":3,"name":"CDB, LCI e LCA","item":"https://aportou.com.br/calculadora/cdb"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Quanto rende R$ 10.000 em um CDB de 100% do CDI?","acceptedAnswer":{"@type":"Answer","text":"Depende do CDI e do prazo. Com um CDI de exemplo de 14% ao ano, por 365 dias, o bruto é R$ 11.400,00. O IR de 17,5% leva R$ 245,00 do rendimento, e o líquido fica em R$ 11.155,00. Com o CDI de hoje, use a calculadora acima. É simulação, não promessa de rendimento."}},{"@type":"Question","name":"CDB ou LCI: qual rende mais?","acceptedAnswer":{"@type":"Answer","text":"Não há resposta fixa. A LCI e a LCA são isentas de IR para pessoa física, o CDB não, e os emissores costumam pagar taxa menor nas letras. Compare o líquido no prazo em que você vai ficar. Em 365 dias, com o IR de 17,5%, um CDB de 100% do CDI empata com uma LCI de cerca de 83,4% do CDI, no CDI de exemplo de 14%."}},{"@type":"Question","name":"Como calcular a equivalência entre LCI e CDB?","acceptedAnswer":{"@type":"Answer","text":"Divida a taxa da LCI pela parte que o IR deixa: taxa do CDB = taxa da LCI ÷ (1 − alíquota do IR). Com o IR de 17,5%, divida por 0,825. A regra é exata para o rendimento do período; em % do CDI ela é uma aproximação, porque o percentual incide sobre o CDI de cada dia útil. A calculadora faz a conta exata."}},{"@type":"Question","name":"Qual o imposto de renda do CDB?","acceptedAnswer":{"@type":"Answer","text":"O IR incide só sobre o rendimento, retido na fonte, pela tabela regressiva da Lei 11.033/2004: 22,5% até 180 dias, 20% de 181 a 360 dias, 17,5% de 361 a 720 dias e 15% acima de 720 dias. O prazo conta da aplicação ao resgate, em dias corridos. Regra tributária muda por lei: confira a vigente antes de aplicar."}},{"@type":"Question","name":"O CDB tem IOF?","acceptedAnswer":{"@type":"Answer","text":"Só no resgate feito nos primeiros 30 dias. O IOF segue a tabela do Decreto 6.306/2007: 96% do rendimento no 1º dia, caindo até zero no 30º. O IR incide sobre o rendimento que sobra depois do IOF."}},{"@type":"Question","name":"LCI e LCA pagam imposto de renda?","acceptedAnswer":{"@type":"Answer","text":"São isentas de IR para pessoa física. Mesmo isentas, entram na declaração anual. A isenção é um dos motivos de a taxa delas costumar ser menor que a de um CDB do mesmo prazo."}},{"@type":"Question","name":"A poupança rende mais que o CDB?","acceptedAnswer":{"@type":"Answer","text":"Depende das taxas e do prazo. A poupança é isenta de IR para pessoa física e, com a Selic meta acima de 8,5% ao ano, paga 0,5% ao mês mais a TR. Só rende no aniversário mensal. Com a TR em zero, R$ 10.000 por 12 meses chegam a R$ 10.616,78; a tabela da calculadora põe os três lado a lado com as suas taxas."}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
+<style>
+/* ——— a base, copiada da página de referência da identidade (assets/calculadora, que copiou a home) ——— */
+.ad { --papel: #f7f5f1; --painel: #efece6; --tinta: #0e0d0b; --cinza: #6e6c69; --claro: #a39f98; --fio: rgba(14,13,11,.1); --azul: #2563eb; --noite: #0c0b0a;
+  --serifa: Newsreader, Georgia, serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+  margin: 0; background: var(--papel); color: var(--tinta); font-family: Figtree, system-ui, sans-serif; font-size: 16px; line-height: 1.4; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+.ad *, .ad *::before, .ad *::after { box-sizing: border-box; }
+.ad h1, .ad h2, .ad h3, .ad h4, .ad p, .ad ul, .ad ol, .ad figure, .ad dl, .ad dd { margin: 0; padding: 0; }
+.ad a { color: inherit; text-decoration: none; }
+.ad button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.ad :focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; border-radius: 4px; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+.ad-so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ad-serifa { font-family: var(--serifa); font-weight: 300; letter-spacing: -0.02em; line-height: 1.02; font-optical-sizing: auto; }
+.ad-mono { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.ad-borda { padding-inline: clamp(16px, 2.4vw, 36px); }
+@keyframes ad-tremula { 0%, 100% { transform: skewY(0) scaleX(1); } 50% { transform: skewY(-5deg) scaleX(1.04); } }
+@keyframes ad-sobe { from { opacity: 0; transform: translateY(14px); } }
+
+/* os botões: 40px, cantos quase retos; o brilho azul e quente segue o mouse por dentro */
+.ad-bt { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 6px; font-size: 14px; font-weight: 500; white-space: nowrap; transition: transform .25s cubic-bezier(.2,.8,.2,1), background-color .25s, box-shadow .25s; isolation: isolate; }
+.ad-bt::after { content: ''; position: absolute; z-index: -1; left: var(--mx, 50%); top: var(--my, 50%); width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: radial-gradient(circle, rgba(74,130,248,.42), rgba(255,210,168,.22) 45%, transparent 70%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.ad .ad-bt--tinta { background: var(--tinta); color: #fff; }
+.ad .ad-bt--claro { background: #fff; color: var(--tinta); }
+.ad .ad-bt--nada { color: var(--tinta); }
+@media (hover: hover) and (pointer: fine) {
+  .ad-bt:hover { transform: translateY(-1px); }
+  .ad-bt:hover::after { opacity: 1; }
+  .ad .ad-bt--nada:hover { background: rgba(14,13,11,.05); }
+  .ad .ad-bt--tinta:hover { background: #24221f; box-shadow: 0 10px 24px -12px rgba(37,99,235,.55); }
+}
+
+/* o menu: uma pílula branca pequena no centro do topo, com o logo real */
+.ad-menu { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: clamp(8px, 2vw, 28px); height: 48px; padding: 0 6px 0 16px; border-radius: 10px; background: rgba(255,255,255,.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 18px 40px -22px rgba(14,13,11,.35); }
+.ad-marca { display: flex; align-items: center; color: var(--tinta); }
+.ad-marca svg { display: block; height: 19px; width: auto; }
+.ad-menu nav { display: flex; gap: 22px; font-size: 14px; color: var(--cinza); white-space: nowrap; }
+.ad-menu nav a { position: relative; padding: 6px 0; transition: color .25s; }
+.ad-menu nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; border-radius: 2px; background: linear-gradient(90deg, #4a82f8, #ffd2a8); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.ad-menu nav a:hover { color: var(--tinta); }
+.ad-menu nav a:hover::after { transform: none; }
+.ad-menu-acoes { display: flex; gap: 4px; }
+.ad-menu .ad-bt { height: 36px; }
+
+/* o céu: a atmosfera numa moldura de cantos redondos, com grão por cima */
+.ad-quadro { position: relative; height: 100%; border-radius: 14px; overflow: hidden; background: linear-gradient(#0d1a4d, #2f5fd0 52%, #f3c39a 56%, #24418f 60%, #0b153e); color: #fff; }
+.ad-ceu { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ad-grao { position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.ad-painel--noite { background: radial-gradient(90% 120% at 4% 60%, #2a56d6 0%, #12297c 26%, #0a1338 54%, #04060f 86%); color: #fff; }
+.ad-painel--noite::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(130% 100% at 50% 58%, transparent 58%, rgba(2,3,10,.6)); }
+.ad-faixas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ad-seta { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--fio); display: grid; place-items: center; font-style: normal; transition: transform .35s cubic-bezier(.2,.8,.2,1), background-color .3s, color .3s, box-shadow .3s; }
+
+/* ——— 1. o topo no céu, calmo: o título, o número, uma linha; o sol livre; a escolha numa pílula de vidro escuro ——— */
+.ad-pt { padding: 8px; }
+.ad .ad-pt-palco { position: relative; height: calc(100svh - 16px); min-height: 600px; }
+.ad .ad-pt-texto { position: absolute; left: 50%; top: clamp(84px, 12vh, 150px); transform: translateX(-50%); width: min(92%, 980px); text-align: center; color: #fff; z-index: 1; }
+.ad .ad-pt-h1 { margin-inline: auto; max-width: 34ch; font-size: clamp(18px, min(2.3vw, 3.3vh), 34px); line-height: 1.12; letter-spacing: -0.01em; font-weight: 400; color: rgba(255,255,255,.74); text-wrap: balance; }
+.ad .ad-pt-numero { display: flex; justify-content: center; align-items: flex-start; gap: .08em; margin-top: clamp(8px, 2.2vh, 44px); font-size: clamp(72px, min(14vw, 20vh), 220px); line-height: .92; letter-spacing: -0.045em; white-space: nowrap; color: #fff; text-shadow: 0 10px 60px rgba(8,20,80,.35); }
+.ad-pt-numero small { margin-top: .16em; font-size: .3em; letter-spacing: -0.01em; color: rgba(255,255,255,.72); }
+.ad-pt-numero small.ad-pt-suf { align-self: flex-end; margin: 0 0 .12em .06em; }
+.ad .ad-pt-hoje { display: flex; flex-wrap: wrap; justify-content: center; margin-top: clamp(6px, 1.4vh, 26px); font-size: clamp(14px, min(1.3vw, 2.1vh), 19px); color: rgba(255,255,255,.82); text-shadow: 0 1px 14px rgba(8,20,80,.55); }
+.ad-pt-hoje b { font-weight: 500; color: #fff; }
+.ad .ad-pt-hoje span + span::before { content: '·'; margin: 0 12px; color: rgba(255,255,255,.5); }
+/* a paisagem: a conta da página vira a serra no horizonte; o fio de luz é a referência */
+.ad .ad-pt-graf { position: absolute; inset: 0; pointer-events: none; }
+.ad-pt-graf canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ad .ad-pt-etq { position: absolute; padding: 3px 7px; border-radius: 5px; white-space: nowrap; transform: translateY(-50%); background: rgba(9,16,58,.5); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); transition: top .7s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+.ad .ad-pt-etq--forte { background: #fff; color: var(--tinta); box-shadow: none; }
+.ad-pt-etq[hidden] { display: block; opacity: 0; }
+.ad .ad-pt-ilus { position: absolute; left: clamp(14px, 2vw, 28px); bottom: clamp(14px, 2vw, 28px); max-width: 30ch; color: rgba(255,255,255,.5); }
+.ad-pt-vidro { position: absolute; z-index: 2; left: 50%; bottom: clamp(12px, 2vw, 28px); transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 24px; border-radius: 14px; white-space: nowrap; background: linear-gradient(160deg, rgba(14,24,72,.46), rgba(10,16,52,.6)); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.ad .ad-pt-pergunta { font-size: clamp(20px, 1.9vw, 28px); color: #fff; }
+.ad-pt-troca { display: flex; padding: 4px; border-radius: 10px; background: rgba(255,255,255,.12); }
+.ad-pt-troca button { height: 40px; padding: 0 16px; border-radius: 7px; font-size: 15px; font-weight: 500; color: rgba(255,255,255,.84); white-space: nowrap; transition: background-color .25s, color .25s; }
+.ad-pt-troca button[aria-pressed="true"] { background: #fff; color: var(--tinta); }
+@media (hover: hover) and (pointer: fine) { .ad-pt-troca button[aria-pressed="false"]:hover { background: rgba(255,255,255,.16); color: #fff; } }
+.ad-pt-vidro .ad-bt { height: 48px; }
+
+/* a base do topo: a bandeira de faixas atrás do cartão branco da conta */
+.ad-pt-base { position: relative; margin-top: 8px; padding: clamp(18px, 4vw, 64px); border-radius: 8px; overflow: hidden; background: var(--painel); }
+.ad-pt-cartao { position: relative; max-width: 980px; margin-inline: auto; padding: clamp(20px, 2.6vw, 36px); background: #fff; border-radius: 10px; box-shadow: 0 0 0 1px rgba(14,13,11,.05), 0 40px 80px -40px rgba(14,13,11,.3); }
+.ad .ad-pt-cartao-t { font-size: clamp(22px, 2.2vw, 30px); }
+.ad .ad-pt-cartao-d { margin-top: 8px; max-width: 62ch; font-size: 14px; color: var(--cinza); }
+/* os números da conta, em colunas com fio entre elas */
+.ad-cn { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); margin-top: 18px; border-top: 1px solid var(--fio); }
+.ad-cn > div { padding: 16px 16px 12px 0; }
+.ad-cn > div + div { padding-left: 16px; border-left: 1px solid var(--fio); }
+.ad-cn dt { font-size: 13px; color: var(--cinza); }
+.ad-cn dd { margin-top: 4px; font-size: clamp(20px, 1.8vw, 24px); letter-spacing: -0.02em; white-space: nowrap; }
+.ad-cn dd.ad-cn-forte { font-family: var(--serifa); font-weight: 300; font-size: clamp(26px, 2.4vw, 34px); line-height: 1; letter-spacing: -0.03em; }
+.ad-cn small { display: block; margin-top: 4px; font-size: 12px; color: var(--cinza); white-space: normal; }
+/* a barra que reparte o total: do bolso em tinta, os juros na cor da bandeira-rio */
+.ad-reparte { position: relative; display: flex; height: 8px; margin-top: 18px; border-radius: 4px; overflow: hidden; background: var(--painel); }
+.ad-reparte i { display: block; height: 100%; transition: width .7s cubic-bezier(.2,.8,.2,1); }
+.ad-reparte i:first-child { background: var(--tinta); }
+.ad-reparte i:nth-child(2) { background: linear-gradient(90deg, #4a82f8, #ffd2a8 50%, #4a82f8); background-size: 200% 100%; animation: ad-rio 11s linear infinite; }
+.ad-reparte i:nth-child(3) { background: #d9d4ca; }
+@keyframes ad-rio { to { background-position: -200% 0; } }
+.ad-reparte-leg { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; font-size: 12px; color: var(--cinza); }
+.ad-reparte-leg span::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 2px; background: var(--tinta); vertical-align: 0; }
+.ad-reparte-leg span:nth-child(2)::before { background: linear-gradient(90deg, #4a82f8, #ffd2a8); }
+.ad-reparte-leg span:nth-child(3)::before { background: #d9d4ca; }
+.ad .ad-pt-explica { margin-top: 14px; max-width: 70ch; font-size: 14px; line-height: 1.55; color: var(--cinza); }
+.ad-pt-explica b { font-weight: 500; color: var(--tinta); }
+/* usar os meus números: fechado, para quem quiser */
+.ad-pt-meus { margin-top: 18px; border-top: 1px solid var(--fio); }
+.ad-pt-meus > summary { display: flex; align-items: center; justify-content: space-between; height: 52px; font-size: 14px; font-weight: 500; cursor: pointer; list-style: none; transition: color .25s; }
+.ad-pt-meus > summary::-webkit-details-marker { display: none; }
+.ad-pt-meus > summary::after { content: '+'; font-size: 20px; font-weight: 300; color: var(--cinza); transition: transform .3s; }
+.ad-pt-meus[open] > summary::after { transform: rotate(45deg); }
+@media (hover: hover) and (pointer: fine) { .ad-pt-meus > summary:hover { color: var(--azul); } }
+.ad-campos { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 16px clamp(12px, 1.6vw, 26px); padding: 4px 0 22px; }
+.ad-campos label, .ad-campo { display: block; min-width: 0; }
+.ad-campos .ad-campo-r { display: block; font-size: 12px; color: var(--cinza); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-campos input[type="text"] { width: 100%; height: 40px; margin-top: 2px; padding: 0; border: 0; border-bottom: 1px solid rgba(14,13,11,.22); border-radius: 0; background: none; font: inherit; font-size: 22px; letter-spacing: -0.02em; color: var(--tinta); font-variant-numeric: tabular-nums; transition: border-color .25s; }
+.ad-campos input[type="text"]:hover { border-color: var(--tinta); }
+.ad-campos input[type="text"]:focus { outline: 0; border-color: var(--azul); box-shadow: 0 1px 0 var(--azul); }
+.ad-campos input[aria-invalid="true"] { border-color: #b4532a; }
+.ad-campo-dica { display: block; margin-top: 6px; font-size: 12px; line-height: 1.4; color: var(--claro); }
+.ad-seg { display: inline-flex; margin-top: 6px; padding: 3px; border-radius: 8px; background: var(--painel); }
+.ad-seg button { height: 34px; padding: 0 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--cinza); white-space: nowrap; transition: background-color .25s, color .25s; }
+.ad-seg button[aria-pressed="true"] { background: #fff; color: var(--tinta); box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 6px 14px -8px rgba(14,13,11,.3); }
+@media (hover: hover) and (pointer: fine) { .ad-seg button[aria-pressed="false"]:hover { color: var(--tinta); background: rgba(255,255,255,.6); } }
+.ad-liga { display: flex; align-items: center; gap: 10px; height: 40px; margin-top: 2px; font-size: 14px; cursor: pointer; }
+.ad-liga input { appearance: none; -webkit-appearance: none; position: relative; width: 36px; height: 22px; margin: 0; border-radius: 11px; background: #d9d4ca; cursor: pointer; transition: background-color .25s; }
+.ad-liga input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(14,13,11,.3); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.ad-liga input:checked { background: var(--azul); }
+.ad-liga input:checked::after { transform: translateX(14px); }
+@media (hover: hover) and (pointer: fine) { .ad-liga:hover input:not(:checked) { background: #c9c3b7; } }
+.ad-pt-pe { display: flex; justify-content: space-between; align-items: center; gap: 12px 20px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--fio); font-size: 12px; color: var(--claro); }
+.ad .ad-pt-pe a, .ad .ad-pt-pe button { color: var(--tinta); font-size: 13px; font-weight: 500; white-space: nowrap; transition: color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-pt-pe a:hover, .ad .ad-pt-pe button:hover { color: var(--azul); } }
+/* a tabela da conta e as tabelas do texto: fios, números à direita, a coluna forte em tinta */
+.ad-tab { margin-top: 18px; overflow-x: auto; border-top: 1px solid var(--fio); scrollbar-width: thin; }
+.ad-tab table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ad-tab th, .ad-tab td { padding: 11px 14px 11px 0; border-bottom: 1px solid var(--fio); text-align: left; font-weight: 400; color: #45433f; vertical-align: top; }
+.ad-tab thead th { padding-top: 12px; font-size: 12px; color: var(--cinza); white-space: nowrap; }
+.ad-tab tbody th { color: var(--tinta); font-weight: 500; }
+.ad-tab .num { text-align: right; white-space: nowrap; }
+.ad-tab th:last-child, .ad-tab td:last-child { padding-right: 0; }
+.ad-tab .forte, .ad-tab tr.total td, .ad-tab tr.total th { color: var(--tinta); font-weight: 500; }
+.ad-tab small { display: block; font-size: 12px; color: var(--claro); }
+.ad-tab caption { text-align: left; }
+@media (hover: hover) and (pointer: fine) { .ad-tab tbody tr { transition: background-color .25s; } .ad-tab tbody tr:hover { background: linear-gradient(90deg, rgba(255,210,168,.16), rgba(74,130,248,.06)); } }
+.ad-tab.ad-curta tbody tr:nth-child(n+9) { display: none; }
+.ad .ad-ver { display: inline-flex; align-items: center; height: 40px; margin-top: 16px; padding: 0 16px; border-radius: 6px; background: #fff; font-size: 14px; font-weight: 500; box-shadow: 0 0 0 1px var(--fio); transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-ver:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(14,13,11,.2), 0 10px 20px -14px rgba(14,13,11,.4); } }
+.ad .ad-ver[hidden] { display: none; }
+.ad-san-tab { margin-top: 22px; border-top: 1px solid var(--fio); }
+.ad-san-tab > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0 4px; }
+.ad-san-tab > summary::-webkit-details-marker { display: none; }
+.ad-san-tab > summary::after { content: '+'; flex: none; font-weight: 300; font-size: 24px; line-height: 1; color: var(--cinza); transition: transform .3s; }
+.ad-san-tab[open] > summary::after { transform: rotate(45deg); }
+.ad .ad-san-tab > summary h2, .ad .ad-pt-cartao h3.ad-pt-sub { font-size: clamp(20px, 1.8vw, 24px); line-height: 1.15; }
+.ad .ad-pt-cartao h3.ad-pt-sub { margin-top: 30px; }
+@media (hover: hover) and (pointer: fine) { .ad-san-tab > summary:hover h2 { color: var(--azul); } }
+.ad .ad-san-tab .ad-nota, .ad .ad-pt-cartao .ad-nota { margin-top: 8px; max-width: 66ch; font-size: 14px; line-height: 1.55; color: var(--cinza); }
+
+/* ——— 2. a banda escura: os 2.000 cenários, uma ideia e um pedido ——— */
+.ad-cen { padding: clamp(40px, 8vh, 90px) 8px; }
+.ad-cen-quadro { position: relative; min-height: min(78svh, 640px); border-radius: 14px; overflow: hidden; display: flex; align-items: flex-end; }
+.ad-cen-leque { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ad-cen-texto { position: relative; z-index: 1; width: min(100%, 620px); padding: clamp(22px, 4vw, 64px); }
+.ad .ad-cen-rotulo { color: rgba(255,255,255,.62); }
+.ad .ad-cen h2 { margin-top: 14px; font-size: clamp(28px, 3vw, 44px); text-wrap: balance; text-shadow: 0 2px 40px rgba(2,4,20,.7); }
+.ad .ad-cen-dek { margin-top: 14px; max-width: 44ch; color: rgba(255,255,255,.78); }
+.ad-cen .ad-bt { margin-top: 20px; }
+.ad .ad-cen-link { display: inline-block; margin: 20px 0 0 18px; font-size: 14px; color: rgba(255,255,255,.86); text-decoration: underline; text-decoration-color: rgba(255,255,255,.4); text-underline-offset: 4px; transition: text-decoration-color .25s, color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-cen-link:hover { color: #fff; text-decoration-color: #fff; } }
+.ad .ad-cen-topo, .ad .ad-cen-pe { position: absolute; z-index: 1; right: 14px; color: rgba(255,255,255,.55); }
+.ad .ad-cen-topo { top: 14px; } .ad .ad-cen-pe { bottom: 12px; }
+
+/* ——— 3. a biblioteca: uma coluna de leitura, capítulos com respiro, texto longo em sanfona ——— */
+.ad-bib { padding-block: clamp(70px, 12vh, 140px) 0; }
+.ad-cap { padding-block: clamp(70px, 12vh, 140px); }
+.ad-cap--painel { background: var(--painel); }
+.ad-cap-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); align-items: start; }
+.ad .ad-cap-rotulo { position: sticky; top: 84px; padding-top: 10px; color: var(--cinza); }
+.ad-col { min-width: 0; }
+.ad .ad-h2 { font-size: clamp(28px, 3vw, 44px); text-wrap: balance; }
+.ad .ad-h2--mais { margin-top: clamp(56px, 9vh, 96px); }
+.ad .ad-dek { margin-top: 12px; max-width: 56ch; color: var(--cinza); line-height: 1.5; }
+.ad-respiro { height: clamp(40px, 7vh, 72px); }
+/* a lista de fios */
+.ad-fios { list-style: none; border-top: 1px solid var(--fio); }
+.ad .ad-h2 + .ad-fios, .ad .ad-dek + .ad-fios, .ad .ad-dek + .ad-faq-l, .ad .ad-h2 + .ad-faq-l, .ad .ad-prosa + .ad-fios { margin-top: 24px; }
+.ad-fios li { border-bottom: 1px solid var(--fio); }
+.ad-fios li a { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 16px 0; transition: padding .35s cubic-bezier(.2,.8,.2,1), background-color .35s; }
+.ad-fios li b { font-weight: 500; font-size: 17px; }
+.ad-fios li span { color: var(--cinza); font-size: 14px; }
+.ad-indice li a { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; padding: 18px 0; }
+.ad-fios--h3 li a { grid-template-columns: minmax(0, 1fr) auto; }
+.ad .ad-fios--h3 h3, .ad-fios--h3 .ad-t { display: block; font-size: 17px; font-weight: 500; line-height: 1.3; color: var(--tinta); }
+.ad .ad-fios--h3 p { margin-top: 3px; font-size: 14px; color: var(--cinza); }
+@media (hover: hover) and (pointer: fine) {
+  .ad-fios li a:hover { padding-left: 10px; background: linear-gradient(90deg, rgba(255,210,168,.2), rgba(74,130,248,.05) 60%, transparent); }
+  .ad-fios li a:hover .ad-seta { transform: translateX(4px); background: var(--tinta); color: #fff; box-shadow: none; }
+  .ad-fios:hover li a:not(:hover) { opacity: .62; }
+  .ad-fios li a { transition: padding .35s cubic-bezier(.2,.8,.2,1), background-color .35s, opacity .35s; }
+}
+.ad-lista.ad-curta > :nth-child(n+9) { display: none; }
+/* a serrinha: a curva de cada conta, em miniatura, o mesmo motivo do topo */
+.ad-serrinha { width: 132px; height: 30px; overflow: visible; opacity: .55; transition: opacity .3s; }
+.ad-serrinha path { fill: none; stroke: var(--tinta); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ad-serrinha path:first-child { fill: url(#ad-serrinha-g); stroke: none; }
+.ad-serrinha path.ad-serrinha-fio { stroke: var(--azul); stroke-dasharray: 2 3; opacity: .7; }
+.ad-fios--serra li a { grid-template-columns: minmax(0, 1fr) 132px auto; }
+@media (hover: hover) and (pointer: fine) { .ad-fios li a:hover .ad-serrinha { opacity: 1; } .ad-fios li a:hover .ad-serrinha path:nth-child(2) { stroke: var(--azul); } }
+/* a sanfona: o título continua sendo o H2 de sempre */
+.ad-san, .ad-sub { border-bottom: 1px solid var(--fio); }
+.ad-col > .ad-san:first-child, .ad-respiro + .ad-san, .ad-h2 + .ad-san, .ad-dek + .ad-san, .ad-viva + .ad-san { border-top: 1px solid var(--fio); }
+.ad-san summary, .ad-sub summary, .ad-faq-l summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.ad-san summary::-webkit-details-marker, .ad-sub summary::-webkit-details-marker, .ad-faq-l summary::-webkit-details-marker { display: none; }
+.ad-san summary::after, .ad-sub summary::after, .ad-faq-l summary::after { content: '+'; flex: none; font-weight: 300; font-size: 24px; line-height: 1; color: var(--cinza); transition: transform .3s, color .3s; }
+.ad-san[open] > summary::after, .ad-sub[open] > summary::after, .ad-faq-l details[open] summary::after { transform: rotate(45deg); }
+.ad-san summary { padding: 22px 0; }
+.ad .ad-san summary h2, .ad .ad-san summary h3.ad-san-h { font-size: clamp(22px, 2vw, 28px); line-height: 1.12; letter-spacing: -0.015em; transition: color .3s; }
+@media (hover: hover) and (pointer: fine) { .ad-san summary:hover h2, .ad-san summary:hover h3, .ad-sub summary:hover, .ad-faq-l summary:hover { color: var(--azul); } .ad-san summary:hover::after, .ad-sub summary:hover::after, .ad-faq-l summary:hover::after { color: var(--azul); } }
+.ad-san-corpo { padding: 0 0 30px; }
+.ad-sub { margin-top: 22px; border-top: 1px solid var(--fio); }
+.ad-sub summary { padding: 18px 0; font-size: 17px; font-weight: 500; transition: color .3s; }
+.ad .ad-sub summary h2, .ad .ad-sub summary h3 { font: inherit; letter-spacing: 0; }
+/* o texto corrido da biblioteca */
+.ad .ad-prosa p, .ad .ad-prosa li { max-width: 68ch; font-size: 16px; line-height: 1.62; color: #45433f; }
+.ad .ad-prosa > * + * { margin-top: 14px; }
+.ad .ad-prosa strong { font-weight: 500; color: var(--tinta); }
+.ad .ad-prosa a, .ad .ad-dek a, .ad .ad-faq-l a { text-decoration: underline; text-decoration-color: var(--claro); text-underline-offset: 3px; color: var(--tinta); transition: text-decoration-color .25s, color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-prosa a:hover, .ad .ad-dek a:hover, .ad .ad-faq-l a:hover { text-decoration-color: var(--azul); color: var(--azul); } }
+.ad .ad-prosa h3 { margin-top: 32px; font-size: 19px; font-weight: 500; line-height: 1.3; color: var(--tinta); }
+.ad .ad-prosa h4 { margin-top: 22px; font-size: 16px; font-weight: 500; color: var(--tinta); }
+.ad .ad-prosa > h3:first-child, .ad .ad-prosa > h4:first-child { margin-top: 4px; }
+.ad .ad-prosa ul, .ad .ad-prosa ol:not(.ad-passos-l) { padding-left: 20px; }
+.ad .ad-prosa li + li { margin-top: 6px; }
+.ad .ad-prosa .ad-nota, .ad .ad-prosa small { font-size: 14px; color: var(--cinza); }
+.ad .ad-prosa dl { border-top: 1px solid var(--fio); }
+.ad .ad-prosa dl dt { padding-top: 11px; font-size: 13px; color: var(--cinza); }
+.ad .ad-prosa dl dd { padding-bottom: 11px; border-bottom: 1px solid var(--fio); font-size: 15px; color: var(--tinta); }
+.ad .ad-prosa .ad-tab { margin-top: 18px; }
+.ad .ad-prosa .ad-fios { margin-top: 18px; }
+.ad-form { margin-top: 16px; padding: 18px 20px 12px; border-radius: 8px; background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px var(--fio); }
+.ad-cap--painel .ad-form { background: #fff; }
+.ad .ad-form-f { font-size: clamp(20px, 2vw, 26px); line-height: 1.25; padding-bottom: 12px; overflow-wrap: anywhere; }
+.ad .ad-prosa .ad-form-t, .ad .ad-form-t { max-width: none; padding: 9px 0; border-top: 1px solid var(--fio); font-size: 14px; line-height: 1.45; color: var(--cinza); }
+.ad-form-t b { font-weight: 500; color: var(--tinta); }
+.ad-passos-l { list-style: none; counter-reset: passo; }
+.ad .ad-prosa .ad-passos-l { padding-left: 0; }
+.ad-passos-l li { position: relative; padding: 16px 0 16px 44px; border-top: 1px solid var(--fio); counter-increment: passo; }
+.ad .ad-prosa .ad-passos-l li + li { margin-top: 0; }
+.ad-passos-l li:first-child { border-top: 0; padding-top: 4px; }
+.ad-passos-l li::before { content: counter(passo); position: absolute; left: 0; top: 16px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: var(--cinza); box-shadow: inset 0 0 0 1px rgba(14,13,11,.2); }
+.ad-passos-l li:first-child::before { top: 4px; }
+.ad .ad-passos-l h4 { margin: 0; font-size: 16px; font-weight: 500; }
+.ad .ad-passos-l p { margin-top: 4px; max-width: 64ch; font-size: 15px; line-height: 1.58; color: #45433f; }
+.ad .ad-q { padding: 14px 0; border-top: 1px solid var(--fio); }
+.ad .ad-q-t { font-weight: 500; color: var(--tinta); }
+/* as perguntas */
+.ad-faq-l { border-top: 1px solid var(--fio); }
+.ad-faq-l details { border-bottom: 1px solid var(--fio); }
+.ad-faq-l summary { padding: 18px 0; font-size: 17px; font-weight: 500; transition: color .3s; }
+.ad-faq-l .ad-faq-r { padding: 0 0 20px; }
+.ad .ad-faq-l .ad-faq-r p { max-width: 62ch; line-height: 1.6; color: #45433f; }
+.ad .ad-faq-l .ad-faq-r p + p { margin-top: 10px; }
+.ad-veja { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: clamp(56px, 9vh, 96px); padding-top: 18px; border-top: 1px solid var(--fio); font-size: 14px; }
+.ad .ad-veja p { color: var(--cinza); }
+.ad .ad-veja a { font-weight: 500; transition: color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-veja a:hover { color: var(--azul); text-decoration: underline; text-underline-offset: 3px; } }
+.ad .ad-fonte { margin-top: 22px; max-width: 68ch; font-size: 13px; line-height: 1.55; color: var(--cinza); }
+.ad .ad-fonte > * { display: block; }
+.ad .ad-fonte > * + * { margin-top: 6px; }
+.ad-fonte strong { font-weight: 500; color: var(--tinta); }
+.ad .ad-fonte a { text-decoration: underline; text-decoration-color: var(--claro); text-underline-offset: 3px; transition: color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-fonte a:hover { color: var(--azul); } }
+/* a peça viva do capítulo: a fórmula com os números da conta de cima */
+.ad .ad-viva { margin: 28px 0; padding: 20px 22px 14px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px rgba(14,13,11,.05), 0 40px 80px -40px rgba(14,13,11,.3); }
+.ad-viva figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fio); font-size: 14px; color: var(--cinza); }
+.ad-viva-linha { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-top: 1px solid var(--fio); font-size: 15px; color: var(--cinza); }
+.ad-viva figcaption + .ad-viva-linha { border-top: 0; }
+.ad-viva-linha b { font-weight: 500; color: var(--tinta); white-space: nowrap; }
+.ad-viva-linha--total b { font-family: var(--serifa); font-weight: 300; font-size: 34px; letter-spacing: -0.03em; line-height: 1; }
+.ad .ad-viva-pe { padding-top: 12px; border-top: 1px solid var(--fio); color: var(--cinza); }
+
+/* ——— o fecho: o céu ao entardecer, um pedido só, o logo grande no pé ——— */
+.ad-fecho { padding: 8px; height: 100svh; min-height: 600px; }
+.ad-fecho-logo { position: absolute; left: 50%; bottom: clamp(18px, 4.5vh, 48px); transform: translateX(-50%); width: min(calc(100% - clamp(36px, 8vw, 140px)), 1500px); height: auto; color: #fff; opacity: .96; filter: drop-shadow(0 10px 50px rgba(20,8,40,.45)); pointer-events: none; }
+.ad-fecho-band { fill: #ffd2a8; }
+.ad-fecho .ad-quadro { display: grid; place-items: start center; text-align: center; padding-top: clamp(84px, 11vh, 120px); background: linear-gradient(#1a1440, #8a4a6a 50%, #f7a777 56%, #4a2c5a 62%, #120d2c); }
+.ad-fecho-txt { position: relative; padding: 0 20px; }
+.ad .ad-fecho h2 { font-size: clamp(36px, 4.4vw, 66px); max-width: 16ch; margin: 0 auto; text-wrap: balance; text-shadow: 0 2px 40px rgba(20,8,40,.4); }
+.ad .ad-fecho p { margin: 16px auto 22px; max-width: 36ch; color: rgba(255,255,255,.94); text-shadow: 0 1px 14px rgba(30,10,40,.6); }
+.ad .ad-fecho-link { display: block; width: fit-content; margin: 14px auto 0; font-size: 14px; color: rgba(255,255,255,.88); text-decoration: underline; text-decoration-color: rgba(255,255,255,.4); text-underline-offset: 4px; transition: text-decoration-color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-fecho-link:hover { text-decoration-color: #fff; } }
+
+/* ——— responsividade ——— */
+@media (max-width: 1100px) {
+  .ad-cap-grade { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .ad .ad-cap-rotulo { position: static; padding-top: 0; }
+  .ad-cap-grade > .ad-col, .ad-cap-grade > .ad-cap-rotulo, .ad-cap-grade > .ad-indice { max-width: 720px; width: 100%; margin-inline: auto; }
+}
+@media (min-width: 861px) and (max-height: 700px) {
+  .ad .ad-pt-palco { min-height: 520px; }
+  .ad-pt-vidro { padding: 8px 10px 8px 18px; }
+  .ad .ad-pt-pergunta { font-size: 18px; }
+  .ad-pt-troca button { height: 34px; }
+  .ad .ad-pt-ilus { display: none; }
+}
+@media (max-width: 860px) {
+  .ad-menu { max-width: calc(100% - 16px); gap: 6px; padding-left: 12px; }
+  .ad-menu nav { display: none; }
+  .ad-menu .ad-bt { padding: 0 11px; }
+  .ad .ad-pt-palco { height: calc(100svh - 16px); min-height: 600px; display: flex; flex-direction: column; justify-content: space-between; padding: 88px 12px 14px; }
+  .ad .ad-pt-texto { position: relative; left: auto; top: auto; transform: none; width: 100%; }
+  .ad .ad-pt-h1 { font-size: 17px; }
+  .ad .ad-pt-numero { margin-top: 14px; font-size: clamp(60px, 19vw, 120px); }
+  .ad .ad-pt-hoje { flex-direction: column; align-items: center; gap: 2px; font-size: 14px; }
+  .ad .ad-pt-hoje span + span::before { content: none; }
+  .ad .ad-pt-ilus { display: none; }
+  .ad-pt-vidro { position: relative; left: auto; bottom: auto; transform: none; align-self: center; flex-direction: column; align-items: center; gap: 10px; width: 100%; padding: 16px 12px 12px; white-space: normal; text-align: center; }
+  .ad .ad-pt-pergunta { font-size: 20px; }
+  .ad-pt-troca { max-width: 100%; }
+  .ad-pt-troca button { padding: 0 10px; font-size: 14px; flex: 1; }
+  .ad-pt-base { padding: 8px; }
+  .ad-pt-cartao { padding: 18px 16px 14px; }
+  .ad-cn { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-cn > div, .ad-cn > div + div { padding: 12px 12px 10px 0; border-left: 0; border-bottom: 1px solid var(--fio); }
+  .ad-cn > div:nth-child(even) { padding-left: 12px; padding-right: 0; border-left: 1px solid var(--fio); }
+  .ad-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+  .ad-campos .ad-largo { grid-column: 1 / -1; }
+  .ad-cen-quadro { min-height: 0; display: block; padding-top: 220px; }
+  .ad .ad-cen-pe { position: relative; right: auto; bottom: auto; padding: 0 22px 16px; font-size: 10px; }
+  .ad .ad-cen-link { display: block; margin: 14px 0 0; }
+  .ad-indice li a, .ad-fios li a { grid-template-columns: minmax(0, 1fr) auto; }
+  .ad-indice li span { display: none; }
+  .ad-fios--serra li a { grid-template-columns: minmax(0, 1fr) 76px auto; gap: 12px; }
+  .ad-fios--serra .ad-serrinha { width: 76px; }
+  .ad-fios li a .ad-seta { width: 40px; height: 40px; }
+  .ad-viva figcaption { flex-direction: column; gap: 4px; }
+  .ad .ad-fecho h2 { font-size: clamp(32px, 9vw, 44px); }
+  .ad-tab table { font-size: 13px; }
+  .ad-tab th, .ad-tab td { padding-right: 10px; }
+}
+@media (max-width: 860px) and (max-height: 520px) {
+  .ad .ad-pt-palco { height: auto; min-height: 0; gap: 18px; padding-top: 74px; }
+  .ad .ad-pt-graf { opacity: 0; }
+  .ad .ad-pt-numero { font-size: clamp(56px, 22vh, 110px); }
+  .ad .ad-pt-hoje { flex-direction: row; }
+  .ad .ad-pt-hoje span + span::before { content: '·'; margin: 0 10px; }
+  .ad-pt-vidro { flex-direction: row; flex-wrap: wrap; justify-content: center; width: auto; padding: 8px 10px 8px 18px; }
+  .ad-fecho { height: auto; }
+  .ad-fecho .ad-quadro { min-height: 420px; padding-bottom: 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ad-pt-etq, .ad-reparte i { transition: none; }
+  .ad-reparte i:nth-child(2) { animation: none; }
+}
+.ad .ad-fonte strong, .ad .ad-fonte p > span { display: block; }
+.ad .ad-fonte p > span + span, .ad .ad-fonte strong + span { margin-top: 6px; }
+.ad .ad-san--h3 summary { padding: 18px 0; }
+.ad .ad-san--h3 summary h3.ad-san-h { font-family: Figtree, system-ui, sans-serif; font-size: 17px; font-weight: 500; letter-spacing: 0; }
+.ad .ad-prosa .ad-fios { padding-left: 0; }
+.ad .ad-prosa .ad-fios li { max-width: none; margin-top: 0; }
+.ad .ad-prosa .ad-fios a { text-decoration: none; }
+.ad .ad-prosa .ad-form-f { max-width: none; font-family: var(--serifa); font-weight: 300; font-size: clamp(20px, 2vw, 26px); line-height: 1.25; color: var(--tinta); }
+@media (max-width: 600px) { .ad-tab .so-largo { display: none; } .ad-tab table { font-size: 12.5px; } }
+.ad .ad-prosa .ad-viva-pe { max-width: none; font-family: var(--mono); font-size: 11px; line-height: 1.4; color: var(--cinza); }
+.ad .ad-prosa .ad-viva { max-width: none; }
+.ad-tab td small { display: none; }
+.ad .ad-pt-numero small.ad-pt-suf { font-size: .22em; margin-bottom: .16em; }
+.ad-pt-numero small[hidden] { display: none; }
+@media (max-width: 600px) { .ad-tab th, .ad-tab td, .ad-tab .num, .ad-tab thead th { white-space: normal; } .ad-tab table { table-layout: auto; } }
+/* ——— revisão pelo validador ——— */
+.ad-so-leitor { opacity: 0; pointer-events: none; }
+.ad-cap--painel, .ad-pt-base { --cinza: #64625e; }
+.ad-marca { transition: opacity .25s; }
+@media (hover: hover) and (pointer: fine) {
+  .ad-marca:hover { opacity: .7; }
+  .ad-pt-troca button[aria-pressed="true"]:hover { box-shadow: 0 0 0 2px rgba(255,255,255,.45); }
+  .ad .ad-fecho-link:hover { color: #fff; }
+  .ad .ad-cen-link:hover { color: #fff; }
+}
+@media (max-width: 860px) {
+  .ad-menu { height: 52px; }
+  .ad-menu .ad-bt { height: 40px; }
+  .ad-marca { min-height: 40px; }
+  .ad .ad-veja a, .ad .ad-fecho-link, .ad .ad-cen-link, .ad .ad-pt-pe a, .ad .ad-pt-pe button { display: inline-flex; align-items: center; min-height: 40px; }
+  .ad .ad-fecho-link { display: flex; width: fit-content; }
+  .ad .ad-veja { gap: 0 18px; }
+}
+.ad details:not([open]) > :not(summary) { display: none; }
+.ad-pt-pe { color: var(--cinza); }
+@media (hover: hover) and (pointer: fine) {
+  .ad-campos input[type="text"]:hover { box-shadow: 0 1px 0 var(--tinta); }
+  .ad-seg button[aria-pressed="true"]:hover { box-shadow: 0 0 0 1px rgba(37,99,235,.35), 0 6px 14px -8px rgba(14,13,11,.3); }
+}
+@media (max-width: 600px) { .ad-tab table { font-size: 13px; } }
+.ad a.nw { white-space: nowrap; }
+.ad-pt-troca button { min-width: 48px; }
+@media (hover: hover) and (pointer: fine) { .ad-so-leitor a:hover { color: var(--azul); } }
+@media (max-width: 860px) { .ad .ad-pt-pe p { font-size: 13px; } }
+@media (max-width: 860px) { .ad .ad-cen-link { display: flex; width: fit-content; margin: 10px 0 0; } }
+/* ——— as aberturas próprias (12/12): o céu saiu do topo; cada página abre com uma cena tirada do assunto ——— */
+.ad .ab-palco { position: relative; height: calc(100svh - 16px); min-height: 600px; border-radius: 14px; overflow: hidden; }
+.ab-palco--papel { background: radial-gradient(70% 60% at 50% 100%, rgba(246,201,162,.22), transparent 70%), linear-gradient(#f7f5f1, #f1ede6); color: var(--tinta); }
+.ab-palco--noite { background: radial-gradient(90% 80% at 50% 108%, #2a56d6 0%, #12297c 30%, #0a1338 60%, #04060f 92%); color: #fff; }
+/* a escolha em papel: a mesma pílula, em tinta sobre o painel */
+.ad .ab-pergunta { font-family: var(--serifa); font-weight: 300; letter-spacing: -0.02em; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.1; color: var(--tinta); }
+.ab-troca { display: inline-flex; padding: 4px; border-radius: 10px; background: rgba(14,13,11,.06); }
+.ab-troca button { height: 40px; min-width: 48px; padding: 0 16px; border-radius: 7px; font-size: 15px; font-weight: 500; color: #57554f; white-space: nowrap; transition: background-color .25s, color .25s, box-shadow .25s; }
+.ab-troca button[aria-pressed="true"] { background: #fff; color: var(--tinta); box-shadow: 0 1px 2px rgba(14,13,11,.08), 0 8px 18px -10px rgba(14,13,11,.45); }
+@media (hover: hover) and (pointer: fine) {
+  .ab-troca button[aria-pressed="false"]:hover { background: rgba(255,255,255,.7); color: var(--tinta); }
+  .ab-troca button[aria-pressed="true"]:hover { box-shadow: 0 0 0 1px rgba(37,99,235,.4), 0 8px 18px -10px rgba(37,99,235,.5); }
+}
+.ab-escolha { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.ad .ab-legenda { color: var(--cinza); }
+.ab-palco--noite .ab-legenda { color: rgba(255,255,255,.62); }
+@media (max-width: 860px) {
+  .ad .ab-palco { height: auto; min-height: calc(100svh - 16px); }
+  .ab-troca { max-width: 100%; }
+  .ab-troca button { flex: 1; padding: 0 10px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .ab-palco * { transition: none !important; animation: none !important; } }
+
+/* ——— o que é desta página ——— */
+
+/* a abertura: a linha do tempo. O prazo é uma régua de dias; a escada do IR desce sobre ela (22,5%, 20%, 17,5%,
+   15%), o IOF mora nos primeiros 30 dias e um fio de luz marca o dia do resgate. Na LCI e na LCA a escada some */
+.cb-palco { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto; gap: 0 32px; padding: clamp(92px, 13vh, 130px) clamp(24px, 5vw, 80px) clamp(28px, 5vh, 56px); background: linear-gradient(#f1ede6, #ebe6dd); color: var(--tinta); }
+.cb-texto { align-self: start; }
+.ad .cb-h1 { max-width: 26ch; font-size: clamp(20px, min(2vw, 3.2vh), 30px); line-height: 1.15; letter-spacing: -0.01em; font-weight: 400; color: var(--cinza); }
+.ad .cb-numero { display: flex; align-items: flex-start; gap: .06em; margin-top: clamp(6px, 1.6vh, 22px); font-size: clamp(72px, min(12vw, 21vh), 210px); line-height: .9; letter-spacing: -0.045em; white-space: nowrap; }
+.cb-numero small { margin-top: .16em; font-size: .28em; letter-spacing: -0.01em; color: var(--cinza); }
+.ad .cb-linha { display: flex; flex-wrap: wrap; margin-top: clamp(8px, 1.6vh, 20px); font-size: clamp(14px, min(1.3vw, 2.1vh), 19px); color: var(--cinza); }
+.cb-linha b { font-weight: 500; color: var(--tinta); }
+.ad .cb-linha span + span::before { content: '·'; margin: 0 12px; color: var(--claro); }
+.ad .cb-linha #pt-l1 { flex-basis: 100%; margin-bottom: 2px; }
+.ad .cb-linha #pt-l2::before { content: none; }
+.cb-escolha { align-self: end; display: grid; grid-template-columns: auto auto; align-items: center; justify-items: start; gap: 10px 14px; margin-bottom: 8px; }
+.cb-escolha .ab-pergunta { justify-self: end; }
+.ad .cb-regua { grid-column: 1 / -1; position: relative; margin: clamp(56px, 7vh, 76px) 0 0; }
+.ad .cb-leg { margin-top: 12px; }
+.cb-trilho { position: relative; height: clamp(110px, 19vh, 190px); border-bottom: 1px solid rgba(14,13,11,.25); }
+.cb-degrau { position: absolute; bottom: 0; padding: 10px 12px 0; border-radius: 6px 6px 0 0; background: rgba(14,13,11,.07); transition: height .8s cubic-bezier(.2,.8,.2,1), background-color .4s, opacity .3s; overflow: hidden; }
+.cb-degrau + .cb-degrau { box-shadow: inset 1px 0 0 rgba(247,245,241,.9); }
+.cb-degrau b { display: block; font-family: var(--serifa); font-weight: 300; font-size: clamp(18px, 1.8vw, 26px); line-height: 1.05; letter-spacing: -0.02em; }
+.cb-degrau span { display: block; margin-top: 3px; font-size: 12px; line-height: 1.3; color: var(--cinza); white-space: nowrap; }
+.cb-degrau[data-aqui] { background: linear-gradient(180deg, #4a82f8, #9db8fb); color: #fff; }
+.cb-degrau[data-aqui] span { color: rgba(255,255,255,.86); }
+.cb-palco[data-isento] .cb-degrau b, .cb-palco[data-isento] .cb-degrau span { opacity: 0; }
+.cb-iof { position: absolute; left: 0; bottom: 0; height: 100%; border-right: 1px dashed rgba(14,13,11,.3); background: repeating-linear-gradient(135deg, rgba(14,13,11,.07) 0 1px, transparent 1px 7px); }
+.ad .cb-iof span { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); color: var(--cinza); }
+.cb-marco { position: absolute; bottom: 0; top: -18px; width: 0; transition: left .8s cubic-bezier(.2,.8,.2,1); }
+.cb-marco::before { content: ''; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: linear-gradient(180deg, #ffd2a8, #4a82f8); }
+.cb-marco::after { content: ''; position: absolute; left: -6px; bottom: -6px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #2563eb, 0 0 18px 4px rgba(74,130,248,.5); }
+.ad .cb-marco span { position: absolute; bottom: 100%; left: 0; transform: translate(-50%, -6px); padding: 5px 9px; border-radius: 6px; white-space: nowrap; background: var(--tinta); color: #fff; font-size: 13px; font-weight: 500; }
+.ad .cb-eixo { position: relative; height: 16px; margin-top: 8px; color: var(--cinza); }
+.cb-eixo span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.cb-eixo span:first-child { transform: none; }
+.cb-eixo span:last-child { transform: translateX(-100%); }
+@media (hover: hover) and (pointer: fine) { .cb-trilho:hover .cb-degrau:not(:hover) { opacity: .5; } .cb-degrau { cursor: default; } }
+@media (max-width: 1100px) { .cb-palco { grid-template-columns: minmax(0, 1fr); } .cb-escolha { justify-self: start; margin-top: 22px; } }
+@media (max-width: 860px) {
+  .cb-palco { display: flex; flex-direction: column; padding: 92px 14px 16px; }
+  .ad .cb-h1 { font-size: 17px; }
+  .ad .cb-numero { margin-top: 12px; font-size: clamp(64px, 22vw, 130px); }
+  .ad .cb-linha { flex-direction: column; gap: 2px; font-size: 14px; }
+  .ad .cb-linha span + span::before { content: none; }
+  .cb-escolha { width: 100%; grid-template-columns: minmax(0, 1fr); justify-items: stretch; margin: 22px 0 0; }
+  .cb-escolha .ab-pergunta { justify-self: start; }
+  .ad .cb-regua { margin-top: 68px; }
+  .cb-degrau span { display: none; }
+  .cb-degrau { padding: 8px 6px 0; }
+  .cb-degrau b { font-size: 16px; }
+  .ad .cb-leg { font-size: 10px; }
+}
+@media (max-width: 860px) and (max-height: 520px) { .cb-palco { padding-top: 72px; } .cb-escolha { grid-template-columns: auto auto auto auto; } .ad .cb-numero { font-size: clamp(56px, 20vh, 100px); } .ad .cb-linha { flex-direction: row; gap: 0 14px; } }
+/* a régua do IR: os quatro degraus da tabela regressiva, com o prazo da conta marcado */
+.ad .cdb-degraus { margin: 28px 0 8px; padding: 20px 22px 16px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px rgba(14,13,11,.05), 0 40px 80px -40px rgba(14,13,11,.3); }
+.cdb-degraus figcaption { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 14px; font-size: 14px; color: var(--cinza); }
+.cdb-degraus figcaption b { font-weight: 500; color: var(--tinta); }
+.cdb-escada { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: 4px; height: 120px; }
+.cdb-escada > div { position: relative; height: var(--h); border-radius: 4px 4px 0 0; background: var(--painel); transition: background-color .4s, opacity .4s; }
+.cdb-escada > div[data-aqui] { background: linear-gradient(180deg, #4a82f8, #9db8fb); }
+.cdb-escada > div span { position: absolute; left: 10px; top: 8px; font-size: 18px; letter-spacing: -0.02em; color: var(--tinta); }
+.cdb-escada > div[data-aqui] span { color: #fff; }
+.cdb-rotulos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 8px; font-size: 12px; color: var(--cinza); }
+@media (hover: hover) and (pointer: fine) { .cdb-escada:hover > div:not(:hover) { opacity: .55; } .cdb-escada > div { cursor: default; } }
+
+</style>
+</head>
+<body class="ad">
+<header class="ad-menu">
+  <a class="ad-marca" href="/" aria-label="Aportou, início"><svg viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path fill="#2563eb" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></a>
+  <nav><a href="#cdb">Calculadora</a><a href="#cap-entender">O imposto</a><a href="#cap-duvidas">Perguntas</a></nav>
+  <div class="ad-menu-acoes"><a class="ad-bt ad-bt--nada" href="/login">Entrar</a><a class="ad-bt ad-bt--tinta" href="/assinar?quiz=1&amp;de=topo">Criar conta</a></div>
+</header>
+<main>
+<section class="ad-pt" id="topo">
+  <div class="ab-palco cb-palco">
+    <div class="cb-texto">
+      <nav class="ad-so-leitor" aria-label="Trilha"><ol><li>Home</li><li>Calculadoras</li><li aria-current="page">CDB, LCI e LCA</li></ol></nav>
+      <h1 class="ad-serifa cb-h1">Quanto rende o seu CDB, LCI ou LCA?</h1>
+      <p class="ad-serifa cb-numero" aria-live="polite"><small>R$</small><span id="pt-valor">11.126</span></p>
+      <p class="cb-linha"><span id="pt-l1">Líquido, em 1 ano</span><span id="pt-l2"><b>+R$&nbsp;1.126,13</b> de rendimento</span><span id="pt-l3">IR de 17,5%</span></p>
+    </div>
+    <div class="cb-escolha">
+      <p class="ab-pergunta" id="pt-perg">R$&nbsp;10 mil em</p>
+      <div class="ab-troca" role="group" aria-label="O título"><button type="button" data-g="titulo" data-v="cdb" aria-pressed="true">CDB</button><button type="button" data-g="titulo" data-v="lci" aria-pressed="false">LCI ou LCA</button></div>
+      <p class="ab-pergunta">por</p>
+      <div class="ab-troca" role="group" aria-label="O prazo"><button type="button" data-g="prazo" data-v="6m" aria-pressed="false">6 meses</button><button type="button" data-g="prazo" data-v="1a" aria-pressed="true">1 ano</button><button type="button" data-g="prazo" data-v="2a" aria-pressed="false">2 anos</button></div>
+    </div>
+    <figure class="cb-regua" id="cb-regua" role="img" aria-label="A escada do IR no tempo e o dia do resgate">
+      <div class="cb-trilho" id="cb-trilho">
+        <div class="cb-degrau" data-f="0"><b>22,5%</b><span>até 180 dias</span></div>
+        <div class="cb-degrau" data-f="1"><b>20%</b><span>181 a 360</span></div>
+        <div class="cb-degrau" data-f="2"><b>17,5%</b><span>361 a 720</span></div>
+        <div class="cb-degrau" data-f="3"><b>15%</b><span>acima de 720</span></div>
+        <div class="cb-iof" id="cb-iof"><span class="ad-mono">IOF</span></div>
+        <div class="cb-marco" id="cb-marco"><span id="cb-marco-t">Resgate em 365 dias</span></div>
+      </div>
+      <div class="cb-eixo ad-mono" id="cb-eixo" aria-hidden="true"></div>
+      <figcaption class="ad-mono ab-legenda cb-leg" id="cb-leg">A escada é o IR sobre o rendimento: quanto mais tempo, menos imposto</figcaption>
+    </figure>
+  </div>
+
+  <div class="ad-pt-base">
+    <canvas class="ad-faixas" aria-hidden="true"></canvas>
+    <section id="cdb" class="ad-pt-cartao" aria-labelledby="cdb-t">
+      <h2 class="ad-serifa ad-pt-cartao-t" id="cdb-t">Calculadora de CDB, LCI e LCA</h2>
+      <p class="ad-pt-cartao-d">Informe o valor, o prazo e a taxa. A conta desconta o IR e o IOF e compara com a poupança.</p>
+      <h3 class="ad-serifa ad-pt-sub" id="q-t">A conta do CDB</h3>
+      <dl class="ad-cn" style="--cols: 4">
+        <div><dt>Valor bruto</dt><dd id="c-bruto">R$&nbsp;11.365,00</dd><small id="c-taxa">Taxa do título: 13,65% ao ano</small></div>
+        <div><dt id="c-ir-t">IR (17,5%)</dt><dd id="c-ir">− R$&nbsp;238,88</dd><small id="c-iof">Sem IOF depois de 30 dias</small></div>
+        <div><dt>Valor líquido</dt><dd class="ad-cn-forte" id="c-liq">R$&nbsp;11.126,13</dd></div>
+        <div><dt>Rentabilidade líquida</dt><dd id="c-ano">11,26% ao ano</dd><small id="c-per">11,26% no período</small></div>
+      </dl>
+      <p class="ad-pt-explica" id="c-equi"></p>
+      <details class="ad-pt-meus" id="meus"><summary>Usar os meus números</summary>
+        <div class="ad-campos" style="--cols: 3">
+          <label><span class="ad-campo-r">Valor aplicado (R$)</span><input type="text" id="f-valor" inputmode="decimal" autocomplete="off" value="10.000"></label>
+          <div class="ad-campo"><label><span class="ad-campo-r">Prazo</span><input type="text" id="f-prazo" inputmode="decimal" autocomplete="off" value="1"></label><div class="ad-seg" role="group" aria-label="Unidade do prazo"><button type="button" data-u="dias" aria-pressed="false">Dias</button><button type="button" data-u="meses" aria-pressed="false">Meses</button><button type="button" data-u="anos" aria-pressed="true">Anos</button></div><span class="ad-campo-dica" id="f-dias">365 dias corridos.</span></div>
+          <div class="ad-campo"><label><span class="ad-campo-r" id="f-taxa-r">Taxa (% do CDI)</span><input type="text" id="f-taxa" inputmode="decimal" autocomplete="off" value="100"></label><div class="ad-seg" role="group" aria-label="Rentabilidade"><button type="button" data-i="cdi" aria-pressed="true">% do CDI</button><button type="button" data-i="pre" aria-pressed="false">Prefixado</button><button type="button" data-i="ipca" aria-pressed="false">IPCA +</button></div><span class="ad-campo-dica" id="f-taxa-d">100 é o CDI inteiro. 110 é 110% do CDI.</span></div>
+          <label><span class="ad-campo-r">CDI (% ao ano)</span><input type="text" id="f-cdi" inputmode="decimal" autocomplete="off" value="13,65"><span class="ad-campo-dica">13,65% ao ano, série 4389 do SGS do Banco Central, dado de 10/12/2026.</span></label>
+          <label><span class="ad-campo-r">IPCA (% ao ano)</span><input type="text" id="f-ipca" inputmode="decimal" autocomplete="off" value="4,5"><span class="ad-campo-dica">4,5% é um exemplo, não uma projeção. Use a sua.</span></label>
+          <label><span class="ad-campo-r">Selic meta (% ao ano)</span><input type="text" id="f-selic" inputmode="decimal" autocomplete="off" value="14,25"><span class="ad-campo-dica">Decide a regra da poupança. 14,25% ao ano é um exemplo. Troque pela meta de hoje.</span></label>
+          <label><span class="ad-campo-r">TR (% ao mês)</span><input type="text" id="f-tr" inputmode="decimal" autocomplete="off" value="0"><span class="ad-campo-dica">Zero por simplificação: informe a TR do mês se quiser.</span></label>
+        </div>
+      </details>
+      <h3 class="ad-serifa ad-pt-sub">CDB, LCI ou LCA e poupança no mesmo prazo</h3>
+      <p class="ad-nota" id="cmp-d">R$&nbsp;10.000,00 por 1 ano (365 dias corridos). CDB e LCI ou LCA com a mesma taxa, para ver o peso do imposto.</p>
+      <div class="ad-tab"><table><thead><tr><th>Aplicação</th><th class="num">Imposto</th><th class="num">Líquido no fim</th><th class="num">Ao ano, líquido</th></tr></thead><tbody id="cmp-l"></tbody></table></div>
+      <div class="ad-pt-pe"><p>Prazo em dias corridos, com a taxa ao ano sobre 365 dias. O % do CDI vai sobre o CDI por dia útil, na base de 252. A poupança rende por mês completo, com a regra da Lei 12.703/2012 e a TR informada. É uma simulação com as taxas informadas, não promessa de rendimento nem recomendação.</p></div>
+    </section>
+  </div>
+</section>
+<section class="ad-bib ad-borda" aria-label="Nesta página">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Nesta página</p>
+    <ul class="ad-fios ad-indice"><li><a href="#cap-entender"><b>Entender</b><span>Quanto rende, o IR por prazo, o IOF e como comparar</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="#cap-duvidas"><b>Tirar dúvidas</b><span>As 7 perguntas mais feitas</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="#cap-alem"><b>Ir além</b><span>Guias e outras calculadoras de renda fixa</span><i class="ad-seta" aria-hidden="true">→</i></a></li></ul>
+  </div>
+</section>
+<section class="ad-cap ad-borda" id="cap-entender">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Entender</p>
+    <div class="ad-col"><h2 class="ad-serifa ad-h2">Quanto rende um CDB</h2><div class="ad-prosa" style="margin-top:18px"><p> Um CDB rende a taxa contratada sobre o valor aplicado, e o IR leva uma parte do rendimento no resgate. Com um CDI de exemplo de 14% ao ano, R$&nbsp;10.000 a 100% do CDI por 1 ano chegam a R$&nbsp;11.400,00 brutos e <strong>R$&nbsp;11.155,00 líquidos</strong>, depois de R$&nbsp;245,00 de IR (17,5%). Numa LCI ou LCA com a mesma taxa não há IR, e o líquido é o bruto. </p></div><figure class="cdb-degraus" aria-live="polite">
+  <figcaption><span class="ad-mono">A tabela do IR, com o prazo da conta de cima</span><span id="dg-t"><b>365 dias</b>: 17,5% do rendimento</span></figcaption>
+  <div class="cdb-escada" aria-hidden="true"><div style="--h: 100%" data-f="0"><span>22,5%</span></div><div style="--h: 88%" data-f="1"><span>20%</span></div><div style="--h: 76%" data-f="2"><span>17,5%</span></div><div style="--h: 64%" data-f="3"><span>15%</span></div></div>
+  <div class="cdb-rotulos" aria-hidden="true"><span>Até 180 dias</span><span>181 a 360</span><span>361 a 720</span><span>Acima de 720</span></div>
+</figure><details class="ad-san" open><summary><h2 class="ad-serifa">Tabela do imposto de renda do CDB por prazo</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>A alíquota cai com o tempo e incide só sobre o rendimento (Lei 11.033/2004). O prazo conta em dias corridos, da aplicação ao resgate.</p><div class="ad-tab"><table><thead><tr><th>Prazo da aplicação</th><th class="num">Alíquota do IR</th><th class="num">Exemplo: R$&nbsp;10.000 a 100% do CDI de 14%</th></tr></thead><tbody><tr><th>Até 180 dias</th><td class="num">22,5%</td><td class="num">180 dias: R$&nbsp;150,19 de IR</td></tr><tr><th>De 181 a 360 dias</th><td class="num">20%</td><td class="num">360 dias: R$&nbsp;275,91 de IR</td></tr><tr><th>De 361 a 720 dias</th><td class="num">17,5%</td><td class="num">720 dias: R$&nbsp;516,15 de IR</td></tr><tr><th>Acima de 720 dias</th><td class="num">15%</td><td class="num">721 dias: R$&nbsp;443,11 de IR</td></tr></tbody></table></div></div></div></details><details class="ad-san ad-san--h3"><summary><h3 class="ad-san-h">IOF nos primeiros 30 dias</h3></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>No resgate antes de 30 dias, o IOF leva uma parte do rendimento pela tabela do anexo do Decreto 6.306/2007. O IR incide sobre o que sobra (Lei 8.981/1995, art. 65, § 1º). No 30º dia o IOF é zero.</p><ul><li>Dia 1: 96% · Dia 2: 93% · Dia 3: 90% · Dia 4: 86% · Dia 5: 83% · Dia 6: 80% · Dia 7: 76% · Dia 8: 73% · Dia 9: 70% · Dia 10: 66%</li><li>Dia 11: 63% · Dia 12: 60% · Dia 13: 56% · Dia 14: 53% · Dia 15: 50% · Dia 16: 46% · Dia 17: 43% · Dia 18: 40% · Dia 19: 36% · Dia 20: 33%</li><li>Dia 21: 30% · Dia 22: 26% · Dia 23: 23% · Dia 24: 20% · Dia 25: 16% · Dia 26: 13% · Dia 27: 10% · Dia 28: 6% · Dia 29: 3% · Dia 30: 0%</li></ul></div></div></details><details class="ad-san"><summary><h2 class="ad-serifa">CDB ou LCI: como comparar</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Compare o líquido, no prazo em que você vai ficar. A conta da equivalência mostra a taxa que o outro título precisa para empatar.</p><div class="ad-form"><p class="ad-form-f ad-serifa">Taxa do CDB = Taxa da LCI ÷ (1 − Alíquota do IR)</p><p class="ad-form-t"><b>Taxa do CDB</b> <span>=</span> a taxa que o CDB precisa para dar o mesmo líquido</p><p class="ad-form-t"><b>Taxa da LCI</b> <span>=</span> a taxa da LCI ou LCA, isenta de IR</p><p class="ad-form-t"><b>Alíquota do IR</b> <span>=</span> 22,5%, 20%, 17,5% ou 15%, pelo prazo</p></div><p> Em 1 ano, o IR do CDB é de 17,5%, e o divisor é 0,825. Uma LCI que rende 8,25% no período empata com um CDB que rende 10% (8,25 ÷ 0,825). Em % do CDI a regra é uma aproximação, porque o percentual incide sobre o CDI de cada dia útil: com um CDI de exemplo de 14%, um CDB de 100% do CDI em 365 dias empata com uma LCI de 83,42% do CDI. A tabela abaixo faz a conta exata para quatro taxas de LCI e quatro prazos. </p><div class="ad-tab"><table><thead><tr><th>LCI ou LCA a</th><th class="num">180 dias</th><th class="num">360 dias</th><th class="num">720 dias</th><th class="num">1.080 dias</th></tr></thead><tbody><tr><th>85% do CDI</th><td class="num">108,83%</td><td class="num">104,87%</td><td class="num">100,86%</td><td class="num">97,48%</td></tr><tr><th>90% do CDI</th><td class="num">115,19%</td><td class="num">110,96%</td><td class="num">106,67%</td><td class="num">103,07%</td></tr><tr><th>95% do CDI</th><td class="num">121,53%</td><td class="num">117,04%</td><td class="num">112,47%</td><td class="num">108,66%</td></tr><tr><th>100% do CDI</th><td class="num">127,87%</td><td class="num">123,11%</td><td class="num">118,26%</td><td class="num">114,23%</td></tr></tbody></table></div></div></div></details><details class="ad-san"><summary><h2 class="ad-serifa">Quanto rende R$&nbsp;1.000, R$&nbsp;10.000 e R$&nbsp;100.000 em CDB</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Valor líquido de IR num CDB de 100% do CDI, com um CDI de exemplo de 14% ao ano. Para o CDI de hoje e a sua taxa, use a calculadora.</p><div class="ad-tab"><table><thead><tr><th>Valor aplicado</th><th class="num">6 meses</th><th class="num">1 ano</th><th class="num">2 anos</th></tr></thead><tbody><tr><th>R$&nbsp;1.000</th><td class="num">R$&nbsp;1.054,32</td><td class="num">R$&nbsp;1.115,50</td><td class="num">R$&nbsp;1.254,66</td></tr><tr><th>R$&nbsp;10.000</th><td class="num">R$&nbsp;10.543,20</td><td class="num">R$&nbsp;11.155,00</td><td class="num">R$&nbsp;12.546,60</td></tr><tr><th>R$&nbsp;100.000</th><td class="num">R$&nbsp;105.431,96</td><td class="num">R$&nbsp;111.550,00</td><td class="num">R$&nbsp;125.466,00</td></tr></tbody></table></div></div></div></details><details class="ad-san"><summary><h2 class="ad-serifa">CDB, LCI, LCA e poupança</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>As diferenças que mudam a conta: imposto, liquidez e garantia. Rendimento é taxa, prazo e emissor de cada oferta.</p><div class="ad-tab"><table><thead><tr><th>O que muda</th><th>CDB</th><th>LCI e LCA</th><th>Poupança</th></tr></thead><tbody><tr><th>Imposto de renda</th><td>Retido na fonte, tabela regressiva de 22,5% a 15%</td><td>Isentas para pessoa física</td><td>Isenta para pessoa física</td></tr><tr><th>IOF</th><td>No resgate nos primeiros 30 dias</td><td>Não entra nesta conta</td><td>Não entra nesta conta</td></tr><tr><th>Liquidez</th><td>Depende do papel: há CDB com liquidez diária, com carência ou só no vencimento</td><td>Prazo mínimo definido em regulação</td><td>Rende no aniversário mensal do depósito</td></tr><tr><th>Garantia do FGC</th><td>Sim, até o limite vigente por CPF e por instituição</td><td>Sim, até o limite vigente por CPF e por instituição</td><td>Sim, até o limite vigente por CPF e por instituição</td></tr><tr><th>Remuneração</th><td>% do CDI, prefixada ou IPCA +</td><td>% do CDI, prefixada ou IPCA +</td><td>Regra da lei: Selic meta e TR</td></tr></tbody></table></div><p> O limite do FGC vale por conglomerado, não por título: três CDBs do mesmo banco não triplicam a garantia. O que passa do limite num mesmo emissor deixa de ter a proteção. O guia de <a class="nw" href="/guias/cdb-lci-lca">CDB, LCI e LCA</a> explica o FGC, a liquidez e o roteiro para comparar duas ofertas. Para a renda fixa pública, veja os títulos do <a class="nw" href="/tesouro">Tesouro Direto</a>. </p></div></div></details></div>
+  </div>
+</section>
+<section class="ad-cap ad-cap--painel ad-borda" id="cap-duvidas">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Tirar dúvidas</p>
+    <div class="ad-col"><h2 class="ad-serifa ad-h2">Perguntas sobre CDB, LCI e LCA</h2><div class="ad-faq-l ad-lista" id="lista-faq"><details name="ad-faq" open><summary><div>Quanto rende R$&nbsp;10.000 em um CDB de 100% do CDI?</div></summary><div class="ad-faq-r"><p>Depende do CDI e do prazo. Com um CDI de exemplo de 14% ao ano, por 365 dias, o bruto é R$&nbsp;11.400,00. O IR de 17,5% leva R$&nbsp;245,00 do rendimento, e o líquido fica em R$&nbsp;11.155,00. Com o CDI de hoje, use a calculadora acima. É simulação, não promessa de rendimento.</p></div></details><details name="ad-faq"><summary><div>CDB ou LCI: qual rende mais?</div></summary><div class="ad-faq-r"><p>Não há resposta fixa. A LCI e a LCA são isentas de IR para pessoa física, o CDB não, e os emissores costumam pagar taxa menor nas letras. Compare o líquido no prazo em que você vai ficar. Em 365 dias, com o IR de 17,5%, um CDB de 100% do CDI empata com uma LCI de cerca de 83,4% do CDI, no CDI de exemplo de 14%.</p></div></details><details name="ad-faq"><summary><div>Como calcular a equivalência entre LCI e CDB?</div></summary><div class="ad-faq-r"><p>Divida a taxa da LCI pela parte que o IR deixa: taxa do CDB = taxa da LCI ÷ (1 − alíquota do IR). Com o IR de 17,5%, divida por 0,825. A regra é exata para o rendimento do período; em % do CDI ela é uma aproximação, porque o percentual incide sobre o CDI de cada dia útil. A calculadora faz a conta exata.</p></div></details><details name="ad-faq"><summary><div>Qual o imposto de renda do CDB?</div></summary><div class="ad-faq-r"><p>O IR incide só sobre o rendimento, retido na fonte, pela tabela regressiva da Lei 11.033/2004: 22,5% até 180 dias, 20% de 181 a 360 dias, 17,5% de 361 a 720 dias e 15% acima de 720 dias. O prazo conta da aplicação ao resgate, em dias corridos. Regra tributária muda por lei: confira a vigente antes de aplicar.</p></div></details><details name="ad-faq"><summary><div>O CDB tem IOF?</div></summary><div class="ad-faq-r"><p>Só no resgate feito nos primeiros 30 dias. O IOF segue a tabela do Decreto 6.306/2007: 96% do rendimento no 1º dia, caindo até zero no 30º. O IR incide sobre o rendimento que sobra depois do IOF.</p></div></details><details name="ad-faq"><summary><div>LCI e LCA pagam imposto de renda?</div></summary><div class="ad-faq-r"><p>São isentas de IR para pessoa física. Mesmo isentas, entram na declaração anual. A isenção é um dos motivos de a taxa delas costumar ser menor que a de um CDB do mesmo prazo.</p></div></details><details name="ad-faq"><summary><div>A poupança rende mais que o CDB?</div></summary><div class="ad-faq-r"><p>Depende das taxas e do prazo. A poupança é isenta de IR para pessoa física e, com a Selic meta acima de 8,5% ao ano, paga 0,5% ao mês mais a TR. Só rende no aniversário mensal. Com a TR em zero, R$&nbsp;10.000 por 12 meses chegam a R$&nbsp;10.616,78; a tabela da calculadora põe os três lado a lado com as suas taxas.</p></div></details></div></div>
+  </div>
+</section>
+<section class="ad-cen" aria-labelledby="cen-titulo">
+  <div class="ad-cen-quadro ad-painel--noite">
+    <canvas class="ad-cen-leque" id="cen-leque" aria-hidden="true"></canvas>
+    <span class="ad-grao"></span>
+    <div class="ad-cen-texto">
+      <p class="ad-mono ad-cen-rotulo">A sua carteira</p>
+      <h2 class="ad-serifa" id="cen-titulo">Quer ver os seus investimentos num lugar só?</h2>
+      <p class="ad-cen-dek">Com uma conta na Aportou, você guarda as suas contas e acompanha a carteira com os seus números de verdade: CDB, LCI, Tesouro e ações num lugar só.</p>
+      <a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=cdb">Conectar minha carteira</a><a class="ad-cen-link" href="/calculadoras">Ver mais calculadoras</a>
+    </div>
+    <p class="ad-mono ad-cen-topo" aria-hidden="true">Daqui a 5 anos</p>
+    <p class="ad-mono ad-cen-pe">2.000 cenários possíveis · ilustração do método</p>
+  </div>
+</section>
+<section class="ad-cap ad-borda" id="cap-alem">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Ir além</p>
+    <div class="ad-col"><h2 class="ad-serifa ad-h2">Continue a leitura</h2><ul class="ad-fios ad-fios--h3"><li><a href="/guias/cdb-lci-lca"><div><h3>Guia de CDB, LCI e LCA</h3><p>Pós, pré e IPCA +, o FGC, a liquidez e como comparar duas ofertas.</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/tesouro"><div><h3>Tesouro Direto</h3><p>Os títulos públicos e as taxas de hoje, por indexador e vencimento.</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/juros-compostos"><div><h3>Calculadora de juros compostos</h3><p>Quanto um valor vira com aportes mensais ao longo dos anos.</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/cdi"><div><h3>Calculadora de CDI</h3><p>Quanto rende o seu dinheiro no CDI com aporte todo mês, já com o IR.</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul><div class="ad-fonte"><p>IR: <a class="nw" href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033compilado.htm" target="_blank" rel="noopener nofollow">Lei 11.033/2004</a>, art. 1º. IOF: <a class="nw" href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener nofollow">Decreto 6.306/2007</a>, anexo. Base do IR sem o IOF e poupança isenta: <a class="nw" href="https://www.planalto.gov.br/ccivil_03/leis/l8981.htm" target="_blank" rel="noopener nofollow">Lei 8.981/1995</a>, arts. 65 e 68. Poupança: <a class="nw" href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12703.htm" target="_blank" rel="noopener nofollow">Lei 12.703/2012</a>.CDI, Selic meta e TR: SGS do <a class="nw" href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a> (séries 4389, 432 e 195). Prazo em dias corridos sobre 365; o % do CDI sobre o CDI por dia útil, base 252. Simulação educativa, não recomendação.</p><p>Atualizado em <time datetime="2026-12-10">10/12/2026</time></p></div></div>
+  </div>
+</section>
+</main>
+<section class="ad-fecho">
+  <div class="ad-quadro">
+    <canvas class="ad-ceu" data-hora="1"></canvas><span class="ad-grao"></span>
+    <div class="ad-fecho-txt"><p class="ad-serifa ad-fecho-t">Durma sabendo como a sua carteira está</p><p>Junte os seus bancos e veja todos os seus investimentos num lugar só. A Aportou avisa quando algo muda.</p><a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=cdb">Conectar minha carteira</a><a class="ad-fecho-link" href="/calculadoras">Ver mais calculadoras</a></div>
+    <svg class="ad-fecho-logo" viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path class="ad-fecho-band" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg>
+  </div>
+</section>
+
+<script>
+// ——— a base das páginas: céu, faixas, serra, leque dos 2.000, listas, botões. Copiada da calculadora de
+// preço teto da identidade (assets/calculadora), juntando os blocos e deixando a serra genérica ———
+const AD = (() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const trava = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const suave = (p) => 1 - Math.pow(1 - p, 3);
+
+  // ——— números no formato brasileiro ———
+  const nf = (v, min = 0, max = min) => (Number.isFinite(v) ? v : 0).toLocaleString('pt-BR', { minimumFractionDigits: min, maximumFractionDigits: max });
+  const reais = (v) => 'R$\u00a0' + nf(Math.round(v));
+  const centavos = (v) => 'R$\u00a0' + nf(Math.round(v * 100) / 100, 2);
+  const pct = (fr, c = 2) => nf(fr * 100, c) + '%';
+  const curto = (v) => { const a = Math.abs(v); if (a >= 1e6) return 'R$\u00a0' + nf(v / 1e6, 0, 2) + '\u00a0mi'; if (a >= 1e4) return 'R$\u00a0' + nf(v / 1e3, 0, 1) + '\u00a0mil'; return reais(v); };
+  // "13,65" ou "13.65" ou "10.000" (milhar) → número; vazio ou lixo → NaN
+  const ler = (texto, milhar = false) => { let s = String(texto ?? '').trim().replace(/\s|R\$|%/g, ''); if (!s) return NaN; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if (milhar) s = s.replace(/\./g, ''); return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : NaN; };
+
+  // ——— o número grande gira até o novo valor ———
+  const giros = new WeakMap();
+  function girar(el, alvo, fmt) {
+    const antes = giros.get(el); if (antes) cancelAnimationFrame(antes.raf);
+    const de = antes ? antes.v : NaN, t0 = performance.now();
+    if (reduz || !Number.isFinite(de) || !Number.isFinite(alvo)) { el.textContent = fmt(alvo); giros.set(el, { v: alvo, raf: 0 }); return; }
+    const st = { v: de, raf: 0 }; giros.set(el, st);
+    const passo = (agora) => { const p = trava((agora - t0) / 450); st.v = de + (alvo - de) * suave(p); el.textContent = fmt(st.v); if (p < 1) st.raf = requestAnimationFrame(passo); else { st.v = alvo; el.textContent = fmt(alvo); } };
+    st.raf = requestAnimationFrame(passo);
+  }
+
+  // ——— a serra: a conta da página vira o contorno no horizonte, na frente do sol; o fio de luz é a referência.
+  // cfg = { pts: [valores], fio: número (fio reto) ou [valores] (fio que anda), etqA: texto (na ponta da serra),
+  //         etqB: texto (na ponta do fio), aria, marco: índice do ponto de luz (padrão: o último) } ———
+  const serra = { tela: null, g: null, W: 0, H: 0, cfg: null, p: 1, t0: 0 };
+  function medirSerra() { const t = serra.tela; if (!t) return; const d = Math.min(2, devicePixelRatio || 1); serra.W = t.offsetWidth; serra.H = t.offsetHeight; t.width = serra.W * d; t.height = serra.H * d; serra.g.setTransform(d, 0, 0, d, 0, 0); }
+  // a abertura própria de cada página: recebe a mesma conta que a serra recebia e desenha a sua cena
+  let gancho = null, ultimo = null
+  const abertura = (fn) => { gancho = fn }
+  function desenharSerra(cfg, entrada) {
+    if (gancho) { if (cfg) ultimo = cfg; if (ultimo) gancho(ultimo, !!(cfg && entrada)); return }
+    if (!serra.tela) { serra.tela = $('#pt-linha'); if (!serra.tela) return; serra.g = serra.tela.getContext('2d'); }
+    if (cfg) { serra.cfg = cfg; if (entrada) { serra.p = reduz ? 1 : 0; serra.t0 = performance.now(); } }
+    const c = serra.cfg; if (!c) return;
+    if (!serra.W) medirSerra(); const { W, H, g } = serra; if (!W) return;
+    const pts = c.pts, n = pts.length - 1, fio = Array.isArray(c.fio) ? c.fio : c.fio != null ? pts.map(() => c.fio) : null;
+    const estreito = serra.tela.offsetWidth < 620, tA = (estreito && c.etqAc) || c.etqA || '', tB = (estreito && c.etqBc) || c.etqB || '';
+    const ea0 = $('#pt-etq-a'), eb0 = $('#pt-etq-b'); if (ea0) ea0.textContent = tA; if (eb0) eb0.textContent = tB;
+    const larg = Math.max(ea0?.offsetWidth || 0, eb0?.offsetWidth || 0);
+    const fino = W < 620, xEt0 = W - 12 - larg, xf = fino ? xEt0 - 22 : Math.min(W * .8, W - larg - 34), topo = H * .5, pe = H * (fino ? .3 : .26), chao = H * (fino ? .86 : .9);
+    let lo = Math.min(...pts), hi = Math.max(...pts); if (fio) { lo = Math.min(lo, ...fio); hi = Math.max(hi, ...fio); }
+    if (c.zero) lo = Math.min(lo, 0);
+    if (hi - lo < 1e-9) { hi += 1; lo -= 1; }
+    const X = (i) => i / n * xf, Y = (v) => topo + (1 - (v - lo) / (hi - lo)) * (H - topo - pe);
+    const ate = Math.max(1, Math.round(suave(serra.p) * n)), marco = Math.min(ate, c.marco ?? n);
+    g.clearRect(0, 0, W, H);
+    // o fio de luz pontilhado: reto atravessa a tela; o que anda vai até a ponta da serra
+    if (fio) {
+      g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1; g.setLineDash([2, 6]); g.beginPath();
+      if (!Array.isArray(c.fio)) { g.moveTo(0, Y(c.fio)); g.lineTo(W, Y(c.fio)); }
+      else { g.moveTo(X(0), Y(fio[0])); for (let i = 1; i <= ate; i++) g.lineTo(X(i), Y(fio[i])); }
+      g.stroke(); g.setLineDash([]);
+    }
+    // a serra: o contorno é a conta; o corpo é sombra azul que se desfaz na água
+    const contorno = () => { g.beginPath(); g.moveTo(X(0), Y(pts[0])); for (let i = 1; i <= ate; i++) g.lineTo(X(i), Y(pts[i])); };
+    contorno(); g.lineTo(X(ate), chao); g.lineTo(0, chao); g.closePath();
+    const corpo = g.createLinearGradient(0, topo, 0, chao); corpo.addColorStop(0, 'rgba(9,16,58,.82)'); corpo.addColorStop(.45, 'rgba(9,16,58,.5)'); corpo.addColorStop(1, 'rgba(9,16,58,0)'); g.fillStyle = corpo; g.fill();
+    // o corpo se desfaz antes da ponta, para não acabar num corte reto
+    g.save(); g.globalCompositeOperation = 'destination-out'; const some = g.createLinearGradient(X(ate) - W * .16, 0, X(ate), 0); some.addColorStop(0, 'rgba(0,0,0,0)'); some.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = some; g.fillRect(X(ate) - W * .16, 0, W * .16 + 2, H); g.restore();
+    contorno(); g.strokeStyle = 'rgba(255,255,255,.72)'; g.lineWidth = 1.2; g.lineJoin = 'round'; g.stroke();
+    const xm = X(marco), ym = Y(pts[marco]);
+    // a distância entre a serra e o fio, na ponta: é o que a conta responde
+    if (fio && ate === n) { const yf = Y(fio[marco]); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(xm, ym); g.lineTo(xm, yf); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(xm, yf, 3, 0, 6.3); g.fill(); }
+    g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.arc(xm, ym, 8, 0, 6.3); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(xm, ym, 3.5, 0, 6.3); g.fill();
+    // as etiquetas, em HTML para a letra sair nítida; se encostarem, afastam
+    const ea = $('#pt-etq-a'), eb = $('#pt-etq-b');
+    let ya = ym, yb = fio ? Y(fio[marco]) : -99;
+    if (fio && tB && Math.abs(ya - yb) < 26) { const meio = (ya + yb) / 2, s = ya <= yb ? -1 : 1; ya = meio + s * 13; yb = meio - s * 13; }
+    const xEt = fino ? xEt0 : Math.min(xm + 14, xEt0);
+    if (ea) { ea.hidden = !tA; ea.textContent = tA; ea.style.top = `${ya}px`; ea.style.left = `${xEt}px`; }
+    if (eb) { eb.hidden = !(fio && tB); eb.textContent = tB; eb.style.top = `${yb}px`; eb.style.left = `${xEt}px`; }
+    const graf = $('#pt-graf'); if (graf && c.aria) graf.setAttribute('aria-label', c.aria);
+    if (serra.p < 1) setTimeout(() => { serra.p = trava((performance.now() - serra.t0) / 1100); desenharSerra(); }, 16);
+  }
+
+  // ——— o céu (o sombreador da página de referência) ———
+  const FRAG = `precision highp float; uniform vec2 r; uniform float t; uniform float m;
+  float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float ru(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+  float fbm(vec2 p){ float a = .5, s = 0.; for(int i=0;i<5;i++){ s += a*ru(p); p = p*2.03 + 11.7; a *= .5; } return s; }
+  void main(){ vec2 uv = gl_FragCoord.xy / r; float asp = r.x / r.y; float hz = .43; vec2 sol = vec2(.5, hz + .03);
+    vec3 alto = mix(vec3(.035,.075,.27), vec3(.07,.05,.19), m), meio = mix(vec3(.16,.33,.80), vec3(.46,.24,.44), m), luz = mix(vec3(1.,.80,.62), vec3(1.,.60,.40), m);
+    vec3 c;
+    if(uv.y > hz){ float y = (uv.y - hz) / (1. - hz);
+      c = mix(luz, meio, smoothstep(0., .34, y)); c = mix(c, alto, smoothstep(.26, 1., y));
+      float nu = fbm(vec2(uv.x * asp * 1.6 + t * .012, y * 5. + 3.)); c += luz * .22 * smoothstep(.5, .85, nu) * (1. - y) * (1. - y);
+      float d = distance(vec2(uv.x * asp, uv.y), vec2(sol.x * asp, sol.y)); c += luz * exp(-d * 7.) * .75; c = mix(c, vec3(1., .97, .92), smoothstep(.02, .014, d));
+    } else { float y = (hz - uv.y) / hz; float fundo = 1. / (y + .035);
+      float on = fbm(vec2((uv.x - .5) * asp * fundo * .9, fundo * 1.6 + t * .22));
+      c = mix(luz * .82, meio * .62, smoothstep(0., .42, y)); c = mix(c, alto * .7, smoothstep(.3, 1., y));
+      float dx = (uv.x - sol.x) * asp + (on - .5) * .09 * (y + .08); float rastro = exp(-dx * dx / (.0006 + y * y * .05));
+      c += luz * rastro * (.25 + .75 * smoothstep(.42, .78, on)) * (1. - y * .55); c += (on - .5) * .05 * (1. - y);
+      c = mix(c, luz, smoothstep(.012, 0., y) * .5);
+    }
+    vec2 q = uv - .5; c *= 1. - dot(q, q) * .55; gl_FragColor = vec4(c, 1.); }`;
+  const ceus = [];
+  function ligarCeu(tela) {
+    const gl = tela.getContext('webgl', { antialias: false, alpha: false }); if (!gl) return;
+    const sh = (tipo, src) => { const s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { tela.style.display = 'none'; return; }
+    gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    const c = { tela, gl, r: gl.getUniformLocation(pr, 'r'), t: gl.getUniformLocation(pr, 't'), m: gl.getUniformLocation(pr, 'm'), hora: +tela.dataset.hora, vivo: false };
+    c.mede = () => { const b = tela.getBoundingClientRect(), d = Math.min(1.5, devicePixelRatio || 1); tela.width = Math.max(2, b.width * d); tela.height = Math.max(2, b.height * d); gl.viewport(0, 0, tela.width, tela.height); };
+    c.pinta = (s) => { gl.uniform2f(c.r, tela.width, tela.height); gl.uniform1f(c.t, s); gl.uniform1f(c.m, c.hora); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+    c.mede(); c.pinta(8); ceus.push(c);
+    new IntersectionObserver((es) => { c.vivo = es[0].isIntersecting; }).observe(tela);
+  }
+
+  // ——— a bandeira de faixas atrás do cartão (da página de referência) ———
+  const BAND = (() => {
+    const c = document.createElement('canvas').getContext('2d'), forma = new Path2D('M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z'), N = 200, topo = new Float32Array(N + 1), base = new Float32Array(N + 1);
+    for (let i = 0; i <= N; i++) { const x = 408.2 + i / N * 65.4; let a = -1, b = -1; for (let y = -8; y <= 44; y += .2) if (c.isPointInPath(forma, x, y)) { if (a < 0) a = y; b = y; } topo[i] = a < 0 ? 2 : (a + 8) / 52; base[i] = a < 0 ? 2 : (b + 8) / 52; }
+    return { N, topo, base };
+  })();
+  let faixas = [];
+  function medirFaixas() { for (const f of faixas) { const d = Math.min(2, devicePixelRatio || 1); f.W = f.tela.offsetWidth; f.H = f.tela.offsetHeight; f.tela.width = f.W * d; f.tela.height = f.H * d; f.g.setTransform(d, 0, 0, d, 0, 0); } }
+  function camada(f, s, o) {
+    const { g, W, H } = f, fw = W * o.larg, fh = H * o.alt, fx = (W - fw) * o.px, fy = (H - fh) * o.py, luz = ((s * .09 + o.atraso) % 1.5) - .25;
+    for (let x = (fx % o.passo + o.passo) % o.passo - o.passo; x < W; x += o.passo) {
+      const u = (x - fx) / fw; if (u < 0 || u > 1) continue; const i = Math.round(u * BAND.N), t = BAND.topo[i]; if (t > 1) continue;
+      const onda = (Math.sin(u * 5.2 - s * 1.1 + f.fase + o.atraso * 6) * .05 + Math.sin(u * 11 - s * 2 + f.fase) * .016) * H * (.1 + u * 1.2);
+      const y1 = fy + t * fh + onda, y2 = fy + BAND.base[i] * fh + onda * 1.2, brilho = Math.exp(-Math.pow(u - luz, 2) / .008);
+      const cor = g.createLinearGradient(0, y1, 0, y2); cor.addColorStop(0, `rgba(${14 + 23 * brilho | 0},${13 + 86 * brilho | 0},${11 + 224 * brilho | 0},${(.13 + .34 * brilho) * o.forca})`); cor.addColorStop(1, `rgba(14,13,11,${.035 * o.forca})`);
+      g.fillStyle = cor; g.fillRect(x, y1, o.barra, Math.max(0, y2 - y1));
+    }
+  }
+  function pintarFaixas(s, forcar) { for (const f of faixas) { if (!f.vivo && !forcar) continue; f.g.clearRect(0, 0, f.W, f.H); camada(f, s, { larg: .9, alt: 1.05, px: -.9, py: 1.9, passo: 11, barra: 3, forca: .45, atraso: .45 }); camada(f, s, { larg: 1.04, alt: 1.12, px: .5, py: .3, passo: 17, barra: 5, forca: 1, atraso: 0 }); } }
+
+  // ——— os 2.000: o leque que se abre de um ponto de luz, ao chegar ———
+  function leque(lq, parado) {
+    const d = Math.min(2, devicePixelRatio || 1), W = lq.offsetWidth, H = lq.offsetHeight; if (!W) return;
+    lq.width = W * d; lq.height = H * d; const c = lq.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
+    let s = 20261211; const acaso = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296, normal = () => (acaso() + acaso() + acaso() + acaso() - 2) * 1.2;
+    const fino = W < 700, x0 = fino ? 22 : W * .44, y0 = fino ? 110 : H * .44, alt = fino ? 190 : H, n = 64, larg = W - x0, caminhos = [];
+    for (let k = 0; k < 420; k++) { const ys = new Float32Array(n + 1); let y = y0; ys[0] = y0; for (let i = 1; i <= n; i++) { y += normal() * alt * .024 - alt * .0018; ys[i] = y; } ys.f = .55 + acaso() * .45; caminhos.push(ys); }
+    const x = (i) => x0 + i / n * larg, t0 = performance.now();
+    const pintar = (p) => {
+      c.clearRect(0, 0, W, H); c.globalCompositeOperation = 'lighter'; c.lineWidth = .8;
+      for (const ys of caminhos) { const ate = Math.round(trava(p / ys.f) * n); if (!ate) continue; c.strokeStyle = 'rgba(120,165,255,.085)'; c.beginPath(); c.moveTo(x0, y0); for (let i = 1; i <= ate; i++) c.lineTo(x(i), ys[i]); c.stroke(); }
+      c.globalCompositeOperation = 'source-over'; const ate = Math.round(trava(p / .8) * n);
+      c.shadowColor = 'rgba(160,195,255,.95)'; c.shadowBlur = 14; c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x0, y0);
+      for (let i = 1; i <= ate; i++) c.lineTo(x(i), y0 - i * alt * .0018 + Math.sin(i * .2) * 3); c.stroke(); c.shadowBlur = 0;
+      const luz = c.createRadialGradient(x0, y0, 0, x0, y0, 70); luz.addColorStop(0, 'rgba(255,255,255,.95)'); luz.addColorStop(.12, 'rgba(160,195,255,.5)'); luz.addColorStop(1, 'rgba(60,110,255,0)'); c.fillStyle = luz; c.beginPath(); c.arc(x0, y0, 70, 0, 6.3); c.fill();
+    };
+    if (reduz || parado) return pintar(1);
+    const passo = () => { const p = trava((performance.now() - t0) / 2200); pintar(suave(p)); if (p < 1) setTimeout(passo, 16); };
+    passo();
+  }
+
+  // ——— a serrinha: a curva de uma conta em miniatura (SVG 132×30), com o fio opcional ———
+  function serrinha(vals, fio) {
+    const NS = 'http://www.w3.org/2000/svg';
+    if (!document.getElementById('ad-serrinha-g')) { const defs = document.createElementNS(NS, 'svg'); defs.setAttribute('width', 0); defs.setAttribute('height', 0); defs.style.position = 'absolute'; defs.setAttribute('aria-hidden', 'true'); defs.innerHTML = '<defs><linearGradient id="ad-serrinha-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(14,13,11,.1)"/><stop offset="1" stop-color="rgba(14,13,11,0)"/></linearGradient></defs>'; document.body.appendChild(defs); }
+    const todos = fio ? vals.concat(fio) : vals, lo = Math.min(...todos), hi = Math.max(...todos), n = vals.length - 1;
+    const p = (arr) => 'M' + arr.map((v, i) => `${(i / n * 132).toFixed(1)} ${(27 - (v - lo) / (hi - lo || 1) * 24).toFixed(1)}`).join(' L');
+    const d = p(vals), svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'ad-serrinha'); svg.setAttribute('viewBox', '0 0 132 30'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = `<path d="${d} L132 30 L0 30 Z"/><path d="${d}"/>${fio ? `<path class="ad-serrinha-fio" d="${p(fio)}"/>` : ''}`;
+    return svg;
+  }
+
+  // ——— listas grandes: oito à vista e o "ver todas" (sem script, tudo aparece) ———
+  function verMais() {
+    $$('.ad-ver[data-lista]').forEach((b) => { const l = document.getElementById(b.dataset.lista); if (!l) return; l.classList.add('ad-curta'); b.hidden = false; b.setAttribute('aria-expanded', 'false');
+      b.addEventListener('click', () => { const curta = l.classList.toggle('ad-curta'); b.textContent = curta ? b.dataset.mais : b.dataset.menos; b.setAttribute('aria-expanded', String(!curta)); }); });
+  }
+
+  // ——— o brilho que segue o mouse dentro dos botões ———
+  function brilho() { document.addEventListener('pointermove', (e) => { const b = e.target.closest && e.target.closest('.ad-bt'); if (!b) return; const r = b.getBoundingClientRect(); b.style.setProperty('--mx', `${e.clientX - r.left}px`); b.style.setProperty('--my', `${e.clientY - r.top}px`); }, { passive: true }); }
+
+  // ——— a escolha da pílula: botões com aria-pressed num grupo ———
+  function grupo(sel, aoEscolher) {
+    const bs = $$(sel); bs.forEach((b) => b.addEventListener('click', () => { bs.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); aoEscolher(b.dataset.v, b); }));
+    return (v) => bs.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === String(v))));
+  }
+
+  function iniciar() {
+    $$('.ad-ceu').forEach(ligarCeu);
+    faixas = $$('.ad-faixas').map((tela) => ({ tela, g: tela.getContext('2d'), vivo: false, fase: Math.random() * 6 }));
+    faixas.forEach((f) => new IntersectionObserver((es) => { f.vivo = es[0].isIntersecting; }).observe(f.tela));
+    medirFaixas(); pintarFaixas(4, true);
+    const lq = $('#cen-leque'), L = { feito: false };
+    if (lq) new IntersectionObserver((es, o) => { if (es[0].isIntersecting && !L.feito) { L.feito = true; o.disconnect(); leque(lq); } }, { threshold: .3 }).observe(lq);
+    verMais(); brilho();
+    // o que se mexe: as faixas e o céu, só enquanto estão na tela; pelo relógio, para não parar em segundo plano
+    const t0 = performance.now();
+    const quadro = () => { const s = (performance.now() - t0) / 1000; pintarFaixas(s); for (const c of ceus) if (c.vivo) c.pinta(s); };
+    if (!reduz) { const laco = () => { quadro(); setTimeout(laco, 33); }; laco(); }
+    let espera = 0;
+    addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { medirFaixas(); pintarFaixas((performance.now() - t0) / 1000, true); ceus.forEach((c) => { c.mede(); c.pinta(8); }); medirSerra(); desenharSerra(); if (L.feito) leque(lq, true); }, 120); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { medirSerra(); desenharSerra(); });
+  }
+
+  return { $, $$, trava, reduz, suave, abertura, nf, reais, centavos, pct, curto, ler, girar, desenharSerra, medirSerra, serrinha, grupo, iniciar };
+})();
+
+</script>
+<script>
+// ——— a conta da renda fixa: app/utils/rendaFixa.ts, app/utils/cdi.ts e app/utils/selic.ts do site, só sem os tipos ———
+const RF = (() => {
+  const FAIXAS_IR_RENDA_FIXA = [[180, 0.225], [360, 0.2], [720, 0.175], [Infinity, 0.15]]
+  const TABELA_IOF_REGRESSIVO = [96, 93, 90, 86, 83, 80, 76, 73, 70, 66, 63, 60, 56, 53, 50, 46, 43, 40, 36, 33, 30, 26, 23, 20, 16, 13, 10, 6, 3, 0]
+  const LIMIAR_SELIC_POUPANCA_RF = 8.5
+  function prazoEmDiasRf(qtd, unidade) { if (!Number.isFinite(qtd) || qtd <= 0) return 0; if (unidade === 'dias') return Math.round(qtd); if (unidade === 'meses') return Math.round((qtd * 365) / 12); return Math.round(qtd * 365) }
+  function irRegressivoRf(dias) { for (const [ate, aliq] of FAIXAS_IR_RENDA_FIXA) if (dias <= ate) return aliq; return 0.15 }
+  function iofRegressivoRf(dias) { if (!Number.isFinite(dias) || dias < 1) return 0; if (dias >= 30) return 0; return (TABELA_IOF_REGRESSIVO[Math.floor(dias) - 1] ?? 0) / 100 }
+  function taxaPercentualDoCdiRf(cdiAnual, percentual) { const diario = (1 + cdiAnual / 100) ** (1 / 252) - 1; return ((1 + diario * (percentual / 100)) ** 252 - 1) * 100 }
+  function taxaAnualDoTituloRf(indexador, taxa, premissas) {
+    if (!Number.isFinite(taxa) || taxa < 0) return null
+    if (indexador === 'cdi') { if (!Number.isFinite(premissas.cdiAnual) || premissas.cdiAnual <= -100) return null; return taxaPercentualDoCdiRf(premissas.cdiAnual, taxa) }
+    if (indexador === 'pre') return taxa
+    if (!Number.isFinite(premissas.ipcaAnual) || premissas.ipcaAnual <= -100) return null
+    return ((1 + premissas.ipcaAnual / 100) * (1 + taxa / 100) - 1) * 100
+  }
+  const anualiza = (fatorPeriodo, dias) => fatorPeriodo ** (365 / dias) - 1
+  function simularRendaFixa(e) {
+    if (!Number.isFinite(e.valor) || e.valor <= 0) return null
+    if (!Number.isFinite(e.dias) || e.dias < 1) return null
+    const taxaAnual = taxaAnualDoTituloRf(e.indexador, e.taxa, e.premissas)
+    if (taxaAnual == null || !Number.isFinite(taxaAnual)) return null
+    const bruto = e.valor * (1 + taxaAnual / 100) ** (e.dias / 365)
+    const rendimentoBruto = bruto - e.valor
+    const tributado = e.titulo === 'cdb'
+    const aliquotaIof = tributado ? iofRegressivoRf(e.dias) : 0
+    const iof = rendimentoBruto > 0 ? rendimentoBruto * aliquotaIof : 0
+    const aliquotaIr = tributado ? irRegressivoRf(e.dias) : 0
+    const ir = rendimentoBruto - iof > 0 ? (rendimentoBruto - iof) * aliquotaIr : 0
+    const liquido = bruto - iof - ir
+    return { valor: e.valor, dias: e.dias, titulo: e.titulo, taxaAnual, bruto, rendimentoBruto, aliquotaIof, iof, aliquotaIr, ir, liquido, rendimentoLiquido: liquido - e.valor, rentabilidadeLiquidaPeriodo: liquido / e.valor - 1, rentabilidadeLiquidaAno: anualiza(liquido / e.valor, e.dias) }
+  }
+  function equivalenciaRf(e, para) {
+    const base = simularRendaFixa(e); if (!base) return null; if (para === e.titulo) return e.taxa
+    const alvo = base.liquido, liquidoCom = (t) => simularRendaFixa({ ...e, titulo: para, taxa: t })?.liquido ?? NaN
+    let lo = 0, hi = Math.max(10, e.taxa * 4 + 50)
+    if (!(liquidoCom(lo) <= alvo)) return 0
+    for (let i = 0; i < 40 && liquidoCom(hi) < alvo; i++) hi *= 2
+    if (!(liquidoCom(hi) >= alvo)) return null
+    for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (liquidoCom(mid) < alvo) lo = mid; else hi = mid }
+    return (lo + hi) / 2
+  }
+  function taxaMensalPoupancaRf(selicMetaAnual, trMensal) {
+    if (!Number.isFinite(selicMetaAnual) || selicMetaAnual < 0) return null
+    if (!Number.isFinite(trMensal) || trMensal < 0) return null
+    const adicional = selicMetaAnual > LIMIAR_SELIC_POUPANCA_RF ? 0.005 : (1 + (0.7 * selicMetaAnual) / 100) ** (1 / 12) - 1
+    return ((1 + adicional) * (1 + trMensal / 100) - 1) * 100
+  }
+  const mesesCompletosRf = (dias) => Math.floor((dias * 12) / 365 + 1e-9)
+  function simularPoupancaRf(valor, dias, selicMetaAnual, trMensal) {
+    if (!Number.isFinite(valor) || valor <= 0 || !Number.isFinite(dias) || dias < 1) return null
+    const taxaMensal = taxaMensalPoupancaRf(selicMetaAnual, trMensal); if (taxaMensal == null) return null
+    const meses = mesesCompletosRf(dias), liquido = valor * (1 + taxaMensal / 100) ** meses
+    return { valor, dias, meses, taxaMensal, liquido, rendimentoLiquido: liquido - valor, rentabilidadeLiquidaPeriodo: liquido / valor - 1, rentabilidadeLiquidaAno: anualiza(liquido / valor, dias) }
+  }
+
+  // utils/cdi.ts
+  const MESES_MAX_CDI = 600
+  const diaDoAporteCdi = (k) => Math.round((k * 365) / 12)
+  function taxasDoPercentualCdi(cdiAnual, percentual) { if (!Number.isFinite(cdiAnual) || cdiAnual <= -100 || !Number.isFinite(percentual) || percentual < 0) return null; const anual = taxaPercentualDoCdiRf(cdiAnual, percentual); return { anual, mensal: ((1 + anual / 100) ** (1 / 12) - 1) * 100 } }
+  function simularCdi(e) {
+    const inicial = Number.isFinite(e.inicial) && e.inicial > 0 ? e.inicial : 0, mensal = Number.isFinite(e.mensal) && e.mensal > 0 ? e.mensal : 0
+    if (!Number.isFinite(e.inicial) || e.inicial < 0 || !Number.isFinite(e.mensal) || e.mensal < 0) return null
+    if (inicial + mensal <= 0) return null
+    if (!Number.isInteger(e.meses) || e.meses < 1 || e.meses > MESES_MAX_CDI) return null
+    const taxas = taxasDoPercentualCdi(e.cdiAnual, e.percentual); if (!taxas) return null
+    const dias = prazoEmDiasRf(e.meses, 'meses'), fatorAno = 1 + taxas.anual / 100, lotes = []
+    if (inicial > 0) lotes.push({ valor: inicial, idade: dias })
+    if (mensal > 0) for (let k = 1; k <= e.meses; k++) lotes.push({ valor: mensal, idade: dias - diaDoAporteCdi(k) })
+    let investido = 0, bruto = 0, iof = 0, ir = 0
+    for (const l of lotes) {
+      const b = l.valor * fatorAno ** (l.idade / 365), rend = b - l.valor
+      const iofLote = !e.isento && rend > 0 ? rend * iofRegressivoRf(l.idade) : 0
+      const irLote = !e.isento && rend - iofLote > 0 ? (rend - iofLote) * irRegressivoRf(l.idade) : 0
+      investido += l.valor; bruto += b; iof += iofLote; ir += irLote
+    }
+    const rendimentoBruto = bruto - investido, liquido = bruto - iof - ir, baseIr = rendimentoBruto - iof
+    return { meses: e.meses, dias, taxaAnual: taxas.anual, taxaMensal: taxas.mensal, investido, bruto, rendimentoBruto, iof, ir, liquido, rendimentoLiquido: liquido - investido, aliquotaMediaIr: baseIr > 0 ? ir / baseIr : 0, aplicacoes: lotes.length }
+  }
+  const marcos = (meses) => { const m = []; if (meses <= 24) for (let k = 1; k <= meses; k++) m.push(k); else { for (let k = 12; k < meses; k += 12) m.push(k); m.push(meses) } return m }
+  function evolucaoCdi(e) { if (!simularCdi(e)) return []; return marcos(e.meses).map((m) => { const c = simularCdi({ ...e, meses: m }); return { mes: m, investido: c.investido, bruto: c.bruto, imposto: c.iof + c.ir, liquido: c.liquido } }) }
+  function mesesPorExtensoCdi(meses) { const a = Math.floor(meses / 12), m = meses % 12; const pa = a === 0 ? '' : a === 1 ? '1 ano' : `${a} anos`, pm = m === 0 ? '' : m === 1 ? '1 mês' : `${m} meses`; return pa && pm ? `${pa} e ${pm}` : pa || pm || '0 meses' }
+
+  // utils/selic.ts
+  const MESES_MAX_SELIC = 600, CUSTODIA_ANUAL_SELIC = 0.002, LIMITE_ISENTO_CUSTODIA_SELIC = 10000
+  function taxasTesouroSelic(selicAnual, adicional) { if (!Number.isFinite(selicAnual) || selicAnual <= -100) return null; if (!Number.isFinite(adicional) || adicional <= -100) return null; const anual = ((1 + selicAnual / 100) * (1 + adicional / 100) - 1) * 100; if (anual <= -100) return null; return { anual, mensal: ((1 + anual / 100) ** (1 / 12) - 1) * 100 } }
+  function simularSelic(e) {
+    if (!Number.isFinite(e.inicial) || e.inicial < 0 || !Number.isFinite(e.mensal) || e.mensal < 0) return null
+    const inicial = e.inicial > 0 ? e.inicial : 0, mensal = e.mensal > 0 ? e.mensal : 0
+    if (inicial + mensal <= 0) return null
+    if (!Number.isInteger(e.meses) || e.meses < 1 || e.meses > MESES_MAX_SELIC) return null
+    const taxas = taxasTesouroSelic(e.selicAnual, e.adicional); if (!taxas) return null
+    const dias = prazoEmDiasRf(e.meses, 'meses'), fatorAno = 1 + taxas.anual / 100, lotes = []
+    if (inicial > 0) lotes.push({ valor: inicial, entra: 0 })
+    if (mensal > 0) for (let k = 1; k <= e.meses; k++) lotes.push({ valor: mensal, entra: diaDoAporteCdi(k) })
+    let investido = 0, bruto = 0, iof = 0, ir = 0
+    for (const l of lotes) {
+      const idade = dias - l.entra, b = l.valor * fatorAno ** (idade / 365), rend = b - l.valor
+      const iofLote = rend > 0 ? rend * iofRegressivoRf(idade) : 0
+      const irLote = rend - iofLote > 0 ? (rend - iofLote) * irRegressivoRf(idade) : 0
+      investido += l.valor; bruto += b; iof += iofLote; ir += irLote
+    }
+    let custodia = 0
+    if (e.custodia) for (let m = 0; m < e.meses; m++) {
+      const ini = diaDoAporteCdi(m), fim = diaDoAporteCdi(m + 1); let saldo = 0
+      for (const l of lotes) if (l.entra <= ini) saldo += l.valor * fatorAno ** ((ini - l.entra) / 365)
+      const excedente = saldo - LIMITE_ISENTO_CUSTODIA_SELIC
+      if (excedente > 0) custodia += excedente * ((1 + CUSTODIA_ANUAL_SELIC) ** ((fim - ini) / 365) - 1)
+    }
+    const rendimentoBruto = bruto - investido, liquido = bruto - iof - ir - custodia, baseIr = rendimentoBruto - iof
+    return { meses: e.meses, dias, taxaAnual: taxas.anual, taxaMensal: taxas.mensal, investido, bruto, rendimentoBruto, iof, ir, custodia, liquido, rendimentoLiquido: liquido - investido, aliquotaMediaIr: baseIr > 0 ? ir / baseIr : 0, aplicacoes: lotes.length }
+  }
+  function poupancaComAportes(inicial, mensal, meses, taxaMensal) {
+    if (!Number.isFinite(inicial) || inicial < 0 || !Number.isFinite(mensal) || mensal < 0) return null
+    if (!Number.isInteger(meses) || meses < 1 || !Number.isFinite(taxaMensal) || taxaMensal < 0) return null
+    if (inicial + mensal <= 0) return null
+    const f = 1 + taxaMensal / 100; let saldo = inicial
+    for (let m = 1; m <= meses; m++) saldo = saldo * f + mensal
+    return saldo
+  }
+  function evolucaoSelic(e) { if (!simularSelic(e)) return []; return marcos(e.meses).map((m) => { const c = simularSelic({ ...e, meses: m }); return { mes: m, investido: c.investido, bruto: c.bruto, descontos: c.iof + c.ir + c.custodia, liquido: c.liquido } }) }
+
+  // formatos de rendaFixa.ts
+  const nf2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  const reaisRf = (v) => `R$\u00a0${nf2.format(Math.round(v * 100) / 100)}`
+  const pctRf = (v, jaEmPct = false, casas = 2) => `${new Intl.NumberFormat('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas }).format(jaEmPct ? v : v * 100)}%`
+
+  return { prazoEmDiasRf, irRegressivoRf, iofRegressivoRf, taxaPercentualDoCdiRf, simularRendaFixa, equivalenciaRf, taxaMensalPoupancaRf, simularPoupancaRf, MESES_MAX_CDI, diaDoAporteCdi, taxasDoPercentualCdi, simularCdi, evolucaoCdi, mesesPorExtensoCdi, MESES_MAX_SELIC, taxasTesouroSelic, simularSelic, poupancaComAportes, evolucaoSelic, reaisRf, pctRf }
+})();
+
+(() => {
+  const { $, $$, nf, ler } = AD
+
+  // ——— a abertura: a linha do tempo. A régua vai até um pouco depois do resgate; a escada do IR desce sobre ela ———
+  AD.abertura((cfg) => {
+    const D = cfg.dias, fim = Math.max(900, Math.ceil(D * 1.2 / 30) * 30), pc = (d) => `${Math.min(d, fim) / fim * 100}%`, limites = [[0, 180], [180, 360], [360, 720], [720, fim]], ir = [22.5, 20, 17.5, 15]
+    const f = D <= 180 ? 0 : D <= 360 ? 1 : D <= 720 ? 2 : 3, palco = $('.cb-palco')
+    palco.toggleAttribute('data-isento', cfg.isento)
+    $$('.cb-degrau').forEach((el, k) => { const [a, b] = limites[k]; el.style.left = pc(a); el.style.width = `calc(${pc(b)} - ${pc(a)})`; el.style.height = cfg.isento ? '6px' : `${ir[k] / 22.5 * 100}%`; el.toggleAttribute('data-aqui', !cfg.isento && k === f) })
+    const iof = $('#cb-iof'); iof.style.width = pc(30); iof.hidden = cfg.isento && !cfg.iof
+    $('#cb-marco').style.left = pc(D)
+    $('#cb-marco-t').textContent = `Resgate em ${nf(D)} ${D === 1 ? 'dia' : 'dias'}${cfg.isento ? ', sem IR' : ` · IR ${nf(ir[f], 0, 1)}%`}`
+    $('#cb-leg').textContent = cfg.isento ? 'LCI e LCA não pagam IR para pessoa física: a escada some, o rendimento fica inteiro' : 'A escada é o IR sobre o rendimento: quanto mais tempo, menos imposto'
+    const corte = $("#cb-trilho").offsetWidth < 640 ? .75 : .93, marcas = [0, 180, 360, 720].filter((d) => d < fim * corte)
+    $('#cb-eixo').innerHTML = marcas.map((d) => `<span style="left:${pc(d)}">${d ? nf(d) : 'Hoje'}</span>`).join('') + `<span style="left:100%">${nf(fim)} dias</span>`
+    $('#cb-regua').setAttribute('aria-label', cfg.aria)
+    // a etiqueta do marco não sai da tela
+    requestAnimationFrame(() => { const t = $('#cb-marco-t'), tr = $('#cb-trilho').getBoundingClientRect(), x = Math.min(D, fim) / fim * tr.width, w = t.offsetWidth; t.style.transform = `translate(${Math.max(-x, Math.min(-w / 2, tr.width - x - w))}px, -6px)` })
+  })
+  const { simularRendaFixa, equivalenciaRf, simularPoupancaRf, prazoEmDiasRf, irRegressivoRf, reaisRf, pctRf } = RF
+  // CalcCdbSection.vue: os padrões, os nomes e as frases
+  const TAXA_PADRAO = { cdi: 100, pre: 12, ipca: 6 }
+  const NOME = { cdb: 'CDB', lci: 'LCI ou LCA' }
+  const e = { valor: 10000, prazo: 1, unidade: 'anos', titulo: 'cdb', indexador: 'cdi', taxa: 100, cdi: 13.65, ipca: 4.5, selic: 14.25, tr: 0 }
+  // os links de sempre: ?valor=&prazo=&unidade=&titulo=&tipo=&taxa=
+  const q = new URLSearchParams(location.search)
+  { const v = ler(q.get('valor') || '', true); if (v > 0) e.valor = v; const p = ler(q.get('prazo') || ''); if (p > 0) e.prazo = p
+    const u = q.get('unidade'); if (['dias', 'meses', 'anos'].includes(u)) e.unidade = u; const t = q.get('titulo'); if (t === 'cdb' || t === 'lci') e.titulo = t
+    const i = q.get('tipo'); if (['cdi', 'pre', 'ipca'].includes(i)) e.indexador = i; const tx = ler(q.get('taxa') || ''); e.taxa = Number.isFinite(tx) && tx >= 0 ? tx : TAXA_PADRAO[e.indexador] }
+
+  const taxaEscrita = (t) => e.indexador === 'cdi' ? `${nf(t, 0, 2)}% do CDI` : e.indexador === 'pre' ? `${nf(t, 0, 2)}% ao ano` : `IPCA + ${nf(t, 0, 2)}% ao ano`
+  const dias = () => prazoEmDiasRf(e.prazo, e.unidade)
+  const prazoEscrito = () => { const n = e.prazo, u = e.unidade, rot = u === 'dias' ? (n === 1 ? 'dia' : 'dias') : u === 'meses' ? (n === 1 ? 'mês' : 'meses') : (n === 1 ? 'ano' : 'anos'); const base = `${nf(n, 0, 2)} ${rot}`; return u === 'dias' ? base : `${base} (${nf(dias())} dias corridos)` }
+  const prazoCurto = () => { const n = e.prazo, u = e.unidade; return `${nf(n, 0, 2)} ${u === 'dias' ? (n === 1 ? 'dia' : 'dias') : u === 'meses' ? (n === 1 ? 'mês' : 'meses') : (n === 1 ? 'ano' : 'anos')}` }
+  const entrada = (o = {}) => ({ valor: e.valor, dias: dias(), titulo: e.titulo, indexador: e.indexador, taxa: e.taxa, premissas: { cdiAnual: e.cdi, ipcaAnual: e.ipca }, ...o })
+
+  function render(entrou) {
+    const c = simularRendaFixa(entrada()), outro = e.titulo === 'cdb' ? 'lci' : 'cdb'
+    $('#q-t').textContent = `A conta do ${NOME[e.titulo]}`
+    $('#pt-perg').textContent = `${AD.curto(e.valor)} em`
+    marcar()
+    if (!c) { $('#pt-valor').textContent = '—'; $('#c-equi').textContent = 'Sem conta ainda: confira o valor, o prazo e a taxa.'; return }
+    AD.girar($('#pt-valor'), c.liquido, (v) => nf(Math.round(v)))
+    $('#pt-l1').textContent = `${NOME[e.titulo]} a ${taxaEscrita(e.taxa)}, líquido, em ${prazoCurto()}`
+    $('#pt-l2').innerHTML = `<b>${c.rendimentoLiquido >= 0 ? '+' : '−'}${reaisRf(Math.abs(c.rendimentoLiquido))}</b> de rendimento`
+    $('#pt-l3').textContent = e.titulo === 'cdb' ? `IR de ${pctRf(c.aliquotaIr, false, 1).replace(',0%', '%')}${c.iof > 0 ? ', depois do IOF' : ''}` : 'Sem IR para pessoa física'
+    $('#c-bruto').textContent = reaisRf(c.bruto); $('#c-taxa').textContent = `Taxa do título: ${pctRf(c.taxaAnual, true)} ao ano`
+    $('#c-ir-t').textContent = e.titulo === 'cdb' ? `IR (${pctRf(c.aliquotaIr, false, 1).replace(',0%', '%')})` : 'IR'
+    $('#c-ir').textContent = e.titulo === 'cdb' ? `− ${reaisRf(c.ir)}` : 'Isenta'
+    $('#c-iof').textContent = c.iof > 0 ? `IOF (${nf(c.aliquotaIof * 100)}% do rendimento): − ${reaisRf(c.iof)}` : (e.titulo === 'cdb' ? 'Sem IOF depois de 30 dias' : 'Sem IOF nesta conta')
+    $('#c-liq').textContent = reaisRf(c.liquido); $('#c-ano').textContent = `${pctRf(c.rentabilidadeLiquidaAno)} ao ano`; $('#c-per').textContent = `${pctRf(c.rentabilidadeLiquidaPeriodo)} no período`
+    const eq = equivalenciaRf(entrada(), outro)
+    let t = eq == null ? '' : e.titulo === 'lci' ? `Esta LCI ou LCA de ${taxaEscrita(e.taxa)} equivale a um CDB de <b>${taxaEscrita(eq)}</b> neste prazo. Acima disso, o CDB entrega mais líquido; abaixo, menos.` : `Este CDB de ${taxaEscrita(e.taxa)} equivale a uma LCI ou LCA de <b>${taxaEscrita(eq)}</b> neste prazo. Acima disso, o título isento entrega mais líquido; abaixo, menos.`
+    if (e.titulo === 'lci' && dias() < 90) t += ' LCI e LCA têm prazo mínimo definido em regulação. Confira se o prazo informado existe na oferta.'
+    $('#c-equi').innerHTML = t
+    // CDB, LCI ou LCA e poupança no mesmo prazo
+    const o = simularRendaFixa(entrada({ titulo: outro })), p = simularPoupancaRf(e.valor, dias(), e.selic, e.tr)
+    const cdb = c.titulo === 'cdb' ? c : o, lci = c.titulo === 'lci' ? c : o
+    const linhas = [[`CDB a ${taxaEscrita(e.taxa)}`, reaisRf(cdb.ir + cdb.iof), reaisRf(cdb.liquido), pctRf(cdb.rentabilidadeLiquidaAno)], [`LCI ou LCA a ${taxaEscrita(e.taxa)}`, 'Isenta', reaisRf(lci.liquido), pctRf(lci.rentabilidadeLiquidaAno)]]
+    if (p) linhas.push([`Poupança a ${pctRf(p.taxaMensal, true, 4)} ao mês`, 'Isenta', reaisRf(p.liquido), pctRf(p.rentabilidadeLiquidaAno)])
+    $('#cmp-d').textContent = `${reaisRf(e.valor)} por ${prazoEscrito()}. CDB e LCI ou LCA com a mesma taxa, para ver o peso do imposto.`
+    $('#cmp-l').innerHTML = linhas.map((l) => `<tr><th>${l[0]}</th><td class="num">${l[1]}</td><td class="num forte">${l[2]}</td><td class="num">${l[3]}</td></tr>`).join('')
+    // a régua do IR
+    const D = dias(), f = D <= 180 ? 0 : D <= 360 ? 1 : D <= 720 ? 2 : 3
+    $$('.cdb-escada > div').forEach((x) => x.toggleAttribute('data-aqui', +x.dataset.f === f))
+    $('#dg-t').innerHTML = `<b>${nf(D)} ${D === 1 ? 'dia' : 'dias'}</b>: ${pctRf(irRegressivoRf(D), false, 1).replace(',0%', '%')} do rendimento${D < 30 ? ', mais o IOF' : ''}`
+    // a serra: o líquido se resgatasse em cada dia (os degraus do IR aparecem); o fio, a poupança, que só rende no aniversário
+    const passo = Math.max(1, Math.ceil(D / 360)), ds = []; for (let k = 1; k <= D; k += passo) ds.push(k); if (ds[ds.length - 1] !== D) ds.push(D)
+    const pts = [e.valor, ...ds.map((k) => simularRendaFixa(entrada({ dias: k }))?.liquido ?? e.valor)]
+    const fio = p ? [e.valor, ...ds.map((k) => simularPoupancaRf(e.valor, k, e.selic, e.tr)?.liquido ?? e.valor)] : null
+    AD.desenharSerra({ dias: D, isento: e.titulo !== 'cdb', iof: c.iof > 0, pts, fio, etqAc: AD.reais(c.liquido), etqA: `${NOME[e.titulo]} ${AD.reais(c.liquido)}`, etqB: p ? `Poupança ${AD.reais(p.liquido)}` : '', aria: `${NOME[e.titulo]}: ${reaisRf(c.liquido)} líquidos em ${prazoCurto()}${p ? `; a poupança, ${reaisRf(p.liquido)}` : ''}.` }, entrou)
+  }
+
+  // a pílula: só escolher
+  function marcar() {
+    $$('[data-g="titulo"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === e.titulo)))
+    const k = e.unidade === 'meses' && e.prazo === 6 ? '6m' : e.unidade === 'anos' && e.prazo === 1 ? '1a' : e.unidade === 'anos' && e.prazo === 2 ? '2a' : ''
+    $$('[data-g="prazo"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === k)))
+  }
+  const F = { valor: $('#f-valor'), prazo: $('#f-prazo'), taxa: $('#f-taxa'), cdi: $('#f-cdi'), ipca: $('#f-ipca'), selic: $('#f-selic'), tr: $('#f-tr') }
+  function escrever() {
+    F.valor.value = nf(e.valor, 0, 2); F.prazo.value = nf(e.prazo, 0, 2); F.taxa.value = nf(e.taxa, 0, 2); F.cdi.value = nf(e.cdi, 0, 2); F.ipca.value = nf(e.ipca, 0, 2); F.selic.value = nf(e.selic, 0, 2); F.tr.value = nf(e.tr, 0, 4)
+    $$('[data-u]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.u === e.unidade))); $$('[data-i]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.i === e.indexador)))
+    $('#f-taxa-r').textContent = `Taxa (${{ cdi: '% do CDI', pre: '% ao ano', ipca: '% ao ano + IPCA' }[e.indexador]})`
+    $('#f-taxa-d').textContent = { cdi: '100 é o CDI inteiro. 110 é 110% do CDI.', pre: 'A taxa fechada na aplicação, ao ano.', ipca: 'A taxa fixa que o título paga acima da inflação.' }[e.indexador]
+    $('#f-dias').textContent = `${nf(dias())} dias corridos.`
+  }
+  $$('[data-g]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.g === 'titulo') e.titulo = b.dataset.v
+    else { const m = { '6m': [6, 'meses'], '1a': [1, 'anos'], '2a': [2, 'anos'] }[b.dataset.v]; e.prazo = m[0]; e.unidade = m[1] }
+    escrever(); render(true)
+  }))
+  for (const k in F) {
+    F[k].addEventListener('input', () => { const v = ler(F[k].value, k === 'valor'); const ok = Number.isFinite(v) && (k === 'valor' || k === 'prazo' ? v > 0 : v >= 0); F[k].setAttribute('aria-invalid', String(!ok)); if (!ok) return; e[k] = v; $('#f-dias').textContent = `${nf(dias())} dias corridos.`; render(k === 'prazo') })
+    F[k].addEventListener('change', escrever); F[k].addEventListener('focus', () => F[k].select())
+  }
+  $$('[data-u]').forEach((b) => b.addEventListener('click', () => { e.unidade = b.dataset.u; escrever(); render(true) }))
+  // trocar o tipo de rentabilidade troca a taxa de exemplo do campo
+  $$('[data-i]').forEach((b) => b.addEventListener('click', () => { if (e.indexador === b.dataset.i) return; e.indexador = b.dataset.i; e.taxa = TAXA_PADRAO[e.indexador]; escrever(); render(false) }))
+
+  AD.iniciar(); escrever(); render(true)
+})();
+
+</script>
+</body>
+</html>

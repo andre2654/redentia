@@ -1,0 +1,26 @@
+{{MENU}}
+
+<!-- a conversa em tela cheia: a mesma noite da lateral da carteira, de ponta a ponta, com a bandeira de
+     faixas tremulando atrás. À esquerda, as conversas de antes; no meio, o fio; embaixo, o campo -->
+<main class="cv" id="topo">
+  <canvas class="ad-faixas cv-faixas" aria-hidden="true"></canvas><span class="ad-grao"></span>
+  <h1 class="us-sr">Conversa</h1>
+
+  <nav class="cv-lado" id="cv-lado" aria-label="As suas conversas">
+    <button type="button" class="cv-nova" id="cv-nova"><span aria-hidden="true">+</span>Nova conversa</button>
+    <p class="ad-mono cv-lado-r">Continue de onde parou</p>
+    <ul class="cv-hist" id="cv-hist"></ul>
+    <p class="ad-mono cv-lado-pe">Carteira de exemplo · ilustração</p>
+  </nav>
+  <div class="cv-veu" id="cv-veu"></div>
+
+  <section class="cv-fio" aria-label="A conversa">
+    <button type="button" class="cv-abre-lado" id="cv-abre-lado" aria-controls="cv-lado" aria-label="As suas conversas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h13"/></svg></button>
+    <div class="us-corpo cv-corpo" id="cv-corpo" aria-live="polite"></div>
+    <div class="cv-pe">
+      <div class="us-sug cv-sug" id="cv-sug"></div>
+      <form class="us-campo cv-campo" id="cv-form"><input type="text" placeholder="Pergunte sobre o seu dinheiro" aria-label="Pergunte sobre o seu dinheiro" autocomplete="off"><button type="submit" aria-label="Enviar">{{SETA}}</button></form>
+      <p class="cv-zap"><a class="us-chat-zap" href="#">{{ZAP}}<span>Continuar no WhatsApp</span></a></p>
+    </div>
+  </section>
+</main>

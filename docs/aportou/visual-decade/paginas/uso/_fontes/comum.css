@@ -1,0 +1,198 @@
+/* ——— as telas de uso com a conversa (conversa, avisos, busca, simulação, gráficos).
+   Partem da carteira da skill: a conversa é a noite azul de ponta a ponta, com as faixas da bandeira
+   em branco por trás; o que a Aportou diz é texto solto e só a pergunta da pessoa vira balão.
+   Prefixo us- para nada colidir com a home (ad-) nem com a carteira (ct-). ——— */
+.ad { --cinza: #63615c; --claro: #6b6761; --lado: 0px;
+  --noite-ceu: radial-gradient(120% 70% at 100% 0%, #2a56d6 0%, #12297c 28%, #0a1338 58%, #04060f 100%); }
+.ad button { font: inherit; }
+.ad b { font-weight: 500; }
+.us-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* o menu das telas logadas: a mesma pílula da home, com a tela atual em tinta e a busca num ícone */
+.ad .ad-menu nav a[aria-current] { color: var(--tinta); }
+.us-lupa { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; color: var(--tinta); }
+.us-lupa svg { width: 18px; height: 18px; }
+.us-eu { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; background: var(--tinta); color: #fff !important; font-size: 14px; font-weight: 500; }
+
+/* ——— a conversa da lateral (copiada da carteira e juntada num bloco só) ——— */
+.us-chat { position: fixed; z-index: 40; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; color: #fff; background: var(--noite-ceu); }
+.us-chat .ad-faixas, .us-noite .ad-faixas { filter: invert(1) hue-rotate(180deg); opacity: .5; mix-blend-mode: screen; }
+.us-chat .ad-grao, .us-noite .ad-grao { opacity: .2; }
+.us-chat-topo, .us-chat-corpo, .us-chat-pe { position: relative; min-width: 0; }
+.us-chat-topo { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 16px 16px 6px; }
+.us-chat-zap, .us-chat-fechar { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: rgba(255,255,255,.1); font-size: 13px; color: rgba(255,255,255,.86) !important; cursor: pointer; white-space: nowrap; }
+.us-chat-zap svg { width: 15px; height: 15px; }
+.us-chat-fechar { display: none; }
+.us-corpo { display: flex; flex-direction: column; gap: 18px; overflow-y: auto; scrollbar-width: none; }
+.us-corpo::-webkit-scrollbar { display: none; }
+.us-corpo > :first-child { margin-top: auto; }
+.us-chat-corpo { padding: 8px 20px 18px; -webkit-mask: linear-gradient(transparent, #000 44px); mask: linear-gradient(transparent, #000 44px); }
+
+/* o que se diz: a Aportou em texto solto; a pessoa, num balão branco */
+.ad .us-msg { max-width: 100%; color: rgba(255,255,255,.84); font-size: 15.5px; line-height: 1.5; overflow-wrap: anywhere; animation: ad-msg-entra .55s cubic-bezier(.2,.8,.2,1) both; }
+.ad .us-msg b { font-weight: 500; color: #fff; white-space: nowrap; }
+.ad .us-msg p + p { margin-top: 10px; }
+.ad .us-msg--abre { font-family: var(--serifa); font-weight: 300; font-size: clamp(24px, 2.1vw, 32px); line-height: 1.12; letter-spacing: -0.02em; color: #fff; }
+.ad .us-msg--abre b { font-weight: 300; }
+.ad .us-msg--abre em { display: block; margin-top: 12px; font-family: Figtree, system-ui, sans-serif; font-style: normal; font-weight: 400; font-size: 15px; letter-spacing: 0; line-height: 1.45; color: rgba(255,255,255,.72); }
+.ad .us-msg--abre em b { font-weight: 500; }
+.ad .us-msg--eu { align-self: flex-end; max-width: 86%; padding: 9px 14px; border-radius: 16px 16px 4px 16px; background: #fff; color: var(--tinta); font-size: 15px; line-height: 1.4; }
+.ad .us-nota { display: block; margin-top: 10px; font-style: normal; font-size: 13px; color: rgba(255,255,255,.6); }
+.us-digita { align-self: flex-start; display: flex; gap: 5px; padding: 6px 0; }
+.us-digita i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.75); animation: ad-pula 1s ease-in-out infinite; }
+.us-digita i:nth-child(2) { animation-delay: .15s; } .us-digita i:nth-child(3) { animation-delay: .3s; }
+
+/* as peças dentro da resposta: a barra (a mesma do celular da home) e a lista de fios */
+.us-msg .ad-msg-barra { background: rgba(255,255,255,.16); } .us-msg .ad-msg-barra i { background: #fff; } .us-msg .ad-msg-barra u { background: #ffd2a8; }
+.us-msg .ad-msg-leg { color: rgba(255,255,255,.62); font-size: 12.5px; }
+.us-rfios { list-style: none; margin: 12px 0 0; padding: 0; }
+.us-rfios li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; padding: 8px 0 9px; border-top: 1px solid rgba(255,255,255,.12); font-size: 14.5px; }
+.us-rfios li:last-child { border-bottom: 1px solid rgba(255,255,255,.12); }
+.us-rfios span { color: rgba(255,255,255,.78); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.us-rfios b { color: #fff; }
+.us-rfios i { grid-column: 1 / -1; position: relative; height: 3px; margin-top: 7px; border-radius: 3px; background: rgba(255,255,255,.1); }
+.us-rfios i::before { content: ''; position: absolute; top: 0; bottom: 0; left: var(--a, 0%); width: var(--w); border-radius: 3px; background: linear-gradient(90deg, #6fa0ff, #fff); transform-origin: var(--o, 0) 50%; animation: us-enche 1s cubic-bezier(.2,.8,.2,1) .2s both; }
+.us-rfios i[data-neg]::before { background: linear-gradient(90deg, #ffd2a8, #ff9f7a); }
+@keyframes us-enche { from { transform: scaleX(0); } }
+.us-ver { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 4px 0; border: 0; background: none; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #ffd2a8 !important; cursor: pointer; }
+
+/* o pé: as perguntas sugeridas (linhas com seta) e o campo */
+.us-chat-pe { padding: 0 14px 14px; }
+.us-sug { margin: 0 0 12px; }
+.us-sug button { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 10px 6px; border: 0; border-bottom: 1px solid rgba(255,255,255,.12); background: none; color: #fff; font-size: 15px; text-align: left; cursor: pointer; transition: padding .3s cubic-bezier(.2,.8,.2,1), background-color .3s; animation: ct-sug-entra .5s cubic-bezier(.2,.8,.2,1) both; }
+.us-sug button:nth-child(2) { animation-delay: .06s; } .us-sug button:nth-child(3) { animation-delay: .12s; }
+.us-sug button::after { content: '→'; flex: none; color: rgba(255,255,255,.55); }
+@keyframes ct-sug-entra { from { opacity: 0; transform: translateY(8px); } }
+.us-campo { display: flex; align-items: center; gap: 8px; }
+.us-campo input { flex: 1; min-width: 0; height: 46px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); font: inherit; font-size: 16px; color: #fff; text-overflow: ellipsis; }
+.us-campo input::placeholder { color: rgba(255,255,255,.55); }
+.us-campo input:focus { outline: 2px solid #fff; outline-offset: 1px; }
+.us-campo button { flex: none; width: 46px; height: 46px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--tinta); cursor: pointer; }
+
+/* a marca de foco: a bandeira-rio entra à esquerda do título da seção que a conversa está vendo */
+.ad .us-aqui.ad-rio { display: inline-block; width: 0; height: .66em; margin: 0; vertical-align: .02em; aspect-ratio: auto; background-size: 320% 100%; filter: none; opacity: 0; transform: scale(.6); transition: width .55s cubic-bezier(.2,.8,.2,1), margin .55s cubic-bezier(.2,.8,.2,1), opacity .35s, transform .6s cubic-bezier(.2,.8,.2,1); font-size: inherit; }
+.ad .us-foco .us-aqui.ad-rio { width: calc(.66em * 74 / 60); margin-right: .3em; opacity: 1; transform: none; }
+
+/* o trecho de que a resposta fala acende por um instante */
+.us-luz { position: relative; z-index: 1; animation: us-luz 2.6s cubic-bezier(.2,.8,.2,1); }
+@keyframes us-luz { 0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,0); background-color: transparent; } 18%, 70% { box-shadow: 0 0 0 10px rgba(37,99,235,.07); background-color: rgba(37,99,235,.07); border-radius: 4px; } }
+
+/* a doca e o véu só existem quando a conversa não está na lateral */
+.us-doca, .us-veu { display: none; }
+
+@media (min-width: 1100px) {
+  .ad { --lado: clamp(360px, 27vw, 430px); }
+  .ad main { margin-right: var(--lado); }
+  .ad .ad-menu { left: calc((100% - var(--lado)) / 2); }
+  .us-chat { top: 0; right: 0; bottom: 0; width: var(--lado); }
+}
+@media (min-width: 1100px) and (max-height: 760px) {
+  .ad .us-msg--abre { font-size: 22px; } .ad .us-msg--abre em { margin-top: 8px; font-size: 14px; }
+  .us-chat-corpo { gap: 14px; padding: 6px 16px 12px; }
+  .us-sug button { min-height: 0; padding-block: 8px; font-size: 14px; } .us-sug button:nth-child(n+3) { display: none; }
+  .us-campo input, .us-campo button { height: 40px; } .us-campo button { width: 40px; }
+}
+@media (min-width: 1100px) and (max-height: 560px) { .us-sug { display: none; } }
+
+@media (max-width: 1099px) {
+  .us-doca { position: fixed; z-index: 35; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: min(calc(100% - 24px), 420px); height: 52px; padding: 0 6px 0 9px; border: 0; border-radius: 12px; color: var(--cinza); background: rgba(255,255,255,.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(14,13,11,.07), 0 18px 40px -20px rgba(14,13,11,.45); text-align: left; cursor: pointer; transition: transform .5s cubic-bezier(.2,.8,.2,1), opacity .3s, box-shadow .3s; }
+  .us-doca .ad-emb { border-radius: 9px; }
+  .us-doca-txt { flex: 1; min-width: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .us-doca-ir { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: var(--tinta); color: #fff; }
+  .us-doca.us-pisca .us-doca-txt { animation: us-doca-troca .6s cubic-bezier(.2,.8,.2,1); }
+  @keyframes us-doca-troca { from { opacity: 0; transform: translateY(8px); color: var(--azul); } }
+  .us-aberta .us-doca { transform: translate(-50%, 140%); opacity: 0; pointer-events: none; }
+  .us-veu { display: block; position: fixed; z-index: 38; inset: 0; background: rgba(6,8,24,.5); opacity: 0; pointer-events: none; transition: opacity .4s; }
+  .us-aberta .us-veu { opacity: 1; pointer-events: auto; }
+  .us-chat { left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); width: min(calc(100% - 16px), 560px); height: min(calc(100svh - 72px), 680px); border-radius: 14px; transform: translate(-50%, calc(100% + 24px)); visibility: hidden; transition: transform .55s cubic-bezier(.2,.8,.2,1), visibility 0s .55s; box-shadow: 0 30px 80px -20px rgba(4,6,20,.8); }
+  .us-aberta .us-chat { transform: translateX(-50%); visibility: visible; transition: transform .55s cubic-bezier(.2,.8,.2,1); }
+  .us-chat-fechar { display: flex; } .us-chat-zap span { display: none; } .us-chat-zap { padding: 0 8px; }
+  .us-chat-zap, .us-chat-fechar { min-height: 40px; min-width: 40px; justify-content: center; }
+  .ad .us-msg--abre { font-size: clamp(22px, 5.4vw, 28px); }
+  .ad main { padding-bottom: 76px; }
+}
+@media (max-width: 1099px) and (max-height: 520px) { .us-chat { height: calc(100svh - 16px); } .us-sug button:nth-child(n+3) { display: none; } .ad .us-msg--abre em { display: none; } }
+
+/* ——— as partes da página em papel: o mesmo cabeçalho de seção da carteira ——— */
+.us-sec { padding-block: clamp(72px, 12vh, 140px); }
+.us-sec--painel { background: var(--painel); }
+.us-cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 24px; flex-wrap: wrap; max-width: 1180px; margin: 0 auto clamp(26px, 4.5vh, 48px); }
+.us-cab h2 { font-size: clamp(30px, 3.4vw, 52px); }
+.us-cab p { color: var(--cinza); max-width: 38ch; }
+.us-sec > :not(.us-cab) { max-width: 1180px; margin-inline: auto; }
+[data-chega] .us-cab, [data-chega] .us-sobe { opacity: 0; transform: translateY(26px); transition: opacity .8s, transform 1s cubic-bezier(.2,.8,.2,1); }
+[data-chega] .us-sobe { transition-delay: .12s; }
+[data-chega].us-chegou .us-cab, [data-chega].us-chegou .us-sobe { opacity: 1; transform: none; }
+
+/* o quadro de noite do topo: a mesma noite da conversa, com as faixas grossas */
+.us-topo { padding: 8px; }
+.us-noite { position: relative; overflow: hidden; border-radius: 14px; color: #fff; background: var(--noite-ceu); }
+.us-noite > .ad-faixas { opacity: .42; }
+.us-ilus { position: absolute; left: 16px; bottom: 14px; color: rgba(255,255,255,.62); }
+.us-ilus--papel { position: static; display: block; margin-top: 18px; color: var(--cinza); }
+
+/* lista de fios, a peça calma de toda tela de uso */
+.us-fios { list-style: none; margin: 0; padding: 0; }
+.us-fios > li { border-top: 1px solid var(--fio); }
+.us-fios > li:last-child { border-bottom: 1px solid var(--fio); }
+
+/* o fecho: o céu ao entardecer */
+@media (min-width: 1100px) { .ad .ad-fecho { padding-right: 8px; } }
+
+@media (max-width: 860px) {
+  .us-cab { flex-direction: column; align-items: flex-start; }
+}
+
+/* ——— o passar do mouse: a luz, a bandeira-rio e o recuo ——— */
+@media (hover: hover) and (pointer: fine) {
+  .ad .ad-menu nav a { position: relative; transition: color .25s; }
+  .ad .ad-menu nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #2563eb, #6fa0ff, #f6c9a2, #ff9f7a); transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+  .ad .ad-menu nav a:hover::after, .ad .ad-menu nav a[aria-current]::after { transform: none; }
+  .ad .ad-menu nav a[aria-current]::after { opacity: .5; }
+  .ad .ad-menu nav a[aria-current]:hover::after { opacity: 1; }
+  .ad .ad-menu nav a[aria-current]:hover { color: var(--azul); }
+  .us-lupa[aria-current] { background: rgba(14,13,11,.06); }
+  .ad .ad-marca svg { transition: filter .4s; } .ad .ad-marca:hover svg { filter: drop-shadow(0 4px 10px rgba(37,99,235,.35)); }
+  .us-lupa { transition: background-color .3s, transform .3s cubic-bezier(.2,.8,.2,1); } .us-lupa:hover { background: rgba(14,13,11,.06); transform: rotate(-8deg); }
+  .us-eu { transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s; } .us-eu:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -8px rgba(14,13,11,.6); }
+
+  .ad .ad-bt, .us-campo button, .us-doca-ir, .us-luzb { position: relative; overflow: hidden; isolation: isolate; }
+  .ad .ad-bt::before, .us-campo button::before, .us-doca-ir::before, .us-luzb::before { content: ''; position: absolute; z-index: -1; left: var(--mx, 50%); top: var(--my, 50%); width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; background: radial-gradient(circle, rgba(111,160,255,.55), rgba(246,201,162,.25) 45%, transparent 70%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .ad .ad-bt--claro::before, .us-campo button::before, .us-luzb--claro::before { background: radial-gradient(circle, rgba(37,99,235,.28), rgba(255,159,122,.18) 45%, transparent 70%); }
+  .ad .ad-bt:hover::before, .us-campo button:hover::before, .us-doca-ir:hover::before, .us-luzb:hover::before { opacity: 1; }
+  .us-campo button, .us-doca-ir { transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .us-campo button:hover, .us-doca:hover .us-doca-ir { transform: translateY(-2px) rotate(-8deg); }
+
+  .us-sug button::before { content: ''; position: absolute; left: 0; top: 18%; bottom: 18%; width: 2px; border-radius: 2px; background: linear-gradient(180deg, #6fa0ff, #f6c9a2); transform: scaleY(0); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+  .us-sug button:hover { padding-left: 12px; background: rgba(255,255,255,.06); }
+  .us-sug button:hover::before { transform: none; }
+  .us-sug button::after { transition: transform .35s cubic-bezier(.2,.8,.2,1), color .3s; }
+  .us-sug button:hover::after { transform: translateX(4px); color: #ffd2a8; }
+  .us-chat-zap { transition: background-color .3s, color .3s; } .us-chat-zap:hover { background: #1faa59; color: #fff !important; }
+  .us-chat-fechar { transition: background-color .3s; } .us-chat-fechar:hover { background: rgba(255,255,255,.22); }
+  .us-ver { transition: letter-spacing .35s, color .3s; } .us-ver:hover { letter-spacing: .14em; color: #fff !important; }
+  .us-campo input { transition: box-shadow .3s, background-color .3s; } .us-campo input:hover { background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+  .ad .us-msg--eu { transition: transform .3s cubic-bezier(.2,.8,.2,1); } .ad .us-msg--eu:hover { transform: translateX(-3px); }
+  .us-doca:hover { box-shadow: 0 0 0 1px rgba(37,99,235,.25), 0 22px 44px -18px rgba(14,13,11,.5); }
+  .us-doca:hover .us-doca-txt { color: var(--tinta); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .us-sug button, .ad .us-msg, .us-rfios i::before, .us-digita i, .us-doca.us-pisca .us-doca-txt { animation: none; }
+  .us-chat, .us-doca, .us-veu, .ad .us-aqui.ad-rio { transition: none; }
+  [data-chega] .us-cab, [data-chega] .us-sobe { transition: none; opacity: 1; transform: none; }
+}
+
+/* a serrinha (o contorno da serra da carteira em miniatura) */
+.us-serrinha { display: block; width: 132px; height: 30px; overflow: visible; }
+.us-serrinha path:first-child { fill: url(#us-serrinha-g); }
+.us-serrinha path:last-child { fill: none; stroke: var(--tinta); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .55; transition: opacity .3s, stroke .3s; }
+.us-msg .us-serrinha { width: 100%; height: 64px; margin-top: 14px; }
+.us-msg .us-serrinha path:first-child { fill: rgba(255,255,255,.07); }
+.us-msg .us-serrinha path:last-child { stroke: #fff; opacity: .9; stroke-width: 1.3; }
+/* a sugestão com apoio: a pergunta e, embaixo, o número que a motiva */
+.us-sug button span { flex: 1; min-width: 0; }
+.us-sug button small { flex: none; font-size: 13px; color: rgba(255,255,255,.62); white-space: nowrap; }
+@media (max-width: 600px) { .us-sug button small { display: none; } }
+.ad .ad-fecho .ad-fecho-t { font-size: clamp(36px, 4.4vw, 66px); max-width: 16ch; margin: 0 auto; color: #fff; text-wrap: balance; text-shadow: 0 2px 40px rgba(20,8,40,.4); }
+.ad button.ad-bt { font-size: 14px; font-weight: 500; }

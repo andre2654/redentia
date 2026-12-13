@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preço-teto de FII: calculadora de Bazin · Aportou</title>
+<meta name="description" content="Calcule o preço-teto de um FII: rendimentos de 12 meses por cota divididos pelo yield que você escolhe. O 6% é exemplo. Não é recomendação.">
+<link rel="canonical" href="https://aportou.com.br/calculadora/preco-teto/fii">
+<meta property="og:title" content="Preço-teto de FII: calculadora de Bazin">
+<meta property="og:description" content="Calcule o preço-teto de um FII: rendimentos de 12 meses por cota divididos pelo yield que você escolhe. O 6% é exemplo. Não é recomendação.">
+<meta property="og:url" content="https://aportou.com.br/calculadora/preco-teto/fii">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Aportou">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://aportou.com.br/"},{"@type":"ListItem","position":2,"name":"Calculadoras","item":"https://aportou.com.br/calculadoras"},{"@type":"ListItem","position":3,"name":"Preço teto","item":"https://aportou.com.br/calculadora/preco-teto"},{"@type":"ListItem","position":4,"name":"FII","item":"https://aportou.com.br/calculadora/preco-teto/fii"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://aportou.com.br/calculadora/preco-teto/fii","url":"https://aportou.com.br/calculadora/preco-teto/fii","name":"Preço-teto de FII: calculadora de Bazin","dateModified":"2026-11-29","inLanguage":"pt-BR","isPartOf":{"@type":"WebSite","name":"Aportou","url":"https://aportou.com.br"},"publisher":{"@id":"https://aportou.com.br/#organization"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Como calcular o preço-teto de um FII?","acceptedAnswer":{"@type":"Answer","text":"Some os rendimentos por cota com data com nos últimos 12 meses e divida pelo yield mínimo desejado, em decimal. Com R$ 1,20 e 6% (0,06), a conta fecha em R$ 20,00. Esses dois números são um exemplo hipotético, não são rendimentos nem cotação de nenhum fundo. O resultado é um parâmetro de estudo e não é recomendação."}},{"@type":"Question","name":"Por que o yield começa em 6%?","acceptedAnswer":{"@type":"Answer","text":"O 6% é o piso de dividend yield que Décio Bazin adotou em Faça Fortuna com Ações, de 1992. Nesta página ele só preenche o campo como exemplo. O yield da conta é o número que você deixar escrito. Trocar o percentual muda a régua. Não é recomendação."}},{"@type":"Question","name":"De onde vêm os rendimentos quando informo o ticker?","acceptedAnswer":{"@type":"Answer","text":"Da mesma base de /fiis e de /dividendos/{ticker}: avisos de proventos da B3 para a soma de 12 meses, e a cotação com a data do pregão quando a base a traz. A página mostra a data e a fonte. Se a base não responder, os campos continuam manuais e nenhum número é inventado."}},{"@type":"Question","name":"Amortização entra no preço-teto?","acceptedAnswer":{"@type":"Answer","text":"Não. A soma usa só rendimento de renda com data com na janela de 365 dias, a mesma leitura de /dividendos. Amortização devolve capital e fica de fora. A página informa o valor de amortização quando a base o traz, em linha separada, com a fonte."}},{"@type":"Question","name":"O preço-teto é uma recomendação?","acceptedAnswer":{"@type":"Answer","text":"Não é recomendação. O preço-teto é um parâmetro de estudo. Ele depende dos rendimentos informados e do yield que você escolheu. Não escolhe fundo, não promete rendimento e não diz o que fazer com a cota."}},{"@type":"Question","name":"A fórmula de Graham entra nesta conta?","acceptedAnswer":{"@type":"Answer","text":"Não. Graham usa lucro por ação e valor patrimonial, na raiz de 22,5 × LPA × VPA. Essa página só divide rendimentos por yield. A fórmula de Graham está na página do método. Não é recomendação."}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_base/aportou.css">
+<link rel="stylesheet" href="../_base/familia.css">
+<link rel="stylesheet" href="../_base/acabamento.css">
+<link rel="stylesheet" href="../_base/aberturas.css">
+<style>
+/* ——— desta página: os doze rendimentos do ano numa linha do tempo, empilhados na soma que vira o teto ——— */
+.ad .ad-fii-lead { margin-top: 10px; max-width: 62ch; font-size: 15px; line-height: 1.55; color: var(--cinza); }
+.ad-pt-cartao > .ad-san:first-of-type { margin-top: 18px; border-top: 1px solid var(--fio); }
+.ad .ad-pt-cartao .ad-san summary h2 { font-size: clamp(20px, 1.8vw, 24px); }
+.ad .ad-fii-t { margin-top: 26px; }
+.ad .ad-fii-dek { margin-top: 6px; max-width: 64ch; font-size: 14px; line-height: 1.55; color: var(--cinza); }
+.ad-fii-tk { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; margin-top: 16px; }
+.ad-fii-tk label { display: grid; gap: 2px; font-size: 12px; color: var(--cinza); }
+.ad-fii-tk input { width: 140px; height: 40px; padding: 0; border: 0; border-bottom: 1px solid rgba(14,13,11,.28); border-radius: 0; background: none; font: inherit; font-size: 20px; letter-spacing: .02em; color: var(--tinta); text-transform: uppercase; }
+.ad-fii-tk input:focus { outline: 0; border-color: var(--azul); box-shadow: 0 1px 0 var(--azul); }
+.ad .ad-fii-tk .ad-bt { height: 40px; }
+.ad .ad-fii-msg { flex-basis: 100%; font-size: 13px; color: var(--tinta); }
+.ad-fii-msg[hidden] { display: none; }
+.ad .ad-fii-campos { margin-top: 10px; font-size: 13px; line-height: 1.55; color: var(--cinza); }
+.ad .ad-fii-campos b { font-weight: 500; color: var(--tinta); }
+.ad-fii-atalhos { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 18px; }
+.ad .ad-fii-atalhos a { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 500; text-decoration: underline; text-decoration-color: var(--claro); text-underline-offset: 3px; transition: text-underline-offset .25s, color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-fii-atalhos a:hover { color: var(--azul); text-underline-offset: 6px; } }
+/* ——— a abertura: a linha do tempo. Os doze meses do ano numa régua, cada rendimento um traço curto com o seu
+   ponto; ao lado, os doze se empilham numa coluna só, que é a soma do ano dividida pelo yield ——— */
+.ad .ad-fii-ab { --pilha: clamp(220px, 44vh, 440px); --um: calc(var(--pilha) / 12); display: grid; grid-template-columns: minmax(0, 1fr) clamp(170px, 17vw, 250px); grid-template-rows: 1fr auto; column-gap: clamp(32px, 6vw, 120px); padding: clamp(96px, 14vh, 150px) clamp(24px, 5vw, 96px) clamp(20px, 3.4vh, 40px); }
+.ad .ad-fii-cima { grid-column: 1; grid-row: 1; align-self: start; }
+.ad .ad-fii-pede { margin-top: clamp(20px, 4vh, 44px); }
+.ad .ad-fii-ano { grid-column: 1; grid-row: 2; margin-top: clamp(24px, 4vh, 48px); }
+.ad-fii-meses { list-style: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; height: calc(var(--um) * 1.3 + 34px); border-bottom: 1px solid rgba(14,13,11,.5); }
+.ad-fii-meses li { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; transition: opacity .3s; }
+.ad-fii-meses li i { position: relative; display: block; width: 2px; height: calc(var(--h, 1) * var(--um)); background: linear-gradient(to top, rgba(14,13,11,.18), var(--tinta)); transform-origin: bottom; transform: scaleY(0); transition: transform .6s cubic-bezier(.2,.8,.2,1) var(--d, 0s), height .6s cubic-bezier(.2,.8,.2,1); }
+.ad-fii-meses li i::before { content: ''; position: absolute; left: 50%; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--tinta); transform: translateX(-50%); }
+.ad-fii-meses li b { position: absolute; bottom: calc(var(--h, 1) * var(--um) + 12px); font-size: 12px; font-weight: 500; white-space: nowrap; color: var(--cinza); opacity: 0; transition: opacity .4s var(--d, 0s), bottom .6s cubic-bezier(.2,.8,.2,1), color .25s; }
+.ad-fii-meses li > span { position: absolute; top: calc(100% + 8px); font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--cinza); }
+.ad-fii-ab[data-vivo] .ad-fii-meses li i { transform: none; }
+.ad-fii-ab[data-vivo] .ad-fii-meses li b { opacity: 1; }
+.ad .ad-fii-ano figcaption { margin-top: 34px; }
+/* a pilha: os mesmos doze, um em cima do outro, na mesma escala */
+.ad .ad-fii-soma { grid-column: 2; grid-row: 1 / span 2; align-self: end; display: flex; align-items: flex-end; gap: 18px; padding-bottom: 54px; }
+.ad-fii-pilha { display: flex; flex-direction: column-reverse; flex: none; width: 18px; }
+.ad-fii-pilha i { display: block; height: calc(var(--h, 1) * var(--um)); border-top: 2px solid var(--painel); border-radius: 2px; background: linear-gradient(to top, #2563eb, #4a82f8); transform-origin: bottom; transform: scaleY(0); transition: transform .5s cubic-bezier(.2,.8,.2,1) var(--d, 0s), height .6s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+.ad-fii-pilha i:nth-child(n+7) { background: linear-gradient(to top, #4a82f8, #f3c39a); }
+.ad-fii-ab[data-vivo] .ad-fii-pilha i { transform: none; }
+.ad .ad-fii-soma-t { display: flex; flex-direction: column; gap: 4px; padding-bottom: 2px; }
+.ad .ad-fii-soma-t b { font-size: clamp(34px, min(3.4vw, 5.6vh), 54px); line-height: 1; letter-spacing: -0.03em; white-space: nowrap; }
+.ad .ad-fii-soma-t > span { font-size: 14px; color: var(--cinza); }
+.ad .ad-fii-soma-t .ad-fii-div { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--fio); color: var(--tinta); white-space: nowrap; }
+/* o mouse num mês acende o mês e o seu pedaço na pilha; os outros recuam */
+.ad-fii-ab[data-foco] .ad-fii-meses li:not([data-on]), .ad-fii-ab[data-foco] .ad-fii-pilha i:not([data-on]) { opacity: .28; }
+.ad-fii-meses li[data-on] b { color: var(--tinta); }
+.ad-fii-meses li[data-on] i { background: linear-gradient(to top, #4a82f8, #2563eb 60%, #f3c39a); }
+@media (min-width: 861px) and (max-height: 760px) { .ad .ad-fii-ab { --pilha: clamp(180px, 40vh, 300px); padding-top: 84px; } .ad .ad-fii-ano figcaption { margin-top: 30px; } }
+@media (max-width: 1100px) and (min-width: 861px) { .ad .ad-fii-pede { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 860px) {
+  .ad .ad-fii-ab { --pilha: 168px; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; padding: 88px 18px 20px; }
+  .ad .ad-fii-pede { flex-direction: column; align-items: flex-start; margin-top: 22px; }
+  .ad .ad-fii-ano { grid-row: 2; margin-top: 36px; }
+  .ad .ad-fii-soma { grid-column: 1; grid-row: 3; align-self: start; margin-top: 30px; padding-bottom: 0; }
+  .ad .ad-fii-ano figcaption { margin-top: 30px; }
+  .ad-fii-meses li b { display: none; }
+  .ad-fii-meses li > span { font-size: 10px; letter-spacing: 0; }
+}
+@media (max-width: 860px) and (max-height: 520px) { .ad .ad-fii-ab { padding-top: 76px; } }
+@media (prefers-reduced-motion: reduce) { .ad-fii-meses li i, .ad-fii-meses li b, .ad-fii-pilha i { transition: none; } }
+</style>
+</head>
+<body class="ad">
+
+<header class="ad-menu">
+  <a class="ad-marca" href="/" aria-label="Aportou, início"><svg viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path fill="#2563eb" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></a>
+  <nav><a href="#calcule">Calculadora</a><a href="#como">Como calcular</a><a href="#perguntas">Perguntas</a></nav>
+  <div class="ad-menu-acoes"><a class="ad-bt ad-bt--nada" href="/login">Entrar</a><a class="ad-bt ad-bt--tinta" href="/assinar?quiz=1&amp;de=topo">Criar conta</a></div>
+</header>
+
+<main>
+<!-- ============ o topo: o céu, os doze rendimentos como colunas de luz, o preço-teto gigante ============ -->
+<section class="ad-pt" id="topo">
+  <div class="ad-ab-palco ad-ab-palco--painel ad-fii-ab">
+    <div class="ad-fii-cima">
+      <div>
+        <h1 class="ad-ab-h1 ad-serifa">Preço-teto de FII: a conta dos rendimentos.</h1>
+        <p class="ad-ab-num ad-serifa" aria-live="polite"><small>R$</small><span id="pt-valor">20,00</span></p>
+        <p class="ad-ab-linha"><span>Preço-teto desta conta</span><span id="pt-linha">R$ 1,20 ÷ 6%</span></p>
+      </div>
+      <div class="ad-ab-pede ad-fii-pede">
+        <p class="ad-ab-pergunta ad-serifa">Com um yield desejado de</p>
+        <div class="ad-ab-troca" id="pt-yields" role="group" aria-label="Yield desejado, exemplo"><button type="button" data-v="6" aria-pressed="true">6%</button><button type="button" data-v="8" aria-pressed="false">8%</button><button type="button" data-v="10" aria-pressed="false">10%</button></div>
+      </div>
+    </div>
+    <figure class="ad-fii-ano" id="pt-graf" role="img" aria-label="Os rendimentos de 12 meses por cota">
+      <ol class="ad-fii-meses" id="fii-meses" aria-hidden="true"></ol>
+      <figcaption class="ad-mono ad-ab-ilus">Ilustração: exemplo hipotético, não são os rendimentos de nenhum fundo</figcaption>
+    </figure>
+    <div class="ad-fii-soma" aria-hidden="true">
+        <div class="ad-fii-pilha" id="fii-pilha"></div>
+        <p class="ad-fii-soma-t"><b class="ad-serifa" id="fii-soma">R$ 1,20</b><span>em 12 meses, por cota</span><span class="ad-fii-div" id="fii-div">÷ 6% = R$ 20,00</span></p>
+      </div>
+  </div>
+
+  <div class="ad-pt-base">
+    <canvas class="ad-faixas" aria-hidden="true"></canvas>
+    <section id="calcule" class="ad-pt-cartao" aria-label="Calculadora de preço-teto de FII">
+      <p class="ad-fii-lead">Calculadora · Preço-teto de um FII: rendimentos de 12 meses por cota divididos pelo yield que você escolher. O 6% começa no campo como exemplo.</p>
+      <details class="ad-san"><summary><h2 class="ad-serifa">A fórmula.</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><div class="ad-form"><p class="ad-form-f ad-serifa">preço-teto = rendimentos de 12 meses ÷ yield desejado</p><p class="ad-form-t"><b>Rendimentos</b> <span>=</span> Soma dos rendimentos de renda por cota, com data com nos últimos 12 meses. Amortização fica de fora.</p><p class="ad-form-t"><b>Yield</b> <span>=</span> Yield mínimo desejado, em decimal. É parâmetro seu. O 6% (0,06) é um exemplo, não é recomendação.</p></div>
+
+<p>A conta é a de Décio Bazin aplicada ao rendimento da cota: o preço em que esses rendimentos ainda equivalem ao yield que você escreveu. Décio Bazin, Faça Fortuna com Ações (1992). O livro fixou 6% ao ano como piso. Esta página não fixa o percentual. O campo começa em 6% para o exemplo ficar visível, e aceita outro número.</p>
+
+<p>O preço-teto é um parâmetro de estudo. Depende dos rendimentos e do yield que ficarem nos campos. Não é recomendação e não é promessa de rendimento.</p></div></div></details>
+      <h2 class="ad-serifa ad-conta-t ad-fii-t">Calcule.</h2>
+      <p class="ad-fii-dek">O ticker é opcional. Quando a base responde, ela preenche os rendimentos de 12 meses e a cotação, com data e fonte. Os dois campos continuam editáveis.</p>
+      <div class="ad-fii-tk"><label>Ticker do FII, opcional<input id="c-tk" type="text" maxlength="6" autocomplete="off" spellcheck="false" placeholder="HGLG11"></label><button type="button" class="ad-bt ad-bt--tinta" id="b-base">Preencher com a base</button><p class="ad-fii-msg" id="m-base" aria-live="polite" hidden></p></div>
+      <p class="ad-frase">Os rendimentos dos últimos 12 meses somam <label class="ad-campo"><span class="ad-so-leitor">Rendimentos dos últimos 12 meses por cota (R$)</span><i>R$</i><input id="c-rend" type="text" inputmode="decimal" autocomplete="off" value="1,20"></label> por cota, e o yield mínimo que eu quero é de <label class="ad-campo"><span class="ad-so-leitor">Yield mínimo desejado (%). Parâmetro seu, não é recomendação. O 6% é exemplo.</span><input id="c-y" type="text" inputmode="decimal" autocomplete="off" value="6"><i>%</i></label>. A cota está a <label class="ad-campo"><span class="ad-so-leitor">Cotação (R$), opcional, só para comparar</span><i>R$</i><input id="c-cota" type="text" inputmode="decimal" autocomplete="off" placeholder="opcional"></label>.</p>
+      <p class="ad-fii-campos">O yield é parâmetro seu, não é recomendação. O 6% é exemplo. A cotação é opcional, só para comparar.</p>
+      <div class="ad-res">
+        <p class="ad-res-leg">Preço-teto desta conta</p>
+        <p class="ad-res-num" id="r-teto" aria-live="polite">R$ 20,00</p>
+        <div class="ad-res-lado"><span class="ad-selo" id="r-selo">Exemplo hipotético</span><p class="ad-explica" id="r-exp">R$ 1,20 ÷ 0,06 = R$ 20,00. Com uma cotação no campo, a conta mostra a distância até o preço-teto.</p></div>
+      </div>
+      <p class="ad-conta-pe">Sem ticker, ou depois de editar o campo, a conta usa o número que está escrito. Ela não completa com cotação nem rendimento de nenhum fundo. Quando a leitura vem da base, a fonte dos rendimentos é a dos avisos de proventos da <a href="https://www.b3.com.br">B3</a>, pela data com, e a cotação cita Brapi (B3) com a data do pregão. O texto desta página é de 29 nov 2026. A data de um fundo só aparece depois que a base responde por ele.</p>
+      <nav class="ad-fii-atalhos" aria-label="Contas e leituras do mesmo assunto"><a href="/calculadora/preco-teto">Calculadora de preço teto</a><a href="/planilha/preco-teto">Planilha de preço-teto</a><a href="/glossario/preco-teto-bazin">Verbete de Bazin</a></nav>
+    </section>
+  </div>
+</section>
+
+<!-- ============ a biblioteca: como calcular, o que a conta não faz, as perguntas ============ -->
+<section class="ad-cap ad-borda" id="como">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Entender</p>
+    <div class="ad-col">
+      <details class="ad-san" open><summary><h2 class="ad-serifa">Como calcular preço-teto de um FII.</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><ol>
+<li>Some os rendimentos de renda por cota com data com nos últimos 12 meses. Amortização não entra. É a janela de /dividendos: de hoje menos 365 dias até hoje.</li>
+<li>Escolha o yield mínimo desejado. O campo começa em 6% (0,06) como exemplo do piso de Bazin. O número da conta é o que você mantiver.</li>
+<li>Divida os rendimentos pelo yield em decimal. Preço-teto = rendimentos ÷ yield.</li>
+<li>Leia o resultado como parâmetro de estudo. Ele muda se o rendimento ou o yield mudarem. Não é recomendação.</li>
+</ol>
+
+<p>Exemplo hipotético, números redondos, não são de nenhum fundo. Rendimentos de 12 meses: R$ 1,20. Yield desejado: 6%, isto é, 0,06. Preço-teto = 1,20 ÷ 0,06 = R$ 20,00. A mesma divisão, com o 6% fixo da régua clássica, está na <a href="/calculadora/preco-teto/bazin">página do método Bazin</a>. A <a href="/planilha/preco-teto">planilha de preço-teto</a> repete a fórmula ao lado de Graham e do método projetivo.</p></div></div></details>
+      <details class="ad-san"><summary><h2 class="ad-serifa">O que a conta não faz.</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>A conta olha os rendimentos já anunciados na janela. Não descreve o que o fundo vai distribuir depois, nem separa sozinha um rendimento que não se repete.</p>
+
+<p>Dois fundos com a mesma soma e o mesmo yield recebem o mesmo preço-teto. Vacância, contrato, taxa e dívida ficam fora da divisão.</p>
+
+<p>A fórmula de Graham, raiz de 22,5 × LPA × VPA, não entra aqui. Ela está na <a href="/calculadora/preco-teto/graham">página de Graham</a> e no <a href="/glossario/graham">verbete de Graham</a>. O que é um fundo imobiliário está no <a href="/glossario/fii">glossário</a> e em <a href="/fiis">/fiis</a>.</p></div></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-cap--painel ad-borda" id="perguntas">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Tirar dúvidas</p>
+    <div class="ad-col">
+      <h2 class="ad-serifa ad-h2">Perguntas frequentes.</h2>
+<div class="ad-faq-l ad-lista" id="lista-faq" data-visiveis="8"><details name="ad-faq" open><summary><div>Como calcular o preço-teto de um FII?</div></summary><p>Some os rendimentos por cota com data com nos últimos 12 meses e divida pelo yield mínimo desejado, em decimal. Com R$ 1,20 e 6% (0,06), a conta fecha em R$ 20,00. Esses dois números são um exemplo hipotético, não são rendimentos nem cotação de nenhum fundo. O resultado é um parâmetro de estudo e não é recomendação.</p></details><details name="ad-faq"><summary><div>Por que o yield começa em 6%?</div></summary><p>O 6% é o piso de dividend yield que Décio Bazin adotou em Faça Fortuna com Ações, de 1992. Nesta página ele só preenche o campo como exemplo. O yield da conta é o número que você deixar escrito. Trocar o percentual muda a régua. Não é recomendação.</p></details><details name="ad-faq"><summary><div>De onde vêm os rendimentos quando informo o ticker?</div></summary><p>Da mesma base de <a href="/fiis">/fiis</a> e de /dividendos/{ticker}: avisos de proventos da B3 para a soma de 12 meses, e a cotação com a data do pregão quando a base a traz. A página mostra a data e a fonte. Se a base não responder, os campos continuam manuais e nenhum número é inventado. e de /dividendos/{ticker}: avisos de proventos da B3 para a soma de 12 meses, e a cotação com a data do pregão quando a base a traz. A página mostra a data e a fonte. Se a base não responder, os campos continuam manuais e nenhum número é inventado.</p></details><details name="ad-faq"><summary><div>Amortização entra no preço-teto?</div></summary><p>Não. A soma usa só rendimento de renda com data com na janela de 365 dias, a mesma leitura de /dividendos. Amortização devolve capital e fica de fora. A página informa o valor de amortização quando a base o traz, em linha separada, com a fonte.</p></details><details name="ad-faq"><summary><div>O preço-teto é uma recomendação?</div></summary><p>Não é recomendação. O preço-teto é um parâmetro de estudo. Ele depende dos rendimentos informados e do yield que você escolheu. Não escolhe fundo, não promete rendimento e não diz o que fazer com a cota.</p></details><details name="ad-faq"><summary><div>A fórmula de Graham entra nesta conta?</div></summary><p>Não. Graham usa lucro por ação e valor patrimonial, na raiz de 22,5 × LPA × VPA. Essa página só divide rendimentos por yield. A <a href="/calculadora/preco-teto/graham">fórmula de Graham</a> está na página do método. Não é recomendação. está na página do método. Não é recomendação.</p></details></div>
+      <nav class="ad-veja"><p>Veja também</p><a href="/calculadora/preco-teto">Calculadora de preço teto</a><a href="/planilha/preco-teto">Planilha de preço-teto</a><a href="/calculadora/preco-teto/bazin">Preço teto de Bazin</a><a href="/glossario/preco-teto-bazin">Verbete de Bazin</a><a href="/glossario/fii">Fundo imobiliário</a><a href="/fiis">Fundos imobiliários</a><a href="/calculadora/dividend-yield">Calculadora de dividend yield</a></nav>
+      <p class="ad-fonte">Atualizado em 29/11/2026</p>
+      <nav class="ad-trilha ad-mono" aria-label="Trilha"><ol><li><a href="/">Início</a></li><li><a href="/calculadoras">Calculadoras</a></li><li><a href="/calculadora/preco-teto">Preço teto</a></li><li>FII</li></ol></nav>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ o fecho: o céu ao entardecer, um pedido só ============ -->
+<section class="ad-fecho">
+  <div class="ad-quadro">
+    <canvas class="ad-ceu" data-hora="1"></canvas><span class="ad-grao"></span>
+    <div class="ad-fecho-txt"><p class="ad-serifa ad-fecho-t">Compare com o que a sua carteira rendeu</p><p>Esta página calcula um preço-teto com as premissas dos campos. Conecte a carteira pelo Open Finance, só leitura, para ver o que os seus investimentos fizeram, com os seus números.</p><a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=preco-teto">Conectar minha carteira</a><a class="ad-fecho-link" href="/fiis">Fundos imobiliários</a></div>
+    <svg class="ad-fecho-logo" viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path class="ad-fecho-band" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg>
+  </div>
+</section>
+
+<script src="../_base/aportou.js"></script>
+<script>
+(() => {
+  const { $, brl, pct, campo, grupo, numero, reduz, comecar } = AD;
+  // ——— a conta: rendimentos de 12 meses ÷ yield em decimal (a mesma divisão de Bazin, com o yield da pessoa) ———
+  const teto = (rend, y) => (rend > 0 && y > 0 ? rend / (y / 100) : 0);
+  const e = { rend: 1.2, y: 6, cota: 0 };
+  const cR = campo($('#c-rend'), { moedaCampo: true, aoMudar: () => { e.rend = cR.v; conta(false); } });
+  const cY = campo($('#c-y'), { casas: 2, aoMudar: () => { e.y = cY.v; marcar(e.y); conta(false); } });
+  const cC = campo($('#c-cota'), { moedaCampo: true, aoMudar: () => { e.cota = $('#c-cota').value.trim() ? cC.v : 0; conta(false); } });
+  const grande = numero($('#pt-valor'), (v) => (v > 0 ? brl(v).replace(/^R\$\s*/, '') : 'Preencha'));
+  const marcar = grupo($('#pt-yields'), (v) => { e.y = +v; cY.v = e.y; conta(true); });
+  const yTxt = (y) => `${String(+y.toFixed(2)).replace('.', ',')}%`;
+  function conta(entrada) {
+    const t = teto(e.rend, e.y), hip = Math.abs(e.rend - 1.2) < .001 && !e.cota;
+    grande(t); $('#pt-valor').parentElement.querySelector('small').hidden = !(t > 0);
+    $('#pt-linha').textContent = t > 0 ? `${brl(e.rend)} ÷ ${yTxt(e.y)}` : 'Preencha os rendimentos e o yield.';
+    $('#r-teto').textContent = t > 0 ? brl(t) : '—';
+    const selo = $('#r-selo'), exp = $('#r-exp');
+    if (!(t > 0)) { selo.textContent = 'Falta um número'; selo.dataset.tom = 'falta'; exp.textContent = 'Preencha os rendimentos e o yield.'; }
+    else if (e.cota > 0) { const d = (e.cota - t) / t; selo.textContent = d <= 0 ? 'Cotação abaixo do preço-teto' : 'Cotação acima do preço-teto'; selo.dataset.tom = ''; exp.textContent = `A cota a ${brl(e.cota)} está ${pct(Math.abs(d) * 100, 1)} ${d <= 0 ? 'abaixo' : 'acima'} do preço-teto desta conta. É um parâmetro de estudo, não uma recomendação.`; }
+    else { selo.textContent = hip ? 'Exemplo hipotético' : 'A sua conta'; selo.dataset.tom = ''; exp.textContent = `${brl(e.rend)} ÷ ${(e.y / 100).toLocaleString('pt-BR', { maximumFractionDigits: 4 })} = ${brl(t)}. Com uma cotação no campo, a conta mostra a distância até o preço-teto.`; }
+    $('#pt-graf').setAttribute('aria-label', `Rendimentos de ${brl(e.rend)} por cota em 12 meses, divididos por ${yTxt(e.y)}: preço-teto de ${brl(t)}.`);
+    ano(t, entrada);
+  }
+
+  // ——— a abertura: a linha do tempo. Doze meses numa régua; o mesmo rendimento todo mês no exemplo, com uma
+  // oscilação pequena e fixa para parecer um ano, não uma régua; ao lado, os doze empilhados são a soma ———
+  const FORMA = [1.02, .98, 1, 1.04, .97, 1, 1.01, .99, 1.03, .98, 1, .98], SOMA = FORMA.reduce((a, b) => a + b, 0);
+  const NOMES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const palco = $('.ad-fii-ab'), meses = $('#fii-meses'), pilha = $('#fii-pilha');
+  meses.innerHTML = NOMES.map((n, i) => `<li data-i="${i}" style="--d:${(i * .06).toFixed(2)}s"><b></b><i></i><span>${n}</span></li>`).join('');
+  pilha.innerHTML = NOMES.map((n, i) => `<i data-i="${i}" style="--d:${(.75 + i * .06).toFixed(2)}s"></i>`).join('');
+  const somaN = numero($('#fii-soma'), (v) => brl(v));
+  function ano(t, entrada) {
+    const tem = e.rend > 0;
+    FORMA.forEach((f, i) => { const h = tem ? f * 12 / SOMA : .12; meses.children[i].style.setProperty('--h', h.toFixed(3)); pilha.children[i].style.setProperty('--h', h.toFixed(3)); meses.children[i].querySelector('b').textContent = tem ? brl(e.rend * f / SOMA) : '—'; });
+    somaN(e.rend); $('#fii-div').textContent = t > 0 ? `÷ ${yTxt(e.y)} = ${brl(t)}` : 'Preencha os rendimentos';
+    if (entrada && !reduz) { palco.removeAttribute('data-vivo'); void palco.offsetWidth; requestAnimationFrame(() => palco.setAttribute('data-vivo', '')); } else palco.setAttribute('data-vivo', '');
+  }
+  // o mouse num mês acende o mês e o pedaço dele na pilha
+  const focar = (i) => { palco.toggleAttribute('data-foco', i != null); [...meses.children, ...pilha.children].forEach((el) => el.toggleAttribute('data-on', i != null && el.dataset.i === String(i))); };
+  for (const el of [...meses.children, ...pilha.children]) el.addEventListener('pointerenter', () => focar(el.dataset.i));
+  meses.addEventListener('pointerleave', () => focar(null)); pilha.addEventListener('pointerleave', () => focar(null));
+
+  // ——— a base de proventos: no protótipo ela não responde, e a página diz isso em vez de inventar ———
+  $('#c-tk').addEventListener('input', () => { $('#c-tk').value = $('#c-tk').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+  $('#b-base').addEventListener('click', () => {
+    const t = $('#c-tk').value.trim(), m = $('#m-base'); m.hidden = false;
+    m.textContent = !t ? 'Escreva o ticker do fundo, por exemplo HGLG11.' : !/^[A-Z]{4}11$/.test(t) ? 'Esse código não tem o formato de um FII da B3.' : `A base não respondeu por ${t}. Os campos continuam manuais e nenhum número é inventado.`;
+  });
+
+  comecar(); conta(true);
+})();
+</script>
+<script src="../_base/inteiro.js"></script>
+</body>
+</html>

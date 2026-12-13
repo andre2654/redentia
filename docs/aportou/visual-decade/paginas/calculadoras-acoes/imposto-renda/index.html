@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IR swing trade e day trade: calcule o DARF 2026 · Aportou</title>
+<meta name="description" content="Swing trade paga 15% de IR e day trade 20%, com isenção de R$ 20 mil em vendas de ações no mês no swing trade. Calcule o DARF 6015. Grátis.">
+<link rel="canonical" href="https://aportou.com.br/calculadora/imposto-renda">
+<meta property="og:title" content="IR swing trade e day trade: calcule o DARF 2026">
+<meta property="og:description" content="Swing trade paga 15% de IR e day trade 20%, com isenção de R$ 20 mil em vendas de ações no mês no swing trade. Calcule o DARF 6015. Grátis.">
+<meta property="og:url" content="https://aportou.com.br/calculadora/imposto-renda">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Aportou">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Calculadora de IR sobre Ações Aportou","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"pt-BR","dateModified":"2026-10-15T00:00:00.000Z","description":"Calculadora gratuita de IR sobre ações com geração de informações para DARF, compensação de prejuízos acumulados, verificação de isenção de R$ 20 mil/mês em swing trade e cálculo automático do vencimento.","featureList":["Cálculo de IR para swing trade (alíquota 15%)","Cálculo de IR para day trade (alíquota 20%)","Verificação automática da isenção de R$ 20 mil/mês","Compensação de prejuízos acumulados em swing trade","Geração de informações para DARF (código 6015, swing e day trade)","Cálculo do vencimento do DARF (último dia útil do mês seguinte)","Cenários populares pré-preenchidos via URL (deep-link)","Cobertura das regras vigentes da Receita Federal","Sem cadastro, sem propaganda, gratuito"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aportou.com.br/"},{"@type":"ListItem","position":2,"name":"Calculadoras","item":"https://aportou.com.br/calculadoras"},{"@type":"ListItem","position":3,"name":"Imposto de Renda","item":"https://aportou.com.br/calculadora/imposto-renda"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"O que acontece se eu não pagar o IR sobre ações?","acceptedAnswer":{"@type":"Answer","text":"Multa de 0,33% por dia de atraso (até o teto de 20%) somada aos juros Selic, mais cair na malha fina do IRPF anual. Em casos graves de omissão dolosa, configura crime contra a ordem tributária (Lei 8.137/90) com pena de 2 a 5 anos de reclusão. Se você esqueceu, pague o DARF em atraso o quanto antes, a multa é menor que sonegar."}},{"@type":"Question","name":"Como funciona a isenção de R$ 20.000 em vendas?","acceptedAnswer":{"@type":"Answer","text":"Para swing trade, se o total de vendas de ações no mês for até R$ 20.000, o lucro fica isento de IR. Atenção: é sobre VENDAS brutas, não lucro. Se vendeu R$ 19 mil e lucrou R$ 5 mil, está isento. Se vendeu R$ 21 mil e lucrou só R$ 100, paga 15% de IR sobre os R$ 100. Vale por mês fiscal e por modalidade. Day trade NÃO tem essa isenção. Importante: a isenção não vale para FIIs nem ETFs."}},{"@type":"Question","name":"Posso compensar prejuízos de meses anteriores?","acceptedAnswer":{"@type":"Answer","text":"Sim, e indefinidamente. Prejuízos no swing trade compensam lucros futuros do swing trade (gaveta separada). Prejuízos do day trade compensam lucros do day trade. Não cruzam: prejuízo de swing não abate lucro de day trade. Exemplo: prejuízo de R$ 3 mil em janeiro, lucro de R$ 5 mil em fevereiro = IR de 15% sobre apenas R$ 2 mil = R$ 300. Mantenha controle rigoroso, a Receita exige histórico."}},{"@type":"Question","name":"Tenho que declarar operações isentas no IRPF?","acceptedAnswer":{"@type":"Answer","text":"Sim, mesmo operações isentas (vendas abaixo de R$ 20 mil) precisam constar no IRPF anual. Você declara: 1) saldo de ações em 31/12 (ficha \"Bens e Direitos\"); 2) operações realizadas no ano (ficha \"Renda Variável\"); 3) dividendos recebidos (ficha \"Rendimentos Isentos\"); 4) prejuízos acumulados (ficha \"Prejuízos Acumulados\"). A Receita cruza com a declaração das corretoras (e-Financeira), omissão é detectada e cai na malha fina."}},{"@type":"Question","name":"Corretagem e taxas podem ser deduzidas do lucro?","acceptedAnswer":{"@type":"Answer","text":"Sim. Corretagem, emolumentos B3, taxa de custódia, ISS sobre corretagem e qualquer custo direto da operação são deduzidos do lucro tributável. Mantenha as notas de corretagem organizadas por mês. Exemplo: vendeu por R$ 10.000, comprou por R$ 8.000, pagou R$ 100 em custos totais. Lucro tributável = R$ 10.000 menos R$ 8.000 menos R$ 100, dá R$ 1.900. IR de 15% = R$ 285."}},{"@type":"Question","name":"Qual a diferença entre swing trade e day trade pra fins de IR?","acceptedAnswer":{"@type":"Answer","text":"Day trade é a operação aberta e fechada no MESMO PREGÃO (mesmo dia, mesma corretora, mesmo ativo). Tudo o mais é swing trade, mesmo que você feche no dia seguinte. Swing: 15% de IR + isenção de R$ 20 mil/mês em vendas. Day: 20% de IR + sem isenção + 1% retido na fonte como antecipação (você abate no DARF). Os dois usam o mesmo código de DARF, 6015, mas são apurados separadamente e os prejuízos não cruzam entre si."}},{"@type":"Question","name":"Quando vence o DARF de IR sobre ações?","acceptedAnswer":{"@type":"Answer","text":"Último dia útil do mês seguinte ao das operações. Se o último dia do mês cair em sábado, domingo ou feriado, o prazo antecipa pro dia útil anterior, nunca adia. Operações de janeiro de 2026 = DARF venceu em 27 de fevereiro, porque 28/02/2026 caiu num sábado. Operações de novembro de 2026 = DARF vence em 30 de dezembro, porque em 31/12 não há expediente bancário. Pague antes via Sicalc Web ou no internet banking, sem stress."}},{"@type":"Question","name":"Como gerar o DARF na prática?","acceptedAnswer":{"@type":"Answer","text":"Três caminhos: 1) Sicalc Web da Receita Federal (gov.br/receitafederal), você preenche o código 6015 (swing ou day trade), valor, mês de competência e gera o boleto; 2) app do seu banco (Itaú, Bradesco, Nubank, etc), vá em \"Pagar > Tributos\" e siga; 3) gerador automático em corretoras (XP, Rico, NuInvest) que já calculam pra você. Use a calculadora desta página pra confirmar o valor antes."}},{"@type":"Question","name":"IR de FIIs é diferente de IR de ações?","acceptedAnswer":{"@type":"Answer","text":"Sim. Os rendimentos mensais de FIIs são isentos de IR pra pessoa física (nas condições da lei), mas o ganho de capital tem alíquota de 20% (não 15%) e SEM isenção dos R$ 20 mil. Toda venda de FII com lucro paga IR de 20% sobre o ganho. Código DARF é 6015 também (mesmo de swing trade de ações), mas a alíquota é diferente. Prejuízos de FII compensam só lucros de FII, não cruzam com ações."}},{"@type":"Question","name":"IR sobre dividendos: tenho que pagar?","acceptedAnswer":{"@type":"Answer","text":"Depende do valor. Desde 1º de janeiro de 2026 (Lei 15.270/2025), quando uma mesma empresa paga a você mais de R$ 50.000 em dividendos num mesmo mês, ela retém 10% de IR na fonte sobre o total pago no mês. Até R$ 50.000 por empresa por mês, não há retenção. Lucros apurados até 2025, com distribuição aprovada até 31/12/2025, ficam fora da regra. Rendimentos de FIIs seguem isentos pra pessoa física, nas condições da lei. JCP (Juros sobre Capital Próprio) tem 17,5% retidos na fonte desde 2026 (Lei Complementar 224/2025). A conta do líquido está na calculadora de IR sobre dividendos e JCP."}},{"@type":"Question","name":"O que acontece se eu vender ações no exterior?","acceptedAnswer":{"@type":"Answer","text":"Outras regras. Ganho de capital em ações estrangeiras (incluindo BDRs sem regime de fundos) tem alíquota progressiva de 15% a 22,5% conforme o lucro acumulado anual. BDRs negociados na B3 seguem regras de ações brasileiras (15% + isenção). REITs americanos têm dividendos com retenção na fonte de 30% (parte recuperável via tratado), e ganho de capital tributado pela tabela progressiva. Esta calculadora é focada em ações da B3, para o exterior consulte um contador."}},{"@type":"Question","name":"Como declarar dividendos no IRPF?","acceptedAnswer":{"@type":"Answer","text":"Na declaração de 2026 (ano-base 2025), dividendos são rendimentos isentos. Declare em \"Rendimentos Isentos e Não Tributáveis\" linha 9 (lucros e dividendos recebidos). JCP entra em \"Rendimentos Sujeitos à Tributação Exclusiva\" linha 6. Some os valores recebidos durante o ano por empresa, com CNPJ do pagador. Os informes de rendimentos das corretoras já trazem essa separação."}},{"@type":"Question","name":"FIIs têm IR sobre os dividendos?","acceptedAnswer":{"@type":"Answer","text":"Não. Dividendos mensais de FIIs negociados em bolsa são ISENTOS de IR pra pessoa física, desde que o FII tenha 100+ cotistas e o investidor detenha menos de 10% das cotas. O ganho de capital na venda da cota tem 20% de IR (sem isenção R$ 20k que vale só pra ações). DARF código 6015."}},{"@type":"Question","name":"Como funciona o IR sobre criptomoedas no Brasil?","acceptedAnswer":{"@type":"Answer","text":"Vendas até R$ 35.000/mês são isentas. Acima, alíquota progressiva: 15% até R$ 5M, 17,5% até R$ 10M, 20% até R$ 30M, 22,5% acima. DARF código 4600, vence no último dia útil do mês seguinte. Saldo acima de R$ 5.000 em 31/12 deve constar em Bens e Direitos (código 81 BTC, 82 ETH, 89 outras)."}},{"@type":"Question","name":"Como funciona a tributação de dividendos a partir de 2026?","acceptedAnswer":{"@type":"Answer","text":"A Lei 15.270/2025, sancionada em 26/11/2025, vale desde 1º de janeiro de 2026. Quando uma mesma empresa paga a uma mesma pessoa física mais de R$ 50.000 em lucros e dividendos num mesmo mês, retém 10% de IR na fonte sobre o total pago. Até esse valor, não há retenção. A lei também criou a tributação mínima anual pra quem recebe mais de R$ 600 mil no ano, a partir da declaração de 2027, e o IR retido nos dividendos é abatido nesse acerto. Rendimentos de FIIs e Fiagros listados seguem isentos pra pessoa física, nas condições da lei."}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_base/aportou.css">
+<link rel="stylesheet" href="../_base/familia.css">
+<link rel="stylesheet" href="../_base/acabamento.css">
+<link rel="stylesheet" href="../_base/aberturas.css">
+<style>
+/* ——— desta página: o lucro do mês é a bandeira em faixas; a ponta quente de cada faixa é o imposto ——— */
+.ad .ad-ir-lead { margin-top: 6px; max-width: 60ch; font-size: 14px; color: var(--cinza); }
+.ad-campo select { color: var(--azul); }
+.ad-ir-prem { margin-top: 18px; border-top: 1px solid var(--fio); border-bottom: 1px solid var(--fio); }
+.ad-ir-prem summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-size: 14px; color: var(--cinza); cursor: pointer; list-style: none; }
+.ad-ir-prem summary::-webkit-details-marker { display: none; }
+.ad-ir-prem summary b { font-weight: 500; color: var(--tinta); }
+.ad-ir-prem summary::after { content: 'Ajustar premissas'; font-size: 13px; font-weight: 500; color: var(--tinta); }
+.ad-ir-prem[open] summary::after { content: 'Fechar'; }
+.ad-ir-prem-corpo { padding: 2px 0 16px; }
+.ad .ad-ir-prem-corpo p { margin-top: 8px; max-width: 60ch; font-size: 13px; line-height: 1.5; color: var(--cinza); }
+.ad-ir-prem-corpo label { display: grid; gap: 2px; font-size: 13px; color: var(--cinza); }
+.ad-ir-prem-corpo input { width: 180px; height: 40px; padding: 0; border: 0; border-bottom: 1px solid rgba(14,13,11,.28); border-radius: 0; background: none; font: inherit; font-size: 20px; color: var(--tinta); }
+.ad-ir-prem-corpo input:focus { outline: 0; border-color: var(--azul); box-shadow: 0 1px 0 var(--azul); }
+.ad .ad-ir-h3 { margin-top: 28px; font-size: 17px; font-weight: 500; }
+.ad-ir-darf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 12px; border-top: 1px solid var(--fio); }
+.ad-ir-darf > div { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--fio); }
+.ad-ir-darf > div + div { padding-left: 14px; border-left: 1px solid var(--fio); }
+.ad-ir-darf dt { font-size: 12px; color: var(--cinza); }
+.ad-ir-darf dd { margin-top: 2px; font-size: 20px; letter-spacing: -0.01em; white-space: nowrap; }
+.ad .ad-ir-como { margin-top: 12px; max-width: 70ch; font-size: 14px; line-height: 1.55; color: #45433f; }
+.ad-ir-como strong { font-weight: 500; color: var(--tinta); }
+.ad-ir-ese { list-style: none; margin-top: 18px; border-top: 1px solid var(--fio); }
+.ad-ir-ese li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--fio); font-size: 14px; color: var(--cinza); }
+.ad-ir-ese li:first-child { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.ad-ir-ese b { font-weight: 500; color: var(--tinta); }
+.ad-ir-regras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 12px; }
+.ad .ad-ir-regras p:first-child { font-size: 15px; font-weight: 500; }
+.ad .ad-ir-regras p + p { margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--cinza); }
+.ad .ad-ir-atencao { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--fio); font-size: 13px; line-height: 1.5; color: var(--cinza); }
+.ad-cen .ad-cen-h2 { margin-top: 14px; }
+@media (max-width: 860px) {
+  .ad-ir-darf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-ir-darf > div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .ad-ir-darf dd { font-size: 17px; }
+  .ad-ir-regras { grid-template-columns: minmax(0, 1fr); }
+}
+@media (hover: hover) and (pointer: fine) { .ad .ad-ir-prem summary:hover { color: var(--tinta); } }
+/* ——— a abertura: a noite em faixas. A bandeira da marca em barras grossas é o lucro do mês; a ponta quente de cada
+   barra é a parte que vai para o DARF (15% no swing, 20% no day trade). Isento, a ponta some ——— */
+.ad .ad-ir-ab { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(96px, 14vh, 150px) clamp(24px, 5vw, 96px) clamp(20px, 3.4vh, 36px); }
+.ad-ir-bandeira { position: absolute; inset: 0; }
+.ad-ir-bandeira canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ad .ad-ir-texto { position: relative; z-index: 2; max-width: 620px; pointer-events: none; }
+.ad .ad-ir-ab .ad-ab-num { font-size: clamp(60px, min(7.2vw, 15vh), 150px); }
+.ad-ir-texto .ad-ab-pede { pointer-events: auto; }
+.ad .ad-ir-pede { margin-top: clamp(20px, 4.4vh, 48px); }
+.ad .ad-ir-pe { position: relative; z-index: 2; display: flex; flex-wrap: wrap-reverse; justify-content: space-between; align-items: flex-end; gap: 12px 32px; margin-top: 28px; pointer-events: none; }
+.ad .ad-ir-pe .ad-ab-ilus { max-width: 46ch; }
+.ad .ad-ir-leg { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px; color: rgba(255,255,255,.84); }
+.ad-ir-leg span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.ad-ir-leg em { font-style: normal; }
+.ad-ir-leg b { font-weight: 500; color: #fff; }
+.ad-ir-leg i { width: 10px; height: 10px; border-radius: 2px; background: rgba(255,255,255,.9); }
+.ad-ir-leg i[data-tom="quente"] { background: linear-gradient(#ffd2a8, #f3a16a); }
+.ad-ir-leg span[hidden] { display: none; }
+@media (max-width: 860px) {
+  .ad .ad-ir-ab { min-height: 680px; padding: 88px 18px 18px; }
+  .ad .ad-ir-pede { flex-direction: column; align-items: flex-start; margin-top: 22px; }
+  .ad .ad-ir-pe { flex-direction: column-reverse; align-items: flex-start; }
+}
+@media (max-width: 860px) and (max-height: 520px) { .ad .ad-ir-ab { min-height: 0; padding-top: 76px; } .ad .ad-ir-pede { flex-direction: row; align-items: center; } }
+</style>
+</head>
+<body class="ad">
+
+<header class="ad-menu">
+  <a class="ad-marca" href="/" aria-label="Aportou, início"><svg viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path fill="#2563eb" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></a>
+  <nav><a href="#ir">Calculadora</a><a href="#cap-entender">Como funciona</a><a href="#perguntas">Perguntas</a></nav>
+  <div class="ad-menu-acoes"><a class="ad-bt ad-bt--nada" href="/login">Entrar</a><a class="ad-bt ad-bt--tinta" href="/assinar?quiz=1&amp;de=topo">Criar conta</a></div>
+</header>
+
+<main>
+<!-- ============ o topo: a noite em faixas, o lucro como bandeira e o imposto na ponta quente ============ -->
+<section class="ad-pt" id="topo">
+  <div class="ad-ab-palco ad-ab-palco--noite ad-ir-ab">
+    <div class="ad-ir-bandeira" id="pt-graf" role="img" aria-label="O lucro do mês e a parte que vai para o imposto">
+      <canvas id="ir-tela" aria-hidden="true"></canvas>
+      <span class="ad-ab-dica" id="ir-dica" aria-hidden="true"></span>
+    </div>
+    <span class="ad-grao"></span>
+    <div class="ad-ir-texto">
+      <h1 class="ad-ab-h1 ad-serifa">Quanto de IR você paga em swing trade e day trade?</h1>
+      <p class="ad-ab-num ad-serifa" aria-live="polite"><small>R$</small><span id="pt-valor">750,00</span></p>
+      <p class="ad-ab-linha"><span>Imposto de renda devido</span><span id="pt-selo">DARF 6015 até 30/12/2026</span></p>
+      <div class="ad-ab-pede ad-ir-pede">
+        <p class="ad-ab-pergunta ad-serifa">No mês, eu fiz</p>
+        <div class="ad-ab-troca" id="pt-tipo" role="group" aria-label="Tipo de operação"><button type="button" data-v="swing" aria-pressed="true">Swing trade</button><button type="button" data-v="day" aria-pressed="false">Day trade</button></div>
+      </div>
+    </div>
+    <div class="ad-ir-pe">
+      <p class="ad-ir-leg" aria-hidden="true"><span><i data-tom="quente"></i>Imposto <b id="ir-leg-imp">R$ 750</b></span><span><i></i><em id="ir-leg-nome">Fica com você</em> <b id="ir-leg-fica">R$ 4.250</b></span></p>
+      <p class="ad-mono ad-ab-ilus">Ilustração: cada faixa é um pedaço do lucro do mês; a ponta quente é a parte do imposto</p>
+    </div>
+  </div>
+
+  <div class="ad-pt-base">
+    <canvas class="ad-faixas" aria-hidden="true"></canvas>
+    <section id="ir" class="ad-pt-cartao">
+      <h2 class="ad-serifa ad-conta-t">IR sobre ações</h2>
+      <p class="ad-ir-lead">Swing trade ou day trade: o imposto do mês, o DARF e o vencimento, em segundos.</p>
+      <div class="ad-abas" id="abas" role="group" aria-label="Tipo de operação"><button type="button" data-v="swing" aria-pressed="true">Swing trade</button><button type="button" data-v="day" aria-pressed="false">Day trade</button></div>
+      <p class="ad-frase">Em <label class="ad-campo"><span class="ad-so-leitor">Mês das operações</span><select id="c-mes"></select></label>, vendi <label class="ad-campo"><span class="ad-so-leitor">Total de vendas no mês</span><i>R$</i><input id="c-vendas" type="text" inputmode="decimal" autocomplete="off" value="50.000"></label> em ações, com <label class="ad-campo"><span class="ad-so-leitor">Lucro ou prejuízo no mês</span><i>R$</i><input id="c-res" type="text" inputmode="decimal" autocomplete="off" value="5.000"></label> <label class="ad-campo"><span class="ad-so-leitor">Lucro ou prejuízo</span><select id="c-sinal"><option value="1">de lucro</option><option value="-1">de prejuízo</option></select></label>.</p>
+      <div class="ad-atalhos" role="group" aria-label="Vendas no mês, atalhos"><button type="button" data-vendas="15000">R$ 15 mil</button><button type="button" data-vendas="20000">R$ 20 mil</button><button type="button" data-vendas="25000">R$ 25 mil</button><button type="button" data-vendas="50000">R$ 50 mil</button></div>
+      <details class="ad-ir-prem" id="prem"><summary><span>Premissas: prejuízo acumulado de meses anteriores: <b id="prem-v">R$ 0</b></span></summary>
+        <div class="ad-ir-prem-corpo"><label>Prejuízos Acumulados (R$)<input id="c-prej" type="text" inputmode="decimal" autocomplete="off" value="0"></label><p>Prejuízo de swing trade de meses anteriores abate o lucro deste mês antes do imposto. Ele não vence.</p></div>
+      </details>
+      <div class="ad-res">
+        <p class="ad-res-leg">Imposto de renda devido</p>
+        <p class="ad-res-num" id="r-num" aria-live="polite">R$ 750,00</p>
+        <div class="ad-res-lado"><span class="ad-selo" id="r-selo">DARF 6015 até 30/12/2026</span><p class="ad-explica" id="r-exp">15% sobre o lucro de R$ 5.000,00. As vendas passaram de R$ 20 mil no mês, então não há isenção.</p></div>
+      </div>
+      <h3 class="ad-ir-h3" id="darf-t">Informações do DARF</h3>
+      <dl class="ad-ir-darf"><div><dt>Código DARF</dt><dd id="d-cod">6015</dd></div><div><dt>Vencimento</dt><dd id="d-venc">30/12/2026</dd></div><div><dt>Valor a Pagar</dt><dd id="d-valor">R$ 750,00</dd></div><div><dt>Período de Apuração</dt><dd id="d-per">Novembro/2026</dd></div></dl>
+      <p class="ad-ir-como" id="d-como"><strong>Como pagar:</strong> Acesse o site da Receita Federal ou seu banco, gere o DARF com o código 6015, preencha o valor de R$ 750,00 e efetue o pagamento até 30/12/2026.</p>
+      <ul class="ad-ir-ese" id="ese"><li>E se…</li></ul>
+      <h3 class="ad-ir-h3">Como funciona o IR sobre ações</h3>
+      <div class="ad-ir-regras">
+        <div><p>Swing Trade (acima de 20k/mês)</p><p>Alíquota de 15% sobre o lucro. Isenção para vendas até R$ 20.000/mês. Prejuízos podem ser compensados nos meses seguintes.</p></div>
+        <div><p>Day Trade</p><p>Alíquota de 20% sobre o lucro, sem isenção. Todo lucro é tributado, independente do valor de vendas.</p></div>
+        <div><p>Vencimento</p><p>DARF deve ser pago até o último dia útil do mês seguinte ao das operações.</p></div>
+      </div>
+      <p class="ad-ir-atencao">Atenção: O não pagamento do IR resulta em multa de 0,33% por dia (até 20%) + juros Selic. Declare todas as operações no IRPF anual, mesmo as isentas.</p>
+    </section>
+  </div>
+</section>
+
+<!-- ============ o convite: uma ideia e um botão, sobre a noite ============ -->
+<section class="ad-cen" aria-labelledby="cen-titulo">
+  <div class="ad-cen-quadro ad-painel--noite">
+    <canvas class="ad-cen-leque" id="cen-leque" aria-hidden="true"></canvas>
+    <span class="ad-grao"></span>
+    <div class="ad-cen-texto">
+      <h2 class="ad-serifa ad-cen-h2" id="cen-titulo">Veja como essa conta se adapta à sua vida.</h2>
+      <p class="ad-cen-dek">Na Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade.</p>
+      <a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=imposto-renda">Criar conta</a><a class="ad-cen-mais" href="/calculadoras">Ver mais calculadoras</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ a biblioteca ============ -->
+<section class="ad-bib ad-borda" aria-label="Nesta página">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Nesta página</p>
+    <ul class="ad-fios ad-indice">
+      <li><a href="#cap-usar"><b>Usar</b><span>Os cenários mais comuns, prontos para abrir</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+      <li><a href="#cap-entender"><b>Entender</b><span>As regras, o DARF, a declaração, FIIs e criptomoedas</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+      <li><a href="#perguntas"><b>Tirar dúvidas</b><span>As 15 perguntas e os erros que caem na malha</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+      <li><a href="#cap-alem"><b>Ir além</b><span>Rankings e outras contas</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="ad-cap ad-borda" id="cap-usar">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Usar</p>
+    <div class="ad-col">
+      <h2 class="ad-serifa ad-h2">Cenários populares de IR sobre ações</h2>
+<p class="ad-dek">Clique em um cenário típico do investidor brasileiro e a calculadora carrega já preenchida com vendas, lucro e tipo de operação.</p>
+<ul class="ad-fios ad-fios--h3 ad-lista" id="lista-cenários-populares-de-ir" data-visiveis="8"><li><a href="/calculadora/imposto-renda?type=swing&amp;sales=25000&amp;profit=2000"><div><span class="ad-t">Lucro R$ 2.000 swing trade</span><span class="ad-desc">Vendas R$ 25 mil, IR 15%</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/imposto-renda?type=day&amp;sales=80000&amp;profit=5000"><div><span class="ad-t">Lucro R$ 5.000 day trade</span><span class="ad-desc">Sem isenção, IR 20%</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/imposto-renda?type=swing&amp;sales=15000&amp;profit=3000"><div><span class="ad-t">Vendas R$ 15.000 (isento)</span><span class="ad-desc">Lucro de R$ 3 mil, sem IR</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/imposto-renda?type=swing&amp;sales=25000&amp;profit=3000"><div><span class="ad-t">Vendas R$ 25.000 swing</span><span class="ad-desc">Lucro R$ 3 mil, paga IR</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/imposto-renda?type=swing&amp;sales=30000&amp;profit=2000&amp;loss=1000"><div><span class="ad-t">Compensar prejuízo R$ 1.000</span><span class="ad-desc">Reduz IR no mês seguinte</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/imposto-renda?type=day&amp;sales=120000&amp;profit=10000"><div><span class="ad-t">Day trade lucro R$ 10.000</span><span class="ad-desc">IR de R$ 2.000 (20%)</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/imposto-renda?type=swing&amp;sales=50000&amp;profit=8000"><div><span class="ad-t">Swing R$ 50 mil em vendas</span><span class="ad-desc">Lucro R$ 8 mil tributado</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/imposto-renda?type=swing&amp;sales=30000&amp;profit=-2000"><div><span class="ad-t">Prejuízo no mês</span><span class="ad-desc">Acumula pra compensar</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/imposto-renda?type=day&amp;sales=40000&amp;profit=-1500"><div><span class="ad-t">Day trade prejuízo R$ 1.500</span><span class="ad-desc">Acumula em gaveta day</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/imposto-renda?type=swing&amp;sales=20000&amp;profit=2000"><div><span class="ad-t">Isenção exata R$ 20 mil</span><span class="ad-desc">Acima disso, IR sobre tudo</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul>
+<button type="button" class="ad-ver" data-lista="lista-cenários-populares-de-ir" data-mais="Ver os 10" data-menos="Ver menos" hidden>Ver os 10</button>
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-cap--painel ad-borda" id="cap-entender">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Entender</p>
+    <div class="ad-col">
+      <details class="ad-san" open><summary><h2 class="ad-serifa">Simulador de IR sobre ações grátis e online</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>O IR sobre ações no Brasil é <strong>15%</strong> (swing trade) ou <strong>20%</strong> (day trade) sobre o lucro mensal. Vendas até R$ 20.000/mês em swing trade são isentas. Exemplo: vendeu R$ 25.000 com R$ 3.000 de lucro? Paga 15% × R$ 3.000 = R$ 450 via DARF código 6015 até o último dia útil do mês seguinte.</p>
+
+<p>Use a calculadora acima para simular o imposto de renda devido em swing trade e day trade em segundos. Ideal pra apurar o DARF do mês antes do vencimento.</p></div></div></details>
+      <details class="ad-san"><summary><h2 class="ad-serifa">Como Funciona o IR sobre Ações no Brasil</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>No Brasil, o Imposto de Renda sobre operações com ações segue regras específicas que todo investidor precisa conhecer. O não pagamento resulta em multas pesadas e problemas com a Receita Federal.</p>
+
+<h3>Regras Principais</h3>
+
+<h4>Swing Trade (Normal)</h4>
+
+<ul>
+<li>Alíquota: <strong>15%</strong> sobre o lucro</li>
+<li>Isenção: Vendas até <strong>R$ 20.000/mês</strong></li>
+<li>Código DARF: <strong>6015</strong></li>
+<li>Pode compensar prejuízos</li>
+<li>Dividendos: 10% retidos só acima de R$ 50 mil/mês da mesma empresa</li>
+</ul>
+
+<h4>Day Trade</h4>
+
+<ul>
+<li>Alíquota: <strong>20%</strong> sobre o lucro</li>
+<li><strong>Sem isenção</strong> (qualquer valor)</li>
+<li>Código DARF: <strong>6015</strong> (o mesmo do swing)</li>
+<li>1% retido na fonte (crédito no IR)</li>
+<li>Mais complexo de controlar</li>
+</ul></div></div></details>
+      <details class="ad-san"><summary><h2 class="ad-serifa">Tributação de Dividendos: o que Mudou com a Lei 15.270/2025</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>A grande dúvida do investidor brasileiro em 2026 é a tributação de dividendos. A regra nova já vale desde 1º de janeiro de 2026, e entender o limite de R$ 50 mil por mês ajuda a organizar a carteira.</p>
+
+<h3>Regra Vigente desde 2026</h3>
+
+<p>Lucros e dividendos pagos por uma mesma empresa a uma mesma pessoa física acima de R$ 50.000 num mesmo mês têm 10% de IR retido na fonte, calculado sobre o total pago no mês, sem deduções. Até R$ 50.000 por empresa por mês, o dividendo segue sem retenção. JCP (Juros sobre Capital Próprio) tem 17,5% retidos na fonte desde 2026 (Lei Complementar 224/2025). O verbete de <a href="/glossario/jscp">juros sobre capital próprio</a> mostra a conta do líquido.</p>
+
+<h3>Quem Entra na Retenção</h3>
+
+<p>O limite é por empresa pagadora e por mês. O investidor médio brasileiro, que recebe poucos milhares de reais em dividendos por mês de cada empresa, não entra na retenção. Lucros apurados até 2025, com distribuição aprovada até 31/12/2025 e pagos nos termos aprovados, ficam de fora mesmo quando pagos depois.</p>
+
+<h3>Tributação Mínima Anual</h3>
+
+<p>A mesma lei criou a tributação mínima do IRPF pra quem recebe mais de R$ 600 mil no ano, a partir da declaração de 2027 (ano-base 2026). A alíquota sobe até 10% a partir de R$ 1,2 milhão. O IR retido nos dividendos é antecipação e é abatido nesse acerto anual.</p>
+
+<h3>FIIs e Fiagros</h3>
+
+<p>Rendimentos de FIIs e Fiagros com cotas negociadas em bolsa seguem isentos pra pessoa física, nas condições da lei, e não entram na retenção de 10% sobre dividendos. O ganho de capital na venda das cotas continua tributado em 20%.</p>
+
+<p>Aviso: esta calculadora trata do IR sobre a venda de ações. A retenção sobre dividendos e JCP está na <a href="/calculadora/ir-dividendos-jcp">calculadora de IR sobre dividendos e JCP</a>. Base legal: Lei 15.270/2025, em vigor desde 1º de janeiro de 2026.</p></div></div></details>
+      <details class="ad-san"><summary><h2 class="ad-serifa">Passo a Passo para Pagar o DARF</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><ol>
+<li><h4>Separe Swing Trade e Day Trade</h4>
+<p>São tributações diferentes (15% e 20%) e gavetas separadas de prejuízos. Calcule cada modalidade isoladamente. A calculadora tem um botão pra trocar entre os dois.</p></li>
+<li><h4>Calcule o Lucro do Mês</h4>
+<p>Some todas as vendas e subtraia os custos de compra. Inclua corretagem, emolumentos B3 e taxas, eles abatem o lucro tributável.</p></li>
+<li><h4>Verifique a Isenção (R$ 20 mil)</h4>
+<p>No swing trade, se as vendas totais do mês forem até R$ 20 mil, o lucro é isento de IR. Atenção: a isenção é sobre VENDAS, não sobre lucro. Day trade não tem essa regra.</p></li>
+<li><h4>Compense Prejuízos Acumulados</h4>
+<p>Se você teve prejuízo em meses anteriores (na mesma modalidade), pode abater do lucro atual antes de calcular o IR. Prejuízo não tem prazo de validade.</p></li>
+<li><h4>Gere e Pague o DARF até o Vencimento</h4>
+<p>Acesse o Sicalc Web da Receita Federal ou seu banco. Use o código 6015, que vale pra swing trade e day trade de pessoa física. Vencimento é o último dia útil do mês seguinte ao das operações. Se o fim do mês cair em fim de semana ou feriado, o prazo antecipa pro dia útil anterior.</p></li>
+</ol></div></div></details>
+      <details class="ad-san"><summary><h2 class="ad-serifa">Como Declarar Suas Ações no IRPF 2026</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Pagar o DARF mensal não substitui a declaração anual no IRPF. A Receita Federal exige a declaração completa de operações em renda variável, mesmo as isentas, e cruza a informação com a e-Financeira das corretoras. Veja o que precisa ser feito:</p>
+
+<h3>Quando Você é Obrigado a Declarar</h3>
+
+<ul>
+<li>Vendas totais em ações superiores a R$ 40.000 no ano (mesmo que isentas mensalmente).</li>
+<li>Qualquer operação com IR devido (swing trade tributado ou day trade).</li>
+<li>Recebimento de dividendos acima de R$ 200/mês ou demais critérios gerais do IRPF.</li>
+<li>Saldo de ativos em renda variável superior a R$ 1.000 em 31/12.</li>
+</ul>
+
+<h3>Onde Declarar Cada Item</h3>
+
+<ul>
+<li><strong>Bens e Direitos (código 31):</strong> ações ordinárias e preferenciais detidas em 31/12.</li>
+<li><strong>Bens e Direitos (código 73):</strong> cotas de FIIs em 31/12.</li>
+<li><strong>Rendimentos Isentos e Não Tributáveis (linha 9):</strong> dividendos recebidos.</li>
+<li><strong>Rendimentos Sujeitos à Tributação Exclusiva (linha 6):</strong> JCP (Juros sobre Capital Próprio).</li>
+<li><strong>Renda Variável (anexo):</strong> operações sujeitas a IR (lucros, prejuízos, IR pago via DARF, IR retido na fonte).</li>
+</ul>
+
+<h3>Ferramentas Oficiais</h3>
+
+<ul>
+<li><strong>GCAP:</strong> programa da Receita Federal pra calcular ganho de capital fora da bolsa, gera arquivo que importa direto no IRPF.</li>
+<li><strong>Sicalc Web:</strong> ferramenta oficial para gerar DARF mensal (código 6015, swing e day trade).</li>
+<li><strong>Programa IRPF:</strong> baixe o programa do ano-base 2026 no site da Receita Federal pra preencher e transmitir a declaração.</li>
+</ul>
+
+<h3>Erros Comuns que Caem na Malha Fina</h3>
+
+<ul>
+<li>Esquecer de declarar saldo de ações ou FIIs em 31/12 (mesmo se já constava em ano anterior).</li>
+<li>Não somar custos de aquisição (corretagem, emolumentos), inflando o lucro tributado.</li>
+<li>Misturar gavetas de prejuízo (swing trade, day trade, FIIs e criptomoedas têm controles separados).</li>
+<li>Omitir dividendos sob a justificativa de serem isentos. Isenção exige declaração mesmo assim.</li>
+<li>Declarar valor de mercado em vez de custo de aquisição em Bens e Direitos (a regra é custo de aquisição).</li>
+</ul></div></div></details>
+      <details class="ad-san"><summary><h2 class="ad-serifa">IR sobre FIIs (Fundos Imobiliários)</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Fundos Imobiliários têm regime tributário próprio, diferente das ações. Saber a regra evita pagar imposto a mais ou a menos.</p>
+
+<h3>Dividendos Mensais</h3>
+
+<p>Os rendimentos mensais distribuídos pelos FIIs são ISENTOS de IR para pessoa física. Para a isenção valer, o FII precisa atender três condições: cota negociada em bolsa (ou mercado de balcão organizado), ter pelo menos 100 cotistas e o investidor precisa deter menos de 10% do total de cotas.</p>
+
+<h3>Ganho de Capital na Venda</h3>
+
+<p>A alíquota é de 20% sobre o lucro da venda da cota (compra menos venda menos custos). NÃO existe a isenção dos R$ 20 mil/mês que vale para ações. Toda venda de FII com lucro paga IR de 20%, mesmo se a venda total do mês for pequena.</p>
+
+<h3>Compensação de Prejuízo</h3>
+
+<p>Prejuízo em FII compensa apenas lucro futuro de FII (gaveta separada de ações, ETFs e criptos). A compensação é indefinida no tempo.</p>
+
+<h3>Exemplo Prático</h3>
+
+<p>Você comprou 100 cotas de HGLG11 a R$ 150 (custo R$ 15.000) e vendeu por R$ 160 (R$ 16.000). Lucro bruto R$ 1.000. IR devido: 20% × R$ 1.000 = R$ 200. Pague via DARF código 6015 até o último dia útil do mês seguinte. Declare em Bens e Direitos (código 73), Renda Variável e Rendimentos Isentos (dividendos recebidos no ano).</p></div></div></details>
+      <details class="ad-san"><summary><h2 class="ad-serifa">IR sobre Criptomoedas</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Bitcoin, Ethereum e demais criptomoedas têm regime próprio definido pela IN RFB 1.888/2019 e atualizações. Confunde porque parece ações, mas as regras divergem em pontos importantes.</p>
+
+<h3>Faixa de Isenção Mensal</h3>
+
+<p>Vendas de criptomoedas até R$ 35.000 por mês (somando todos os ativos) são ISENTAS de IR. Acima desse limite, todo o lucro é tributado.</p>
+
+<h3>Alíquotas Progressivas</h3>
+
+<ul>
+<li>15% sobre lucro até R$ 5 milhões.</li>
+<li>17,5% sobre lucro entre R$ 5 milhões e R$ 10 milhões.</li>
+<li>20% sobre lucro entre R$ 10 milhões e R$ 30 milhões.</li>
+<li>22,5% sobre lucro acima de R$ 30 milhões.</li>
+</ul>
+
+<h3>DARF e Vencimento</h3>
+
+<p>Use o código DARF 4600. Vencimento é o último dia útil do mês seguinte ao da operação tributável. Não dá pra compensar prejuízo de criptomoedas com lucro de ações nem com FIIs (cada um em sua própria gaveta).</p>
+
+<h3>Declaração no IRPF</h3>
+
+<p>Quem teve saldo superior a R$ 5.000 em criptomoedas em 31/12 deve declarar em Bens e Direitos com os códigos: 81 (Bitcoin), 82 (Ethereum) e 89 (demais criptoativos). As corretoras Mercado Bitcoin, Binance, Foxbit e demais geram relatórios anuais de movimentação que ajudam a preencher os campos. Quem opera há mais tempo precisa também observar a obrigação acessória mensal da IN 1.888 quando movimenta acima de R$ 30 mil em uma única exchange.</p></div></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-borda" id="perguntas">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Tirar dúvidas</p>
+    <div class="ad-col">
+      <h2 class="ad-serifa ad-h2">Perguntas Frequentes sobre IR de Ações</h2>
+<div class="ad-faq-l ad-lista" id="lista-faq" data-visiveis="8"><details name="ad-faq" open><summary><div>O que acontece se eu não pagar o IR sobre ações?</div></summary><p>Multa de 0,33% por dia de atraso (até o teto de 20%) somada aos juros Selic, mais cair na malha fina do IRPF anual. Em casos graves de omissão dolosa, configura crime contra a ordem tributária (Lei 8.137/90) com pena de 2 a 5 anos de reclusão. Se você esqueceu, pague o DARF em atraso o quanto antes, a multa é menor que sonegar.</p></details><details name="ad-faq"><summary><div>Como funciona a isenção de R$ 20.000 em vendas?</div></summary><p>Para swing trade, se o total de vendas de ações no mês for até R$ 20.000, o lucro fica isento de IR. Atenção: é sobre VENDAS brutas, não lucro. Se vendeu R$ 19 mil e lucrou R$ 5 mil, está isento. Se vendeu R$ 21 mil e lucrou só R$ 100, paga 15% de IR sobre os R$ 100. Vale por mês fiscal e por modalidade. Day trade NÃO tem essa isenção. Importante: a isenção não vale para FIIs nem ETFs.</p></details><details name="ad-faq"><summary><div>Posso compensar prejuízos de meses anteriores?</div></summary><p>Sim, e indefinidamente. Prejuízos no swing trade compensam lucros futuros do swing trade (gaveta separada). Prejuízos do day trade compensam lucros do day trade. Não cruzam: prejuízo de swing não abate lucro de day trade. Exemplo: prejuízo de R$ 3 mil em janeiro, lucro de R$ 5 mil em fevereiro = IR de 15% sobre apenas R$ 2 mil = R$ 300. Mantenha controle rigoroso, a Receita exige histórico.</p></details><details name="ad-faq"><summary><div>Tenho que declarar operações isentas no IRPF?</div></summary><p>Sim, mesmo operações isentas (vendas abaixo de R$ 20 mil) precisam constar no IRPF anual. Você declara: 1) saldo de ações em 31/12 (ficha "Bens e Direitos"); 2) operações realizadas no ano (ficha "Renda Variável"); 3) dividendos recebidos (ficha "Rendimentos Isentos"); 4) prejuízos acumulados (ficha "Prejuízos Acumulados"). A Receita cruza com a declaração das corretoras (e-Financeira), omissão é detectada e cai na malha fina.</p></details><details name="ad-faq"><summary><div>Corretagem e taxas podem ser deduzidas do lucro?</div></summary><p>Sim. Corretagem, emolumentos B3, taxa de custódia, ISS sobre corretagem e qualquer custo direto da operação são deduzidos do lucro tributável. Mantenha as notas de corretagem organizadas por mês. Exemplo: vendeu por R$ 10.000, comprou por R$ 8.000, pagou R$ 100 em custos totais. Lucro tributável = R$ 10.000 menos R$ 8.000 menos R$ 100, dá R$ 1.900. IR de 15% = R$ 285.</p></details><details name="ad-faq"><summary><div>Qual a diferença entre swing trade e day trade pra fins de IR?</div></summary><p>Day trade é a operação aberta e fechada no MESMO PREGÃO (mesmo dia, mesma corretora, mesmo ativo). Tudo o mais é swing trade, mesmo que você feche no dia seguinte. Swing: 15% de IR + isenção de R$ 20 mil/mês em vendas. Day: 20% de IR + sem isenção + 1% retido na fonte como antecipação (você abate no DARF). Os dois usam o mesmo código de DARF, 6015, mas são apurados separadamente e os prejuízos não cruzam entre si.</p></details><details name="ad-faq"><summary><div>Quando vence o DARF de IR sobre ações?</div></summary><p>Último dia útil do mês seguinte ao das operações. Se o último dia do mês cair em sábado, domingo ou feriado, o prazo antecipa pro dia útil anterior, nunca adia. Operações de janeiro de 2026 = DARF venceu em 27 de fevereiro, porque 28/02/2026 caiu num sábado. Operações de novembro de 2026 = DARF vence em 30 de dezembro, porque em 31/12 não há expediente bancário. Pague antes via Sicalc Web ou no internet banking, sem stress.</p></details><details name="ad-faq"><summary><div>Como gerar o DARF na prática?</div></summary><p>Três caminhos: 1) Sicalc Web da Receita Federal (gov.br/receitafederal), você preenche o código 6015 (swing ou day trade), valor, mês de competência e gera o boleto; 2) app do seu banco (Itaú, Bradesco, Nubank, etc), vá em "Pagar > Tributos" e siga; 3) gerador automático em corretoras (XP, Rico, NuInvest) que já calculam pra você. Use a calculadora desta página pra confirmar o valor antes.</p></details><details name="ad-faq"><summary><div>IR de FIIs é diferente de IR de ações?</div></summary><p>Sim. Os rendimentos mensais de FIIs são isentos de IR pra pessoa física (nas condições da lei), mas o ganho de capital tem alíquota de 20% (não 15%) e SEM isenção dos R$ 20 mil. Toda venda de FII com lucro paga IR de 20% sobre o ganho. Código DARF é 6015 também (mesmo de swing trade de ações), mas a alíquota é diferente. Prejuízos de FII compensam só lucros de FII, não cruzam com ações.</p></details><details name="ad-faq"><summary><div>IR sobre dividendos: tenho que pagar?</div></summary><p>Depende do valor. Desde 1º de janeiro de 2026 (Lei 15.270/2025), quando uma mesma empresa paga a você mais de R$ 50.000 em dividendos num mesmo mês, ela retém 10% de IR na fonte sobre o total pago no mês. Até R$ 50.000 por empresa por mês, não há retenção. Lucros apurados até 2025, com distribuição aprovada até 31/12/2025, ficam fora da regra. Rendimentos de FIIs seguem isentos pra pessoa física, nas condições da lei. JCP (Juros sobre Capital Próprio) tem 17,5% retidos na fonte desde 2026 (Lei Complementar 224/2025). A conta do líquido está na <a href="/calculadora/ir-dividendos-jcp">calculadora de IR sobre dividendos e JCP</a>..</p></details><details name="ad-faq"><summary><div>O que acontece se eu vender ações no exterior?</div></summary><p>Outras regras. Ganho de capital em ações estrangeiras (incluindo BDRs sem regime de fundos) tem alíquota progressiva de 15% a 22,5% conforme o lucro acumulado anual. BDRs negociados na B3 seguem regras de ações brasileiras (15% + isenção). REITs americanos têm dividendos com retenção na fonte de 30% (parte recuperável via tratado), e ganho de capital tributado pela tabela progressiva. Esta calculadora é focada em ações da B3, para o exterior consulte um contador.</p></details><details name="ad-faq"><summary><div>Como declarar dividendos no IRPF?</div></summary><p>Na declaração de 2026 (ano-base 2025), dividendos são rendimentos isentos. Declare em "Rendimentos Isentos e Não Tributáveis" linha 9 (lucros e dividendos recebidos). JCP entra em "Rendimentos Sujeitos à Tributação Exclusiva" linha 6. Some os valores recebidos durante o ano por empresa, com CNPJ do pagador. Os informes de rendimentos das corretoras já trazem essa separação.</p></details><details name="ad-faq"><summary><div>FIIs têm IR sobre os dividendos?</div></summary><p>Não. Dividendos mensais de FIIs negociados em bolsa são ISENTOS de IR pra pessoa física, desde que o FII tenha 100+ cotistas e o investidor detenha menos de 10% das cotas. O ganho de capital na venda da cota tem 20% de IR (sem isenção R$ 20k que vale só pra ações). DARF código 6015.</p></details><details name="ad-faq"><summary><div>Como funciona o IR sobre criptomoedas no Brasil?</div></summary><p>Vendas até R$ 35.000/mês são isentas. Acima, alíquota progressiva: 15% até R$ 5M, 17,5% até R$ 10M, 20% até R$ 30M, 22,5% acima. DARF código 4600, vence no último dia útil do mês seguinte. Saldo acima de R$ 5.000 em 31/12 deve constar em Bens e Direitos (código 81 BTC, 82 ETH, 89 outras).</p></details><details name="ad-faq"><summary><div>Como funciona a tributação de dividendos a partir de 2026?</div></summary><p>A Lei 15.270/2025, sancionada em 26/11/2025, vale desde 1º de janeiro de 2026. Quando uma mesma empresa paga a uma mesma pessoa física mais de R$ 50.000 em lucros e dividendos num mesmo mês, retém 10% de IR na fonte sobre o total pago. Até esse valor, não há retenção. A lei também criou a tributação mínima anual pra quem recebe mais de R$ 600 mil no ano, a partir da declaração de 2027, e o IR retido nos dividendos é abatido nesse acerto. Rendimentos de FIIs e Fiagros listados seguem isentos pra pessoa física, nas condições da lei.</p></details></div>
+<button type="button" class="ad-ver" data-lista="lista-faq" data-mais="Ver as 15 perguntas" data-menos="Ver menos perguntas" hidden>Ver as 15 perguntas</button>
+      <div class="ad-respiro"></div>
+      <details class="ad-san"><summary><h2 class="ad-serifa">Evite Estes Erros</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><h4>Não Controlar as Operações</h4>
+
+<p>Use planilha ou software. Não dá para confiar apenas na memória ou esperar a corretora fazer tudo.</p>
+
+<h4>Esquecer de Pagar o DARF</h4>
+
+<p>Multa de 0,33% ao dia. Configure lembretes, último dia útil do mês seguinte.</p>
+
+<h4>Não Declarar Operações Isentas</h4>
+
+<p>Mesmo isento, você DEVE declarar no IRPF anual. Omissão gera malha fina.</p>
+
+<h4>Misturar Swing e Day Trade</h4>
+
+<p>São tratados separadamente. Prejuízo de um não compensa lucro do outro.</p></div></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-cap--painel ad-borda" id="cap-alem">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Ir além</p>
+    <div class="ad-col">
+      <h2 class="ad-serifa ad-h2">Rankings Relacionados</h2>
+<p class="ad-dek">Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p>
+<ul class="ad-fios ad-fios--h3"><li><a href="/ranking/maiores-dividend-yield"><div><h3>Maiores pagadoras de dividendos</h3><span class="ad-desc">Maiores DY pra montar renda passiva</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/ranking/maiores-altas-mes"><div><h3>Maiores altas (planejar venda)</h3><span class="ad-desc">Top performers nos últimos 30 dias</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul>
+      <h2 class="ad-serifa ad-h2 ad-h2--mais">Outras Ferramentas</h2>
+<ul class="ad-fios ad-fios--h3"><li><a href="/calculadora/acoes"><div><h3>Simulador de Ações</h3><span class="ad-desc">Simule investimentos em ações</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto"><div><h3>Preço Teto</h3><span class="ad-desc">Descubra se ação está barata</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/ir-dividendos-jcp"><div><h3>IR sobre dividendos e JCP</h3><span class="ad-desc">Líquido do dividendo e do JCP no mês</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul>
+      <nav class="ad-veja"><p>Veja também</p><a href="/dividendos/VALE3">Dividendos de VALE3</a><a href="/dividendos/EMBJ3">Dividendos de EMBJ3</a><a href="/dividendos/PETR4">Dividendos de PETR4</a><a href="/dividendos/ITUB4">Dividendos de ITUB4</a><a href="/dividendos/agenda">Agenda de dividendos</a><a href="/fiis">Fundos imobiliários</a><a href="/rankings">Rankings da B3</a></nav>
+      <p class="ad-fonte">Conteúdo revisado pela equipe de análise da AportouCálculos baseados nas regras vigentes da Receita Federal do Brasil para tributação de ganhos em renda variável (Lei 11.033/2004 e IN RFB 1.585/2015): swing trade com alíquota de 15% e isenção de R$ 20 mil/mês em vendas, day trade com alíquota de 20% sem isenção, vencimento do DARF no último dia útil do mês subsequente.Fontes: <a href="https://www.gov.br/receitafederal">Receita Federal do Brasil</a>, , <a href="https://www.b3.com.br">B3 (Brasil, Bolsa, Balcão)</a>, , <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033.htm">Lei 11.033/2004</a>..</p>
+      <p class="ad-fonte">Atualizado em 15/10/2026</p>
+      <nav class="ad-trilha ad-mono" aria-label="Trilha"><ol><li><a href="/">Home</a></li><li><a href="/calculadoras">Calculadoras</a></li><li>Imposto de Renda</li></ol></nav>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ o fecho: o céu ao entardecer, um pedido só ============ -->
+<section class="ad-fecho">
+  <div class="ad-quadro">
+    <canvas class="ad-ceu" data-hora="1"></canvas><span class="ad-grao"></span>
+    <div class="ad-fecho-txt"><h2 class="ad-serifa">Controle seus investimentos na Aportou</h2><p>Acompanhe sua carteira, receba alertas e tenha relatórios prontos para o IR.</p><a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=imposto-renda-fecho">Conectar minha carteira</a><a class="ad-fecho-link" href="/calculadoras">Ver mais calculadoras</a></div>
+    <svg class="ad-fecho-logo" viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path class="ad-fecho-band" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg>
+  </div>
+</section>
+
+<script src="../_base/aportou.js"></script>
+<script>
+(() => {
+  const { $, $$, brl, curto, ler, campo, grupo, numero, comecar, reduz } = AD;
+  // ——— a conta: app/utils/ir-acoes.ts do site, só sem os tipos ———
+  const ISENCAO = 20000, CODIGO = '6015';
+  function calcularIrAcoes(e) {
+    const accLoss = e.tipo === 'swing' ? e.prejuizoAcumulado : 0; let taxDue = 0, taxRate = 0, message = '', exempt = false, compensatedLoss = 0, newAccumulatedLoss = accLoss;
+    if (e.tipo === 'swing') { taxRate = 15;
+      if (e.vendas <= ISENCAO) { exempt = true; message = 'Isento de IR: vendas de até R$ 20.000 no mês'; }
+      else if (e.lucro <= 0) { newAccumulatedLoss += Math.abs(e.lucro); message = 'Prejuízo no mês - não há IR a pagar. Prejuízo pode ser compensado nos próximos meses.'; }
+      else { let tp = e.lucro; if (accLoss > 0) { const c = Math.min(accLoss, e.lucro); compensatedLoss = c; tp -= c; newAccumulatedLoss = accLoss - c; } taxDue = tp * .15; message = taxDue > 0 ? 'IR devido sobre o lucro do mês' : 'Lucro totalmente compensado por prejuízos acumulados'; }
+    } else { taxRate = 20; if (e.lucro <= 0) message = 'Prejuízo no mês - não há IR a pagar'; else { taxDue = e.lucro * .2; message = 'IR devido sobre o lucro de day trade'; } }
+    return { taxDue, taxRate, message, darfCode: CODIGO, exempt, compensatedLoss, newAccumulatedLoss };
+  }
+  const DIA = 86400000;
+  function pascoa(ano) { const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1; return Date.UTC(ano, mes - 1, dia); }
+  const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+  function semExpediente(ano) { const fixos = ['01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '12-25', '12-31']; if (ano >= 2024) fixos.push('11-20'); const p = pascoa(ano); return new Set([...fixos.map((md) => `${ano}-${md}`), iso(p - 48 * DIA), iso(p - 47 * DIA), iso(p - 2 * DIA), iso(p + 60 * DIA)]); }
+  const util = (ms) => { const s = new Date(ms).getUTCDay(); return s !== 0 && s !== 6 && !semExpediente(new Date(ms).getUTCFullYear()).has(iso(ms)); };
+  function vencimentoDarf(periodo) { const m = /^(\d{4})-(\d{2})$/.exec(periodo); if (!m) return null; let ms = Date.UTC(+m[1], +m[2] + 1, 0); while (!util(ms)) ms -= DIA; return iso(ms); }
+  const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  const dataBR = (s) => (s ? s.split('-').reverse().join('/') : '—'), mesBR = (p) => { const [y, m] = p.split('-'); return `${MESES[+m - 1]}/${y}`; };
+
+  // ——— o estado: o mês anterior ao de hoje, como no site ———
+  const hoje = new Date(), ant = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1);
+  const e = { tipo: 'swing', vendas: 50000, lucro: 5000, prej: 0, mes: `${ant.getFullYear()}-${String(ant.getMonth() + 1).padStart(2, '0')}` };
+  const sel = $('#c-mes');
+  for (let k = 0; k <= 24; k++) { const d = new Date(hoje.getFullYear(), hoje.getMonth() - k, 1), v = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; sel.add(new Option(`${MESES[d.getMonth()].toLowerCase()} de ${d.getFullYear()}`, v)); }
+  sel.value = e.mes; const largura = () => AD.larguraSelect(sel); largura();
+  sel.addEventListener('change', () => { e.mes = sel.value; largura(); conta(false); });
+  const sinal = $('#c-sinal'); AD.larguraSelect(sinal); sinal.addEventListener('change', () => { AD.larguraSelect(sinal); e.lucro = Math.abs(e.lucro) * +sinal.value; conta(true); });
+  const cV = campo($('#c-vendas'), { casas: 2, aoMudar: () => { e.vendas = cV.v; marcarAtalho(); conta(false); } });
+  const cR = campo($('#c-res'), { casas: 2, aoMudar: () => { e.lucro = Math.abs(cR.v) * +sinal.value; conta(false); } });
+  const cP = campo($('#c-prej'), { casas: 2, aoMudar: () => { e.prej = Math.max(0, cP.v); conta(false); } });
+  const marcarAtalho = () => $$('[data-vendas]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.vendas === e.vendas)));
+  $$('[data-vendas]').forEach((b) => b.addEventListener('click', () => { e.vendas = +b.dataset.vendas; cV.v = e.vendas; marcarAtalho(); conta(true); }));
+  const grande = numero($('#pt-valor'), (v) => brl(v).replace(/^R\$\s*/, ''));
+  const marcarPilula = grupo($('#pt-tipo'), (t) => tipo(t)), marcarAba = grupo($('#abas'), (t) => tipo(t));
+  function tipo(t) { e.tipo = t; marcarPilula(t); marcarAba(t); $('#prem').hidden = t !== 'swing'; conta(true); }
+
+  function conta(entrada) {
+    const r = calcularIrAcoes({ tipo: e.tipo, vendas: e.vendas, lucro: e.lucro, prejuizoAcumulado: e.prej }), venc = dataBR(vencimentoDarf(e.mes)), swing = e.tipo === 'swing';
+    let selo, tom = '', explica;
+    if (r.exempt) { selo = 'Isento de IR'; tom = 'ok'; explica = 'Vendas totais de até R$ 20.000 no mês. Você está isento de pagar imposto sobre este lucro, mas ainda precisa declarar no IRPF anual.'; }
+    else if (e.lucro <= 0) { selo = 'Nada a pagar este mês'; tom = 'ok'; explica = swing ? `${r.message} O prejuízo a compensar passa a ${brl(r.newAccumulatedLoss)}.` : `${r.message}.`; }
+    else if (r.taxDue === 0) { selo = 'Lucro compensado'; tom = 'ok'; explica = `${r.message}. Sobram ${brl(r.newAccumulatedLoss)} de prejuízo para os próximos meses.`; }
+    else { const comp = r.compensatedLoss > 0 ? `, depois de compensar ${brl(r.compensatedLoss)} de prejuízo` : ''; selo = `DARF ${r.darfCode} até ${venc}`; explica = swing ? `${r.taxRate}% sobre o lucro de ${brl(e.lucro)}${comp}. As vendas passaram de R$ 20 mil no mês, então não há isenção.` : `${r.taxRate}% sobre o lucro de ${brl(e.lucro)}. Em day trade não há isenção: todo lucro é tributado.`; }
+    grande(r.taxDue); $('#pt-selo').textContent = selo; $('#r-num').textContent = brl(r.taxDue); $('#r-selo').textContent = selo; $('#r-selo').dataset.tom = tom; $('#r-exp').textContent = explica;
+    const tem = r.taxDue > 0; $('#darf-t').textContent = tem ? 'Informações do DARF' : 'Sem DARF este mês';
+    $('#d-cod').textContent = tem ? r.darfCode : '—'; $('#d-venc').textContent = tem ? venc : '—'; $('#d-valor').textContent = brl(r.taxDue); $('#d-per').textContent = mesBR(e.mes);
+    $('#d-como').innerHTML = tem ? `<strong>Como pagar:</strong> Acesse o site da Receita Federal ou seu banco, gere o DARF com o código ${r.darfCode}, preencha o valor de ${brl(r.taxDue)} e efetue o pagamento até ${venc}.` : 'Declare todas as operações no IRPF anual, mesmo as isentas.';
+    $('#prem-v').textContent = brl(e.prej).replace(/,00$/, '');
+    // "e se": a outra modalidade e, no swing tributado, o limite da isenção
+    const itens = [];
+    if (e.lucro > 0) { const outro = calcularIrAcoes({ tipo: swing ? 'day' : 'swing', vendas: e.vendas, lucro: e.lucro, prejuizoAcumulado: swing ? 0 : e.prej }); if (swing && !r.exempt) itens.push(['Vendendo até R$ 20 mil no mês', 'isento']); itens.push([swing ? 'Se fosse day trade' : 'Se fosse swing trade', outro.exempt ? 'isento' : brl(outro.taxDue)]); }
+    $('#ese').hidden = !itens.length; $('#ese').innerHTML = '<li>E se…</li>' + itens.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('');
+    abertura(r, entrada);
+    $('#pt-graf').setAttribute('aria-label', `Vendas de ${brl(e.vendas)} com ${e.lucro >= 0 ? 'lucro' : 'prejuízo'} de ${brl(Math.abs(e.lucro))}: imposto de ${brl(r.taxDue)}.`);
+  }
+
+  // ——— a abertura: a bandeira em barras grossas é o lucro do mês, e a ponta quente de cada barra é o imposto.
+  // O contorno é o da bandeira do logo (o mesmo das faixas atrás do cartão); anda pelo relógio, só na tela ———
+  const BAND = (() => { const c = document.createElement('canvas').getContext('2d'), forma = new Path2D('M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z'), N = 200, topo = new Float32Array(N + 1), base = new Float32Array(N + 1);
+    for (let i = 0; i <= N; i++) { const x = 408.2 + i / N * 65.4; let a = -1, b = -1; for (let y = -8; y <= 44; y += .2) if (c.isPointInPath(forma, x, y)) { if (a < 0) a = y; b = y; } topo[i] = a < 0 ? 2 : (a + 8) / 52; base[i] = a < 0 ? 2 : (b + 8) / 52; }
+    return { N, topo, base }; })();
+  const tela = $('#ir-tela'), g = tela.getContext('2d'), bd = { taxa: .15, de: .15, t0: 0, isento: false, prejuizo: false, vivo: true, mouse: null }, G = {};
+  const medirBd = () => { const r = Math.min(2, devicePixelRatio || 1); G.W = tela.offsetWidth; G.H = tela.offsetHeight; tela.width = G.W * r; tela.height = G.H * r; g.setTransform(r, 0, 0, r, 0, 0); };
+  function caixa() { const { W, H } = G, fino = W < 860;
+    if (fino && innerHeight < 520) { const fw = W * .3, fh = fw * .8; return { fx: W * .66, fy: H * .42 - fh / 2, fw, fh, passo: 12, barra: 7 }; }
+    if (fino) { const fh = Math.min(W * .9 * .8, H * .26), fw = fh / .8; return { fx: (W - fw) / 2, fy: H * .6, fw, fh, passo: 12, barra: 7 }; }
+    const fw = Math.min(W * .42, H * .62 / .8), fh = fw * .8; return { fx: W * .95 - fw, fy: H * .47 - fh / 2, fw, fh, passo: 18, barra: 10 }; }
+  function bandeira() {
+    const agora = performance.now(); if (!G.W) return; const { W, H } = G, s = reduz ? 0 : agora / 1000, { fx, fy, fw, fh, passo, barra } = caixa();
+    const p = reduz ? 1 : AD.suave(AD.trava((agora - bd.t0) / 900)), taxa = bd.de + (bd.taxa - bd.de) * p, luz = ((s * .09) % 1.5) - .25;
+    g.clearRect(0, 0, W, H); bd.barras = [];
+    for (let x = fx; x <= fx + fw - barra; x += passo) {
+      const u = (x - fx) / fw, i = Math.round(u * BAND.N), t = BAND.topo[i]; if (t > 1) continue;
+      const onda = (Math.sin(u * 5.2 - s * 1.1) * .05 + Math.sin(u * 11 - s * 2) * .016) * fh * (.1 + u * 1.2);
+      const y1 = fy + t * fh + onda, y2 = fy + BAND.base[i] * fh + onda * 1.2, L = y2 - y1, cap = L * taxa, brilho = Math.exp(-Math.pow(u - luz, 2) / .008);
+      const foco = bd.mouse != null && Math.abs(bd.mouse - (x + barra / 2)) < passo / 2, apaga = bd.mouse != null && !foco ? .45 : 1;
+      bd.barras.push({ x: x + barra / 2, y: y1 });
+      const corpo = g.createLinearGradient(0, y1 + cap, 0, y2), a = bd.prejuizo ? .26 : .9;
+      corpo.addColorStop(0, `rgba(${255 - 40 * brilho | 0},${255 - 20 * brilho | 0},255,${(a + .1 * brilho) * apaga})`); corpo.addColorStop(1, `rgba(255,255,255,${.16 * apaga})`);
+      g.fillStyle = corpo; g.fillRect(x, y1 + cap, barra, Math.max(0, L - cap));
+      if (cap > .5) { const q = g.createLinearGradient(0, y1, 0, y1 + cap); q.addColorStop(0, `rgba(255,210,168,${apaga})`); q.addColorStop(1, `rgba(243,161,106,${apaga})`); g.fillStyle = q; g.fillRect(x, y1, barra, cap); }
+      // o reflexo na água escura, curto
+      const r = g.createLinearGradient(0, y2, 0, y2 + L * .35); r.addColorStop(0, `rgba(160,195,255,${.16 * apaga})`); r.addColorStop(1, 'rgba(160,195,255,0)'); g.fillStyle = r; g.fillRect(x, y2 + 4, barra, L * .35);
+    }
+  }
+  const lacoBd = () => { if (bd.vivo) bandeira(); setTimeout(lacoBd, reduz ? 500 : 16); };
+  new IntersectionObserver((es) => { bd.vivo = es[0].isIntersecting; }).observe(tela);
+  addEventListener('resize', () => { medirBd(); bandeira(); });
+  // o mouse numa faixa: ela acende, as outras recuam, e a dica diz a parte do imposto
+  const dica = $('#ir-dica');
+  $('#pt-graf').addEventListener('pointermove', (ev) => { const b = tela.getBoundingClientRect(), x = ev.clientX - b.left, { fx, fw } = caixa();
+    if (x < fx - 10 || x > fx + fw + 10 || !bd.barras) { bd.mouse = null; dica.removeAttribute('data-on'); return; }
+    bd.mouse = x; const perto = bd.barras.reduce((m, k) => (Math.abs(k.x - x) < Math.abs(m.x - x) ? k : m), bd.barras[0]);
+    dica.textContent = bd.texto; dica.style.left = `${Math.min(Math.max(perto.x, 120), b.width - 120)}px`; dica.style.top = `${perto.y - 10}px`; dica.setAttribute('data-on', ''); });
+  $('#pt-graf').addEventListener('pointerleave', () => { bd.mouse = null; dica.removeAttribute('data-on'); });
+  function abertura(r, entrada) {
+    const lucro = Math.max(0, e.lucro), taxa = lucro > 0 ? r.taxDue / lucro : 0;
+    bd.de = entrada && !reduz ? 0 : bd.taxa; bd.taxa = taxa; bd.t0 = performance.now(); bd.prejuizo = e.lucro <= 0; bd.isento = r.exempt;
+    bd.texto = r.exempt ? 'Isento: vendas de até R$ 20 mil no mês' : e.lucro <= 0 ? 'Prejuízo no mês: nada vai para o DARF' : `De cada R$ 100 de lucro, R$ ${(taxa * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} vão para o DARF`;
+    $('#ir-leg-imp').textContent = brl(r.taxDue).replace(/,00$/, ''); $('#ir-leg-imp').parentElement.hidden = !(r.taxDue > 0);
+    $('#ir-leg-nome').textContent = e.lucro <= 0 ? 'Prejuízo no mês' : 'Fica com você'; $('#ir-leg-fica').textContent = brl(e.lucro <= 0 ? Math.abs(e.lucro) : lucro - r.taxDue).replace(/,00$/, '');
+  }
+  medirBd(); lacoBd();
+
+  // ——— os cenários abrem a conta já preenchida, sem sair da página ———
+  function doEndereco(u) {
+    const q = new URL(u, location.href).searchParams, num = (k) => (q.get(k) != null && q.get(k) !== '' && Number.isFinite(+q.get(k)) ? +q.get(k) : null);
+    const t = q.get('type') || (q.get('day') === '1' ? 'day' : q.get('day') === '0' ? 'swing' : null), v = num('sales'), p = num('profit'), l = num('loss'), m = q.get('month');
+    if (!t && v == null && p == null) return false;
+    if (v != null) { e.vendas = v; cV.v = v; } if (p != null) { e.lucro = p; cR.v = Math.abs(p); sinal.value = p < 0 ? '-1' : '1'; } if (l != null) { e.prej = l; cP.v = l; }
+    if (m && /^\d{4}-\d{2}$/.test(m) && [...sel.options].some((o) => o.value === m)) { e.mes = m; sel.value = m; largura(); }
+    marcarAtalho(); tipo(t === 'day' ? 'day' : 'swing'); return true;
+  }
+  $$('a[href^="/calculadora/imposto-renda?"]').forEach((a) => a.addEventListener('click', (ev) => { if (doEndereco(a.getAttribute('href'))) { ev.preventDefault(); $('#ir').scrollIntoView({ behavior: reduz ? 'auto' : 'smooth', block: 'start' }); } }));
+
+  comecar(); marcarAtalho();
+  if (!doEndereco(location.href)) tipo('swing');
+})();
+</script>
+<script src="../_base/inteiro.js"></script>
+</body>
+</html>

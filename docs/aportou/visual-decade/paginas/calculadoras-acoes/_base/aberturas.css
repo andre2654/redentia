@@ -1,0 +1,53 @@
+/* ——— aberturas (12/12/2026): o céu saiu do topo destas páginas. Cada página abre com uma cena tirada do assunto
+   dela; aqui fica só o que as cenas dividem: o quadro, o título pequeno, o número gigante, a linha de apoio e a
+   pílula que escolhe, em papel e em noite. O desenho de cada cena mora no molde da página. ——— */
+.ad-ab { padding: 8px; }
+.ad .ad-ab-palco { position: relative; min-height: calc(100svh - 16px); border-radius: 14px; overflow: hidden; background: var(--papel); }
+.ad .ad-ab-palco--painel { --cinza: #68665f; background: var(--painel); }
+.ad .ad-ab-palco--noite { background: radial-gradient(90% 120% at 8% 70%, #2a56d6 0%, #12297c 24%, #0a1338 52%, #04060f 88%); color: #fff; }
+.ad-ab-palco--noite .ad-grao { opacity: .16; }
+.ad .ad-ab-h1 { max-width: 30ch; font-size: clamp(18px, min(2.1vw, 3.2vh), 30px); font-weight: 400; line-height: 1.14; letter-spacing: -0.01em; color: #45433f; text-wrap: balance; }
+.ad-ab-palco--noite .ad-ab-h1 { color: rgba(255,255,255,.8); }
+.ad .ad-ab-num { display: flex; align-items: flex-start; gap: .06em; margin-top: clamp(8px, 2vh, 28px); font-size: clamp(72px, min(12vw, 19vh), 200px); line-height: .92; letter-spacing: -0.045em; white-space: nowrap; color: var(--tinta); }
+.ad-ab-num small { margin-top: .16em; font-size: .3em; letter-spacing: -0.01em; color: var(--cinza); }
+.ad-ab-num small.ad-ab-suf { margin-top: auto; margin-bottom: .14em; }
+.ad-ab-palco--noite .ad-ab-num { color: #fff; text-shadow: 0 10px 60px rgba(8,20,80,.45); }
+.ad-ab-palco--noite .ad-ab-num small { color: rgba(255,255,255,.74); }
+.ad .ad-ab-linha { display: flex; flex-wrap: wrap; margin-top: clamp(8px, 1.6vh, 20px); font-size: clamp(14px, min(1.25vw, 2vh), 18px); color: var(--cinza); }
+.ad .ad-ab-linha b { font-weight: 500; color: var(--tinta); }
+.ad .ad-ab-linha > span + span::before { content: '·'; margin: 0 12px; color: var(--claro); }
+.ad-ab-palco--noite .ad-ab-linha { color: rgba(255,255,255,.84); }
+.ad-ab-palco--noite .ad-ab-linha b { color: #fff; }
+.ad-ab-palco--noite .ad-ab-linha > span + span::before { color: rgba(255,255,255,.5); }
+.ad .ad-ab-ilus { color: var(--cinza); }
+.ad-ab-palco--noite .ad-ab-ilus { color: rgba(255,255,255,.62); }
+
+/* a pergunta e a pílula: a mesma do preço teto, em papel (tinta) e em noite (vidro escuro) */
+.ad-ab-pede { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; }
+.ad .ad-ab-pergunta { font-size: clamp(20px, 1.8vw, 26px); color: var(--tinta); }
+.ad-ab-palco--noite .ad-ab-pergunta { color: #fff; }
+.ad-ab-troca { display: flex; flex: none; max-width: 100%; padding: 4px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px var(--fio), 0 18px 34px -24px rgba(14,13,11,.4); overflow-x: auto; scrollbar-width: none; }
+.ad-ab-troca::-webkit-scrollbar { display: none; }
+.ad-ab-troca button { height: 40px; padding: 0 18px; border-radius: 7px; font-size: 15px; font-weight: 500; color: var(--cinza); white-space: nowrap; transition: background-color .25s, color .25s, box-shadow .25s; }
+.ad-ab-troca button[aria-pressed="true"] { background: var(--tinta); color: #fff; box-shadow: 0 6px 14px -8px rgba(14,13,11,.5); }
+.ad-ab-palco--noite .ad-ab-troca { background: linear-gradient(160deg, rgba(14,24,72,.5), rgba(10,16,52,.66)); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.ad-ab-palco--noite .ad-ab-troca button { color: rgba(255,255,255,.84); }
+.ad-ab-palco--noite .ad-ab-troca button[aria-pressed="true"] { background: #fff; color: var(--tinta); }
+@media (hover: hover) and (pointer: fine) {
+  .ad .ad-ab-troca button[aria-pressed="false"]:hover { background: var(--painel); color: var(--tinta); }
+  .ad .ad-ab-troca button[aria-pressed="true"]:hover { box-shadow: 0 0 0 3px rgba(37,99,235,.22), 0 6px 14px -8px rgba(14,13,11,.5); }
+  .ad .ad-ab-palco--noite .ad-ab-troca button[aria-pressed="false"]:hover { background: rgba(255,255,255,.16); color: #fff; }
+  .ad .ad-ab-palco--noite .ad-ab-troca button[aria-pressed="true"]:hover { box-shadow: 0 0 0 3px rgba(255,255,255,.28); }
+}
+@media (max-width: 860px) {
+  .ad .ad-ab-palco { min-height: 0; }
+  .ad .ad-ab-num { font-size: clamp(60px, 19vw, 130px); }
+  .ad .ad-ab-linha { flex-direction: column; gap: 2px; font-size: 15px; }
+  .ad .ad-ab-linha > span + span::before { content: none; }
+  .ad-ab-troca button { padding: 0 13px; font-size: 14px; }
+}
+/* a dica que o mouse acende sobre um desenho (o fio de luz da identidade) */
+.ad-ab-dica { position: absolute; z-index: 3; padding: 4px 8px; border-radius: 5px; white-space: nowrap; pointer-events: none; background: var(--tinta); color: #fff; font-size: 12px; font-weight: 500; opacity: 0; transform: translate(-50%, -130%); transition: opacity .2s; }
+.ad-ab-dica[data-on] { opacity: 1; }
+.ad-ab-palco--noite .ad-ab-dica { background: #fff; color: var(--tinta); }
+@media (prefers-reduced-motion: reduce) { .ad-ab-troca button, .ad-ab-dica { transition: none; } }

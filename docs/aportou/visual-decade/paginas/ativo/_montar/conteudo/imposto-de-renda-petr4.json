@@ -1,0 +1,241 @@
+{
+ "fonte": "https://aportou.com.br (salva em 11/12/2026): imposto-de-renda_PETR4.html",
+ "head": [
+  "<title>Como declarar PETR4 no Imposto de Renda · Aportou</title>",
+  "<meta name=\"description\" content=\"Como declarar PETR4 no IR: ação em Bens e Direitos, dividendos, JCP e ganho de capital com DARF. Conteúdo educativo, não é consultoria tributária.\">",
+  "<meta property=\"og:title\" content=\"Como declarar PETR4 no Imposto de Renda\">",
+  "<meta property=\"og:description\" content=\"Como declarar PETR4 no IR: ação em Bens e Direitos, dividendos, JCP e ganho de capital com DARF. Conteúdo educativo, não é consultoria tributária.\">",
+  "<meta property=\"og:url\" content=\"https://aportou.com.br/imposto-de-renda/PETR4\">",
+  "<meta property=\"og:image\" content=\"https://aportou.com.br/og-aportou.png\">",
+  "<meta property=\"og:image:width\" content=\"1200\">",
+  "<meta property=\"og:image:height\" content=\"630\">",
+  "<meta property=\"og:image:alt\" content=\"Aportou: investir fica mais claro\">",
+  "<meta name=\"twitter:image:alt\" content=\"Aportou: investir fica mais claro\">",
+  "<meta property=\"og:type\" content=\"website\">",
+  "<meta property=\"og:locale\" content=\"pt_BR\">",
+  "<meta property=\"og:site_name\" content=\"Aportou\">",
+  "<meta name=\"twitter:card\" content=\"summary_large_image\">",
+  "<meta name=\"twitter:title\" content=\"Como declarar PETR4 no Imposto de Renda\">",
+  "<meta name=\"twitter:description\" content=\"Como declarar PETR4 no IR: ação em Bens e Direitos, dividendos, JCP e ganho de capital com DARF. Conteúdo educativo, não é consultoria tributária.\">",
+  "<meta name=\"twitter:image\" content=\"https://aportou.com.br/og-aportou.png\">",
+  "<link rel=\"canonical\" href=\"https://aportou.com.br/imposto-de-renda/PETR4\">"
+ ],
+ "jsonld": [
+  "{\"@context\":\"https://schema.org\",\"@type\":\"Organization\",\"@id\":\"https://aportou.com.br/#organization\",\"name\":\"Aportou\",\"slogan\":\"Investir fica mais claro.\",\"parentOrganization\":{\"@type\":\"Organization\",\"name\":\"Redentia\",\"url\":\"https://www.redentia.com.br\"},\"legalName\":\"AVSJOBS LTDA\",\"taxID\":\"54.565.008/0001-24\",\"url\":\"https://aportou.com.br\",\"logo\":\"https://aportou.com.br/icone-aportou.svg\",\"description\":\"A Aportou explica ações, FIIs e a sua carteira em português claro, com uma IA do seu lado. Não é corretora. O mercado do dia, as calculadoras, os rankings e os guias são grátis e não pedem conta. A carteira conectada pelo Open Finance, os 2.000 cenários e a IA fazem parte da assinatura: R$ 19,99 por mês. Os 3 primeiros dias são grátis; o cartão é pedido no começo e a primeira cobrança vem no fim do teste.\",\"sameAs\":[\"https://www.instagram.com/aportou.app/\",\"https://apps.apple.com/app/id6823992050\"],\"founder\":{\"@type\":\"Person\",\"@id\":\"https://aportou.com.br/#andre-saraiva\",\"name\":\"André Saraiva\",\"sameAs\":[\"https://x.com/andrevisaraiva\",\"https://www.threads.com/@andrevsaraiva\"]},\"contactPoint\":{\"@type\":\"ContactPoint\",\"contactType\":\"customer support\",\"email\":\"relacionamento@redentia.com.br\",\"url\":\"https://aportou.com.br/institucional/contact\"}}",
+  "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Início\",\"item\":\"https://aportou.com.br/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"PETR4\",\"item\":\"https://aportou.com.br/asset/PETR4\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Imposto de Renda\",\"item\":\"https://aportou.com.br/imposto-de-renda/PETR4\"}]}",
+  "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"@id\":\"https://aportou.com.br/imposto-de-renda/PETR4\",\"url\":\"https://aportou.com.br/imposto-de-renda/PETR4\",\"name\":\"Como declarar PETR4 no Imposto de Renda\",\"dateModified\":\"2026-11-23\",\"inLanguage\":\"pt-BR\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Aportou\",\"url\":\"https://aportou.com.br\"},\"publisher\":{\"@id\":\"https://aportou.com.br/#organization\"}}",
+  "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Onde declarar PETR4 em Bens e Direitos?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"PETR4 entra em Bens e Direitos, em Participações Societárias, no tipo Ações (inclusive as listadas em Bolsa). O manual da Receita nomeia o tipo e não imprime o número do grupo nessa página.\"}},{\"@type\":\"Question\",\"name\":\"Os dividendos de PETR4 são isentos?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Pela Lei 15.270/2025, em vigor desde 1º de janeiro de 2026, o dividendo segue sem retenção até R$ 50 mil pagos pela mesma empresa no mês. Acima disso, a empresa retém 10% sobre o total do mês.\"}},{\"@type\":\"Question\",\"name\":\"Como é o ganho na venda de PETR4?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Swing trade: 15% sobre o lucro, com isenção se as vendas de ações no mês ficam até R$ 20 mil (Lei 11.033/2004, art. 3º, I). Day trade: 20%, sem essa isenção. Os dois usam o DARF 6015, no último dia útil do mês seguinte.\"}},{\"@type\":\"Question\",\"name\":\"Quais proventos de PETR4 a página lista em 2026?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"A tabela lista 7 pagamentos de PETR4 em 2026, com a data de pagamento que a base registra.\"}}]}"
+ ],
+ "fluxo": [
+  {
+   "t": "txt",
+   "x": "Ação"
+  },
+  {
+   "t": "txt",
+   "x": "PETR4"
+  },
+  {
+   "t": "a",
+   "href": "/login",
+   "x": "Entrar"
+  },
+  {
+   "t": "a",
+   "href": "/assinar?quiz=1&de=topo",
+   "x": "Criar conta grátis"
+  },
+  {
+   "t": "h",
+   "n": 1,
+   "x": "Como declarar PETR4 no IR."
+  },
+  {
+   "t": "p",
+   "x": "Ficha, rendimentos e ganho de capital, com a regra que o site já cita e os proventos que a base registra."
+  },
+  {
+   "t": "p",
+   "x": "Conteúdo educativo. Não é consultoria tributária e não é recomendação de compra ou venda."
+  },
+  {
+   "t": "h",
+   "n": 2,
+   "x": "Onde PETR4 entra em Bens e Direitos"
+  },
+  {
+   "t": "p",
+   "x": "Petrobras (PETR4) entra na ficha Bens e Direitos pelo tipo que o <a href=\"https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/preenchimento/manual-mir/patrimonio/bens-financeiros\" target=\"_blank\" rel=\"noopener noreferrer\">manual de bens financeiros da Receita Federal</a> dá à classe. A página oficial lista o nome do tipo e não imprime número de grupo. Sem esse número na fonte, esta página não publica código."
+  },
+  {
+   "t": "p",
+   "x": "Em Participações Societárias, o manual lista Ações (inclusive as listadas em Bolsa). A descrição pede quantidade e tipo. O valor é o custo de aquisição."
+  },
+  {
+   "t": "p",
+   "x": "O cadastro deste ativo traz o CNPJ 33.000.167/0001-01."
+  },
+  {
+   "t": "p",
+   "x": "Na declaração de 2026, ano-base 2025, a calculadora de IR da Aportou registra os dividendos em Rendimentos Isentos e Não Tributáveis, linha 9, e o JCP em Rendimentos Sujeitos à Tributação Exclusiva, linha 6. O programa do exercício seguinte pode renumerar a linha."
+  },
+  {
+   "t": "h",
+   "n": 2,
+   "x": "Proventos de PETR4 pagos em 2026"
+  },
+  {
+   "t": "p",
+   "x": "Proventos com data de pagamento em 2026, até 11 dez 2026, na base de proventos da Aportou. Evento sem data de pagamento não entra. O valor é o informado por ação."
+  },
+  {
+   "t": "table",
+   "cab": [
+    "Pagamento",
+    "Tipo",
+    "Valor por ação"
+   ],
+   "linhas": [
+    [
+     "23 nov 2026",
+     "JCP",
+     "R$ 0,6741"
+    ],
+    [
+     "21 set 2026",
+     "JCP",
+     "R$ 0,3505"
+    ],
+    [
+     "20 ago 2026",
+     "JCP",
+     "R$ 0,3505"
+    ],
+    [
+     "22 jun 2026",
+     "JCP + Rendimento",
+     "R$ 0,3335"
+    ],
+    [
+     "20 mai 2026",
+     "JCP + Rendimento",
+     "R$ 0,3296"
+    ],
+    [
+     "20 mar 2026",
+     "JCP + Dividendo",
+     "R$ 0,4716"
+    ],
+    [
+     "20 fev 2026",
+     "JCP",
+     "R$ 0,4716"
+    ]
+   ],
+   "pe": []
+  },
+  {
+   "t": "h",
+   "n": 2,
+   "x": "Dividendos de PETR4"
+  },
+  {
+   "t": "p",
+   "x": "Pelo <a href=\"https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm\" target=\"_blank\" rel=\"noopener noreferrer\">art. 10 da Lei 9.249/1995, na redação da Lei 15.270/2025</a>, o lucro ou dividendo pago por pessoa jurídica tributada pelo lucro real, presumido ou arbitrado não fica sujeito a IR na fonte nem entra na base do beneficiário domiciliado no País, ressalvados os arts. 6º-A e 16-A da Lei 9.250/1995."
+  },
+  {
+   "t": "p",
+   "x": "O <a href=\"https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm\" target=\"_blank\" rel=\"noopener noreferrer\">art. 6º-A da Lei 9.250/1995, incluído pelo art. 2º da Lei 15.270/2025</a>, sujeita à retenção na fonte de 10% sobre o total do valor pago o montante superior a R$ 50.000 que uma mesma pessoa jurídica paga a uma mesma pessoa física residente no Brasil em um mesmo mês. O caput fixa esse marco a partir do mês de janeiro do ano-calendário de 2026. O art. 8º da Lei 15.270/2025 diz que a lei produzirá efeitos a partir de 1º de janeiro de 2026."
+  },
+  {
+   "t": "h",
+   "n": 2,
+   "x": "JCP de PETR4, tributação exclusiva"
+  },
+  {
+   "t": "p",
+   "x": "JCP tem IR na fonte de 17,5% na data do pagamento ou do crédito, pelo § 2º do art. 9º da Lei 9.249/1995, com a redação do <a href=\"https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp224.htm\" target=\"_blank\" rel=\"noopener noreferrer\">art. 8º da Lei Complementar 224/2025</a>. O art. 14, III, produzirá efeitos a partir de 1º de janeiro de 2026 em relação aos demais dispositivos, e o art. 8º está nesse grupo."
+  },
+  {
+   "t": "p",
+   "x": "A retenção é na fonte, sem a faixa de R$ 50 mil dos dividendos. O valor por ação na tabela abaixo, quando a base tiver JCP pago no ano, é o valor informado, antes de qualquer conta de líquido por investidor."
+  },
+  {
+   "t": "h",
+   "n": 2,
+   "x": "Ganho de capital de PETR4 e o DARF"
+  },
+  {
+   "t": "p",
+   "x": "No swing trade, a alíquota é 15% sobre o lucro. Há isenção quando as vendas de ações no mês são iguais ou inferiores a R$ 20.000, pelo <a href=\"https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033compilado.htm\" target=\"_blank\" rel=\"noopener noreferrer\">art. 3º, I, da Lei 11.033/2004</a>. A isenção é sobre o total vendido no mês, não sobre o lucro. Day trade não tem essa isenção: a alíquota é 20% sobre o lucro."
+  },
+  {
+   "t": "p",
+   "x": "Os dois usam o DARF 6015, IRPF sobre ganhos líquidos em operações em bolsa. O vencimento é o último dia útil do mês seguinte. Se o fim do mês não é dia útil, o prazo antecipa. A <a href=\"/calculadora/imposto-renda\">calculadora de imposto de renda</a> faz essa conta. A base legal citada nela é a Lei 11.033/2004 e a IN RFB 1.585/2015."
+  },
+  {
+   "t": "p",
+   "x": "Venda isenta também entra na declaração anual. Pagar o DARF do mês não substitui a ficha de Bens e Direitos nem a de renda variável."
+  },
+  {
+   "t": "h",
+   "n": 2,
+   "x": "Perguntas sobre declarar PETR4."
+  },
+  {
+   "t": "faq",
+   "itens": [
+    {
+     "q": "Onde declarar PETR4 em Bens e Direitos?",
+     "a": "PETR4 entra em Bens e Direitos, em Participações Societárias, no tipo Ações (inclusive as listadas em Bolsa). O manual da Receita nomeia o tipo e não imprime o número do grupo nessa página."
+    },
+    {
+     "q": "Os dividendos de PETR4 são isentos?",
+     "a": "Pela Lei 15.270/2025, em vigor desde 1º de janeiro de 2026, o dividendo segue sem retenção até R$ 50 mil pagos pela mesma empresa no mês. Acima disso, a empresa retém 10% sobre o total do mês."
+    },
+    {
+     "q": "Como é o ganho na venda de PETR4?",
+     "a": "Swing trade: 15% sobre o lucro, com isenção se as vendas de ações no mês ficam até R$ 20 mil (Lei 11.033/2004, art. 3º, I). Day trade: 20%, sem essa isenção. Os dois usam o DARF 6015, no último dia útil do mês seguinte."
+    },
+    {
+     "q": "Quais proventos de PETR4 a página lista em 2026?",
+     "a": "A tabela lista 7 pagamentos de PETR4 em 2026, com a data de pagamento que a base registra."
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "n": 2,
+   "x": "Continue a leitura."
+  },
+  {
+   "t": "ul",
+   "itens": [
+    {
+     "href": "/dividendos/PETR4",
+     "titulo": "Dividendos de PETR4",
+     "texto": "Histórico, datas e o dividend yield na página de proventos."
+    },
+    {
+     "href": "/calculadora/imposto-renda",
+     "titulo": "Calculadora de imposto de renda",
+     "texto": "Swing trade, day trade, isenção de R$ 20 mil e o DARF 6015."
+    },
+    {
+     "href": "/jcp",
+     "titulo": "Juros sobre capital próprio",
+     "texto": "O que é JCP, a diferença para o dividendo e a retenção de 17,5% desde 2026."
+    },
+    {
+     "href": "/asset/PETR4",
+     "titulo": "Página de PETR4",
+     "texto": "Cotação, fundamentos e o histórico de proventos no ativo."
+    }
+   ]
+  },
+  {
+   "t": "p",
+   "x": "Conteúdo educativo. Não é consultoria tributária e não é recomendação de compra ou venda."
+  }
+ ]
+}

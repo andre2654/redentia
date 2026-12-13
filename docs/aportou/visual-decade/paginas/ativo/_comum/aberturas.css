@@ -1,0 +1,227 @@
+/* ——— as aberturas da família (segunda rodada, 12/12). O céu com o horizonte saiu do topo e ficou só no
+   fecho; cada página abre com uma cena do próprio assunto. Prefixo ab-. Base: papel e tinta, serifa leve,
+   a bandeirinha, a noite azul da conversa ——— */
+
+/* ——— 1. a moldura: papel ou noite, os mesmos cantos do céu ——— */
+.ab { padding: 8px; }
+.ab-q { position: relative; height: calc(100svh - 16px); min-height: 600px; border-radius: 14px; overflow: hidden; isolation: isolate; }
+.ab-papel .ab-q { background: radial-gradient(55% 65% at 82% 78%, rgba(246,201,162,.28), transparent 70%), radial-gradient(45% 55% at 8% 6%, rgba(111,160,255,.09), transparent 70%), linear-gradient(#f7f5f1, #efe9e0); box-shadow: inset 0 0 0 1px rgba(14,13,11,.05); }
+.ab-noite .ab-q { background: radial-gradient(120% 90% at 85% 0%, #2a56d6 0%, #12297c 28%, #0a1338 58%, #04060f 100%); color: #fff; }
+.ab-noite .ad-grao { z-index: 0; opacity: .2; }
+
+/* ——— 2. o texto: o título pequeno (H1), o número gigante e a linha ——— */
+.ab-txt, .ab-conv { position: relative; z-index: 2; }
+.ad .ab-h1 { max-width: 30ch; font-size: clamp(18px, min(1.7vw, 3vh), 28px); line-height: 1.15; font-weight: 400; letter-spacing: -0.01em; color: var(--cinza); text-wrap: balance; animation: ad-entra .9s var(--curva) both; }
+.ad .ab-num { display: flex; align-items: flex-start; gap: .06em; margin-top: clamp(6px, 1.4vh, 20px); font-size: clamp(64px, min(10.5vw, 18vh), 200px); line-height: .92; letter-spacing: -0.045em; white-space: nowrap; color: var(--tinta); animation: ad-entra 1s var(--curva) .06s both; }
+.ab-num small { margin-top: .16em; font-size: .3em; letter-spacing: -0.01em; color: var(--claro); }
+.ad .ab-linha { display: flex; flex-wrap: wrap; row-gap: 2px; margin-top: clamp(8px, 1.6vh, 20px); font-size: clamp(14px, min(1.2vw, 2.1vh), 18px); color: var(--cinza); animation: ad-entra 1s var(--curva) .12s both; }
+.ab-linha b { font-weight: 500; color: var(--tinta); white-space: nowrap; }
+.ab-linha > span { white-space: nowrap; }
+.ad .ab-linha > span + span::before { content: '·'; margin: 0 10px; color: var(--claro); }
+.ab-noite .ab-h1 { color: rgba(255,255,255,.74); }
+.ab-noite .ab-num { color: #fff; text-shadow: 0 10px 60px rgba(8,20,80,.35); }
+.ab-noite .ab-num small { color: rgba(255,255,255,.62); }
+.ad .ab-noite .ab-linha { color: rgba(255,255,255,.76); }
+.ab-noite .ab-linha b { color: #fff; }
+.ad .ab-noite .ab-linha > span + span::before { color: rgba(255,255,255,.4); }
+
+/* a escolha: no papel, uma régua de botões em tinta clara; na noite, a de vidro escuro */
+.ab-troca { display: inline-flex; flex: none; gap: 2px; margin-top: clamp(14px, 2.6vh, 30px); padding: 4px; border-radius: 10px; background: rgba(14,13,11,.06); animation: ad-entra 1s var(--curva) .18s both; }
+.ab-troca button { height: 40px; padding: 0 16px; border-radius: 7px; font-size: 15px; font-weight: 500; color: var(--cinza); white-space: nowrap; transition: background-color .25s, color .25s, box-shadow .25s, transform .25s var(--curva); }
+.ab-troca button[aria-pressed="true"] { background: #fff; color: var(--tinta); box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 6px 14px -8px rgba(14,13,11,.35); }
+.ab-troca--noite { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.ab-troca--noite button { color: rgba(255,255,255,.8); }
+.ab-troca--noite button[aria-pressed="true"] { background: #fff; color: var(--tinta); box-shadow: none; }
+
+/* a legenda do que é conta e do que é ilustração */
+.ad .ab-ilus { position: relative; z-index: 2; max-width: 70ch; color: var(--cinza); line-height: 1.5; pointer-events: none; }
+.ad .ab-noite .ab-ilus { color: rgba(255,255,255,.62); }
+
+/* o desenho */
+.ab-graf { position: relative; z-index: 1; min-width: 0; min-height: 0; }
+.ab-graf canvas, .ab-barras { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* o fio do mouse sobre um desenho: um ponto, o valor em serifa e a data em mono */
+.ab-fio { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.ab-fio.ab-on { opacity: 1; }
+.ab-fio > div { position: absolute; left: var(--x); top: var(--y); transform: translate(14px, -50%); white-space: nowrap; padding: 8px 12px 9px; border-radius: 8px; background: rgba(255,255,255,.94); box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 18px 36px -20px rgba(14,13,11,.45); }
+.ab-fio.ab-esq > div { transform: translate(calc(-100% - 14px), -50%); text-align: right; }
+.ab-fio b { display: block; font-family: var(--serifa); font-weight: 300; font-size: 24px; letter-spacing: -0.02em; line-height: 1; color: var(--tinta); }
+.ab-fio span { display: block; margin-top: 6px; color: var(--cinza); }
+.ab-noite .ab-fio > div { background: rgba(9,16,58,.62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.ab-noite .ab-fio b { color: #fff; }
+.ab-noite .ab-fio span { color: rgba(255,255,255,.75); }
+
+/* ——— 3. ativo: papel e número. O preço à esquerda, a linha do preço à direita ——— */
+.ab-ativo .ab-q { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-rows: minmax(0, 1fr) auto; gap: 14px clamp(24px, 3vw, 56px); padding: clamp(84px, 13vh, 120px) clamp(24px, 3.6vw, 64px) clamp(18px, 3vh, 30px); }
+.ab-ativo .ab-txt { align-self: center; padding-bottom: 4vh; }
+.ab-ativo .ab-graf { align-self: stretch; margin-right: calc(clamp(24px, 3.6vw, 64px) * -1 + 8px); }
+.ab-ativo .ab-ilus { grid-column: 1 / -1; }
+
+/* ——— 4. dividendos: a linha do tempo na noite ——— */
+.ab-div .ab-q, .ab-td .ab-q { display: flex; flex-direction: column; padding: clamp(84px, 12vh, 116px) clamp(16px, 3vw, 48px) clamp(16px, 2.6vh, 28px); }
+.ab-div .ab-txt, .ab-td .ab-txt { text-align: center; }
+.ad .ab-div .ab-h1, .ad .ab-td .ab-h1 { margin-inline: auto; }
+.ab-div .ab-num, .ab-td .ab-num { justify-content: center; }
+.ab-div .ab-linha, .ab-td .ab-linha { justify-content: center; }
+.ab-div .ab-graf { flex: 1; margin: clamp(8px, 2vh, 24px) calc(clamp(16px, 3vw, 48px) * -1 + 4px) 6px; }
+.ab-div .ab-ilus, .ab-td .ab-ilus { align-self: center; text-align: center; }
+
+/* ——— 5. quanto rende: a conversa ——— */
+.ab-qr .ab-q { display: flex; padding: clamp(80px, 11vh, 112px) clamp(16px, 4vw, 64px) clamp(18px, 3vh, 36px); }
+.ab-conv { width: min(100%, 860px); margin: auto; display: flex; flex-direction: column; }
+.ad .ab-qr .ab-h1 { align-self: center; text-align: center; font-size: clamp(17px, min(1.5vw, 2.6vh), 24px); }
+.ab-eu { display: flex; justify-content: flex-end; margin-top: clamp(14px, 3vh, 36px); }
+.ad .ab-balao { max-width: min(32ch, 86%); padding: 13px 18px 14px; border-radius: 20px 20px 6px 20px; background: var(--tinta); color: #fff; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.4; text-wrap: balance; animation: ad-entra .8s var(--curva) .1s both; transition: opacity .25s; }
+.ab-eu.ab-trocando .ab-balao { opacity: 0; }
+.ab-ela { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; margin-top: clamp(10px, 2.2vh, 26px); }
+.ab-avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(150deg, #4a82f8, #1d4ed8); box-shadow: 0 10px 22px -12px rgba(29,78,216,.8); animation: ad-entra .8s var(--curva) .2s both; }
+.ab-avatar svg { width: 22px; height: auto; fill: #fff; }
+.ab-ela-txt { min-width: 0; padding-top: 8px; }
+.ad .ab-abre { font-size: clamp(22px, min(2vw, 3.4vh), 32px); color: var(--tinta); animation: ad-entra .9s var(--curva) .24s both; }
+.ad .ab-qr .ab-num { margin-top: clamp(2px, 1vh, 12px); font-size: clamp(64px, min(10vw, 17vh), 176px); }
+.ab-pontos { display: none; gap: 5px; height: 22px; align-items: center; }
+.ab-pontos i { width: 7px; height: 7px; border-radius: 50%; background: var(--claro); animation: ab-pulso 1s infinite ease-in-out; }
+.ab-pontos i:nth-child(2) { animation-delay: .15s; }
+.ab-pontos i:nth-child(3) { animation-delay: .3s; }
+@keyframes ab-pulso { 0%, 100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+.ab-ela-txt > :not(.ab-pontos) { transition: opacity .3s, transform .45s var(--curva); }
+.ab-pensando .ab-pontos { display: flex; }
+.ab-pensando > :not(.ab-pontos) { opacity: 0; transform: translateY(6px); }
+.ab-gotas { display: flex; align-items: flex-end; gap: clamp(14px, 2.4vw, 34px); height: clamp(64px, 9vh, 92px); margin-top: clamp(22px, 3.6vh, 38px); list-style: none; }
+.ab-gotas li { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; transition: opacity .3s; }
+.ab-gotas i { position: relative; width: 2px; height: calc(var(--h) * .5%); min-height: 6px; border-radius: 2px; background: linear-gradient(#2563eb, rgba(246,201,162,.15)); transition: height .6s var(--curva); }
+.ab-gotas i::before { content: ''; position: absolute; left: -4px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #2563eb; box-shadow: 0 0 0 4px rgba(37,99,235,.12), 0 0 14px 3px rgba(255,210,168,.6); }
+.ab-gotas i.ab-vem::before { background: #fff; box-shadow: inset 0 0 0 1.5px #2563eb, 0 0 0 4px rgba(37,99,235,.1); }
+.ab-gotas b { margin-top: 8px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.ab-gotas span { margin-top: 2px; font-size: 10px; color: var(--cinza); white-space: nowrap; }
+.ad .ab-nota { margin-top: clamp(10px, 2vh, 20px); font-size: 13px; color: var(--cinza); line-height: 1.5; }
+.ab-sug { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 12px; margin-top: clamp(14px, 3vh, 34px); }
+.ab-sug-r { font-size: 14px; color: var(--cinza); }
+.ab-sug { animation: ad-entra 1s var(--curva) .3s both; }
+.ab-sug button { height: 40px; padding: 0 14px; border-radius: 20px 20px 6px 20px; font-size: 14px; font-weight: 500; color: var(--tinta); background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px rgba(14,13,11,.12); white-space: nowrap; transition: background-color .25s, color .25s, box-shadow .25s, transform .25s var(--curva); }
+.ab-sug button[aria-pressed="true"] { background: var(--tinta); color: #fff; box-shadow: none; }
+
+/* ——— 6. imposto de renda: a matriz do ano ——— */
+.ab-ir .ab-q { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); grid-template-rows: minmax(0, 1fr) auto; gap: 14px clamp(24px, 3vw, 56px); padding: clamp(84px, 13vh, 120px) clamp(24px, 3.6vw, 64px) clamp(18px, 3vh, 30px); }
+.ab-ir .ab-txt { align-self: center; padding-bottom: 4vh; }
+.ab-ir .ab-ilus { grid-column: 1 / -1; }
+.ab-escolha { margin-top: clamp(16px, 3vh, 34px); }
+.ad .ab-perg { font-size: 14px; color: var(--cinza); }
+.ab-escolha .ab-troca { margin-top: 8px; }
+.ab-cal { align-self: center; display: grid; grid-template-columns: 34px repeat(31, minmax(0, 1fr)) 86px; row-gap: 0; position: relative; }
+.ab-mes { display: contents; }
+.ab-mes > span { align-self: center; font-size: 10.5px; color: var(--cinza); transition: color .25s; }
+.ab-mes > b { align-self: center; justify-self: end; font-size: 14px; font-weight: 500; white-space: nowrap; transition: opacity .25s, color .25s; }
+.ab-mes > b.ab-zero { font-weight: 400; color: var(--claro); }
+.ab-dia { position: relative; height: clamp(22px, 4.4vh, 40px); display: grid; place-items: center; transition: opacity .25s; }
+.ab-dia::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: rgba(14,13,11,.28); }
+.ab-dia.ab-fut::before { background: rgba(14,13,11,.1); }
+.ab-dia.ab-hoje::before { width: 8px; height: 8px; background: none; box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.ab-dia.ab-pg::before { width: calc(var(--s) * 1px); height: calc(var(--s) * 1px); background: radial-gradient(circle at 35% 30%, #6fa0ff, #2563eb 55%, #1d4ed8); box-shadow: 0 0 0 4px rgba(37,99,235,.1), 0 0 18px 4px rgba(255,210,168,.55); transition: width .5s var(--curva), height .5s var(--curva), box-shadow .3s; animation: ab-acende .9s var(--curva) both; animation-delay: calc(var(--k) * 90ms + .3s); }
+@keyframes ab-acende { from { transform: scale(.2); opacity: 0; } }
+.ab-cal-dica { position: absolute; z-index: 3; left: var(--x); top: var(--y); transform: translate(-50%, calc(-100% - 14px)); padding: 8px 12px 9px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 18px 36px -20px rgba(14,13,11,.45); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.ab-cal-dica.ab-on { opacity: 1; }
+.ab-cal-dica b { display: block; font-family: var(--serifa); font-weight: 300; font-size: 24px; letter-spacing: -0.02em; line-height: 1; }
+.ab-cal-dica span { display: block; margin-top: 6px; color: var(--cinza); }
+
+/* a linha em duas falas, sem ponto, quando o texto está à esquerda e o número pede respiro */
+.ab-ir .ab-linha { flex-direction: column; }
+.ad .ab-ir .ab-linha > span + span::before { content: none; }
+
+/* ——— 7. Tesouro: a noite em faixas ——— */
+.ab-td .ab-txt { padding: 18px 40px 22px; margin: 0 auto; }
+.ab-td .ab-txt::before { content: ''; position: absolute; z-index: -1; inset: -30px -80px -40px; background: radial-gradient(closest-side, rgba(6,10,36,.8), rgba(6,10,36,.55) 55%, rgba(6,10,36,0)); pointer-events: none; }
+.ab-td .ab-ilus { margin-top: auto; max-width: 84ch; }
+.ad .ab-eixo { position: absolute; z-index: 2; left: 0; right: 0; height: 14px; color: rgba(255,255,255,.62); pointer-events: none; }
+.ab-eixo span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.ab-eixo span:first-child { transform: translateX(-6px); }
+.ab-eixo span:last-child { transform: translateX(calc(-100% + 6px)); }
+.ab-dica { position: absolute; z-index: 3; transform: translate(-50%, calc(-100% - 16px)); padding: 8px 12px 9px; border-radius: 8px; white-space: nowrap; text-align: center; background: rgba(9,16,58,.62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); pointer-events: none; opacity: 0; transition: opacity .2s; }
+.ab-dica.ab-on { opacity: 1; }
+.ab-dica b { display: block; font-family: var(--serifa); font-weight: 300; font-size: 24px; letter-spacing: -0.02em; line-height: 1; color: #fff; }
+.ab-dica span { display: block; margin-top: 6px; color: rgba(255,255,255,.78); }
+
+/* ——— 8. o passar do mouse ——— */
+@media (hover: hover) and (pointer: fine) {
+  .ab-troca button:not([aria-pressed="true"]):hover { background: rgba(255,255,255,.75); color: var(--tinta); transform: translateY(-1px); }
+  .ab-troca button[aria-pressed="true"]:hover { box-shadow: 0 0 0 1px rgba(37,99,235,.35), 0 6px 14px -8px rgba(37,99,235,.55); }
+  .ab-troca--noite button:not([aria-pressed="true"]):hover { background: rgba(255,255,255,.16); color: #fff; }
+  .ab-troca--noite button[aria-pressed="true"]:hover { box-shadow: 0 0 0 3px rgba(255,210,168,.45); }
+  .ab-sug button:not([aria-pressed="true"]):hover { background: #fff; box-shadow: inset 0 0 0 1px rgba(37,99,235,.45), 0 8px 18px -12px rgba(37,99,235,.6); transform: translateY(-1px); }
+  .ab-sug button[aria-pressed="true"]:hover { box-shadow: 0 0 0 3px rgba(37,99,235,.22); }
+  .ab-gotas:hover li:not(:hover) { opacity: .35; }
+  .ab-cal.ab-mirando .ab-mes:not(.ab-sob) > *, .ab-cal.ab-mirando .ab-mes:not(.ab-sob) .ab-dia { opacity: .35; }
+  .ab-cal .ab-mes.ab-sob > span { color: var(--tinta); }
+  .ab-cal .ab-mes.ab-sob > b { color: var(--azul); }
+  .ab-dia.ab-pg.ab-foco::before { box-shadow: 0 0 0 6px rgba(37,99,235,.16), 0 0 26px 8px rgba(255,210,168,.8); }
+  .ab-graf, .ab-cal, .ab-barras { cursor: crosshair; }
+}
+
+/* ——— 9. tamanhos ——— */
+/* abaixo de 1100, a peça desce para debaixo do número; em tela deitada e baixa, volta para o lado */
+@media (max-width: 1100px) {
+  .ab-ativo .ab-q, .ab-ir .ab-q { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .ab-ativo .ab-txt, .ab-ir .ab-txt { padding-bottom: 0; align-self: start; }
+  .ab-ativo .ab-graf { margin: 0 calc(clamp(24px, 3.6vw, 64px) * -1 + 4px); }
+  .ab-ir .ab-cal { align-self: center; }
+}
+@media (max-width: 1100px) and (min-width: 700px) and (max-height: 560px) {
+  .ab-ativo .ab-q, .ab-ir .ab-q { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .ab-ativo .ab-graf { margin: 0 -16px 0 0; }
+}
+@media (min-width: 861px) and (max-height: 760px) {
+  .ab-gotas { display: none; }
+}
+@media (max-width: 860px) {
+  .ab-q { min-height: 560px; }
+  .ab-ativo .ab-q, .ab-ir .ab-q { padding: 84px 16px 16px; gap: 12px; }
+  .ab-div .ab-q, .ab-td .ab-q { padding: 84px 12px 14px; }
+  .ab-qr .ab-q { padding: 80px 16px 18px; }
+  .ad .ab-h1 { font-size: 17px; }
+  .ad .ab-linha { font-size: 14px; }
+  .ab-div .ab-linha, .ab-td .ab-linha { flex-direction: column; align-items: center; }
+  .ad .ab-div .ab-linha > span + span::before, .ad .ab-td .ab-linha > span + span::before { content: none; }
+  .ab-div .ab-troca, .ab-td .ab-troca { width: auto; display: inline-flex; }
+  .ab-div .ab-troca button, .ab-td .ab-troca button { flex: none; padding: 0 12px; }
+  .ad .ab-ilus { font-size: 9.5px; }
+  .ab-td .ab-txt { padding: 6px 4px 10px; }
+  .ab-td .ab-txt::before { inset: -20px -30px -30px; }
+  .ab-cal { grid-template-columns: 28px repeat(31, minmax(0, 1fr)) 64px; }
+  .ab-mes > b { font-size: 12px; }
+  .ab-dia { height: 22px; }
+  .ab-dia::before { width: 3px; height: 3px; }
+  .ab-dia.ab-hoje::before { width: 6px; height: 6px; }
+  .ab-sug { justify-content: flex-start; }
+  .ab-sug-r { width: 100%; }
+  .ab-gotas { gap: 0; justify-content: space-between; }
+  .ab-gotas b { font-size: 12px; }
+  .ab-ativo .ab-linha, .ab-qr .ab-linha { flex-direction: column; }
+  .ad .ab-ativo .ab-linha > span + span::before, .ad .ab-qr .ab-linha > span + span::before { content: none; }
+  .ab-fio b, .ab-cal-dica b, .ab-dica b { font-size: 20px; }
+}
+@media (max-width: 560px) {
+  .ab-troca { display: flex; width: 100%; }
+  .ab-troca button { flex: 1 1 0; min-width: 0; padding: 0 6px; font-size: 14px; }
+  .ab-div .ab-troca, .ab-td .ab-troca { width: auto; display: inline-flex; }
+  .ab-div .ab-troca button, .ab-td .ab-troca button { flex: none; padding: 0 12px; }
+  .ab-sug button { flex: 1 1 0; min-width: 0; padding: 0 4px; font-size: 13px; }
+}
+/* celular deitado: o número e a escolha cabem na primeira dobra; o desenho fica embaixo */
+@media (max-height: 520px) {
+  .ab-q { height: auto; min-height: 0; }
+  .ab-ativo .ab-q, .ab-ir .ab-q { padding-top: 72px; }
+  .ab-ativo .ab-graf { min-height: 260px; }
+  .ab-div .ab-q, .ab-td .ab-q { padding-top: 70px; }
+  .ab-div .ab-graf { flex: none; height: 280px; }
+  .ab-td .ab-q { min-height: 620px; }
+  .ab-qr .ab-q { padding-top: 70px; }
+  .ad .ab-num { font-size: clamp(54px, 20vh, 96px); }
+  .ab-div .ab-linha, .ab-td .ab-linha { flex-direction: row; }
+  .ad .ab-div .ab-linha > span + span::before, .ad .ab-td .ab-linha > span + span::before { content: '·'; margin: 0 10px; }
+  .ab-gotas { display: flex; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad .ab-h1, .ad .ab-num, .ad .ab-linha, .ab-troca, .ad .ab-balao, .ab-avatar, .ad .ab-abre, .ab-sug, .ab-dia.ab-pg::before { animation: none; }
+  .ab-pontos i { animation: none; }
+  .ab-fio, .ab-gotas i, .ab-dia.ab-pg::before { transition: none; }
+}

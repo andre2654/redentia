@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--@cabeca-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_base/aportou.css">
+<link rel="stylesheet" href="../_base/familia.css">
+<link rel="stylesheet" href="../_base/acabamento.css">
+<link rel="stylesheet" href="../_base/aberturas.css">
+<style>
+/* ——— desta página: cada pagamento é uma gota de luz que cai na água; o nível da água é a resposta ——— */
+.ad .ad-dy-lead { margin-top: 6px; max-width: 60ch; font-size: 14px; color: var(--cinza); }
+/* a régua do dividend yield: quatro faixas, a marca do número e, no on cost, a de hoje embaixo */
+.ad-dy-regua { margin-top: 24px; }
+.ad .ad-dy-regua-t { font-size: 13px; color: var(--cinza); }
+.ad .ad-dy-regua-f { margin-top: 2px; font-family: var(--serifa); font-weight: 300; font-size: 28px; letter-spacing: -0.02em; }
+.ad-dy-trilho { position: relative; margin-top: 10px; padding-top: 40px; }
+.ad-dy-marca { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; transition: left .7s cubic-bezier(.2,.8,.2,1); }
+.ad-dy-marca b { padding: 3px 8px; border-radius: 5px; background: var(--azul); color: #fff; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.ad-dy-marca::after { content: ''; width: 2px; height: 10px; margin-top: 3px; border-radius: 2px; background: var(--azul); }
+.ad-dy-marca[hidden] { display: none; }
+.ad-dy-marca--hoje { top: auto; bottom: -38px; flex-direction: column-reverse; }
+.ad-dy-marca--hoje::after { margin: 0 0 3px; background: var(--cinza); }
+.ad-dy-marca--hoje b { background: var(--painel); color: var(--tinta); }
+.ad-dy-faixas { display: flex; gap: 4px; height: 10px; }
+.ad-dy-faixas span { border-radius: 3px; background: var(--painel); transition: background-color .4s; }
+.ad-dy-faixas span[data-on] { background: var(--tinta); }
+.ad-dy-faixas span[data-on][data-tom="otimo"] { background: linear-gradient(90deg, #4a82f8, #2563eb); }
+.ad-dy-faixas span[data-on][data-tom="alto"] { background: linear-gradient(90deg, #2563eb, #f3c39a); }
+.ad-dy-nomes { display: flex; gap: 4px; margin-top: 8px; font-size: 13px; color: var(--cinza); }
+.ad-dy-nomes span[data-on] { color: var(--tinta); font-weight: 500; }
+.ad-dy-nomes small { display: block; font-size: 12px; font-weight: 400; color: var(--cinza); }
+.ad-dy-regua[data-duplo] .ad-dy-nomes { margin-top: 48px; }
+/* nos modos em reais: duas ou três linhas de conta, em fios */
+.ad-dy-linhas { margin-top: 22px; border-top: 1px solid var(--fio); }
+.ad-dy-linhas div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--fio); font-size: 15px; color: var(--cinza); }
+.ad-dy-linhas b { font-weight: 500; color: var(--tinta); white-space: nowrap; }
+.ad .ad-dy-ese { margin-top: 18px; font-size: 14px; color: var(--cinza); }
+.ad .ad-dy-aviso { margin-top: 14px; font-size: 13px; line-height: 1.5; color: var(--cinza); }
+.ad-cen .ad-cen-h2 { margin-top: 14px; }
+.ad #quanto-investir-renda .ad-prosa > a { display: inline-flex; text-decoration: none; align-items: center; height: 40px; margin-top: 22px; padding: 0 16px; border-radius: 6px; background: var(--tinta); color: #fff; font-size: 14px; font-weight: 500; transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
+@media (hover: hover) and (pointer: fine) { #quanto-investir-renda .ad-prosa > a:hover { transform: translateY(-1px); box-shadow: 0 14px 28px -14px rgba(14,13,11,.55); } }
+@media (max-width: 860px) { .ad-dy-nomes small { display: none; } }
+/* ——— a abertura: gotas de luz. A noite azul; cada pagamento é uma gota que cai e se junta à água, e o nível da
+   água é a resposta da pergunta escolhida (o DY contra as quatro faixas, a renda contra a de daqui a anos, o que
+   você tem contra a meta). As marcas são fios pontilhados com o nome na ponta ——— */
+.ad .ad-dy-ab { padding: clamp(96px, 14vh, 150px) clamp(24px, 5vw, 96px) clamp(24px, 4vh, 44px); }
+.ad-dy-gotas { position: absolute; inset: 0; }
+.ad-dy-gotas canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ad .ad-dy-texto { position: relative; z-index: 2; max-width: 640px; }
+.ad .ad-dy-pede { margin-top: clamp(20px, 4.4vh, 48px); }
+.ad .ad-dy-ilus { position: relative; z-index: 2; margin-top: 18px; max-width: 44ch; }
+.ad-dy-etq { position: absolute; z-index: 1; right: clamp(16px, 3vw, 44px); padding: 3px 8px; border-radius: 5px; transform: translateY(-50%); white-space: nowrap; background: rgba(9,16,58,.62); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: top .8s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+.ad-dy-etq[data-on] { background: #fff; color: var(--tinta); box-shadow: none; }
+@media (max-width: 860px) {
+  .ad .ad-dy-ab { display: flex; flex-direction: column; min-height: 640px; padding: 88px 18px 18px; }
+  .ad .ad-dy-pede { flex-direction: column; align-items: flex-start; margin-top: 22px; }
+}
+@media (min-width: 600px) and (max-width: 860px) and (min-height: 521px) { .ad .ad-dy-ab { min-height: 760px; } }
+@media (max-width: 860px) and (max-height: 520px) { .ad .ad-dy-ab { min-height: 0; padding-top: 76px; padding-bottom: 110px; } .ad .ad-dy-pede { flex-direction: row; align-items: center; } }
+@media (prefers-reduced-motion: reduce) { .ad-dy-etq { transition: none; } }
+</style>
+</head>
+<body class="ad">
+
+<header class="ad-menu">
+  <a class="ad-marca" href="/" aria-label="Aportou, início"><!--@menu--></a>
+  <nav><a href="#dy">Calculadora</a><a href="#cap-entender">Como funciona</a><a href="#perguntas">Perguntas</a></nav>
+  <div class="ad-menu-acoes"><a class="ad-bt ad-bt--nada" href="/login">Entrar</a><a class="ad-bt ad-bt--tinta" href="/assinar?quiz=1&amp;de=topo">Criar conta</a></div>
+</header>
+
+<main>
+<!-- ============ o topo: gotas de luz na noite; o nível da água é a resposta, a pílula só escolhe a pergunta ============ -->
+<section class="ad-pt" id="topo">
+  <div class="ad-ab-palco ad-ab-palco--noite ad-dy-ab">
+    <div class="ad-dy-gotas" id="pt-graf" role="img" aria-label="A conta do dividend yield">
+      <canvas id="dy-tela" aria-hidden="true"></canvas>
+    </div>
+    <span class="ad-grao"></span>
+    <div class="ad-dy-texto">
+      <h1 class="ad-ab-h1 ad-serifa">Calculadora de dividend yield de ações e FIIs</h1>
+      <p class="ad-ab-num ad-serifa" aria-live="polite"><small id="pt-pre" hidden>R$</small><span id="pt-valor">6,00</span><small class="ad-ab-suf" id="pt-suf">%</small></p>
+      <p class="ad-ab-linha"><span id="pt-leg">O dividend yield é de</span><span id="pt-selo">R$ 0,13 por mês, por ação</span></p>
+      <div class="ad-ab-pede ad-dy-pede">
+        <p class="ad-ab-pergunta ad-serifa">Quanto rende em dividendos</p>
+        <div class="ad-ab-troca" id="pt-modos" role="group" aria-label="Escolha a pergunta"><button type="button" data-v="simple" aria-pressed="true">Em %</button><button type="button" data-v="income" aria-pressed="false">Por mês</button><button type="button" data-v="target" aria-pressed="false">Quanto preciso</button></div>
+      </div>
+    </div>
+    <p class="ad-mono ad-ab-ilus ad-dy-ilus" id="pt-ilus">Ilustração: cada gota de luz é um pagamento; o nível da água é o dividend yield</p>
+  </div>
+
+  <div class="ad-pt-base">
+    <canvas class="ad-faixas" aria-hidden="true"></canvas>
+    <section id="dy" class="ad-pt-cartao">
+      <h2 class="ad-serifa ad-conta-t">Calculadora de dividend yield</h2>
+      <p class="ad-dy-lead">Escolha a conta e mude os números na frase. Em reais ou em percentual, de qualquer ação ou FII.</p>
+      <div class="ad-abas" id="abas" role="group" aria-label="O que você quer calcular"><button type="button" data-v="simple" aria-pressed="true">DY simples</button><button type="button" data-v="onCost" aria-pressed="false">DY on cost</button><button type="button" data-v="projection" aria-pressed="false">Projeção</button><button type="button" data-v="income" aria-pressed="false">Renda mensal</button><button type="button" data-v="target" aria-pressed="false">Quanto preciso</button></div>
+      <p class="ad-frase" id="frase"></p>
+      <div class="ad-res">
+        <p class="ad-res-leg" id="r-leg">O dividend yield é de</p>
+        <p class="ad-res-num" id="r-num" aria-live="polite">6,00%</p>
+        <div class="ad-res-lado"><span class="ad-selo" id="r-selo">R$ 0,13 por mês, por ação</span><p class="ad-explica" id="r-exp">DY entre 6-10% é excelente! Típico de boas pagadoras de dividendos ou FIIs.</p></div>
+      </div>
+      <div class="ad-dy-regua" id="regua" aria-hidden="true">
+        <p class="ad-dy-regua-t">Na régua do dividend yield</p>
+        <p class="ad-dy-regua-f" id="regua-f">Excelente</p>
+        <div class="ad-dy-trilho"><span class="ad-dy-marca" id="m-1"><b>6,00%</b></span><span class="ad-dy-marca ad-dy-marca--hoje" id="m-2" hidden><b></b></span>
+          <div class="ad-dy-faixas"><span data-tom="baixo" style="flex-grow: 3"></span><span data-tom="bom" style="flex-grow: 3"></span><span data-tom="otimo" style="flex-grow: 4"></span><span data-tom="alto" style="flex-grow: 5"></span></div></div>
+        <div class="ad-dy-nomes"><span data-tom="baixo" style="flex: 3 0 0">Baixo <small>0–3%</small></span><span data-tom="bom" style="flex: 3 0 0">Bom <small>3–6%</small></span><span data-tom="otimo" style="flex: 4 0 0">Excelente <small>6–10%</small></span><span data-tom="alto" style="flex: 5 0 0">Investigue <small>10–15%+</small></span></div>
+      </div>
+      <div class="ad-dy-linhas" id="linhas" hidden></div>
+      <p class="ad-dy-ese" id="ese" hidden></p>
+      <p class="ad-dy-aviso">Dividend yield alto não é sempre bom. Verifique se os dividendos são sustentáveis pelo payout ratio (ideal de 40-60% para ações, 95%+ para FIIs).</p>
+    </section>
+  </div>
+</section>
+
+<!-- ============ o convite: uma ideia e um botão, sobre a noite ============ -->
+<section class="ad-cen" aria-labelledby="cen-titulo">
+  <div class="ad-cen-quadro ad-painel--noite">
+    <canvas class="ad-cen-leque" id="cen-leque" aria-hidden="true"></canvas>
+    <span class="ad-grao"></span>
+    <div class="ad-cen-texto">
+      <h2 class="ad-serifa ad-cen-h2" id="cen-titulo">Veja como essa conta se adapta à sua vida.</h2>
+      <p class="ad-cen-dek">Na Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade.</p>
+      <a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=dividend-yield">Criar conta</a><a class="ad-cen-mais" href="/calculadoras">Ver mais calculadoras</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ a biblioteca ============ -->
+<section class="ad-bib ad-borda" aria-label="Nesta página">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Nesta página</p>
+    <ul class="ad-fios ad-indice">
+      <li><a href="#cap-usar"><b>Usar</b><span>Os cenários prontos e quanto investir para ter renda</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+      <li><a href="#cap-entender"><b>Entender</b><span>O que é o DY, on cost, a tabela por tipo de ativo e o imposto</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+      <li><a href="#perguntas"><b>Tirar dúvidas</b><span>As 17 perguntas</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+      <li><a href="#cap-alem"><b>Ir além</b><span>Termos, rankings e outras contas</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="ad-cap ad-borda" id="cap-usar">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Usar</p>
+    <div class="ad-col">
+      <!--@lista Cenários populares de dividend yield-->
+      <div id="quanto-investir-renda">
+      <!--@prosa Quanto investir para receber R$ 1.000 por mês de dividendos [mais]-->
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-cap--painel ad-borda" id="cap-entender">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Entender</p>
+    <div class="ad-col">
+      <!--@san Simulador de dividend yield grátis e online [aberto]-->
+      <!--@san Quanto você recebe de dividendos por mês-->
+      <!--@san Dividendos reinvestidos: como a projeção é feita-->
+      <!--@san O que é Dividend Yield?-->
+      <!--@san DY On Cost, O Verdadeiro Retorno-->
+      <!--@san Média de DY por Tipo de Ativo-->
+      <!--@san Tributação de Dividendos no Brasil (Lei e Mudanças 2026)-->
+      <!--@san O que mudou em 2026 (Lei 15.270/2025)-->
+      <!--@san FIIs com Dividendos Mensais-->
+      <!--@san Como Usar a Calculadora de Dividend Yield-->
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-borda" id="perguntas">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Tirar dúvidas</p>
+    <div class="ad-col">
+      <!--@faq Perguntas Frequentes sobre Dividend Yield-->
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-cap--painel ad-borda" id="cap-alem">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Ir além</p>
+    <div class="ad-col">
+      <!--@termos Termos usados neste cálculo-->
+      <!--@fios Rankings Relacionados [mais]-->
+      <!--@fios Outras Ferramentas [mais]-->
+      <!--@veja-->
+      <p class="ad-fonte"><!--@p Metodologia revisada--></p>
+      <p class="ad-fonte"><!--@p Atualizado em--></p>
+      <nav class="ad-trilha ad-mono" aria-label="Trilha"><ol><li><a href="/">Home</a></li><li><a href="/calculadoras">Calculadoras</a></li><li>Dividend Yield</li></ol></nav>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ o fecho: o céu ao entardecer, um pedido só ============ -->
+<section class="ad-fecho">
+  <div class="ad-quadro">
+    <canvas class="ad-ceu" data-hora="1"></canvas><span class="ad-grao"></span>
+    <div class="ad-fecho-txt"><h2 class="ad-serifa">Compare o dividend yield da B3</h2><p>Compare dividend yield de todas as ações e FIIs da B3 em tempo real.</p><a class="ad-bt ad-bt--claro" href="/ranking/maiores-dividend-yield">Ver ranking de dividendos</a><a class="ad-fecho-link" href="/assinar?quiz=1&amp;de=dividend-yield-fecho">Criar conta</a></div>
+    <!--@logo-->
+  </div>
+</section>
+
+<script src="../_base/aportou.js"></script>
+<script>
+(() => {
+  const { $, $$, brl, curto, pct, ler, campo, ajustar, grupo, numero, comecar, reduz } = AD;
+  const brl0 = (v) => brl(v).replace(/,00$/, '');
+  // ——— a conta: o porte exato do CalcDividendYieldSection.vue do site ———
+  const v = { sPrice: 25, sDiv: 1.5, ocPurchase: 20, ocCurrent: 30, ocDiv: 1.5, pPrice: 25, pLpa: 3, pPayout: 50, pGrowth: 10, iPatrimonio: 100000, iDy: 8, iAporte: 1000, iAnos: 10, tRenda: 5000, tDy: 8, tAporte: 1000, tInicial: 50000 };
+  let mode = 'simple';
+  const simple = () => ({ dy: (v.sDiv / v.sPrice) * 100 });
+  const onCost = () => { const dyOnCost = (v.ocDiv / v.ocPurchase) * 100, dyCurrent = (v.ocDiv / v.ocCurrent) * 100, appreciation = ((v.ocCurrent - v.ocPurchase) / v.ocPurchase) * 100; return { dyOnCost, dyCurrent, appreciation, totalReturn: dyOnCost + appreciation }; };
+  const projection = () => { const cd = v.pLpa * (v.pPayout / 100), currentDY = (cd / v.pPrice) * 100, d1 = v.pLpa * (1 + v.pGrowth / 100) * (v.pPayout / 100), d3 = v.pLpa * Math.pow(1 + v.pGrowth / 100, 3) * (v.pPayout / 100); return { currentDY, projectedDY1y: (d1 / v.pPrice) * 100, projectedDY3y: (d3 / v.pPrice) * 100 }; };
+  const PROJ_YEARS = 6, projSeries = () => Array.from({ length: PROJ_YEARS + 1 }, (_, n) => ((v.pLpa * Math.pow(1 + v.pGrowth / 100, n) * (v.pPayout / 100)) / v.pPrice) * 100);
+  const monthlyRate = (a) => Math.pow(1 + a / 100, 1 / 12) - 1;
+  const futureValue = (p0, pmt, i, m) => (m <= 0 ? p0 : i <= 0 ? p0 + pmt * m : p0 * Math.pow(1 + i, m) + pmt * ((Math.pow(1 + i, m) - 1) / i));
+  function rendaDaCarteira(patrimonio, dyPct, aporte, anos) { const dy = dyPct / 100, rendaMensal = patrimonio * dy / 12, i = monthlyRate(dyPct), meses = Math.round(anos * 12), pf = futureValue(patrimonio, aporte, i, meses); return { rendaMensal, patrimonioFuturo: pf, rendaMensalFutura: pf * dy / 12, totalAportado: patrimonio + aporte * meses }; }
+  function metaDeRenda(renda, dyPct, inicial, aporte) {
+    const dy = dyPct / 100, pn = dy > 0 ? (renda * 12) / dy : Infinity, i = monthlyRate(dyPct), faltam = Math.max(0, pn - inicial); let meses = null;
+    if (!Number.isFinite(pn)) meses = null; else if (faltam <= 0) meses = 0; else if (i <= 0) meses = aporte > 0 ? faltam / aporte : null; else { const num = pn * i + aporte, den = inicial * i + aporte; meses = den > 0 && num > 0 ? Math.log(num / den) / Math.log(1 + i) : null; }
+    if (meses !== null && (!Number.isFinite(meses) || meses > 1200)) meses = null; return { patrimonioNecessario: pn, faltam, meses };
+  }
+  const pctCampo = (x) => `${String(x).replace('.', ',')}%`, anosTxt = (n) => `${n} ${n === 1 ? 'ano' : 'anos'}`;
+  function anosMeses(m) { const t = Math.max(0, Math.round(m)), a = Math.floor(t / 12), r = t % 12; if (a === 0) return `${r} ${r === 1 ? 'mês' : 'meses'}`; if (r === 0) return `${a} ${a === 1 ? 'ano' : 'anos'}`; return `${a} ${a === 1 ? 'ano' : 'anos'} e ${r} ${r === 1 ? 'mês' : 'meses'}`; }
+  const heroDy = () => (mode === 'onCost' ? onCost().dyOnCost : mode === 'projection' ? projection().currentDY : simple().dy);
+  function analysisText() {
+    if (mode === 'income') { const r = rendaDaCarteira(v.iPatrimonio, v.iDy, v.iAporte, v.iAnos), mult = r.rendaMensal > 0 ? r.rendaMensalFutura / r.rendaMensal : 0; return v.iAporte === 0 ? `Sem aportes novos, só reinvestindo os dividendos, a renda mensal multiplica por ${mult.toFixed(1).replace('.', ',')}x em ${v.iAnos} anos. É o efeito da bola de neve sobre o preço de compra travado.` : `Aportando ${brl(v.iAporte)} por mês e reinvestindo tudo, a renda sai de ${brl(r.rendaMensal)} para ${brl(r.rendaMensalFutura)} por mês em ${v.iAnos} anos. A projeção considera só o reinvestimento dos dividendos, sem valorização da cota.`; }
+    if (mode === 'target') { const t = metaDeRenda(v.tRenda, v.tDy, v.tInicial, v.tAporte); if (!Number.isFinite(t.patrimonioNecessario)) return 'Com DY zero não há renda de dividendos. Ajuste o yield médio da carteira pra ver a conta.'; if (t.meses === 0) return 'Seu patrimônio atual já cobre essa meta de renda no DY informado. Vale checar a sustentabilidade do payout das pagadoras antes de contar com ela.'; if (t.meses === null) return 'Com o aporte atual a meta não é alcançada em prazo razoável. Aumente o aporte mensal ou reveja a renda desejada.'; return 'Reserve uma margem de 15-20% acima disso: dividendo não é contratual, e corte de payout numa pagadora derruba a renda sem aviso. Diversificar em 10-15 pagadoras reduz esse risco específico.'; }
+    const dy = heroDy(); if (dy < 3) return 'DY abaixo de 3% é considerado baixo. Pode indicar empresa de crescimento ou ação cara.'; if (dy < 6) return 'DY entre 3-6% é considerado bom para ações. Equilibra dividendos e crescimento.'; if (dy < 10) return 'DY entre 6-10% é excelente! Típico de boas pagadoras de dividendos ou FIIs.'; return 'DY muito alto (>10%) pode indicar: ação em queda, dividendo extraordinário ou risco elevado. Investigue!';
+  }
+  function numeroDoModo() {
+    if (mode === 'simple') return { legenda: 'O dividend yield é de', valor: simple().dy, tipo: '%', selo: `${brl(v.sDiv / 12)} por mês, por ação`, explica: analysisText() };
+    if (mode === 'onCost') { const r = onCost(), subiu = r.appreciation >= 0; return { legenda: 'O seu DY on cost é de', valor: r.dyOnCost, tipo: '%', selo: `${pct(r.dyCurrent)} no preço de hoje`, explica: `A ação ${subiu ? 'subiu' : 'caiu'} ${Math.abs(r.appreciation).toFixed(1).replace('.', ',')}% desde a compra. Somando a valorização ao DY on cost, o ganho é de ${pct(r.totalReturn)}.` }; }
+    if (mode === 'projection') { const r = projection(); return { legenda: 'O DY de hoje é de', valor: r.currentDY, tipo: '%', selo: `${pct(r.projectedDY3y)} em 3 anos`, explica: `Com o lucro crescendo ${pctCampo(v.pGrowth)} ao ano e ${pctCampo(v.pPayout)} dele em dividendos, o DY sobre o preço de hoje vai a ${pct(r.projectedDY1y)} em 1 ano e ${pct(r.projectedDY3y)} em 3.` }; }
+    if (mode === 'income') { const r = rendaDaCarteira(v.iPatrimonio, v.iDy, v.iAporte, v.iAnos); return { legenda: 'Você recebe por mês', valor: r.rendaMensal, tipo: 'R$', selo: `${brl(r.rendaMensalFutura)}/mês em ${anosTxt(v.iAnos)}`, explica: analysisText() }; }
+    const t = metaDeRenda(v.tRenda, v.tDy, v.tInicial, v.tAporte);
+    const selo = t.meses === 0 ? 'O que você tem já paga essa renda' : t.meses === null ? 'Com esse aporte, não chega' : `Chega lá em ${anosMeses(t.meses)}`;
+    return { legenda: 'Você precisa de', valor: t.patrimonioNecessario, tipo: 'R$', selo, tom: t.meses === null ? 'falta' : t.meses === 0 ? 'ok' : '', explica: `${t.faltam > 0 && Number.isFinite(t.faltam) ? `Faltam ${brl(t.faltam)}. ` : ''}${analysisText()}` };
+  }
+
+  // ——— a frase de cada modo: os números são campos ———
+  const F = (k, rot, pre, suf, casas = 2) => `<label class="ad-campo"><span class="ad-so-leitor">${rot}</span>${pre ? `<i>${pre}</i>` : ''}<input data-k="${k}" data-casas="${casas}" type="text" inputmode="decimal" autocomplete="off">${suf ? `<i>${suf}</i>` : ''}</label>`;
+  const FRASES = {
+    simple: () => `Uma ação a ${F('sPrice', 'Preço da ação', 'R$')} paga ${F('sDiv', 'Dividendos por ano', 'R$')} de dividendos por ano.`,
+    onCost: () => `Comprei a ${F('ocPurchase', 'Preço de compra', 'R$')}. Hoje ela vale ${F('ocCurrent', 'Preço de hoje', 'R$')} e paga ${F('ocDiv', 'Dividendos por ano', 'R$')} por ano.`,
+    projection: () => `A ação está a ${F('pPrice', 'Preço da ação', 'R$')} e lucra ${F('pLpa', 'Lucro por ação (LPA)', 'R$')} por ação. Paga ${F('pPayout', 'Payout ratio', '', '%', 0)} do lucro, e o lucro cresce ${F('pGrowth', 'Crescimento do lucro por ano', '', '% a.a.', 1)} ao ano.`,
+    income: () => `Tenho ${F('iPatrimonio', 'Patrimônio investido', 'R$', '', 0)} investidos, com ${F('iDy', 'Dividend yield médio da carteira', '', '%', 2)} de dividend yield. Guardo ${F('iAporte', 'Quanto você guarda por mês', 'R$', '', 0)} por mês por ${F('iAnos', 'Por quanto tempo', '', 'anos', 0)}.`,
+    target: () => `Quero receber ${F('tRenda', 'Renda por mês', 'R$', '', 0)} por mês de dividendos, com ${F('tDy', 'Dividend yield médio da carteira', '', '%', 2)} de dividend yield. Já tenho ${F('tInicial', 'Patrimônio que você já tem', 'R$', '', 0)} e guardo ${F('tAporte', 'Quanto você guarda por mês', 'R$', '', 0)} por mês.`,
+  };
+  const MOEDA = new Set(['sPrice', 'sDiv', 'ocPurchase', 'ocCurrent', 'ocDiv', 'pPrice', 'pLpa']);
+  function montarFrase() {
+    $('#frase').innerHTML = FRASES[mode]();
+    for (const inp of $$('#frase input')) { const k = inp.dataset.k; const c = campo(inp, { casas: +inp.dataset.casas, moedaCampo: MOEDA.has(k), aoMudar: () => { v[k] = Math.max(k === 'pGrowth' ? -50 : 0, c.v); conta(false); } }); c.v = v[k]; }
+  }
+  const grande = numero($('#pt-valor'), (x) => (Number.isFinite(x) ? (grande.tipo === '%' ? x.toFixed(2).replace('.', ',') : brl0(x).replace(/^R\$\s*/, '')) : '—'));
+  const marcarPilula = grupo($('#pt-modos'), (m) => trocar(m));
+  const marcarAba = grupo($('#abas'), (m) => trocar(m));
+  function trocar(m) { mode = m; marcarAba(m); marcarPilula(m); montarFrase(); conta(true); }
+
+  const FAIXAS = [{ ate: 3, nome: 'Baixo', tom: 'baixo' }, { ate: 6, nome: 'Bom', tom: 'bom' }, { ate: 10, nome: 'Excelente', tom: 'otimo' }, { ate: 15, nome: 'Investigue', tom: 'alto' }];
+  const faixaDe = (x) => (FAIXAS.find((f) => x < f.ate) || FAIXAS[3]);
+  const naRegua = (x) => `${Math.max(0, Math.min(100, (x / 15) * 100))}%`;
+  function conta(entrada) {
+    const n = numeroDoModo(); grande.tipo = n.tipo;
+    $('#pt-pre').hidden = n.tipo !== 'R$'; $('#pt-suf').hidden = n.tipo !== '%'; grande(n.valor);
+    $('#pt-leg').textContent = n.legenda; $('#pt-selo').textContent = n.selo;
+    $('#r-leg').textContent = n.legenda; $('#r-num').textContent = Number.isFinite(n.valor) ? (n.tipo === '%' ? pct(n.valor) : brl(n.valor)) : '—';
+    $('#r-selo').textContent = n.selo; $('#r-selo').dataset.tom = n.tom || ''; $('#r-exp').textContent = n.explica;
+    // a régua (simples e on cost) ou as linhas da conta (os outros modos)
+    const regua = mode === 'simple' || mode === 'onCost'; $('#regua').hidden = !regua;
+    if (regua) {
+      const dy = heroDy(), f = faixaDe(dy); $('#regua-f').textContent = f.nome;
+      $('#m-1').style.left = naRegua(dy); $('#m-1 b').textContent = mode === 'onCost' ? `${pct(dy)} on cost` : pct(dy);
+      const oc = mode === 'onCost' ? onCost() : null; $('#m-2').hidden = !oc; $('#regua').toggleAttribute('data-duplo', !!oc);
+      if (oc) { $('#m-2').style.left = naRegua(oc.dyCurrent); $('#m-2 b').textContent = `${pct(oc.dyCurrent)} hoje`; }
+      $$('#regua [data-tom]').forEach((el) => el.toggleAttribute('data-on', el.dataset.tom === f.tom));
+    }
+    const linhas = $('#linhas'), ese = $('#ese'); linhas.hidden = regua; ese.hidden = true;
+    if (mode === 'projection') { const r = projection(); linhas.innerHTML = `<div><span>DY de hoje</span><b>${pct(r.currentDY)}</b></div><div><span>Em 1 ano</span><b>${pct(r.projectedDY1y)}</b></div><div><span>Em 3 anos</span><b>${pct(r.projectedDY3y)}</b></div>`; }
+    if (mode === 'income') { const r = rendaDaCarteira(v.iPatrimonio, v.iDy, v.iAporte, v.iAnos), r2 = rendaDaCarteira(v.iPatrimonio, v.iDy, Math.max(v.iAporte * 2, 500), v.iAnos); linhas.innerHTML = `<div><span>Renda por mês hoje</span><b>${brl(r.rendaMensal)}</b></div><div><span>Renda por mês em ${anosTxt(v.iAnos)}</span><b>${brl(r.rendaMensalFutura)}</b></div><div><span>Patrimônio em ${anosTxt(v.iAnos)}</span><b>${brl(r.patrimonioFuturo)}</b></div><div><span>Total aportado</span><b>${brl(r.totalAportado)}</b></div>`; ese.hidden = false; ese.textContent = `E se você guardar ${brl(Math.max(v.iAporte * 2, 500))} por mês: ${brl(r2.rendaMensalFutura)}/mês em ${anosTxt(v.iAnos)}.`; }
+    if (mode === 'target') { const t = metaDeRenda(v.tRenda, v.tDy, v.tInicial, v.tAporte), t2 = metaDeRenda(v.tRenda, v.tDy, v.tInicial, Math.max(v.tAporte * 2, 500)); linhas.innerHTML = `<div><span>Patrimônio que paga essa renda</span><b>${Number.isFinite(t.patrimonioNecessario) ? brl(t.patrimonioNecessario) : '—'}</b></div><div><span>Já tem</span><b>${brl(v.tInicial)}</b></div><div><span>Faltam</span><b>${Number.isFinite(t.faltam) ? brl(t.faltam) : '—'}</b></div><div><span>Tempo, com os dividendos reinvestidos</span><b>${t.meses === null ? 'não chega' : t.meses === 0 ? 'já chegou' : anosMeses(t.meses)}</b></div>`; ese.hidden = false; ese.textContent = `E se você guardar ${brl(Math.max(v.tAporte * 2, 500))} por mês: ${t2.meses === null ? 'ainda não chega' : t2.meses === 0 ? 'já chegou' : `chega em ${anosMeses(t2.meses)}`}.`; }
+    paisagem(entrada);
+  }
+
+  // ——— a abertura de cada pergunta: o nível da água e as marcas ———
+  function paisagem(entrada) {
+    let d, ilus = 'Ilustração: cada gota de luz é um pagamento; o nível da água é o dividend yield';
+    if (mode === 'simple' || mode === 'onCost' || mode === 'projection') {
+      const dy = heroDy(), marcas = [{ v: 3, rotulo: '3% · baixo' }, { v: 6, rotulo: '6% · bom' }, { v: 10, rotulo: '10% · excelente' }];
+      if (mode === 'onCost') marcas.push({ v: onCost().dyCurrent, rotulo: `Hoje ${pct(onCost().dyCurrent)}`, on: true });
+      if (mode === 'projection') marcas.push({ v: projection().projectedDY3y, rotulo: `Em 3 anos ${pct(projection().projectedDY3y)}`, on: true });
+      d = { v: dy, max: 15, marcas };
+    } else if (mode === 'income') {
+      const r = rendaDaCarteira(v.iPatrimonio, v.iDy, v.iAporte, v.iAnos);
+      d = { v: r.rendaMensal, max: Math.max(r.rendaMensalFutura, r.rendaMensal, 1) * 1.12, marcas: [{ v: r.rendaMensalFutura, rotulo: `Em ${anosTxt(v.iAnos)} ${curto(r.rendaMensalFutura)}/mês`, on: true }] };
+      ilus = 'Ilustração: cada gota é um mês de dividendos; o nível é a renda de hoje, o fio é a de daqui a anos';
+    } else {
+      const t = metaDeRenda(v.tRenda, v.tDy, v.tInicial, v.tAporte), meta = Number.isFinite(t.patrimonioNecessario) ? t.patrimonioNecessario : 0;
+      d = { v: v.tInicial, max: Math.max(meta, v.tInicial, 1) * 1.1, marcas: meta ? [{ v: meta, rotulo: `Meta ${curto(meta)}`, on: true }] : [] };
+      ilus = 'Ilustração: o nível é o que você já tem; o fio é o patrimônio que paga a renda';
+    }
+    $('#pt-ilus').textContent = ilus; $('#pt-graf').setAttribute('aria-label', `${$('#pt-leg').textContent} ${$('#r-num').textContent}. ${$('#pt-selo').textContent}.`);
+    agua.alvo = d; if (entrada && !reduz) agua.de = 0; agua.t0 = performance.now(); etiquetas();
+  }
+
+  // ——— as gotas: caem do alto, entram na água e abrem um anel; o nível sobe até a resposta. O desenho anda pelo
+  // relógio num laço de setTimeout, só enquanto a abertura está na tela ———
+  const tela = $('#dy-tela'), g = tela.getContext('2d'), palcoDy = $('.ad-dy-ab'), agua = { alvo: null, de: 0, nivel: 0, t0: 0, vivo: true }, G = {}, gotas = [], aneis = [];
+  const medirAgua = () => { const r = Math.min(2, devicePixelRatio || 1); G.W = tela.offsetWidth; G.H = tela.offsetHeight; tela.width = G.W * r; tela.height = G.H * r; g.setTransform(r, 0, 0, r, 0, 0); etiquetas(); };
+  const alturaMax = () => Math.min(G.H * (G.H < 520 ? .2 : G.W < 860 ? .34 : .52), G.H - ($('#pt-ilus').offsetTop + $('#pt-ilus').offsetHeight) - 46);
+  // no celular o texto ocupa a largura toda: as gotas nascem embaixo dele, nunca por cima do número
+  const nasce = () => (G.W < 860 ? $('#pt-ilus').offsetTop + $('#pt-ilus').offsetHeight + 8 : -10);
+  // a meta e as faixas nunca sobem além da legenda: a água cabe embaixo do texto
+  const yDe = (x) => G.H - Math.max(0, Math.min(1.05, x / agua.alvo.max)) * alturaMax();
+  const rotulos = [];
+  function etiquetas() {
+    if (!agua.alvo || !G.H) return;
+    // em tela baixa a água é rasa: só fica o rótulo da marca que é a resposta, para nada encostar
+    agua.alvo.marcas.forEach((m, i) => { let el = rotulos[i]; if (!el) { el = rotulos[i] = document.createElement('span'); el.className = 'ad-dy-etq ad-mono'; el.ariaHidden = 'true'; palcoDy.appendChild(el); } el.hidden = G.H < 560 && !m.on; el.textContent = m.rotulo; el.toggleAttribute('data-on', !!m.on); el.style.top = `${yDe(m.v)}px`; });
+    rotulos.slice(agua.alvo.marcas.length).forEach((el) => { el.hidden = true; });
+  }
+  let ultimo = performance.now(), proxima = 0, semente = 20261212;
+  const acaso = () => (semente = (semente * 1664525 + 1013904223) >>> 0) / 4294967296;
+  function quadro() {
+    const agora = performance.now(), dt = Math.min(.05, (agora - ultimo) / 1000); ultimo = agora;
+    if (!agua.alvo || !G.W) return; const { W, H } = G, fino = W < 860;
+    const p = reduz ? 1 : AD.suave(AD.trava((agora - agua.t0) / 1400)); agua.nivel = agua.de + (agua.alvo.v - agua.de) * p; if (p >= 1) agua.de = agua.alvo.v;
+    const ys = yDe(agua.nivel), s = agora / 1000, xa = fino ? W * .08 : W * .52, xb = W * .96;
+    if (!reduz && agora > proxima) { const y0 = nasce(); gotas.push({ x: xa + acaso() * (xb - xa), y: y0, y0, v: 120 + acaso() * 80, r: 1.8 + acaso() * 1.8 }); proxima = agora + 220 + acaso() * 360; }
+    g.clearRect(0, 0, W, H);
+    // as marcas: fios pontilhados atravessando
+    for (const m of agua.alvo.marcas) { const y = yDe(m.v); g.strokeStyle = m.on ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.32)'; g.lineWidth = 1; g.setLineDash([2, 6]); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.setLineDash([]); }
+    // a água: o corpo em azul que escurece para o fundo e a superfície que ondula
+    const onda = (x) => Math.sin(x / 90 + s * 1.3) * 2.2 + Math.sin(x / 37 - s * 2.1) * 1.1;
+    g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 8) g.lineTo(x, ys + onda(x)); g.lineTo(W, H); g.closePath();
+    const corpo = g.createLinearGradient(0, ys, 0, H); corpo.addColorStop(0, 'rgba(110,160,255,.38)'); corpo.addColorStop(.35, 'rgba(37,99,235,.22)'); corpo.addColorStop(1, 'rgba(10,20,70,.1)'); g.fillStyle = corpo; g.fill();
+    g.beginPath(); for (let x = 0; x <= W; x += 8) { if (x) g.lineTo(x, ys + onda(x)); else g.moveTo(x, ys + onda(x)); } g.strokeStyle = 'rgba(255,255,255,.82)'; g.lineWidth = 1.2; g.shadowColor = 'rgba(160,195,255,.9)'; g.shadowBlur = 10; g.stroke(); g.shadowBlur = 0;
+    // as gotas: um ponto quente com um rastro, e o anel quando tocam a água
+    for (let i = gotas.length - 1; i >= 0; i--) { const k = gotas[i]; k.v += 420 * dt; k.y += k.v * dt; const sup = ys + onda(k.x);
+      if (k.y >= sup) { aneis.push({ x: k.x, y: sup, t: 0 }); gotas.splice(i, 1); continue; }
+      const cauda = Math.min(46, k.y - k.y0); if (cauda > 1) { const rastro = g.createLinearGradient(0, k.y - cauda, 0, k.y); rastro.addColorStop(0, 'rgba(255,226,196,0)'); rastro.addColorStop(1, 'rgba(255,226,196,.7)'); g.fillStyle = rastro; g.fillRect(k.x - .6, k.y - cauda, 1.2, cauda); }
+      g.fillStyle = '#ffe2c4'; g.shadowColor = 'rgba(255,210,168,.9)'; g.shadowBlur = 12; g.beginPath(); g.arc(k.x, k.y, k.r, 0, 6.3); g.fill(); g.shadowBlur = 0; }
+    for (let i = aneis.length - 1; i >= 0; i--) { const a = aneis[i]; a.t += dt; if (a.t > 1.3) { aneis.splice(i, 1); continue; } const q = a.t / 1.3; g.strokeStyle = `rgba(255,226,196,${(1 - q) * .7})`; g.lineWidth = 1; g.beginPath(); g.ellipse(a.x, a.y, 4 + q * 34, 1.5 + q * 6, 0, 0, 6.3); g.stroke(); }
+    // com menos movimento: as gotas paradas no ar, o nível já no lugar
+    if (reduz) for (let k = 0; k < 7; k++) { const x = xa + (k + .5) / 7 * (xb - xa), y = ys - 40 - (k * 53 % 170); if (y > 120) { g.fillStyle = '#ffe2c4'; g.beginPath(); g.arc(x, y, 2.2, 0, 6.3); g.fill(); } }
+  }
+  const laco = () => { if (agua.vivo) quadro(); setTimeout(laco, reduz ? 400 : 16); };
+  new IntersectionObserver((es) => { agua.vivo = es[0].isIntersecting; ultimo = performance.now(); }).observe(tela);
+  addEventListener('resize', medirAgua);
+  medirAgua(); laco();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(medirAgua);
+
+  // ——— os cenários e o "fazer a conta" abrem a conta já preenchida, sem sair da página ———
+  const MODOS = { simple: 1, onCost: 1, projection: 1, income: 1, target: 1 };
+  function doEndereco(u) {
+    const q = new URL(u, location.href).searchParams, num = (k) => (q.get(k) != null && q.get(k) !== '' && Number.isFinite(+q.get(k)) ? +q.get(k) : null);
+    const m = q.get('mode'); let alvo = MODOS[m] ? m : null;
+    const mapa = { simple: { price: 'sPrice', dividend: 'sDiv' }, onCost: { purchase: 'ocPurchase', current: 'ocCurrent', div: 'ocDiv' }, projection: { price: 'pPrice', lpa: 'pLpa', payout: 'pPayout', growth: 'pGrowth' }, income: { patrimonio: 'iPatrimonio', dy: 'iDy', aporte: 'iAporte', anos: 'iAnos' }, target: { renda: 'tRenda', dy: 'tDy', inicial: 'tInicial', aporte: 'tAporte' } };
+    if (!alvo) alvo = num('renda') != null ? 'target' : num('patrimonio') != null ? 'income' : num('purchase') != null ? 'onCost' : num('lpa') != null ? 'projection' : num('price') != null ? 'simple' : null;
+    if (!alvo) return false;
+    for (const [p, k] of Object.entries(mapa[alvo])) { const x = num(p); if (x != null) v[k] = x; }
+    trocar(alvo); return true;
+  }
+  $$('a[href^="/calculadora/dividend-yield?"]').forEach((a) => a.addEventListener('click', (ev) => { if (doEndereco(a.getAttribute('href'))) { ev.preventDefault(); $('#dy').scrollIntoView({ behavior: reduz ? 'auto' : 'smooth', block: 'start' }); } }));
+
+  comecar();
+  if (!doEndereco(location.href)) trocar('simple');
+})();
+</script>
+<script src="../_base/inteiro.js"></script>
+</body>
+</html>

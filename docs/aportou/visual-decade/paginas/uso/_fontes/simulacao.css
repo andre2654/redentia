@@ -1,0 +1,84 @@
+/* ——— a simulação: a frase é o controle; o leque dos 2.000 caminhos na noite ——— */
+.sm-topo { height: 100svh; min-height: 640px; }
+.sm-q { height: 100%; }
+.sm-leque { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sm-cab { position: absolute; left: clamp(20px, 5vw, 72px); right: clamp(20px, 5vw, 72px); top: clamp(92px, 13vh, 130px); }
+.ad .sm-frase { max-width: 21ch; font-size: clamp(30px, min(3.7vw, 6.2vh), 60px); line-height: 1.14; color: #fff; text-shadow: 0 2px 40px rgba(8,16,60,.35); }
+.sm-frase label { display: inline; }
+.sm-frase select { appearance: none; -webkit-appearance: none; margin: 0; padding: 0 .06em; border: 0; border-bottom: 1px dashed rgba(255,255,255,.55); border-radius: 0; background: none; font: inherit; font-weight: 300; letter-spacing: inherit; color: #ffd2a8; cursor: pointer; transition: border-color .3s, color .3s; }
+.sm-frase select:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.sm-frase option { font-family: Figtree, system-ui, sans-serif; font-size: 16px; color: var(--tinta); background: #fff; }
+.sm-acao { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; margin-top: clamp(18px, 3vh, 30px); }
+.ad .sm-rodar { height: 44px; padding: 0 18px; border: 0; cursor: pointer; }
+.ad .sm-choque { font-size: 15px; color: rgba(255,255,255,.8); }
+.sm-choque b { color: #fff; white-space: nowrap; }
+.sm-tres { list-style: none; margin: 0; padding: 0; }
+.sm-tres li { position: absolute; transform: translateY(-50%); color: rgba(255,255,255,.75); transition: opacity .3s; }
+.sm-tres small { display: block; color: rgba(255,255,255,.62); }
+.ad .sm-tres b { display: block; margin-top: 2px; font-size: clamp(22px, 2vw, 32px); white-space: nowrap; }
+.sm-tres-meio { color: #fff !important; }
+.ad .sm-tres-meio b { font-size: clamp(30px, 2.8vw, 46px); }
+.ad .sm-conta { position: absolute; right: 16px; bottom: 14px; color: rgba(255,255,255,.62); }
+.ad .sm-eixo { position: absolute; height: 14px; color: rgba(255,255,255,.62); }
+.sm-eixo span { position: absolute; top: 0; white-space: nowrap; }
+.sm-eixo span:first-child { left: 0; } .sm-eixo span:last-child { right: 0; }
+.ad .sm-marca { position: absolute; transform: translateX(-6px); color: #ffd2a8; white-space: nowrap; }
+.sm-regua { position: absolute; visibility: hidden; white-space: pre; pointer-events: none; }
+.sm-ilus { right: 140px; }
+/* a luz que explode no ponto de hoje quando a simulação roda */
+.sm-luz { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: radial-gradient(circle, #fff, rgba(160,195,255,.6) 40%, transparent 70%); opacity: 0; pointer-events: none; }
+.sm-luz::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.7); opacity: 0; }
+.sm-luz.sm-on { animation: sm-clarao 1.4s cubic-bezier(.2,.8,.2,1); }
+.sm-luz.sm-on::after { animation: sm-onda 1.6s cubic-bezier(.2,.8,.2,1); }
+@keyframes sm-clarao { 0% { opacity: 0; transform: scale(.4); } 12% { opacity: 1; transform: scale(9); } 100% { opacity: 0; transform: scale(26); } }
+@keyframes sm-onda { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(60); } }
+
+/* o choque, ativo por ativo */
+.sm-ativos { max-width: 1180px; }
+.ad .sm-total { max-width: 26ch; margin-bottom: clamp(22px, 4vh, 40px); font-size: clamp(24px, 2.4vw, 36px); line-height: 1.2; }
+.sm-total b { font-weight: 400; white-space: nowrap; }
+.sm-lista > li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 150px; align-items: center; gap: 8px 28px; padding: 16px 0; transition: background-color .3s, padding .4s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+.sm-n b { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm-n small { display: block; margin-top: 4px; color: var(--cinza); }
+.sm-barra { position: relative; height: 8px; }
+.sm-barra::before { content: ''; position: absolute; left: 50%; top: -6px; bottom: -6px; width: 1px; background: var(--fio); }
+.sm-barra i { position: absolute; top: 0; bottom: 0; left: 50%; width: var(--w); border-radius: 0 4px 4px 0; background: linear-gradient(90deg, #6fa0ff, var(--azul)); transform-origin: 0 50%; animation: us-enche 1s cubic-bezier(.2,.8,.2,1) both; }
+.sm-barra i[data-neg] { left: auto; right: 50%; border-radius: 4px 0 0 4px; background: linear-gradient(270deg, #f6c9a2, #ff9f7a); transform-origin: 100% 50%; }
+.sm-v { text-align: right; }
+.sm-v b { display: block; font-weight: 500; white-space: nowrap; }
+.sm-v small { display: block; margin-top: 2px; font-size: 13.5px; color: var(--cinza); }
+
+/* a sanfona: como a conta é feita */
+.sm-san { max-width: 860px !important; }
+.sm-san details { border-top: 1px solid var(--fio); }
+.sm-san details:last-child { border-bottom: 1px solid var(--fio); }
+.sm-san summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; padding: 14px 0; list-style: none; cursor: pointer; font-family: var(--serifa); font-weight: 300; font-size: clamp(22px, 2vw, 30px); letter-spacing: -0.015em; transition: padding .35s cubic-bezier(.2,.8,.2,1), color .3s; }
+.sm-san summary::-webkit-details-marker { display: none; }
+.sm-san summary::after { content: '+'; font-family: Figtree, system-ui, sans-serif; font-size: 22px; color: var(--cinza); transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+.sm-san details[open] summary::after { transform: rotate(45deg); }
+.ad .sm-san p { max-width: 64ch; padding: 0 0 22px; color: var(--cinza); line-height: 1.6; }
+
+@media (min-width: 1100px) and (max-width: 1400px) { .sm-lista > li { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) 130px; gap: 8px 18px; } }
+@media (max-width: 760px) {
+  .sm-topo { height: auto; min-height: 0; } .sm-q { height: 820px; }
+  .sm-cab { top: 84px; }
+  .ad .sm-frase { font-size: clamp(27px, 7.4vw, 36px); }
+  .sm-tres li { left: auto !important; right: 16px; text-align: right; }
+  .ad .sm-tres b { font-size: 20px; } .ad .sm-tres-meio b { font-size: 26px; }
+  .sm-ilus { right: 16px; bottom: 84px; } .ad .sm-conta { display: none; }
+  .sm-lista > li { grid-template-columns: minmax(0, 1fr) 120px; } .sm-barra { grid-column: 1 / -1; grid-row: 2; }
+  .ad .us-lupa, .ad .us-eu { width: 44px; height: 44px; } .ad .ad-marca { padding-block: 12px; }
+}
+@media (min-width: 761px) and (max-height: 720px) { .ad .sm-frase { max-width: 30ch; font-size: clamp(26px, 5vh, 40px); } }
+
+@media (hover: hover) and (pointer: fine) {
+  .sm-frase select:hover { border-bottom-color: #ffd2a8; color: #fff; }
+  .sm-tres li { cursor: default; } .sm-tres:hover li:not(:hover) { opacity: .45; }
+  .sm-lista > li:hover { padding-inline: 14px; background: rgba(255,255,255,.7); }
+  .sm-lista:hover > li:not(:hover) { opacity: .6; }
+  .sm-san summary:hover { padding-left: 10px; color: var(--azul); }
+  .sm-san summary:hover::after { color: var(--azul); }
+}
+@media (prefers-reduced-motion: reduce) { .sm-luz.sm-on, .sm-luz.sm-on::after, .sm-barra i { animation: none; } }
+@media (min-width: 761px) and (max-width: 1099px) { .ad .sm-frase { font-size: clamp(32px, 5.4vw, 54px); } .sm-ilus { bottom: 84px; } .ad .sm-conta { bottom: 84px; } }
+.sm-san details:not([open]) > p { display: none; }

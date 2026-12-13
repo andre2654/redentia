@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conectar o seu banco</title>
+<meta name="description" content="Conecte ou reconecte o seu banco à Aportou pelo Open Finance. Só leitura.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comum/aportou.css">
+<link rel="stylesheet" href="../comum/funil.css">
+<style>
+/* ——— /conectar/<token>: uma ação só, aberta da conversa no WhatsApp, quase sempre no celular. A ideia é
+   a ponte: a bandeirinha da Aportou de um lado, o banco do outro, e um fio de luz entre os dois. Ao
+   conectar, a luz atravessa, o fio acende no degradê da bandeira-rio e o banco ganha cor. A noite é lisa,
+   sem a bandeira de faixas: as faixas são a abertura da /conta, e a ponte é a cena daqui. ——— */
+.cn { min-height: 100svh; display: flex; flex-direction: column; }
+.cn-ceu { position: relative; height: clamp(300px, 46svh, 460px); margin: 8px; border-radius: 14px; overflow: hidden; color: #fff; background: radial-gradient(110% 100% at 50% 110%, #2a56d6 0%, #12297c 32%, #0a1338 62%, #04060f 100%); }
+.cn-marca { position: absolute; left: clamp(16px, 2.4vw, 28px); top: clamp(16px, 2.4vw, 26px); display: flex; color: #fff; }
+.cn-marca svg { height: 19px; width: auto; }
+.cn-marca svg path[fill] { fill: #ffd2a8; }
+/* a ponte */
+.cn-ponte { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 0; }
+.cn-ponta { position: relative; z-index: 1; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; }
+.cn-ponta .ad-emb { --t: 76px; border-radius: 24px; }
+.cn-banco { background: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.5), 0 20px 40px -18px rgba(2,6,30,.9); transition: box-shadow .6s, transform .6s cubic-bezier(.2,.8,.2,1); }
+.cn-banco img { width: 100%; height: 100%; border-radius: 50%; filter: grayscale(1) contrast(1.05); transition: filter .8s .3s; }
+.cn-banco--vazio { background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.4); }
+.cn-banco--vazio::after { content: ''; width: 30px; height: 30px; background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M2.5 10 12 4l9.5 6'/%3E%3C/svg%3E"); opacity: .8; }
+.cn-fio { position: relative; width: clamp(110px, 22vw, 240px); height: 2px; margin: 0 -2px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.45) 0 5px, transparent 5px 10px); }
+.cn-fio::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #2563eb, #6fa0ff, #f6c9a2, #ff9f7a); transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.1s cubic-bezier(.2,.8,.2,1); box-shadow: 0 0 18px rgba(255,210,168,.6); }
+.cn-luz { position: absolute; top: 50%; left: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff3e2; box-shadow: 0 0 0 5px rgba(255,210,168,.18), 0 0 20px 6px rgba(255,210,168,.7); animation: cn-anda 2.6s cubic-bezier(.45,0,.55,1) infinite; }
+@keyframes cn-anda { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+.cn--abrindo .cn-luz { animation-duration: 1.1s; }
+.cn--sucesso .cn-fio::before { transform: none; }
+.cn--sucesso .cn-luz { animation: none; opacity: 0; }
+.cn--sucesso .cn-banco img { filter: none; }
+.cn--sucesso .cn-banco { box-shadow: 0 0 0 1px #fff, 0 0 0 10px rgba(255,210,168,.16), 0 0 60px 10px rgba(255,210,168,.45); transform: scale(1.06); }
+.cn--parado .cn-luz { display: none; }
+.cn-onda { position: absolute; right: 38px; top: 50%; width: 300px; height: 300px; margin: -150px -150px 0 0; border-radius: 50%; border: 1px solid rgba(255,210,168,.8); opacity: 0; pointer-events: none; }
+.cn--sucesso .cn-onda { animation: cn-onda 1.6s cubic-bezier(.2,.8,.2,1) .35s; }
+@keyframes cn-onda { from { transform: scale(.2); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+.cn-ilus { position: absolute; left: clamp(16px, 2.4vw, 28px); bottom: clamp(14px, 2vw, 22px); color: rgba(255,255,255,.5); }
+/* o texto e a ação */
+.cn-miolo { flex: 1; width: min(460px, calc(100% - 40px)); margin: 0 auto; padding: clamp(28px, 5vh, 52px) 0 32px; text-align: center; }
+.cn-tela > * { animation: fn-entra .6s cubic-bezier(.2,.8,.2,1) both; } .cn-tela > :nth-child(2) { animation-delay: .06s; } .cn-tela > :nth-child(3) { animation-delay: .12s; }
+.ad .cn h1 { font-size: clamp(36px, 4.4vw, 54px); text-wrap: balance; }
+.cn h1:focus { outline: none; }
+.ad .cn-frase { margin-top: 14px; color: var(--cinza); font-size: 17px; line-height: 1.45; text-wrap: pretty; }
+.cn-acao { margin-top: 30px; }
+.ad .cn-espera { min-height: 22px; margin-top: 12px; color: var(--cinza); font-size: 14px; }
+.ad .cn-acao .fn-link { margin-top: 18px; }
+.ad .ad-bt--zap { background: #1faa59; color: #fff; }
+.ad .ad-bt--zap svg { flex: none; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-bt--zap:hover { background: #1b9b51; } }
+.cn-esq { display: grid; justify-items: center; gap: 12px; }
+.cn-esq i { display: block; height: 16px; border-radius: 4px; background: linear-gradient(90deg, #ebe8e2, #f4f2ee, #ebe8e2); background-size: 200% 100%; animation: cn-brilho 1.4s linear infinite; }
+@keyframes cn-brilho { to { background-position: -200% 0; } }
+.cn-pe { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 0 20px 26px; color: var(--cinza); font-size: 13.5px; text-align: center; }
+.cn-pe svg { flex: none; color: #1f8a4a; }
+
+/* a conexão segura do Open Finance: o widget do agregador abre por cima (aqui, uma ilustração dele) */
+.cn-veu { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(6,8,20,.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fn-entra .35s; }
+.cn-veu[hidden] { display: none; }
+.cn-folha { width: min(420px, 100%); max-height: min(640px, calc(100svh - 32px)); display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 50px 100px -30px rgba(0,0,0,.55); animation: cn-sobe .5s cubic-bezier(.2,.8,.2,1); }
+@keyframes cn-sobe { from { transform: translateY(30px); opacity: 0; } }
+.cn-folha-topo { display: flex; justify-content: space-between; align-items: center; padding: 14px 14px 10px 18px; }
+.cn-folha-topo .ad-mono { color: var(--cinza); }
+.cn-x { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 6px; background: none; color: var(--tinta); cursor: pointer; transition: background-color .25s; }
+.cn-x:hover { background: var(--painel); }
+.cn-busca { padding: 0 18px 12px; }
+.cn-busca input { width: 100%; height: 46px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--painel); font: inherit; font-size: 16px; color: var(--tinta); }
+.ad .cn-busca input:focus { outline: 2px solid var(--tinta); outline-offset: 0; }
+.cn-lista { list-style: none; overflow-y: auto; padding: 0 8px 8px; }
+.cn-lista button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--tinta); font: inherit; font-size: 16px; text-align: left; cursor: pointer; transition: background-color .2s, padding .3s cubic-bezier(.2,.8,.2,1); }
+.cn-lista button:hover { background: var(--papel); padding-left: 16px; }
+.cn-lista img { width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 0 0 1px var(--fio); }
+.cn-lista button::after { content: '→'; margin-left: auto; color: var(--claro); }
+.ad .cn-vazio { padding: 20px; color: var(--cinza); font-size: 14.5px; text-align: center; }
+.cn-folha-pe { padding: 12px 18px 16px; border-top: 1px solid var(--fio); color: var(--cinza); font-size: 12.5px; text-align: center; }
+.cn-autoriza { padding: 10px 24px 26px; text-align: center; }
+.cn-autoriza img { width: 64px; height: 64px; border-radius: 50%; box-shadow: 0 0 0 1px var(--fio); }
+.ad .cn-autoriza h2 { margin-top: 14px; font-family: var(--serifa); font-weight: 300; font-size: 28px; letter-spacing: -0.02em; line-height: 1.1; }
+.ad .cn-autoriza p { margin-top: 10px; color: var(--cinza); font-size: 15px; }
+.cn-autoriza ul { list-style: none; margin: 18px 0 22px; text-align: left; border-top: 1px solid var(--fio); }
+.cn-autoriza li { display: flex; justify-content: space-between; gap: 10px; padding: 11px 2px; border-bottom: 1px solid var(--fio); font-size: 14.5px; }
+.cn-autoriza li span { color: var(--cinza); }
+.cn-autoriza .fn-link { margin-top: 16px; }
+
+@media (max-width: 600px) {
+  .cn-veu { place-items: end center; padding: 0; }
+  .cn-folha { width: 100%; max-height: 88svh; border-radius: 14px 14px 0 0; }
+  .cn-ponta, .cn-ponta .ad-emb { width: 64px; height: 64px; --t: 64px; }
+  .cn-onda { right: 32px; }
+}
+@media (max-height: 520px) and (orientation: landscape) { .cn-ceu { height: 200px; } .cn-ilus { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cn-luz, .cn-onda, .cn-tela > *, .cn-esq i { animation: none; } .cn-fio::before { transition: none; } }
+</style>
+</head>
+<body class="ad">
+<div class="cn" id="cn">
+  <section class="cn-ceu" aria-hidden="true">
+    <span class="ad-grao"></span>
+    <span class="cn-marca">{{LOGO}}</span>
+    <div class="cn-ponte"><span class="cn-ponta"><span class="ad-emb ad-emb--azul">{{BAND}}</span></span><span class="cn-fio"><i class="cn-luz"></i></span><span class="cn-ponta cn-banco" id="cn-banco"></span><span class="cn-onda"></span></div>
+    <span class="cn-ilus ad-mono" id="cn-ilus">Link de exemplo</span>
+  </section>
+  <main class="cn-miolo"><div id="cn-tela"></div><p class="cn-leitor qz-leitor" aria-live="polite" id="cn-leitor"></p></main>
+  <p class="cn-pe"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>Open Finance, regulado pelo Banco Central. A sua senha fica no banco.</p>
+</div>
+
+<div class="cn-veu" id="cn-veu" hidden>
+  <div class="cn-folha" role="dialog" aria-modal="true" aria-label="Conexão segura do Open Finance" id="cn-folha"></div>
+</div>
+
+<script src="../comum/aportou.js"></script>
+<script src="../comum/funil.js"></script>
+<script>
+// Os estados da página (os mesmos do site): carregando, pronto (conectar ou reconectar), abrindo (o widget e
+// o registro), sucesso, vencido, sem assinatura e indisponível. Para ver cada um: ?estado=…  O banco vem
+// em ?banco= (xp, nubank, itau…) e o modo em ?modo=reconectar. ?de=assinar é quem chega do quiz.
+(() => {
+  const { $, $$ } = window.Aportou, F = window.Funil, q = new URLSearchParams(location.search);
+  const ZAP = `{{ZAP}}`;
+  const link = { modo: q.get('modo') === 'reconectar' || q.get('estado') === 'reconectar' ? 'reconectar' : 'conectar', banco: F.banco(q.get('banco') || '') ? q.get('banco') : (q.get('modo') === 'reconectar' || q.get('estado') === 'reconectar' ? 'nubank' : null), nome: q.get('de') === 'assinar' ? null : 'Marina' };
+  const cn = $('#cn'), tela = $('#cn-tela'), leitor = $('#cn-leitor'), veu = $('#cn-veu'), folha = $('#cn-folha');
+  let estado = 'carregando', etapa = 'widget', bancoFinal = link.banco;
+  const maiusc = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+  function pintarBanco(slug) { const b = $('#cn-banco'); b.classList.toggle('cn-banco--vazio', !slug); b.innerHTML = slug ? `<img src="${F.logo(slug)}" alt="">` : ''; }
+  function textoDoLink() {
+    const oi = link.nome ? `Oi, ${link.nome}. ` : '', so = 'Leva um minuto, e a Aportou só lê: não movimenta nada.';
+    if (link.modo === 'reconectar' && link.banco) { const inst = F.comArtigo(link.banco); return { t: `Reconectar ${inst}`, f: `${oi}Autorize de novo ${inst} para a Aportou voltar a ler a sua carteira. ${so}`, b: 'Reconectar agora' }; }
+    if (link.banco) return { t: `Conectar ${F.comArtigo(link.banco)}`, f: `${oi}Autorize a Aportou a ler a sua carteira. ${so}`, b: 'Conectar minha carteira' };
+    return { t: 'Conectar um banco', f: `${oi}Escolha o seu banco e autorize a Aportou a ler a sua carteira. ${so}`, b: 'Escolher o banco' };
+  }
+  const zapBt = (r = 'Voltar ao WhatsApp') => `<a class="ad-bt ad-bt--zap ad-bt--larga" href="https://wa.me/" target="_blank" rel="noopener">${ZAP}${r}</a>`;
+  function desenhar() {
+    cn.className = 'cn cn--' + estado + (['vencido', 'sem-assinatura', 'indisponivel'].includes(estado) ? ' cn--parado' : '');
+    pintarBanco(estado === 'sucesso' || (estado === 'abrindo' && etapa === 'registrando') ? bancoFinal : link.banco);
+    let h = '';
+    if (estado === 'carregando') h = `<div class="cn-esq" aria-busy="true" aria-label="Abrindo o link"><i style="width:78%;height:40px"></i><i style="width:100%"></i><i style="width:92%"></i><i style="width:60%"></i><i style="width:100%;height:48px;margin-top:20px;border-radius:6px"></i></div>`;
+    else if (estado === 'pronto' || estado === 'abrindo') { const t = textoDoLink(), rot = estado === 'abrindo' ? (etapa === 'registrando' ? 'Guardando a conexão' : 'Abrindo o banco') : t.b;
+      h = `<h1 class="ad-serifa" tabindex="-1">${t.t}</h1><p class="cn-frase">${t.f}</p><div class="cn-acao"><button type="button" class="ad-bt ad-bt--tinta ad-bt--larga" id="cn-abrir">${rot}</button><p class="cn-espera">${estado === 'abrindo' ? (etapa === 'registrando' ? 'O banco autorizou. Falta um instante.' : 'A conexão segura abre por cima desta página.') : ''}</p></div>`; }
+    else if (estado === 'sucesso') { const inst = bancoFinal ? maiusc(F.comArtigo(bancoFinal)) : null, a = bancoFinal && F.banco(bancoFinal).art === 'a';
+      const t = !inst ? 'Pronto. O banco está conectado' : link.modo === 'reconectar' ? `Pronto. ${inst} voltou` : `Pronto. ${inst} está ${a ? 'conectada' : 'conectado'}`;
+      h = `<h1 class="ad-serifa" tabindex="-1">${t}</h1><p class="cn-frase">Pode voltar ao WhatsApp. Em alguns minutos a Aportou lê ${link.modo === 'reconectar' ? 'tudo de novo' : 'a sua carteira'}.</p><div class="cn-acao">${zapBt()}</div>`; }
+    else if (estado === 'vencido') h = `<h1 class="ad-serifa" tabindex="-1">Este link venceu</h1><p class="cn-frase">Peça outro na conversa. Leva um segundo.</p><div class="cn-acao">${zapBt()}</div>`;
+    else if (estado === 'sem-assinatura') h = `<h1 class="ad-serifa" tabindex="-1">A sua assinatura não está ativa</h1><p class="cn-frase">Sem a assinatura ativa, a Aportou não lê bancos. Se acha que é engano, fale com a gente na conversa.</p><div class="cn-acao">${zapBt()}</div>`;
+    else h = `<h1 class="ad-serifa" tabindex="-1">Não deu para abrir agora</h1><p class="cn-frase">Não conseguimos abrir a conexão segura agora. Confira a internet e tente de novo em instantes.</p><div class="cn-acao"><button type="button" class="ad-bt ad-bt--tinta ad-bt--larga" id="cn-de-novo">Tentar de novo</button><a class="fn-link" href="https://wa.me/" target="_blank" rel="noopener">Voltar ao WhatsApp</a></div>`;
+    tela.innerHTML = `<div class="cn-tela">${h}</div>`;
+    const t1 = $('h1', tela); if (t1) { leitor.textContent = t1.textContent; }
+    $('#cn-abrir')?.addEventListener('click', abrirWidget);
+    $('#cn-de-novo')?.addEventListener('click', async () => { estado = 'carregando'; desenhar(); await F.espera(900); estado = 'pronto'; desenhar(); });
+    if (estado === 'abrindo') { const bt = $('#cn-abrir'); F.ocupar(bt, bt.textContent); }
+  }
+
+  // ——— o widget (ilustração do agregador): escolher o banco, autorizar no app dele, voltar ———
+  function fecharWidget(semBronca = true) { veu.hidden = true; if (semBronca && estado === 'abrindo' && etapa === 'widget') { estado = 'pronto'; desenhar(); $('#cn-abrir')?.focus(); } }
+  function folhaTopo() { return `<div class="cn-folha-topo"><span class="ad-mono">Conexão segura · Open Finance</span><button type="button" class="cn-x" data-fechar aria-label="Fechar">✕</button></div>`; }
+  function abrirWidget() { estado = 'abrindo'; etapa = 'widget'; desenhar(); veu.hidden = false; if (link.banco) autorizar(link.banco); else escolher(); }
+  function escolher() {
+    folha.innerHTML = `${folhaTopo()}<div class="cn-busca"><input type="search" id="cn-busca" placeholder="Procure o seu banco" aria-label="Procure o seu banco" autocomplete="off"></div><ul class="cn-lista" id="cn-lista"></ul><p class="cn-folha-pe">Ilustração do widget do agregador. No site, ele é de quem conecta.</p>`;
+    const lista = $('#cn-lista'), busca = $('#cn-busca');
+    const pinta = () => { const t = busca.value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); const bs = F.BANCOS.filter((b) => b.nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().includes(t));
+      lista.innerHTML = bs.length ? bs.map((b) => `<li><button type="button" data-b="${b.slug}"><img src="${F.logo(b.slug)}" alt="">${b.nome}</button></li>`).join('') : '<li><p class="cn-vazio">Nenhum banco com esse nome. Fale com a gente no WhatsApp.</p></li>';
+      $$('[data-b]', lista).forEach((x) => x.addEventListener('click', () => autorizar(x.dataset.b))); };
+    busca.addEventListener('input', pinta); pinta(); ligarFechar(); setTimeout(() => busca.focus(), 50);
+  }
+  function autorizar(slug) {
+    const b = F.banco(slug); pintarBanco(slug);
+    folha.innerHTML = `${folhaTopo()}<div class="cn-autoriza"><img src="${F.logo(slug)}" alt=""><h2>Autorize no app ${b.art === 'a' ? 'da' : 'do'} ${b.nome}</h2><p>A Aportou pede só para ler. Nada sai da sua conta.</p>
+      <ul><li><span>O que é lido</span><b>Saldos e investimentos</b></li><li><span>Por quanto tempo</span><b>12 meses</b></li><li><span>Movimentar dinheiro</span><b>Não</b></li></ul>
+      <button type="button" class="ad-bt ad-bt--tinta ad-bt--larga" id="cn-ir">Ir para ${b.art === 'a' ? 'a' : 'o'} ${b.nome}</button><button type="button" class="fn-link" data-fechar>Cancelar</button></div><p class="cn-folha-pe">Ilustração do widget do agregador. No site, ele é de quem conecta.</p>`;
+    ligarFechar();
+    $('#cn-ir').addEventListener('click', async (e) => { F.ocupar(e.currentTarget, `Esperando ${b.art === 'a' ? 'a' : 'o'} ${b.nome}`); await F.espera(1500);
+      veu.hidden = true; etapa = 'registrando'; bancoFinal = slug; desenhar(); await F.espera(1300); estado = 'sucesso'; desenhar(); });
+  }
+  function ligarFechar() { $$('[data-fechar]', folha).forEach((x) => x.addEventListener('click', () => { fecharWidget(); pintarBanco(link.banco); })); }
+  veu.addEventListener('click', (e) => { if (e.target === veu) { fecharWidget(); pintarBanco(link.banco); } });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !veu.hidden) { fecharWidget(); pintarBanco(link.banco); } });
+
+  const pedido = q.get('estado');
+  const ESTADOS = ['carregando', 'pronto', 'reconectar', 'abrindo', 'sucesso', 'vencido', 'sem-assinatura', 'indisponivel'];
+  if (pedido && ESTADOS.includes(pedido)) { estado = pedido === 'reconectar' ? 'pronto' : pedido; if (estado === 'sucesso' && !bancoFinal) bancoFinal = 'nubank'; desenhar(); if (estado === 'abrindo') { veu.hidden = false; link.banco ? autorizar(link.banco) : escolher(); } }
+  else { desenhar(); setTimeout(() => { estado = 'pronto'; desenhar(); }, 900); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{{MENU}}
+{{CHAT}}
+
+<main>
+<!-- 1. a pergunta é a própria tela: uma frase com as escolhas dentro dela, e o leque dos 2.000 caminhos
+     saindo do valor de hoje. Rodar faz a luz explodir no ponto e os caminhos se abrirem -->
+<section class="us-topo sm-topo" id="topo" data-chega>
+  <div class="us-noite sm-q">
+    <canvas class="sm-leque" id="sm-leque" role="img" aria-label="Os 2.000 caminhos da carteira nos próximos 10 anos"></canvas>
+    <span class="ad-grao"></span>
+    <span class="sm-luz" id="sm-luz" aria-hidden="true"></span>
+    <h1 class="us-sr">Simulação: o futuro da sua carteira</h1>
+    <div class="sm-cab">
+    <form class="sm-frase ad-serifa" id="sm-frase" data-titulo>
+      E se em <label><span class="us-sr">Ano do choque</span><select name="ano"><option>2027</option><option>2028</option><option>2029</option><option>2030</option></select></label>
+      o dólar for a <label><span class="us-sr">Dólar</span><select name="dolar"><option value="5.4">R$ 5,40</option><option value="6">R$ 6,00</option><option value="6.5" selected>R$ 6,50</option><option value="7">R$ 7,00</option><option value="4.8">R$ 4,80</option></select></label>,
+      a Selic a <label><span class="us-sr">Selic</span><select name="selic"><option value="12">12%</option><option value="13.5">13,5%</option><option value="15" selected>15%</option><option value="17">17%</option></select></label>
+      e a bolsa <label><span class="us-sr">Bolsa</span><select name="bolsa"><option value="0">ficar onde está</option><option value="-10">cair 10%</option><option value="-20" selected>cair 20%</option><option value="-30">cair 30%</option><option value="15">subir 15%</option></select></label>?
+    </form>
+    <div class="sm-acao">
+      <button type="button" class="ad-bt ad-bt--claro sm-rodar" id="sm-rodar">Rodar os 2.000 cenários</button>
+      <p class="sm-choque" id="sm-choque" aria-live="polite"></p>
+    </div>
+    </div>
+    <ul class="sm-tres" id="sm-tres">
+      <li data-q="oti"><small class="ad-mono">Otimista</small><b class="ad-serifa">R$ 0 mil</b></li>
+      <li data-q="meio" class="sm-tres-meio"><small class="ad-mono">Do meio</small><b class="ad-serifa">R$ 0 mil</b></li>
+      <li data-q="pes"><small class="ad-mono">Pessimista</small><b class="ad-serifa">R$ 0 mil</b></li>
+    </ul>
+    <p class="sm-conta ad-mono" id="sm-conta" aria-hidden="true">0 caminhos</p>
+    <p class="sm-marca ad-mono" id="sm-marca" aria-hidden="true"></p>
+    <p class="sm-eixo ad-mono" id="sm-eixo" aria-hidden="true"></p>
+    <p class="us-ilus ad-mono sm-ilus">Em reais de hoje · ilustração do método, não é promessa de retorno · dólar e Selic de hoje são de exemplo</p>
+  </div>
+</section>
+
+<!-- 2. o choque, ativo por ativo: o que cai, o que sobe e o que fica parado -->
+<section class="us-sec ad-borda" id="ativos" data-chega>
+  <div class="us-cab"><h2 class="ad-serifa">O choque, ativo por ativo</h2><p id="sm-ativos-dek">No ano do choque, antes de os caminhos seguirem.</p></div>
+  <div class="sm-ativos us-sobe">
+    <p class="sm-total ad-serifa" id="sm-total"></p>
+    <ul class="us-fios sm-lista" id="sm-lista"></ul>
+  </div>
+</section>
+
+<!-- 3. como a conta é feita: em sanfona, para quem quiser ler -->
+<section class="us-sec us-sec--painel ad-borda" id="conta" data-chega>
+  <div class="us-cab"><h2 class="ad-serifa">Como a conta é feita</h2><p>O mesmo método para qualquer carteira, com os seus pesos.</p></div>
+  <div class="sm-san us-sobe">
+    <details open><summary>De onde vêm os 2.000 caminhos</summary><p>A carteira anda mês a mês por dez anos. Em cada mês, ela sobe ou cai por sorteio, com a média e a oscilação que o histórico de cada ativo sugere. Repetido 2.000 vezes, o sorteio dá 2.000 caminhos. O otimista é o que fica acima de nove em cada dez; o pessimista, abaixo de nove em cada dez; o do meio, no centro.</p></details>
+    <details><summary>O que o choque faz</summary><p>No ano escolhido, cada ativo leva o choque de uma vez, na medida de quanto ele costuma acompanhar a bolsa, o dólar e os juros. A Vale e a WEG ganham com o dólar alto; os fundos imobiliários perdem com a Selic alta; o Tesouro Selic e o CDB não se mexem. Depois do choque, os caminhos seguem do valor que sobrou, mais agitados por um ano.</p></details>
+    <details><summary>O que fica de fora</summary><p>Impostos, novos aportes e resgates não entram. O petróleo, que o motor do site também considera, ficou fora da frase neste protótipo. Os números estão em reais de hoje. É uma ilustração do método, não uma previsão nem uma recomendação.</p></details>
+  </div>
+</section>
+
+{{FECHO_SIM}}
+</main>

@@ -1,0 +1,26 @@
+{{MENU}}
+{{CHAT}}
+
+<main>
+<!-- a abertura é a matriz: o índice inteiro da busca em ladrilhos (ativos, Tesouro, calculadoras e páginas),
+     cada um um lugar de verdade. O campo fica em cima; enquanto se digita, a matriz vira a fileira do que casa,
+     e o resultado sobe em papel logo embaixo. Uma pergunta vai para a conversa ao lado -->
+<section class="ad-borda bu-topo" id="topo">
+  <div class="bu-meio">
+    <div class="bu-cab"><h1 class="ad-serifa bu-h1">Buscar</h1><p class="bu-chamada">Ativos, calculadoras, rankings e guias. Ou uma pergunta.</p></div>
+    <form class="bu-campo" id="bu-form" role="search">
+      <span class="bu-lupa" aria-hidden="true">{{LUPA}}</span>
+      <input id="bu-q" type="text" placeholder="Busque um ativo ou pergunte" aria-label="Busque um ativo, uma calculadora ou faça uma pergunta" autocomplete="off" spellcheck="false" aria-controls="bu-res">
+      <kbd class="bu-kbd ad-mono" aria-hidden="true">⌘K</kbd>
+      <button type="submit" class="bu-ir" aria-label="Abrir ou perguntar">{{SETA}}</button>
+    </form>
+    <nav class="bu-matriz" id="bu-matriz" aria-label="O que dá para buscar"></nav>
+    <p class="bu-legenda ad-mono" id="bu-legenda" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="ad-borda bu-res" id="bu-res" aria-label="O que a busca achou">
+  <div class="bu-grade" id="bu-grade"></div>
+  <p class="bu-teclas" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> andam</span><span><kbd>↵</kbd> <em id="bu-enter">abre</em></span><span><kbd>Esc</kbd> limpa</span><span class="ad-mono">Serras de ilustração, carteira de exemplo</span></p>
+</section>
+</main>

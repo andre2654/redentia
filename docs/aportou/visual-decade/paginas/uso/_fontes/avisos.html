@@ -1,0 +1,28 @@
+{{MENU}}
+{{CHAT}}
+
+<main>
+<!-- 1. os quatro avisos: cada um uma linha de fio, com o WhatsApp e o e-mail. Apontar uma linha mostra,
+     na conversa ao lado, o aviso chegando como ele chega -->
+<section class="us-sec ad-borda av-sec" id="escolha" data-chega>
+  <div class="us-cab av-cab">
+    <div><h1 class="ad-serifa av-h1" data-titulo>Seus avisos</h1><p class="av-dek">André, escolha por onde cada aviso chega.</p></div>
+    <p class="av-conta" id="av-conta" aria-live="polite"></p>
+  </div>
+  <!-- a abertura é a linha do tempo: as próximas três semanas, dia a dia, com cada aviso no dia em que chega.
+       Cada ponto mostra o canal (cheio, WhatsApp; anel, e-mail). Mudar um interruptor redesenha a linha -->
+  <div class="av-regua us-sobe" aria-hidden="true"><span class="av-regua-dia ad-mono" id="av-regua-dia"></span><span class="av-trilha av-trilha--cab" id="av-cab-dias"></span><p class="av-canais-cab"><span>WhatsApp</span><span>E-mail</span></p></div>
+  <ul class="us-fios av-lista us-sobe" id="av-lista"></ul>
+  <div class="av-pe us-sobe">
+    <p class="av-nota">No WhatsApp sai no máximo um aviso por dia, entre 8h e 20h. O bom dia é o primeiro, às 8h.</p>
+    <div class="av-acao" id="av-acao"><button type="button" class="ad-bt ad-bt--tinta av-salvar" id="av-salvar">Salvar os avisos</button><p class="av-salvo" id="av-salvo" role="status" hidden><span class="av-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span><b>Pronto, seus avisos estão salvos.</b> Eles também aparecem em Conta, Avisos.</span></p></div>
+  </div>
+</section>
+
+<!-- 2. o que chegou: os últimos avisos, do mais novo para o mais antigo. Tocar num deles o reabre na conversa -->
+<section class="us-sec us-sec--painel ad-borda av-sec" id="chegou" data-chega>
+  <div class="us-cab"><h2 class="ad-serifa">O que chegou nos últimos dias</h2><p>Cada aviso com os números do dia em que saiu.</p></div>
+  <ol class="us-fios av-chegou us-sobe" id="av-chegou"></ol>
+  <span class="ad-mono us-ilus--papel">Ilustração, carteira de exemplo</span>
+</section>
+</main>
