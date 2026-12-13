@@ -165,7 +165,8 @@ test('página-mãe: os números do texto e do FAQ batem com a função; title e 
   assert.ok(desc.length <= TETO_DESCRICAO, String(desc.length))
   assert.match(desc, /R\$ 1\.126,83/)
   for (const h2 of ['Juros compostos com aporte mensal', 'Taxa ao mês ou ao ano: como converter', 'Juros simples × juros compostos', 'Regra do 72'])
-    assert.ok(src.includes(`<h2 class="cpa-h2">${h2}</h2>`), h2)
+    // visual de antes (13/12/2026): o H2 é o title da faixa (CalcBand) ou o #title do CalcSplit
+    assert.ok(src.includes(`title="${h2}"`) || src.includes(`<template #title>${h2}</template>`), h2)
   assert.match(src, /to="\/calculadora\/cdb">calculadora de CDB, LCI e LCA</)
   assert.match(src, /\/calculadora\/aposentadoria/)
   assert.match(src, /\/calculadora\/quanto-investir/)

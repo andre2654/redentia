@@ -1,12 +1,17 @@
 <script setup lang="ts">
-// Seção interativa da calculadora de juros compostos. A conta é uma frase
-// ("Começo com R$ 1.000, guardo R$ 500 por mês por 20 anos, rendendo 11% ao
-// ano") no cartão do CalcPaginaAzul; o total vai grande no azul.
-// 10/12/2026: o estado mora no useJurosCompostos (a página lê o mesmo resultado
-// no servidor para a tabela ano a ano); a matemática é utils/juros-compostos.ts.
-// Ganhou: taxa ao ano OU ao mês, prazo em anos OU meses, inflação (padrão 3% ao
-// ano, a meta do CMN) para o valor em dinheiro de hoje, e a correção anual do
-// aporte pela inflação. Convenção: juros mensais compostos, aporte no fim do mês.
+// Seção interativa da calculadora de juros compostos. Desde 21/10/2026 os
+// quatro sliders viraram uma frase ("Começo com R$ 1.000, guardo R$ 500 por
+// mês por 20 anos, rendendo 11% ao ano"), no cartão CalcConta, com o "Salvar
+// esta conta" à vista (sem conta, o convite na página: CadastroNaPagina; nada
+// sobe sozinho desde 07/12/2026).
+// 10/12/2026 (#246): o estado mora no useJurosCompostos (a página lê o mesmo
+// resultado no servidor para a tabela ano a ano); a matemática é
+// utils/juros-compostos.ts. Ganhou: taxa ao ano OU ao mês, prazo em anos OU
+// meses, inflação (padrão 3% ao ano, a meta do CMN) para o valor em dinheiro de
+// hoje, e a correção anual do aporte pela inflação. Convenção: juros mensais
+// compostos, aporte no fim do mês. Os ajustes ficam nas premissas do cartão.
+// Visual de antes (13/12/2026): o cartão CalcConta e o CalcNumero, como nas
+// outras calculadoras; o H1 fica no CalcTopo da página.
 import { brl } from './compound-math'
 import type { JurosCompostosConta } from '~/composables/useJurosCompostos'
 import { INFLACAO_PADRAO } from '~/composables/useJurosCompostos'
@@ -17,8 +22,6 @@ const props = defineProps<{
   eyebrow?: string
   bg?: 'white' | 'cream'
   sectionId?: string
-  /** a trilha visível no alto do azul (a mesma do BreadcrumbList da página) */
-  trilha: { name: string; path: string }[]
 }>()
 
 const CAMINHO = '/calculadora/juros-compostos'
@@ -65,7 +68,7 @@ const resumoAjustes = computed(() => [
   e.corrigirAporte ? 'aporte corrigido todo ano' : 'aporte fixo',
 ].join(' · '))
 
-// ——— o número do azul ———
+// ——— o número ———
 const legenda = computed(() => `Daqui a ${prazoTxt.value}, você terá`)
 const selo = computed(() => `${brl(r.value.juros)} só de juros`)
 const explicacao = computed(() => {
@@ -74,23 +77,6 @@ const explicacao = computed(() => {
   const parte = r.value.total > 0 ? (r.value.juros / r.value.total) * 100 : 0
   return `${base} Os juros respondem por ${parte.toFixed(0)}% do total.`
 })
-const numero = computed(() => ({ legenda: legenda.value, valor: brl(r.value.total), selo: selo.value, explica: explicacao.value }))
-
-// ——— a conversa ———
-const pergunta = computed(() => `Como ${brl(e.mensal)} por mês chegam a ${brl(r.value.total)} em ${prazoTxt.value}?`)
-const contexto = computed(() => contextoDaConta(
-  `juros-compostos-${e.inicial}-${e.mensal}-${e.taxa}${e.unidadeTaxa}-${e.prazo}${e.unidadePrazo}-${e.inflacao}-${e.corrigirAporte ? 1 : 0}`,
-  'Juros compostos',
-  CAMINHO,
-  [
-    `Calculadora de juros compostos da Aportou: começa com ${brl(e.inicial)}, guarda ${brl(e.mensal)} por mês por ${prazoTxt.value}, rendendo ${taxaTxt.value} (${equivalente.value}). Aporte no fim de cada mês${e.corrigirAporte ? ', corrigido pela inflação uma vez por ano' : ''}.`,
-    `Resultado: ${brl(r.value.total)}; investido ${brl(r.value.investido)}; juros ${brl(r.value.juros)}${e.inflacao > 0 ? `; em dinheiro de hoje (inflação de ${inflTxt.value}) ${brl(r.value.totalHoje)}` : ''}.`,
-  ],
-))
-const sugestoes = [
-  { texto: 'Qual taxa faz sentido usar na simulação?' },
-  { texto: 'Quanto o imposto de renda tira desse total?' },
-]
 
 // ——— salvar, compartilhar e reabrir ———
 const simLabel = computed(() => {
@@ -125,12 +111,7 @@ const serie = computed(() => {
 </script>
 
 <template>
-  <CalcPaginaAzul
-    :section-id="sectionId ?? 'juros'" :trilha="trilha" :numero="numero"
-    :pergunta="pergunta" :contexto="contexto" :sugestoes="sugestoes"
-  >
-    <template #h1><slot name="h1" /></template>
-    <template v-if="$slots.apoio" #apoio><slot name="apoio" /></template>
+  <CalcConta :section-id="sectionId ?? 'juros'" :bg="bg">
     <template #title><slot name="title">Calculadora de juros compostos</slot></template>
     <template #topo>
       <CalcSimSaves variant="history" calculator="juros-compostos" :format-value="brl" @apply="conta.aplicarParams" />
@@ -163,6 +144,10 @@ const serie = computed(() => {
       </CalcFrase>
     </template>
 
+    <template #resultado>
+      <CalcNumero :legenda="legenda" :valor="brl(r.total)" :selo="selo" :explica="explicacao" />
+    </template>
+
     <template #acoes>
       <CalcSimSaves
         variant="save" calculator="juros-compostos" :caminho="CAMINHO"
@@ -186,19 +171,19 @@ const serie = computed(() => {
       <CalcPremissas nome="Ajustes" :resumo="resumoAjustes" abrir="Taxa ao mês, prazo em meses e inflação" fechar="Fechar ajustes" @restaurar="conta.restaurar">
         <div class="cpr-item">
           <p class="jcc__rotulo">A taxa é</p>
-          <NuSegmentado v-model="unidadeTaxa" :opcoes="opcoesTaxa" rotulo="A taxa é ao ano ou ao mês" tamanho="p" />
+          <NuTrilho v-model="unidadeTaxa" :opcoes="opcoesTaxa" rotulo="A taxa é ao ano ou ao mês" tamanho="p" />
           <p class="jcc__dica">{{ taxaTxt }} equivale a {{ equivalente }}.</p>
         </div>
         <div class="cpr-item">
           <p class="jcc__rotulo">O prazo é</p>
-          <NuSegmentado v-model="unidadePrazo" :opcoes="opcoesPrazo" rotulo="O prazo é em anos ou em meses" tamanho="p" />
+          <NuTrilho v-model="unidadePrazo" :opcoes="opcoesPrazo" rotulo="O prazo é em anos ou em meses" tamanho="p" />
           <p class="jcc__dica">Até 24 meses, a tabela mostra mês a mês.</p>
         </div>
         <div class="cpr-item">
           <CalcSliderField v-model="e.inflacao" label="Inflação" :min="0" :max="15" :step="0.25" :value-text="inflTxt" />
           <p class="jcc__dica">Padrão: {{ INFLACAO_PADRAO }}% ao ano, a meta de inflação do Conselho Monetário Nacional. Só muda o valor em dinheiro de hoje e a correção do aporte.</p>
         </div>
-        <div class="cpr-item jcc__corrige">
+        <div class="cpr-item">
           <div class="jcc__linha">
             <p class="jcc__rotulo">Corrigir o aporte pela inflação</p>
             <NuToggle v-model="e.corrigirAporte" aria-label="Corrigir o aporte pela inflação uma vez por ano" />
@@ -209,7 +194,7 @@ const serie = computed(() => {
     </template>
 
     <template #depois>
-      <dl class="nu-pares nu-pares--2 jcc__pares" aria-live="polite">
+      <dl class="jcc__pares" aria-live="polite">
         <div><dt>Valor final</dt><dd>{{ brl(r.total) }}</dd></div>
         <div><dt>Total investido</dt><dd>{{ brl(r.investido) }}</dd></div>
         <div><dt>Total em juros</dt><dd>{{ brl(r.juros) }}</dd></div>
@@ -217,7 +202,7 @@ const serie = computed(() => {
       </dl>
       <p class="jcc__nota">Juros compostos todo mês; o aporte entra no fim de cada mês. {{ taxaTxt }} equivale a {{ equivalente }}.</p>
     </template>
-  </CalcPaginaAzul>
+  </CalcConta>
 </template>
 
 <style scoped>
@@ -225,6 +210,13 @@ const serie = computed(() => {
 .jcc__dica { margin: 10px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.5; }
 .jcc__linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
 .jcc__linha .jcc__rotulo { margin: 0; }
-.jcc__pares dd { font-variant-numeric: tabular-nums; }
+/* os quatro números da conta, em dois por linha (um por linha no celular) */
+.jcc__pares { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.jcc__pares > div { padding: 14px 16px; border-radius: var(--nu-r-tile); background: var(--nu-white); box-shadow: var(--nu-shadow-branco); }
+.jcc__pares dt { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
+.jcc__pares dd { margin: 4px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
 .jcc__nota { margin: 12px 0 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.5; }
+@media (max-width: 560px) {
+  .jcc__pares { grid-template-columns: minmax(0, 1fr); }
+}
 </style>
