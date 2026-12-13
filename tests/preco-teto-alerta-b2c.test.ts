@@ -66,12 +66,9 @@ test('o banner final do hub abre o quiz, no mesmo padrão do topo', () => {
   assert.match(banner, /to="\/assinar\?quiz=1&de=preco-teto" class="pt__pill pt__pill--light">Testar a minha carteira<\/NuxtLink>/)
   assert.doesNotMatch(banner, /to="\/login"/)
   assert.ok('preco-teto'.length <= 24)
-  // o topo é a moldura nova desde 07/12/2026 (o NuHeader saiu): o convite da lateral
-  assert.match(ler('../app/components/moldura/MolduraConvite.vue'), /to="\/assinar\?quiz=1&de=topo"/)
-  // site novo (07/12/2026, ZPrecoTeto): o alerta numa linha no azul, com o número
-  // que está grande (a média, por padrão); a newsletter mais embaixo, sem o alerta
-  assert.match(hub, /<CalcCapturaTeto :ticker="activeTicker" :alvo="destaque\.disponivel \? destaque\.valor : null" :newsletter="false" linha \/>/)
-  // segunda passada (08/12/2026): a newsletter repetida do corpo saiu (o rodapé já tem a mesma)
-  assert.doesNotMatch(hub, /<CalcCapturaTeto :ticker="activeTicker" :alvo="null" :alerta="false"/)
-  assert.doesNotMatch(hub, /de=preco-teto-resultado/)
+  // visual de antes (07/12/2026, f5b69c2a): o topo é o NuHeader, o alerta e a newsletter
+  // ficam no pé do cartão da conta, e o teste da assinatura logo abaixo do número
+  assert.match(ler('../app/components/nu/NuHeader.vue'), /to="\/assinar\?quiz=1&de=topo"/)
+  assert.match(hub, /<CalcCapturaTeto :ticker="activeTicker" :alvo="results\.consensus\.averageFairPrice" \/>/)
+  assert.match(hub, /to="\/assinar\?quiz=1&de=preco-teto-resultado"/)
 })

@@ -10,7 +10,7 @@
 // Os comentários das contas vieram da página junto com elas.
 import { brl } from '~/components/calc/compound-math'
 
-const props = defineProps<{ sectionId?: string; trilha: { name: string; path: string }[] }>()
+const props = defineProps<{ sectionId?: string }>()
 
 const route = useRoute()
 
@@ -622,35 +622,10 @@ function aplicar(p: Record<string, number>) {
   }
 }
 
-
-// ——— site novo (07/12/2026): o número vai grande no topo azul (CalcPaginaAzul) ———
-const perguntaDoAzul = computed(() => {
-  const n = numero.value
-  if (mode.value === 'simple') return `O que um dividend yield de ${n.valor} diz sobre ${tickerDaConta.value ?? 'essa ação'}?`
-  if (mode.value === 'onCost') return `Como o meu DY on cost chegou a ${n.valor}?`
-  if (mode.value === 'projection') return `Por que o DY vai de ${n.valor} para ${pct(projection.value.projectedDY3y)} em 3 anos?`
-  if (mode.value === 'income') return `Como chego a ${brl(income.value.rendaMensalFutura)} por mês de dividendos?`
-  return `Como juntar ${n.valor} para viver de dividendos?`
-})
-const contextoDoAzul = computed(() => contextoDaConta(
-  `dividend-yield-${mode.value}`,
-  'Dividend yield',
-  CAMINHO,
-  [`Calculadora de dividend yield da Aportou, modo ${modeOptions.find((o) => o.value === mode.value)?.label ?? mode.value}.`, `${numero.value.legenda} ${numero.value.valor}.`, numero.value.selo ?? '', numero.value.explica ?? ''],
-))
-const sugestoesDoAzul = [
-  { texto: 'Dividend yield alto é sempre bom?' },
-  { texto: 'O que é payout e por que ele importa?' },
-]
 </script>
 
 <template>
-  <CalcPaginaAzul :section-id="sectionId ?? 'dy'"
-    :trilha="trilha" :numero="numero"
-    :pergunta="perguntaDoAzul" :contexto="contextoDoAzul" :sugestoes="sugestoesDoAzul"
-  >
-    <template #h1><slot name="h1" /></template>
-    <template v-if="$slots.apoio" #apoio><slot name="apoio" /></template>
+  <CalcConta :section-id="sectionId ?? 'dy'">
     <template #title><slot name="title">Calculadora de dividend yield</slot></template>
     <template #topo>
       <CalcSimSaves variant="history" calculator="dividend-yield" :format-result="formatarResultado" @apply="aplicar" />
@@ -741,6 +716,10 @@ const sugestoesDoAzul = [
       </CalcFrase>
     </template>
 
+    <template #resultado>
+      <CalcNumero v-bind="numero" />
+    </template>
+
     <template #acoes>
       <CalcSimSaves
         variant="save" calculator="dividend-yield" :caminho="CAMINHO"
@@ -805,7 +784,7 @@ const sugestoesDoAzul = [
         aviso="Dividend yield alto não é sempre bom. Verifique se os dividendos são sustentáveis pelo payout ratio (ideal de 40-60% para ações, 95%+ para FIIs)."
       />
     </template>
-  </CalcPaginaAzul>
+  </CalcConta>
 </template>
 
 <style scoped>
@@ -827,7 +806,7 @@ const sugestoesDoAzul = [
 }
 .dys__marca::after { content: ''; width: 2px; height: 14px; margin-top: 4px; border-radius: 2px; background: var(--nu-blue); }
 .dys__marca-txt {
-  padding: 4px 9px; border-radius: var(--nu-r-pill); background: var(--nu-blue); color: var(--nu-white);
+  padding: 4px 9px; border-radius: var(--nu-r-tag); background: var(--nu-blue); color: var(--nu-white);
   font-size: var(--nu-fs-sm); font-weight: var(--nu-w-forte); white-space: nowrap; font-variant-numeric: tabular-nums;
 }
 .dys__marca-txt small { margin-left: 4px; font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); opacity: .85; }

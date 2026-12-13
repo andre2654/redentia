@@ -1,13 +1,6 @@
 <script setup lang="ts">
 // /rankings/fiis — rankings só de FIIs. O filtro do hub continua em
 // /rankings?classe=fiis. Sem cotação e data, a lista daquele critério some.
-//
-// Desenho novo (R1Rankings, 07/12/2026): o topo azul com o DY do 1º e a
-// régua dos fundos, o seletor, as duas listas na tabela calma (DY e volume),
-// "Como as listas são feitas", as perguntas e os irmãos. O texto
-// de antes continua todo na página: o subtítulo e os critérios em "Como", os
-// atalhos e a lista de cada fundo (com dividendos, quanto rende e o ativo,
-// RecorteLista) nas sanfonas do fim.
 import type { VolumeLido } from '~/utils/rankingsRecorte'
 import {
   candidatosFiis,
@@ -25,14 +18,12 @@ import {
   FIIS_RANK_TITLE,
 } from '~/content/seo/rankings-fiis'
 
-definePageMeta({ azul: true })
-
 const vazio = {
   dy: recorteDyFiis(null),
   liquidez: recorteLiquidezFiis(null, null),
 }
 
-const { data: pacote, pending } = await useAsyncData('rankings-fiis', async () => {
+const { data: pacote } = await useAsyncData('rankings-fiis', async () => {
   let rows: LinhaBruta[] = []
   try {
     const resp = await $fetch<{ data?: LinhaBruta[] }>(
@@ -104,137 +95,57 @@ usePageSeo({
 })
 
 const blocos = computed(() => [
-  { id: 'dy', recorte: dy.value, criterio: FIIS_RANK_CRITERIOS.dy, rotulo: 'DY em 12 meses', vazio: 'Nenhum FII deste recorte trouxe dividend yield, cotação e data de pregão.' },
+  { id: 'dy', recorte: dy.value, criterio: FIIS_RANK_CRITERIOS.dy, vazio: 'Nenhum FII deste recorte trouxe dividend yield, cotação e data de pregão.' },
   {
     id: 'volume',
     recorte: liquidez.value,
     criterio: FIIS_RANK_CRITERIOS.volume,
-    rotulo: 'Volume do pregão',
     vazio: liquidez.value.indisponivel
       ? 'O volume do pregão não está disponível agora.'
       : 'Nenhum FII deste recorte trouxe volume financeiro com data de pregão.',
   },
 ])
-
-// ————— o desenho novo —————
-const linhasDy = computed(() => dy.value.itens.map(linhaDoRecorte))
-const primeiro = computed(() => linhasDy.value[0] ?? null)
-const pregao = computed(() => pregaoPorExtenso(dataIso.value))
-const pe = (b: { recorte: { total: number; itens: unknown[] } }) => [
-  b.recorte.total > b.recorte.itens.length ? `${b.recorte.itens.length} de ${b.recorte.total} que passam no critério.` : 'Só FIIs.',
-  pregao.value ? `Atualizado depois do pregão de ${pregao.value}.` : '',
-].filter(Boolean).join(' ')
-const regua = computed(() => {
-  const p = primeiro.value
-  const valores = linhasDy.value.map((l) => l.bruto).filter((v): v is number => v != null)
-  if (!p || valores.length < 2) return null
-  return {
-    valores,
-    formato: formatoDaRegua('dy'),
-    etiqueta: `${p.nome}, 1º · ${p.valor}`,
-    etiquetaCurta: `${p.nome} · ${p.valor}`,
-    rotulo: `Os ${valores.length} fundos da lista de dividend yield numa régua. ${p.nome} lidera com ${p.valor}.`,
-  }
-})
-const comoItens = computed(() => [
-  { termo: 'Dividend yield', texto: FIIS_RANK_CRITERIOS.dy },
-  { termo: 'Volume', texto: FIIS_RANK_CRITERIOS.volume },
-  ...blocos.value.filter((b) => b.recorte.fonte).map((b) => ({ termo: b.id === 'dy' ? 'Fonte do DY' : 'Fonte do volume', texto: `${b.recorte.fonte} Não é recomendação.` })),
-])
-const legenda = computed(() => {
-  const p = primeiro.value
-  if (!p) return null
-  return { logo: p.ticker, forte: `${p.nome}, ${p.valor} a ${p.preco}.`, texto: pregao.value ? `É o 1º da lista no pregão de ${pregao.value}.` : 'É o 1º da lista de hoje.' }
-})
-const contexto = computed(() => ({
-  rotulo: 'Este ranking',
-  icone: 'rankings' as const,
-  chat: {
-    id: 'ranking:fiis', tipo: 'ranking', rotulo: 'Rankings de FIIs', rota: FIIS_RANK_PATH,
-    texto: `Rankings de FIIs por dividend yield de 12 meses: ${linhasDy.value.slice(0, 10).map((l, i) => `${i + 1}º ${l.ticker} ${l.valor}`).join('; ')}.`,
-  },
-}))
-// a conversa mora no lançador do canto (ChatCanto): a lista vai junto quando ela abre
-useChatDaPagina(() => ({
-  contexto: contexto.value,
-  sugestoes: [...(primeiro.value ? [`Por que ${primeiro.value.nome} está em 1º?`] : []), FIIS_RANK_FAQ[2]!.q],
-}))
-const irmaos = irmaosDoRanking('fiis')
 </script>
 
 <template>
   <div class="rkf">
-    <RankAzul
-      rotulo="O primeiro dos rankings de FIIs"
-      :trilha="[{ rotulo: 'Rankings', to: '/rankings' }, { rotulo: 'FIIs' }]"
-      :titulo="FIIS_RANK_H1"
-      :numero="primeiro ? partesDoNumero(primeiro.valor) : null"
-      :rotulo-numero="primeiro ? `${primeiro.valor}, ${primeiro.nome}` : undefined"
-      :logo="primeiro?.ticker ?? null"
-      :frase="primeiro ? `é o dividend yield de 12 meses de ${primeiro.nome}, o maior entre os FIIs da lista.` : null"
-      :regua="regua"
-      :carregando="pending && !primeiro"
-    />
+    <NuPageHero eyebrow="Rankings" :subtitle="FIIS_RANK_SUBTITLE">
+      <template #title>{{ FIIS_RANK_H1 }}</template>
+      <div class="rkf__atalhos">
+        <NuLinkSeta to="/fiis">O que é um fundo imobiliário</NuLinkSeta>
+        <NuLinkSeta to="/ranking/maiores-dividend-yield?type=fiis">Ranking de dividend yield</NuLinkSeta>
+        <NuLinkSeta to="/rankings">Todos os rankings</NuLinkSeta>
+      </div>
+    </NuPageHero>
 
-    <div class="rkf__corpo">
-      <RankSeletor atual="fiis" />
-
-      <template v-for="(bloco, i) in blocos" :key="bloco.id">
-        <RankCalma
-          v-if="bloco.recorte.itens.length" class="rkf__lista" :class="{ 'rkf__lista--segunda': i > 0 }"
-          :linhas="bloco.recorte.itens.map(linhaDoRecorte)" :rotulo="bloco.rotulo" rotulo-preco="Cotação"
-          :pe="pe(bloco)" :titulo="bloco.recorte.rotulo"
-        >
-          <template #topo><h2 class="rkf__h2">{{ bloco.recorte.rotulo }}</h2></template>
-        </RankCalma>
-        <section v-else class="nu-cartao-b rkf__lista rkf__vazio" :class="{ 'rkf__lista--segunda': i > 0 }">
-          <h2 class="rkf__h2">{{ bloco.recorte.rotulo }}</h2>
-          <p>{{ bloco.vazio }}</p>
-        </section>
+    <CalcBand v-for="(bloco, i) in blocos" :key="bloco.id" :tone="i % 2 === 0 ? 'white' : 'cream'" :title="bloco.recorte.rotulo">
+      <template #dek>
+        <p>{{ bloco.criterio }}</p>
       </template>
+      <p v-if="bloco.recorte.fonte" class="rkf__fonte">{{ bloco.recorte.fonte }} Não é recomendação.</p>
+      <p v-if="bloco.recorte.total > bloco.recorte.itens.length" class="rkf__fonte">
+        {{ bloco.recorte.itens.length }} de {{ bloco.recorte.total }} que passam no critério.
+      </p>
+      <RecorteLista v-if="bloco.recorte.itens.length" :itens="bloco.recorte.itens" />
+      <p v-else class="rkf__vazio">{{ bloco.vazio }}</p>
+    </CalcBand>
 
-
-      <RankComo
-        class="rkf__bloco" titulo="Como as listas são feitas"
-        :intro="FIIS_RANK_SUBTITLE" :itens="comoItens" :conta="CONTA_DA_METRICA.dy" :legenda="legenda"
-      />
-
-      <RankPerguntas class="rkf__bloco">
+    <CalcBand tone="white" title="Perguntas frequentes.">
+      <div class="rkf__faq">
         <NuFaqAccordion :items="FIIS_RANK_FAQ" />
-      </RankPerguntas>
-
-      <RankIrmaos class="rkf__bloco" :itens="irmaos" />
-
-      <section class="rkf__bloco" aria-label="Mais sobre estes rankings">
-        <div class="nu-secao__cabeca"><p class="nu-secao__titulo">Mais sobre estes rankings</p></div>
-        <div class="rsf-cartao rkf__mais-cartao">
-          <RankSanfona v-for="bloco in blocos.filter((b) => b.recorte.itens.length)" :key="bloco.id" :titulo="`Cada fundo, com dividendos e quanto rende: ${bloco.rotulo.toLowerCase()}`" nivel="h3">
-            <p>{{ bloco.criterio }}</p>
-            <RecorteLista :itens="bloco.recorte.itens" />
-          </RankSanfona>
-          <RankSanfona titulo="Atalhos" nivel="h3">
-            <div class="rkf__atalhos">
-              <NuLinkSeta to="/fiis">O que é um fundo imobiliário</NuLinkSeta>
-              <NuLinkSeta to="/ranking/maiores-dividend-yield?type=fiis">Ranking de dividend yield</NuLinkSeta>
-              <NuLinkSeta to="/rankings">Todos os rankings</NuLinkSeta>
-            </div>
-          </RankSanfona>
-        </div>
-      </section>
-    </div>
+      </div>
+    </CalcBand>
   </div>
 </template>
 
 <style scoped>
 .rkf { background: var(--nu-page); overflow-wrap: break-word; }
-.rkf__corpo { display: flex; flex-direction: column; padding: calc(var(--nu-respiro-bloco) / 2) var(--nu-coluna) var(--nu-respiro-pe); }
-.rkf__lista { margin-top: 16px; }
-.rkf__lista--segunda { margin-top: 28px; }
-.rkf__h2 { margin: 0; font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; color: var(--nu-ink); }
-.rkf__vazio { padding: 24px; }
-.rkf__vazio p { margin: 0; color: var(--nu-gray); font-size: 15px; line-height: 1.55; }
-.rkf__bloco { margin-top: var(--nu-respiro-bloco); }
-.rkf__mais-cartao :deep(.rsf__corpo > p) { margin: 0 0 4px; }
-.rkf__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; }
+.rkf__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; max-width: 720px; }
 .rkf__atalhos :deep(.nls) { margin: 0; }
+.rkf__fonte, .rkf__vazio {
+  max-width: 72ch; margin: clamp(24px, 3vw, 32px) auto 0; color: var(--nu-gray-3);
+  font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55;
+}
+.rkf__fonte + .rkf__fonte { margin-top: 8px; }
+.rkf__faq { max-width: 760px; margin: clamp(8px, 2vw, 16px) auto 0; }
 </style>

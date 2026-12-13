@@ -16,8 +16,6 @@ import {
   TEXTO_ALIQUOTA_JCP,
 } from '~/content/jcp'
 import { NOTA_CVM } from '~/utils/agendaDividendos'
-
-definePageMeta({ azul: true })
 import { FONTE_PAGADORES_JCP, respostaVaziaPagadores, type RespostaPagadoresJcp } from '~/utils/jcpPagadores'
 
 const { data } = await useAsyncData('jcp-pagadores', () =>
@@ -48,16 +46,11 @@ usePageSeo({
 
 <template>
   <div>
-    <!-- D1Dividendos (07/12/2026): o topo azul das páginas de dividendos. O
-         número é a retenção do JCP que a própria página explica (17,5%). -->
-    <DividendosTopo
-      rotulo="Juros sobre capital próprio"
-      :trilha="[{ rotulo: 'Início', to: '/' }, { rotulo: 'Proventos', to: '/dividendos/agenda' }, { rotulo: 'JCP' }]"
-      :titulo="JCP_H1"
-      :subtitulo="JCP_LEAD"
-      :numero="{ valor: '17,5', sufixo: '%', legenda: 'de IR na fonte sobre o JCP, desde 2026' }"
-      :perguntas="['Qual a diferença entre JCP e dividendo?', 'O que é JCP?', 'Quem paga JCP este mês?']"
-    />
+    <header class="jcp__topo">
+      <NuEyebrow como="p">Proventos</NuEyebrow>
+      <h1 class="jcp__h1">{{ JCP_H1 }}</h1>
+      <p class="jcp__lead">{{ JCP_LEAD }}</p>
+    </header>
 
     <CalcBand tone="cream" title="O que é.">
       <div class="jcp__prose">
@@ -121,27 +114,14 @@ usePageSeo({
       </template>
       <p v-if="!resposta.ok" class="jcp__aviso">A leitura dos avisos não carregou. Nenhum ticker foi colocado no lugar.</p>
       <p v-else-if="!resposta.pagadores.length" class="jcp__aviso">Não há aviso de JCP com data de pagamento nesta leitura da base da B3.</p>
-      <NuTabelaCartao v-else class="jcp__tabela" rotulo-tabela="Avisos de JCP com data">
-        <table class="nu-tabela nu-tabela--presa jcp__lista">
-          <thead>
-            <tr><th scope="col">Ativo</th><th scope="col">Aviso</th></tr>
-          </thead>
-          <tbody>
-            <tr v-for="p in resposta.pagadores" :key="`${p.ticker}-${p.pagamento}`">
-              <th scope="row">
-                <NuxtLink :to="p.href" class="nu-tabela__ativo jcp__ticker">
-                  <span class="nu-tabela__ativo-texto">
-                    <span class="nu-tabela__ativo-nome">{{ p.nome && p.nome !== p.ticker ? p.nome : p.ticker }}</span>
-                    <span v-if="p.nome && p.nome !== p.ticker" class="nu-tabela__ativo-codigo">{{ p.ticker }}</span>
-                  </span>
-                </NuxtLink>
-              </th>
-              <td class="jcp__datas">{{ p.rotulo }}. Pagamento em {{ p.pagamentoTexto }}<template v-if="p.dataComTexto">. Data com em {{ p.dataComTexto }}</template>. Data ex: {{ p.dataExTexto }}.</td>
-            </tr>
-          </tbody>
-        </table>
-      </NuTabelaCartao>
-      <NuPeMeta quieto class="jcp__nota--lista">{{ resposta.nota || NOTA_CVM }}</NuPeMeta>
+      <ul v-else class="jcp__lista">
+        <li v-for="p in resposta.pagadores" :key="`${p.ticker}-${p.pagamento}`" class="jcp__item">
+          <NuxtLink :to="p.href" class="jcp__ticker">{{ p.ticker }}</NuxtLink>
+          <p v-if="p.nome && p.nome !== p.ticker" class="jcp__nome">{{ p.nome }}</p>
+          <p class="jcp__datas">{{ p.rotulo }}. Pagamento em {{ p.pagamentoTexto }}<template v-if="p.dataComTexto">. Data com em {{ p.dataComTexto }}</template>. Data ex: {{ p.dataExTexto }}.</p>
+        </li>
+      </ul>
+      <p class="jcp__nota jcp__nota--lista">{{ resposta.nota || NOTA_CVM }}</p>
     </CalcBand>
 
     <CalcSplit tone="cream" wide>
@@ -150,19 +130,36 @@ usePageSeo({
     </CalcSplit>
 
     <CalcBand tone="white" title="Continue a leitura.">
-      <ul class="nu-grade-cartoes jcp__cards">
-        <li v-for="link in JCP_LINKS" :key="link.to"><NuCartaoLink :to="link.to" :titulo="link.titulo" :texto="link.texto" tag="h3" acao="Abrir" /></li>
-      </ul>
+      <div class="jcp__cards">
+        <NuxtLink v-for="link in JCP_LINKS" :key="link.to" :to="link.to" class="jcp__card">
+          <h3 class="jcp__card-titulo">{{ link.titulo }}</h3>
+          <p class="jcp__card-p">{{ link.texto }}</p>
+          <span class="jcp__ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
+        </NuxtLink>
+      </div>
     </CalcBand>
   </div>
 </template>
 
 <style scoped>
+.jcp__topo {
+  background: var(--nu-page); color: var(--nu-ink);
+  padding: clamp(40px, 4.6vw, 72px) var(--nu-coluna) clamp(28px, 4vw, 48px);
+}
+.jcp__h1 {
+  margin: 16px 0 0; max-width: 16ch;
+  font-size: clamp(40px, 4.8vw, 68px); font-weight: var(--nu-w-display);
+  letter-spacing: var(--nu-ls-display); line-height: .98; text-wrap: balance;
+}
+.jcp__lead {
+  margin: 20px 0 0; max-width: 52ch; color: var(--nu-gray-3);
+  font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto);
+  letter-spacing: var(--nu-ls-texto); line-height: 1.45; text-wrap: pretty;
+}
 .jcp__nota { margin: 16px 0 0; max-width: 62ch; color: var(--nu-gray); font-size: 14px; line-height: 1.5; }
-.jcp__nota--lista { margin: 20px 0 0; }
+.jcp__nota--lista { margin: 20px auto 0; text-align: center; }
 
-/* repasse da identidade (07/12/2026): tudo na régua da coluna, à esquerda, e os cartões brancos do canvas */
-.jcp__prose { max-width: 72ch; margin: 0; }
+.jcp__prose { max-width: 72ch; margin: clamp(24px, 3vw, 36px) auto 0; }
 .jcp__prose p {
   margin: 0 0 16px; color: var(--nu-gray-3); font-size: var(--nu-fs-lg);
   font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.6;
@@ -174,17 +171,52 @@ usePageSeo({
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
 }
 
-.jcp__aviso { max-width: 68ch; margin: 20px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md); line-height: 1.5; }
-.jcp__ticker:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.jcp__tabela { margin-top: var(--nu-respiro-titulo); }
-.jcp__tabela .jcp__datas { min-width: 320px; padding-top: 12px; padding-bottom: 12px; color: var(--nu-gray-3); font-size: 14.5px; line-height: 1.45; white-space: normal; }
-.jcp__ticker .nu-tabela__ativo-nome { max-width: 200px; }
-/* celular (≤ 640): o aviso é o conteúdo da linha, então ele é a coluna elástica
-   (quebra em linhas); o ativo fica numa coluna estreita com reticências */
-@media (max-width: 640px) {
-  .jcp__tabela .jcp__lista tbody th[scope="row"] { width: 1%; max-width: none; white-space: nowrap; padding-right: 8px; }
-  .jcp__tabela .jcp__lista td.jcp__datas { width: 100%; max-width: 0; min-width: 0; white-space: normal; font-size: 14px; }
-  .jcp__tabela .jcp__ticker .nu-tabela__ativo-nome { max-width: 112px; }
+.jcp__aviso { max-width: 68ch; margin: 20px auto 0; text-align: center; color: var(--nu-gray-3); font-size: var(--nu-fs-md); line-height: 1.5; }
+.jcp__lista {
+  display: grid; grid-template-columns: 1fr; gap: 12px;
+  max-width: 1080px; margin: clamp(28px, 4vw, 40px) auto 0; padding: 0; list-style: none;
 }
-.jcp__cards { margin: 0; padding: 0; list-style: none; }
+.jcp__item {
+  min-width: 0; background: var(--nu-white); border-radius: var(--nu-r-panel); padding: 18px 20px;
+  box-shadow: var(--nu-shadow-branco);
+}
+.jcp__ticker {
+  color: var(--nu-ink); font-size: clamp(18px, 1.6vw, 22px); font-weight: var(--nu-w-forte);
+  letter-spacing: var(--nu-ls-titulo); text-decoration: none;
+}
+.jcp__ticker:hover { color: var(--nu-blue-text); }
+.jcp__ticker:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.jcp__nome { margin: 4px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); line-height: 1.3; }
+.jcp__datas { margin: 8px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); line-height: 1.45; }
+
+.jcp__cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 16px; max-width: 1080px; margin: clamp(28px, 4vw, 40px) auto 0;
+}
+.jcp__card {
+  display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  background: var(--nu-white); border-radius: var(--nu-r-panel); padding: 22px;
+  box-shadow: var(--nu-shadow-branco); text-decoration: none; color: inherit;
+  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
+}
+.jcp__card:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+.jcp__card:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.jcp__card-titulo { margin: 0; color: var(--nu-ink); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); }
+.jcp__card:hover .jcp__card-titulo { color: var(--nu-blue-text); }
+.jcp__card-p { margin: 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); line-height: 1.5; }
+.jcp__ir { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 12px; color: var(--nu-blue-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
+.jcp__card:hover .jcp__ir svg { transform: translateX(3px); }
+.jcp__ir svg { transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
+
+@media (min-width: 760px) {
+  .jcp__lista { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 760px) {
+  .jcp__h1 { max-width: none; }
+  .jcp__card { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jcp__card, .jcp__ir svg { transition: none; }
+  .jcp__card:hover, .jcp__card:hover .jcp__ir svg { transform: none; }
+}
 </style>

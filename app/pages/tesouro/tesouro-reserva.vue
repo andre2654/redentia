@@ -44,8 +44,6 @@ const regraPoupanca = computed(() => (
     : 'Com a meta da Selic acima de 8,5% ao ano, a remuneração adicional da poupança é 0,5% ao mês mais a TR. Igual ou abaixo de 8,5% ao ano, é 70% da meta mensalizada mais a TR.'
 ))
 
-definePageMeta({ azul: true })
-
 const trilha = [
   { name: 'Início', path: '/' },
   { name: 'Tesouro Direto', path: '/tesouro' },
@@ -76,18 +74,18 @@ function liquidoDeIr(bruto: number, imposto: number): number {
 
 <template>
   <div class="trv">
-    <MercadoAzul
-      rotulo="Tesouro Reserva"
-      :trilha="trilha.map((c, i) => ({ rotulo: c.name, to: i < trilha.length - 1 ? c.path : undefined }))"
-      :titulo="TESOURO_RESERVA_H1"
-      lead="Guia do Tesouro Reserva: o que o título faz, o imposto, a liquidez e uma simulação com a Selic de hoje. A taxa e o preço do dia ficam na página do título."
+    <NuPageHero
+      eyebrow="Renda fixa"
+      subtitle="Guia do Tesouro Reserva: o que o título faz, o imposto, a liquidez e uma simulação com a Selic de hoje. A taxa e o preço do dia ficam na página do título."
     >
+      <template #trilha><NuTrilha :crumbs="trilha" /></template>
+      <template #title>{{ TESOURO_RESERVA_H1 }}</template>
       <div class="trv__atalhos">
-        <NuLinkSeta :to="TESOURO_RESERVA_TITULO_PATH" tom="claro">Taxa e preço de hoje</NuLinkSeta>
-        <NuLinkSeta to="/tesouro" tom="claro">Todos os títulos</NuLinkSeta>
-        <NuLinkSeta to="/quanto-rende/10-mil" tom="claro">Quanto rende R$ 10 mil</NuLinkSeta>
+        <NuLinkSeta :to="TESOURO_RESERVA_TITULO_PATH">Taxa e preço de hoje</NuLinkSeta>
+        <NuLinkSeta to="/tesouro">Todos os títulos</NuLinkSeta>
+        <NuLinkSeta to="/quanto-rende/10-mil">Quanto rende R$ 10 mil</NuLinkSeta>
       </div>
-    </MercadoAzul>
+    </NuPageHero>
 
     <CalcBand tone="white" title="O que é.">
       <div class="trv__prosa">
@@ -196,7 +194,7 @@ function liquidoDeIr(bruto: number, imposto: number): number {
       </p>
 
       <div v-else class="trv__valores">
-        <article v-for="linha in linhas" :key="linha.entrada.slug" class="nu-cartao-b trv__valor">
+        <article v-for="linha in linhas" :key="linha.entrada.slug" class="trv__valor">
           <h3>
             <NuxtLink :to="linha.href">{{ linha.entrada.nome }}</NuxtLink>
           </h3>
@@ -270,7 +268,7 @@ function liquidoDeIr(bruto: number, imposto: number): number {
       </div>
 
       <div v-if="linhas" class="trv__valores">
-        <article v-for="linha in linhas" :key="`cmp-${linha.entrada.slug}`" class="nu-cartao-b trv__valor">
+        <article v-for="linha in linhas" :key="`cmp-${linha.entrada.slug}`" class="trv__valor">
           <h3>
             <NuxtLink :to="linha.href">{{ linha.entrada.nome }}</NuxtLink>
           </h3>
@@ -343,11 +341,12 @@ function liquidoDeIr(bruto: number, imposto: number): number {
 <style scoped>
 .trv { background: var(--nu-page); overflow-wrap: break-word; max-width: 100%; min-width: 0; }
 .trv :deep(.nph__title),
+.trv :deep(.nph__sub) { overflow-wrap: break-word; max-width: 100%; }
 .trv__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; max-width: 720px; }
 .trv__atalhos :deep(.nls) { margin: 0; }
 .trv__prosa {
   max-width: 72ch;
-  margin: clamp(24px, 3vw, 32px) 0 0;
+  margin: clamp(24px, 3vw, 32px) auto 0;
   color: var(--nu-gray-3);
   font-size: var(--nu-fs-md);
   font-weight: var(--nu-w-texto);
@@ -365,7 +364,7 @@ function liquidoDeIr(bruto: number, imposto: number): number {
 .trv__lista,
 .trv__passos {
   max-width: 72ch;
-  margin: 0 0 16px;
+  margin: 0 auto 16px;
   padding: 0 0 0 1.25rem;
   color: var(--nu-gray-3);
   font-size: var(--nu-fs-md);
@@ -377,17 +376,24 @@ function liquidoDeIr(bruto: number, imposto: number): number {
   display: grid;
   grid-template-columns: 1fr;
   gap: 16px;
-  margin: clamp(24px, 3vw, 32px) 0 0;
+  max-width: 980px;
+  margin: clamp(24px, 3vw, 32px) auto 0;
   min-width: 0;
 }
-/* segunda passada (08/12/2026): o cartão branco da base (.nu-cartao-b, raio 24, respiro 24) */
-.trv__valor { min-width: 0; max-width: 100%; padding: 24px; }
+.trv__valor {
+  min-width: 0;
+  max-width: 100%;
+  background: var(--nu-card);
+  border-radius: var(--nu-r-panel);
+  padding: 20px;
+  box-shadow: var(--nu-shadow-quente);
+}
 .trv__valor h3 {
   margin: 0;
   color: var(--nu-ink);
-  font-size: var(--nu-fs-cartao);
-  font-weight: var(--nu-w-medio);
-  letter-spacing: -0.01em;
+  font-size: clamp(18px, 1.5vw, 21px);
+  font-weight: var(--nu-w-forte);
+  letter-spacing: var(--nu-ls-titulo);
   overflow-wrap: anywhere;
 }
 .trv__liq {
@@ -414,7 +420,7 @@ function liquidoDeIr(bruto: number, imposto: number): number {
   grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
   gap: 8px 12px;
   padding: 10px 0;
-  border-top: 1px solid var(--nu-cartao-fio);
+  border-top: 1px solid var(--nu-line);
 }
 .trv__valor dt {
   margin: 0;
@@ -424,11 +430,10 @@ function liquidoDeIr(bruto: number, imposto: number): number {
   overflow-wrap: anywhere;
 }
 .trv__valor dd { margin: 0; min-width: 0; }
-.trv__faq { margin: var(--nu-respiro-titulo) 0 0; }
+.trv__faq { max-width: 760px; margin: clamp(24px, 3vw, 32px) auto 0; }
 @media (min-width: 900px) {
   .trv__valores { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (max-width: 640px) { .trv__valor { padding: 20px; } }
 @media (max-width: 389px) {
   .trv__valor dl > div { grid-template-columns: minmax(0, 1fr); }
 }

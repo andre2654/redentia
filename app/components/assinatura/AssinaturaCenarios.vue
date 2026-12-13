@@ -14,6 +14,12 @@ import { medirNaVercel } from '~/utils/funilVercel'
 //  - quem assina: a própria carteira, onde o leque de verdade já roda.
 // Sem preço, sem cartão e sem cobrança (decisões do dono de 10/12). Mede a
 // vista (uma vez por página) e o toque no GA4, com a origem.
+//
+// Visual (13/12/2026, a volta ao site de 07/12): o cartão creme do "Como
+// funciona" (HomeComoFunciona), com a tela carvão e o leque em tom carvão. O
+// perfil vem do useConvites, como nas outras chamadas do site; quem entrou tem
+// o snapshot da assinatura lido depois de montar (até lá, na dúvida, conta como
+// quem assina e o botão leva à carteira, que tem o muro).
 const props = withDefaults(defineProps<{
   /** origem da medição e do ?de= do quiz, até 24 caracteres */
   de: string
@@ -24,8 +30,9 @@ const props = withDefaults(defineProps<{
   texto: 'A Aportou junta os seus bancos e simula a carteira nos próximos cinco anos, em 2.000 futuros possíveis. Você vê o caminho pessimista, o do meio e o otimista, em reais de hoje, e para de investir no escuro.',
 })
 
-const { perfil } = useMoldura()
-const { origem } = useConvites()
+const { perfil, origem } = useConvites()
+const { isAuthenticated } = useAuthState()
+const assinatura = useAssinatura()
 const quiz = useQuizAssinatura()
 
 const PONTOS = [
@@ -55,6 +62,7 @@ function tocar() {
 const raiz = ref<HTMLElement | null>(null)
 let olho: IntersectionObserver | null = null
 onMounted(() => {
+  if (isAuthenticated.value && !assinatura.carregado.value) void assinatura.carregar()
   if (!raiz.value || typeof IntersectionObserver === 'undefined') return
   olho = new IntersectionObserver((entradas) => {
     if (!entradas.some((e) => e.isIntersecting)) return
@@ -68,9 +76,9 @@ onBeforeUnmount(() => olho?.disconnect())
 </script>
 
 <template>
-  <section ref="raiz" class="acn nu-cartao-b" aria-labelledby="acn-titulo">
+  <section ref="raiz" class="acn" aria-labelledby="acn-titulo">
     <div class="acn__texto">
-      <p class="nu-secao__rotulo">Os 2.000 cenários</p>
+      <NuEyebrow como="p">Os 2.000 cenários</NuEyebrow>
       <h2 id="acn-titulo" class="acn__titulo">{{ titulo }}</h2>
       <p class="acn__dek">{{ texto }}</p>
       <ul class="acn__pontos">
@@ -84,44 +92,45 @@ onBeforeUnmount(() => olho?.disconnect())
 
     <div class="acn__tela" aria-hidden="true">
       <p class="acn__tela-rotulo">Daqui a 5 anos</p>
-      <HomeLeque tom="claro" />
+      <HomeLeque tom="carvao" />
       <p class="acn__tela-pe">2.000 cenários possíveis · ilustração do método</p>
     </div>
   </section>
 </template>
 
 <style scoped>
-/* O cartão branco do canvas: o texto à esquerda, o painel creme com o leque à direita,
-   no mesmo desenho da "tela do app" do Como funciona (HomeComoFunciona). */
+/* O cartão creme do "Como funciona" (HomeComoFunciona): faixa quente, raio 28,
+   a sombra de fio; o texto à esquerda e, à direita, a tela carvão do app com o
+   leque, no raio concêntrico (o do cartão menos o respiro de 12 px). */
 .acn {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: stretch; gap: 12px;
-  padding: 12px;
+  padding: 12px; border-radius: var(--nu-r-card); background: var(--nu-band); box-shadow: var(--nu-shadow-quente);
 }
-.acn__texto { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 28px 24px 28px 28px; }
+.acn__texto { display: flex; flex-direction: column; align-items: flex-start; padding: 28px 24px 28px 28px; }
 .acn__titulo {
-  margin: 10px 0 0; max-width: 24ch; color: var(--nu-ink);
-  font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance;
+  margin: 18px 0 0; max-width: 24ch; color: var(--nu-ink);
+  font-size: var(--nu-fs-h3); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.1; text-wrap: balance;
 }
-.acn__dek { margin: 14px 0 0; max-width: 52ch; color: var(--nu-gray); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.6; }
+.acn__dek { margin: 16px 0 0; max-width: 52ch; color: var(--nu-gray-3); font-size: 16.5px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.5; }
 .acn__pontos { display: grid; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
 .acn__pontos li { display: flex; align-items: center; gap: 10px; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); line-height: 1.35; }
-.acn__pontos svg { flex: none; padding: 3px; box-sizing: content-box; border-radius: 50%; background: var(--nu-painel); color: var(--nu-blue-text); }
+.acn__pontos svg { flex: none; padding: 3px; box-sizing: content-box; border-radius: 50%; background: var(--nu-ink); color: var(--nu-white); }
 .acn__texto > .acn__botao { margin-top: 28px; }
 
 .acn__tela {
   position: relative; display: flex; flex-direction: column; justify-content: space-between;
-  min-height: 340px; padding: 18px 0 14px; overflow: hidden;
-  border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
+  min-height: 340px; padding: 16px 0 12px; overflow: hidden;
+  border-radius: calc(var(--nu-r-card) - 12px); background: var(--nu-ink); color: var(--nu-white);
 }
-.acn__tela-rotulo { margin: 0 20px; color: var(--nu-blue-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
-.acn__tela-pe { margin: 0 20px; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
-.acn__tela :deep(.hlq) { aspect-ratio: auto; flex: 1; min-height: 0; margin: 8px 0; }
+.acn__tela-rotulo { margin: 0 18px; color: var(--nu-blue-soft); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
+.acn__tela-pe { margin: 0 18px; color: var(--nu-on-dark-2); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
+.acn__tela :deep(.hlq) { aspect-ratio: auto; flex: 1; min-height: 0; margin: 6px 0; }
 
 /* celular: o leque primeiro (é o que prende o olho), o texto e o botão embaixo, largo */
 @media (max-width: 767px) {
   .acn { grid-template-columns: minmax(0, 1fr); }
-  .acn__tela { order: -1; min-height: 0; aspect-ratio: 16 / 11; }
-  .acn__texto { padding: 18px 10px 14px; }
+  .acn__tela { order: -1; min-height: 0; aspect-ratio: 16 / 12; }
+  .acn__texto { padding: 18px 10px 20px; }
   .acn__texto > .acn__botao { align-self: stretch; margin-top: 24px; }
   .acn__titulo { max-width: none; }
 }

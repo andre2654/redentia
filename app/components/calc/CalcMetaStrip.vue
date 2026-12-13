@@ -1,34 +1,46 @@
 <script setup lang="ts">
-// O pé das calculadoras (segunda passada, 08/12/2026): desenha o NuPeMeta, o pé
-// de conteúdo do site (um fio, a fonte à esquerda, "Atualizado em dd/mm/aaaa" à
-// direita). A faixa de antes ("Calculadora · X" + os chips "100% gratuito",
-// "Cálculo instantâneo"… com pontinhos coloridos) saiu: era enfeite, repetia o
-// convite logo acima e não é H2, H3 nem parágrafo de conteúdo.
-// `label` e `chips` continuam aceitos e NÃO desenham nada (as páginas trocam aos
-// poucos). `updated` (o texto "30 de abril de 2026") vira dd/mm/aaaa.
-// Slot: a fonte e a metodologia ("Cálculos baseados na regra dos 4%…").
-// A régua: fora do .cpa-corpo o pé leva a margem da coluna; dentro dele
-// (`.cpa-pe .cms`) a margem é a do corpo.
+// PR10 — faixa-meta discreta abaixo da calculadora: recebe o que SAIU do
+// hero compacto (direção do André): o eyebrow antigo ("Calculadora · X"),
+// os chips de confiança e o "Atualizado em". Texto SEO preservado na
+// página, fora do caminho de quem quer usar a calculadora.
 defineProps<{
-  /** aceito e ignorado (saiu na segunda passada) */
+  /** eyebrow antigo do hero, ex. "Calculadora · Juros Compostos" */
   label?: string
-  /** aceito e ignorado (saiu na segunda passada) */
+  /** chips de confiança ("100% gratuito", "Cálculo instantâneo"…) */
   chips?: string[]
-  /** "30 de abril de 2026" (o texto de antes) */
+  /** texto "Atualizado 30 de abril de 2026" */
   updated?: string
-  /** ou a data direto: Date ou ISO */
-  atualizado?: Date | string
-  voltar?: string
-  voltarRotulo?: string
 }>()
 </script>
 
 <template>
-  <NuPeMeta class="cms" :atualizado="atualizado ?? updated" :voltar="voltar" :voltar-rotulo="voltarRotulo">
-    <template v-if="$slots.default" #default><slot /></template>
-  </NuPeMeta>
+  <div class="cms">
+    <span v-if="label" class="cms__label">{{ label }}</span>
+    <ul v-if="chips?.length" class="cms__chips">
+      <li v-for="(c, i) in chips" :key="c">
+        <span class="cms__dot" :class="{ 'cms__dot--positive': i === 0 }" /> {{ c }}
+      </li>
+    </ul>
+    <span class="cms__spacer" />
+    <span v-if="updated" class="cms__updated">Atualizado {{ updated }}</span>
+  </div>
 </template>
 
 <style scoped>
-.cms { padding: 0 var(--nu-coluna) var(--nu-respiro-pe); }
+.cms {
+  display: flex; align-items: center; gap: 14px 18px; flex-wrap: wrap;
+  background: var(--nu-page);
+  padding: 16px max(clamp(22px, 5.5vw, 80px), calc((100% - 1240px) / 2)) 26px;
+}
+.cms__label { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); white-space: nowrap; }
+.cms__chips { list-style: none; display: flex; gap: 8px; flex-wrap: wrap; margin: 0; padding: 0; }
+.cms__chips li {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--nu-cream-2); border-radius: var(--nu-r-tag);
+  padding: 6px 11px; color: var(--nu-ink); font-size: 13.5px; font-weight: var(--nu-w-medio);
+}
+.cms__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--nu-blue); flex-shrink: 0; }
+.cms__dot--positive { background: var(--nu-green); }
+.cms__spacer { flex: 1; }
+.cms__updated { color: var(--nu-gray); font-size: 13.5px; font-weight: 500; white-space: nowrap; }
 </style>

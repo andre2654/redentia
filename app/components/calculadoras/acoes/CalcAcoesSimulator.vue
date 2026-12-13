@@ -69,8 +69,6 @@ interface AssetItem {
   suffix?: string
 }
 
-// a trilha visível no alto do azul (site novo, 07/12/2026)
-defineProps<{ trilha: { name: string; path: string }[] }>()
 const route = useRoute()
 
 /* ——— a conta (defaults da página antiga; o ativo é o primeiro cenário) ——— */
@@ -427,29 +425,10 @@ function aplicarTextos(t: Record<string, string>) {
   portfolioAssets.value = tickers.map((x) => porId.get(x) ?? { id: x, label: x })
 }
 
-// ——— site novo (07/12/2026): o valor de hoje vai grande no topo azul (CalcPaginaAzul) ———
-const perguntaDoAzul = computed(() => (pronto.value
-  ? `De onde vêm os ${brl(pronto.value.resumo.finalValue)} de ${ativosTxt.value} em ${anosTxt(periodYears.value)}?`
-  : `Quanto ${ativosTxt.value || 'uma ação'} teria rendido?`))
-const contextoDoAzul = computed(() => contextoDaConta(
-  `acoes-${ativosTxt.value}-${initialInvestment.value}-${monthlyInvestment.value}-${periodYears.value}`,
-  'Simulador de ações',
-  CAMINHO,
-  [`Simulador de ações da Aportou com o histórico real da B3: ${simLabel.value}, proventos ${reinvestDividends.value ? 'reinvestidos' : 'fora da conta'}.`, numero.value ? `${numero.value.legenda} ${numero.value.valor}. ${numero.value.selo}. ${numero.value.explica}` : '', 'Rentabilidade passada não garante rentabilidade futura.'],
-))
-const sugestoesDoAzul = [
-  { texto: 'Rentabilidade passada diz algo sobre o futuro?' },
-  { texto: 'Quanto os proventos pesaram nesse resultado?' },
-]
 </script>
 
 <template>
-  <CalcPaginaAzul section-id="simulador"
-    :trilha="trilha" :numero="numero"
-    :pergunta="perguntaDoAzul" :contexto="contextoDoAzul" :sugestoes="sugestoesDoAzul"
-  >
-    <template #h1><slot name="h1" /></template>
-    <template v-if="$slots.apoio" #apoio><slot name="apoio" /></template>
+  <CalcConta section-id="simulador">
     <template #title><slot name="title">Simulador de ações</slot></template>
     <template #topo>
       <CalcSimSaves variant="history" calculator="acoes" :format-value="brl" @apply="aplicar" @apply-textos="aplicarTextos" />
@@ -471,10 +450,11 @@ const sugestoesDoAzul = [
       </CalcFrase>
     </template>
 
-    <!-- no azul, no lugar do número: vazio, erro ou o esqueleto enquanto o histórico chega -->
-    <template #numero-vazio>
+    <template #resultado>
+      <!-- a troca entre carregando, vazio, erro e pronto é um fade curto, no mesmo lugar -->
       <Transition name="cas-chega">
-      <p v-if="calculo.estado === 'vazio'" class="cas__aviso">Escolha pelo menos um ativo na frase para ver a conta.</p>
+      <CalcNumero v-if="numero" v-bind="numero" />
+      <p v-else-if="calculo.estado === 'vazio'" class="cas__aviso">Escolha pelo menos um ativo na frase para ver a conta.</p>
       <div v-else-if="calculo.estado === 'sem-dados'" class="cas__erro" role="alert">
         <p class="cas__erro-texto">Não deu para ler o histórico de {{ calculo.falhos.join(', ') }} agora.</p>
         <button type="button" class="cas__de-novo" @click="carregar">Tentar de novo</button>
@@ -520,16 +500,21 @@ const sugestoesDoAzul = [
       <CalcEse :itens="ese" aviso="Histórico real da B3. Rentabilidade passada não garante rentabilidade futura.">
         <!-- quanto a carteira recebeu por mês: com a conta pronta, os números; no HTML do
              servidor (lendo), o título e a frase sem número; em revisão ou sem dado, nada -->
-        <NuTabelaCartao
-          v-if="porMes || calculo.estado === 'lendo'"
-          class="cas__mes" titulo="Quanto essas ações pagaram por mês" titulo-tag="h2"
-          :apoio="porMesTabela?.apoio ?? PORMES_ESPERA"
-          :colunas="['Período', 'Proventos recebidos', 'Média por mês']"
-          :linhas="porMesTabela?.linhas ?? []" :forte="2"
-          :carregando="!porMesTabela" :linhas-esqueleto="2" :colunas-esqueleto="3"
-          :contexto="false" rotulo-tabela="Proventos recebidos por mês na simulação"
-          nota="Soma dos proventos pagos às ações da conta, pela data de pagamento. É a média do passado, não uma previsão."
-        />
+        <section v-if="porMes || calculo.estado === 'lendo'" class="cas__mes" aria-labelledby="cas-mes-titulo">
+          <h2 id="cas-mes-titulo" class="cas__mes-titulo">Quanto essas ações pagaram por mês</h2>
+          <p class="cas__mes-apoio">{{ porMesTabela?.apoio ?? PORMES_ESPERA }}</p>
+          <CalcTableCard
+            v-if="porMesTabela"
+            class="cas__mes-tabela" alinhar-numeros cards-mobile :accent-col="2"
+            :columns="['Período', 'Proventos recebidos', 'Média por mês']"
+            :rows="porMesTabela.linhas"
+            note="Soma dos proventos pagos às ações da conta, pela data de pagamento. É a média do passado, não uma previsão."
+          />
+          <div v-else class="cas__mes-tabela" aria-hidden="true">
+            <NuSkeleton width="100%" height="44px" radius="tile" />
+            <NuSkeleton class="cas__esq-linha" width="100%" height="44px" radius="tile" />
+          </div>
+        </section>
         <!-- ativo por ativo: composição e proventos (com mais de um, o resultado de cada um) -->
         <div v-if="pronto" class="cas__detalhes">
           <CalcAcoesAssetResult
@@ -543,7 +528,7 @@ const sugestoesDoAzul = [
         </div>
       </CalcEse>
     </template>
-  </CalcPaginaAzul>
+  </CalcConta>
 </template>
 
 <style scoped>
@@ -573,5 +558,8 @@ const sugestoesDoAzul = [
 .cas__de-novo:active { transform: scale(.98); }
 
 .cas__mes { margin-top: 24px; }
-.cas__detalhes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 0 32px; margin-top: 24px; }
+.cas__mes-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); line-height: 1.3; }
+.cas__mes-apoio { margin: 6px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5; }
+.cas__mes-tabela { margin-top: 14px; }
+.cas__detalhes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px; max-width: 1180px; margin: clamp(28px, 3.4vw, 40px) auto 0; }
 </style>

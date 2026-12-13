@@ -47,7 +47,7 @@ defineProps<{
 <style scoped>
 .cco {
   background: var(--nu-page);
-  padding: clamp(18px, 2.4vw, 28px) var(--nu-coluna) clamp(56px, 7vw, 96px);
+  padding: clamp(18px, 2.4vw, 28px) max(clamp(12px, 5.5vw, 80px), calc((100% - 1240px) / 2)) clamp(56px, 7vw, 96px);
   animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) 60ms both;
 }
 .cco--branco { background: var(--nu-page); }
@@ -65,10 +65,10 @@ defineProps<{
     "acoes grafico"
     "premissas premissas";
   padding: clamp(22px, 3vw, 38px) clamp(20px, 3.8vw, 52px) clamp(18px, 2.2vw, 26px);
-  background: var(--nu-white); border-radius: var(--nu-r-cartao-g);
-  box-shadow: var(--nu-cartao-sombra);
+  background: var(--nu-white); border-radius: var(--nu-r-card-lg);
+  box-shadow: var(--nu-shadow-branco);
 }
-.cco--branco .cco__cartao { box-shadow: var(--nu-cartao-sombra); }
+.cco--branco .cco__cartao { box-shadow: 0 0 0 1px var(--nu-line-2); }
 .cco__cabeca { grid-area: frase; display: flex; align-items: flex-start; gap: 20px; }
 .cco__frase { flex: 1; min-width: 0; }
 .cco__topo { flex: none; }
@@ -83,7 +83,7 @@ defineProps<{
   .cco__cartao {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "frase" "linha" "resultado" "grafico" "premissas" "acoes";
-    border-radius: var(--nu-r-cartao-g);
+    border-radius: var(--nu-r-card);
   }
   .cco__cabeca { flex-direction: column-reverse; gap: 12px; }
   .cco__topo { align-self: flex-end; }
@@ -94,7 +94,7 @@ defineProps<{
     position: sticky; bottom: 0; z-index: 2;
     margin: 18px calc(-1 * clamp(20px, 3.8vw, 52px)) calc(-1 * clamp(18px, 2.2vw, 26px));
     padding: 12px clamp(20px, 3.8vw, 52px) calc(14px + env(safe-area-inset-bottom));
-    border-radius: 0 0 var(--nu-r-cartao-g) var(--nu-r-cartao-g);
+    border-radius: 0 0 var(--nu-r-card) var(--nu-r-card);
     background: color-mix(in srgb, var(--nu-white) 94%, transparent);
     box-shadow: 0 -10px 30px -20px color-mix(in srgb, var(--nu-ink) 35%, transparent);
     -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px);

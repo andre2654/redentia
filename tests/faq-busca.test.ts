@@ -55,7 +55,7 @@ function codigoSemComentario(src: string): string {
 
 function assertUmAcordeao(src: string, onde: string) {
   const codigo = codigoSemComentario(src)
-  // site novo (07/12/2026): as calculadoras montam o acordeão pelo CalcPerguntas
+  // as calculadoras montam o acordeão pelo NuFaqAccordion (o CalcPerguntas do site novo ainda conta)
   assert.equal((codigo.match(/<NuFaqAccordion\b/g)?.length ?? 0) + (codigo.match(/<CalcPerguntas\b/g)?.length ?? 0), 1, onde)
   assert.doesNotMatch(codigo, /schema="false"/, onde)
   assert.doesNotMatch(codigo, /useFaqSchema\(/, onde)
@@ -81,7 +81,8 @@ test('juros compostos: um FAQPage, perguntas do autocomplete e title intacto', (
   const faq = paresDoVue(src)
   assertUmFaqPage(faq, 'juros')
   assert.ok(faq.length >= 15, String(faq.length))
-  assert.match(src, /<CalcPerguntas :items="faqItems" :visiveis="7">/)
+  // visual de antes (13/12/2026): o acordeão das outras calculadoras, com todas as perguntas à vista
+  assert.match(src, /<NuFaqAccordion :items="faqItems"/)
   for (const q of [
     'O que é juros compostos?',
     'Como calcular juros compostos?',

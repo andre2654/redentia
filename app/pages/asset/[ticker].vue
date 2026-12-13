@@ -36,10 +36,7 @@ import AtivoNoite from '~/components/ativo/AtivoNoite.vue'
 // CLASSE decidida por dado no useAcao (US em tickers > cripto no 404).
 // Fora disso → 404 antes de qualquer fetch.
 
-// Moldura nova (A1Ativo, 07/12/2026): o topo é o bloco azul (no celular o
-// topo fino vai por cima dele). A conversa mora no lançador do canto (ChatCanto).
 definePageMeta({
-  azul: true,
   middleware: [
     (to) => {
       const raw = String(to.params.ticker ?? '')

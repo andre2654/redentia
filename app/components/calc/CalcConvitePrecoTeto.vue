@@ -165,12 +165,12 @@ async function enviar() {
 
     <template v-if="confirmado && entrega === 'sem-email'">
       <form v-if="etapa === 'email'" class="ptc__linha" @submit.prevent="pedirCodigo(emailAlerta)">
-        <input v-model="emailAlerta" type="email" required autocomplete="email" inputmode="email" placeholder="seu@email.com" aria-label="Seu e-mail" class="nu-campo ptc__input">
+        <input v-model="emailAlerta" type="email" required autocomplete="email" inputmode="email" placeholder="seu@email.com" aria-label="Seu e-mail" class="ptc__input">
         <button type="submit" class="ptc__btn" :disabled="enviando">{{ enviando ? 'Enviando…' : 'Enviar código' }}</button>
       </form>
       <form v-else class="ptc__linha" @submit.prevent="confirmarCodigo(codigo)">
         <p class="ptc__texto ptc__texto--cheio">Mandamos um código para {{ emailPendente }}. Ele vale 10 minutos.</p>
-        <input v-model="codigo" type="text" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Código de 6 dígitos" aria-label="Código" class="nu-campo nu-campo--codigo ptc__input">
+        <input v-model="codigo" type="text" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Código de 6 dígitos" aria-label="Código" class="ptc__input">
         <button type="submit" class="ptc__btn" :disabled="enviando">{{ enviando ? 'Confirmando…' : 'Confirmar' }}</button>
       </form>
     </template>
@@ -201,20 +201,17 @@ async function enviar() {
 </template>
 
 <style scoped>
-/* Identidade nova (07/12/2026): o painel creme do canvas, igual aos do alerta e
-   da newsletter (raio 16, o fio de 1px por dentro), na largura do cartão. No
-   computador, o texto à esquerda e o botão de contorno à direita, numa linha;
-   no celular, empilhados com o botão na largura do painel. */
 .ptc {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  margin-top: 12px;
-  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 28px;
+  max-width: 640px;
+  padding: 18px 20px;
   background: var(--nu-cream);
   color: var(--nu-navy);
-  border-radius: var(--nu-r-cartao-p);
-  box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
+  border-radius: var(--nu-r-card);
   font-family: var(--nu-font);
 }
 .ptc__titulo,
@@ -227,44 +224,41 @@ async function enviar() {
 }
 .ptc__titulo {
   color: var(--nu-navy);
-  font-size: var(--nu-fs-md);
-  font-weight: var(--nu-w-medio);
-  letter-spacing: -0.01em;
+  font-size: var(--nu-fs-lg);
+  font-weight: var(--nu-w-forte);
+  letter-spacing: -0.02em;
   line-height: 1.3;
 }
 .ptc__texto,
 .ptc__status {
-  max-width: 640px;
-  color: var(--nu-gray-2);
+  color: var(--nu-gray-3);
   font-size: var(--nu-fs-sm);
-  font-weight: var(--nu-w-texto);
-  line-height: 1.55;
+  font-weight: 500;
+  line-height: 1.5;
 }
 .ptc__status { color: var(--nu-navy); font-weight: var(--nu-w-medio); }
 .ptc__texto--cheio { flex: 1 1 100%; }
-/* o botão de contorno do canvas; o foco no anel cobalto */
 .ptc__btn {
+  align-self: stretch;
   width: 100%;
   min-height: 44px;
-  margin: 8px 0 0;
-  padding: 10px 20px;
+  margin: 0;
+  padding: 12px 20px;
   border: none;
   border-radius: var(--nu-r-pill);
-  background: var(--nu-white);
-  box-shadow: inset 0 0 0 1px var(--nu-botao-contorno);
-  color: var(--nu-ink);
+  background: var(--nu-blue);
+  color: var(--nu-white);
   font-family: inherit;
-  font-size: 14.5px;
-  font-weight: var(--nu-w-medio);
+  font-size: var(--nu-fs-sm);
+  font-weight: var(--nu-w-forte);
   line-height: 1.2;
   cursor: pointer;
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), box-shadow var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
-.ptc__btn:hover { background: var(--nu-row-hover); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno-hover); }
-.ptc__btn:active:not(:disabled) { transform: scale(.98); }
+.ptc__btn:hover { background: var(--nu-blue-hover); }
 .ptc__btn:disabled { opacity: 0.6; cursor: default; }
-.ptc__btn:focus-visible {
-  outline: 3px solid var(--nu-blue);
+.ptc__btn:focus-visible,
+.ptc__input:focus-visible {
+  outline: 2px solid var(--nu-blue);
   outline-offset: 2px;
 }
 .ptc__linha {
@@ -272,12 +266,23 @@ async function enviar() {
   flex-direction: column;
   gap: 8px;
 }
-/* o campo é o .nu-campo da base (a pílula de 48px); aqui só o lugar dele na linha */
-.ptc__input { min-width: 0; }
+.ptc__input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--nu-cream-line);
+  border-radius: var(--nu-r-pill);
+  background: var(--nu-white);
+  color: var(--nu-navy);
+  font-family: inherit;
+  font-size: var(--nu-fs-md);
+  font-weight: 500;
+}
 .ptc__legal {
   color: var(--nu-gray-2);
   font-size: var(--nu-fs-xs);
-  font-weight: var(--nu-w-texto);
+  font-weight: 500;
   line-height: 1.45;
 }
 .ptc__legal a {
@@ -294,12 +299,9 @@ async function enviar() {
   line-height: 1.45;
 }
 @media (min-width: 760px) {
-  /* o texto à esquerda, o botão à direita, no meio da altura */
-  .ptc { grid-template-columns: minmax(0, 1fr) auto; column-gap: 28px; align-items: center; }
-  .ptc > :not(.ptc__btn--acao) { grid-column: 1; }
-  .ptc__btn--acao { grid-column: 2; grid-row: 1 / span 3; width: auto; margin: 0; }
+  .ptc__btn--acao { align-self: flex-start; width: auto; }
   .ptc__linha { flex-direction: row; align-items: center; }
   .ptc__linha .ptc__input { flex: 1 1 auto; }
-  .ptc__linha .ptc__btn { width: auto; margin: 0; }
+  .ptc__linha .ptc__btn { width: auto; align-self: auto; }
 }
 </style>

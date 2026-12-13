@@ -3,9 +3,6 @@
 // R$ 0,00, o aviso por e-mail na véspera e a primeira cobrança. As datas vêm
 // de utils/cobranca.ts, no fuso de São Paulo. O aviso da véspera é só por
 // e-mail: o WhatsApp não manda esse aviso, então a linha não promete.
-// Identidade nova (07/12/2026): a frase inteira do canvas em cada passo
-// ("R$ 0,00. Tudo liberado.", "Primeira cobrança, R$ 19,99."), 14px no dia e
-// 15px na frase; a compacta continua curta.
 // `compacta`: uma linha só, com pontos no meio (para caber sob um botão).
 // `tom`: 'claro' sobre creme ou branco, 'escuro' sobre navy ou azul.
 import { PRECO_MENSAL } from '~/utils/assinatura'
@@ -14,18 +11,11 @@ import { datasDoTeste } from '~/utils/cobranca'
 const props = withDefaults(defineProps<{ tom?: 'claro' | 'escuro'; compacta?: boolean }>(), { tom: 'claro', compacta: false })
 
 const datas = datasDoTeste()
-// o teste libera tudo desde o primeiro dia (o acesso de quem assina), e o aviso da véspera é só por e-mail
-const passos = props.compacta
-  ? [
-      { quando: 'Hoje', oque: 'R$ 0,00' },
-      { quando: datas.avisoTxt, oque: 'aviso por e-mail' },
-      { quando: datas.cobrancaTxt, oque: `${PRECO_MENSAL}/mês` },
-    ]
-  : [
-      { quando: 'Hoje', oque: 'R$ 0,00. Tudo liberado.' },
-      { quando: datas.avisoTxt, oque: 'Aviso por e-mail.' },
-      { quando: datas.cobrancaTxt, oque: `Primeira cobrança, ${PRECO_MENSAL}.` },
-    ]
+const passos = [
+  { quando: 'Hoje', oque: 'R$ 0,00' },
+  { quando: datas.avisoTxt, oque: 'aviso por e-mail' },
+  { quando: datas.cobrancaTxt, oque: `${PRECO_MENSAL}/mês` },
+]
 </script>
 
 <template>
@@ -44,11 +34,11 @@ const passos = props.compacta
 .aco {
   --aco-tinta: var(--nu-ink);
   --aco-sec: var(--nu-gray);
-  --aco-trilho: var(--nu-painel-fio);
+  --aco-trilho: var(--nu-cream-3);
   --aco-ponto: var(--nu-white);
-  --aco-ponto-borda: var(--nu-line);
+  --aco-ponto-borda: var(--nu-sand);
   --aco-ativo: var(--nu-blue);
-  --aco-ativo-halo: var(--nu-tempo-halo);
+  --aco-ativo-halo: var(--nu-blue-tint);
   margin: 0; padding: 0; list-style: none;
   display: flex; flex-direction: column;
   font-family: var(--nu-font); font-variant-numeric: tabular-nums; color: var(--aco-tinta);
@@ -76,7 +66,7 @@ const passos = props.compacta
 .aco__passo--hoje .aco__ponto { border: none; background: var(--aco-ativo); box-shadow: 0 0 0 4px var(--aco-ativo-halo); }
 .aco__texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .aco__quando { font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
-.aco__oque { font-size: 15px; color: var(--aco-sec); line-height: 1.35; }
+.aco__oque { font-size: var(--nu-fs-sm); color: var(--aco-sec); line-height: 1.35; }
 
 /* compacta: "Hoje R$ 0,00 · Quarta, 09/12 aviso por e-mail · Quinta, 10/12 R$ 19,99/mês" */
 .aco--compacta { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 2px; }

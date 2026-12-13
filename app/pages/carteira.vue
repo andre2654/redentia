@@ -20,34 +20,20 @@
 // começou." em cima dela.
 import { voltouDoCheckout } from '~/utils/assinatura'
 import { medirNaVercel } from '~/utils/funilVercel'
-import type { CarteiraPayload } from '~/types/carteira'
 
+// O middleware é síncrono e não chama composable depois de await: foi isso que
+// derrubou a /carteira de quem assina em 500 no SSR ("[nuxt] instance
+// unavailable", #261). O middleware que causava o erro decidia o topo azul da
+// moldura nova e saiu com ela (13/12/2026); a assinatura e a carteira são lidas
+// no setup da página, onde o Nuxt guarda a instância entre os awaits. Se um
+// middleware assíncrono voltar, guarde useNuxtApp() antes do await e rode cada
+// composable com nuxtApp.runWithContext (tests/carteira-middleware.test.ts).
 definePageMeta({
   middleware: [
     (to) => {
       const token = useCookie<string | null>('nu:token')
       if (token.value) return
       return navigateTo(`/login?redirect=${encodeURIComponent(to.fullPath)}`, { replace: true })
-    },
-    // A MOLDURA NOVA (07/12/2026): só a carteira de quem assina abre com o azul
-    // (K1Carteira). O layout lê `azul` do meta da rota ANTES
-    // de a página montar, então a decisão sai aqui: o snapshot da assinatura e a
-    // carteira são buscados na mesma chave do useAsyncData que a página usa
-    // (a página reaproveita, sem pedir de novo). O muro, a carteira vazia e a
-    // espera da volta do checkout seguem sem o azul (e sem conversa: a Carteira não tem o lançador do canto).
-    async (to) => {
-      // a volta do checkout tem a tela de boas-vindas no alto: sem o azul
-      if (voltouDoCheckout(to.query)) return
-      // Depois de um await o Nuxt perde a instância no servidor ("[nuxt]
-      // instance unavailable" e a /carteira de quem assina caía em 500 no SSR).
-      // A instância é guardada antes e cada composable roda dentro dela.
-      const nuxtApp = useNuxtApp()
-      const { assinatura, sessaoMorta } = await nuxtApp.runWithContext(() => useAssinaturaDaPagina())
-      if (sessaoMorta.value || !assinatura.assinante.value) return
-      const carteira = await nuxtApp.runWithContext(() => useCarteira({ immediate: true }))
-      const p = carteira.data.value
-      const temCarteira = !!p && !p.semAssinatura && !p.unauthenticated && p.hero?.state === 'patrimonio' && !!p.agora && !!p.ativos?.length
-      to.meta.azul = temCarteira
     },
   ],
 })
@@ -98,9 +84,7 @@ if (sessaoMorta.value) {
   await navigateTo('/login?redirect=%2Fcarteira', { replace: true })
 }
 
-// quem assina já teve a carteira buscada no middleware (a mesma chave 'carteira'): não pede de novo
-const carteiraNoMiddleware = useNuxtData<CarteiraPayload>('carteira').data.value != null
-const carteira = await useCarteira({ immediate: assinatura.assinante.value && !carteiraNoMiddleware })
+const carteira = await useCarteira({ immediate: assinatura.assinante.value })
 buscarCarteira = () => carteira.execute()
 const payload = computed(() => carteira.data.value)
 

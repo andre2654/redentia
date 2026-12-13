@@ -72,27 +72,16 @@ const { isAuthenticated } = useAuthState()
 // riscos e o fecho mostram o mesmo estado).
 const { following, pending, toggle: acompanhar } = useThesisFollow(() => slug)
 
-// a tese vai anexada à conversa do canto (useChatDaPagina, abaixo)
-const anexoDaTese = computed(() => {
+// "Perguntar à IA": abre o painel do chat com a tese anexada, sem pergunta
+const painel = useChatPainel()
+function perguntar() {
   const t = tese.value
-  return {
-    id: `tese:${slug}`, tipo: 'tese' as const, rotulo: rotuloCurto(`Tese · ${t.title}`),
+  painel.abrir(undefined, [{
+    id: `tese:${slug}`, tipo: 'tese', rotulo: rotuloCurto(`Tese · ${t.title}`),
     texto: [`Tese ${t.title}: ${t.hero.subtitle}`, t.hero.convBadge, t.hero.sinceBadge, t.hero.ativosBadge].filter(Boolean).join('\n'),
     rota: `/tese/${slug}`,
-  }
-})
-// repasse (07/12/2026, n_f_FTeses): a tese abre com o que mudou na última
-// revisão e duas perguntas prontas. O título do estudo mais novo só vai para
-// quem entrou (o diário do visitante é trancado); a data vai para todos.
-const ultimoEstudo = computed(() => {
-  const s = tese.value.diary?.studies[0]
-  if (!s?.dateBadge) return null
-  return { data: s.dateBadge, titulo: isAuthenticated.value ? s.title || null : null }
-})
-const perguntasProntas = ['O que mudou na última revisão desta tese?', 'O que pode dar errado nesta tese?']
-// o lançador da conversa no canto (ChatCanto, 08/12/2026): a tese vai anexada e as perguntas prontas no vazio do painel
-// (segunda passada: elas saíram do topo da página; só moram aqui)
-useChatDaPagina(() => ({ contexto: { rotulo: 'Esta tese', icone: 'teses', chat: anexoDaTese.value }, sugestoes: perguntasProntas }))
+  }])
+}
 
 // os três vereditos (título e corpo separados); no seed do design, que não os
 // traz, saem dos bullets de sempre
@@ -129,11 +118,10 @@ useSectionRail(() => {
   return secoes.length > 1 ? secoes : []
 }, { pageLabel: 'Nesta tese' })
 
-// um convite só (segunda passada): quando o muro "Tese completa" do visitante
-// aparece (a lista de ativos com mais de 2), ele é o azul da tela; o fecho não
-// repete o "Criar conta grátis" e fica só com o aviso
+// um convite só: quando o cartão "Tese completa" do visitante (o da lista de
+// ativos, que aparece com mais de 2 ativos) é a última coisa antes do fecho, o
+// painel azul não repete o pedido logo embaixo
 const totalDeAtivos = computed(() => tese.value.ativos?.length || tese.value.evalSection?.cards.length || 0)
-// o mesmo de antes: o H2 "Acompanhe esta tese." só sai quando a página não tem mais nada depois do muro
 const painelNoFecho = computed(() => isAuthenticated.value || !(totalDeAtivos.value > 2 && !temDiario.value && !temRiscos.value))
 
 const origin = useSiteOrigin()
@@ -174,8 +162,7 @@ usePageSeo({
   <div>
     <TeseTopo
       :hero="tese.hero" :numbers="tese.numbers" :slug="slug" :launch-label="tese.launchLabel ?? null"
-      :following="following" :pending="pending" :ultimo="temDiario ? ultimoEstudo : null"
-      @acompanhar="acompanhar"
+      :following="following" :pending="pending" @acompanhar="acompanhar" @perguntar="perguntar"
     />
 
     <TeseIdeia v-if="temIdeia" :editorial="tese.editorial" :verdicts="verdicts" :trancado="!isAuthenticated" />
@@ -198,6 +185,7 @@ usePageSeo({
     <TeseRiscos
       v-if="temRiscos"
       :risks-html="riscosDoRelatorio" :risco="risco" :monitoring="tese.monitoring ?? null" :trancado="!isAuthenticated"
+      :following="following" :pending="pending" @acompanhar="acompanhar"
     />
 
     <!-- O relatório completo (campo `report`, nullable), recolhido. Só existe
@@ -205,11 +193,12 @@ usePageSeo({
          não recebe o relatório (fica atrás do cadastro). -->
     <TeseReport v-if="temRelatorio" :report="tese.report!" />
 
-    <TeseFecho :following="following" :pending="pending" :visitante="!isAuthenticated" :slug="slug" :painel="painelNoFecho" @acompanhar="acompanhar" />
+    <TeseFecho :following="following" :pending="pending" :visitante="!isAuthenticated" :painel="painelNoFecho" @acompanhar="acompanhar" />
   </div>
 </template>
 
 <style scoped>
-/* repasse (07/12/2026): cada seção traz o respiro de cima (--nu-respiro-secao)
-   e o fecho fecha a página com o de baixo */
+/* duas seções seguidas no creme da página (os ativos ou o relatório, e o
+   fecho): o respiro de baixo da primeira já separa; o fecho não soma o dele */
+.tat + .tfe, .trp + .tfe { padding-top: 0; }
 </style>

@@ -89,7 +89,7 @@ const chip = computed(() => {
 /* o céu cobalto do Q1QuizDepois: o título grande e, embaixo, espaço para o cartão subir */
 .abv {
   position: relative; overflow: hidden;
-  padding: clamp(40px, 5vw, 56px) var(--nu-coluna) clamp(64px, 8vw, 96px);
+  padding: clamp(40px, 5vw, 56px) max(clamp(20px, 5.5vw, 80px), calc((100% - 1240px) / 2)) clamp(64px, 8vw, 96px);
   background: var(--nu-grad-cobalto); color: var(--nu-white);
   animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both;
 }
@@ -100,7 +100,7 @@ const chip = computed(() => {
 .abv__miolo { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .abv__chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px 0 6px; border-radius: var(--nu-r-pill); background: var(--nu-white-14); box-shadow: inset 0 0 0 1px var(--nu-white-20); font-size: 15px; font-weight: var(--nu-w-medio); }
 .abv__check { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--nu-white); color: var(--nu-blue-deep); }
-.abv__titulo { margin: 0; font-size: clamp(40px, 5.6vw, 72px); font-weight: var(--nu-w-display); letter-spacing: -0.04em; line-height: 1.02; text-wrap: balance; animation: abv-entra 800ms var(--nu-ease-saida) backwards; }
+.abv__titulo { margin: 0; font-size: clamp(40px, 5vw, 64px); font-weight: var(--nu-w-display); letter-spacing: -0.04em; line-height: 1.02; text-wrap: balance; animation: abv-entra 800ms var(--nu-ease-saida) backwards; }
 .abv__titulo--brilho {
   background: linear-gradient(100deg, var(--nu-white) 0%, var(--nu-white) 38%, var(--nu-blue-pale) 50%, var(--nu-white) 62%, var(--nu-white) 100%);
   background-size: 250% 100%;
@@ -129,7 +129,7 @@ const chip = computed(() => {
   border: none; cursor: pointer; font-family: inherit;
   background: var(--nu-white); color: var(--nu-ink);
   border-radius: var(--nu-r-pill); min-height: 44px; padding: 0 22px; font-size: 15px; font-weight: var(--nu-w-medio);
-  box-shadow: inset 0 0 0 1px var(--nu-botao-contorno); transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
+  box-shadow: inset 0 0 0 1.5px var(--nu-ink); transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
 .abf__ok:hover { background: var(--nu-row-hover); }
 .abf__ok:active { transform: scale(.98); }

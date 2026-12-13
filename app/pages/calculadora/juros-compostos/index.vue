@@ -13,6 +13,9 @@
 // "Ibovespa ~14% a.a.", "considere 10-13% a.a.", a tabela poupança × Selic de
 // "Selic em 12%", as dicas ("Escolha bons investimentos") e os atalhos de taxa
 // com nome de produto. Os exemplos antigos de 10% a.a. tinham números errados.
+// Visual de antes (13/12/2026): o topo (CalcTopo), o cartão da conta e as faixas
+// (CalcBand e CalcSplit) das outras calculadoras, com o texto, os H2/H3 na mesma
+// ordem, o FAQ e o JSON-LD do #246.
 import {
   anosParaDobrar, anualDeMensal, jcCentavos, jcPct, jcReais, jurosSimples, mensalDeAnual, simularJuros,
 } from '~/utils/juros-compostos'
@@ -101,8 +104,6 @@ const trilha = [
 ]
 const veja = linksVejaTambem({ pagina: 'juros' })
 
-definePageMeta({ azul: true })
-
 // Title (10/12/2026): fica "Calculadora de juros compostos com aporte mensal".
 // Casa as duas consultas visíveis no Search Console ("calculadora de juros
 // compostos" e "… com aporte mensal") e, com " · Aportou", dá 58 de 60. As
@@ -144,204 +145,330 @@ usePageSeo({
 </script>
 
 <template>
-  <div class="jc">
-    <CalcCompoundSection :conta="conta" section-id="juros" :trilha="trilha">
-      <template #h1>Calculadora de juros compostos</template>
-      <template #apoio>Com aporte mensal, taxa ao mês ou ao ano, inflação e tabela ano a ano.</template>
-    </CalcCompoundSection>
+  <div>
+    <!-- ============ Topo e conta na primeira tela ============ -->
+    <CalcTopo desc="Com aporte mensal, taxa ao mês ou ao ano, inflação e tabela ano a ano." :trilha="trilha">
+      Calculadora de juros compostos
+    </CalcTopo>
 
-    <div class="cpa-corpo">
-      <!-- ============ A tabela da conta (no HTML do servidor, com o cenário da página) ============ -->
-      <CalcJurosTabela :conta="conta" />
+    <!-- ============ Calculadora na frase ============ -->
+    <CalcCompoundSection :conta="conta" section-id="juros" />
 
-      <!-- ============ A resposta direta ============ -->
-      <section class="cpa-secao">
-        <h2 class="cpa-h2">O que são juros compostos e como calcular</h2>
-        <div class="jc__prose">
-          <p>Juro composto é o juro que incide sobre o valor aplicado e também sobre os juros já ganhos. A cada mês, o rendimento entra no saldo e passa a render junto.</p>
-        </div>
-        <CalcFormulaCard
-          class="jc__bloco"
-          :terms="[
-            { sym: 'M', desc: 'Montante: o valor no fim do prazo' },
-            { sym: 'C', desc: 'Capital: o valor aplicado no começo' },
-            { sym: 'i', desc: 'Taxa por período, em decimal (1% = 0,01)' },
-            { sym: 't', desc: 'Número de períodos, na mesma unidade da taxa' },
-          ]"
-        >M = C × (1 + i)ᵗ</CalcFormulaCard>
-        <div class="jc__prose jc__bloco">
-          <p>Exemplo: R$ 1.000 a 1% ao mês por 12 meses. M = 1.000 × 1,01¹² = <strong>{{ jcCentavos(ex1.total) }}</strong>. São {{ jcCentavos(ex1.juros) }} de juros, mais do que os R$ 120,00 que 1% ao mês daria em juros simples.</p>
-        </div>
-      </section>
+    <!-- eyebrow + chips + atualizado, no padrão das outras calculadoras -->
+    <CalcMetaStrip
+      label="Calculadora · Juros Compostos"
+      :chips="['100% gratuito', 'Cálculo instantâneo', 'Tabela ano a ano', 'Link compartilhável']"
+      :updated="lastUpdatedText"
+    />
 
-      <section class="cpa-secao">
-        <h2 class="cpa-h2">Juros compostos com aporte mensal</h2>
-        <div class="jc__prose">
-          <p>Quando você guarda um valor todo mês, cada aporte rende a partir do mês seguinte. A fórmula soma o valor inicial e os aportes:</p>
-        </div>
-        <CalcFormulaCard
-          class="jc__bloco"
-          :terms="[
-            { sym: 'P', desc: 'Aporte mensal' },
-            { sym: 'i', desc: 'Taxa mensal (a anual vira a mensal equivalente)' },
-            { sym: 'n', desc: 'Número de meses' },
-          ]"
-        >M = C × (1 + i)ⁿ + P × [((1 + i)ⁿ − 1) / i]</CalcFormulaCard>
-        <div class="jc__prose jc__bloco">
-          <p>Esta calculadora põe o aporte no fim de cada mês, como a fórmula acima. A Calculadora do Cidadão, do Banco Central, considera o depósito no começo do mês; com os mesmos números, o resultado dela sai um pouco maior.</p>
-          <p>Exemplo: R$ 1.000 no começo e R$ 500 por mês, a 1% ao mês, por 12 meses. Você investe {{ jcCentavos(ex2.investido) }} e termina com <strong>{{ jcCentavos(ex2.total) }}</strong>, dos quais {{ jcCentavos(ex2.juros) }} são juros.</p>
-        </div>
-        <h3 class="jc__h3">Quanto rende R$ 500 por mês em juros compostos (5, 10, 20 e 30 anos)</h3>
-        <p class="jc__sub-p">R$ 500 por mês, sem valor inicial, a {{ TAXA_EXEMPLO }}% ao ano. A taxa é um exemplo para mostrar o efeito do prazo, não uma previsão.</p>
-        <CalcTableCard
-          class="jc__tabela"
+    <!-- ============ A tabela da conta (no HTML do servidor, com o cenário da página) ============ -->
+    <CalcJurosTabela :conta="conta" tone="white" />
+
+    <!-- ============ A resposta direta ============ -->
+    <CalcSplit v-revelar tone="cream">
+      <template #title>O que são juros compostos e como calcular</template>
+      <div class="jc__prose">
+        <p>Juro composto é o juro que incide sobre o valor aplicado e também sobre os juros já ganhos. A cada mês, o rendimento entra no saldo e passa a render junto.</p>
+      </div>
+      <CalcFormulaCard
+        class="jc__bloco"
+        tone="white"
+        :terms="[
+          { sym: 'M', desc: 'Montante: o valor no fim do prazo' },
+          { sym: 'C', desc: 'Capital: o valor aplicado no começo' },
+          { sym: 'i', desc: 'Taxa por período, em decimal (1% = 0,01)' },
+          { sym: 't', desc: 'Número de períodos, na mesma unidade da taxa' },
+        ]"
+      >M = C × (1 + i)ᵗ</CalcFormulaCard>
+      <div class="jc__prose jc__bloco">
+        <p>Exemplo: R$ 1.000 a 1% ao mês por 12 meses. M = 1.000 × 1,01¹² = <strong>{{ jcCentavos(ex1.total) }}</strong>. São {{ jcCentavos(ex1.juros) }} de juros, mais do que os R$ 120,00 que 1% ao mês daria em juros simples.</p>
+      </div>
+    </CalcSplit>
+
+    <CalcSplit v-revelar tone="white">
+      <template #title>Juros compostos com aporte mensal</template>
+      <div class="jc__prose">
+        <p>Quando você guarda um valor todo mês, cada aporte rende a partir do mês seguinte. A fórmula soma o valor inicial e os aportes:</p>
+      </div>
+      <CalcFormulaCard
+        class="jc__bloco"
+        :terms="[
+          { sym: 'P', desc: 'Aporte mensal' },
+          { sym: 'i', desc: 'Taxa mensal (a anual vira a mensal equivalente)' },
+          { sym: 'n', desc: 'Número de meses' },
+        ]"
+      >M = C × (1 + i)ⁿ + P × [((1 + i)ⁿ − 1) / i]</CalcFormulaCard>
+      <div class="jc__prose jc__bloco">
+        <p>Esta calculadora põe o aporte no fim de cada mês, como a fórmula acima. A Calculadora do Cidadão, do Banco Central, considera o depósito no começo do mês; com os mesmos números, o resultado dela sai um pouco maior.</p>
+        <p>Exemplo: R$ 1.000 no começo e R$ 500 por mês, a 1% ao mês, por 12 meses. Você investe {{ jcCentavos(ex2.investido) }} e termina com <strong>{{ jcCentavos(ex2.total) }}</strong>, dos quais {{ jcCentavos(ex2.juros) }} são juros.</p>
+      </div>
+    </CalcSplit>
+
+    <CalcBand v-revelar tone="white" title-tag="h3" title="Quanto rende R$ 500 por mês em juros compostos (5, 10, 20 e 30 anos)">
+      <template #dek>
+        <p>R$ 500 por mês, sem valor inicial, a {{ TAXA_EXEMPLO }}% ao ano. A taxa é um exemplo para mostrar o efeito do prazo, não uma previsão.</p>
+      </template>
+      <div class="jc__band-body">
+        <CalcTableCard alinhar-numeros
+          tone="cream"
           :columns="['Prazo', 'Total investido', 'Juros', 'Valor final']"
-          matriz
           :rows="aporteRows"
           :accent-col="3"
           :note="notaAporte"
         />
-        <ul class="nu-grade-cartoes jc__grade">
-          <li><NuCartaoLink to="/calculadora/juros-compostos/500-reais-por-mes" titulo="Quanto rende R$ 500 por mês" texto="A conta em 5, 10, 20 e 30 anos" /></li>
-          <li><NuCartaoLink to="/calculadora/juros-compostos/1000-reais-por-mes" titulo="Quanto rende R$ 1.000 por mês" texto="A conta em 10, 20 e 30 anos" /></li>
-        </ul>
-      </section>
+      </div>
+      <div class="jc__grid-cards">
+        <NuxtLink to="/calculadora/juros-compostos/500-reais-por-mes" class="jc__card-link">
+          <span class="jc__card-link-title">Quanto rende R$ 500 por mês</span>
+          <span class="jc__card-p">A conta em 5, 10, 20 e 30 anos</span>
+        </NuxtLink>
+        <NuxtLink to="/calculadora/juros-compostos/1000-reais-por-mes" class="jc__card-link">
+          <span class="jc__card-link-title">Quanto rende R$ 1.000 por mês</span>
+          <span class="jc__card-p">A conta em 10, 20 e 30 anos</span>
+        </NuxtLink>
+      </div>
+    </CalcBand>
 
-      <section class="cpa-secao">
-        <h2 class="cpa-h2">Taxa ao mês ou ao ano: como converter</h2>
-        <div class="jc__prose">
-          <p>Taxa ao ano não se divide por 12. Como os juros do mês também rendem, 1% ao mês dá {{ jcPct(anualDeMensal(1)) }} ao ano, e não 12%. As duas fórmulas de equivalência:</p>
-        </div>
+    <CalcBand v-revelar tone="cream" title="Taxa ao mês ou ao ano: como converter">
+      <template #dek>
+        <p>Taxa ao ano não se divide por 12. Como os juros do mês também rendem, 1% ao mês dá {{ jcPct(anualDeMensal(1)) }} ao ano, e não 12%. As duas fórmulas de equivalência:</p>
+      </template>
+      <div class="jc__band-body jc__estreito">
         <CalcFormulaCard
-          class="jc__bloco"
+          tone="white"
           :terms="[
             { sym: 'iₘ', desc: 'Taxa ao mês, em decimal' },
             { sym: 'iₐ', desc: 'Taxa ao ano, em decimal' },
           ]"
         >iₘ = (1 + iₐ)^(1/12) − 1  ·  iₐ = (1 + iₘ)¹² − 1</CalcFormulaCard>
         <div class="jc__duas">
-          <CalcTableCard :columns="['Ao mês', 'Equivale ao ano']" :rows="conversaoRows" :accent-col="1" />
-          <CalcTableCard :columns="['Ao ano', 'Equivale ao mês']" :rows="conversaoAnualRows" :accent-col="1" />
+          <CalcTableCard tone="white" :columns="['Ao mês', 'Equivale ao ano']" :rows="conversaoRows" :accent-col="1" />
+          <CalcTableCard tone="white" :columns="['Ao ano', 'Equivale ao mês']" :rows="conversaoAnualRows" :accent-col="1" />
         </div>
-        <p class="jc__sub-p">A calculadora faz a conversão sozinha: escolha "ao mês" ou "ao ano" em Ajustes, logo abaixo da conta.</p>
-      </section>
+        <p class="jc__nota">A calculadora faz a conversão sozinha: escolha "ao mês" ou "ao ano" em Ajustes, logo abaixo da conta.</p>
+      </div>
+    </CalcBand>
 
-      <section class="cpa-secao">
-        <h2 class="cpa-h2">Juros simples × juros compostos</h2>
-        <div class="jc__prose">
-          <p>No juro simples, a taxa incide só sobre o valor aplicado: M = C × (1 + i × t). No composto, incide sobre o saldo, que já inclui os juros. No começo a diferença é pequena; com o tempo, ela cresce. R$ 10.000 a {{ TAXA_EXEMPLO }}% ao ano:</p>
-        </div>
-        <CalcTableCard
-          class="jc__tabela"
+    <CalcBand v-revelar tone="white" title="Juros simples × juros compostos">
+      <template #dek>
+        <p>No juro simples, a taxa incide só sobre o valor aplicado: M = C × (1 + i × t). No composto, incide sobre o saldo, que já inclui os juros. No começo a diferença é pequena; com o tempo, ela cresce. R$ 10.000 a {{ TAXA_EXEMPLO }}% ao ano:</p>
+      </template>
+      <div class="jc__band-body">
+        <CalcTableCard alinhar-numeros
+          tone="cream"
           :columns="['Prazo', 'Juros simples', 'Juros compostos', 'Diferença']"
-          matriz
           :rows="simplesRows"
           :accent-col="2"
           note="Capitalização ao ano, sem aportes."
         />
-      </section>
+      </div>
+    </CalcBand>
 
-      <section class="cpa-secao">
-        <h2 class="cpa-h2">Regra do 72</h2>
-        <div class="jc__prose">
-          <p>Para estimar em quantos anos um valor dobra, divida 72 pela taxa anual. A conta exata é ln 2 ÷ ln(1 + taxa). A regra acerta mais perto de 8% ao ano.</p>
-        </div>
-        <CalcTableCard
-          class="jc__tabela"
+    <CalcBand v-revelar tone="cream" title="Regra do 72">
+      <template #dek>
+        <p>Para estimar em quantos anos um valor dobra, divida 72 pela taxa anual. A conta exata é ln 2 ÷ ln(1 + taxa). A regra acerta mais perto de 8% ao ano.</p>
+      </template>
+      <div class="jc__band-body">
+        <CalcTableCard alinhar-numeros
+          tone="white"
           :columns="['Taxa', 'Regra do 72', 'Conta exata']"
           :rows="regra72Rows"
           :accent-col="2"
         />
-        <ul class="nu-grade-cartoes jc__grade">
-          <li><NuCartaoLink to="/calculadora/juros-compostos/dobrar-dinheiro-regra-72" titulo="Em quantos anos meu dinheiro dobra" texto="A regra do 72 com exemplos" /></li>
-        </ul>
-      </section>
+      </div>
+      <div class="jc__grid-cards">
+        <NuxtLink to="/calculadora/juros-compostos/dobrar-dinheiro-regra-72" class="jc__card-link">
+          <span class="jc__card-link-title">Em quantos anos meu dinheiro dobra</span>
+          <span class="jc__card-p">A regra do 72 com exemplos</span>
+        </NuxtLink>
+      </div>
+    </CalcBand>
 
-      <section class="cpa-secao">
-        <h2 class="cpa-h2">Como escolher a taxa da simulação</h2>
-        <div class="jc__prose">
-          <p>A calculadora não escolhe a taxa: você informa. Em renda fixa, use a taxa que a aplicação oferece. Em aplicação pós-fixada, a taxa futura não é conhecida, então qualquer número é uma hipótese. Em ações e fundos imobiliários não há taxa contratada: o resultado é só uma conta com o número que você escolheu.</p>
-          <p>O resultado é bruto, antes do imposto. No CDB e no Tesouro Direto, o imposto de renda sobre o rendimento vai de 22,5% (até 180 dias) a 15% (depois de 720 dias). LCI e LCA são isentas de imposto de renda para pessoa física hoje. Para comparar as três já com o imposto, use a <NuxtLink to="/calculadora/cdb">calculadora de CDB, LCI e LCA</NuxtLink>.</p>
-          <p>A Selic e o IPCA de hoje estão no site do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a>. Para um objetivo com data, a <NuxtLink to="/calculadora/quanto-investir">calculadora de quanto investir por mês</NuxtLink> faz a conta ao contrário, e a <NuxtLink to="/calculadora/aposentadoria">calculadora de aposentadoria</NuxtLink> mostra quanto juntar até parar.</p>
-        </div>
-      </section>
+    <CalcSplit v-revelar tone="white">
+      <template #title>Como escolher a taxa da simulação</template>
+      <div class="jc__prose">
+        <p>A calculadora não escolhe a taxa: você informa. Em renda fixa, use a taxa que a aplicação oferece. Em aplicação pós-fixada, a taxa futura não é conhecida, então qualquer número é uma hipótese. Em ações e fundos imobiliários não há taxa contratada: o resultado é só uma conta com o número que você escolheu.</p>
+        <p>O resultado é bruto, antes do imposto. No CDB e no Tesouro Direto, o imposto de renda sobre o rendimento vai de 22,5% (até 180 dias) a 15% (depois de 720 dias). LCI e LCA são isentas de imposto de renda para pessoa física hoje. Para comparar as três já com o imposto, use a <NuxtLink to="/calculadora/cdb">calculadora de CDB, LCI e LCA</NuxtLink>.</p>
+        <p>A Selic e o IPCA de hoje estão no site do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a>. Para um objetivo com data, a <NuxtLink to="/calculadora/quanto-investir">calculadora de quanto investir por mês</NuxtLink> faz a conta ao contrário, e a <NuxtLink to="/calculadora/aposentadoria">calculadora de aposentadoria</NuxtLink> mostra quanto juntar até parar.</p>
+      </div>
+    </CalcSplit>
 
-      <CalcFaixaCta
-        compacta
-        class="cpa-convite"
-        titulo="Veja como essa conta se adapta à sua vida."
-        texto="Com a conta grátis da Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade."
-        :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=juros' }"
-        :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
-      />
+    <!-- a seção de CTA logo depois do texto (dono, 21/10/2026) -->
+    <CalcFaixaCta
+      compacta
+      titulo="Veja como essa conta se adapta à sua vida."
+      texto="Com a conta grátis da Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade."
+      :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=juros' }"
+      :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
+    />
 
-      <!-- ============ Cenários populares (as páginas de cenário e os deep-links) ============ -->
-      <section class="cpa-secao">
-        <h2 class="cpa-h2">Cenários populares de juros compostos</h2>
-        <div class="cpa-dek">
-          <p>Clique e a calculadora abre já preenchida. As taxas são exemplos, não previsão.</p>
-        </div>
-        <ul class="nu-grade-cartoes nu-grade-cartoes--p jc__grade">
-          <li v-for="s in popularScenarios" :key="s.label">
-            <NuCartaoLink :to="s.to" :titulo="s.label" :texto="s.sub" tamanho="p" />
-          </li>
-        </ul>
-      </section>
+    <!-- ============ Cenários populares (as páginas de cenário e os deep-links) ============ -->
+    <CalcBand v-revelar tone="cream" title="Cenários populares de juros compostos">
+      <template #dek>
+        <p>Clique e a calculadora abre já preenchida. As taxas são exemplos, não previsão.</p>
+      </template>
+      <div class="jc__scenarios">
+        <NuxtLink v-for="s in popularScenarios" :key="s.label" :to="s.to" class="jc__scenario">
+          <span class="jc__scenario-label">{{ s.label }}</span>
+          <span class="jc__scenario-sub">{{ s.sub }}</span>
+        </NuxtLink>
+      </div>
+    </CalcBand>
 
-      <CalcPerguntas :items="faqItems" :visiveis="7">
-        <template #titulo>Perguntas frequentes sobre juros compostos</template>
-      </CalcPerguntas>
+    <!-- ============ FAQ (o NuFaqAccordion emite o único FAQPage da página) ============ -->
+    <CalcSplit v-revelar tone="white" wide>
+      <template #title>Perguntas frequentes sobre juros compostos</template>
+      <template #left>
+        <CalcPerguntarIa />
+      </template>
+      <NuFaqAccordion :items="faqItems" />
+    </CalcSplit>
 
-      <section class="cpa-secao cpa-secao--perto cpa-fim">
-        <h2 class="cpa-h2">Outras calculadoras</h2>
-        <ul class="nu-grade-cartoes jc__grade">
-          <li><NuCartaoLink to="/calculadora/cdb" titulo="Calculadora de CDB, LCI e LCA" texto="O rendimento com o imposto de renda" tag="h3" /></li>
-          <li><NuCartaoLink to="/calculadora/quanto-investir" titulo="Quanto investir por mês" texto="O aporte para chegar à sua meta" tag="h3" /></li>
-          <li><NuCartaoLink to="/calculadora/aposentadoria" titulo="Calculadora de aposentadoria" texto="Quanto juntar até parar de trabalhar" tag="h3" /></li>
-          <li><NuCartaoLink to="/calculadora/acoes" titulo="Simulador de ações" texto="Ações da B3 com dividendos reinvestidos" tag="h3" /></li>
-        </ul>
-      </section>
+    <CalcBand v-revelar tone="cream" title="Outras calculadoras">
+      <div class="jc__grid-cards">
+        <NuxtLink to="/calculadora/cdb" class="jc__card-link">
+          <h3 class="jc__card-link-title">Calculadora de CDB, LCI e LCA</h3>
+          <p class="jc__card-p">O rendimento com o imposto de renda</p>
+        </NuxtLink>
+        <NuxtLink to="/calculadora/quanto-investir" class="jc__card-link">
+          <h3 class="jc__card-link-title">Quanto investir por mês</h3>
+          <p class="jc__card-p">O aporte para chegar à sua meta</p>
+        </NuxtLink>
+        <NuxtLink to="/calculadora/aposentadoria" class="jc__card-link">
+          <h3 class="jc__card-link-title">Calculadora de aposentadoria</h3>
+          <p class="jc__card-p">Quanto juntar até parar de trabalhar</p>
+        </NuxtLink>
+        <NuxtLink to="/calculadora/acoes" class="jc__card-link">
+          <h3 class="jc__card-link-title">Simulador de ações</h3>
+          <p class="jc__card-p">Ações da B3 com dividendos reinvestidos</p>
+        </NuxtLink>
+      </div>
 
-      <NuVejaTambem :links="veja" class="cpa-fim" />
+      <aside class="jc__eeat">
+        <p class="jc__eeat-title">Como a conta é feita</p>
+        <p class="jc__eeat-p">Juros compostos todo mês, sobre o saldo; o aporte entra no fim de cada mês. Taxa ao ano vira a taxa mensal equivalente, (1 + taxa)^(1/12) − 1. O valor em dinheiro de hoje desconta a inflação informada (padrão de {{ INFLACAO_PADRAO }}% ao ano, a meta do Conselho Monetário Nacional). Valores brutos, antes do imposto. A taxa é a que você informa: é uma simulação, não recomendação de compra ou venda nem promessa de retorno.</p>
+        <p class="jc__eeat-small">Fonte da meta de inflação: <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow" class="jc__link">Banco Central do Brasil</a>.</p>
+      </aside>
+    </CalcBand>
 
-      <CalcFaixaCta
-        class="cpa-final"
-        titulo="Quer acompanhar seus investimentos reais?"
-        texto="Cadastre-se na Aportou e monitore sua carteira com análises em tempo real e IA."
-        :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=juros' }"
-        :secundario="{ label: 'Ver mais guias', to: '/guias' }"
-      />
+    <NuVejaTambem :links="veja" />
 
-      <footer class="cpa-pe">
-        <CalcMetaStrip :updated="lastUpdatedText">
-          <span class="calc-pe-linha calc-pe-linha--forte">Como a conta é feita</span>
-          <span class="calc-pe-linha">Juros compostos todo mês, sobre o saldo; o aporte entra no fim de cada mês. Taxa ao ano vira a taxa mensal equivalente, (1 + taxa)^(1/12) − 1. O valor em dinheiro de hoje desconta a inflação informada (padrão de {{ INFLACAO_PADRAO }}% ao ano, a meta do Conselho Monetário Nacional). Valores brutos, antes do imposto. A taxa é a que você informa: é uma simulação, não recomendação de compra ou venda nem promessa de retorno.</span>
-          <span class="calc-pe-linha">Fonte da meta de inflação: <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central do Brasil</a>.</span>
-        </CalcMetaStrip>
-      </footer>
-    </div>
+    <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
+    <CalcFaixaCta
+      titulo="Quer acompanhar seus investimentos reais?"
+      texto="Cadastre-se na Aportou e monitore sua carteira com análises em tempo real e IA."
+      :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=juros' }"
+      :secundario="{ label: 'Ver mais guias', to: '/guias' }"
+    />
   </div>
 </template>
 
 <style scoped>
-.jc__prose { margin-top: var(--nu-respiro-titulo); max-width: 760px; }
+/* ——— tipografia compartilhada ——— */
+.jc__h4 { margin: 0 0 8px; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
+/* robustez (11/11/2026): título de cartão que não é link fica em carvão (azul é o que se clica ou se mexe) */
+.jc__h4--accent { color: var(--nu-ink); }
+.jc__h4--negative { color: var(--nu-red-text); }
+.jc__small { margin: 14px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
+.jc__link { text-decoration: underline; }
+.jc__link:hover { color: var(--nu-blue-text); }
+
+/* ——— prosa da coluna direita (bandas split do design) ——— */
 .jc__prose p {
   margin: 0 0 16px; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto);
   line-height: 1.7;
 }
 .jc__prose p:last-child { margin-bottom: 0; }
-.jc__prose strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
+.jc__prose strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
+
+/* ——— sub-heading dentro da coluna esquerda do split ——— */
+.jc__sub { margin: clamp(24px, 3vw, 34px) 0 0; color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: -.3px; }
+.jc__sub-p { margin: 10px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.6; max-width: 420px; }
+
+/* ——— corpo de banda centrada (card 1080 do design) ——— */
+.jc__band-body { margin-top: clamp(30px, 4vw, 48px); }
+
+/* ——— cenários populares ——— */
+.jc__scenarios {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px; margin-top: clamp(24px, 3.5vw, 36px);
+}
+.jc__scenario {
+  background: var(--nu-white); box-shadow: var(--nu-shadow-branco); border-radius: var(--nu-r-tile); padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 3px;
+  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
+}
+.jc__scenario:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+.jc__scenario:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
+.jc__scenario:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.jc__scenario-label { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: -.1px; }
+.jc__scenario-sub { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
+
+/* ——— tiles (grid de cards pequenos, mesma família do hub) ——— */
+.jc__tiles {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px; margin-top: clamp(30px, 4vw, 48px);
+  max-width: 1080px; margin-left: auto; margin-right: auto;
+}
+.jc__tiles--two {
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  max-width: none; margin-top: 0;
+}
+.jc__tile { background: var(--nu-cream); border-radius: var(--nu-r-panel); padding: 24px; }
+.cbd--cream .jc__tile { background: var(--nu-white); }
+.jc__card-p { margin: 6px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
+.jc__list { margin: 8px 0 0; padding-left: 18px; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.7; }
+.jc__result-box { background: var(--nu-blue-tint); border-radius: var(--nu-r-input); padding: 14px 16px; margin-top: 14px; }
+.jc__result-box--negative { background: var(--nu-red-tint); }
+.jc__result-main { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
+.jc__result-sub { margin: 4px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
+
+/* ——— exemplos práticos (cards brancos na banda creme) ——— */
+.jc__ex-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: 18px; margin-top: clamp(30px, 4vw, 48px);
+  max-width: 1080px; margin-left: auto; margin-right: auto;
+}
+.jc__ex-title { margin: 0 0 14px; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
+.jc__ex-title--center { text-align: center; margin: clamp(36px, 5vw, 56px) 0 0; }
+.jc__ex-title--center + .jc__ex-grid { margin-top: 20px; }
+.jc__ex-card { background: var(--nu-white); border-radius: var(--nu-r-panel); padding: 26px; }
+.jc__ex-note {
+  margin: 22px auto 0; max-width: 680px; text-align: center;
+  color: var(--nu-gray-2); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.6;
+}
+
+/* ——— cards-link (rankings / outras calculadoras) ——— */
+.jc__grid-cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 16px; margin-top: clamp(30px, 4vw, 48px);
+  max-width: 980px; margin-left: auto; margin-right: auto;
+}
+.jc__card-link {
+  background: var(--nu-white); box-shadow: var(--nu-shadow-branco); border-radius: var(--nu-r-panel); padding: 26px;
+  display: flex; flex-direction: column; gap: 6px;
+  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
+}
+.jc__card-link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+.jc__card-link:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
+.jc__card-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.jc__card-link-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
+
+.jc__eeat {
+  background: var(--nu-white); border-radius: var(--nu-r-card-lg);
+  padding: clamp(24px, 3vw, 36px); margin: clamp(44px, 6vw, 72px) auto 0; max-width: 980px;
+}
+.jc__eeat-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
+.jc__eeat-p { margin: 10px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.65; }
+.jc__eeat-small { margin: 12px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
+
+/* ——— #246 (10/12/2026): fórmulas, a conversão de taxa e as notas, na régua das faixas ——— */
 .jc__prose a { color: var(--nu-blue-text); font-weight: var(--nu-w-medio); text-decoration: underline; text-underline-offset: 3px; }
-.jc__bloco { margin-top: var(--nu-respiro-titulo); }
-.jc__h3 { margin: 40px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
-.jc__sub-p { margin: 8px 0 0; max-width: 720px; color: var(--nu-gray); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.6; }
-.jc__tabela { margin-top: var(--nu-respiro-titulo); }
-.jc__grade { margin-top: var(--nu-respiro-titulo); }
-.jc__duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: var(--nu-respiro-titulo); }
-.jc__duas + .jc__sub-p { margin-top: 16px; }
-.calc-pe-linha { display: block; }
-.calc-pe-linha + .calc-pe-linha { margin-top: 4px; }
-.calc-pe-linha--forte { color: var(--nu-gray-3); font-weight: var(--nu-w-medio); }
+.jc__prose strong { font-variant-numeric: tabular-nums; }
+.jc__bloco { margin-top: 18px; }
+.jc__estreito { max-width: 980px; margin-left: auto; margin-right: auto; }
+.jc__duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.jc__nota { margin: 16px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.6; text-align: center; }
 @media (max-width: 640px) {
   .jc__duas { grid-template-columns: minmax(0, 1fr); }
 }

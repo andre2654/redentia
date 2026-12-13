@@ -1,9 +1,8 @@
 /**
  * O chat da Aportou como painel, aberto de qualquer página (02/11/2026).
  *
- * Contrato entre quem pergunta (a caixa encaixada do Início e da Carteira, o
- * lançador do canto nas outras páginas, a janelinha do ativo, a /busca) e o
- * painel à direita. Quem quer abrir o chat chama `abrir()`; o
+ * Contrato entre a barra de pergunta (fixa no rodapé de toda página), a busca
+ * (/busca) e o painel à direita. Quem quer abrir o chat chama `abrir()`; o
  * painel é o único que lê `pendente` e manda a pergunta ao useNuChat.
  *
  * `contextos` são os pedaços da página que a pessoa anexou clicando neles com
@@ -25,9 +24,6 @@ export interface ContextoDoChat {
   rota?: string
 }
 
-/** Um retângulo na tela (o getBoundingClientRect de quem vira o painel) e o raio dos cantos. */
-export interface OrigemDoPainel { x: number; y: number; w: number; h: number; raio: number }
-
 export interface PerguntaPendente {
   texto: string
   contextos: ContextoDoChat[]
@@ -42,14 +38,8 @@ export function useChatPainel() {
   const contextos = useState<ContextoDoChat[]>('nu:chat-painel:contextos', () => [])
   /** o painel abre já na lista de conversas (o botão de conversa da barra) */
   const conversasPedidas = useState<boolean>('nu:chat-painel:conversas', () => false)
-  /** o texto que o painel põe no campo SEM enviar (preencher); `soSeVazio` não passa por cima do que a pessoa escreveu */
-  const rascunho = useState<{ texto: string; soSeVazio: boolean } | null>('nu:chat-painel:rascunho', () => null)
-  /**
-   * De onde o painel cresce quando abre (08/12/2026): o retângulo da janelinha
-   * do ativo ("Perguntar sobre X"). Sem ele, o painel cresce do lançador do
-   * canto (ChatCanto, que lê e limpa). Só o cliente escreve aqui.
-   */
-  const origem = useState<OrigemDoPainel | null>('nu:chat-painel:origem', () => null)
+  /** o texto que o painel põe no campo SEM enviar (preencher) */
+  const rascunho = useState<string | null>('nu:chat-painel:rascunho', () => null)
 
   /** Abre o painel; com `pergunta`, ela é enviada assim que o painel montar. */
   function abrir(pergunta?: string, extras: ContextoDoChat[] = []) {
@@ -62,14 +52,9 @@ export function useChatPainel() {
     aberto.value = true
   }
 
-  /**
-   * Abre o painel com o texto já no campo, sem enviar: o envio fica com a
-   * pessoa. `soSeVazio`: a pergunta pré-escrita da página (useChatDaPagina) só
-   * entra se o campo estiver vazio.
-   */
-  function preencher(texto: string, soSeVazio = false) {
-    const t = texto.trim()
-    rascunho.value = t ? { texto: t, soSeVazio } : null
+  /** Abre o painel com o texto já no campo, sem enviar: o envio fica com a pessoa. */
+  function preencher(texto: string) {
+    rascunho.value = texto.trim() || null
     aberto.value = true
   }
 
@@ -128,5 +113,5 @@ export function useChatPainel() {
     useCadastroFolha().abrir({ gesto: 'pergunta', pergunta: texto }, () => true, volta, () => abrir(texto, junto))
   }
 
-  return { aberto, pendente, contextos, conversasPedidas, rascunho, origem, abrir, preencher, abrirConversas, perguntar, pedirConta, fechar, anexar, remover, consumirPendente }
+  return { aberto, pendente, contextos, conversasPedidas, rascunho, abrir, preencher, abrirConversas, perguntar, pedirConta, fechar, anexar, remover, consumirPendente }
 }

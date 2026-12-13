@@ -17,15 +17,10 @@
 // ícone), sem pular; os links secundários são NuLinkSeta; a coluna entra em
 // cascata de 60ms e o painel da marca, nos tempos dos tokens.
 import type { PortaLogin } from '~/types/loginPorta'
-import { formatarCelular } from '~/utils/assinatura'
+import { DIAS_GRATIS, PRECO_MENSAL, formatarCelular } from '~/utils/assinatura'
 import LoginCodigo from './LoginCodigo.vue'
 
 const props = defineProps<{ porta: PortaLogin }>()
-const LINKS_DO_PE = [
-  { rotulo: 'Privacidade', to: '/institucional/privacy' },
-  { rotulo: 'Termos de uso', to: '/institucional/terms' },
-  { rotulo: 'Ajuda', to: '/institucional/contact' },
-]
 const p = props.porta
 
 const eyebrow = computed(() => {
@@ -134,7 +129,7 @@ useCampoAVista(bloco)
           <div class="lmi__caixa">
             <p class="lmi__caixa-txt">{{ p.altLabel }}<template v-if="!p.isCad"> Não pede senha nem cartão.</template></p>
             <NuLinkSeta class="lmi__caixa-link" @click="p.toggleMode()">{{ p.altCta }}</NuLinkSeta>
-            <p v-if="p.isCad" class="lmi__plano">A conta é grátis. A carteira e a IA são da assinatura.</p>
+            <p v-if="p.isCad" class="lmi__plano">A conta é grátis. A carteira e a IA são da assinatura: {{ DIAS_GRATIS }} dias grátis, depois {{ PRECO_MENSAL }} por mês.</p>
           </div>
         </template>
 
@@ -165,8 +160,12 @@ useCampoAVista(bloco)
         </template>
       </div>
 
-      <!-- o pé da entrada: o NuPeMeta quieto (a mesma legenda da /assinar e do quiz) -->
-      <NuPeMeta quieto class="lmi__pe" :links="LINKS_DO_PE">{{ MARCA.assinatura }}</NuPeMeta>
+      <p class="lmi__pe">
+        <span>{{ MARCA.assinatura }}</span>
+        <NuxtLink to="/institucional/privacy">Privacidade</NuxtLink>
+        <NuxtLink to="/institucional/terms">Termos de uso</NuxtLink>
+        <NuxtLink to="/institucional/contact">Ajuda</NuxtLink>
+      </p>
     </main>
 
     <!-- o painel da marca: some abaixo de 900px -->
@@ -197,8 +196,7 @@ useCampoAVista(bloco)
   flex: 1 1 480px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column;
   padding: max(24px, env(safe-area-inset-top)) max(clamp(24px, 5vw, 72px), env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(clamp(24px, 5vw, 72px), env(safe-area-inset-left));
 }
-/* a marca na mesma borda esquerda do formulário (a coluna de 440 centrada) */
-.lmi__topo { width: 100%; max-width: 440px; margin: 0 auto; display: flex; align-items: center; min-height: 44px; }
+.lmi__topo { align-self: flex-start; display: flex; align-items: center; min-height: 44px; }
 .lmi__topo :deep(.ntm) { padding-left: 0; margin-left: 0; }
 /* a coluna: 40px da cabeça ao formulário, 24 entre os blocos de baixo */
 .lmi__coluna { width: 100%; max-width: 440px; margin: auto; padding: 40px 0; display: flex; flex-direction: column; gap: 24px; }
@@ -215,13 +213,12 @@ useCampoAVista(bloco)
 .lmi__lead b { color: var(--nu-ink); font-weight: var(--nu-w-medio); overflow-wrap: anywhere; }
 .lmi__lead .lmi__fone { white-space: nowrap; }
 
-/* as marcas: pílula branca de 48px com o fio creme (o botão de contorno da
-   identidade de 07/12/2026), na altura do campo */
+/* as marcas: pílula branca de 56px com a borda carvão de 1,5px (o quadro) */
 .lmi__marcas { display: flex; flex-direction: column; gap: 8px; }
 .lmi__marcas:empty { display: none; }
 .lmi__marcas :deep(.lab__pilula), .lmi__marcas :deep(.lgb__pilula) {
-  min-height: 48px; font-size: 15.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); color: var(--nu-ink);
-  background: var(--nu-white); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno);
+  min-height: 56px; font-size: 16px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); color: var(--nu-ink);
+  background: var(--nu-white); box-shadow: inset 0 0 0 1.5px var(--nu-ink);
 }
 .lmi__marcas :deep(.lab__pilula:hover), .lmi__marcas :deep(.lgb:hover .lgb__pilula) { background: var(--nu-row-hover); }
 .lmi__ou { display: flex; align-items: center; gap: 16px; margin: 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); }
@@ -232,11 +229,10 @@ useCampoAVista(bloco)
 .lmi__rotulos { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 22px; }
 .lmi__rotulo { font-size: 14px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); }
 .lmi__troca { font-size: 14px; }
-/* o campo em pílula de 48px (o .nu-campo da identidade de 07/12/2026): hover
-   escurece a borda; o foco acende o anel de 3px, que aperta de 4 para 1px */
+/* o campo: hover escurece a borda; o foco acende o anel de 3px, que aperta de 4 para 1px */
 .lmi__campo {
-  width: 100%; height: 48px; box-sizing: border-box; padding: 0 20px; border: 1px solid var(--nu-botao-contorno); border-radius: var(--nu-r-pill);
-  background: var(--nu-white); color: var(--nu-ink); font: inherit; font-size: 16px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto);
+  width: 100%; height: 56px; box-sizing: border-box; padding: 0 18px; border: 1.5px solid var(--nu-borda-campo); border-radius: var(--nu-r-input);
+  background: var(--nu-white); color: var(--nu-ink); font: inherit; font-size: 17px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto);
   outline: 3px solid transparent; outline-offset: 4px;
   transition: border-color var(--nu-dur-media) var(--nu-ease-cor), outline-color var(--nu-dur-rapida) var(--nu-ease-cor), outline-offset var(--nu-dur-media) var(--nu-ease-saida);
 }
@@ -258,7 +254,7 @@ useCampoAVista(bloco)
 .lmi__form :deep(.nbs) { margin-top: 8px; }
 
 /* a caixinha de quem ainda não tem conta (ou já tem): a frase e o link embaixo */
-.lmi__caixa { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px 20px 18px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+.lmi__caixa { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px 20px 18px; border-radius: var(--nu-r-tile); background: var(--nu-band); }
 .lmi__caixa-txt { margin: 0; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.5; }
 .lmi__caixa-link { font-size: 15px; }
 .lmi__caixa .lmi__plano { margin: 4px 0 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.5; }
@@ -269,7 +265,13 @@ useCampoAVista(bloco)
 .lmi__espera { color: var(--nu-gray); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
 
 /* o rodapé de endosso: legenda, os links sublinham no hover */
-.lmi__pe { width: 100%; max-width: 440px; margin: 0 auto; }
+.lmi__pe { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); }
+.lmi__pe a {
+  display: inline-flex; align-items: center; min-height: 44px; color: var(--nu-gray);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: transparent;
+  transition: color var(--nu-dur-media) var(--nu-ease-cor), text-decoration-color var(--nu-dur-media) var(--nu-ease-cor);
+}
+.lmi__pe a:hover { color: var(--nu-ink); text-decoration-color: currentColor; }
 
 /* ——— o painel da marca ——— */
 .lmi__painel-lado { flex: 1.1 1 520px; min-width: 0; display: flex; padding: 16px 16px 16px 0; }
@@ -306,7 +308,8 @@ useCampoAVista(bloco)
   .lmi__ou-largo { display: none; }
   .lmi__ou-celular { display: inline; }
   .lmi__coluna { margin: 0 auto; padding: clamp(24px, 6vh, 56px) 0 32px; }
-  .lmi__pe { margin-top: auto; }
+  .lmi__pe { margin-top: auto; justify-content: center; }
+  .lmi__pe span { flex-basis: 100%; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lmi__coluna > *, .lmi__painel, .lmi__corte, .lmi__frase, .lmi__apoio, .lmi__leque img, .lmi__selo { animation: none; }

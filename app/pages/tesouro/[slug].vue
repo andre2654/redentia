@@ -18,7 +18,6 @@
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,80}$/
 
 definePageMeta({
-  azul: true,
   middleware: [
     (to) => {
       const raw = String(to.params.slug ?? '')
@@ -71,6 +70,16 @@ const quantoRendeHref = computed(() => {
   })
   return ok ? `/quanto-rende/tesouro/${slug}` : null
 })
+
+// Títulos atrelados à Selic (Tesouro Selic e Reserva) levam à conta com aporte
+// mensal de /calculadora/selic: "calculadora selic" tem índice 26 no Trends
+// (Brasil, 12 meses, lido em 10/12/2026) e a página nasceu sem link de entrada
+// além de /calculadoras e /calculadora/cdi (#260).
+const ehSelic = computed(() => classeDeTesouro({
+  slug,
+  name: titulo.value.raw.name,
+  indexer: titulo.value.raw.indexer,
+}) === 'selic')
 
 const nfBrl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 const sideCards = computed(() => {
@@ -129,42 +138,26 @@ usePageSeo({
   ],
 })
 
-// Segunda passada (08/12/2026): o "Perguntar à IA" saiu (a conversa mora no
-// lançador do canto, identidade-nova §7c); as perguntas prontas vão para o painel.
-useChatDaPagina(() => ({ sugestoes: titulo.value.faq.slice(0, 3).map((f) => f.q) }))
-
-// Títulos atrelados à Selic (Tesouro Selic e Reserva) levam à conta com aporte
-// mensal de /calculadora/selic: "calculadora selic" tem índice 26 no Trends
-// (Brasil, 12 meses, lido em 10/12/2026) e a página nasceu sem link de entrada
-// além de /calculadoras e /calculadora/cdi.
-const ehSelic = computed(() => classeDeTesouro({
-  slug,
-  name: titulo.value.raw.name,
-  indexer: titulo.value.raw.indexer,
-}) === 'selic')
-
-const continuar = computed(() => [
-  ...(ehSelic.value ? [{ titulo: 'Calculadora da Selic com aporte mensal', texto: 'Quanto rende o Tesouro Selic com valor inicial, aporte por mês, IR e custódia.', to: '/calculadora/selic' }] : []),
-  { titulo: 'Ranking do Tesouro Direto', texto: 'Compare este título com os demais, ordenados pela maior taxa de hoje.', to: '/ranking/tesouro-direto' },
-  ...(quantoRendeHref.value ? [{ titulo: 'Quanto rende um valor neste título', texto: 'A taxa de hoje aplicada a um valor, com o bruto e o IR quando a conta fecha.', to: quantoRendeHref.value }] : []),
-  { titulo: 'Simular na calculadora de juros compostos', texto: 'Abre a simulação já preenchida com uma taxa nominal estimada pra este título.', to: titulo.value.calcHref },
-])
+// "Perguntar à IA" abre o painel do chat aqui mesmo (11/11/2026): a pergunta
+// mora no painel desde 02/11, e a /busca não é mais onde se conversa.
+const painel = useChatPainel()
 </script>
 
 <template>
-  <div class="tsd" :class="{ 'nu-fim-do-corpo': isAuthenticated }">
-    <!-- ============ O topo azul: a migalha, o H1 (o nome do título) e a taxa como o número ============ -->
-    <TesouroHero :hero="titulo.hero" />
-
-    <!-- ============ Os preços de hoje (compra e venda) ============ -->
-    <section class="tsd__bloco nu-secao--primeira tsd__precos">
-      <TesouroSideCards :cards="sideCards" />
+  <div>
+    <!-- ============ Topo em duas colunas: o título e a taxa-herói à esquerda,
+         Compra e Venda no cartão carvão à direita ============ -->
+    <section class="tsd__topo">
+      <div class="tsd__topo-grade">
+        <TesouroHero :hero="titulo.hero" />
+        <TesouroSideCards :cards="sideCards" />
+      </div>
       <p v-if="slug.startsWith('tesouro-reserva')" class="tsd__guia">
         <NuxtLink to="/tesouro/tesouro-reserva">Como funciona o Tesouro Reserva</NuxtLink>
       </p>
     </section>
 
-    <!-- ============ Histórico (preço↔taxa + períodos) ============ -->
+    <!-- ============ Histórico (navy, toggle preço↔taxa + ranges) ============ -->
     <TesouroChartSection
       :name="shortName"
       :points="chartPoints"
@@ -179,30 +172,53 @@ const continuar = computed(() => [
     />
 
     <!-- ============ Leituras determinísticas (regras, zero LLM) ============ -->
-    <section class="tsd__bloco nu-secao--bloco" aria-labelledby="tsd-leitura">
-      <div class="nu-secao__cabeca">
-        <div>
-          <p class="nu-secao__rotulo">Leitura do título</p>
-          <h2 id="tsd-leitura" class="nu-secao__titulo">Como ler este título</h2>
-        </div>
-      </div>
-      <div class="tsd__readings">
-        <article v-for="r in titulo.readings" :key="r.title" class="nu-cartao-b tsd__reading">
+    <CalcBand tone="cream" kicker="Leitura do título" title="Como ler este título">
+      <div v-revelar="{ alvo: 'filhos', passo: 60 }" class="tsd__readings">
+        <article v-for="r in titulo.readings" :key="r.title" class="tsd__reading">
           <h3 class="tsd__reading-title">{{ r.title }}</h3>
           <p class="tsd__reading-body">{{ r.body }}</p>
         </article>
       </div>
-    </section>
+    </CalcBand>
 
     <!-- ============ Ferramentas relacionadas ============ -->
-    <NuVejaTambem forma="grade" titulo="Continue a análise" nivel="h2" tag="h3" :itens="continuar" />
+    <CalcBand tone="white" title="Continue a análise">
+      <div v-revelar="{ alvo: 'filhos', passo: 60 }" class="tsd__grid-cards">
+        <NuxtLink v-if="ehSelic" to="/calculadora/selic" class="tsd__card-link">
+          <h3 class="tsd__card-link-title">Calculadora da Selic com aporte mensal</h3>
+          <p class="tsd__card-link-desc">Quanto rende o Tesouro Selic com valor inicial, aporte por mês, IR e custódia.</p>
+          <span class="tsd__card-link-ir">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg></span>
+        </NuxtLink>
+        <NuxtLink to="/ranking/tesouro-direto" class="tsd__card-link">
+          <h3 class="tsd__card-link-title">Ranking do Tesouro Direto</h3>
+          <p class="tsd__card-link-desc">Compare este título com os demais, ordenados pela maior taxa de hoje.</p>
+          <span class="tsd__card-link-ir">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg></span>
+        </NuxtLink>
+        <NuxtLink v-if="quantoRendeHref" :to="quantoRendeHref" class="tsd__card-link">
+          <h3 class="tsd__card-link-title">Quanto rende um valor neste título</h3>
+          <p class="tsd__card-link-desc">A taxa de hoje aplicada a um valor, com o bruto e o IR quando a conta fecha.</p>
+          <span class="tsd__card-link-ir">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg></span>
+        </NuxtLink>
+        <NuxtLink :to="titulo.calcHref" class="tsd__card-link">
+          <h3 class="tsd__card-link-title">Simular na calculadora de juros compostos</h3>
+          <p class="tsd__card-link-desc">Abre a simulação já preenchida com uma taxa nominal estimada pra este título.</p>
+          <span class="tsd__card-link-ir">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5" /></svg></span>
+        </NuxtLink>
+      </div>
+    </CalcBand>
 
-    <!-- ============ FAQ (FAQPage JSON-LD via NuSecaoFaq, fonte única) ============ -->
-    <NuSecaoFaq :titulo="`Perguntas frequentes sobre o ${shortName}`" :itens="titulo.faq" regua class="nu-secao--bloco" />
+    <!-- ============ FAQ (FAQPage JSON-LD via NuFaqAccordion) ============ -->
+    <CalcSplit tone="cream" wide>
+      <template #title>Perguntas frequentes sobre o {{ shortName }}</template>
+      <template #left>
+        <NuBotaoSeta variante="azul" tamanho="m" class="tsd__pill" @click="painel.abrir()">Perguntar à IA</NuBotaoSeta>
+      </template>
+      <NuFaqAccordion :items="titulo.faq" surface="white" />
+    </CalcSplit>
 
-    <!-- ============ Fecho (só deslogado): o cartão branco com o botão azul (MercadoFecho) ============ -->
+    <!-- ============ Fecho (só deslogado): o painel azul da marca, com o corte de fundo ============ -->
     <MercadoFecho
-      v-if="!isAuthenticated" eyebrow="Sua carteira" fundo="pagina"
+      v-if="!isAuthenticated" eyebrow="Sua carteira" fundo="faixa"
       :primary="{ label: 'Criar conta grátis', gesto: 'resumo', comConta: '/assinar?quiz=1&de=tesouro-titulo' }"
       :secondary="{ label: 'Ver todos os títulos', to: '/tesouro' }"
     >
@@ -213,18 +229,62 @@ const continuar = computed(() => [
 </template>
 
 <style scoped>
-/* Segunda passada (08/12/2026): o topo é o azul (TesouroHero); depois dele os
-   preços de hoje a um respiro de topo, e cada bloco a um respiro de bloco
-   (identidade-nova §11.13), todos na régua da coluna. As leituras são o cartão
-   branco de 24; "Continue a análise" é o NuVejaTambem em grade; o FAQ é o
-   NuSecaoFaq na largura da coluna (o "Perguntar à IA" saiu). */
-.tsd__bloco { padding-inline: var(--nu-coluna); }
-.tsd__guia { margin: 20px 0 0; font-size: 15px; font-weight: var(--nu-w-medio); }
-.tsd__guia a { color: var(--nu-blue-text); text-decoration: underline; text-underline-offset: 3px; }
-.tsd__readings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.tsd__reading { padding: 24px; }
-.tsd__reading-title { margin: 0 0 8px; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
-.tsd__reading-body { margin: 0; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; }
-@media (max-width: 1023px) { .tsd__readings { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 640px) { .tsd__reading { padding: 20px; } }
+/* ——— o topo em duas colunas (2ª rodada da Aportou): como o topo do /asset ——— */
+/* Robustez (11/11/2026): a margem é a da coluna (--nu-coluna), os espaços no
+   ritmo de 8 e o movimento e a cor por token. As leituras deixam a caixa: fio,
+   não caixa (cada uma é uma coluna sob o fio carvão, reto); os cartões de
+   "Continue a análise" sobem 2px e afundam ao apertar. */
+.tsd__topo {
+  background: var(--nu-page);
+  padding: clamp(40px, 4.4vw, 64px) var(--nu-coluna) clamp(48px, 5vw, 72px);
+}
+.tsd__topo-grade { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: clamp(32px, 3.4vw, 40px); }
+.tsd__guia { margin: 28px 0 0; max-width: 100%; font-size: 16px; font-weight: var(--nu-w-forte); overflow-wrap: anywhere; }
+.tsd__guia a { color: var(--nu-blue-text); text-decoration: underline; text-underline-offset: 0.15em; }
+@media (min-width: 1080px) {
+  .tsd__topo-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(40px, 4.4vw, 72px); align-items: center; }
+}
+
+/* ——— leituras: colunas sob o fio carvão (reto: o fio não acompanha o raio de um cartão) ——— */
+.tsd__readings {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 32px clamp(24px, 3vw, 40px); margin-top: clamp(32px, 4vw, 48px);
+  max-width: 1080px; margin-left: auto; margin-right: auto;
+}
+.tsd__reading { padding-top: 20px; border-top: 2px solid var(--nu-ink); }
+.tsd__reading-title { margin: 0 0 8px; color: var(--nu-ink); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); }
+.tsd__reading-body { margin: 0; color: var(--nu-gray-3); font-size: 15.5px; font-weight: var(--nu-w-texto); line-height: 1.55; }
+
+/* ——— ferramentas relacionadas: o cartão inteiro é o clique ——— */
+.tsd__grid-cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 16px; margin-top: clamp(32px, 4vw, 48px);
+  max-width: 980px; margin-left: auto; margin-right: auto;
+}
+.tsd__card-link {
+  background: var(--nu-card); border-radius: var(--nu-r-panel); padding: 24px 24px 20px; box-shadow: var(--nu-shadow-quente);
+  display: flex; flex-direction: column; gap: 8px; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
+}
+.tsd__card-link:active { transform: scale(.995); transition-duration: var(--nu-dur-rapida); }
+.tsd__card-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.tsd__card-link-title { margin: 0; color: var(--nu-ink); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); transition: color var(--nu-dur-rapida) var(--nu-ease-cor); }
+.tsd__card-link-desc { margin: 0; color: var(--nu-gray-3); font-size: 14.5px; font-weight: var(--nu-w-texto); line-height: 1.5; }
+/* o "Abrir →" fala como o NuLinkSeta (o cartão já é o link) */
+.tsd__card-link-ir {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 8px;
+  color: var(--nu-blue-text); font-size: 14.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto);
+}
+.tsd__card-link-ir svg { width: 16px; height: 16px; flex: none; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
+@media (hover: hover) {
+  .tsd__card-link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+  .tsd__card-link:hover .tsd__card-link-title { color: var(--nu-blue-text); }
+  .tsd__card-link:hover .tsd__card-link-ir svg { transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tsd__card-link:hover, .tsd__card-link:active, .tsd__card-link:hover .tsd__card-link-ir svg { transform: none; }
+}
+
+/* ——— a pílula da IA no FAQ ——— */
+.tsd__pill { margin-top: 32px; }
 </style>
