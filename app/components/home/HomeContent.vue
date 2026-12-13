@@ -78,7 +78,9 @@ const mostrarComoFunciona = computed(() =>
 
     <!-- os 2.000 cenários (10/12/2026, #257): a chamada da assinatura depois da bolsa e dos
          rankings, antes das ferramentas abertas -->
-    <AssinaturaCenarios de="inicio-cenarios" class="hct__cenarios" />
+    <div class="hct__cenarios">
+      <AssinaturaCenarios de="inicio-cenarios" />
+    </div>
 
     <HomeMais />
 
