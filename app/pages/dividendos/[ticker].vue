@@ -33,7 +33,6 @@
 const TICKER_RE = /^[A-Z][A-Z0-9]{3}\d{1,2}$/
 
 definePageMeta({
-  azul: true,
   middleware: [
     (to) => {
       const raw = String(to.params.ticker ?? '')
@@ -96,19 +95,6 @@ const renamedFrom = data.value ? await useRenamedFrom(ticker) : computed(() => n
 // Alternância de bandas: o histórico vem depois do resumo (branco) quando ele
 // existe; sem resumo, o histórico encosta no hero (creme) e inverte o ciclo.
 // Próximos pagamentos entra sempre. Outras empresas do setor só com segmento.
-// o histórico pagamento a pagamento: 12 à mostra, o resto num toque (todas no HTML)
-const HISTORICO_VISIVEL = 12
-/** o histórico (Data com · Data de pagamento · Tipo · Valor): no celular é linha de lista,
- *  a data com à esquerda com o tipo embaixo, o valor à direita com o pagamento embaixo */
-function colunasDoHistorico(cols: string[]) {
-  const n = cols.length
-  return cols.map((c, j) => {
-    if (n === 4 && j === 1) return { rotulo: c, celular: 3, rotuloCel: 'pago em' }
-    if (n === 4 && j === 2) return { rotulo: c, celular: 0 }
-    return { rotulo: c, num: j === n - 1 }
-  })
-}
-const historicoAberto = ref(false)
 const histTone = computed<'cream' | 'white'>(() => (div.value?.resumo ? 'cream' : 'white'))
 const flip = (t: 'cream' | 'white'): 'cream' | 'white' => (t === 'cream' ? 'white' : 'cream')
 const proximosTone = computed<'cream' | 'white'>(() => flip(histTone.value))
@@ -159,58 +145,33 @@ if (data.value) {
 // "Perguntar à IA" abre o painel do chat aqui mesmo (11/11/2026): a pergunta
 // mora no painel desde 02/11, e a /busca não é mais onde se conversa.
 const painel = useChatPainel()
-const { perfil } = useMoldura()
-// a conversa mora no lançador do canto (ChatCanto): o papel vai junto pela rota (tickerDaRota)
-// um valor de "número" que é frase (a data ex "Pregão seguinte à data com"): sai em 15px cinza, não no 22 do número
-const ehTexto = (v: string) => !/\d/.test(v) && v.trim().split(/\s+/).length > 2
-// as fontes de cada bloco num pé só, sem repetir (segunda passada, 08/12/2026)
-const fontesDoPe = computed(() => {
-  if (!div.value) return []
-  const todas = [div.value.proximo?.fonte, div.value.proximos.fonte, ...div.value.blocos.map((b) => b.fonte), div.value.notaCvm]
-  return [...new Set(todas.filter((f): f is string => !!f && !!f.trim()))]
-})
-useChatDaPagina(() => ({
-  sugestoes: [`Quando ${ticker} paga o próximo provento?`, `Quanto ${ticker} pagou nos últimos 12 meses?`, 'O que é a data com?'],
-}))
+
+// a data do último pregão lido, visível (#253): é a mesma do dateModified do JSON-LD
+const atualizadoEm = computed(() => div.value?.dataDate ? div.value.dataDate.split('-').reverse().join('/') : null)
 </script>
 
 <template>
   <div v-if="data">
-    <!-- ============ D1Dividendos (07/12/2026): o topo azul da moldura nova.
-         A trilha e os botões na linha de cima; o H1 pequeno (o texto de
-         sempre); o dividend yield como o número grande e os outros números
-         numa fileira (DividendosStats, variante azul); ao lado, a resposta
-         direta e a estrela "Seguir". A conversa mora no lançador do canto. ============ -->
-    <NuAzul :rotulo="`Dividendos de ${ticker}`" :encaixe="false" topo-no-celular>
-      <template #linha-topo>
-        <NuMigalha sobre="azul" :crumbs="trilha" />
-      </template>
-      <template v-if="perfil === 'visitante'" #acoes>
-        <NuxtLink to="/login" class="naz-botao">Entrar</NuxtLink>
-        <NuxtLink to="/assinar?quiz=1&de=topo" class="naz-botao naz-botao--branco">Criar conta grátis</NuxtLink>
-      </template>
-
-      <div class="dvt__cabeca">
-        <h1 class="dvt__h1 nu-t4-in">Dividendos de {{ ticker }}.</h1>
-        <p class="dvt__empresa nu-t4-in">{{ div.hero.companyLine }}</p>
-      </div>
-      <div class="dvt__azul-grade" :class="{ 'dvt__azul-grade--so': !div.hero.stats.length }">
-        <!-- o texto vem antes no código (ordem de leitura: a resposta e o Seguir),
-             e o CSS põe os números à esquerda, como o número do quadro -->
-        <div class="dvt__lado nu-t4-in" style="animation-delay: .45s">
+    <!-- ============ Topo em duas colunas: o papel e a resposta direta à esquerda;
+         DY 12M, proventos, cotação e próximo pagamento no cartão carvão à direita ============ -->
+    <section class="dvt__topo" :class="{ 'dvt__topo--so': !div.hero.stats.length }">
+      <div class="dvt__topo-grade">
+        <div class="dvt__topo-texto">
+          <NuTrilha :crumbs="trilha" class="dvt__trilha" />
+          <NuEyebrow como="p">{{ div.hero.companyLine }}</NuEyebrow>
+          <h1 class="dvt__h1">Dividendos de {{ ticker }}.</h1>
           <p class="dvt__lead">{{ div.hero.sub }}</p>
+          <p v-if="div.dataDate" class="dvt__atualizado">Atualizado em <time :datetime="div.dataDate">{{ atualizadoEm }}</time>, com o último pregão lido.</p>
           <p v-if="renamedFrom" class="dvt__renamed">{{ renamedFrom }} agora negocia como {{ ticker }}.</p>
           <!-- Seguir: estrela + retorno curto (client-only; SSR sempre "Seguir") -->
           <div class="dvt__follow">
-            <SeguirAtivo :ticker="ticker" :path="`/dividendos/${ticker}`" sobre="azul" />
+            <SeguirAtivo :ticker="ticker" :path="`/dividendos/${ticker}`" />
           </div>
         </div>
-        <DividendosStats v-if="div.hero.stats.length" :items="div.hero.stats" class="dvt__numeros" />
+        <DividendosStats v-if="div.hero.stats.length" :items="div.hero.stats" />
       </div>
-    </NuAzul>
-    <!-- Depois dos números do topo e antes do resumo, do FAQ,
-         de "Continue a análise" e de "Veja também". O "Seguir" fica no topo. -->
-    <section class="dvt__topo">
+      <!-- Depois do cartão de números do topo e antes do resumo, do FAQ,
+           de "Continue a análise" e de "Veja também". O "Seguir" fica no hero. -->
       <CtaConectarCarteira
         class="dvt__conectar"
         titulo="Veja esses proventos na sua carteira"
@@ -239,14 +200,14 @@ useChatDaPagina(() => ({
       </template>
       <div v-if="div.proximo" v-revelar class="dvt__next">
         <h3 class="dvt__next-title">Próximo pagamento</h3>
-        <div class="dvt__next-grid" :style="{ '--dvt-n': Math.min(4, 3 + div.proximo.linhas.length) }">
+        <div class="dvt__next-grid" :class="{ 'dvt__next-grid--white': histTone === 'cream' }">
           <div class="dvt__next-card">
             <span class="dvt__next-label">Data com</span>
             <span class="dvt__next-value">{{ div.proximo.com }}</span>
           </div>
           <div class="dvt__next-card">
             <span class="dvt__next-label">Data ex</span>
-            <span class="dvt__next-value" :class="{ 'dvt__next-value--texto': ehTexto(div.proximo.ex) }">{{ div.proximo.ex }}</span>
+            <span class="dvt__next-value">{{ div.proximo.ex }}</span>
           </div>
           <div class="dvt__next-card">
             <span class="dvt__next-label">Data de pagamento</span>
@@ -261,29 +222,23 @@ useChatDaPagina(() => ({
             <span class="dvt__next-value">{{ linha.valor }}</span>
           </div>
         </div>
+        <p class="dvt__fonte">{{ div.proximo.fonte }}</p>
       </div>
       <div v-revelar class="dvt__band-body">
-        <NuTabelaCartao
+        <CalcTableCard
           v-if="div.history"
-          :id="`${ticker}-historico`"
-          class="dvt__historico" :visiveis="HISTORICO_VISIVEL" :aberta="historicoAberto" :mais="false"
-          :colunas="colunasDoHistorico(div.history.columns)"
-          :numeros="false"
-          :linhas="div.history.rows"
-          :nota="div.history.note"
+          :columns="div.history.columns"
+          :rows="div.history.rows"
+          :accent-col="3"
+          :note="div.history.note"
+          :tone="histTone === 'cream' ? 'white' : 'cream'"
+          cards-mobile
         />
-        <!-- o histórico inteiro sai no HTML (todas as linhas); a tela mostra
-             os 12 mais recentes e abre o resto num toque, como a tabela calma -->
-        <button
-          v-if="div.history && div.history.rows.length > HISTORICO_VISIVEL" type="button" class="nu-secao__mais dvt__ver-todos"
-          :aria-expanded="historicoAberto" :aria-controls="`${ticker}-historico`" @click="historicoAberto = !historicoAberto"
-        >
-          {{ historicoAberto ? `Ver só os ${HISTORICO_VISIVEL} mais recentes` : `Ver os ${div.history.rows.length} pagamentos` }}
-        </button>
         <div v-else class="dvt__notice" :class="{ 'dvt__notice--cream': histTone === 'white' }">
           {{ div.historyNotice }}
         </div>
       </div>
+      <p v-if="!div.blocos.length" class="dvt__cvm">{{ div.notaCvm }}</p>
     </CalcBand>
 
     <!-- Avisos com data com ou pagamento futuro. Sem linha futura, a frase
@@ -295,15 +250,42 @@ useChatDaPagina(() => ({
         <p v-else>Avisos já registrados, com data com ou pagamento posterior à consulta.</p>
       </template>
       <div v-if="div.proximos.itens.length" class="dvt__avisos">
-        <NuTabelaCartao
-          :colunas="['Tipo', { rotulo: 'Valor', num: true }, { rotulo: 'Data com', celular: 0, rotuloCel: 'com' }, { rotulo: 'Pagamento', celular: 1, rotuloCel: 'paga em' }]"
-          :linhas="div.proximos.itens.map((item) => [item.tipo, item.valor, item.dataCom, item.pagamento])"
-          :numeros="false"
-          rotulo-tabela="Próximos pagamentos"
-        />
+        <ul class="dvt__aviso-cards">
+          <li v-for="(item, i) in div.proximos.itens" :key="`avc-${i}`" class="dvt__aviso-card" :class="{ 'dvt__aviso-card--white': proximosTone === 'cream' }">
+            <div class="dvt__aviso-top">
+              <span class="dvt__aviso-tipo">{{ item.tipo }}</span>
+              <span class="dvt__aviso-valor">{{ item.valor }}</span>
+            </div>
+            <dl class="dvt__aviso-dl">
+              <div><dt>Data com</dt><dd>{{ item.dataCom }}</dd></div>
+              <div><dt>Pagamento</dt><dd>{{ item.pagamento }}</dd></div>
+            </dl>
+          </li>
+        </ul>
+        <div class="dvt__aviso-tabela" :class="{ 'dvt__aviso-tabela--white': proximosTone === 'cream' }">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Tipo</th>
+                <th scope="col">Valor</th>
+                <th scope="col">Data com</th>
+                <th scope="col">Pagamento</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(item, i) in div.proximos.itens" :key="`avt-${i}`">
+                <td>{{ item.tipo }}</td>
+                <td class="dvt__num">{{ item.valor }}</td>
+                <td class="dvt__num">{{ item.dataCom }}</td>
+                <td class="dvt__num">{{ item.pagamento }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
+      <p class="dvt__fonte dvt__miolo">{{ div.proximos.fonte }}</p>
       <p class="dvt__agenda dvt__miolo">
-        <NuxtLink to="/dividendos/agenda" class="nu-secao__mais">Agenda de dividendos</NuxtLink>
+        <NuxtLink to="/dividendos/agenda">Agenda de dividendos</NuxtLink>
       </p>
     </CalcBand>
 
@@ -313,13 +295,11 @@ useChatDaPagina(() => ({
       </template>
       <ul v-if="div.pares.itens.length" class="dvt__pares">
         <li v-for="par in div.pares.itens" :key="par.ticker">
-          <NuLinhaLink :to="par.href" :rotulo="par.ticker">
-            <template #icone><NuAssetLogo :ticker="par.ticker" :letter="par.ticker.charAt(0)" tile-bg="var(--nu-tile-blue-bg)" tile-fg="var(--nu-blue-deep)" :size="28" :radius="8" decorativo /></template>
-          </NuLinhaLink>
+          <NuxtLink :to="par.href" class="dvt__par" :class="{ 'dvt__par--white': paresTone === 'cream' }">{{ par.ticker }}</NuxtLink>
         </li>
       </ul>
       <p v-if="hrefSegmento" class="dvt__agenda dvt__miolo">
-        <NuxtLink :to="hrefSegmento" class="nu-secao__mais">Lista do segmento</NuxtLink>
+        <NuxtLink :to="hrefSegmento">Lista do segmento</NuxtLink>
       </p>
     </CalcBand>
 
@@ -332,30 +312,22 @@ useChatDaPagina(() => ({
     >
       <article v-for="b in div.blocos" :key="b.id" v-revelar class="dvt__bloco">
         <h2 :id="`bloco-${b.id}`" class="dvt__bloco-h2">{{ b.h2 }}</h2>
-        <!-- até 5 números: o cartão de números (colunas = total, sem casa vazia); mais que isso, a lista é uma tabela -->
         <div
-          v-if="b.linhas.length && b.linhas.length <= 5"
+          v-if="b.linhas.length"
           class="dvt__next-grid"
-          :style="{ '--dvt-n': b.linhas.length }"
+          :class="{ 'dvt__next-grid--white': blocosTone === 'cream' }"
         >
           <div v-for="(linha, i) in b.linhas" :key="`${b.id}-${i}`" class="dvt__next-card">
             <span class="dvt__next-label">{{ linha.rotulo }}</span>
-            <span class="dvt__next-value" :class="{ 'dvt__next-value--texto': ehTexto(linha.valor) }">{{ linha.valor }}</span>
+            <span class="dvt__next-value">{{ linha.valor }}</span>
           </div>
         </div>
-        <NuTabelaCartao
-          v-else-if="b.linhas.length"
-          :colunas="['Provento', { rotulo: 'Valor', num: true }]"
-          :numeros="false"
-          :linhas="b.linhas.map((l) => [l.rotulo, l.valor])"
-          :presa="false"
-          :rotulo-tabela="b.h2"
-          class="dvt__bloco-tabela"
-        />
         <div class="dvt__prose">
           <p v-for="(p, i) in b.paragrafos" :key="`${b.id}-p-${i}`">{{ p }}</p>
         </div>
+        <p class="dvt__fonte">{{ b.fonte }}</p>
       </article>
+      <p class="dvt__cvm">{{ div.notaCvm }}</p>
     </section>
 
     <!-- ============ Seções educacionais (adaptadas por tipo, dados reais) ============ -->
@@ -369,138 +341,277 @@ useChatDaPagina(() => ({
     <!-- ============ FAQ (FAQPage JSON-LD emitido pelo accordion) ============ -->
     <CalcSplit :tone="faqTone" wide>
       <template #title>Dúvidas sobre os {{ div.isFii ? 'rendimentos' : 'dividendos' }} de {{ ticker }}.</template>
+      <template #left>
+        <NuBotaoSeta variante="carvao" tamanho="m" class="dvt__pill" @click="painel.abrir()">Perguntar à IA</NuBotaoSeta>
+      </template>
       <NuFaqAccordion :items="div.faq" :surface="faqTone === 'cream' ? 'white' : undefined" />
     </CalcSplit>
 
     <!-- ============ Cross-links: simulador + calculadora (deep-links), ranking, /asset ============ -->
     <CalcBand :tone="crossTone" title="Continue a análise.">
-      <ul class="nu-grade-cartoes dvt__grid-cards">
+      <div v-revelar="{ alvo: 'filhos' }" class="dvt__grid-cards">
         <!-- Âncora "Simulador de dividendos" pra DONA do cluster, a
              /calculadora/acoes (bloco DONO DO CLUSTER em
              pages/calculadora/acoes.vue). Vem primeiro de propósito. O card de
              DY ao lado segue com a âncora de DY, que é o termo da página dele. -->
-        <li v-if="tickerNaListaImpostoRenda(ticker)"><NuCartaoLink :to="`/imposto-de-renda/${ticker}`" :titulo="`Como declarar ${ticker} no IR`" texto="Ficha, rendimentos e ganho de capital. Conteúdo educativo, não é consultoria tributária." tag="h3" acao="Abrir" /></li>
-        <li v-if="div.quantoRendeHref"><NuCartaoLink :to="div.quantoRendeHref" :titulo="`Quanto rende um valor em ${ticker}`" texto="Os proventos dos últimos 12 meses aplicados a um valor, no preço de hoje" tag="h3" acao="Abrir" /></li>
-        <li v-if="div.simuladorHref"><NuCartaoLink :to="div.simuladorHref" titulo="Simulador de dividendos" :texto="`Quanto ${ticker} teria rendido com os ${div.isFii ? 'rendimentos' : 'proventos'} reinvestidos, no histórico real da B3`" tag="h3" acao="Abrir" /></li>
-        <li><NuCartaoLink :to="`/calculadora/dividend-yield?ticker=${ticker}`" titulo="Calculadora de dividend yield" :texto="`Simule o DY de ${ticker} com preço e proventos reais, já preenchidos`" tag="h3" acao="Abrir" /></li>
-        <li><NuCartaoLink to="/ranking/maiores-dividend-yield" titulo="Maiores dividend yields da B3" texto="Ranking diário das ações e FIIs que mais pagam proventos" tag="h3" acao="Abrir" /></li>
-        <li><NuCartaoLink to="/dividendos/agenda" titulo="Agenda de dividendos" texto="Pagamentos do mês na B3, com data com e data de pagamento" tag="h3" acao="Abrir" /></li>
-        <!-- SEO (10/12/2026): as páginas de dividendos são as mais citadas pelas IAs; daqui a força vai para as calculadoras com busca (juros compostos e CDI). -->
-        <li><NuCartaoLink to="/calculadora/juros-compostos" titulo="Calculadora de juros compostos" :texto="`Quanto um valor vira com os ${div.isFii ? 'rendimentos' : 'dividendos'} reinvestidos e aporte todo mês`" tag="h3" acao="Abrir" /></li>
-        <li><NuCartaoLink to="/calculadora/cdi" titulo="Calculadora de CDI" texto="Quanto o mesmo dinheiro renderia no CDI, já com o imposto de renda" tag="h3" acao="Abrir" /></li>
-      </ul>
+        <NuxtLink v-if="tickerNaListaImpostoRenda(ticker)" :to="`/imposto-de-renda/${ticker}`" class="dvt__card-link" :class="{ 'dvt__card-link--white': crossTone === 'cream' }">
+          <h3 class="dvt__card-link-title">Como declarar {{ ticker }} no IR</h3>
+          <p class="dvt__card-p">Ficha, rendimentos e ganho de capital. Conteúdo educativo, não é consultoria tributária.</p>
+          <span class="dvt__card-link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
+        </NuxtLink>
+        <NuxtLink v-if="div.quantoRendeHref" :to="div.quantoRendeHref" class="dvt__card-link" :class="{ 'dvt__card-link--white': crossTone === 'cream' }">
+          <h3 class="dvt__card-link-title">Quanto rende um valor em {{ ticker }}</h3>
+          <p class="dvt__card-p">Os proventos dos últimos 12 meses aplicados a um valor, no preço de hoje</p>
+          <span class="dvt__card-link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
+        </NuxtLink>
+        <NuxtLink v-if="div.simuladorHref" :to="div.simuladorHref" class="dvt__card-link" :class="{ 'dvt__card-link--white': crossTone === 'cream' }">
+          <h3 class="dvt__card-link-title">Simulador de dividendos</h3>
+          <p class="dvt__card-p">Quanto {{ ticker }} teria rendido com os {{ div.isFii ? 'rendimentos' : 'proventos' }} reinvestidos, no histórico real da B3</p>
+          <span class="dvt__card-link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
+        </NuxtLink>
+        <NuxtLink :to="`/calculadora/dividend-yield?ticker=${ticker}`" class="dvt__card-link" :class="{ 'dvt__card-link--white': crossTone === 'cream' }">
+          <h3 class="dvt__card-link-title">Calculadora de dividend yield</h3>
+          <p class="dvt__card-p">Simule o DY de {{ ticker }} com preço e proventos reais, já preenchidos</p>
+          <span class="dvt__card-link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
+        </NuxtLink>
+        <NuxtLink to="/ranking/maiores-dividend-yield" class="dvt__card-link" :class="{ 'dvt__card-link--white': crossTone === 'cream' }">
+          <h3 class="dvt__card-link-title">Maiores dividend yields da B3</h3>
+          <p class="dvt__card-p">Ranking diário das ações e FIIs que mais pagam proventos</p>
+          <span class="dvt__card-link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
+        </NuxtLink>
+        <NuxtLink to="/dividendos/agenda" class="dvt__card-link" :class="{ 'dvt__card-link--white': crossTone === 'cream' }">
+          <h3 class="dvt__card-link-title">Agenda de dividendos</h3>
+          <p class="dvt__card-p">Pagamentos do mês na B3, com data com e data de pagamento</p>
+          <span class="dvt__card-link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
+        </NuxtLink>
+        <!-- SEO (10/12/2026, #256): as páginas de dividendos são as mais citadas pelas IAs; daqui a força vai para as calculadoras com busca (juros compostos e CDI). -->
+        <NuxtLink to="/calculadora/juros-compostos" class="dvt__card-link" :class="{ 'dvt__card-link--white': crossTone === 'cream' }">
+          <h3 class="dvt__card-link-title">Calculadora de juros compostos</h3>
+          <p class="dvt__card-p">Quanto um valor vira com os {{ div.isFii ? 'rendimentos' : 'dividendos' }} reinvestidos e aporte todo mês</p>
+          <span class="dvt__card-link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
+        </NuxtLink>
+        <NuxtLink to="/calculadora/cdi" class="dvt__card-link" :class="{ 'dvt__card-link--white': crossTone === 'cream' }">
+          <h3 class="dvt__card-link-title">Calculadora de CDI</h3>
+          <p class="dvt__card-p">Quanto o mesmo dinheiro renderia no CDI, já com o imposto de renda</p>
+          <span class="dvt__card-link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
+        </NuxtLink>
+      </div>
       <div v-revelar class="dvt__cta">
-        <!-- quieta: o azul da tela é o convite de conectar, lá em cima -->
         <NuCtaBanner
-          variante="quieta"
           :title="`A análise completa de ${ticker}`"
           subtitle="Cotação, gráfico de 12 meses, fundamentos, score e a leitura da IA da Aportou"
           :to="`/asset/${ticker}`"
         />
       </div>
     </CalcBand>
-    <NuVejaTambem forma="lista" :links="veja" :colunas="2" :visiveis="8" />
-    <!-- as fontes de cada bloco num pé só (o texto é o mesmo, sem repetir); a data do
-         último pregão lido sai visível (é a mesma do dateModified do JSON-LD) -->
-    <NuPeMeta :fontes="fontesDoPe" :atualizado="div.dataDate" fim regua />
+    <NuVejaTambem :links="veja" />
   </div>
 </template>
 
 <style scoped>
-/* ——— D1Dividendos (07/12/2026) na língua da base (segunda passada, 08/12/2026):
-   a trilha é a NuMigalha sobre o azul; as tabelas são o NuTabelaCartao (número à
-   direita, 1ª coluna presa no celular); os números de um bloco são um cartão só
-   com colunas = total (sem casa vazia); os cartões-link são o NuCartaoLink; as
-   fontes juntas no NuPeMeta do fim; sem botão de conversa (o lançador do canto). ——— */
-.dvt__cabeca { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin-top: 22px; }
-.dvt__h1 { margin: 0; font-size: 18px; font-weight: var(--nu-w-texto); color: var(--nu-white); letter-spacing: -0.005em; line-height: 1.3; }
-.dvt__empresa { margin: 0; font-size: 15px; color: var(--nu-azul-apoio); }
-.dvt__azul-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 24px 48px; align-items: end; margin-top: 14px; }
-.dvt__azul-grade--so { grid-template-columns: minmax(0, 640px); }
-.dvt__numeros { order: 1; min-width: 0; }
-.dvt__lado { order: 2; min-width: 0; padding-bottom: 10px; }
-.dvt__lead { margin: 0; color: var(--nu-white); font-size: 17px; font-weight: var(--nu-w-texto); line-height: 1.5; text-wrap: pretty; }
-/* o convite de conectar logo abaixo do azul, na coluna */
-.dvt__topo { position: relative; padding: clamp(28px, 3vw, 40px) var(--nu-coluna) 0; }
-.dvt__conectar { min-width: 0; max-width: 100%; }
-@media (max-width: 1023px) {
-  .dvt__cabeca { margin-top: 10px; }
-  .dvt__h1 { font-size: 15px; }
-  .dvt__empresa { font-size: 13px; }
-  .dvt__azul-grade, .dvt__azul-grade--so { grid-template-columns: minmax(0, 1fr); }
-  .dvt__lado { padding-bottom: 0; }
-  .dvt__lead { font-size: 15.5px; }
+/* ——— o topo em duas colunas (2ª rodada da Aportou): como o topo do /asset ——— */
+/* o topo fica por cima da banda de baixo: a sombra do cartão carvão desce sem ser cortada */
+.dvt__topo {
+  position: relative; z-index: 1;
+  background: var(--nu-page); color: var(--nu-ink);
+  padding: clamp(40px, 4.6vw, 72px) var(--nu-coluna) clamp(40px, 4.6vw, 64px);
+}
+.dvt__topo-grade { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: clamp(32px, 3.4vw, 40px); }
+/* o creme do card vira a faixa, senão some no creme da página */
+.dvt__conectar { --nu-cream: var(--nu-band); min-width: 0; max-width: 100%; }
+.dvt__topo-texto { min-width: 0; animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both; }
+.dvt__trilha { margin: 0 0 8px; }
+.dvt__h1 { margin: 16px 0 0; font-size: clamp(40px, 4.8vw, 68px); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: .98; text-wrap: balance; }
+.dvt__lead { margin: 20px 0 0; max-width: 46ch; color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.45; text-wrap: pretty; }
+@media (min-width: 1080px) {
+  .dvt__topo-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(36px, 4.4vw, 72px); align-items: center; }
+  .dvt__topo--so .dvt__topo-grade { grid-template-columns: minmax(0, 1fr); }
 }
 
 .dvt__band-body { margin-top: clamp(32px, 4vw, 48px); }
-.dvt__ver-todos { margin-top: 8px; }
 
 .dvt__next { max-width: 1080px; margin: clamp(32px, 4vw, 40px) auto 0; }
-.dvt__next-title { margin: 0 0 16px; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
-/* um cartão só, os números separados por fio vertical; as colunas são o total (--dvt-n) */
-.dvt__next-grid {
-  display: grid; grid-template-columns: repeat(var(--dvt-n, 4), minmax(0, 1fr));
-  border-radius: var(--nu-r-cartao-g); overflow: hidden; background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
+.dvt__next-title {
+  margin: 0 0 16px; color: var(--nu-ink); font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.1;
 }
-.dvt__next-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 20px 24px; }
-.dvt__next-card + .dvt__next-card { border-left: 1px solid var(--nu-cartao-fio); }
-.dvt__next-label { color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-medio); line-height: 1.35; overflow-wrap: anywhere; }
-.dvt__next-value { color: var(--nu-ink); font-size: 22px; font-weight: var(--nu-w-texto); letter-spacing: -0.02em; line-height: 1.25; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-/* a célula que é frase, não número */
-.dvt__next-value--texto { color: var(--nu-gray); font-size: 15px; letter-spacing: 0; line-height: 1.45; }
-@media (max-width: 640px) {
-  .dvt__next-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dvt__next-card { padding: 16px 20px; }
-  .dvt__next-card + .dvt__next-card { border-left: 0; }
-  .dvt__next-card:nth-child(even) { border-left: 1px solid var(--nu-cartao-fio); }
-  .dvt__next-card:nth-child(n + 3) { border-top: 1px solid var(--nu-cartao-fio); }
-  /* o último sozinho na fileira ocupa as duas casas: nada de casa vazia */
-  .dvt__next-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* um cartão só, com as datas e o valor separados por fios (fio, não caixa) */
+.dvt__next-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(176px, 100%), 1fr));
+  border-radius: var(--nu-r-tile); overflow: hidden;
+  background: var(--nu-card); box-shadow: var(--nu-shadow-quente);
+}
+.dvt__next-grid--white { background: var(--nu-white); box-shadow: var(--nu-shadow-branco); }
+/* o fio do lado de cada célula e o de cima de cada fileira; os da borda somem no corte do cartão */
+.dvt__next-card {
+  display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  padding: 20px 24px; margin: -1px 0 0 -1px;
+  border-top: 1px solid var(--nu-line-2); border-left: 1px solid var(--nu-line-2);
+}
+.dvt__next-label { color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); line-height: 1.35; overflow-wrap: anywhere; }
+.dvt__next-value {
+  color: var(--nu-ink); font-size: clamp(17px, 2vw, 22px); font-weight: var(--nu-w-forte);
+  letter-spacing: var(--nu-ls-titulo); line-height: 1.25; overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.dvt__atualizado { margin: 12px 0 0; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); line-height: 1.5; }
+.dvt__fonte {
+  margin: 16px 0 0; color: var(--nu-gray); font-size: 13px;
+  font-weight: var(--nu-w-texto); line-height: 1.5; max-width: 72ch;
 }
 .dvt__miolo { max-width: 1080px; margin-left: auto; margin-right: auto; }
+
 .dvt__avisos { max-width: 1080px; margin: clamp(28px, 4vw, 40px) auto 0; min-width: 0; }
-.dvt__agenda { margin-top: 8px; }
-/* entre 641 e 760 as tabelas rolam dentro do cartão (a 1ª coluna presa): a célula não quebra a data em duas linhas;
-   no celular (≤ 640) são linha de lista (colunasDoHistorico) */
-@media (min-width: 641px) and (max-width: 760px) {
-  .dvt__band-body :deep(.nu-tabela) :is(th, td), .dvt__avisos :deep(.nu-tabela) :is(th, td) { white-space: nowrap; }
+.dvt__aviso-cards { display: none; list-style: none; margin: 0; padding: 0; }
+.dvt__aviso-card {
+  min-width: 0; padding: 16px; border-radius: var(--nu-r-panel);
+  background: var(--nu-card); box-shadow: var(--nu-shadow-quente);
 }
+.dvt__aviso-card--white { background: var(--nu-white); box-shadow: var(--nu-shadow-branco); }
+.dvt__aviso-card + .dvt__aviso-card { margin-top: 10px; }
+.dvt__aviso-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }
+.dvt__aviso-tipo { min-width: 0; color: var(--nu-ink); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); overflow-wrap: anywhere; }
+.dvt__aviso-valor { flex: 0 1 auto; color: var(--nu-ink); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+.dvt__aviso-dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 12px 0 0; }
+.dvt__aviso-dl div { min-width: 0; }
+.dvt__aviso-dl dt { margin: 0; color: var(--nu-gray); font-size: 12px; font-weight: var(--nu-w-medio); }
+.dvt__aviso-dl dd { margin: 2px 0 0; color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.dvt__aviso-tabela {
+  overflow: hidden; border-radius: var(--nu-r-card-lg);
+  background: var(--nu-card); box-shadow: var(--nu-shadow-quente);
+}
+.dvt__aviso-tabela--white { background: var(--nu-white); box-shadow: var(--nu-shadow-branco); }
+.dvt__aviso-tabela table { width: 100%; border-collapse: collapse; }
+.dvt__aviso-tabela th {
+  text-align: left; padding: 14px 16px; color: var(--nu-gray); font-size: 12px; font-weight: var(--nu-w-medio);
+  letter-spacing: 0.04em; text-transform: uppercase; border-bottom: 1px solid var(--nu-line);
+}
+.dvt__aviso-tabela td {
+  padding: 14px 16px; border-bottom: 1px solid var(--nu-line-2); color: var(--nu-ink);
+  font-size: 15px; vertical-align: middle; overflow-wrap: anywhere;
+}
+.dvt__aviso-tabela tr:last-child td { border-bottom: 0; }
+.dvt__num { font-variant-numeric: tabular-nums; }
+.dvt__agenda { margin-top: 18px; }
+.dvt__agenda a {
+  color: var(--nu-blue-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); text-decoration: none;
+}
+.dvt__agenda a:hover { text-decoration: underline; }
+.dvt__agenda a:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; border-radius: 4px; }
 
 .dvt__pares {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px;
-  max-width: 1080px; margin: clamp(28px, 4vw, 40px) auto 0; padding: 0; list-style: none; border-bottom: 1px solid var(--nu-cartao-fio);
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 12px; max-width: 1080px; margin: clamp(28px, 4vw, 40px) auto 0; padding: 0; list-style: none;
 }
-.dvt__pares :deep(.nll__ic) { width: 28px; }
-@media (max-width: 1023px) { .dvt__pares { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .dvt__pares { grid-template-columns: minmax(0, 1fr); } }
+.dvt__par {
+  display: flex; align-items: center; justify-content: center; min-height: 56px; min-width: 0;
+  padding: 12px 10px; border-radius: var(--nu-r-tile);
+  background: var(--nu-card); box-shadow: var(--nu-shadow-quente);
+  color: var(--nu-ink); font-weight: var(--nu-w-forte); letter-spacing: 0.02em;
+  text-decoration: none; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
+}
+.dvt__par--white { background: var(--nu-white); box-shadow: var(--nu-shadow-branco); }
+.dvt__par:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); color: var(--nu-blue-text); }
+.dvt__par:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+@media (max-width: 800px) {
+  .dvt__aviso-cards { display: flex; flex-direction: column; }
+  .dvt__aviso-tabela { display: none; }
+}
+@media (max-width: 420px) {
+  .dvt__aviso-dl { grid-template-columns: 1fr; }
+  .dvt__aviso-top { flex-wrap: wrap; }
+}
 
-.dvt__blocos { padding: var(--nu-respiro-bloco) var(--nu-coluna) 0; }
+.dvt__blocos {
+  padding: clamp(48px, 6vw, 88px) var(--nu-coluna);
+}
+.dvt__blocos--cream { background: var(--nu-band); }
+.dvt__blocos--page { background: var(--nu-page); }
 .dvt__bloco { max-width: 1080px; margin: 0 auto; min-width: 0; }
-.dvt__bloco + .dvt__bloco { margin-top: var(--nu-respiro-bloco); }
-.dvt__bloco-h2 { margin: 0 0 var(--nu-respiro-titulo); color: var(--nu-ink); font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance; }
-.dvt__bloco .dvt__prose { margin-top: 20px; }
+.dvt__bloco + .dvt__bloco { margin-top: clamp(40px, 5vw, 64px); }
+.dvt__bloco-h2 {
+  margin: 0 0 16px; color: var(--nu-ink);
+  font-size: clamp(28px, 3.2vw, 40px); font-weight: var(--nu-w-display);
+  letter-spacing: var(--nu-ls-display); line-height: 1.15; text-wrap: balance;
+}
+.dvt__bloco .dvt__next-grid { margin-top: 0; }
+.dvt__bloco .dvt__prose { margin-top: 16px; }
+.dvt__cvm {
+  max-width: 1080px; margin: clamp(28px, 3vw, 40px) auto 0;
+  color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.5;
+}
+@media (max-width: 480px) {
+  .dvt__next-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dvt__next-card { padding: 16px 20px; }
+}
 
-/* faixa do código trocado, sobre o azul */
+/* hero: faixa do código trocado + fileira do "Seguir" (a linha de retorno do
+   SeguirAtivo quebra pra baixo do botão via flex-basis 100%) */
 .dvt__renamed {
-  display: flex; width: fit-content; max-width: 100%; margin: 20px 0 0; padding: 6px 12px;
-  border-radius: var(--nu-r-pill); background: var(--nu-azul-botao); box-shadow: inset 0 0 0 1px var(--nu-azul-botao-fio); color: var(--nu-white);
+  display: flex; width: fit-content; max-width: 100%; margin: 20px 0 0; padding: 8px 12px;
+  border-radius: var(--nu-r-tag); background: var(--nu-cream-2); color: var(--nu-gray-3);
   font-size: 13.5px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums;
 }
-.dvt__follow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 20px; }
-/* a linha de retorno do Seguir sobre o azul */
-.dvt__follow :deep(.sga__msg--on) { color: var(--nu-white); }
+.dvt__follow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 32px; }
 
 /* aviso honesto no lugar da tabela (histórico vazio ou indisponível) */
 .dvt__notice {
-  max-width: 1080px; margin: 0 auto; padding: clamp(24px, 3vw, 32px); border-radius: var(--nu-r-cartao-g);
-  background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
-  color: var(--nu-gray-3); font-size: var(--nu-fs-md); line-height: 1.65; text-align: center;
+  background: var(--nu-white);
+  border-radius: var(--nu-r-card-lg);
+  padding: clamp(26px, 4vw, 44px);
+  box-shadow: var(--nu-shadow-quente);
+  max-width: 1080px;
+  margin: 0 auto;
+  color: var(--nu-gray-3);
+  font-size: var(--nu-fs-md);
+  font-weight: var(--nu-w-texto);
+  line-height: 1.65;
+  text-align: center;
 }
+.dvt__notice--cream { background: var(--nu-card); }
 
 /* prosa das bandas educacionais (mesma escala da calculadora de DY) */
-.dvt__prose p { margin: 0 0 16px; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); line-height: 1.6; }
+.dvt__prose p {
+  margin: 0 0 16px; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto);
+  letter-spacing: var(--nu-ls-texto); line-height: 1.6;
+}
 .dvt__prose p:last-child { margin-bottom: 0; }
 
-.dvt__grid-cards { max-width: 1080px; margin: clamp(32px, 4vw, 48px) auto 0; }
-.dvt__cta { max-width: 1080px; margin: 12px auto 0; }
+.dvt__pill { margin-top: 32px; }
+
+/* cards-link de cross-link (anatomia da calculadora de DY) */
+.dvt__grid-cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 16px; margin-top: clamp(32px, 4vw, 48px);
+  /* 1080 cabe os 3 cards (3 × 320 + gaps) numa linha só */
+  max-width: 1080px; margin-left: auto; margin-right: auto;
+}
+/* o cartão inteiro é o clique: sobe 2px e a sombra cresce no hover, afunda ao apertar, anel de 3px no foco */
+.dvt__card-link {
+  background: var(--nu-card); border-radius: var(--nu-r-panel); padding: 24px; box-shadow: var(--nu-shadow-quente);
+  display: flex; flex-direction: column; gap: 8px;
+  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
+}
+.dvt__card-link--white { background: var(--nu-white); box-shadow: var(--nu-shadow-branco); }
+.dvt__card-link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+.dvt__card-link:active { transform: scale(.995); transition-duration: var(--nu-dur-rapida); }
+.dvt__card-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.dvt__card-link-title { margin: 0; color: var(--nu-ink); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); transition: color var(--nu-dur-media) var(--nu-ease-cor); }
+.dvt__card-link:hover .dvt__card-link-title { color: var(--nu-blue-text); }
+.dvt__card-p { margin: 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5; }
+.dvt__card-link-ir { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 12px; color: var(--nu-blue-text); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
+.dvt__card-link-ir svg { transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
+.dvt__card-link:hover .dvt__card-link-ir svg { transform: translateX(3px); }
+
+.dvt__cta { max-width: 1080px; margin: clamp(24px, 3vw, 40px) auto 0; }
+
+@media (max-width: 760px) {
+  .dvt__card-link { padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dvt__card-link, .dvt__card-link-ir svg, .dvt__card-link-title, .dvt__par { transition: none; }
+  .dvt__card-link:hover, .dvt__card-link:active, .dvt__card-link:hover .dvt__card-link-ir svg, .dvt__par:hover { transform: none; }
+  .dvt__topo-texto { animation: none; }
+}
 </style>
