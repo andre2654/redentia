@@ -29,13 +29,14 @@ test('a calculadora e a página usam a mesma função', () => {
   const pagina = ler('app/pages/calculadora/aposentadoria/index.vue')
   assert.match(pagina, /title: 'Calculadora de aposentadoria e viver de renda'/)
   assert.ok('Calculadora de aposentadoria e viver de renda'.length + SUFIXO_MARCA.length <= TETO_TITULO)
-  assert.match(pagina, /<template #h1>Quanto preciso ter para viver de renda e me aposentar\?<\/template>/)
+  // visual de antes (07/12/2026): o H1 vem pelo slot do CalcTopo
+  assert.match(pagina, /<CalcTopo[^>]*>\s*Quanto preciso ter para viver de renda e me aposentar\?\s*<\/CalcTopo>/)
   assert.match(pagina, /title="Quanto preciso ter para viver de renda"/)
-  assert.match(pagina, /<NuTabelaCartao/)
+  assert.match(pagina, /<CalcTableCard[^>]*\s+:rows="viverDeRendaLinhas"/)
   const desc = 'Para viver de R$ 5.000 por mês, você precisa de cerca de R$ 1.500.000 pela regra dos 4% (renda × 12 ÷ 0,04). Simule com sua idade, aporte, inflação e INSS.'
   assert.ok(desc.length <= TETO_DESCRICAO, String(desc.length))
   // um FAQPage por página: as perguntas novas entram no mesmo acordeão
-  assert.equal((pagina.match(/<CalcPerguntas/g) ?? []).length, 1)
+  assert.equal((pagina.match(/<NuFaqAccordion/g) ?? []).length, 1)
 })
 
 test('o cenário de R$ 5.000 abre com o número e a premissa, e não lista ativo para comprar', () => {

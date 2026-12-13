@@ -225,270 +225,295 @@ usePageSeo({
     // FAQPage schema é emitido pelo <NuFaqAccordion> via useHead — fonte única.
   ],
 })
-
-// Site novo (07/12/2026, ZPrecoTeto/C5Calc): o resultado vai grande no topo azul,
-// a conta encaixada na borda, a conversa logo abaixo; os textos longos em
-// sanfonas fechadas com os mesmos H2 (o texto inteiro segue no HTML).
-definePageMeta({ azul: true })
 </script>
 
 <template>
   <div>
-    <!-- ============ O resultado no azul, a conta encaixada e a conversa (CalcPaginaAzul, site novo 07/12/2026) ============ -->
     <!-- ============ Topo e conta na primeira tela (dono, 21/10/2026: "inspirado na Apple") ============ -->
     <!-- H1 = o nome da ferramenta, igual ao title e às âncoras (bloco DONO DO
          CLUSTER acima), por isso não vira pergunta como nas outras. Até 23/09
          era "Histórico real da B3 com Dividendos.", que não tinha nenhum dos
          termos que a página ranqueava; a frase desceu pra linha de apoio. -->
+    <CalcTopo desc="Histórico real da B3: quanto teria rendido investir em qualquer ação ou FII, com dividendos e JCP reinvestidos." :trilha="trilha">
+      Simulador de ações e dividendos
+    </CalcTopo>
+
     <!-- ============ Simulador na frase ============ -->
-    <CalcAcoesSimulator :trilha="trilha">
-      <template #h1>Simulador de ações e dividendos</template>
-      <template #apoio>Histórico real da B3: quanto teria rendido investir em qualquer ação ou FII, com dividendos e JCP reinvestidos.</template>
-    </CalcAcoesSimulator>
+    <CalcAcoesSimulator />
 
-    <div class="cpa-corpo">
+    <!-- eyebrow antigo + chips + atualizado (saíram do hero, texto preservado) -->
+    <CalcMetaStrip
+      label="Simulador · Ações e Dividendos"
+      :chips="['100% gratuito', 'Cálculo instantâneo', 'Dados reais da B3', 'Dividendos e JCP reinvestidos']"
+      :updated="lastUpdatedText"
+    />
+
     <!-- a seção de CTA logo depois da conta e das tags (dono, 21/10/2026) -->
-      <CalcFaixaCta
-      class="cpa-convite"
-        compacta
-        titulo="Veja como essa conta se adapta à sua vida."
-        texto="Com a conta grátis da Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade."
-        :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=calc-acoes' }"
-        :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
-      />
-    <!-- ============ Cenários populares (deep-links, texto verbatim) ============ -->
-      <CalcBand secao title="Cenários populares de simulação">
-        <template #dek>
-          <p>Veja na hora o histórico real dos cenários mais buscados, basta clicar e a simulação carrega já preenchida com tickers, aporte e período.</p>
-        </template>
-        <ul class="nu-grade-cartoes nu-grade-cartoes--p sa__grade">
-          <li v-for="s in popularScenarios" :key="s.label">
-            <NuCartaoLink :to="s.to" :titulo="s.label" :texto="s.sub" tamanho="p" />
-          </li>
-        </ul>
-      </CalcBand>
-      <div class="cpa-sanfonas csf-lista">
-      <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
-      <CalcSplit sanfona>
-        <template #title>Calculadora de Dividendos e Investimento em Ações Online</template>
-        <template #left>
-          <h2 class="sa__sub">Como Funciona o Simulador de Ações</h2>
-        </template>
-        <div class="sa__prose">
-          <!-- 1º parágrafo = lead de SEO que saiu do hero compacto (verbatim) -->
-          <p>Este simulador mostra quanto você teria ganhado investindo em qualquer ação da B3 usando <strong>dados históricos reais</strong>, incluindo dividendos e JCP reinvestidos. Escolhe ticker(s), valor inicial, aporte mensal e período. O histórico de preços e proventos começa em abril de 2021: um período mais longo começa nessa data. O resultado também mostra quanto essas ações pagaram por mês: a média mensal de proventos recebidos no período e nos últimos 12 meses.</p>
-          <p>Nosso simulador usa dados históricos reais da Bolsa de Valores brasileira (B3) para mostrar exatamente quanto você teria ganho (ou perdido) investindo em ações específicas. Diferente de calculadoras genéricas que usam taxas fixas, aqui você vê o resultado real, com todas as oscilações do mercado.</p>
-          <p>O simulador considera preços históricos de fechamento, dividendos pagos, juros sobre capital próprio (JCP) e permite reinvestimento automático de proventos - exatamente como acontece na realidade com muitos investidores.</p>
-        </div>
-      </CalcSplit>
-      <CalcBand sanfona title-tag="h3" title="Por que Simular Investimentos em Ações?">
-        <div class="sa__tiles">
-          <div v-for="c in whyCards" :key="c.title" class="sa__tile">
-            <h4 class="sa__h4 sa__h4--accent">{{ c.title }}</h4>
-            <p class="sa__card-p">{{ c.body }}</p>
-          </div>
-        </div>
-      </CalcBand>
-      <!-- ============ Como usar (anatomia EXATA do design: banda creme + card branco de steps) ============ -->
-      <CalcBand sanfona title="Como Usar o Simulador">
-        <div class="sa__band-body"><CalcSteps :steps="howToSteps" /></div>
-      </CalcBand>
-      <!-- ============ O poder dos dividendos (texto verbatim, bandas do design) ============ -->
-      <CalcSplit sanfona>
-        <template #title>O Poder dos Dividendos</template>
-        <div class="sa__prose">
-          <p>Dividendos são parcelas do lucro que as empresas distribuem aos acionistas. No Brasil, eles são isentos de imposto de renda para pessoa física até R$ 50 mil por mês pagos pela mesma empresa; acima disso, desde 2026, a empresa retém 10% sobre o total (Lei 15.270/2025).</p>
-        </div>
-      </CalcSplit>
-      <CalcBand sanfona title-tag="h3" title="Tipos de Proventos">
-        <div class="sa__tiles">
-          <div v-for="c in proventoCards" :key="c.title" class="sa__tile">
-            <h4 class="sa__h4 sa__h4--accent">{{ c.title }}</h4>
-            <p class="sa__card-p">{{ c.body }}</p>
-          </div>
-        </div>
-      </CalcBand>
-      <CalcBand sanfona title-tag="h3" title="Reinvestimento vs Saque">
-        <div class="sa__ex-grid">
-          <div class="sa__tile sa__tile--positive">
-            <h4 class="sa__h4 sa__h4--positive">Reinvestindo Dividendos</h4>
-            <p class="sa__card-p">
-              Você compra mais ações com os dividendos recebidos, acelerando o crescimento exponencial.
-            </p>
-            <div class="sa__result-box">
-              <p class="sa__result-note">Exemplo: R$ 10.000 em ITUB4 por 10 anos</p>
-              <p class="sa__result-main">Com reinvestimento: R$ 45.000</p>
-              <p class="sa__result-note">Rentabilidade: 350%</p>
-            </div>
-          </div>
-          <div class="sa__tile">
-            <h4 class="sa__h4">Sacando Dividendos</h4>
-            <p class="sa__card-p">
-              Você usa os dividendos para renda passiva, mas perde o efeito composto.
-            </p>
-            <div class="sa__result-box">
-              <p class="sa__result-note">Exemplo: R$ 10.000 em ITUB4 por 10 anos</p>
-              <p class="sa__result-main">Sem reinvestimento: R$ 28.000</p>
-              <p class="sa__result-note">Rentabilidade: 180%</p>
-            </div>
-          </div>
-        </div>
-        <p class="sa__small sa__small--center">
-          *Valores ilustrativos. Reinvestir dividendos pode praticamente dobrar seu patrimônio no longo prazo!
-        </p>
-        <p class="sa__ex-note">
-          Compare sempre com o Ibovespa: o índice reúne ~80 ações mais negociadas da B3 e serve como benchmark do mercado brasileiro. Histórico ~14% a.a. nos últimos 30 anos. Ações que rendem MENOS que o Ibovespa por longos períodos sinalizam underperformance, considere rebalancear.
-        </p>
-      </CalcBand>
-      <!-- ============ Exemplos de simulações (texto verbatim, banda creme + cards brancos) ============ -->
-      <CalcBand sanfona title="Exemplos de Simulações">
-        <div class="sa__ex-grid">
-          <div v-for="ex in exampleCards" :key="ex.heading" class="sa__ex-card">
-            <h3 class="sa__ex-title">{{ ex.heading }}</h3>
-            <div class="sa__ex-corpo">
-              <h4 class="sa__h4">Cenário</h4>
-              <ul class="sa__list">
-                <li v-for="line in ex.scenario" :key="line">{{ line }}</li>
-              </ul>
-              <div class="sa__result-box" :class="{ 'sa__result-box--negative': ex.negative }">
-                <p class="sa__result-main">{{ ex.result }}</p>
-                <p class="sa__result-note">{{ ex.sub }}</p>
-                <p class="sa__result-note sa__result-note--spaced">{{ ex.note }}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <p class="sa__small sa__small--center">
-          *Estes são exemplos ilustrativos. Use o simulador para ver resultados precisos com dados reais!
-        </p>
-      </CalcBand>
-      <!-- ============ Comparativo PETR4 vs VALE3 (split: título gigante + tiles) ============ -->
-      <CalcSplit sanfona>
-        <template #title>Comparativo: PETR4 vs VALE3 (10 anos)</template>
-        <template #dek>
-          <p>PETR4 e VALE3 são os dois pesos-pesados de commodities da B3 e disputam o topo do ranking de pagadoras de dividendos. Ver lado a lado ajuda a entender o trade-off entre as duas teses:</p>
-        </template>
-        <div class="sa__tiles sa__tiles--two">
-          <div class="sa__tile">
-            <h4 class="sa__h4 sa__h4--accent">PETR4, Petrobras</h4>
-            <p class="sa__card-p">
-              Setor de óleo e gás. Pagou dividendos extraordinários em 2022-2024 (Dividend Yield de 30%+ em alguns anos). Forte volatilidade, sensível a preço do petróleo, câmbio e política de preços. Histórico 10 anos: ~150% de retorno bruto + dividendos.
-            </p>
-          </div>
-          <div class="sa__tile">
-            <h4 class="sa__h4 sa__h4--accent">VALE3, Vale</h4>
-            <p class="sa__card-p">
-              Setor de mineração de ferro. Dividendos sazonais conforme o preço da commodity, exporta majoritariamente pra China. Volátil. Histórico 10 anos: ~120% de retorno bruto + dividendos.
-            </p>
-          </div>
-        </div>
-        <div class="sa__prose sa__prose--gap">
-          <p>Conclusão: ambas têm forte exposição a commodities. Ter VALE3 + PETR4 não dilui muito o risco setorial, as duas reagem juntas a ciclos globais. Pra balancear, combine com bancos (ITUB4, BBAS3) e bens industriais (WEGE3), que têm dinâmicas mais descorrelacionadas e dão mais previsibilidade ao portfólio.</p>
-        </div>
-      </CalcSplit>
-      <!-- ============ Diversificação (banda com título centrado + CalcTableCard) ============ -->
-      <CalcBand sanfona title="Diversificação de Carteira">
-        <template #dek>
-          <p>Uma das maiores vantagens do simulador é poder testar carteiras diversificadas. Ao invés de simular uma única ação, adicione 5-10 ativos diferentes e veja como a diversificação reduz volatilidade.</p>
-        </template>
-        <h3 class="sa__ex-title sa__ex-title--center">Exemplo de Carteira Diversificada</h3>
-        <div class="sa__band-body">
-          <CalcTableCard alinhar-numeros
-            tone="cream"
-            :columns="['Ticker', { rotulo: 'Empresa', celular: 0 }, { rotulo: 'Setor', celular: 3 }, 'Peso']"
-            :rows="portfolioRows"
-            :accent-col="3"
-            note="Esta carteira diversifica entre setores (bancos, mineração, petróleo, industriais) reduzindo risco específico."
-          />
-        </div>
-      </CalcBand>
-      </div>
-    <!-- ============ FAQ (anatomia EXATA do design: banda creme, cards brancos, pill IA) ============ -->
-      <CalcPerguntas :items="faqItems">
-        <template #titulo>Perguntas Frequentes</template>
-      </CalcPerguntas>
-      <div class="cpa-sanfonas csf-lista">
-      <!-- ============ Buy and Hold (split: título gigante + tiles + prosa) ============ -->
-      <CalcSplit sanfona>
-        <template #title>Estratégia Buy and Hold: Comprar e Manter</template>
-        <template #dek>
-          <p>Buy and Hold significa "comprar e manter": adquirir ações de empresas sólidas e segurar por décadas, ignorando oscilações de curto prazo. É a estratégia defendida por Warren Buffett e Charlie Munger, e historicamente entrega retornos próximos do índice de referência sem o stress de tentar acertar timing.</p>
-        </template>
-        <div class="sa__tiles sa__tiles--two">
-          <div class="sa__tile">
-            <h4 class="sa__h4 sa__h4--accent">Vantagens</h4>
-            <p class="sa__card-p">
-              Zero stress de timing de mercado. Aproveita a isenção de IR de R$ 20 mil/mês em vendas pequenas. Dividendos compostos crescem ano a ano. Custos de corretagem mínimos por baixo giro.
-            </p>
-          </div>
-          <div class="sa__tile">
-            <h4 class="sa__h4 sa__h4--accent">Desvantagens</h4>
-            <p class="sa__card-p">
-              Precisa estômago pra crises (-30%, -50% acontecem em ciclos). Empresas que pareciam sólidas podem deteriorar (Eternit, OGX, Eletrobras). Não funciona pra dinheiro de curto prazo.
-            </p>
-          </div>
-        </div>
-        <div class="sa__prose sa__prose--gap">
-          <p>Como aplicar na prática: monte uma carteira com 5-10 ações de qualidade (blue chips ITUB4, ITSA4, BBAS3, BBSE3, WEGE3, ABEV3 são clássicas), mantenha aporte mensal automático, NÃO venda em crises (cristaliza prejuízo), e rebalanceie 1x por ano pra manter os pesos próximos do plano.</p>
-        </div>
-      </CalcSplit>
-      <!-- ============ Dicas (texto verbatim) ============ -->
-      <CalcBand sanfona title="Dicas para Investir em Ações">
-        <div class="sa__tiles">
-          <div v-for="c in tipCards" :key="c.title" class="sa__tile">
-            <h4 class="sa__h4 sa__h4--accent">{{ c.title }}</h4>
-            <p class="sa__card-p">{{ c.body }}</p>
-          </div>
-        </div>
-      </CalcBand>
-      <!-- ============ Termos do glossário (link interno — ver o cabeçalho de
-           CalcGlossaryLinks.vue pro número que motivou) ============ -->
-      <CalcBand sanfona title="Termos usados neste cálculo">
-        <template #dek>
-          <p>Os conceitos que aparecem na simulação, cada um com a definição completa.</p>
-        </template>
-        <div class="sa__band-body">
-          <CalcGlossaryLinks :slugs="['acoes-on-pn', 'dividendos', 'jscp', 'bonificacao', 'buy-and-hold', 'diversificacao', 'blue-chips', 'small-caps']" />
-        </div>
-      </CalcBand>
-      </div>
-    <!-- ============ Rankings + outras ferramentas + CTA ============ -->
-      <CalcBand secao class="cpa-fim" title="Rankings Relacionados">
-        <template #dek>
-          <p>Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p>
-        </template>
-        <ul class="nu-grade-cartoes sa__grade">
-          <li v-for="r in relatedRankings" :key="r.to"><NuCartaoLink :to="r.to" :titulo="r.title" :texto="r.sub" tag="h3" /></li>
-        </ul>
-      </CalcBand>
-      <CalcBand secao class="cpa-fim" title="Outras Ferramentas">
-        <ul class="nu-grade-cartoes sa__grade">
-          <li><NuCartaoLink to="/calculadora/juros-compostos" titulo="Calculadora de Juros Compostos" texto="Simule investimentos com taxas fixas" tag="h3" /></li>
-          <li><NuCartaoLink to="/calculadora/planejamento" titulo="Planejamento Patrimonial" texto="Crie estratégia para suas metas" tag="h3" /></li>
-        </ul>
-      </CalcBand>
-      <NuVejaTambem class="cpa-fim" :links="veja" />
-    <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
-      <CalcFaixaCta
-      class="cpa-final"
-        titulo="Descubra as melhores ações para investir"
-        texto="Use a Aportou para analisar ações em tempo real, tirar dúvidas com a IA e acompanhar sua carteira."
-        :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=calc-acoes' }"
-        :secundario="{ label: 'Ver ações em alta', to: '/' }"
-      />
+    <CalcFaixaCta
+      compacta
+      titulo="Veja como essa conta se adapta à sua vida."
+      texto="Com a conta grátis da Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade."
+      :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=calc-acoes' }"
+      :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
+    />
 
-      <!-- o pé (segunda passada, 08/12/2026): fio, a metodologia e a data; os chips saíram -->
-      <footer class="cpa-pe">
-        <CalcMetaStrip :updated="lastUpdatedText" />
-      </footer>
-    </div>
+    <!-- ============ Cenários populares (deep-links, texto verbatim) ============ -->
+    <CalcBand v-revelar tone="cream" title="Cenários populares de simulação">
+      <template #dek>
+        <p>Veja na hora o histórico real dos cenários mais buscados, basta clicar e a simulação carrega já preenchida com tickers, aporte e período.</p>
+      </template>
+      <div class="sa__scenarios">
+        <NuxtLink v-for="s in popularScenarios" :key="s.label" :to="s.to" class="sa__scenario">
+          <span class="sa__scenario-label">{{ s.label }}</span>
+          <span class="sa__scenario-sub">{{ s.sub }}</span>
+        </NuxtLink>
+      </div>
+    </CalcBand>
+
+    <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
+    <CalcSplit v-revelar tone="white">
+      <template #title>Calculadora de Dividendos e Investimento em Ações Online</template>
+      <template #left>
+        <h2 class="sa__sub">Como Funciona o Simulador de Ações</h2>
+      </template>
+      <div class="sa__prose">
+        <!-- 1º parágrafo = lead de SEO que saiu do hero compacto (verbatim) -->
+        <p>Este simulador mostra quanto você teria ganhado investindo em qualquer ação da B3 usando <strong>dados históricos reais</strong>, incluindo dividendos e JCP reinvestidos. Escolhe ticker(s), valor inicial, aporte mensal e período. O histórico de preços e proventos começa em abril de 2021: um período mais longo começa nessa data. O resultado também mostra quanto essas ações pagaram por mês: a média mensal de proventos recebidos no período e nos últimos 12 meses.</p>
+        <p>Nosso simulador usa dados históricos reais da Bolsa de Valores brasileira (B3) para mostrar exatamente quanto você teria ganho (ou perdido) investindo em ações específicas. Diferente de calculadoras genéricas que usam taxas fixas, aqui você vê o resultado real, com todas as oscilações do mercado.</p>
+        <p>O simulador considera preços históricos de fechamento, dividendos pagos, juros sobre capital próprio (JCP) e permite reinvestimento automático de proventos - exatamente como acontece na realidade com muitos investidores.</p>
+      </div>
+    </CalcSplit>
+
+    <CalcBand v-revelar tone="white" title-tag="h3" title="Por que Simular Investimentos em Ações?">
+      <div class="sa__tiles">
+        <div v-for="c in whyCards" :key="c.title" class="sa__tile">
+          <h4 class="sa__h4 sa__h4--accent">{{ c.title }}</h4>
+          <p class="sa__card-p">{{ c.body }}</p>
+        </div>
+      </div>
+    </CalcBand>
+
+    <!-- ============ Como usar (anatomia EXATA do design: banda creme + card branco de steps) ============ -->
+    <CalcBand v-revelar tone="cream" title="Como Usar o Simulador">
+      <div class="sa__band-body"><CalcSteps :steps="howToSteps" /></div>
+    </CalcBand>
+
+    <!-- ============ O poder dos dividendos (texto verbatim, bandas do design) ============ -->
+    <CalcSplit v-revelar tone="white">
+      <template #title>O Poder dos Dividendos</template>
+      <div class="sa__prose">
+        <p>Dividendos são parcelas do lucro que as empresas distribuem aos acionistas. No Brasil, eles são isentos de imposto de renda para pessoa física até R$ 50 mil por mês pagos pela mesma empresa; acima disso, desde 2026, a empresa retém 10% sobre o total (Lei 15.270/2025).</p>
+      </div>
+    </CalcSplit>
+
+    <CalcBand v-revelar tone="cream" title-tag="h3" title="Tipos de Proventos">
+      <div class="sa__tiles">
+        <div v-for="c in proventoCards" :key="c.title" class="sa__tile">
+          <h4 class="sa__h4 sa__h4--accent">{{ c.title }}</h4>
+          <p class="sa__card-p">{{ c.body }}</p>
+        </div>
+      </div>
+    </CalcBand>
+
+    <CalcBand v-revelar tone="white" title-tag="h3" title="Reinvestimento vs Saque">
+      <div class="sa__ex-grid">
+        <div class="sa__tile sa__tile--positive">
+          <h4 class="sa__h4 sa__h4--positive">Reinvestindo Dividendos</h4>
+          <p class="sa__card-p">
+            Você compra mais ações com os dividendos recebidos, acelerando o crescimento exponencial.
+          </p>
+          <div class="sa__result-box">
+            <p class="sa__result-note">Exemplo: R$ 10.000 em ITUB4 por 10 anos</p>
+            <p class="sa__result-main">Com reinvestimento: R$ 45.000</p>
+            <p class="sa__result-note">Rentabilidade: 350%</p>
+          </div>
+        </div>
+        <div class="sa__tile">
+          <h4 class="sa__h4">Sacando Dividendos</h4>
+          <p class="sa__card-p">
+            Você usa os dividendos para renda passiva, mas perde o efeito composto.
+          </p>
+          <div class="sa__result-box">
+            <p class="sa__result-note">Exemplo: R$ 10.000 em ITUB4 por 10 anos</p>
+            <p class="sa__result-main">Sem reinvestimento: R$ 28.000</p>
+            <p class="sa__result-note">Rentabilidade: 180%</p>
+          </div>
+        </div>
+      </div>
+      <p class="sa__small sa__small--center">
+        *Valores ilustrativos. Reinvestir dividendos pode praticamente dobrar seu patrimônio no longo prazo!
+      </p>
+      <p class="sa__ex-note">
+        Compare sempre com o Ibovespa: o índice reúne ~80 ações mais negociadas da B3 e serve como benchmark do mercado brasileiro. Histórico ~14% a.a. nos últimos 30 anos. Ações que rendem MENOS que o Ibovespa por longos períodos sinalizam underperformance, considere rebalancear.
+      </p>
+    </CalcBand>
+
+    <!-- ============ Exemplos de simulações (texto verbatim, banda creme + cards brancos) ============ -->
+    <CalcBand v-revelar tone="cream" title="Exemplos de Simulações">
+      <div class="sa__ex-grid">
+        <div v-for="ex in exampleCards" :key="ex.heading">
+          <h3 class="sa__ex-title">{{ ex.heading }}</h3>
+          <div class="sa__ex-card">
+            <h4 class="sa__h4">Cenário</h4>
+            <ul class="sa__list">
+              <li v-for="line in ex.scenario" :key="line">{{ line }}</li>
+            </ul>
+            <div class="sa__result-box" :class="{ 'sa__result-box--negative': ex.negative }">
+              <p class="sa__result-main">{{ ex.result }}</p>
+              <p class="sa__result-note">{{ ex.sub }}</p>
+              <p class="sa__result-note sa__result-note--spaced">{{ ex.note }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="sa__small sa__small--center">
+        *Estes são exemplos ilustrativos. Use o simulador para ver resultados precisos com dados reais!
+      </p>
+    </CalcBand>
+
+    <!-- ============ Comparativo PETR4 vs VALE3 (split: título gigante + tiles) ============ -->
+    <CalcSplit v-revelar tone="white">
+      <template #title>Comparativo: PETR4 vs VALE3 (10 anos)</template>
+      <template #dek>
+        <p>PETR4 e VALE3 são os dois pesos-pesados de commodities da B3 e disputam o topo do ranking de pagadoras de dividendos. Ver lado a lado ajuda a entender o trade-off entre as duas teses:</p>
+      </template>
+      <div class="sa__tiles sa__tiles--two">
+        <div class="sa__tile">
+          <h4 class="sa__h4 sa__h4--accent">PETR4, Petrobras</h4>
+          <p class="sa__card-p">
+            Setor de óleo e gás. Pagou dividendos extraordinários em 2022-2024 (Dividend Yield de 30%+ em alguns anos). Forte volatilidade, sensível a preço do petróleo, câmbio e política de preços. Histórico 10 anos: ~150% de retorno bruto + dividendos.
+          </p>
+        </div>
+        <div class="sa__tile">
+          <h4 class="sa__h4 sa__h4--accent">VALE3, Vale</h4>
+          <p class="sa__card-p">
+            Setor de mineração de ferro. Dividendos sazonais conforme o preço da commodity, exporta majoritariamente pra China. Volátil. Histórico 10 anos: ~120% de retorno bruto + dividendos.
+          </p>
+        </div>
+      </div>
+      <div class="sa__prose sa__prose--gap">
+        <p>Conclusão: ambas têm forte exposição a commodities. Ter VALE3 + PETR4 não dilui muito o risco setorial, as duas reagem juntas a ciclos globais. Pra balancear, combine com bancos (ITUB4, BBAS3) e bens industriais (WEGE3), que têm dinâmicas mais descorrelacionadas e dão mais previsibilidade ao portfólio.</p>
+      </div>
+    </CalcSplit>
+
+    <!-- ============ Diversificação (banda com título centrado + CalcTableCard) ============ -->
+    <CalcBand v-revelar tone="white" title="Diversificação de Carteira">
+      <template #dek>
+        <p>Uma das maiores vantagens do simulador é poder testar carteiras diversificadas. Ao invés de simular uma única ação, adicione 5-10 ativos diferentes e veja como a diversificação reduz volatilidade.</p>
+      </template>
+      <h3 class="sa__ex-title sa__ex-title--center">Exemplo de Carteira Diversificada</h3>
+      <div class="sa__band-body">
+        <CalcTableCard alinhar-numeros
+          tone="cream"
+          :columns="['Ticker', 'Empresa', 'Setor', 'Peso']"
+          :rows="portfolioRows"
+          :accent-col="3"
+          note="Esta carteira diversifica entre setores (bancos, mineração, petróleo, industriais) reduzindo risco específico."
+        />
+      </div>
+    </CalcBand>
+
+    <!-- ============ FAQ (anatomia EXATA do design: banda creme, cards brancos, pill IA) ============ -->
+    <CalcSplit v-revelar tone="cream" wide>
+      <template #title>Perguntas Frequentes</template>
+      <template #left>
+        <CalcPerguntarIa />
+      </template>
+      <NuFaqAccordion :items="faqItems" surface="white" />
+    </CalcSplit>
+
+    <!-- ============ Buy and Hold (split: título gigante + tiles + prosa) ============ -->
+    <CalcSplit v-revelar tone="white">
+      <template #title>Estratégia Buy and Hold: Comprar e Manter</template>
+      <template #dek>
+        <p>Buy and Hold significa "comprar e manter": adquirir ações de empresas sólidas e segurar por décadas, ignorando oscilações de curto prazo. É a estratégia defendida por Warren Buffett e Charlie Munger, e historicamente entrega retornos próximos do índice de referência sem o stress de tentar acertar timing.</p>
+      </template>
+      <div class="sa__tiles sa__tiles--two">
+        <div class="sa__tile">
+          <h4 class="sa__h4 sa__h4--accent">Vantagens</h4>
+          <p class="sa__card-p">
+            Zero stress de timing de mercado. Aproveita a isenção de IR de R$ 20 mil/mês em vendas pequenas. Dividendos compostos crescem ano a ano. Custos de corretagem mínimos por baixo giro.
+          </p>
+        </div>
+        <div class="sa__tile">
+          <h4 class="sa__h4 sa__h4--accent">Desvantagens</h4>
+          <p class="sa__card-p">
+            Precisa estômago pra crises (-30%, -50% acontecem em ciclos). Empresas que pareciam sólidas podem deteriorar (Eternit, OGX, Eletrobras). Não funciona pra dinheiro de curto prazo.
+          </p>
+        </div>
+      </div>
+      <div class="sa__prose sa__prose--gap">
+        <p>Como aplicar na prática: monte uma carteira com 5-10 ações de qualidade (blue chips ITUB4, ITSA4, BBAS3, BBSE3, WEGE3, ABEV3 são clássicas), mantenha aporte mensal automático, NÃO venda em crises (cristaliza prejuízo), e rebalanceie 1x por ano pra manter os pesos próximos do plano.</p>
+      </div>
+    </CalcSplit>
+
+    <!-- ============ Dicas (texto verbatim) ============ -->
+    <CalcBand v-revelar tone="cream" title="Dicas para Investir em Ações">
+      <div class="sa__tiles">
+        <div v-for="c in tipCards" :key="c.title" class="sa__tile">
+          <h4 class="sa__h4 sa__h4--accent">{{ c.title }}</h4>
+          <p class="sa__card-p">{{ c.body }}</p>
+        </div>
+      </div>
+    </CalcBand>
+
+    <!-- ============ Termos do glossário (link interno — ver o cabeçalho de
+         CalcGlossaryLinks.vue pro número que motivou) ============ -->
+    <CalcBand v-revelar tone="white" title="Termos usados neste cálculo">
+      <template #dek>
+        <p>Os conceitos que aparecem na simulação, cada um com a definição completa.</p>
+      </template>
+      <div class="sa__band-body">
+        <CalcGlossaryLinks :slugs="['acoes-on-pn', 'dividendos', 'jscp', 'bonificacao', 'buy-and-hold', 'diversificacao', 'blue-chips', 'small-caps']" />
+      </div>
+    </CalcBand>
+
+    <!-- ============ Rankings + outras ferramentas + CTA ============ -->
+    <CalcBand v-revelar tone="cream" title="Rankings Relacionados">
+      <template #dek>
+        <p>Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p>
+      </template>
+      <div class="sa__grid-cards">
+        <NuxtLink v-for="r in relatedRankings" :key="r.to" :to="r.to" class="sa__card-link">
+          <h3 class="sa__card-link-title">{{ r.title }}</h3>
+          <p class="sa__card-p">{{ r.sub }}</p>
+        </NuxtLink>
+      </div>
+    </CalcBand>
+
+    <CalcBand v-revelar tone="white" title="Outras Ferramentas">
+      <div class="sa__grid-cards">
+        <NuxtLink to="/calculadora/juros-compostos" class="sa__card-link">
+          <h3 class="sa__card-link-title">Calculadora de Juros Compostos</h3>
+          <p class="sa__card-p">Simule investimentos com taxas fixas</p>
+        </NuxtLink>
+        <NuxtLink to="/calculadora/planejamento" class="sa__card-link">
+          <h3 class="sa__card-link-title">Planejamento Patrimonial</h3>
+          <p class="sa__card-p">Crie estratégia para suas metas</p>
+        </NuxtLink>
+      </div>
+    </CalcBand>
+
+    <NuVejaTambem :links="veja" />
+
+    <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
+    <CalcFaixaCta
+      titulo="Descubra as melhores ações para investir"
+      texto="Use a Aportou para analisar ações em tempo real, tirar dúvidas com a IA e acompanhar sua carteira."
+      :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=calc-acoes' }"
+      :secundario="{ label: 'Ver ações em alta', to: '/' }"
+    />
   </div>
 </template>
 
 <style scoped>
+/* ——— tipografia compartilhada (mesmos valores do exemplar jc__) ——— */
+.sa__h4 { margin: 0 0 8px; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
+/* robustez (11/11/2026): título de cartão que não é link fica em carvão (azul é o que se clica ou se mexe) */
+.sa__h4--accent { color: var(--nu-ink); }
 .sa__h4--positive { color: var(--nu-green-text); }
 .sa__small { margin: 14px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
-.sa__small--center { margin: 20px 0 0; max-width: 680px; }
+.sa__small--center { margin: 22px auto 0; max-width: 680px; text-align: center; }
 
 /* ——— prosa da coluna direita (bandas split do design) ——— */
 .sa__prose p {
@@ -501,43 +526,78 @@ definePageMeta({ azul: true })
 
 /* ——— sub-heading dentro da coluna esquerda do split ——— */
 .sa__sub { margin: clamp(24px, 3vw, 34px) 0 0; color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: -.3px; }
+
+/* ——— corpo de banda centrada (card 1080 do design) ——— */
+.sa__band-body { margin-top: clamp(30px, 4vw, 48px); }
 .sa__ex-title--center + .sa__band-body { margin-top: 20px; }
+
+/* ——— cenários populares ——— */
+.sa__scenarios {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px; margin-top: clamp(24px, 3.5vw, 36px);
+}
+.sa__scenario {
+  background: var(--nu-white); box-shadow: var(--nu-shadow-branco); border-radius: var(--nu-r-tile); padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 3px;
+  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
+}
+.sa__scenario:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+.sa__scenario:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
+.sa__scenario:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.sa__scenario-label { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: -.1px; }
+.sa__scenario-sub { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
+
+/* ——— tiles (grid de cards pequenos, mesma família do hub) ——— */
+.sa__tiles {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px; margin-top: clamp(30px, 4vw, 48px);
+  max-width: 1080px; margin-left: auto; margin-right: auto;
+}
+.sa__tiles--two {
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  max-width: none; margin-top: 0;
+}
+.sa__tile { background: var(--nu-cream); border-radius: var(--nu-r-panel); padding: 24px; }
+.cbd--cream .sa__tile { background: var(--nu-white); }
 .sa__tile--positive { background: color-mix(in srgb, var(--nu-green-bg) 45%, var(--nu-white)); }
+.sa__card-p { margin: 6px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
+.sa__list { margin: 8px 0 0; padding-left: 18px; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.7; }
+.sa__result-box { background: var(--nu-blue-tint); border-radius: var(--nu-r-input); padding: 14px 16px; margin-top: 14px; }
 .sa__result-box--negative { background: var(--nu-red-tint); }
+.sa__result-main { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
 .sa__result-note { margin: 4px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
 .sa__result-note:first-child { margin-top: 0; }
 .sa__result-note--spaced { margin-top: 8px; }
-.sa__ex-title--center { margin: 40px 0 0; }
+
+/* ——— exemplos práticos (cards brancos na banda creme) ——— */
+.sa__ex-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: 18px; margin-top: clamp(30px, 4vw, 48px);
+  max-width: 1080px; margin-left: auto; margin-right: auto;
+}
+.sa__ex-title { margin: 0 0 14px; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
+.sa__ex-title--center { text-align: center; margin: clamp(36px, 5vw, 56px) 0 0; }
+.sa__ex-card { background: var(--nu-white); border-radius: var(--nu-r-panel); padding: 26px; }
 .sa__ex-note {
   margin: 22px auto 0; max-width: 680px; text-align: center;
   color: var(--nu-gray-2); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.6;
 }
 
-/* ——— segunda passada (08/12/2026): o corpo nas peças da base ———
-   Cartões de link: NuCartaoLink na .nu-grade-cartoes. Blocos dentro das
-   sanfonas: o painel creme (nada de cartão dentro do cartão). Cenários e
-   exemplos à vista: o cartão branco com o H3 dentro. A metodologia desceu ao pé. */
-.sa__grade { margin-top: var(--nu-respiro-titulo); }
-.sa__band-body { margin-top: var(--nu-respiro-titulo); }
-.sa__h4 { margin: 0 0 6px; color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.35; }
-.sa__h4--accent { color: var(--nu-ink); }
-.sa__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: var(--nu-respiro-titulo); }
-.sa__tiles--two { margin-top: 0; }
-.sa__tile { padding: 20px 22px; background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
-.sa__card-p { margin: 4px 0 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; }
-.sa__list { margin: 8px 0 0; padding-left: 18px; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.65; }
-.sa__list strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
-.sa__ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; margin-top: var(--nu-respiro-titulo); align-items: stretch; }
-.sa__ex-card { display: flex; flex-direction: column; padding: 24px; background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra); }
-.csf-lista .sa__ex-card { background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
-.sa__ex-corpo { display: flex; flex-direction: column; flex: 1; }
-.sa__ex-title { margin: 0 0 12px; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
-.sa__result-box { margin-top: 16px; padding: 14px 16px; background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
-.sa__ex-card .sa__result-box { margin-top: auto; }
-.sa__ex-card .sa__list + .sa__result-box { margin-top: 16px; }
-.sa__result-main { margin: 0; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; font-variant-numeric: tabular-nums; }
-.calc-pe-linha { display: block; }
-.calc-pe-linha + .calc-pe-linha { margin-top: 4px; }
-.calc-pe-linha--forte { color: var(--nu-gray-3); font-weight: var(--nu-w-medio); }
-@media (max-width: 640px) { .sa__tiles { grid-template-columns: minmax(0, 1fr); } }
+/* ——— cards-link (rankings / outras ferramentas) ——— */
+.sa__grid-cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 16px; margin-top: clamp(30px, 4vw, 48px);
+  max-width: 980px; margin-left: auto; margin-right: auto;
+}
+.sa__card-link {
+  background: var(--nu-cream); box-shadow: var(--nu-shadow-quente); border-radius: var(--nu-r-panel); padding: 26px;
+  display: flex; flex-direction: column; gap: 6px;
+  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
+}
+.cbd--cream .sa__card-link { background: var(--nu-white); }
+.sa__card-link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+.sa__card-link:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
+.sa__card-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.sa__card-link-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
+
 </style>

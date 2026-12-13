@@ -25,13 +25,6 @@
 // o selo "Dica" é o NuSelo; o painel do fim tem uma chamada só (a pílula com a
 // seta) e a segunda vira o link com seta da base.
 
-// REPASSE DA IDENTIDADE (07/12/2026, docs/aportou/identidade-nova.md): mesmo
-// texto, mesma ordem. As faixas bege de borda a borda saíram: toda seção fica
-// na régua da coluna, com o título de seção de 30px. Os cartões são o cartão
-// branco do canvas (o ícone no quadrado creme, título de 20 em 600, o rótulo
-// sem caixa alta); o destaque de juros compostos é o cartão branco com o fio
-// azul (C5Calc), não mais o painel azul. O convite do fim é o cartão branco
-// com o único botão azul da página.
 const calculators = [
   {
     to: '/calculadora/juros-compostos',
@@ -45,7 +38,7 @@ const calculators = [
   {
     to: '/calculadora/aposentadoria',
     icon: ['M6 3h12M6 21h12', 'M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9', 'M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9'],
-    eyebrow: 'Longo prazo',
+    eyebrow: 'Long-term',
     title: 'Aposentadoria e viver de renda',
     body: 'Calcule quanto ter investido para parar de trabalhar. Considera INSS, inflação, expectativa de vida e a regra dos 4%.',
     cta: 'Planejar aposentadoria',
@@ -69,7 +62,7 @@ const calculators = [
   {
     to: '/calculadora/acoes',
     icon: ['M3 17l5.5-5.5 4 3.5L20 7.5', 'M15 7h5.5v5.5', 'M3 21h18'],
-    eyebrow: 'Histórico real',
+    eyebrow: 'Backtest',
     // nome da ferramenta = title/H1 dela (bloco DONO DO CLUSTER em calculadora/acoes.vue)
     title: 'Simulador de Ações e Dividendos',
     body: 'Quanto teria ganho investindo em ações específicas? Análise com dados históricos reais e dividendos reinvestidos.',
@@ -78,7 +71,7 @@ const calculators = [
   {
     to: '/calculadora/preco-teto',
     icon: ['M4 20V10M10 20V4M16 20v-7M21 20H3', 'M14 7h7'],
-    eyebrow: 'Preço justo',
+    eyebrow: 'Valuation',
     title: 'Preço Teto',
     body: 'Calcule o preço justo de ações usando Graham, Bazin, P/L setorial e valor patrimonial. Saiba se está barata ou cara.',
     cta: 'Usar calculadora',
@@ -216,30 +209,15 @@ usePageSeo({
 // C1Folha (07/12/2026): o "Criar conta grátis" do fim abre a folha de conta
 // para o visitante (o que a conta grátis já dá); quem tem conta segue como antes
 const gestos = useGestoDaPagina()
-// site novo: os botões do topo azul só para o visitante (como no Início)
-const { perfil } = useMoldura()
-definePageMeta({ azul: true })
 </script>
 
 <template>
   <div>
-    <!-- Site novo (07/12/2026): o topo azul das calculadoras (o da ZPrecoTeto).
-         O eyebrow, o H1 e o lead de sempre, no azul; a grade de cartões sobe
-         sobre a borda dele, como a conta na preço teto. Texto e ordem iguais. -->
-    <NuAzul rotulo="Calculadoras" :encaixe="false" class="chb__azul">
-      <template #linha-topo><span class="chb__eyebrow">Ferramentas gratuitas</span></template>
-      <template v-if="perfil === 'visitante'" #acoes>
-        <NuxtLink to="/login" class="naz-botao">Entrar</NuxtLink>
-        <NuxtLink to="/assinar?quiz=1&de=topo" class="naz-botao naz-botao--branco">Criar conta grátis</NuxtLink>
-      </template>
-      <template #numero>
-        <h1 class="chb__h1 nu-t4-num">Calculadoras<br>de investidor.</h1>
-      </template>
-      <template #lado>
-        <p class="chb__sub">Simule investimentos, analise histórico real de ações e planeje seu patrimônio. Decisões com dados da B3, sem misticismo.</p>
-      </template>
-    </NuAzul>
+    <!-- Hero + grid de cards (design) — lead = texto SEO do hub antigo -->
     <section class="chb__hero">
+      <NuEyebrow como="div">Ferramentas gratuitas</NuEyebrow>
+      <h1 class="chb__h1">Calculadoras<br>de investidor.</h1>
+      <p class="chb__sub">Simule investimentos, analise histórico real de ações e planeje seu patrimônio. Decisões com dados da B3, sem misticismo.</p>
       <div class="chb__grid">
         <NuxtLink
           v-for="(c, i) in calculators"
@@ -249,8 +227,9 @@ definePageMeta({ azul: true })
           :class="{ 'chb__card--blue': c.featured }"
           :style="{ '--i': i }"
         >
+          <MarcaCorte v-if="c.featured" class="chb__card-corte nu-corte-fundo" :largura="230" cor="var(--nu-white)" />
           <span class="chb__card-top">
-            <span class="chb__card-icone"><svg class="chb__card-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path v-for="d in c.icon" :key="d" :d="d" /></svg></span>
+            <svg class="chb__card-icon" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path v-for="d in c.icon" :key="d" :d="d" /></svg>
             <span class="chb__card-eyebrow">{{ c.eyebrow }}</span>
           </span>
           <h2 class="chb__card-title">{{ c.title }}</h2>
@@ -301,6 +280,7 @@ definePageMeta({ azul: true })
       <NuSectionHeading eyebrow="Boas práticas">Como tirar mais dessas ferramentas</NuSectionHeading>
       <div class="chb__tips">
         <article v-for="tip in tips" :key="tip.title" class="chb__tip">
+          <NuSelo tom="azul" tamanho="p" class="chb__tip-tag">Dica</NuSelo>
           <h3 class="chb__h3">{{ tip.title }}</h3>
           <p class="chb__p">{{ tip.body }}</p>
         </article>
@@ -309,12 +289,13 @@ definePageMeta({ azul: true })
 
     <!-- CTA final (texto antigo verbatim, só a marca muda) -->
     <section v-revelar class="chb__band">
-      <div class="chb__cta nu-cartao-b">
+      <div class="chb__cta">
+        <MarcaCorte class="chb__cta-corte nu-corte-fundo" :largura="520" cor="var(--nu-white)" />
         <h2 class="chb__cta-title">Pronto pra começar a investir?</h2>
         <p class="chb__cta-sub">Cadastre-se na Aportou pra ter análises com IA, acompanhamento de carteira e mais.</p>
         <div class="chb__cta-actions">
-          <NuBotaoSeta tamanho="m" @click="gestos.pedir('geral', '/assinar?quiz=1&de=calculadoras')">Criar conta grátis</NuBotaoSeta>
-          <NuLinkSeta to="/" class="chb__cta-link">Conhecer a plataforma</NuLinkSeta>
+          <NuBotaoSeta variante="creme" @click="gestos.pedir('geral', '/assinar?quiz=1&de=calculadoras')">Criar conta grátis</NuBotaoSeta>
+          <NuLinkSeta to="/" tom="claro" class="chb__cta-link">Conhecer a plataforma</NuLinkSeta>
         </div>
       </div>
     </section>
@@ -328,126 +309,124 @@ definePageMeta({ azul: true })
 </template>
 
 <style scoped>
-/* ——— site novo (07/12/2026): o topo azul e a grade que sobe sobre ele ——— */
-section.chb__azul.naz { padding-bottom: 120px; }
-.chb__eyebrow { color: var(--nu-azul-apoio); font-size: 14px; font-weight: var(--nu-w-medio); }
-/* o H1 do topo do canvas: 64 a 72, 500, −0,04em (38 no celular) */
+/* ——— hero: creme da página, eyebrow com o corte, H1 em 800 ——— */
+.chb__hero {
+  background: var(--nu-page);
+  padding: clamp(48px, 7vw, 92px) max(clamp(20px, 5.5vw, 80px), calc((100% - 1240px) / 2)) clamp(56px, 7vw, 92px);
+  animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both;
+}
 .chb__h1 {
-  margin: 36px 0 0; color: var(--nu-white);
-  font-size: clamp(38px, 6.6cqi, 72px); font-weight: var(--nu-w-display);
-  letter-spacing: -0.04em; line-height: 1.02; text-shadow: var(--nu-azul-sombra-numero);
+  margin: 18px 0 0; color: var(--nu-ink);
+  font-size: var(--nu-fs-hero); font-weight: var(--nu-w-display);
+  letter-spacing: var(--nu-ls-display); line-height: .98;
 }
 .chb__sub {
-  color: var(--nu-azul-apoio); font-size: clamp(15px, 1.4vw, 17px); font-weight: var(--nu-w-texto);
-  line-height: 1.55; margin: 0; max-width: 430px;
-}
-.chb__hero {
-  position: relative; z-index: 2; margin-top: -88px;
-  padding: 0 var(--nu-coluna);
-}
-@media (max-width: 1023px) {
-  section.chb__azul.naz { padding-bottom: 72px; }
-  .chb__h1 { margin-top: 12px; font-size: 38px; }
-  .chb__hero { margin-top: -48px; }
+  color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto);
+  line-height: 1.45; margin: 22px 0 0; max-width: 600px;
 }
 .chb__grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
-  gap: 12px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px; margin-top: clamp(36px, 4vw, 48px);
 }
-/* o cartão branco do canvas: raio 24, o ícone no quadrado creme */
+/* o cartão do quadro Home: creme de faixa, raio 26, ícone cobalto de traço */
 .chb__card {
-  position: relative;
-  background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); color: var(--nu-ink); border-radius: var(--nu-r-cartao-g); padding: 24px;
-  display: flex; flex-direction: column; gap: 8px; min-height: 236px;
+  position: relative; overflow: hidden; isolation: isolate;
+  background: var(--nu-band); color: var(--nu-ink); border-radius: var(--nu-r-card); padding: 28px;
+  display: flex; flex-direction: column; gap: 10px; min-height: 250px;
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
   animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both; animation-delay: calc(var(--i, 0) * var(--nu-passo-cascata));
 }
-.chb__card:hover { transform: translateY(-2px); box-shadow: var(--nu-cartao-sombra-hover); color: var(--nu-ink); }
+.chb__card:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); color: var(--nu-ink); }
 .chb__card:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
 .chb__card:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.chb__card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-.chb__card-icone {
-  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
-  background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio);
+.chb__card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.chb__card-icon { flex: none; color: var(--nu-blue); }
+.chb__card-eyebrow {
+  color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio);
+  letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; text-align: right;
 }
-.chb__card-icon { flex: none; color: var(--nu-ink); }
-.chb__card-eyebrow { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); text-align: right; }
 .chb__card-title {
-  margin: 0; color: inherit; font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio);
-  letter-spacing: -0.01em; line-height: 1.3;
+  margin: 6px 0 0; color: inherit; font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte);
+  letter-spacing: var(--nu-ls-titulo); line-height: 1.15;
 }
-.chb__card-body { margin: 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.5; }
+.chb__card-body {
+  margin: 0; color: var(--nu-gray-3); font-size: 16.5px; font-weight: var(--nu-w-texto); line-height: 1.5;
+}
 .chb__card-cta {
-  margin-top: auto; padding-top: 8px; min-height: 44px;
-  display: flex; align-items: center; gap: 4px;
-  color: var(--nu-blue-text); font-size: 15px; font-weight: var(--nu-w-medio);
+  margin-top: auto; padding-top: 10px; min-height: 44px;
+  display: flex; align-items: center; gap: 8px;
+  color: var(--nu-blue-text); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio);
 }
 .chb__card-seta { flex: none; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
 .chb__card:hover .chb__card-seta { transform: translateX(3px); }
 
-/* o destaque (C5Calc): o mesmo cartão branco, com o fio azul e o ícone cobalto */
-.chb__card--blue { box-shadow: 0 0 0 1.5px var(--nu-blue), 0 18px 40px -22px rgba(37, 99, 235, .45); }
-.chb__card--blue:hover { box-shadow: 0 0 0 1.5px var(--nu-blue), 0 22px 44px -20px rgba(37, 99, 235, .5); }
-.chb__card--blue .chb__card-icone { background: var(--nu-blue-soft); box-shadow: none; }
-.chb__card--blue .chb__card-icon { color: var(--nu-blue); }
+/* o destaque: o painel azul da marca, com o corte gigante no canto */
+.chb__card--blue { background: var(--nu-grad-cobalto); color: var(--nu-white); }
+.chb__card--blue:hover { color: var(--nu-white); }
+.chb__card-corte { position: absolute; right: -28px; bottom: -64px; z-index: -1; opacity: .08; pointer-events: none; }
+.chb__card--blue .chb__card-icon,
+.chb__card--blue .chb__card-cta { color: var(--nu-white); }
+.chb__card--blue .chb__card-eyebrow { color: var(--nu-blue-on-blue-2); }
+.chb__card--blue .chb__card-body { color: var(--nu-blue-on-blue); }
 
-/* ——— as seções: na régua da coluna, sem faixa de fundo ——— */
-.chb__band { margin-top: var(--nu-respiro-secao); padding: 0 var(--nu-coluna); }
-.chb__band--faixa { background: transparent; }
-.chb__band :deep(.nsh) { margin-bottom: 0; }
-.chb__h3 { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-cartao, 17px); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
-.chb__p { margin: 6px 0 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.5; }
+/* ——— faixas de conteúdo: creme da página e creme de faixa, alternados ——— */
+.chb__band { background: var(--nu-page); padding: clamp(64px, 7vw, 100px) max(clamp(20px, 5.5vw, 80px), calc((100% - 1240px) / 2)); }
+.chb__band--faixa { background: var(--nu-band); }
+.chb__h3 { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.2; }
+.chb__p { margin: 8px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.5; }
 
 .chb__reasons, .chb__tips {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px; margin-top: var(--nu-respiro-titulo);
+  /* 230px: as quatro cabem numa linha no desktop (280px deixava a 4ª órfã) */
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px; margin-top: clamp(32px, 4vw, 40px);
 }
-/* o cartão branco pequeno do canvas */
+/* cartão branco dentro da faixa creme */
 .chb__reason, .chb__tip {
-  background: var(--nu-white); border-radius: var(--nu-r-cartao-p); padding: 20px 22px;
-  box-shadow: var(--nu-cartao-sombra);
+  background: var(--nu-white); border-radius: var(--nu-r-panel); padding: 24px;
+  box-shadow: var(--nu-shadow-branco);
 }
+.chb__tip-tag { margin-bottom: 12px; }
 
-/* qual calculadora usar: as linhas dentro do cartão branco, com o fio de dentro */
-.chb__guides {
-  display: flex; flex-direction: column; margin-top: var(--nu-respiro-titulo); padding: 0 28px;
-  background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra);
-}
+.chb__guides { display: flex; flex-direction: column; margin-top: clamp(32px, 4vw, 40px); border-bottom: 1px solid var(--nu-line); }
+/* linhas com fio de 1,5px, como o FAQ dos quadros */
 .chb__guide {
-  border-top: 1px solid var(--nu-cartao-fio); padding: 24px 0;
+  border-top: 1px solid var(--nu-line); padding: 26px 0;
   display: flex; gap: clamp(18px, 3vw, 44px); flex-wrap: wrap;
 }
-.chb__guide:first-child { border-top: 0; }
-.chb__guide-head { flex: 0 0 280px; min-width: min(240px, 100%); }
-.chb__use-se { display: block; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); margin-bottom: 6px; }
+.chb__guide-head { flex: 0 0 300px; min-width: min(240px, 100%); }
+.chb__use-se {
+  display: block; color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio);
+  letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; margin-bottom: 8px;
+}
 .chb__points { list-style: none; margin: 0; padding: 0; flex: 1 1 280px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; align-content: start; }
 .chb__points li {
   display: flex; align-items: flex-start; gap: 10px;
-  color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.45;
+  color: var(--nu-gray-3); font-size: 15.5px; font-weight: var(--nu-w-medio); line-height: 1.4;
 }
-.chb__check { flex: none; margin-top: 2px; color: var(--nu-blue-text); }
+.chb__check { flex: none; margin-top: 2px; color: var(--nu-green-text); }
 
-/* ——— o convite do fim: o cartão branco, texto à esquerda, o botão azul à direita ——— */
+/* ——— CTA: o painel azul ——— */
 .chb__cta {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px 40px;
-  padding: 32px;
+  position: relative; overflow: hidden; isolation: isolate;
+  background: var(--nu-grad-cobalto); border-radius: var(--nu-r-secao);
+  padding: clamp(36px, 5vw, 64px) clamp(24px, 5vw, 64px);
 }
+.chb__cta-corte { position: absolute; right: -40px; bottom: -150px; z-index: -1; opacity: .08; pointer-events: none; }
 .chb__cta-title {
-  margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-secao);
-  font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15;
+  margin: 0; color: var(--nu-white); font-size: var(--nu-fs-h2);
+  font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02; max-width: 820px;
 }
-.chb__cta-sub { grid-column: 1; margin: -12px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.6; max-width: 560px; }
-.chb__cta-actions { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.chb__cta-link { font-size: 15px; }
+.chb__cta-sub { margin: 18px 0 0; color: var(--nu-blue-on-blue); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); line-height: 1.45; max-width: 560px; }
+.chb__cta-actions { display: flex; gap: 16px 28px; flex-wrap: wrap; align-items: center; margin-top: 32px; }
+/* a segunda chamada: o link com seta, em branco, com o anel de foco branco sobre o azul */
+.chb__cta-link { font-size: 17px; }
+.chb__cta-actions :deep(.nls:focus-visible::after) { outline-color: var(--nu-white); }
 
-@media (max-width: 760px) {
-  .chb__card { min-height: 0; padding: 20px; }
+@media (max-width: 640px) {
+  .chb__card { min-height: 0; }
   .chb__points { grid-template-columns: minmax(0, 1fr); }
-  .chb__guides { padding: 0 20px; }
-  .chb__cta { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; }
-  .chb__cta-sub { margin-top: -8px; }
-  .chb__cta-actions { grid-column: 1; grid-row: auto; align-items: stretch; }
-  .chb__cta-actions :deep(.nbs) { width: 100%; }
+  .chb__cta { border-radius: var(--nu-r-card-lg); }
+  .chb__cta-actions { flex-direction: column; align-items: stretch; gap: 12px; }
   .chb__cta-actions .chb__cta-link { align-self: flex-start; }
 }
 </style>
