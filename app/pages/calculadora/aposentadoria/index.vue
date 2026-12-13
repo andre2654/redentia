@@ -302,6 +302,8 @@ usePageSeo({
           <p><strong>Patrimônio = renda mensal × 12 ÷ taxa de saque anual</strong>, com a taxa em decimal (4% = 0,04). Quanto maior a taxa, menos patrimônio a conta pede, e maior o risco de o dinheiro acabar antes.</p>
         </div>
         <div class="ap__viver-tabela">
+          <!-- o H3 que a produção tem desde o #245: a busca lê o título da tabela -->
+          <h3 class="ap__viver-titulo">Patrimônio para viver de renda</h3>
           <CalcTableCard alinhar-numeros cards-mobile
             :columns="viverDeRendaColunas"
             :rows="viverDeRendaLinhas"
@@ -651,5 +653,6 @@ usePageSeo({
 .ap__prose a:hover { text-decoration-color: currentColor; }
 /* viver de renda (10/12/2026): a tabela e a lista na régua da seção */
 .ap__viver-tabela { margin-top: 18px; }
+.ap__viver-titulo { margin: 0 0 12px; font-size: var(--nu-fs-lg); font-weight: var(--nu-w-medio); color: var(--nu-ink); letter-spacing: -0.01em; }
 .ap__list--prosa { margin: 0 0 16px; font-size: var(--nu-fs-md); }
 </style>
