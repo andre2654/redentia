@@ -52,7 +52,7 @@ for (const [w, h] of TELAS) {
   const r = await p.evaluate(({ PROIBIDAS, FONTES, celular }) => {
     const out = []
     const caminho = (e) => { const partes = []; for (let x = e; x && x !== document.body && partes.length < 3; x = x.parentElement) partes.unshift(x.id ? '#' + x.id : x.tagName.toLowerCase() + (x.classList[0] ? '.' + x.classList[0] : '')); return partes.join(' > ') }
-    const visivel = (e) => { const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden') return false; for (let x = e; x; x = x.parentElement) { const t = getComputedStyle(x); if (+t.opacity < .15 || t.display === 'none' || t.visibility === 'hidden') return false } const b = e.getBoundingClientRect(); return b.width > 1 && b.height > 1 }
+    const visivel = (e) => { const fechado = e.closest('details:not([open])'); if (fechado && !e.closest('summary')) return false; const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden') return false; for (let x = e; x; x = x.parentElement) { const t = getComputedStyle(x); if (+t.opacity < .15 || t.display === 'none' || t.visibility === 'hidden') return false } const b = e.getBoundingClientRect(); return b.width > 1 && b.height > 1 }
     const fixo = (e) => { for (let x = e; x; x = x.parentElement) if (getComputedStyle(x).position === 'fixed') return true; return false }
     // 2. rolagem lateral
     const sobra = document.documentElement.scrollWidth - innerWidth; if (sobra > 1) out.push(['rolagem lateral', 'página', `${sobra}px a mais que a tela`, true])
@@ -117,7 +117,9 @@ for (const [w, h] of TELAS) {
       try {
         await p.mouse.move(2, 2); await p.waitForTimeout(60)
         const el = p.locator(sel); await el.scrollIntoViewIfNeeded({ timeout: 1500 })
-        const antes = await estilo(sel); await el.hover({ timeout: 1500, force: true }); await p.waitForTimeout(520); const depois = await estilo(sel)
+        const antes = await estilo(sel); await el.hover({ timeout: 1500, force: true }); await p.waitForTimeout(520); let depois = await estilo(sel)
+        // com a máquina ocupada a transição atrasa: antes de acusar, espera mais e mede de novo
+        if (antes === depois) { await el.hover({ timeout: 1500, force: true }); await p.waitForTimeout(1200); depois = await estilo(sel) }
         if (antes === depois) sem.push(await p.evaluate((s) => { const e = document.querySelector(s); return `${e.tagName.toLowerCase()}${e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : ''}: "${(e.textContent || e.getAttribute('aria-label') || e.placeholder || '').trim().slice(0, 36)}"` }, sel))
       } catch {}
     }

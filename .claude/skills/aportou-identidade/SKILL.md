@@ -340,6 +340,79 @@ Pegadinhas que as três camadas já pegaram e que voltam:
 - Emulação de tamanho no painel do aplicativo engana observadores de rolagem e o mouse; confirme no
   validador, que roda sem janela.
 
+## O site inteiro na identidade (12/12)
+
+Em 11–12/12 todas as famílias de páginas do site foram refeitas como protótipo, cada uma por um
+agente que leu esta skill: home, calculadoras de renda fixa e de ações, páginas de ativo, rankings e
+listas, conteúdo editorial, funil e conta, conversa e avisos, institucional. Estão em
+`_design-aportou/paginas/<família>/<página>/` do repositório Redentia, com `NOTAS.md` por família
+(decisões que são do dono) e um índice em `_design-aportou/paginas/index.html`. Antes de refazer uma
+página, abra a da mesma família lá: ela já passou pelo validador.
+
+O que funcionou em todas e vale repetir:
+
+- **A paisagem é o assunto da página.** Na calculadora, a conta (o saldo contra o que saiu do bolso,
+  os degraus do IR); no ativo, o preço; nos proventos, uma luz que cai da serra na água para cada
+  pagamento; no ranking, a lista inteira vira a serra e o primeiro fica no cume; no guia, os cinco
+  tetos são fios de luz; na simulação, a própria pergunta é a tela.
+- **A escolha da pílula muda a página inteira de uma vez:** a serra, o número gigante e a lista.
+- **Texto de busca copiado do HTML que o servidor entrega** (aportou.com.br, sem JavaScript, um
+  pedido por vez com intervalo), conferido a cada montagem por script: title, description, canônico,
+  JSON-LD byte a byte, títulos na ordem e links internos.
+- **Montar a página a partir de fontes** (molde e dados) com um script, em vez de editar o HTML
+  final: a conferência roda a cada montagem e o agente seguinte sabe onde mexer.
+- **Contas portadas do código do site sem alteração** e conferidas contra a página no ar.
+
+O que ainda pede atenção:
+
+- **O céu com o horizonte não é a abertura de toda página.** Depois de ver o site inteiro refeito
+  com o mesmo céu no topo, o dono disse: "não quero que o hero com essa imagem do horizonte seja
+  assim em toda tela, assim acaba perdendo criatividade". O céu fica para a home, a calculadora de
+  preço teto (aprovada assim) e os fechos. Cada outra página abre com uma ideia própria, tirada do
+  assunto dela, e duas páginas da mesma família não repetem a mesma abertura. Repertório (ver
+  "Aberturas" logo abaixo).
+- Os textos de busca de várias páginas têm "grátis", "cartão" ou "cobrança". Ficaram como estão;
+  trocar é decisão do dono, porque mexe em busca.
+
+## Aberturas: um repertório para não repetir o céu
+
+Todas usam a mesma base (papel e tinta, serifa leve, a bandeirinha, a noite azul da conversa), mas
+cada uma é uma cena diferente. Escolha a que nasce do assunto da página; se a família já usou uma,
+use outra.
+
+- **Papel e número.** Papel claro, o número da página gigante em tinta e uma peça viva grande ao
+  lado (um cartão, um celular de conversa). Calma, Decade pura.
+- **A noite em faixas.** O azul-escuro da conversa com as barras grossas da bandeira de faixas
+  virando um gráfico de verdade (como o topo da carteira).
+- **Fios.** Linhas brancas finas, uma por unidade do dado, que se juntam ou se separam; um pulso de
+  luz passa. Robusta e moderna.
+- **A palavra como janela.** Uma palavra ou número enorme em papel, com o dado aparecendo por dentro
+  das letras.
+- **A matriz.** Uma grade de pontos ou ladrilhos em tela cheia (setores, correlação, calendário),
+  onde cada ponto é um item real e o mouse acende um de cada vez.
+- **A linha do tempo.** Um calendário ou régua horizontal ocupando a tela, com os eventos marcados
+  (datas com, vencimentos, pagamentos).
+- **Gotas de luz.** Pagamentos como luzes que caem e se acumulam, do tamanho do valor.
+- **O leque.** Os 2.000 caminhos saindo de um ponto (só onde o assunto é o futuro ou o risco).
+- **A conversa.** Um celular grande ou a própria conversa em tela, respondendo à pergunta da página.
+- **O mapa.** Um treemap ou mosaico em tela cheia (para composição: setores, carteira, índice).
+- **Texto puro.** Para leitura (termos, privacidade, guias longos): só a tipografia, o índice e muito
+  papel, com a bandeira-rio marcando a seção.
+
+Aberturas que os agentes inventaram na segunda rodada e que entraram no repertório (ainda sem o
+aval do dono, uma a uma):
+
+- **A estante** (guias): cada guia é uma lombada da altura do tempo de leitura; a busca acende.
+- **A órbita** (metodologia, setor de bancos): itens em anéis; a distância do centro é um dado.
+- **Os anéis do ano** (dividendos mensais): um anel por ativo, um arco aceso por mês com pagamento.
+- **A curva** (Tesouro): cada título no vencimento e na taxa, uma curva por indexador.
+- **A folha** (planilha): o papel vira uma grade de planilha com a folha do arquivo no meio.
+- **Um fio só** (como funciona): uma linha de tinta atravessa a página e muda a cada passo.
+- **Os fios dos bancos** (assinar): os bancos soltam feixes que se juntam na bandeirinha.
+
+Onde cada uma está: `_design-aportou/paginas/` do repositório Redentia, com o motivo de cada
+escolha no `NOTAS.md` da família.
+
 ## Responsividade
 
 Toda queixa de responsividade destas páginas veio de um caso que ninguém tinha olhado. Antes de
