@@ -15,7 +15,7 @@ test('o convite leva o visitante ao quiz, a conta ao quiz na página e quem assi
   assert.match(src, /`\/assinar\?quiz=1&de=\$\{props\.de\}`/)
   assert.match(src, /quiz\.abrir\(origem\(props\.de\)\)/)
   assert.match(src, /perfil\.value === 'assinante'\) return '\/carteira'/)
-  assert.match(src, /<HomeLeque tom="claro" \/>/)
+  assert.match(src, /<HomeLeque tom="carvao" \/>/)
   assert.match(src, /'cenarios_convite_view'/)
   assert.match(src, /'cenarios_convite_click'/)
 })
