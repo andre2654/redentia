@@ -32,9 +32,9 @@ test('o convite mora no fim da conta do preço teto e na home aberta, com origen
   assert.match(home, /<AssinaturaCenarios de="inicio-cenarios"/)
   // depois da calculadora e antes dos papéis
   assert.ok(hub.indexOf('<AssinaturaCenarios') > hub.indexOf('id="teto"'))
-  assert.ok(hub.indexOf('<AssinaturaCenarios') < hub.indexOf('class="ptz__papeis"'))
-  // depois das portas e antes da sanfona
-  assert.ok(home.indexOf('<AssinaturaCenarios') > home.indexOf('<HomeAbertoCartoes'))
-  assert.ok(home.indexOf('<AssinaturaCenarios') < home.indexOf('<HomeSobre>'))
+  assert.ok(hub.indexOf('<AssinaturaCenarios') < hub.indexOf('title="Ações populares para calcular preço teto"'))
+  // home do visual de antes (07/12): depois da bolsa e dos rankings, antes das ferramentas abertas
+  assert.ok(home.indexOf('<HomeRankings') > -1 && home.indexOf('<AssinaturaCenarios') > home.indexOf('<HomeRankings'))
+  assert.ok(home.indexOf('<AssinaturaCenarios') < home.indexOf('<HomeMais'))
   for (const de of ['preco-teto-cenarios', 'inicio-cenarios']) assert.ok(de.length <= 24, de)
 })
