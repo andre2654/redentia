@@ -211,19 +211,18 @@ test('as páginas, o sitemap e o llms publicam as três URLs e o 404', () => {
   const hub = ler('app/pages/dividendos/agenda/index.vue')
   assert.match(mes, /statusCode: 404/)
   assert.match(mes, /statusCode: status === 404 \? 404 : 503/)
-  // D1Dividendos (07/12/2026): o H1 de sempre mora no topo azul (AgendaAzul :titulo)
-  const azul = ler('app/components/dividendos/AgendaAzul.vue')
-  assert.match(azul, /<h1 class="aga__h1 nu-t4-in">\{\{ titulo \}\}<\/h1>/)
-  assert.equal((azul.match(/<h1\b/g) ?? []).length, 1)
   // revisão de SEO (10/12/2026): o H1 é o título com a promessa (h1DoMes), e a data da leitura vai junto
-  assert.match(mes, /:titulo="h1DoMes\(pagina\.nome, pagina\.ano\)"/)
-  assert.match(mes, /:atualizado="pagina\.hoje"/)
-  assert.match(mes, /<AgendaPerguntas :itens="pagina\.faq"/)
+  assert.match(mes, /<h1 class="agd__h1">\{\{ h1DoMes\(pagina\.nome, pagina\.ano\) \}\}<\/h1>/)
+  assert.match(mes, /Atualizado em <time :datetime="pagina\.hoje">\{\{ dataBrAgenda\(pagina\.hoje\) \}\}<\/time>/)
+  assert.match(mes, /<NuFaqAccordion :items="pagina\.faq"/)
   assert.match(mes, /Não é recomendação|pagina\.nota/)
-  assert.match(hub, /:titulo="hub\.titulo"/)
-  assert.match(hub, /<AgendaPerguntas :itens="hub\.faq"/)
-  assert.match(ler('app/components/dividendos/AgendaPerguntas.vue'), /useFaqSchema\(props\.itens\)/)
-  assert.equal((mes.match(/<h1\b/g) ?? []).length, 0)
+  assert.match(hub, /<h1 class="agd__h1">\{\{ hub\.titulo \}\}<\/h1>/)
+  assert.match(hub, /<NuFaqAccordion :items="hub\.faq"/)
+  // o mês corrente e o próximo, com o nome inteiro na âncora
+  assert.match(hub, /mesesDeAgora\(hub\.value\)/)
+  assert.match(hub, /<NuxtLink :to="m\.to"[^>]*>\{\{ m\.rotulo \}\}<\/NuxtLink>/)
+  assert.equal((mes.match(/<h1\b/g) ?? []).length, 1)
+  assert.equal((hub.match(/<h1\b/g) ?? []).length, 1)
 
   const site = ler('server/utils/site-pages.ts')
   assert.match(site, /entradasAgenda\(agendaFontes\)/)
@@ -234,12 +233,10 @@ test('as páginas, o sitemap e o llms publicam as três URLs e o 404', () => {
   assert.match(ler('app/pages/dividendos/[ticker].vue'), /to="\/dividendos\/agenda"/)
   assert.match(ler('app/content/rankings/copy/maiores-dividend-yield.ts'), /href: '\/dividendos\/agenda'/)
 
-  // D1Dividendos: uma marcação só; as linhas fechadas saem no HTML e somem por classe
   const lista = ler('app/components/dividendos/AgendaLista.vue')
-  assert.match(lista, /@media \(max-width: 1023px\)/)
-  assert.match(lista, /\.agl__linha--fora, \.agl__linha--fechada \{ display: none; \}/)
-  assert.doesNotMatch(lista, /<tr[^>]*v-if=/)
-  assert.doesNotMatch(lista, /<tbody[^>]*v-if=/)
+  assert.match(lista, /@media \(max-width: 800px\)/)
+  assert.match(lista, /\.agl__scroll \{ display: none; \}/)
+  assert.match(lista, /overflow-wrap: anywhere/)
 })
 
 test('o teto de 500 no passado não apaga o mês corrente', async () => {
