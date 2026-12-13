@@ -96,8 +96,10 @@ test('a página: title, description com o exemplo calculado, H1, ligações e ve
   // o número da description é o da conta
   const ex = simularSelic({ inicial: 0, mensal: 1_000, meses: 60, selicAnual: 14, adicional: 0, custodia: true })!
   assert.ok(description.includes(`R$ ${Math.round(ex.liquido).toLocaleString('pt-BR')}`), description)
-  assert.match(src, /definePageMeta\(\{[\s\S]*?azul: true/)
-  assert.equal(src.match(/<template #h1>/g)?.length ?? 0, 1)
+  // visual de antes (13/12/2026): sem o topo azul; o H1 é o do CalcTopo
+  assert.doesNotMatch(src, /azul: true/)
+  assert.match(src, /<CalcTopo /)
+  assert.equal(src.match(/<CalcTopo /g)?.length ?? 0, 1)
   const comp = ler('app/components/calculadoras/selic/CalcSelicSection.vue')
   for (const f of [src, comp]) {
     assert.doesNotMatch(f, /Redentia|<NuConversa/)

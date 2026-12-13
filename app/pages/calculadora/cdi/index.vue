@@ -105,115 +105,152 @@ usePageSeo({
   ],
 })
 
-definePageMeta({ azul: true })
 </script>
 
 <template>
   <div>
-    <CalcCdiSection section-id="cdi" :trilha="trilha">
-      <template #h1>Quanto rende o seu dinheiro no CDI?</template>
-      <template #apoio>Informe o valor inicial, o aporte mensal, o prazo e o percentual do CDI. A conta desconta o IR de cada aporte.</template>
-    </CalcCdiSection>
+    <!-- ============ Topo e conta na primeira tela, no padrão das outras calculadoras ============ -->
+    <CalcTopo desc="Informe o valor inicial, o aporte mensal, o prazo e o percentual do CDI. A conta desconta o IR de cada aporte." :trilha="trilha">
+      Quanto rende o seu dinheiro no CDI?
+    </CalcTopo>
 
-    <div class="cpa-corpo">
-      <CalcBand secao title="Quanto rende o CDI">
-        <div class="cdip__prosa">
+    <!-- ============ Calculadora na frase ============ -->
+    <CalcCdiSection section-id="cdi" />
+
+    <CalcMetaStrip
+      label="Calculadora · CDI"
+      :chips="['100% gratuito', 'IR de cada aporte', 'CDI do Banco Central', 'Aporte mensal']"
+      :updated="lastUpdatedText"
+    />
+
+    <CalcSplit v-revelar tone="cream">
+      <template #title>Quanto rende o CDI</template>
+      <div class="cdip__prosa">
+        <p>
+          Um investimento que paga um percentual do CDI rende esse percentual sobre o CDI de cada dia útil.
+          Com um CDI de exemplo de {{ fmt(CDI_EXEMPLO, 0) }}% ao ano, R$ 1.000 por mês a 100% do CDI por 5 anos somam {{ reaisRf(exemplo5Anos.investido) }} investidos e chegam a <strong>{{ reaisRf(exemplo5Anos.liquido) }} líquidos</strong> num CDB, depois de {{ reaisRf(exemplo5Anos.ir) }} de IR.
+          Numa LCI ou LCA com a mesma taxa não há IR, e o líquido é {{ reaisRf(exemplo5AnosIsento.liquido) }}.
+        </p>
+      </div>
+    </CalcSplit>
+
+    <CalcBand v-revelar tone="white" title="Percentual do CDI em taxa ao ano e ao mês">
+      <template #dek>
+        <p>O percentual vai sobre o CDI de cada dia útil, na base de 252 dias, e por isso 110% do CDI rende um pouco mais que 1,1 vez o CDI do ano.</p>
+      </template>
+      <div class="cdip__corpo">
+        <CalcTableCard alinhar-numeros tone="cream"
+          :columns="['Percentual', 'Ao ano', 'Ao mês']"
+          :rows="linhasConversao"
+          :note="`Com um CDI de exemplo de ${fmt(CDI_EXEMPLO, 0)}% ao ano. A taxa ao mês é a anual composta, não a anual dividida por 12.`"
+        />
+      </div>
+    </CalcBand>
+
+    <CalcBand v-revelar tone="cream" title="Quanto rende R$ 1.000 por mês a 100% do CDI">
+      <template #dek>
+        <p>Aporte no fim de cada mês, com um CDI de exemplo de {{ fmt(CDI_EXEMPLO, 0) }}% ao ano. Para o CDI de hoje e o seu percentual, use a calculadora.</p>
+      </template>
+      <div class="cdip__corpo">
+        <CalcTableCard alinhar-numeros
+          :columns="['Prazo', 'Investido', 'CDB líquido', 'LCI ou LCA']"
+          :rows="linhasRende"
+          note="No CDB, o IR de cada aporte vai pela idade dele no resgate. LCI e LCA são isentas de IR para pessoa física. Simulação, não promessa de rendimento."
+        />
+      </div>
+    </CalcBand>
+
+    <CalcBand v-revelar tone="white" title="O imposto de renda de quem aporta todo mês">
+      <template #dek>
+        <p>A alíquota cai com o tempo e incide só sobre o rendimento (Lei 11.033/2004). Cada aporte conta o próprio prazo.</p>
+      </template>
+      <div class="cdip__corpo">
+        <CalcTableCard alinhar-numeros tone="cream"
+          :columns="['Prazo da aplicação', 'Alíquota do IR']"
+          :rows="linhasIr"
+          note="Resgate nos primeiros 30 dias também paga IOF sobre o rendimento (Decreto 6.306/2007)."
+        />
+        <div class="cdip__prosa cdip__prosa--mt">
           <p>
-            Um investimento que paga um percentual do CDI rende esse percentual sobre o CDI de cada dia útil.
-            Com um CDI de exemplo de {{ fmt(CDI_EXEMPLO, 0) }}% ao ano, R$ 1.000 por mês a 100% do CDI por 5 anos somam {{ reaisRf(exemplo5Anos.investido) }} investidos e chegam a <strong>{{ reaisRf(exemplo5Anos.liquido) }} líquidos</strong> num CDB, depois de {{ reaisRf(exemplo5Anos.ir) }} de IR.
-            Numa LCI ou LCA com a mesma taxa não há IR, e o líquido é {{ reaisRf(exemplo5AnosIsento.liquido) }}.
+            Em 5 anos de aportes, os primeiros pagam 15% e os dos últimos seis meses pagam 22,5%.
+            No exemplo de R$ 1.000 por mês, a alíquota média sobre o rendimento fica em {{ pctRf(exemplo5Anos.aliquotaMediaIr, false, 1) }}.
+            A conta de um valor único, sem aportes, está na <NuxtLink to="/calculadora/cdb">calculadora de CDB, LCI e LCA</NuxtLink>.
           </p>
         </div>
-      </CalcBand>
+      </div>
+    </CalcBand>
 
-      <CalcBand secao title="Percentual do CDI em taxa ao ano e ao mês">
-        <template #dek>
-          <p>O percentual vai sobre o CDI de cada dia útil, na base de 252 dias, e por isso 110% do CDI rende um pouco mais que 1,1 vez o CDI do ano.</p>
-        </template>
-        <div class="cdip__corpo">
-          <CalcTableCard
-            matriz
-            :columns="['Percentual', 'Ao ano', 'Ao mês']"
-            :rows="linhasConversao"
-            :note="`Com um CDI de exemplo de ${fmt(CDI_EXEMPLO, 0)}% ao ano. A taxa ao mês é a anual composta, não a anual dividida por 12.`"
-          />
-        </div>
-      </CalcBand>
+    <!-- o NuFaqAccordion emite o único FAQPage da página -->
+    <CalcSplit v-revelar tone="cream" wide>
+      <template #title>Perguntas sobre o CDI</template>
+      <template #left>
+        <CalcPerguntarIa />
+      </template>
+      <NuFaqAccordion :items="faqItems" surface="white" />
+    </CalcSplit>
 
-      <CalcBand secao title="Quanto rende R$ 1.000 por mês a 100% do CDI">
-        <template #dek>
-          <p>Aporte no fim de cada mês, com um CDI de exemplo de {{ fmt(CDI_EXEMPLO, 0) }}% ao ano. Para o CDI de hoje e o seu percentual, use a calculadora.</p>
-        </template>
-        <div class="cdip__corpo">
-          <CalcTableCard
-            matriz
-            :columns="['Prazo', 'Investido', 'CDB líquido', 'LCI ou LCA']"
-            :rows="linhasRende"
-            note="No CDB, o IR de cada aporte vai pela idade dele no resgate. LCI e LCA são isentas de IR para pessoa física. Simulação, não promessa de rendimento."
-          />
-        </div>
-      </CalcBand>
+    <CalcFaixaCta
+      titulo="Quer ver os seus investimentos num lugar só?"
+      texto="Com a conta grátis da Aportou, você guarda as suas contas e acompanha a carteira com os seus números de verdade."
+      :primario="{ label: 'Criar conta grátis', gesto: 'geral', comConta: '/assinar?quiz=1&de=cdi' }"
+      :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
+    />
 
-      <CalcBand secao title="O imposto de renda de quem aporta todo mês">
-        <template #dek>
-          <p>A alíquota cai com o tempo e incide só sobre o rendimento (Lei 11.033/2004). Cada aporte conta o próprio prazo.</p>
-        </template>
-        <div class="cdip__corpo">
-          <CalcTableCard
-            :columns="['Prazo da aplicação', 'Alíquota do IR']"
-            :rows="linhasIr"
-            note="Resgate nos primeiros 30 dias também paga IOF sobre o rendimento (Decreto 6.306/2007)."
-          />
-          <div class="cdip__prosa cdip__prosa--mt">
-            <p>
-              Em 5 anos de aportes, os primeiros pagam 15% e os dos últimos seis meses pagam 22,5%.
-              No exemplo de R$ 1.000 por mês, a alíquota média sobre o rendimento fica em {{ pctRf(exemplo5Anos.aliquotaMediaIr, false, 1) }}.
-              A conta de um valor único, sem aportes, está na <NuxtLink to="/calculadora/cdb">calculadora de CDB, LCI e LCA</NuxtLink>.
-            </p>
-          </div>
-        </div>
-      </CalcBand>
-
-      <CalcPerguntas :items="faqItems">
-        <template #titulo>Perguntas sobre o CDI</template>
-      </CalcPerguntas>
-
-      <CalcFaixaCta
-        class="cpa-final"
-        titulo="Quer ver os seus investimentos num lugar só?"
-        texto="Com a conta grátis da Aportou, você guarda as suas contas e acompanha a carteira com os seus números de verdade."
-        :primario="{ label: 'Criar conta grátis', gesto: 'geral', comConta: '/assinar?quiz=1&de=cdi' }"
-        :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
-      />
-
-      <CalcBand secao class="cpa-fim" title="Continue a leitura">
-        <ul class="nu-grade-cartoes cdip__grade">
-          <li><NuCartaoLink to="/calculadora/cdb" titulo="Calculadora de CDB, LCI e LCA" texto="O líquido de um valor único, com IR e IOF, e a equivalência entre os títulos." tag="h3" /></li>
-          <li><NuCartaoLink to="/calculadora/juros-compostos" titulo="Calculadora de juros compostos" texto="Quanto um valor vira com aportes mensais a uma taxa fixa." tag="h3" /></li>
-          <li><NuCartaoLink to="/calculadora/selic" titulo="Calculadora da Selic" texto="Quanto rende o Tesouro Selic com aporte todo mês, com IR e custódia." tag="h3" /></li>
-          <li><NuCartaoLink to="/tesouro" titulo="Tesouro Direto" texto="Os títulos públicos e as taxas de hoje, por indexador e vencimento." tag="h3" /></li>
-        </ul>
-      </CalcBand>
-
-      <footer class="cpa-pe">
-        <CalcMetaStrip :updated="lastUpdatedText">
-          <span class="cdip__pe">IR: <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033compilado.htm" target="_blank" rel="noopener nofollow">Lei 11.033/2004</a>, art. 1º. IOF: <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener nofollow">Decreto 6.306/2007</a>, anexo.</span>
-          <span class="cdip__pe">CDI: SGS do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a> (séries 12 e 4389). Prazo em dias corridos sobre 365; o % do CDI sobre o CDI por dia útil, base 252. Simulação educativa, não recomendação.</span>
-        </CalcMetaStrip>
-      </footer>
-    </div>
+    <CalcBand v-revelar tone="white" title="Continue a leitura">
+      <div class="cdip__links">
+        <NuxtLink to="/calculadora/cdb" class="cdip__link">
+          <h3 class="cdip__link-titulo">Calculadora de CDB, LCI e LCA</h3>
+          <p class="cdip__link-p">O líquido de um valor único, com IR e IOF, e a equivalência entre os títulos.</p>
+        </NuxtLink>
+        <NuxtLink to="/calculadora/juros-compostos" class="cdip__link">
+          <h3 class="cdip__link-titulo">Calculadora de juros compostos</h3>
+          <p class="cdip__link-p">Quanto um valor vira com aportes mensais a uma taxa fixa.</p>
+        </NuxtLink>
+        <NuxtLink to="/calculadora/selic" class="cdip__link">
+          <h3 class="cdip__link-titulo">Calculadora da Selic</h3>
+          <p class="cdip__link-p">Quanto rende o Tesouro Selic com aporte todo mês, com IR e custódia.</p>
+        </NuxtLink>
+        <NuxtLink to="/tesouro" class="cdip__link">
+          <h3 class="cdip__link-titulo">Tesouro Direto</h3>
+          <p class="cdip__link-p">Os títulos públicos e as taxas de hoje, por indexador e vencimento.</p>
+        </NuxtLink>
+      </div>
+      <aside class="cdip__fontes">
+        <p class="cdip__fontes-titulo">De onde vem a conta</p>
+        <p class="cdip__fontes-p">IR: <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033compilado.htm" target="_blank" rel="noopener nofollow">Lei 11.033/2004</a>, art. 1º. IOF: <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener nofollow">Decreto 6.306/2007</a>, anexo.</p>
+        <p class="cdip__fontes-p">CDI: SGS do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a> (séries 12 e 4389). Prazo em dias corridos sobre 365; o % do CDI sobre o CDI por dia útil, base 252. Simulação educativa, não recomendação.</p>
+      </aside>
+    </CalcBand>
   </div>
 </template>
 
 <style scoped>
-.cdip__corpo { margin-top: var(--nu-respiro-titulo); }
-.cdip__grade { margin-top: var(--nu-respiro-titulo); }
+.cdip__corpo { margin-top: clamp(30px, 4vw, 48px); }
 .cdip__prosa { max-width: 72ch; }
 .cdip__prosa p { margin: 0 0 16px; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); line-height: 1.7; }
 .cdip__prosa p:last-child { margin-bottom: 0; }
 .cdip__prosa strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
 .cdip__prosa a { color: var(--nu-blue-text); font-weight: var(--nu-w-medio); text-decoration: underline; text-underline-offset: 3px; }
 .cdip__prosa--mt { margin-top: 18px; }
-.cdip__pe { display: block; }
-.cdip__pe + .cdip__pe { margin-top: 4px; }
+.cdip__corpo { max-width: 980px; margin-left: auto; margin-right: auto; }
+/* cartões de link (Continue a leitura), como os das outras calculadoras */
+.cdip__links {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 16px; margin: clamp(30px, 4vw, 48px) auto 0; max-width: 980px;
+}
+.cdip__link {
+  display: flex; flex-direction: column; gap: 6px; padding: 24px; border-radius: var(--nu-r-panel);
+  background: var(--nu-white); box-shadow: var(--nu-shadow-branco);
+  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
+}
+.cdip__link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+.cdip__link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.cdip__link-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
+.cdip__link-p { margin: 0; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
+/* as fontes da conta, no cartão de metodologia das outras calculadoras */
+.cdip__fontes { margin: clamp(44px, 6vw, 72px) auto 0; max-width: 980px; padding: clamp(24px, 3vw, 36px); border-radius: var(--nu-r-card-lg); background: var(--nu-white); }
+.cdip__fontes-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
+.cdip__fontes-p { margin: 10px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.65; }
+.cdip__fontes-p a { text-decoration: underline; }
+.cdip__fontes-p a:hover { color: var(--nu-blue-text); }
 </style>

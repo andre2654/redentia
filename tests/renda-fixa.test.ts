@@ -149,8 +149,10 @@ test('a página: title, description com o exemplo calculado, H1 e as ligações'
   const description = /description:\s*'([^']+)'/.exec(src)?.[1] ?? ''
   assert.ok(description.length <= TETO_DESCRICAO, `${description.length}`)
   assert.match(description, /R\$ 1\.155/)
-  assert.match(src, /definePageMeta\(\{[\s\S]*?azul: true/)
-  assert.equal(src.match(/<template #h1>/g)?.length ?? 0, 1)
+  // visual de antes (13/12/2026): sem o topo azul; o H1 é o do CalcTopo
+  assert.doesNotMatch(src, /azul: true/)
+  assert.match(src, /<CalcTopo /)
+  assert.equal(src.match(/<CalcTopo /g)?.length ?? 0, 1)
   assert.doesNotMatch(src, /<NuConversa|Redentia|!\s*</)
   for (const to of ['/guias/cdb-lci-lca', '/tesouro', '/calculadora/juros-compostos']) assert.ok(src.includes(`to="${to}"`), to)
   assert.match(ler('app/content/guias/cdb-lci-lca.ts'), /<a href="\/calculadora\/cdb">calculadora de CDB, LCI e LCA<\/a>/)
