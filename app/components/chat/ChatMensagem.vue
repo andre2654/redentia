@@ -39,11 +39,7 @@ const props = defineProps<{
   /** botões e lista aceitam toque (só na última resposta, fora do streaming) */
   escolhasAtivas?: boolean
 }>()
-const emit = defineEmits<{ (e: 'followup', t: string): void; (e: 'escolher', t: string): void; (e: 'tentar'): void }>()
-
-/** o erro dá saída (07/12/2026): "Tentar de novo" na última resposta, menos na
- *  sessão vencida (o "Entrar de novo") e na assinatura (o quiz já abriu) */
-const podeTentar = computed(() => !!props.msg.error && !props.msg.authExpired && !props.msg.semNovaTentativa && props.mostrarFollowups)
+const emit = defineEmits<{ (e: 'followup', t: string): void; (e: 'escolher', t: string): void }>()
 
 // Só anima a resposta que nasceu no painel: conversa reaberta do histórico
 // entra inteira. Decidido uma vez, no setup.
@@ -121,8 +117,8 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
   <div v-else class="cms cms--ia" :class="{ 'cms--bolhas': emBolhas(msg) }">
     <div v-if="cartoesEmCima" class="cms__linha">
       <span class="cms__avatar" aria-hidden="true"><MarcaCorte :largura="16" cor="var(--nu-blue-on-dark)" /></span>
-      <PecaAtivo v-if="cartoes.length === 1" :cartao="cartoes[0]!" class="cms__peca cms__peca--ativo" />
-      <ChatCarrosselDeAtivos v-else :cartoes="cartoes" class="cms__peca cms__peca--carrossel" />
+      <PecaAtivo v-if="cartoes.length === 1" :cartao="cartoes[0]!" class="cms__peca" />
+      <ChatCarrosselDeAtivos v-else :cartoes="cartoes" class="cms__peca" />
     </div>
     <div v-for="(it, k) in linhas" :key="it.chave" class="cms__linha" :class="{ 'cms__linha--segue': k > 0 || cartoesEmCima }">
       <span v-if="k === 0 && !cartoesEmCima" class="cms__avatar" aria-hidden="true"><MarcaCorte :largura="16" cor="var(--nu-blue-on-dark)" /></span>
@@ -148,10 +144,6 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
             <svg class="cms__erro-icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg>
             <span class="cms__erro-txt">{{ msg.error }}</span>
             <NuxtLink v-if="msg.authExpired" :to="loginHref" class="cms__entrar">Entrar de novo</NuxtLink>
-            <button v-else-if="podeTentar" type="button" class="cms__entrar" @click="emit('tentar')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" /><path d="M20 4v5h-5" /></svg>
-              Tentar de novo
-            </button>
           </div>
 
           <div v-if="msg.citations.length && (msg.done || !aoVivo)" class="cms__fontes" aria-label="Fontes">
@@ -167,8 +159,8 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
 
     <div v-if="cartoesEmbaixo" class="cms__linha cms__linha--segue">
       <span class="cms__vao" aria-hidden="true" />
-      <PecaAtivo v-if="cartoes.length === 1" :cartao="cartoes[0]!" class="cms__peca cms__peca--ativo" />
-      <ChatCarrosselDeAtivos v-else :cartoes="cartoes" class="cms__peca cms__peca--carrossel" />
+      <PecaAtivo v-if="cartoes.length === 1" :cartao="cartoes[0]!" class="cms__peca" />
+      <ChatCarrosselDeAtivos v-else :cartoes="cartoes" class="cms__peca" />
     </div>
 
     <div v-if="msg.figurinha" class="cms__linha cms__linha--segue">
@@ -231,13 +223,9 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
 /* as bolhas e as peças seguintes: sem avatar, alinhadas à primeira */
 .cms__linha--segue { margin-top: 6px; animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; }
 .cms__vao { flex: none; width: 30px; }
-/* as peças na largura do quadro X1Chat (440px; o cartão do ativo, 320); no
-   painel, que é mais estreito, elas ocupam a linha */
-.cms__peca { flex: 0 1 440px; min-width: 0; }
-.cms__peca--ativo { flex-basis: 320px; }
-.cms__peca--carrossel { flex: 1 1 auto; }
+.cms__peca { flex: 1; min-width: 0; }
 /* em bolhas (a voz nova, curta) o balão abraça o texto em vez de esticar até a borda */
-.cms--bolhas .cms__balao { flex: 0 1 auto; max-width: 560px; }
+.cms--bolhas .cms__balao { flex: 0 1 auto; }
 /* a reação da IA: o selo pequeno no canto da bolha da pessoa */
 .cms__bolha--reagida { position: relative; margin-bottom: 8px; }
 .cms__reacao {
@@ -269,22 +257,21 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
 .cms__corpo :deep(ol > li::marker) { color: var(--nu-blue-text); font-weight: var(--nu-w-medio); }
 .cms__corpo :deep(strong) { font-weight: var(--nu-w-medio); }
 .cms__corpo :deep(a) { color: var(--nu-blue-text); font-weight: var(--nu-w-medio); text-decoration: underline; text-underline-offset: 2px; }
-/* a tabela do markdown, no desenho da .nu-tabela--p (segunda passada): cabeçalho 13/600 cinza em sentença,
-   linhas de 48 com o fio do cartão, números tabulares */
+/* a tabela do markdown: cabeçalho em caixa alta sobre um fio, linhas com fio leve */
 .cms__corpo :deep(.md-table) { overflow-x: auto; margin: 0 0 12px; }
 .cms__corpo :deep(table) { border-collapse: collapse; min-width: 100%; }
 .cms__corpo :deep(th) {
-  text-align: left; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio);
-  padding: 4px 16px 10px 0; white-space: nowrap;
-  border-bottom: 1px solid var(--nu-painel-fio);
+  text-align: left; color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio);
+  letter-spacing: .1em; text-transform: uppercase; padding: 4px 14px 8px 0; white-space: nowrap;
+  border-bottom: 1px solid var(--nu-line);
 }
 .cms__corpo :deep(td) {
-  font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.45; padding: 13px 16px 13px 0;
-  border-top: 1px solid var(--nu-cartao-fio); font-variant-numeric: tabular-nums; vertical-align: top;
+  font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.45; padding: 9px 14px 9px 0;
+  border-top: 1px solid var(--nu-line-2); font-variant-numeric: tabular-nums; vertical-align: top;
 }
 .cms__corpo :deep(tbody tr:first-child td) { border-top: 0; }
 .cms__corpo :deep(th:last-child), .cms__corpo :deep(td:last-child) { padding-right: 0; }
-.cms__corpo :deep(code) { background: var(--nu-painel); border-radius: var(--nu-r-tag-p); padding: 1px 6px; font-size: var(--nu-fs-sm); }
+.cms__corpo :deep(code) { background: var(--nu-cream); border-radius: 6px; padding: 1px 6px; font-size: var(--nu-fs-sm); }
 .cms__corpo :deep(:last-child) { margin-bottom: 0; }
 
 /* a palavra surgindo do desfoque (a keyframe está em base.css) */
@@ -299,13 +286,12 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
 .cms__erro-icone { flex: none; margin-top: 1px; }
 .cms__erro-txt { flex: 1; min-width: min(200px, 100%); }
 .cms__entrar {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--nu-r-pill); cursor: pointer;
-  background: var(--nu-ink); color: var(--nu-white); font: inherit; font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); text-decoration: none;
+  display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: var(--nu-r-pill);
+  background: var(--nu-ink); color: var(--nu-white); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio);
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
 .cms__entrar:hover { background: var(--nu-gray-3); color: var(--nu-white); }
 .cms__entrar:active { transform: scale(.98); }
-.cms__entrar:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 
 /* as fontes: chips de contorno, dentro do balão */
 .cms__fontes { display: flex; flex-wrap: wrap; gap: 6px; animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; }
@@ -319,18 +305,16 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
 .cms__fonte--link:hover, .cms__fonte--mais:hover { box-shadow: inset 0 0 0 1.5px var(--nu-ink); color: var(--nu-ink); }
 .cms__fonte--mais { cursor: pointer; color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 
-/* as perguntas de continuação: os botões de resposta do quadro X1Chat (a
-   pílula branca de contorno cobalto), alinhados ao balão */
+/* as perguntas de continuação: chips creme de 44px, alinhados ao balão */
 .cms__segue { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-left: 40px; }
 .cms__chip {
-  min-height: 44px; max-width: 100%; text-align: left; padding: 8px 18px; border: 0; border-radius: var(--nu-r-pill);
-  background: var(--nu-white); box-shadow: inset 0 0 0 1.5px var(--nu-blue); cursor: pointer;
-  color: var(--nu-blue-text); font: inherit; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); line-height: 1.3;
+  min-height: 44px; max-width: 100%; text-align: left; padding: 8px 16px; border: 0; border-radius: 22px;
+  background: var(--nu-cream-2); cursor: pointer;
+  color: var(--nu-ink); font: inherit; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); line-height: 1.35;
   animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; animation-delay: calc(var(--k) * var(--nu-passo-cascata));
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
-.cms__chip:hover { background: var(--nu-blue); color: var(--nu-white); }
-.cms__chip:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
+.cms__chip:hover { background: var(--nu-ink); color: var(--nu-white); }
 .cms__chip:active { transform: scale(.98); }
 
 @media (max-width: 760px) {

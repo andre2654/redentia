@@ -7,7 +7,6 @@
  * do Banco Central (SGS). Sem fonte, o gráfico não existe: a função devolve
  * null e a página deixa a faixa de fora.
  */
-import { MARCA } from '../../shared/utils/marca.ts'
 import { MONTH_LONG_PT, MONTHS_PT } from './format.ts'
 import { isCapitalLabel } from './proventos.ts'
 
@@ -22,12 +21,8 @@ export const GRAFICOS_PAGINA = {
   description: GRAFICOS_DESCRICAO,
 }
 
-/**
- * Origem fixa do código de embed: o trecho copiado aponta para o site, mesmo
- * numa prévia. Sai da marca (shared/utils/marca.ts): desde a virada o site do
- * investidor é aportou.com.br, e o código à vista não diz mais "Redentia".
- */
-export const GRAFICOS_EMBED_ORIGEM = MARCA.site
+/** Origem fixa do código de embed: o trecho copiado aponta para o site, mesmo numa prévia. */
+export const GRAFICOS_EMBED_ORIGEM = 'https://www.redentia.com.br'
 
 export const AVISO = 'Não é recomendação.'
 
@@ -392,7 +387,7 @@ export function codigoEmbed(g: Grafico, altura: number): string {
   const src = `${GRAFICOS_EMBED_ORIGEM}${g.pngPath}`
   const href = `${GRAFICOS_EMBED_ORIGEM}${GRAFICOS_PATH}#${g.ancora}`
   const alt = g.alt.replace(/"/g, '')
-  return `<img src="${src}" alt="${alt}" width="1200" height="${altura}">\n<a href="${href}">Gráfico: ${MARCA.nome}</a>`
+  return `<img src="${src}" alt="${alt}" width="1200" height="${altura}">\n<a href="${href}">Gráfico: Redentia</a>`
 }
 
 export function datasetsJsonLd(origem: string, graficos: readonly Grafico[]): Record<string, unknown>[] {

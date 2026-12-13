@@ -1,67 +1,58 @@
 <script setup lang="ts">
-// O fecho da tese (11/11/2026, docs/aportou/tese.md), na segunda passada
-// (08/12/2026) o fecho do site: o MercadoFecho (cartão branco, título de seção,
-// apoio, um botão e a linha "Tese é estudo…").
-//  - visitante: "Criar conta grátis" leva ao /login com a volta para esta tese
-//    (o mesmo destino do seguir de sempre, useThesisFollow), em carvão: o azul
-//    da tela é o do muro da lista de ativos. A regra de quando o painel aparece
-//    (`painel`) é a de antes (o H2 do fecho não some do HTML);
-//  - quem entrou: "Acompanhar esta tese" segue/deixa de seguir aqui mesmo (um
-//    clique, aria-pressed). O MercadoFecho só sabe navegar, então este caso usa
-//    as mesmas medidas e classes do cartão dele, com o botão carvão (o azul da
-//    tela é da conta, não do seguir).
-// `painel: false` deixa só o aviso, no pé de conteúdo da base (NuPeMeta).
-const props = withDefaults(defineProps<{ following: boolean; pending: boolean; visitante: boolean; slug: string; painel?: boolean }>(), { painel: true })
+// O fecho da tese (11/11/2026, docs/aportou/tese.md): UM painel azul só, no
+// fim da página, para acompanhar a tese (quem entrou) ou criar a conta (o
+// visitante), e a linha que diz o que uma tese é. O comportamento do botão é o
+// de seguir de sempre (useThesisFollow, na página): o visitante vai ao /login
+// com a volta para esta tese.
+// `painel: false` deixa só o aviso (o convite do visitante já está logo acima)
+// Robustez (11/11/2026): o painel entra ao rolar (v-revelar), na coluna de 1240.
+withDefaults(defineProps<{ following: boolean; pending: boolean; visitante: boolean; painel?: boolean }>(), { painel: true })
 const emit = defineEmits<{ acompanhar: [] }>()
-const AVISO = 'Tese é estudo, não é recomendação de compra ou venda.'
-const paraEntrar = computed(() => `/login?redirect=${encodeURIComponent(`/tese/${props.slug}`)}`)
 </script>
 
 <template>
-  <MercadoFecho
-    v-if="painel && visitante"
-    rotulo="Acompanhar" variante="carvao" :primary="{ label: 'Criar conta grátis', to: paraEntrar }" :aviso="`Grátis, sem cartão de crédito. ${AVISO}`"
-    class="tfe"
-  >
-    <template #title>Acompanhe esta tese.</template>
-    <template #subtitle>A tese é revalidada todo dia pela Aportou. Acompanhe e receba alertas.</template>
-  </MercadoFecho>
-
-  <section v-else-if="painel" class="tfe tfe--conta">
-    <div v-revelar class="tfe__cartao nu-cartao-b">
+  <section class="tfe" :class="{ 'tfe--so': !painel }">
+    <div v-if="painel" v-revelar class="tfe__painel">
+      <MarcaCorte class="tfe__corte nu-corte-fundo" :largura="520" cor="var(--nu-white)" />
       <div class="tfe__texto">
-        <p class="nu-secao__rotulo">Acompanhar</p>
-        <h2 class="nu-secao__titulo tfe__h2">Acompanhe esta tese.</h2>
-        <p class="nu-secao__dek tfe__p">A tese é revalidada todo dia pela Aportou. Acompanhe e receba alertas.</p>
-        <p class="tfe__aviso">{{ AVISO }}</p>
+        <NuEyebrow como="p" sobre="azul">Acompanhar</NuEyebrow>
+        <h2 class="tfe__h2">Acompanhe esta tese.</h2>
+        <p class="tfe__p">A tese é revalidada todo dia pela Aportou. Acompanhe e receba alertas.</p>
       </div>
       <div class="tfe__acao">
-        <NuBotaoSeta
-          :variante="following ? 'contorno' : 'carvao'" tamanho="m" :aria-pressed="following" :aria-busy="pending || undefined"
-          @click="emit('acompanhar')"
-        >{{ following ? 'Acompanhando' : 'Acompanhar esta tese' }}</NuBotaoSeta>
+        <NuBotaoSeta variante="creme" tamanho="g" :aria-pressed="visitante ? undefined : following" :aria-busy="pending || undefined" @click="emit('acompanhar')">
+          {{ visitante ? 'Criar conta grátis' : following ? 'Acompanhando' : 'Acompanhar esta tese' }}
+        </NuBotaoSeta>
+        <span v-if="visitante" class="tfe__micro">Grátis, sem cartão de crédito</span>
       </div>
     </div>
+    <p class="tfe__aviso">Tese é estudo, não é recomendação de compra ou venda.</p>
   </section>
-
-  <NuPeMeta v-else regua fim class="tfe__so" :aviso="AVISO" />
 </template>
 
 <style scoped>
-/* as medidas do MercadoFecho (respiro de seção, cartão com 32 por dentro) */
-.tfe--conta { padding: var(--nu-respiro-secao) var(--nu-coluna); }
-.tfe__cartao {
-  padding: clamp(24px, 3vw, 32px); display: flex; align-items: center; justify-content: space-between; gap: 24px 48px; flex-wrap: wrap;
+.tfe {
+  background: var(--nu-page);
+  padding: clamp(40px, 4.4vw, 64px) var(--nu-coluna) clamp(56px, 6vw, 96px);
 }
-.tfe__texto { flex: 1 1 440px; min-width: min(300px, 100%); display: flex; flex-direction: column; gap: 8px; }
-.tfe__h2 { max-width: 24ch; }
-.tfe__p { max-width: 52ch; }
-.tfe__aviso { margin: 4px 0 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.5; }
-.tfe__acao { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.tfe__so { margin-top: 48px; }
+.tfe__painel {
+  position: relative; overflow: hidden; border-radius: var(--nu-r-secao); background: var(--nu-grad-cobalto); color: var(--nu-white);
+  padding: clamp(32px, 3.8vw, 56px); display: flex; align-items: center; justify-content: space-between; gap: 32px 48px; flex-wrap: wrap;
+}
+/* o corte gigante, branco a 8%, no canto (posição e tamanho: a classe global .nu-corte-fundo) */
+.tfe__corte { --corte-l: 520px; opacity: .08; }
+.tfe__texto { position: relative; flex: 1 1 420px; min-width: min(300px, 100%); }
+.tfe__h2 { margin: 16px 0 0; font-size: var(--nu-fs-h2-sm); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02; text-wrap: balance; }
+.tfe__p { margin: 16px 0 0; max-width: 44ch; color: var(--nu-blue-on-blue); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); line-height: 1.45; }
+.tfe__acao { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.tfe__micro { color: var(--nu-blue-on-blue-2); font-size: 13px; font-weight: var(--nu-w-texto); }
+.tfe--so { padding-top: 0; }
+.tfe--so .tfe__aviso { margin-top: 0; }
+.tfe__aviso { margin: 24px 0 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); text-align: center; }
 @media (max-width: 560px) {
-  .tfe__cartao { padding: 20px; }
+  .tfe__painel { border-radius: var(--nu-r-card-lg); }
   .tfe__acao, .tfe__acao :deep(.nbs) { width: 100%; }
   .tfe__acao :deep(.nbs) { display: flex; }
 }
+
 </style>

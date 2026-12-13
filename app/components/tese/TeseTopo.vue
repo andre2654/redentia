@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // O topo da tese (11/11/2026, docs/aportou/tese.md): "Qual é a ideia e como
 // ela vai?". Creme, em duas colunas no computador, como o topo do /asset:
-//  - à esquerda a migalha (NuMigalha: Teses › o tema), o H1 (o mesmo texto de
-//    antes, em --nu-fs-artigo), a frase da tese como lead, dois selos (a
-//    convicção em azul, o retorno em verde ou vermelho), os ativos e a última
-//    revalidação em texto, o "O que mudou" como link e o "Acompanhar";
+//  - à esquerda o eyebrow com o corte (o link de volta para /teses e o tema),
+//    o H1 (o mesmo texto de antes), a frase da tese como lead, a linha de
+//    selos de raio 8 (convicção em azul, retorno em verde ou vermelho pelo
+//    sinal, ativos em carvão, a última revalidação em contorno) e as ações;
 //  - à direita o cartão carvão com a faixa da marca, "A TESE DESDE <mês/ano>",
 //    com o número grande da tese, o do Ibovespa ao lado e o gráfico de
 //    desempenho que a tela já tinha (mesma série, mesmos números).
@@ -28,11 +28,8 @@ const props = defineProps<{
   launchLabel: string | null
   following: boolean
   pending: boolean
-  /** a última revisão do diário: a data sempre; o título só para quem entrou (o diário do visitante é trancado) */
-  ultimo?: { data: string; titulo: string | null } | null
 }>()
-// as perguntas prontas saíram do topo (identidade-nova §7c): a página as registra no lançador do canto (useChatDaPagina)
-const emit = defineEmits<{ acompanhar: [] }>()
+const emit = defineEmits<{ acompanhar: []; perguntar: [] }>()
 
 const titulo = computed(() => `${props.hero.titlePre}${props.hero.titleHi}${props.hero.titlePost}`)
 // 'set 2025' → 'set/2025' (o selo e a aba da faixa)
@@ -66,30 +63,24 @@ const rotuloFaixa = computed(() => (desde.value ? `A tese desde ${desde.value}` 
   >
     <div class="tto__grade">
       <div class="tto__texto">
-        <NuMigalha :itens="[{ rotulo: 'Teses', to: '/teses' }, { rotulo: hero.cat }]" class="tto__migalha" />
+        <p class="nu-eyebrow tto__eyebrow">
+          <MarcaCorte />
+          <span><NuxtLink to="/teses" class="tto__volta">Teses</NuxtLink><span aria-hidden="true"> · </span>{{ hero.cat }}</span>
+        </p>
         <h1 id="tto-h1" class="tto__h1">{{ hero.titlePre }}<span v-if="hero.titleHi" class="tto__hi">{{ hero.titleHi }}</span>{{ hero.titlePost }}</h1>
         <p class="tto__lead">{{ hero.subtitle }}</p>
-        <!-- dois selos (a convicção e o retorno) e o resto em texto: quantos ativos e a última revalidação -->
-        <div v-if="seloConviccao || seloRetorno" class="tto__selos">
+        <div class="tto__selos">
           <NuSelo v-if="seloConviccao" tom="azul">{{ seloConviccao }}</NuSelo>
           <NuSelo v-if="seloRetorno" :tom="seloRetorno.queda ? 'vermelho' : 'verde'">{{ seloRetorno.texto }}</NuSelo>
+          <NuSelo v-if="seloAtivos" tom="carvao">{{ seloAtivos }}</NuSelo>
+          <NuSelo v-if="hero.revalBadge" tom="contorno">{{ hero.revalBadge }}</NuSelo>
         </div>
-        <p v-if="seloAtivos || hero.revalBadge" class="tto__meta">
-          <span v-if="seloAtivos">{{ seloAtivos }}</span>
-          <span v-if="seloAtivos && hero.revalBadge" aria-hidden="true"> · </span>
-          <span v-if="hero.revalBadge">{{ hero.revalBadge }}</span>
-        </p>
-        <!-- o que mudou (n_f_FTeses: "a tese abre com o que mudou na última revisão"): um link de texto que leva ao diário -->
-        <a v-if="ultimo" href="#mudou" class="tto__mudou">
-          <span class="tto__mudou-t"><b>O que mudou</b> · {{ ultimo.data }}<template v-if="ultimo.titulo">: {{ ultimo.titulo }}</template></span>
-          <svg class="tto__mudou-seta" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
-        </a>
         <div class="tto__acoes">
-          <!-- seguir é ação forte que não é compra: o carvão (identidade-nova §1) -->
           <NuBotaoSeta
-            :variante="following ? 'contorno' : 'carvao'" tamanho="m" :aria-pressed="following" :aria-busy="pending || undefined"
+            :variante="following ? 'contorno' : 'azul'" tamanho="m" :aria-pressed="following" :aria-busy="pending || undefined"
             @click="emit('acompanhar')"
           >{{ following ? 'Acompanhando' : 'Acompanhar esta tese' }}</NuBotaoSeta>
+          <NuLinkSeta tom="tinta" class="tto__ia" @click="emit('perguntar')"><template #antes><MarcaCorte :largura="18" /></template>Perguntar à IA</NuLinkSeta>
         </div>
       </div>
 
@@ -126,8 +117,7 @@ const rotuloFaixa = computed(() => (desde.value ? `A tese desde ${desde.value}` 
 
 <style scoped>
 .tto {
-  /* embaixo, nada: a 1ª seção traz o respiro do topo (--nu-respiro-topo) */
-  padding: clamp(32px, 4vw, 56px) var(--nu-coluna) 0;
+  padding: clamp(32px, 4vw, 56px) var(--nu-coluna) clamp(40px, 4.4vw, 64px);
   background: var(--nu-page); color: var(--nu-ink);
 }
 .tto__grade { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
@@ -139,37 +129,33 @@ const rotuloFaixa = computed(() => (desde.value ? `A tese desde ${desde.value}` 
 .tto__texto > :nth-child(4) { animation-delay: 180ms; }
 .tto__texto > :nth-child(5) { animation-delay: 240ms; }
 
-.tto__migalha { margin: 0; }
+.tto__eyebrow { margin: 0; }
+.tto__volta {
+  /* a área de toque tem 44px sem mexer na linha do eyebrow */
+  display: inline-block; padding: 14px 0; margin: -14px 0;
+  color: inherit; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px;
+  text-decoration-color: var(--nu-line);
+  transition: text-decoration-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor);
+}
+.tto__volta:hover { color: var(--nu-blue-text); text-decoration-color: currentColor; }
+.tto__volta:active { opacity: .72; }
 .tto__h1 {
-  margin: 16px 0 0; font-size: var(--nu-fs-artigo); font-weight: var(--nu-w-display);
-  letter-spacing: -0.04em; line-height: 1.02; text-wrap: balance;
+  margin: 20px 0 0; font-size: clamp(42px, 5vw, 72px); font-weight: var(--nu-w-display);
+  letter-spacing: var(--nu-ls-display); line-height: .98; text-wrap: balance;
 }
 .tto__hi { color: var(--nu-blue-text); }
 .tto__lead {
-  margin: 16px 0 0; max-width: 40ch; color: var(--nu-gray);
-  font-size: 17px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.45; text-wrap: pretty;
+  margin: 20px 0 0; max-width: 34ch; color: var(--nu-gray-3);
+  font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.45; text-wrap: pretty;
 }
 .tto__selos { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
-/* a meta em texto (quantos ativos, a revalidação) logo abaixo dos dois selos */
-.tto__meta { margin: 12px 0 0; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
-/* o que mudou: um link de texto (sem cartão, sem ponto), a seta para baixo leva ao diário */
-.tto__mudou {
-  display: inline-flex; align-items: flex-start; gap: 8px; max-width: 560px; margin-top: 20px; padding: 10px 0; margin-bottom: -10px;
-  color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.45;
-  text-decoration: underline; text-decoration-color: var(--nu-botao-contorno); text-decoration-thickness: 1.5px; text-underline-offset: 4px;
-  transition: text-decoration-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor);
-}
-.tto__mudou:hover { color: var(--nu-blue-text); text-decoration-color: currentColor; }
-.tto__mudou:hover .tto__mudou-seta { transform: translateY(2px); color: var(--nu-blue-text); }
-.tto__mudou b { font-weight: var(--nu-w-medio); }
-.tto__mudou-t { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.tto__mudou-seta { flex: none; margin-top: 3px; color: var(--nu-gray); transition: transform var(--nu-dur-media) var(--nu-ease-saida), color var(--nu-dur-media) var(--nu-ease-cor); }
-.tto__mudou:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: 4px; }
-.tto__acoes { display: flex; align-items: center; gap: 12px 28px; flex-wrap: wrap; margin-top: 24px; }
+.tto__acoes { display: flex; align-items: center; gap: 12px 28px; flex-wrap: wrap; margin-top: 32px; }
+/* a ação da IA: o link da base, com o corte na frente (a letra do botão ao lado) */
+.tto__ia { font-size: 15.5px; white-space: nowrap; }
 
 /* o cartão do gráfico: carvão, com a faixa da marca */
 .tto__palco { min-width: 0; animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) 120ms both; }
-.tto__cartao { --pad: clamp(18px, 2.2vw, 30px); padding-bottom: clamp(16px, 2vw, 24px); overflow: hidden; border-radius: var(--nu-r-cartao-g); }
+.tto__cartao { --pad: clamp(18px, 2.2vw, 30px); padding-bottom: clamp(16px, 2vw, 24px); overflow: hidden; }
 .tto__legenda { display: flex; align-items: baseline; gap: 8px 32px; flex-wrap: wrap; margin: clamp(18px, 2vw, 24px) var(--pad) 0; }
 .tto__leg { display: inline-flex; align-items: baseline; gap: 10px; }
 .tto__leg b { color: var(--nu-white); font-size: clamp(20px, 2vw, 26px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); font-variant-numeric: tabular-nums; }
@@ -201,9 +187,10 @@ const rotuloFaixa = computed(() => (desde.value ? `A tese desde ${desde.value}` 
 @media (max-width: 480px) {
   .tto__acoes { flex-direction: column; align-items: stretch; gap: 16px; }
   .tto__acoes :deep(.nbs) { display: flex; width: 100%; }
+  .tto__ia { justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tto__texto > *, .tto__palco { animation: none; }
-  .tto__mudou, .tto__mudou-seta { transition: none; }
+  .tto__volta { transition: none; }
 }
 </style>

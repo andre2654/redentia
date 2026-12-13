@@ -95,7 +95,7 @@ test('cada rota do ctr-top20 tem o bloco, a trilha visível e o BreadcrumbList, 
     const vue = ler(arquivo)
     assert.match(vue, new RegExp(`pagina: '${pagina}'`), arquivo)
     assert.match(vue, /breadcrumbs:\s*trilha\b/, arquivo)
-    assert.match(vue, /NuTrilha|:trilha="trilha"|#trilha|in trilha"|<NuMigalha [^>]*:crumbs="trilha"/, arquivo)
+    assert.match(vue, /NuTrilha|:trilha="trilha"|#trilha/, arquivo)
     assert.match(vue, /NuVejaTambem/, arquivo)
     if (title) assert.match(vue, new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), arquivo)
   }
@@ -105,10 +105,7 @@ test('cada rota do ctr-top20 tem o bloco, a trilha visível e o BreadcrumbList, 
   assert.match(asset, /breadcrumbs: trilhaAtivo\(ticker\)/)
   assert.match(asset, /title: acao\.value\.resumo\?\.title \|\| acao\.value\.seo\.title/)
   assert.match(asset, /relacionadosComProventos\(/)
-  // a trilha visível do ativo: o TopoBolsa saiu em 07/12/2026, ela mora no topo azul (TopoAzul),
-  // com os mesmos dois degraus do BreadcrumbList (Início › o ativo)
-  // segunda passada (08/12/2026): a trilha sobre o azul é a NuMigalha (o nav "Você está em", o último com aria-current)
-  assert.match(ler('app/components/ativo/topo/TopoAzul.vue'), /<NuMigalha sobre="azul" :itens="\[\{ rotulo: 'Início', to: '\/' \}, \{ rotulo: nome \}\]" \/>/)
+  assert.match(ler('app/components/ativo/topo/TopoBolsa.vue'), /trilhaAtivo\(t\)/)
 
   const rende = ler('app/pages/quanto-rende/[ticker].vue')
   assert.match(rende, /to="`\/dividendos\/\$\{ticker\}`"/)

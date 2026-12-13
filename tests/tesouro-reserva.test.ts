@@ -55,8 +55,7 @@ test('title, description e canonical cabem no SERP e não levam noindex', () => 
   assert.match(pagina, /title: TESOURO_RESERVA_TITLE/)
   assert.match(pagina, /breadcrumbs: trilha/)
   assert.match(pagina, /NuFaqAccordion/)
-  // a trilha visível mora na linha de cima do topo azul (MercadoAzul, 07/12/2026), a mesma do JSON-LD
-  assert.match(pagina, /<MercadoAzul[\s\S]*?:trilha="trilha\.map/)
+  assert.match(pagina, /NuTrilha/)
   assert.doesNotMatch(pagina, /noindex/)
   assert.equal(ROTULO_SIMULACAO, 'simulação com a Selic de hoje, não é promessa de rendimento')
   assert.match(pagina, /\{\{ ROTULO_SIMULACAO \}\}/)
@@ -107,8 +106,7 @@ test('a 2036 ganha o link de volta e o hub aponta para o guia, sem trocar o titl
   assert.match(slug, /title: titulo\.value\.seo\.title/)
   assert.doesNotMatch(slug, /tesouro-reserva\.vue/)
   const hub = ler('app/pages/tesouro/index.vue')
-  // segunda passada (08/12/2026): o cartão é um item do NuVejaTambem (`to: '/tesouro/tesouro-reserva'`)
-  assert.match(hub, /to(?:="|: ')\/tesouro\/tesouro-reserva["']/)
+  assert.match(hub, /to="\/tesouro\/tesouro-reserva"/)
   assert.match(hub, /Como funciona o Tesouro Reserva/)
 })
 

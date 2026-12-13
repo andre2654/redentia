@@ -14,7 +14,7 @@
 import { brl } from '~/components/calc/compound-math'
 import { calcularIrAcoes, vencimentoDarf } from '~/utils/ir-acoes'
 
-const props = defineProps<{ sectionId?: string; trilha: { name: string; path: string }[] }>()
+const props = defineProps<{ sectionId?: string }>()
 
 const route = useRoute()
 
@@ -240,34 +240,10 @@ function aplicar(p: Record<string, number>) {
 
 
 const lossTxt = computed(() => brl(accumulatedLoss.value))
-
-// ——— site novo (07/12/2026): o imposto do mês vai grande no topo azul (CalcPaginaAzul) ———
-const numeroDoAzul = computed(() => ({ legenda: 'Imposto de renda devido', valor: formatCurrency(results.value.taxDue), ...numero.value }))
-const perguntaDoAzul = computed(() => (results.value.taxDue > 0
-  ? `Como pago os ${formatCurrency(results.value.taxDue)} de IR deste mês?`
-  : 'Preciso declarar mesmo sem imposto a pagar?'))
-const contextoDoAzul = computed(() => contextoDaConta(
-  `imposto-renda-${operationType.value}-${totalSales.value}-${profitLoss.value}-${accumulatedLoss.value}`,
-  'IR sobre ações',
-  CAMINHO,
-  [
-    `Calculadora de IR sobre ações da Aportou: ${operationType.value === 'swing' ? 'swing trade' : 'day trade'}, vendas de ${formatCurrency(totalSales.value)} no mês, resultado de ${formatCurrency(profitLoss.value)}, prejuízo acumulado de ${formatCurrency(accumulatedLoss.value)}.`,
-    `Imposto devido ${formatCurrency(results.value.taxDue)}. ${numero.value.selo ?? ''}. ${numero.value.explica ?? ''}`,
-  ],
-))
-const sugestoesDoAzul = [
-  { texto: 'Como compensar prejuízo de meses anteriores?' },
-  { texto: 'Como emitir o DARF?' },
-]
 </script>
 
 <template>
-  <CalcPaginaAzul :section-id="sectionId ?? 'ir'"
-    :trilha="trilha" :numero="numeroDoAzul"
-    :pergunta="perguntaDoAzul" :contexto="contextoDoAzul" :sugestoes="sugestoesDoAzul"
-  >
-    <template #h1><slot name="h1" /></template>
-    <template v-if="$slots.apoio" #apoio><slot name="apoio" /></template>
+  <CalcConta :section-id="sectionId ?? 'ir'">
     <template #title><slot name="title">IR sobre ações</slot></template>
     <template #topo>
       <CalcSimSaves variant="history" calculator="imposto-renda" :format-value="formatCurrency" @apply="aplicar" />
@@ -283,6 +259,10 @@ const sugestoesDoAzul = [
           :texto="resultadoTxt" prefixo="R$" :atalhos="resultadoAtalho"
         />.
       </CalcFrase>
+    </template>
+
+    <template #resultado>
+      <CalcNumero legenda="Imposto de renda devido" :valor="formatCurrency(results.taxDue)" v-bind="numero" />
     </template>
 
     <template #acoes>
@@ -366,7 +346,7 @@ const sugestoesDoAzul = [
         </div>
       </CalcEse>
     </template>
-  </CalcPaginaAzul>
+  </CalcConta>
 </template>
 
 <style scoped>
@@ -374,27 +354,24 @@ const sugestoesDoAzul = [
 .irs__dica { margin: 10px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.5; }
 
 /* o DARF, como um comprovante, na coluna do gráfico: rótulo à esquerda, valor à direita */
-/* o #grafico do CalcPaginaAzul já é o .nu-painel: o DARF não desenha outro painel por dentro */
-.irs__darf { padding: 6px 4px; }
-.irs__darf-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; }
+.irs__darf { padding: 20px 22px; border-radius: var(--nu-r-panel); background: var(--nu-band); }
+.irs__darf-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -0.02em; }
 .irs__darf--zero .irs__darf-titulo { color: var(--nu-green-text); }
-/* segunda passada (08/12/2026): as linhas direto no painel, fio sólido (era uma caixa branca com fio tracejado dentro do painel) */
-.irs__campos { margin: 8px 0 0; }
-.irs__campo { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--nu-painel-fio); }
+.irs__campos { margin: 12px 0 0; padding: 2px 16px; border-radius: var(--nu-r-tile); background: var(--nu-white); }
+.irs__campo { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px dashed var(--nu-line); }
 .irs__campo:first-child { border-top: 0; }
 .irs__campo dt { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
-.irs__campo dd { margin: 0; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); text-align: right; font-variant-numeric: tabular-nums; }
+.irs__campo dd { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); text-align: right; font-variant-numeric: tabular-nums; }
 /* o valor a pagar: o número que importa no comprovante, em carvão (azul é o que se mexe na frase) */
 .irs__campo-valor { font-size: var(--nu-fs-lg) !important; }
 .irs__como { margin: 12px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.55; }
 .irs__como strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
 
 /* as regras, embaixo das cápsulas */
-.irs__regras { margin-top: 24px; }
-.irs__regras-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
-.irs__regras-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; margin-top: 16px; }
-/* os três itens no painel creme (eram cartões com sombra dentro do cartão da conta) */
-.irs__regras-grade > div { padding: 18px 20px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
-.irs__regra-titulo { margin: 0; color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); }
+.irs__regras { max-width: 1080px; margin: clamp(28px, 3.4vw, 40px) auto 0; }
+.irs__regras-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: -0.02em; text-align: center; }
+.irs__regras-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px; margin-top: 18px; }
+.irs__regras-grade > div { padding: 18px 20px; border-radius: var(--nu-r-tile); background: var(--nu-white); box-shadow: var(--nu-shadow-quente); }
+.irs__regra-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); }
 .irs__regra-texto { margin: 6px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55; }
 </style>

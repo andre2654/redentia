@@ -55,8 +55,8 @@ onMounted(() => abrirAncora(window.location.hash))
   <section id="relatorio" class="trp" @click="aoClicar">
     <div v-revelar class="trp__head">
       <div>
-        <p class="nu-secao__rotulo">Relatório</p>
-        <h2 class="nu-secao__titulo trp__titulo">O relatório completo.</h2>
+        <NuEyebrow como="p">Relatório</NuEyebrow>
+        <h2 class="trp__titulo">O relatório completo.</h2>
       </div>
       <span v-if="meta" class="trp__meta">{{ meta }}</span>
     </div>
@@ -111,7 +111,7 @@ onMounted(() => abrirAncora(window.location.hash))
                   :is="f.url ? 'a' : 'span'"
                   v-for="f in part.sources" :key="f.label"
                   v-bind="f.url ? { href: f.url, target: '_blank', rel: 'noopener noreferrer' } : {}"
-                  class="nu-pilula nu-pilula--contorno trp__chip"
+                  class="trp__chip"
                 >
                   <span>{{ f.label }}</span>
                   <svg v-if="f.url" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="trp__chip-icon" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" /></svg>
@@ -143,8 +143,13 @@ onMounted(() => abrirAncora(window.location.hash))
 
               <div v-if="report.valuation.mathHtml.length" class="trp__math">
                 <div class="trp__card-lbl trp__card-lbl--math">As contas, passo a passo</div>
-                <!-- as contas nos passos da base (NuPassos); o HTML vem escapado do composable -->
-                <NuPassos :passos="report.valuation.mathHtml.map((m) => ({ texto: m }))" html class="trp__passos" />
+                <ol class="trp__math-list">
+                  <li v-for="(m, i) in report.valuation.mathHtml" :key="i" class="trp__math-step">
+                    <span class="trp__math-idx">{{ idx(i) }}</span>
+                    <!-- eslint-disable-next-line vue/no-v-html — HTML escapado no composable -->
+                    <span class="trp__math-txt" v-html="m" />
+                  </li>
+                </ol>
               </div>
 
               <div v-if="report.valuation.fairValue" class="trp__fair">
@@ -202,11 +207,11 @@ onMounted(() => abrirAncora(window.location.hash))
 
 <style scoped>
 .trp {
-  background: var(--nu-page); scroll-margin-top: 24px;
-  padding: var(--nu-respiro-secao) var(--nu-coluna) 0;
+  background: var(--nu-page); scroll-margin-top: 120px;
+  padding: clamp(72px, 8vw, 128px) var(--nu-coluna);
 }
-.trp__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
-.trp__head > div { display: flex; flex-direction: column; gap: 8px; }
+.trp__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
+.trp__titulo { margin: 20px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-h2); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02; }
 /* a legenda: tempo de leitura, publicação e versão */
 .trp__meta { color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
 
@@ -216,9 +221,9 @@ onMounted(() => abrirAncora(window.location.hash))
   display: flex; gap: clamp(40px, 5vw, 88px); align-items: flex-start;
   margin: clamp(40px, 4vw, 56px) auto 0;
 }
-/* a coluna de artigo da base (--nu-prosa-w, a mesma dos guias e dos textos legais) */
-.trp__article { flex: 1; min-width: 0; max-width: var(--nu-prosa-w); }
-.trp__dobra-corpo { padding-bottom: 8px; }
+.trp__article { flex: 1; min-width: 0; max-width: 860px; }
+/* a prosa segue na medida de leitura dos guias */
+.trp__dobra-corpo { max-width: 760px; padding-bottom: 8px; }
 
 /* o lead da oportunidade */
 .trp__lead {
@@ -231,12 +236,12 @@ onMounted(() => abrirAncora(window.location.hash))
 /* prosa (mesma voz do editorial da tese) */
 .trp__p {
   margin: 16px 0 0; color: var(--nu-gray-3);
-  font-size: var(--nu-fs-prosa); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.65;
+  font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.62;
 }
 .trp__lead :deep(.tse-hi),
 .trp__p :deep(.tse-hi),
 .trp__pillar-txt :deep(.tse-hi),
-.trp__passos :deep(.tse-hi) {
+.trp__math-txt :deep(.tse-hi) {
   background: var(--nu-blue-bg); color: var(--nu-ink); font-weight: var(--nu-w-forte); border-radius: 4px;
   padding: 1px 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
@@ -244,7 +249,7 @@ onMounted(() => abrirAncora(window.location.hash))
 
 /* a tese em pontos: lista numerada, um fio por ponto */
 .trp__pillars { list-style: none; margin: 0; padding: 0; }
-.trp__pillar { display: flex; align-items: baseline; gap: 16px; padding: 16px 0; border-top: 1px solid var(--nu-cartao-fio); }
+.trp__pillar { display: flex; align-items: baseline; gap: 16px; padding: 16px 0; border-top: 1px solid var(--nu-line-2); }
 .trp__pillar:first-child { border-top: 0; padding-top: 0; }
 .trp__pillar-idx {
   color: var(--nu-blue); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); line-height: 1.2;
@@ -253,7 +258,7 @@ onMounted(() => abrirAncora(window.location.hash))
 .trp__pillar-txt { color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.6; }
 
 /* ——— as partes recolhidas: o NuAcordeao, entre fios de 1px ——— */
-.trp__dobras { border-top: 1px solid var(--nu-cartao-fio); }
+.trp__dobras { border-top: 1px solid var(--nu-line); }
 .trp__dobra { scroll-margin-top: 132px; }
 /* o título da parte: um pouco maior que o do FAQ (é o título de uma seção do relatório) */
 .trp__dobra-t { font-size: clamp(19px, 1.7vw, 22px); letter-spacing: var(--nu-ls-titulo); line-height: 1.25; }
@@ -261,18 +266,26 @@ onMounted(() => abrirAncora(window.location.hash))
 
 /* fontes-chip no fim de cada parte */
 .trp__chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
-/* as fontes de cada parte: a pílula de filtro da base (.nu-pilula--contorno), com a seta de "abre fora" */
-.trp__chip { height: auto; min-height: 32px; }
+.trp__chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--nu-cream-2); border-radius: var(--nu-r-pill); min-height: 44px; padding: 6px 16px;
+  color: var(--nu-gray-3); font-size: 13.5px; font-weight: var(--nu-w-medio);
+  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
+}
+a.trp__chip:hover { background: var(--nu-line-2); color: var(--nu-blue-text); }
+a.trp__chip:active { transform: scale(.98); }
 .trp__chip-icon { flex-shrink: 0; color: var(--nu-gray); transition: color var(--nu-dur-media) var(--nu-ease-cor); }
 a.trp__chip:hover .trp__chip-icon { color: var(--nu-blue); }
 
 /* rótulo pequeno dos cards internos */
-/* rótulo pequeno dos cartões internos: em sentença, sem caixa alta */
-.trp__card-lbl { color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); }
+.trp__card-lbl {
+  color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio);
+  letter-spacing: var(--nu-ls-caixa); text-transform: uppercase;
+}
 
 /* valuation — premissas */
-.trp__assump { background: var(--nu-white); border-radius: var(--nu-r-cartao-g); padding: 24px 28px; margin-top: 24px; box-shadow: var(--nu-cartao-sombra); }
-.trp__assump-row { border-top: 1px solid var(--nu-cartao-fio); padding: 16px 0; }
+.trp__assump { background: var(--nu-card); border-radius: var(--nu-r-panel); padding: 24px 28px; margin-top: 24px; box-shadow: var(--nu-shadow-quente); }
+.trp__assump-row { border-top: 1px solid var(--nu-line-2); padding: 16px 0; }
 .trp__assump-row:first-of-type { border-top: none; margin-top: 12px; padding-top: 0; }
 .trp__assump-row:last-child { padding-bottom: 0; }
 .trp__assump-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
@@ -286,27 +299,42 @@ a.trp__chip:hover .trp__chip-icon { color: var(--nu-blue); }
 /* valuation — contas numeradas */
 .trp__math { margin-top: 24px; }
 .trp__card-lbl--math { margin-bottom: 4px; }
-.trp__passos { margin-top: 16px; }
+.trp__math-list { list-style: none; margin: 0; padding: 0; }
+.trp__math-step {
+  display: flex; align-items: flex-start; gap: 16px;
+  border-bottom: 1px solid var(--nu-line-2); padding: 16px 0;
+}
+.trp__math-idx {
+  color: var(--nu-blue); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte);
+  font-variant-numeric: tabular-nums; margin-top: 1px; flex-shrink: 0;
+}
+.trp__math-txt {
+  color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
 
 /* valuation — preço justo hero */
 .trp__fair {
-  background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra);
-  padding: clamp(24px, 3vw, 32px); margin-top: 24px;
+  background: var(--nu-ink); border-radius: var(--nu-r-card); box-shadow: var(--nu-shadow-escuro);
+  padding: clamp(28px, 3.5vw, 40px); margin-top: 24px;
 }
-.trp__fair-lbl { color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); }
+.trp__fair-lbl {
+  color: var(--nu-on-dark-2); font-size: 13px; font-weight: var(--nu-w-medio);
+  letter-spacing: var(--nu-ls-caixa); text-transform: uppercase;
+}
 .trp__fair-value {
-  color: var(--nu-ink); font-size: clamp(46px, 5.2vw, 68px); font-weight: var(--nu-w-display);
+  color: var(--nu-white); font-size: clamp(46px, 5.2vw, 68px); font-weight: var(--nu-w-display);
   letter-spacing: var(--nu-ls-display); line-height: 1.05; margin-top: 12px;
   font-variant-numeric: tabular-nums;
 }
 .trp__fair-vs {
-  color: var(--nu-gray); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto);
+  color: var(--nu-on-dark); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto);
   line-height: 1.5; margin-top: 8px; font-variant-numeric: tabular-nums;
 }
 
 /* marcos a acompanhar — checklist de observação (círculos, não checks:
    são marcos FUTUROS a vigiar, não itens cumpridos — estado honesto) */
-.trp__miles { background: var(--nu-white); border-radius: var(--nu-r-cartao-g); padding: 24px 28px; margin-top: 24px; box-shadow: var(--nu-cartao-sombra); }
+.trp__miles { background: var(--nu-card); border-radius: var(--nu-r-panel); padding: 24px 28px; margin-top: 24px; box-shadow: var(--nu-shadow-quente); }
 .trp__mile { display: flex; align-items: flex-start; gap: 12px; margin-top: 16px; }
 .trp__mile-icon { flex-shrink: 0; margin-top: 2px; color: var(--nu-blue); }
 .trp__mile-txt { color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.55; }
@@ -318,7 +346,7 @@ a.trp__chip:hover .trp__chip-icon { color: var(--nu-blue); }
 }
 .trp__source {
   display: flex; align-items: center; gap: 16px; min-height: 44px; padding: 12px 0;
-  border-bottom: 1px solid var(--nu-cartao-fio);
+  border-bottom: 1px solid var(--nu-line-2);
 }
 .trp__source-title {
   flex: 1; min-width: 0; color: var(--nu-ink); font-size: 14.5px; font-weight: var(--nu-w-medio);
@@ -329,7 +357,7 @@ a.trp__source:active { opacity: .72; }
 .trp__source-icon { flex-shrink: 0; stroke: var(--nu-sand); transition: stroke var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--nu-ease-saida); }
 a.trp__source:hover .trp__source-icon { stroke: var(--nu-blue-text); transform: translate(2px, -2px); }
 @media (prefers-reduced-motion: reduce) {
-  .trp__chip-icon, .trp__source-title, .trp__source-icon { transition: none; }
-  a.trp__source:hover .trp__source-icon { transform: none; }
+  .trp__chip, .trp__chip-icon, .trp__source-title, .trp__source-icon { transition: none; }
+  a.trp__chip:active, a.trp__source:hover .trp__source-icon { transform: none; }
 }
 </style>

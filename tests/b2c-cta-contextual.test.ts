@@ -54,10 +54,9 @@ test('o card reusa o creme do cct e a pílula de conectar, sem faixa fixa', () =
   assert.match(card, /gesto\?: GestoDaPagina/)
   assert.match(card, /if \(props\.gesto\) void gestos\.pedir\(props\.gesto, props\.to\)/)
   assert.equal(visivel.match(/Conectar carteira/g)?.length, 1)
-  // segunda passada (08/12/2026): o fecho branco do canvas (era a caixa creme de raio 18)
-  assert.match(card, /background: var\(--nu-white\)/)
+  assert.match(card, /background: var\(--nu-cream\)/)
   assert.match(card, /color: var\(--nu-ink\)/)
-  assert.match(card, /border-radius: var\(--nu-r-cartao-g\)/)
+  assert.match(card, /border-radius: 18px/)
   assert.match(card, /min-height:\s*48px/)
   assert.match(card, /flex-direction:\s*column/)
   assert.match(card, /@media \(max-width: 759px\)/)
@@ -127,19 +126,17 @@ test('/calculadora/preco-teto/{T} mantém o alerta e acrescenta o card antes do 
   assert.doesNotMatch(tpl.slice(cta, fecha), VEDADO)
 })
 
-// site novo (07/12/2026, n_num_calc item 2): o convite saiu de perto do
-// resultado e desceu para o fim, depois de "Outros valores."
-test('/quanto-rende/{valor} mostra o card no fim, depois da simulação e do FAQ', () => {
+test('/quanto-rende/{valor} mostra o card depois da simulação e antes do FAQ', () => {
   const pagina = ler(`../${QUANTO}`)
   const tpl = template(pagina)
   const destaques = tpl.indexOf('class="qrv__destaques"')
   const fonte = tpl.indexOf('class="qrv__fonte"')
   const cta = tpl.indexOf('<CtaConectarCarteira')
   const cdi = tpl.indexOf('100% do CDI, 110% e 115% do CDI.')
-  const faq = tpl.indexOf('<CalcPerguntas')
+  const faq = tpl.indexOf('<NuFaqAccordion')
   const outros = tpl.indexOf('Outros valores.')
   assert.ok([destaques, fonte, cta, cdi, faq, outros].every((n) => n !== -1))
-  assert.ok(destaques < fonte && fonte < cdi && cdi < faq && faq < outros && outros < cta)
+  assert.ok(destaques < fonte && fonte < cta && cta < cdi && cdi < faq && faq < outros)
   assert.equal(tpl.match(/<CtaConectarCarteira/g)?.length, 1)
   assert.match(tpl, /titulo="Compare com o que a sua carteira rendeu"/)
   assert.match(tpl, /corpo="Esta página simula as taxas de hoje do Banco Central\. Conecte a carteira pelo Open Finance \(só leitura\) para ver o que os seus investimentos fizeram, com os seus números\."/)

@@ -15,8 +15,6 @@ import {
 import { dataCurtaDividendo, resultadoVazio, type ResultadoAcoesDividendos } from '~/utils/acoesDividendos'
 import { spISODate } from '~/utils/format'
 
-definePageMeta({ azul: true })
-
 const { data } = await useAsyncData(
   'acoes-dividendos',
   () => $fetch<ResultadoAcoesDividendos>('/api/acoes-dividendos', { timeout: 25000 })
@@ -62,28 +60,21 @@ usePageSeo({
 
 <template>
   <div class="adm">
-    <!-- D1Dividendos (07/12/2026): o topo azul das páginas de dividendos, com
-         as ações que pagaram em 10 meses ou mais e os atalhos de antes -->
-    <DividendosTopo
-      rotulo="Ações que pagam dividendos mensais"
-      :trilha="[{ rotulo: 'Início', to: '/' }, { rotulo: 'Dividendos', to: ACOES_DIV_PATH }, { rotulo: 'Muitos meses' }]"
-      :titulo="ACOES_DIV_MENSAIS_H1"
-      :subtitulo="ACOES_DIV_MENSAIS_SUBTITLE"
-      :numero="pacote.mensais.length ? { valor: String(pacote.mensais.length), legenda: 'ações com pagamento em 10 meses ou mais' } : null"
-      :atalhos="[
-        { to: '/acoes-que-pagam-dividendos', rotulo: 'Todas as ações do ranking de DY' },
-        { to: '/dividendos/agenda', rotulo: 'Agenda de dividendos' },
-        { to: '/calculadora/ir-dividendos-jcp', rotulo: 'IR sobre dividendos e JCP' },
-        { to: '/guias/acoes-fiis-dividendos-todo-mes', rotulo: 'Guia de dividendos todo mês' },
-      ]"
-      :perguntas="['Quais ações pagam todo mês?', 'Como montar renda todo mês?', 'Quem paga neste mês?']"
-    />
+    <NuPageHero eyebrow="Dividendos" :subtitle="ACOES_DIV_MENSAIS_SUBTITLE">
+      <template #title>{{ ACOES_DIV_MENSAIS_H1 }}</template>
+      <div class="adm__atalhos">
+        <NuLinkSeta to="/acoes-que-pagam-dividendos">Todas as ações do ranking de DY</NuLinkSeta>
+        <NuLinkSeta to="/dividendos/agenda">Agenda de dividendos</NuLinkSeta>
+        <NuLinkSeta to="/calculadora/ir-dividendos-jcp">IR sobre dividendos e JCP</NuLinkSeta>
+        <NuLinkSeta to="/guias/acoes-fiis-dividendos-todo-mes">Guia de dividendos todo mês</NuLinkSeta>
+      </div>
+    </NuPageHero>
 
     <CalcBand tone="white" title="Pagamento em 10 meses ou mais">
       <template #dek>
         <p>{{ ACOES_DIV_MENSAIS_CRITERIO }}</p>
       </template>
-      <NuPeMeta v-if="pacote.fonte" quieto class="adm__fonte">{{ pacote.fonte }}</NuPeMeta>
+      <p v-if="pacote.fonte" class="adm__fonte">{{ pacote.fonte }}</p>
       <p v-if="pacote.incompleto" class="adm__fonte">Parte da leitura não respondeu. A lista pode estar incompleta.</p>
       <p v-if="pacote.ok" class="adm__fonte">{{ pacote.mensais.length }} {{ pacote.mensais.length === 1 ? 'ação' : 'ações' }} nesta seção, na janela até {{ ate }}.</p>
       <AcoesDividendosLista v-if="pacote.mensais.length" :itens="pacote.mensais" />
@@ -120,16 +111,15 @@ usePageSeo({
 </template>
 
 <style scoped>
-/* repasse da identidade (07/12/2026): os textos na régua da coluna, à esquerda, como o título da seção */
 .adm { background: var(--nu-page); overflow-wrap: break-word; }
-.adm__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; }
-.adm__atalhos--banda { margin: 20px 0 0; }
+.adm__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; max-width: 720px; }
+.adm__atalhos--banda { max-width: 760px; margin: 20px auto 0; }
 .adm__atalhos :deep(.nls) { margin: 0; }
 .adm__fonte, .adm__vazio, .adm__prosa {
-  max-width: 72ch; margin: 16px 0 0; color: var(--nu-gray);
+  max-width: 72ch; margin: clamp(24px, 3vw, 32px) auto 0; color: var(--nu-gray-3);
   font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55;
 }
-.adm__prosa { color: var(--nu-gray-3); font-size: var(--nu-fs-md); }
+.adm__prosa { font-size: var(--nu-fs-md); }
 .adm__fonte + .adm__fonte { margin-top: 8px; }
-.adm__faq { margin: 0; }
+.adm__faq { max-width: 760px; margin: clamp(8px, 2vw, 16px) auto 0; }
 </style>

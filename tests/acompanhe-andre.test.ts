@@ -51,8 +51,7 @@ test('a linha usa o helper, sem heading, sem nofollow e sem sair do fluxo', () =
 
 test('calculadora e rodapé passam o lugar certo; a página de ativo não repete o rodapé', () => {
   const ler = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
-  // segunda passada (08/12/2026): a preço teto tirou a linha do corpo (o rodapé já tem a mesma)
-  assert.doesNotMatch(ler('app/pages/calculadora/preco-teto/index.vue'), /<NuAcompanheAndre\b/)
+  assert.match(ler('app/pages/calculadora/preco-teto/index.vue'), /<NuAcompanheAndre lugar="calculadora" \/>/)
   assert.match(ler('app/components/calc/CalcPrecoTetoTicker.vue'), /<NuAcompanheAndre lugar="calculadora" \/>/)
   // a página de ativo (AtivoNoite) tirou a linha em 03/11/2026: já está no rodapé
   assert.doesNotMatch(ler('app/components/ativo/AtivoNoite.vue'), /<NuAcompanheAndre\b/)
