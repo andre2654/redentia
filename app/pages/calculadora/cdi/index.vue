@@ -5,10 +5,18 @@
 // não tinha uma conta de CDI com aporte mensal. A /calculadora/cdb faz um valor
 // único por um prazo; esta soma aportes, com o IR de cada aplicação pela idade.
 // A conta mora em utils/cdi.ts (tests/cdi.test.ts), sobre utils/rendaFixa.ts.
-// As tabelas de texto usam um CDI de EXEMPLO de 14% ao ano, dito como exemplo;
-// a ferramenta usa o CDI do Banco Central.
+// O texto e o FAQ usam um CDI de EXEMPLO de 14% ao ano, dito como exemplo; a
+// ferramenta usa o CDI do Banco Central.
+// 14/12/2026: as duas tabelas de "quanto rende" (por percentual e por valor)
+// passaram a usar o CDI do Banco Central, com a data. Em quatro dias no ar a
+// página teve 949 exibições na posição 9 a 11 e nenhum clique, quase tudo em
+// buscas como "130% do CDI rende quanto ao mês" e "quanto rende 5 mil no CDI
+// por mês": a resposta estava na conta, não no texto, e com taxa de exemplo.
+// Cada tabela termina com atalhos que abrem a conta já preenchida. Sem a série
+// do Banco Central, as tabelas voltam ao exemplo e dizem que é exemplo.
+import type { TaxasQuantoRendeValor } from '~/utils/quanto-rende-valor'
 import { FAIXAS_IR_RENDA_FIXA, pctRf, reaisRf } from '~/utils/rendaFixa'
-import { simularCdi, taxasDoPercentualCdi, type EntradaCdi } from '~/utils/cdi'
+import { linhasPorPercentualCdi, linhasPorValorCdi, simularCdi, taxasDoPercentualCdi, type EntradaCdi } from '~/utils/cdi'
 
 const CONTENT_VERSION = '2026-12-10'
 const lastUpdated = new Date(`${CONTENT_VERSION}T12:00:00Z`)
@@ -22,11 +30,37 @@ const exemplo5AnosIsento = simularCdi({ ...base, isento: true })!
 
 const fmt = (n: number, casas = 2) => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas }).format(n)
 
-// % do CDI em taxa ao ano e ao mês
-const linhasConversao = [80, 90, 95, 100, 105, 110, 120, 130, 150].map((p) => {
-  const t = taxasDoPercentualCdi(CDI_EXEMPLO, p)!
-  return [`${p}% do CDI`, `${fmt(t.anual)}%`, `${fmt(t.mensal, 3)}%`]
+// O CDI das duas tabelas de "quanto rende": o do Banco Central (a mesma chave
+// do useAsyncData da CalcCdiSection, então é um pedido só) ou o exemplo.
+const { data: taxas } = await useAsyncData(
+  'quanto-rende-taxas',
+  () => $fetch<TaxasQuantoRendeValor>('/api/quanto-rende/taxas').catch(() => null),
+)
+const cdiDoBc = computed(() => {
+  const v = taxas.value?.cdiAnual
+  return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null
 })
+const cdiDaTabela = computed(() => cdiDoBc.value ?? CDI_EXEMPLO)
+const cdiDataBr = computed(() => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(taxas.value?.cdiData ?? '')
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : ''
+})
+/** de qual CDI as tabelas falam, dito por extenso */
+const cdiFrase = computed(() => cdiDoBc.value == null
+  ? `Com um CDI de exemplo de ${fmt(CDI_EXEMPLO, 0)}% ao ano`
+  : `Com o CDI em ${fmt(cdiDoBc.value)}% ao ano, o último dado do Banco Central${cdiDataBr.value ? ` (${cdiDataBr.value})` : ''}`)
+
+// quanto rende cada percentual do CDI: taxa ao mês, ao ano e R$ 1.000 em 30 dias
+const linhasPercentual = computed(() => linhasPorPercentualCdi(cdiDaTabela.value).map((l) => [
+  `${fmt(l.percentual, 0)}% do CDI`, `${fmt(l.mensal, 3)}%`, `${fmt(l.anual)}%`, reaisRf(l.liquido30d),
+]))
+// quanto rende cada valor a 100% do CDI, de uma vez, sem aportes
+const linhasValor = computed(() => linhasPorValorCdi(cdiDaTabela.value).map((l) => [
+  `R$ ${fmt(l.valor, 0)}`, reaisRf(l.liquido30d), reaisRf(l.liquido1a), reaisRf(l.isento1a),
+]))
+// atalhos: a conta abre preenchida (a CalcCdiSection lê taxa, valor, aporte e prazo da URL)
+const atalhosPercentual = [90, 100, 110, 120, 130, 150]
+const atalhosValor = [5_000, 10_000, 50_000, 100_000]
 const taxa110 = taxasDoPercentualCdi(CDI_EXEMPLO, 110)!
 const taxa100 = taxasDoPercentualCdi(CDI_EXEMPLO, 100)!
 
@@ -134,16 +168,34 @@ usePageSeo({
       </div>
     </CalcSplit>
 
-    <CalcBand v-revelar tone="white" title="Percentual do CDI em taxa ao ano e ao mês">
+    <CalcBand v-revelar tone="white" title="Quanto rende o CDI por mês e por ano">
       <template #dek>
-        <p>O percentual vai sobre o CDI de cada dia útil, na base de 252 dias, e por isso 110% do CDI rende um pouco mais que 1,1 vez o CDI do ano.</p>
+        <p>{{ cdiFrase }}. O percentual vai sobre o CDI de cada dia útil, na base de 252 dias, e por isso 110% do CDI rende um pouco mais que 1,1 vez o CDI do ano.</p>
       </template>
       <div class="cdip__corpo">
+        <h3 class="cdip__h3">Quanto rende cada percentual do CDI</h3>
+        <!-- a taxa ao mês vem primeiro: é o que a busca pergunta ("130% do CDI rende quanto ao mês") e o que cabe
+             na tela do celular antes da rolagem da tabela. Em cartões (cards-mobile) as 14 linhas somavam 3.300 px. -->
         <CalcTableCard alinhar-numeros tone="cream"
-          :columns="['Percentual', 'Ao ano', 'Ao mês']"
-          :rows="linhasConversao"
-          :note="`Com um CDI de exemplo de ${fmt(CDI_EXEMPLO, 0)}% ao ano. A taxa ao mês é a anual composta, não a anual dividida por 12.`"
+          :columns="['Percentual', 'Taxa ao mês', 'Taxa ao ano', 'R$ 1.000 em 30 dias, líquido']"
+          :rows="linhasPercentual"
+          note="O líquido é o rendimento de R$ 1.000 num CDB resgatado em 30 dias, depois do IR de 22,5%. A taxa ao mês é a anual composta, não a anual dividida por 12."
         />
+        <p class="cdip__atalhos">
+          <span class="cdip__atalhos-rotulo">Fazer a conta com</span>
+          <NuLinkSeta v-for="p in atalhosPercentual" :key="p" :to="`/calculadora/cdi?taxa=${p}#cdi`">{{ p }}% do CDI</NuLinkSeta>
+        </p>
+
+        <h3 class="cdip__h3 cdip__h3--mt">Quanto rende cada valor a 100% do CDI</h3>
+        <CalcTableCard alinhar-numeros tone="cream"
+          :columns="['Valor aplicado', 'Em 30 dias, líquido', 'Em 1 ano, líquido', 'LCI ou LCA em 1 ano']"
+          :rows="linhasValor"
+          note="Valor aplicado de uma vez, sem aportes. No CDB, o IR é de 22,5% em 30 dias e de 17,5% em 1 ano. LCI e LCA são isentas de IR para pessoa física. Simulação, não promessa de rendimento."
+        />
+        <p class="cdip__atalhos">
+          <span class="cdip__atalhos-rotulo">Fazer a conta com</span>
+          <NuLinkSeta v-for="v in atalhosValor" :key="v" :to="`/calculadora/cdi?valor=${v}&aporte=0&prazo=1&unidade=anos#cdi`">R$ {{ fmt(v, 0) }}</NuLinkSeta>
+        </p>
       </div>
     </CalcBand>
 
@@ -232,6 +284,11 @@ usePageSeo({
 .cdip__prosa strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
 .cdip__prosa a { color: var(--nu-blue-text); font-weight: var(--nu-w-medio); text-decoration: underline; text-underline-offset: 3px; }
 .cdip__prosa--mt { margin-top: 18px; }
+/* as duas tabelas de "quanto rende" na mesma banda: um subtítulo para cada e os atalhos da conta */
+.cdip__h3 { margin: 0 0 16px; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
+.cdip__h3--mt { margin-top: clamp(36px, 5vw, 56px); }
+.cdip__atalhos { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; margin: 18px 0 0; font-size: var(--nu-fs-md); }
+.cdip__atalhos-rotulo { color: var(--nu-gray-2); font-weight: var(--nu-w-texto); }
 .cdip__corpo { max-width: 980px; margin-left: auto; margin-right: auto; }
 /* cartões de link (Continue a leitura), como os das outras calculadoras */
 .cdip__links {
