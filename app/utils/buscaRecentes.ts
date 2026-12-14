@@ -10,7 +10,7 @@
 export interface BuscaRecente {
   /** estável por destino: 'ativo:PETR4', 'tesouro:tesouro-selic-2029' */
   id: string
-  tipo: 'ativo' | 'tesouro' | 'tese' | 'guia'
+  tipo: 'ativo' | 'tesouro' | 'tese' | 'guia' | 'pagina'
   titulo: string
   sub: string
   href: string
@@ -21,7 +21,7 @@ export interface BuscaRecente {
 export const RECENTES_MAX = 6
 export const RECENTES_CHAVE = 'nu:busca:recentes'
 
-const TIPOS = new Set(['ativo', 'tesouro', 'tese', 'guia'])
+const TIPOS = new Set(['ativo', 'tesouro', 'tese', 'guia', 'pagina'])
 
 /** Põe na frente, sem repetir, e corta no máximo. */
 export function adicionarRecente(lista: BuscaRecente[], item: BuscaRecente, max = RECENTES_MAX): BuscaRecente[] {
