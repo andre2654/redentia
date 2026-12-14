@@ -180,7 +180,8 @@ export function lerArgs(argv) {
   }
   const avulsas = []
   for (let i = 0; i < args.length; i++) {
-    if (i === iDesde || i === iDesde + 1) continue
+    // sem --desde, iDesde é -1: sem a guarda, o laço pulava o índice 0 e a primeira URL nunca era enviada
+    if (iDesde >= 0 && (i === iDesde || i === iDesde + 1)) continue
     if (/^https?:\/\//.test(args[i])) avulsas.push(args[i])
   }
   const diario = !tudo && !desde && avulsas.length === 0

@@ -173,6 +173,10 @@ test('os lotes param em 10.000, e o pedido leva host, chave e keyLocation', () =
 
 test('a linha de comando: sem flag é diário, --desde exige a data', () => {
   assert.equal(lerArgs(['node', 'indexnow.mjs']).diario, true)
+  // URL avulsa: a primeira da linha de comando também vai (em 14/12/2026 ela era pulada sem o --desde)
+  assert.deepEqual(lerArgs(['node', 'indexnow.mjs', 'https://aportou.com.br/a', 'https://aportou.com.br/b']).avulsas, ['https://aportou.com.br/a', 'https://aportou.com.br/b'])
+  assert.deepEqual(lerArgs(['node', 'indexnow.mjs', '--desde', '2026-12-01', 'https://aportou.com.br/a']).avulsas, ['https://aportou.com.br/a'])
+  assert.deepEqual(lerArgs(['node', 'indexnow.mjs', 'https://aportou.com.br/a', '--desde', '2026-12-01']).avulsas, ['https://aportou.com.br/a'])
   assert.equal(lerArgs(['node', 'indexnow.mjs', '--tudo', '--seco']).tudo, true)
   assert.equal(lerArgs(['node', 'indexnow.mjs', '--tudo', '--seco']).seco, true)
   assert.equal(lerArgs(['node', 'indexnow.mjs', '--tudo', '--seco']).diario, false)
