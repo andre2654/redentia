@@ -42,16 +42,11 @@ test('/teses: a grade é a página, sem protótipo nem a promessa "com um toque"
   assert.match(pagina, /<TesesGrade /)
   assert.doesNotMatch(pagina, /import\.meta\.dev|query\.teses|TesesCarrossel|TesesVantagens|TesesAiBanner/)
   assert.match(pagina, /usePageSeo\(\{[\s\S]*title: 'Teses de investimento'[\s\S]*dateModified: dataDate[\s\S]*breadcrumbs/)
-  assert.match(pagina, /<NuSecaoFaq[\s\S]*?:itens="TESES_FAQS"/) // o FAQPage sai daqui (NuSecaoFaq)
-  // segunda passada (08/12/2026): a conversa é o lançador do canto; as perguntas vão como sugestões
-  assert.doesNotMatch(pagina, /Perguntar à IA|painel\.abrir/)
-  assert.match(pagina, /useChatDaPagina\(/)
+  assert.match(pagina, /<NuFaqAccordion :items="TESES_FAQS"/) // o FAQPage sai daqui
+  // o chat saiu da /busca: o "Perguntar à Redentia AI" do FAQ abre o painel
+  assert.match(pagina, /class="tsf__cta" @click="painel\.abrir\(\)"/)
   assert.doesNotMatch(pagina, /to="\/busca"/)
   const grade = readFileSync(new URL('../app/components/teses/TesesGrade.vue', import.meta.url), 'utf8')
-  // um H1 só: o do topo azul curto (LeituraTopo, repasse de 07/12/2026), com o texto de sempre no #titulo
-  const topo = readFileSync(new URL('../app/components/leitura/LeituraTopo.vue', import.meta.url), 'utf8')
-  assert.equal((grade.match(/<h1\b/g) ?? []).length + (grade.match(/<LeituraTopo\b/g) ?? []).length, 1)
-  assert.equal((topo.match(/<h1\b/g) ?? []).length, 1)
-  assert.match(grade, /<template #titulo>Ideias que a Aportou acompanha\.<\/template>/)
+  assert.equal((grade.match(/<h1\b/g) ?? []).length, 1)
   assert.doesNotMatch(grade + pagina, /Invista na tese inteira/)
 })

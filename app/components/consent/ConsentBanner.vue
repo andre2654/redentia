@@ -118,6 +118,7 @@ function antesDeSair(e: Element) {
     aria-labelledby="ck-titulo"
   >
     <p id="ck-titulo" class="ck__txt">
+      <MarcaCorte :largura="18" />
       Análise e anúncios só com a sua escolha.
       <span class="ck__links">
         <NuxtLink to="/institucional/privacy">Privacidade</NuxtLink>
@@ -134,10 +135,8 @@ function antesDeSair(e: Element) {
 </template>
 
 <style scoped>
-/* a faixa do aviso na Aportou: segunda passada (08/12/2026), na régua da coluna
-   (--nu-coluna, a mesma do azul e das seções; era a régua antiga de 1240px, 30px
-   fora), no creme da página com o fio de dentro do cartão embaixo, sem a
-   bandeirinha (enfeite), e duas pílulas de contorno iguais (nenhuma é a "certa") */
+/* a faixa do aviso na Aportou: a banda creme, o fio de 1,5px, o corte como
+   sinal e duas pílulas de contorno iguais (nenhuma é a "certa") */
 .ck {
   position: relative;
   z-index: 1;
@@ -152,13 +151,13 @@ function antesDeSair(e: Element) {
   max-width: 100%;
   margin: 0;
   box-sizing: border-box;
-  /* o texto e os botões alinham com a coluna de conteúdo (a borda do azul e das seções) */
-  padding: 10px var(--nu-coluna);
+  /* o texto e os botões alinham com o contêiner do topo (1240px), não com a borda da janela */
+  padding: 8px max(clamp(20px, 5.5vw, 80px), calc((100% - 1240px) / 2));
   border-radius: 0;
-  background: var(--nu-page);
+  background: var(--nu-band);
   color: var(--nu-ink);
   border: 0;
-  border-bottom: 1px solid var(--nu-cartao-fio);
+  border-bottom: 1px solid var(--nu-line-2);
   box-shadow: none;
   font-family: var(--nu-font);
 }
@@ -173,6 +172,7 @@ function antesDeSair(e: Element) {
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
+.ck__txt :deep(.mkc) { display: inline-block; vertical-align: -2px; margin-right: 10px; }
 .ck__links { white-space: normal; font-weight: var(--nu-w-texto); margin-left: 4px; }
 .ck__txt a {
   color: var(--nu-blue-text);
@@ -192,8 +192,7 @@ function antesDeSair(e: Element) {
   padding: 0 16px;
   border-radius: var(--nu-r-pill);
   border: 0;
-  /* o contorno da identidade (07/12/2026): branco com o fio creme; os dois do mesmo peso (LGPD) */
-  box-shadow: inset 0 0 0 1px var(--nu-botao-contorno);
+  box-shadow: inset 0 0 0 1.5px var(--nu-ink);
   background: var(--nu-white);
   color: var(--nu-ink);
   font-family: inherit;
@@ -205,7 +204,7 @@ function antesDeSair(e: Element) {
 }
 /* o alvo de toque tem 44px; a pílula, 36 (o aviso é pequeno de propósito) */
 .ck__btn::after { content: ''; position: absolute; inset: -4px 0; }
-.ck__btn:hover { background: var(--nu-row-hover); box-shadow: inset 0 0 0 1px var(--nu-botao-contorno-hover); }
+.ck__btn:hover { background: var(--nu-row-hover); }
 .ck__btn:active { transform: scale(.98); }
 /* entrar (reaberto pelo rodapé): fade; sair: fade rápido e a altura recolhe, sem pulo */
 .ck-enter-active { transition: opacity var(--nu-dur-media) var(--nu-ease-cor); }
@@ -218,14 +217,17 @@ function antesDeSair(e: Element) {
 .ck-leave-to { opacity: 0; height: 0 !important; padding-top: 0; padding-bottom: 0; border-bottom-width: 0; }
 
 @media (max-width: 759px) {
-  .ck { padding: 10px var(--nu-coluna); }
+  .ck { padding: 8px 12px; }
   .ck__txt { font-size: 13.5px; line-height: 1.3; }
   .ck__acoes { gap: 6px; }
   .ck__btn { padding: 0 14px; font-size: 13.5px; }
 }
-/* celular: "Privacidade · Cookies" ficam juntos na linha de baixo */
+/* celular: o corte numa coluna e o texto na outra (a frase não volta para baixo do sinal),
+   e "Privacidade · Cookies" ficam juntos na linha de baixo */
 @media (max-width: 520px) {
-  .ck__links { display: block; margin: 3px 0 0; }
+  .ck__txt { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; }
+  .ck__txt :deep(.mkc) { grid-row: 1 / span 2; align-self: start; margin: 1px 0 0; }
+  .ck__links { grid-column: 2; margin: 3px 0 0; }
 }
 /* No fluxo do rodapé o cartão também não sai do documento: a folga, se
    houver, é o padding-bottom do rodapé, não um fixed por cima do texto. */

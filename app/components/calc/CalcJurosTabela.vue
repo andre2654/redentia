@@ -2,11 +2,12 @@
 // A tabela da calculadora de juros compostos (10/12/2026): ano a ano, ou mês a
 // mês quando o prazo vai até 24 meses. Lê o mesmo estado da conta
 // (useJurosCompostos), então sai no HTML do servidor já com o cenário da página.
-// As linhas além das dez primeiras ficam no HTML, escondidas (NuTabelaCartao).
+// Visual de antes (13/12/2026): uma faixa (CalcBand) com o H2, a frase de apoio
+// e o CalcTableCard das outras calculadoras; todas as linhas à vista.
 import { brl } from './compound-math'
 import type { JurosCompostosConta } from '~/composables/useJurosCompostos'
 
-const props = defineProps<{ conta: JurosCompostosConta }>()
+const props = withDefaults(defineProps<{ conta: JurosCompostosConta; tone?: 'cream' | 'white' }>(), { tone: 'white' })
 const r = computed(() => props.conta.resultado)
 const e = computed(() => props.conta.estado)
 const curta = computed(() => r.value.meses <= 24)
@@ -41,21 +42,26 @@ const apoio = computed(() => {
   const infl = comInflacao.value ? ` A última coluna desconta a inflação de ${num(ee.inflacao)}% ao ano.` : ''
   return `${inicio} ${brl(ee.mensal)} por mês a ${taxa}, com o aporte no fim de cada mês.${infl} Mude a conta acima e a tabela acompanha.`
 })
-const rotuloMais = computed(() => `Ver os ${linhas.value.length} ${curta.value ? 'meses' : 'períodos'}`)
+const titulo = computed(() => `Tabela de juros compostos ${curta.value ? 'mês a mês' : 'ano a ano'}`)
 </script>
 
 <template>
-  <section class="cpa-secao jct">
-    <h2 class="cpa-h2">Tabela de juros compostos {{ curta ? 'mês a mês' : 'ano a ano' }}</h2>
-    <div class="cpa-dek"><p>{{ apoio }}</p></div>
-    <NuTabelaCartao
-      class="jct__cartao"
-      :colunas="colunas" :linhas="linhas" :forte="3" matriz
-      :visiveis="10" :rotulo-mais="rotuloMais" rotulo-tabela="Tabela de juros compostos"
-    />
-  </section>
+  <CalcBand v-revelar :tone="tone" :title="titulo">
+    <template #dek>
+      <p>{{ apoio }}</p>
+    </template>
+    <div class="jct__corpo">
+      <CalcTableCard
+        alinhar-numeros cards-mobile
+        :tone="tone === 'white' ? 'cream' : 'white'"
+        :columns="colunas"
+        :rows="linhas"
+        :accent-col="3"
+      />
+    </div>
+  </CalcBand>
 </template>
 
 <style scoped>
-.jct__cartao { margin-top: var(--nu-respiro-titulo); }
+.jct__corpo { margin-top: clamp(30px, 4vw, 48px); }
 </style>

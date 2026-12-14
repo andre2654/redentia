@@ -14,11 +14,7 @@ import { priceByMethod, metrics } from '~/utils/preco-teto'
 import { linhaDiferencaPrecoTeto } from '~/utils/preco-teto-diferenca'
 
 const { slug } = defineProps<{ slug: string }>()
-// site novo (07/12/2026): o topo azul (o definePageMeta com azul mora no [metodo].vue)
-const { perfil } = useMoldura()
 const m = PRECO_TETO_METODOS[slug]!
-// a conversa mora no lançador do canto (ChatCanto, 08/12/2026): a pergunta sobre o método vai pronta no vazio do painel
-useChatDaPagina(() => ({ sugestoes: [`Como funciona a conta do ${m.h1.split(':')[0]}?`] }))
 
 const CONTENT_VERSION = '2026-08-03'
 const lastUpdatedISO = m.atualizado ?? CONTENT_VERSION
@@ -114,35 +110,14 @@ usePageSeo({
     <!-- Answer-first: a resposta ANTES da ferramenta. É o bloco desenhado pra
          featured snippet e pra citação por LLM, e é o que a mãe não tem por
          método. -->
-    <!-- Site novo (07/12/2026, ZPrecoTeto): o topo azul. A volta, o H1, a
-         resposta e a fórmula de sempre (o mesmo texto, a mesma ordem); o número
-         gigante é o preço teto da conta de baixo (a mesma conta, um <p>), com a
-         régua "Hoje · Teto". O cartão da conta sobe sobre a borda do azul. -->
-    <NuAzul :rotulo="m.h1" :encaixe="false" class="ptm__azul">
-      <template #linha-topo>
-        <NuxtLink to="/calculadora/preco-teto" class="ptm__back">← Calculadora de preço teto</NuxtLink>
-      </template>
-      <template v-if="perfil === 'visitante'" #acoes>
-        <NuxtLink to="/login" class="naz-botao">Entrar</NuxtLink>
-        <NuxtLink to="/assinar?quiz=1&de=topo" class="naz-botao naz-botao--branco">Criar conta grátis</NuxtLink>
-      </template>
-      <template #numero>
-        <div class="ptm__cabeca">
-          <h1 class="ptm__h1 nu-t4-in">{{ m.h1 }}</h1>
-          <p class="ptm__lead nu-t4-in">{{ m.answerFirst }}</p>
-        </div>
-        <NuAzulNumero
-          v-if="resultado.fairPrice > 0" class="ptm__numero" moeda="R$" :valor="brl(resultado.fairPrice).replace(/^R\$\s*/, '')"
-          :rotulo="`Preço teto: ${brl(resultado.fairPrice)}`"
-        />
-      </template>
-      <template #lado>
-        <p class="ptm__formula ptm__formula--azul">{{ m.formula }}</p>
-      </template>
-      <CalcReguaTeto v-if="resultado.fairPrice > 0" :preco="price" :teto="resultado.fairPrice" />
-    </NuAzul>
+    <section class="ptm__hero">
+      <NuxtLink to="/calculadora/preco-teto" class="ptm__back">← Calculadora de preço teto</NuxtLink>
+      <h1 class="ptm__h1">{{ m.h1 }}</h1>
+      <p class="ptm__lead">{{ m.answerFirst }}</p>
+      <div class="ptm__formula">{{ m.formula }}</div>
+    </section>
 
-    <CalcConta section-id="calcular" class="ptm__conta">
+    <CalcConta section-id="calcular">
       <template #title>Calcular</template>
       <template #frase>
         <CalcFrase>
@@ -190,7 +165,7 @@ usePageSeo({
       </article>
 
       <div class="ptm__exemplo">
-        <p v-if="m.exemplo.hipotetico" class="nu-secao__rotulo ptm__selo">Exemplo hipotético</p>
+        <p v-if="m.exemplo.hipotetico" class="ptm__selo">Exemplo hipotético</p>
         <h2 class="ptm__h2">{{ m.exemplo.titulo }}</h2>
         <ul class="ptm__exemplo-list">
           <li v-for="(l, i) in m.exemplo.linhas" :key="i">{{ l }}</li>
@@ -198,70 +173,72 @@ usePageSeo({
       </div>
     </section>
 
-    <!-- segunda passada (08/12/2026): as perguntas no formato das calculadoras
-         (o título à esquerda, o cartão à direita), o mesmo H2 e o mesmo FAQPage -->
-    <div class="ptm__faq">
-      <CalcPerguntas :items="m.faq">
-        <template #titulo>Perguntas frequentes</template>
-      </CalcPerguntas>
-    </div>
+    <section class="ptm__faq">
+      <h2 class="ptm__h2">Perguntas frequentes</h2>
+      <NuFaqAccordion :items="m.faq" surface="white" />
+    </section>
 
     <section v-if="m.relacionados?.length" class="ptm__links">
       <h2 class="ptm__h2">Páginas relacionadas</h2>
-      <ul class="nu-grade-cartoes ptm__outros-grid">
-        <li v-for="l in m.relacionados" :key="l.to"><NuCartaoLink :to="l.to" :titulo="l.titulo" :texto="l.texto" tamanho="p" /></li>
-      </ul>
+      <div class="ptm__outros-grid">
+        <NuxtLink v-for="l in m.relacionados" :key="l.to" :to="l.to" class="ptm__card">
+          <span class="ptm__card-title">{{ l.titulo }}</span>
+          <span class="ptm__card-texto">{{ l.texto }}</span>
+        </NuxtLink>
+      </div>
     </section>
     </div>
 
     <section class="ptm__outros" :class="{ 'ptm__outros--pagina': m.relacionados?.length }">
       <h2 class="ptm__h2">Os outros métodos</h2>
-      <ul class="nu-grade-cartoes ptm__outros-grid">
-        <li v-for="o in outros" :key="o.slug"><NuCartaoLink :to="`/calculadora/preco-teto/${o.slug}`" :titulo="o.h1" :texto="o.formula" tamanho="p" /></li>
-      </ul>
-      <!-- o pé único do site (NuPeMeta): fio e a data -->
-      <NuPeMeta :atualizado="lastUpdatedText" />
+      <div class="ptm__outros-grid">
+        <NuxtLink v-for="o in outros" :key="o.slug" :to="`/calculadora/preco-teto/${o.slug}`" class="ptm__card">
+          <span class="ptm__card-title">{{ o.h1 }}</span>
+          <span class="ptm__card-formula">{{ o.formula }}</span>
+        </NuxtLink>
+      </div>
+      <p class="ptm__updated">Atualizado em {{ lastUpdatedText }}</p>
     </section>
   </div>
 </template>
 
 <style scoped>
-/* Repasse da identidade (07/12/2026): as faixas bege de borda a borda saíram.
-   Toda seção fica na régua da coluna, sem fundo, a 112px uma da outra; os
-   textos e a ordem dos H2 são os de sempre. */
-.ptm__body, .ptm__faq, .ptm__links, .ptm__outros { margin-top: var(--nu-respiro-secao); padding: 0 var(--nu-coluna); }
-.ptm__outros { padding-bottom: var(--nu-respiro-pe); }
+.ptm__hero, .ptm__body, .ptm__faq, .ptm__links, .ptm__outros {
+  padding: clamp(48px, 6vw, 88px) max(clamp(22px, 5.5vw, 80px), calc((100% - 1240px) / 2));
+}
+/* Aportou (11/11/2026), só cor: sem faixa branca de ponta a ponta. O topo e a
+   conta ficam no creme da página; as faixas alternam com o creme de faixa. */
+.ptm__hero { background: var(--nu-page); padding-bottom: 0; }
+.ptm__body { background: var(--nu-band); }
+.ptm__faq { background: var(--nu-page); }
+.ptm__links { background: var(--nu-band); }
+.ptm__outros { background: var(--nu-band); }
+.ptm__outros--pagina { background: var(--nu-page); }
 
-/* ——— site novo (07/12/2026, ZPrecoTeto): o topo azul ——— */
-section.ptm__azul.naz { padding-bottom: 136px; }
-.ptm__back { display: inline-flex; align-items: center; min-height: 40px; color: var(--nu-azul-apoio); font-size: 14px; font-weight: var(--nu-w-texto); border-radius: 6px; }
-.ptm__back:hover { color: var(--nu-white); }
-.ptm__back:focus-visible { outline: 2px solid var(--nu-white); outline-offset: 2px; }
-.ptm__h1 { margin: 22px 0 0; max-width: 640px; color: var(--nu-white); font-size: 18px; font-weight: var(--nu-w-medio); letter-spacing: -0.005em; line-height: 1.35; }
-.ptm__lead { margin: 6px 0 20px; max-width: 640px; color: var(--nu-azul-apoio); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.5; animation-delay: .1s; }
-.ptm__formula { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); line-height: 1.45; overflow-wrap: break-word; }
-/* no azul, a fórmula é texto solto (era uma caixa de vidro), como o "Hoje a R$ 41,78" do canvas */
-.ptm__formula--azul { max-width: 420px; color: var(--nu-white); font-size: 20px; font-weight: var(--nu-w-display); letter-spacing: -0.01em; line-height: 1.35; }
-/* o cartão da conta sobe sobre a borda do azul */
-section.ptm__conta.cco { position: relative; z-index: 2; margin-top: -96px; padding-top: 0; padding-inline: var(--nu-coluna); background: transparent; }
-@media (max-width: 1023px) {
-  section.ptm__azul.naz { padding-bottom: 72px; }
-  .ptm__h1 { margin-top: 10px; font-size: 14px; }
-  .ptm__lead { font-size: 13.5px; margin-bottom: 12px; }
-  .ptm__formula--azul { max-width: 100%; font-size: 15px; }
-  section.ptm__conta.cco { margin-top: -56px; }
-  }
-/* a fórmula no corpo: o painel creme do canvas */
-.ptm__body .ptm__formula { display: block; max-width: 68ch; margin-top: 18px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); color: var(--nu-ink); font-weight: var(--nu-w-medio); }
-/* o título de seção do canvas: 30px, 500 */
+.ptm__back { color: var(--nu-blue-text); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
+.ptm__h1 {
+  margin: 18px 0 0; color: var(--nu-ink); font-size: clamp(34px, 4.6vw, 58px);
+  font-weight: var(--nu-w-display); letter-spacing: -0.04em; line-height: 1.04; max-width: 20ch;
+}
+.ptm__lead {
+  margin: 22px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-lg);
+  font-weight: 500; line-height: 1.6; max-width: 68ch;
+}
+.ptm__formula {
+  display: inline-block; max-width: 100%; margin-top: 26px; padding: 14px 20px;
+  background: var(--nu-band); border-radius: var(--nu-r-tile);
+  color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte);
+  line-height: 1.45; overflow-wrap: break-word;
+}
+.ptm__body .ptm__formula { display: block; max-width: 68ch; margin-top: 18px; background: var(--nu-white); }
 .ptm__h2 {
-  margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-secao);
-  font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance;
+  margin: 0; color: var(--nu-ink); font-size: clamp(24px, 2.8vw, 34px);
+  font-weight: var(--nu-w-forte); letter-spacing: -0.03em; line-height: 1.12;
 }
 /* a linha dos dados: cada dado é um bloco que não se parte */
 .ptm__dados { margin-top: 16px; }
 .ptm__valores-exemplo {
-  margin: 10px 0 0; color: var(--nu-gray); font-size: 13px;
+  margin: 10px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-xs);
   font-weight: var(--nu-w-medio); line-height: 1.4;
 }
 .ptm__dado { display: inline-block; white-space: nowrap; }
@@ -271,27 +248,44 @@ section.ptm__conta.cco { position: relative; z-index: 2; margin-top: -96px; padd
   .ptm__dado { display: block; }
   .ptm__dado:not(:last-child)::after { content: none; }
 }
-/* o pé do cartão: à esquerda, na régua do cartão (era centrado) */
-.ptm__nota { margin: 0 0 8px; max-width: 760px; color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); line-height: 1.5; }
-.ptm__cross { margin: 0; max-width: 760px; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); line-height: 1.5; }
-.ptm__cross a { color: var(--nu-blue-text); font-weight: var(--nu-w-medio); }
+.ptm__nota {
+  margin: 0 auto 14px; max-width: 760px; color: var(--nu-ink);
+  font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); line-height: 1.5; text-align: center;
+}
+.ptm__cross { margin: 0 auto; max-width: 760px; color: var(--nu-gray); font-size: 14.5px; font-weight: 500; line-height: 1.5; text-align: center; }
+.ptm__cross a { color: var(--nu-blue-text); font-weight: var(--nu-w-forte); }
 
 .ptm__block { max-width: 68ch; }
 .ptm__block + .ptm__block { margin-top: clamp(38px, 4.5vw, 60px); }
-.ptm__p { color: var(--nu-gray); font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.65; margin: 16px 0 0; }
+.ptm__p { color: var(--nu-gray); font-size: var(--nu-fs-lg); font-weight: 500; line-height: 1.65; margin: 16px 0 0; }
 .ptm__exemplo { max-width: 68ch; margin-top: clamp(44px, 5vw, 68px); }
-.ptm__selo { margin: 0 0 8px; }
-/* o exemplo: linhas com o fio, no cartão branco; a conta (a linha com "=") em 600 */
+.ptm__selo {
+  display: inline-block; margin: 0 0 12px; padding: 6px 12px;
+  border-radius: var(--nu-r-pill); background: var(--nu-blue-tint); color: var(--nu-blue-text);
+  font-size: var(--nu-fs-xs); font-weight: var(--nu-w-forte); letter-spacing: 0.06em; line-height: 1.2;
+  text-transform: uppercase;
+}
 .ptm__exemplo-list {
-  margin: 20px 0 0; padding: 8px 28px; list-style: none;
-  background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra);
+  margin: 20px 0 0; padding: 22px 26px; list-style: none;
+  background: var(--nu-white); border-radius: var(--nu-r-panel);
+  display: flex; flex-direction: column; gap: 11px;
 }
 .ptm__exemplo-list li {
-  padding: 14px 0; border-top: 1px solid var(--nu-cartao-fio);
-  color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.5;
+  color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: 500;
   font-variant-numeric: tabular-nums; overflow-wrap: break-word;
 }
-.ptm__exemplo-list li:first-child { border-top: 0; color: var(--nu-gray); font-size: 14px; }
-.ptm__faq > :deep(.cpg) { margin-top: 0; }
-.ptm__outros-grid { margin-top: var(--nu-respiro-titulo); }
+.ptm__faq .ptm__h2 { margin-bottom: 24px; }
+.ptm__outros-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 16px; margin-top: 24px;
+}
+.ptm__card {
+  display: flex; flex-direction: column; gap: 9px; min-width: 0; padding: 22px;
+  background: var(--nu-white); border-radius: var(--nu-r-panel);
+  transition: transform .25s var(--nu-ease-saida), box-shadow .25s var(--nu-ease-saida);
+}
+.ptm__card:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+.ptm__card-title { color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); line-height: 1.25; overflow-wrap: break-word; }
+.ptm__card-formula, .ptm__card-texto { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: 500; line-height: 1.45; overflow-wrap: break-word; }
+.ptm__updated { margin: clamp(36px, 4vw, 56px) 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: 500; opacity: .8; }
 </style>

@@ -294,7 +294,7 @@ const tituloConvite = computed(() => (primeiro.value ? `Agora, conecte ${bancoCo
 <style scoped>
 .cvz {
   background: var(--nu-page);
-  padding: var(--nu-respiro-topo) var(--nu-coluna) var(--nu-respiro-pe);
+  padding: clamp(48px, 7vw, 96px) max(clamp(20px, 5.5vw, 80px), calc((100% - 1240px) / 2)) clamp(40px, 5vw, 64px);
   animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) backwards;
 }
 /* debaixo do céu das boas-vindas: o cartão sobe 110px por cima do azul */
@@ -309,12 +309,12 @@ const tituloConvite = computed(() => (primeiro.value ? `Agora, conecte ${bancoCo
 
 /* a prévia da carteira e a ajuda, lado a lado */
 .cvz__fila { display: flex; gap: 20px; align-items: stretch; margin-top: 20px; }
-.cvz__previa { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 22px 28px 10px; border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
+.cvz__previa { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 22px 28px 10px; border-radius: 24px; background: var(--nu-white); box-shadow: var(--nu-shadow-card); }
 .cvz__previa-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .cvz__previa-t { font-size: 17px; font-weight: var(--nu-w-medio); }
 .cvz__previa-d { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
 .cvz__previa-ossos { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
-.cvz__previa-total { display: block; width: 38%; height: 40px; border-radius: var(--nu-r-tag); background: var(--nu-line-2); }
+.cvz__previa-total { display: block; width: 38%; height: 40px; border-radius: 12px; background: var(--nu-line-2); }
 .cvz__previa-barra { display: flex; gap: 3px; height: 6px; }
 .cvz__previa-barra > span { display: block; height: 6px; border-radius: var(--nu-r-pill); background: var(--nu-line-2); }
 .cvz__previa-barra > span:nth-child(1) { width: 62%; background: var(--nu-blue-bg); }
@@ -322,8 +322,8 @@ const tituloConvite = computed(() => (primeiro.value ? `Agora, conecte ${bancoCo
 .cvz__previa-barra > span:nth-child(3) { width: 10%; }
 .cvz__previa-barra > span:nth-child(4) { width: 9%; }
 .cvz__previa-linha { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
-.cvz__previa-linha + .cvz__previa-linha { border-top: 1px solid var(--nu-cartao-fio); }
-.cvz__previa-logo { width: 34px; height: 34px; flex: none; border-radius: var(--nu-r-tag); background: var(--nu-line-2); }
+.cvz__previa-linha + .cvz__previa-linha { border-top: 1px solid var(--nu-band); }
+.cvz__previa-logo { width: 34px; height: 34px; flex: none; border-radius: 27%; background: var(--nu-line-2); }
 .cvz__previa-txt { flex: 1; display: flex; flex-direction: column; gap: 6px; }
 .cvz__previa-txt > span { display: block; height: 11px; width: 46%; border-radius: var(--nu-r-pill); background: var(--nu-line-2); }
 .cvz__previa-txt > span + span { width: 24%; height: 9px; }
@@ -331,19 +331,19 @@ const tituloConvite = computed(() => (primeiro.value ? `Agora, conecte ${bancoCo
 
 .cvz__ajuda {
   width: 340px; flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 24px;
-  border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); color: var(--nu-ink); text-decoration: none;
+  border-radius: 24px; background: var(--nu-white); box-shadow: var(--nu-shadow-card); color: var(--nu-ink); text-decoration: none;
   transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
 }
-a.cvz__ajuda:hover { transform: translateY(-2px); box-shadow: var(--nu-cartao-sombra-hover); }
+a.cvz__ajuda:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-float); }
 a.cvz__ajuda:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.cvz__ajuda-t { font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); line-height: 1.25; }
+.cvz__ajuda-t { font-size: 19px; font-weight: var(--nu-w-medio); line-height: 1.25; }
 .cvz__ajuda-d { color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.45; }
 .cvz__ajuda-link { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; color: var(--nu-blue-text); font-size: 15px; font-weight: var(--nu-w-medio); }
 .cvz__socorro-icone { display: grid; place-items: center; width: 33px; height: 33px; flex: none; border-radius: 50%; background: var(--nu-green-bg); color: var(--nu-green-text); }
 .cvz__legal { margin: 20px 0 0; color: var(--nu-placeholder); font-size: 13px; font-weight: var(--nu-w-texto); }
 
 /* o erro: o socorro em cartão branco, o WhatsApp e "Tentar de novo" */
-.cvz__socorro { display: flex; flex-direction: column; gap: 18px; max-width: 560px; margin-top: clamp(24px, 3vw, 32px); padding: 24px; border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra-azul); }
+.cvz__socorro { display: flex; flex-direction: column; gap: 18px; max-width: 560px; margin-top: clamp(24px, 3vw, 32px); padding: 24px; border-radius: 24px; background: var(--nu-white); box-shadow: var(--nu-shadow-float); }
 .cvz__socorro-topo { display: flex; align-items: center; gap: 14px; }
 .cvz__socorro-txt { display: flex; flex-direction: column; gap: 2px; }
 .cvz__socorro-txt strong { font-size: var(--nu-fs-lg); font-weight: var(--nu-w-medio); }
@@ -355,7 +355,7 @@ a.cvz__ajuda:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 
 }
 .cvz__de-novo:hover { color: var(--nu-ink); }
 .cvz__de-novo:disabled { cursor: default; opacity: .6; }
-.cvz__de-novo:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: var(--nu-r-tag); }
+.cvz__de-novo:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; border-radius: 4px; }
 .cvz__nota { display: flex; align-items: flex-start; gap: 8px; max-width: 560px; margin: 18px 0 0; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.45; }
 .cvz__nota svg { flex: none; margin-top: 2px; color: var(--nu-gray); }
 .cvz__codigo { margin: 14px 0 0; max-width: 560px; color: var(--nu-placeholder); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.45; }
@@ -364,19 +364,18 @@ a.cvz__ajuda:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 
 .cvz__titulo--lendo { font-size: var(--nu-fs-hero); letter-spacing: var(--nu-ls-display); line-height: 0.98; }
 .cvz__esqueleto {
   display: flex; flex-direction: column; gap: 14px; max-width: 560px; margin-top: clamp(28px, 4vw, 44px);
-  padding: 26px; border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
+  padding: 26px; border-radius: var(--nu-r-card); background: var(--nu-band); box-shadow: var(--nu-shadow-quente);
 }
-/* os ossos no creme do painel, sobre o cartão branco (a identidade de 07/12/2026) */
 .cvz__osso {
-  --osso: var(--nu-painel-fio);
-  display: block; height: 16px; border-radius: var(--nu-r-tag);
+  --osso: color-mix(in srgb, var(--nu-ink) 9%, var(--nu-band));
+  display: block; height: 16px; border-radius: 10px;
   background: linear-gradient(100deg, var(--osso) 25%, var(--nu-white) 50%, var(--osso) 75%);
   background-size: 200% 100%; animation: nu-shimmer 1.5s ease-in-out infinite;
 }
 .cvz__osso--eyebrow { width: 28%; height: 12px; }
-.cvz__osso--total { width: 56%; height: 40px; border-radius: var(--nu-r-cartao-p); }
+.cvz__osso--total { width: 56%; height: 40px; border-radius: 14px; }
 .cvz__osso--barra { width: 100%; height: 12px; margin: 6px 0 4px; }
-.cvz__osso--linha { width: 100%; height: 44px; border-radius: var(--nu-r-cartao-p); }
+.cvz__osso--linha { width: 100%; height: 44px; border-radius: 14px; }
 
 @media (max-width: 900px) {
   .cvz__fila { flex-direction: column; }

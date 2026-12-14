@@ -88,8 +88,8 @@ const viverDeRenda = {
 const viverDeRendaLinhas = linhasViverDeRenda()
 const viverDeRendaColunas = [
   'Renda por mês',
-  { rotulo: `Sacando ${TAXA_REGRA_4}% ao ano`, forte: true },
-  { rotulo: `Sacando ${TAXA_PADRAO_CALCULADORA}% ao ano`, celular: 1, rotuloCel: `a ${TAXA_PADRAO_CALCULADORA}%:` },
+  `Sacando ${TAXA_REGRA_4}% ao ano`,
+  `Sacando ${TAXA_PADRAO_CALCULADORA}% ao ano`,
 ]
 
 const pillarCards = [
@@ -217,13 +217,6 @@ const faqItems = [
   { q: 'Como compartilhar uma simulação específica de aposentadoria?', a: 'Basta copiar a URL com os parâmetros: https://aportou.com.br/calculadora/aposentadoria?age=30&retire=55&income=8000&monthly=4000&rate=11 já abre a calculadora preenchida e calcula automaticamente. Útil pra mandar para o cônjuge, planejador financeiro ou salvar diferentes cenários (otimista, realista, pessimista) nos favoritos.' },
 ]
 
-// a trilha visível no azul e a do BreadcrumbList: a mesma lista
-const trilha = [
-  { name: 'Home', path: '/' },
-  { name: 'Calculadoras', path: '/calculadoras' },
-  { name: 'Aposentadoria', path: '/calculadora/aposentadoria' },
-]
-
 usePageSeo({
   // revisão de SEO (10/12/2026): "viver de renda" no title, no H1 e na resposta;
   // a description traz a resposta com o número (a mesma conta da tabela)
@@ -231,7 +224,11 @@ usePageSeo({
   description:
     `Para viver de R$ 5.000 por mês, você precisa de cerca de ${viverDeRenda.cinco4} pela regra dos 4% (renda × 12 ÷ 0,04). Simule com sua idade, aporte, inflação e INSS.`,
   path: '/calculadora/aposentadoria',
-  breadcrumbs: trilha,
+  breadcrumbs: [
+    { name: 'Home', path: '/' },
+    { name: 'Calculadoras', path: '/calculadoras' },
+    { name: 'Aposentadoria', path: '/calculadora/aposentadoria' },
+  ],
   structuredData: [
     {
       '@type': 'WebApplication',
@@ -266,285 +263,389 @@ usePageSeo({
     // FAQPage schema é emitido pelo NuFaqAccordion — fonte única.
   ],
 })
-
-// Site novo (07/12/2026, ZPrecoTeto/C5Calc): o resultado vai grande no topo azul,
-// a conta encaixada na borda, a conversa logo abaixo; os textos longos em
-// sanfonas fechadas com os mesmos H2 (o texto inteiro segue no HTML).
-definePageMeta({ azul: true })
 </script>
 
 <template>
   <div>
-    <!-- ============ O resultado no azul, a conta encaixada e a conversa (CalcPaginaAzul, site novo 07/12/2026) ============ -->
     <!-- ============ Topo e conta na primeira tela (dono, 21/10/2026: "inspirado na Apple") ============ -->
     <!-- "calculadora de aposentadoria" fica no <title>, no JSON-LD e na faixa "Como Usar…" -->
-    <!-- ============ Calculadora na frase ============ -->
-    <CalcRetirementSection :seed="seed" section-id="aposentadoria" :trilha="trilha">
-      <template #h1>Quanto preciso ter para viver de renda e me aposentar?</template>
-      <template #apoio>Responda quatro coisas. O resto já vem preenchido com valores de mercado.</template>
-    </CalcRetirementSection>
+    <CalcTopo desc="Responda quatro coisas. O resto já vem preenchido com valores de mercado.">
+      Quanto preciso ter para viver de renda e me aposentar?
+    </CalcTopo>
 
-    <div class="cpa-corpo">
+    <!-- ============ Calculadora na frase ============ -->
+    <CalcRetirementSection :seed="seed" section-id="aposentadoria" />
+
+    <!-- eyebrow antigo + chips + atualizado (saíram do hero, texto preservado) -->
+    <CalcMetaStrip
+      label="Calculadora · Aposentadoria"
+      :chips="['100% gratuito', 'Cálculo instantâneo', 'Regra dos 4% e FIRE', 'Link compartilhável']"
+      :updated="lastUpdatedText"
+    />
+
     <!-- a seção de CTA logo depois da conta e das tags (dono, 21/10/2026) -->
-      <CalcFaixaCta
-      class="cpa-convite"
-        compacta
-        titulo="Veja como essa conta se adapta à sua vida."
-        texto="Com a conta grátis da Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade."
-        :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=aposentadoria' }"
-        :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
-      />
+    <CalcFaixaCta
+      compacta
+      titulo="Veja como essa conta se adapta à sua vida."
+      texto="Com a conta grátis da Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade."
+      :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=aposentadoria' }"
+      :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
+    />
     <!-- ============ Viver de renda (10/12/2026): a resposta direta e a tabela, na
          primeira dobra de texto. O porquê está no bloco viverDeRenda do script. ============ -->
-      <CalcBand id="viver-de-renda" secao title="Quanto preciso ter para viver de renda">
-        <template #dek>
-          <p>Para viver de R$ 5.000 por mês, você precisa de cerca de <strong>{{ viverDeRenda.cinco4 }}</strong> investidos, com a premissa de sacar 4% ao ano (a regra dos 4%): R$ 5.000 × 12 ÷ 0,04. Se você aceitar sacar {{ TAXA_PADRAO_CALCULADORA }}% ao ano, o ponto de partida da calculadora acima, a conta cai para {{ viverDeRenda.cinco6 }}.</p>
-        </template>
-        <div class="ap__band-body">
-          <div class="ap__prose">
-            <p><strong>Patrimônio = renda mensal × 12 ÷ taxa de saque anual</strong>, com a taxa em decimal (4% = 0,04). Quanto maior a taxa, menos patrimônio a conta pede, e maior o risco de o dinheiro acabar antes.</p>
-          </div>
-          <NuTabelaCartao
-            class="ap__viver-tabela"
-            titulo="Patrimônio para viver de renda"
-            :colunas="viverDeRendaColunas"
-            :linhas="viverDeRendaLinhas"
-            nota="Em reais de hoje, sem INSS e antes de imposto. Conta: renda mensal × 12 ÷ taxa de saque."
-          />
-          <div class="ap__prose ap__prose--push">
-            <p>O que a tabela não diz:</p>
-            <ul class="ap__list ap__list--prosa">
-              <li><strong>A inflação até lá.</strong> A calculadora corrige a renda pela inflação até o dia de se aposentar, por isso o número dela, em reais do futuro, sai maior que o da tabela.</li>
-              <li><strong>O INSS.</strong> Quem vai receber aposentadoria do INSS tira esse valor da renda antes da conta. A calculadora faz isso no campo INSS, nas premissas.</li>
-              <li><strong>De onde vem a renda.</strong> Se a ideia é viver de dividendos, a taxa é o dividend yield da carteira, que muda todo ano. A conta de <NuxtLink to="/calculadora/dividend-yield#quanto-investir-renda">quanto investir para receber uma renda em dividendos</NuxtLink> está na calculadora de dividend yield.</li>
-            </ul>
-            <p>Para saber quanto guardar por mês até chegar ao patrimônio, use a <NuxtLink to="/calculadora/quanto-investir">calculadora de quanto investir por mês</NuxtLink>. O plano de <NuxtLink to="/calculadora/aposentadoria/aposentar-com-5000-mes">renda passiva de 5 mil por mês</NuxtLink> e o de <NuxtLink to="/calculadora/aposentadoria/aposentar-com-10000-mes">10 mil por mês</NuxtLink> estão detalhados nos cenários abaixo.</p>
-          </div>
-        </div>
-      </CalcBand>
-    <!-- ============ Cenários populares (deep-links, texto verbatim) ============ -->
-      <CalcBand secao title="Cenários populares de aposentadoria">
-        <template #dek>
-          <p>Veja na hora o patrimônio necessário e o aporte mensal pra cada cenário, basta clicar e a simulação carrega já preenchida.</p>
-        </template>
-        <ul class="nu-grade-cartoes nu-grade-cartoes--p ap__grade">
-          <li v-for="s in popularScenarios" :key="s.label">
-            <NuCartaoLink :to="s.to" :titulo="s.label" :texto="s.sub" tamanho="p" />
-          </li>
-        </ul>
-      </CalcBand>
-      <div class="cpa-sanfonas csf-lista">
-      <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
-      <CalcSplit sanfona>
-        <template #title>Simulador de Aposentadoria grátis e online</template>
+    <CalcBand id="viver-de-renda" v-revelar tone="white" title="Quanto preciso ter para viver de renda">
+      <template #dek>
+        <p>Para viver de R$ 5.000 por mês, você precisa de cerca de <strong>{{ viverDeRenda.cinco4 }}</strong> investidos, com a premissa de sacar 4% ao ano (a regra dos 4%): R$ 5.000 × 12 ÷ 0,04. Se você aceitar sacar {{ TAXA_PADRAO_CALCULADORA }}% ao ano, o ponto de partida da calculadora acima, a conta cai para {{ viverDeRenda.cinco6 }}.</p>
+      </template>
+      <div class="ap__band-body">
         <div class="ap__prose">
-          <!-- 1º parágrafo = lead de SEO que saiu do hero compacto (verbatim) -->
-          <p>Esta calculadora estima quanto você precisa investir hoje pra se aposentar com a renda mensal desejada. Aplica a <strong>regra dos 4%</strong> (saque seguro): patrimônio = renda mensal × 12 ÷ 0,04. Exemplo: pra ter R$ 5.000 por mês na aposentadoria, você precisa de R$ 1,5 milhão investidos. Considera INSS, inflação, idade atual e expectativa de vida.</p>
+          <p><strong>Patrimônio = renda mensal × 12 ÷ taxa de saque anual</strong>, com a taxa em decimal (4% = 0,04). Quanto maior a taxa, menos patrimônio a conta pede, e maior o risco de o dinheiro acabar antes.</p>
         </div>
-      </CalcSplit>
-      <CalcSplit sanfona>
-        <template #title>Como Planejar sua Aposentadoria no Brasil</template>
-        <div class="ap__prose">
-          <p>Aposentadoria não acontece por acaso, é resultado de planejamento, disciplina e juros compostos trabalhando por décadas. Quanto mais cedo você começar a planejar, mais confortável será sua aposentadoria e menor será o aporte mensal exigido.</p>
-          <p>Esta calculadora considera todas as variáveis críticas: idade atual e desejada de aposentadoria, expectativa de vida, renda mensal desejada, patrimônio atual, aporte mensal, retorno esperado na fase de acumulação e na fase de fruição, inflação anual e estimativa de INSS. O resultado é o cenário completo: viabilidade, patrimônio projetado vs necessário, e duração do patrimônio na aposentadoria.</p>
-        </div>
-      </CalcSplit>
-      <CalcBand sanfona title-tag="h3" title="Os 3 Pilares do Planejamento de Aposentadoria">
-        <div class="ap__tiles">
-          <div v-for="c in pillarCards" :key="c.title" class="ap__tile">
-            <h4 class="ap__h4 ap__h4--accent">{{ c.title }}</h4>
-            <p class="ap__card-p">{{ c.body }}</p>
-          </div>
-        </div>
-      </CalcBand>
-      <CalcSplit sanfona>
-        <template #title>Reserva de Emergência: Pré-requisito da Aposentadoria</template>
-        <div class="ap__prose">
-          <p>Antes de pensar em FIRE, regra dos 4% ou previdência privada, monte uma reserva de emergência. Ela é o que evita você sacar seus investimentos de longo prazo em momentos ruins (perda de emprego, problema de saúde, despesa inesperada) e quebrar o efeito dos juros compostos.</p>
-          <p>A reserva ideal cobre 6 a 12 meses de despesas, alocada em renda fixa de alta liquidez (Tesouro Selic, CDB com liquidez diária de bancão grande). Vem ANTES dos investimentos de longo prazo porque é seguro de carreira e tranquilidade emocional, não rentabilidade.</p>
-        </div>
-        <div class="ap__tile ap__tile--push">
-          <h4 class="ap__h4">Tabela rápida de referência</h4>
-          <ul class="ap__list">
-            <li>Renda mensal R$ 5.000, reserva R$ 30.000 a R$ 60.000.</li>
-            <li>Renda mensal R$ 10.000, reserva R$ 60.000 a R$ 120.000.</li>
-            <li>Renda mensal R$ 20.000, reserva R$ 120.000 a R$ 240.000.</li>
-          </ul>
-          <p class="ap__card-small">
-            Quem é CLT estável: 6 meses. Autônomo, freelancer ou empresário: 9 a 12 meses. Casal com 2 rendas estáveis: pode usar 4 a 6.
-          </p>
-        </div>
-      </CalcSplit>
-      <!-- split de fórmula em banda branca = CalcFormulaCard creme (default, pin do design) -->
-      <CalcSplit sanfona>
-        <template #title>A Regra dos 4% (Safe Withdrawal Rate)</template>
-        <template #dek>
-          <p>A regra dos 4%, derivada do Trinity Study (1998), é o pilar matemático da aposentadoria moderna. Ela diz que você pode sacar 4% do seu patrimônio inicial por ano (corrigido pela inflação) com altíssima probabilidade de não acabar o dinheiro em 30 anos. No Brasil, com taxas reais mais altas, a regra é até mais confortável.</p>
-        </template>
-        <CalcFormulaCard>Patrimônio necessário = Renda mensal desejada × 12 ÷ 0.04 (ou × 300)</CalcFormulaCard>
-        <div class="ap__examples">
-          <p><strong>Exemplo 1:</strong> Para R$ 5.000/mês, preciso de R$ 1,5 milhão (R$ 5.000 × 300)</p>
-          <p><strong>Exemplo 2:</strong> Para R$ 10.000/mês, preciso de R$ 3 milhões</p>
-          <p><strong>Exemplo 3:</strong> Para R$ 20.000/mês (Fat FIRE), preciso de R$ 6 milhões</p>
-          <p><strong>Variação:</strong> Quem usa 3,5% (mais conservador) precisa multiplicar por 343. Quem usa 5% (mais agressivo) multiplica por 240.</p>
-        </div>
-      </CalcSplit>
-      <CalcSplit sanfona>
-        <template #title>Taxa de Retirada Segura (SWR) e Regra dos 4%</template>
-        <template #dek>
-          <p>A Safe Withdrawal Rate (SWR) é o percentual que você pode sacar do patrimônio por ano sem o risco de acabar o dinheiro durante a aposentadoria. A regra dos 4% nasceu do Trinity Study de 1998, que rodou simulações com dados históricos do mercado americano de 1925 a 1995 e concluiu que 4% real (ajustado pela inflação) por 30 anos tem altíssima taxa de sucesso.</p>
-        </template>
-        <div class="ap__tile">
-          <h4 class="ap__h4 ap__h4--accent">Variações da SWR</h4>
-          <ul class="ap__list">
-            <li v-for="item in swrItems" :key="item.strong"><strong>{{ item.strong }}</strong>{{ item.rest }}</li>
-          </ul>
-          <p class="ap__card-small">
-            Importante: a SWR é aplicada sobre o saldo INICIAL e ajustada pela inflação a cada ano, não recalculada sobre o saldo do ano corrente.
-          </p>
-        </div>
-      </CalcSplit>
-      <CalcSplit sanfona>
-        <template #title>Movimento FIRE: Aposentadoria Antecipada no Brasil</template>
-        <template #dek>
-          <p>FIRE (Financial Independence, Retire Early) é um movimento global que prega independência financeira e aposentadoria antecipada através de poupança agressiva (50-70% da renda) e investimentos disciplinados. No Brasil, com Selic alta e ferramentas como Tesouro Direto, FIRE é matematicamente viável.</p>
-        </template>
-        <div class="ap__tiles ap__tiles--two">
-          <div v-for="c in fireCards" :key="c.title" class="ap__tile">
-            <h4 class="ap__h4 ap__h4--accent">{{ c.title }}</h4>
-            <p class="ap__card-p">{{ c.body }}</p>
-          </div>
-        </div>
-      </CalcSplit>
-      <CalcBand sanfona title="Quanto Preciso Acumular para Cada Renda na Aposentadoria">
-        <template #dek>
-          <p>Tabela de referência rápida usando a regra dos 4%, sem considerar INSS e sem ajuste pela inflação. Para projeções com inflação, use a calculadora acima.</p>
-        </template>
-        <div class="ap__band-body">
-          <CalcTableCard alinhar-numeros
-            tone="white"
-            :columns="['Renda mensal', { rotulo: 'Renda anual', celular: 'some' }, 'Patrimônio (4%)', { rotulo: 'Aporte 25 anos (10% a.a.)', celular: 2, rotuloCel: 'aporte' }]"
-            :rows="wealthRows"
-            :accent-col="2"
-            note="Note como o Lean FIRE (R$ 3-5 mil/mês) é viável com aporte de R$ 700-1.200/mês durante 25 anos. Já o Fat FIRE (R$ 20 mil/mês) exige R$ 4.500/mês de aporte, geralmente só viável com renda alta."
+        <div class="ap__viver-tabela">
+          <!-- o H3 que a produção tem desde o #245: a busca lê o título da tabela -->
+          <h3 class="ap__viver-titulo">Patrimônio para viver de renda</h3>
+          <CalcTableCard alinhar-numeros cards-mobile
+            :columns="viverDeRendaColunas"
+            :rows="viverDeRendaLinhas"
+            :accent-col="1"
+            note="Em reais de hoje, sem INSS e antes de imposto. Conta: renda mensal × 12 ÷ taxa de saque."
           />
         </div>
-      </CalcBand>
+        <div class="ap__prose ap__prose--push">
+          <p>O que a tabela não diz:</p>
+          <ul class="ap__list ap__list--prosa">
+            <li><strong>A inflação até lá.</strong> A calculadora corrige a renda pela inflação até o dia de se aposentar, por isso o número dela, em reais do futuro, sai maior que o da tabela.</li>
+            <li><strong>O INSS.</strong> Quem vai receber aposentadoria do INSS tira esse valor da renda antes da conta. A calculadora faz isso no campo INSS, nas premissas.</li>
+            <li><strong>De onde vem a renda.</strong> Se a ideia é viver de dividendos, a taxa é o dividend yield da carteira, que muda todo ano. A conta de <NuxtLink to="/calculadora/dividend-yield#quanto-investir-renda">quanto investir para receber uma renda em dividendos</NuxtLink> está na calculadora de dividend yield.</li>
+          </ul>
+          <p>Para saber quanto guardar por mês até chegar ao patrimônio, use a <NuxtLink to="/calculadora/quanto-investir">calculadora de quanto investir por mês</NuxtLink>. O plano de <NuxtLink to="/calculadora/aposentadoria/aposentar-com-5000-mes">renda passiva de 5 mil por mês</NuxtLink> e o de <NuxtLink to="/calculadora/aposentadoria/aposentar-com-10000-mes">10 mil por mês</NuxtLink> estão detalhados nos cenários abaixo.</p>
+        </div>
       </div>
-      <CalcBand secao title="Cenários Reais de Aposentadoria">
-        <div class="ap__ex-grid">
-          <div v-for="sc in realScenarios" :key="sc.h3" class="nu-cartao-b ap__ex-card">
-            <h3 class="ap__ex-title">{{ sc.h3 }}</h3>
-            <div>
-              <h4 class="ap__h4">Perfil</h4>
-              <ul class="ap__list">
-                <li v-for="(item, i) in sc.profile" :key="i">{{ item }}</li>
-              </ul>
-              <div class="nu-painel ap__result-box">
-                <p class="ap__result-main">{{ sc.result }}</p>
-              </div>
+    </CalcBand>
+
+    <!-- ============ Cenários populares (deep-links, texto verbatim) ============ -->
+    <CalcBand v-revelar tone="cream" title="Cenários populares de aposentadoria">
+      <template #dek>
+        <p>Veja na hora o patrimônio necessário e o aporte mensal pra cada cenário, basta clicar e a simulação carrega já preenchida.</p>
+      </template>
+      <div class="ap__scenarios">
+        <NuxtLink v-for="s in popularScenarios" :key="s.label" :to="s.to" class="ap__scenario">
+          <span class="ap__scenario-label">{{ s.label }}</span>
+          <span class="ap__scenario-sub">{{ s.sub }}</span>
+        </NuxtLink>
+      </div>
+    </CalcBand>
+
+    <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
+    <CalcSplit v-revelar tone="white">
+      <template #title>Simulador de Aposentadoria grátis e online</template>
+      <div class="ap__prose">
+        <!-- 1º parágrafo = lead de SEO que saiu do hero compacto (verbatim) -->
+        <p>Esta calculadora estima quanto você precisa investir hoje pra se aposentar com a renda mensal desejada. Aplica a <strong>regra dos 4%</strong> (saque seguro): patrimônio = renda mensal × 12 ÷ 0,04. Exemplo: pra ter R$ 5.000 por mês na aposentadoria, você precisa de R$ 1,5 milhão investidos. Considera INSS, inflação, idade atual e expectativa de vida.</p>
+      </div>
+    </CalcSplit>
+
+    <CalcSplit v-revelar tone="cream">
+      <template #title>Como Planejar sua Aposentadoria no Brasil</template>
+      <div class="ap__prose">
+        <p>Aposentadoria não acontece por acaso, é resultado de planejamento, disciplina e juros compostos trabalhando por décadas. Quanto mais cedo você começar a planejar, mais confortável será sua aposentadoria e menor será o aporte mensal exigido.</p>
+        <p>Esta calculadora considera todas as variáveis críticas: idade atual e desejada de aposentadoria, expectativa de vida, renda mensal desejada, patrimônio atual, aporte mensal, retorno esperado na fase de acumulação e na fase de fruição, inflação anual e estimativa de INSS. O resultado é o cenário completo: viabilidade, patrimônio projetado vs necessário, e duração do patrimônio na aposentadoria.</p>
+      </div>
+    </CalcSplit>
+
+    <CalcBand v-revelar tone="white" title-tag="h3" title="Os 3 Pilares do Planejamento de Aposentadoria">
+      <div class="ap__tiles">
+        <div v-for="c in pillarCards" :key="c.title" class="ap__tile">
+          <h4 class="ap__h4 ap__h4--accent">{{ c.title }}</h4>
+          <p class="ap__card-p">{{ c.body }}</p>
+        </div>
+      </div>
+    </CalcBand>
+
+    <CalcSplit v-revelar tone="cream">
+      <template #title>Reserva de Emergência: Pré-requisito da Aposentadoria</template>
+      <div class="ap__prose">
+        <p>Antes de pensar em FIRE, regra dos 4% ou previdência privada, monte uma reserva de emergência. Ela é o que evita você sacar seus investimentos de longo prazo em momentos ruins (perda de emprego, problema de saúde, despesa inesperada) e quebrar o efeito dos juros compostos.</p>
+        <p>A reserva ideal cobre 6 a 12 meses de despesas, alocada em renda fixa de alta liquidez (Tesouro Selic, CDB com liquidez diária de bancão grande). Vem ANTES dos investimentos de longo prazo porque é seguro de carreira e tranquilidade emocional, não rentabilidade.</p>
+      </div>
+      <div class="ap__tile ap__tile--push">
+        <h4 class="ap__h4">Tabela rápida de referência</h4>
+        <ul class="ap__list">
+          <li>Renda mensal R$ 5.000, reserva R$ 30.000 a R$ 60.000.</li>
+          <li>Renda mensal R$ 10.000, reserva R$ 60.000 a R$ 120.000.</li>
+          <li>Renda mensal R$ 20.000, reserva R$ 120.000 a R$ 240.000.</li>
+        </ul>
+        <p class="ap__card-small">
+          Quem é CLT estável: 6 meses. Autônomo, freelancer ou empresário: 9 a 12 meses. Casal com 2 rendas estáveis: pode usar 4 a 6.
+        </p>
+      </div>
+    </CalcSplit>
+
+    <!-- split de fórmula em banda branca = CalcFormulaCard creme (default, pin do design) -->
+    <CalcSplit v-revelar tone="white">
+      <template #title>A Regra dos 4% (Safe Withdrawal Rate)</template>
+      <template #dek>
+        <p>A regra dos 4%, derivada do Trinity Study (1998), é o pilar matemático da aposentadoria moderna. Ela diz que você pode sacar 4% do seu patrimônio inicial por ano (corrigido pela inflação) com altíssima probabilidade de não acabar o dinheiro em 30 anos. No Brasil, com taxas reais mais altas, a regra é até mais confortável.</p>
+      </template>
+      <CalcFormulaCard>Patrimônio necessário = Renda mensal desejada × 12 ÷ 0.04 (ou × 300)</CalcFormulaCard>
+      <div class="ap__examples">
+        <p><strong>Exemplo 1:</strong> Para R$ 5.000/mês, preciso de R$ 1,5 milhão (R$ 5.000 × 300)</p>
+        <p><strong>Exemplo 2:</strong> Para R$ 10.000/mês, preciso de R$ 3 milhões</p>
+        <p><strong>Exemplo 3:</strong> Para R$ 20.000/mês (Fat FIRE), preciso de R$ 6 milhões</p>
+        <p><strong>Variação:</strong> Quem usa 3,5% (mais conservador) precisa multiplicar por 343. Quem usa 5% (mais agressivo) multiplica por 240.</p>
+      </div>
+    </CalcSplit>
+
+    <CalcSplit v-revelar tone="cream">
+      <template #title>Taxa de Retirada Segura (SWR) e Regra dos 4%</template>
+      <template #dek>
+        <p>A Safe Withdrawal Rate (SWR) é o percentual que você pode sacar do patrimônio por ano sem o risco de acabar o dinheiro durante a aposentadoria. A regra dos 4% nasceu do Trinity Study de 1998, que rodou simulações com dados históricos do mercado americano de 1925 a 1995 e concluiu que 4% real (ajustado pela inflação) por 30 anos tem altíssima taxa de sucesso.</p>
+      </template>
+      <div class="ap__tile">
+        <h4 class="ap__h4 ap__h4--accent">Variações da SWR</h4>
+        <ul class="ap__list">
+          <li v-for="item in swrItems" :key="item.strong"><strong>{{ item.strong }}</strong>{{ item.rest }}</li>
+        </ul>
+        <p class="ap__card-small">
+          Importante: a SWR é aplicada sobre o saldo INICIAL e ajustada pela inflação a cada ano, não recalculada sobre o saldo do ano corrente.
+        </p>
+      </div>
+    </CalcSplit>
+
+    <CalcSplit v-revelar tone="white">
+      <template #title>Movimento FIRE: Aposentadoria Antecipada no Brasil</template>
+      <template #dek>
+        <p>FIRE (Financial Independence, Retire Early) é um movimento global que prega independência financeira e aposentadoria antecipada através de poupança agressiva (50-70% da renda) e investimentos disciplinados. No Brasil, com Selic alta e ferramentas como Tesouro Direto, FIRE é matematicamente viável.</p>
+      </template>
+      <div class="ap__tiles ap__tiles--two">
+        <div v-for="c in fireCards" :key="c.title" class="ap__tile">
+          <h4 class="ap__h4 ap__h4--accent">{{ c.title }}</h4>
+          <p class="ap__card-p">{{ c.body }}</p>
+        </div>
+      </div>
+    </CalcSplit>
+
+    <CalcBand v-revelar tone="cream" title="Quanto Preciso Acumular para Cada Renda na Aposentadoria">
+      <template #dek>
+        <p>Tabela de referência rápida usando a regra dos 4%, sem considerar INSS e sem ajuste pela inflação. Para projeções com inflação, use a calculadora acima.</p>
+      </template>
+      <div class="ap__band-body">
+        <CalcTableCard alinhar-numeros
+          tone="white"
+          :columns="['Renda mensal', 'Renda anual', 'Patrimônio (4%)', 'Aporte 25 anos (10% a.a.)']"
+          :rows="wealthRows"
+          :accent-col="2"
+          note="Note como o Lean FIRE (R$ 3-5 mil/mês) é viável com aporte de R$ 700-1.200/mês durante 25 anos. Já o Fat FIRE (R$ 20 mil/mês) exige R$ 4.500/mês de aporte, geralmente só viável com renda alta."
+        />
+      </div>
+    </CalcBand>
+
+    <CalcBand v-revelar tone="white" title="Cenários Reais de Aposentadoria">
+      <div class="ap__ex-grid">
+        <div v-for="sc in realScenarios" :key="sc.h3">
+          <h3 class="ap__ex-title">{{ sc.h3 }}</h3>
+          <div class="ap__ex-card">
+            <h4 class="ap__h4">Perfil</h4>
+            <ul class="ap__list">
+              <li v-for="(item, i) in sc.profile" :key="i">{{ item }}</li>
+            </ul>
+            <div class="ap__result-box">
+              <p class="ap__result-main">{{ sc.result }}</p>
             </div>
           </div>
         </div>
-      </CalcBand>
-      <div class="cpa-sanfonas csf-lista">
-      <!-- ============ Como usar (anatomia EXATA do design: banda creme + card branco de steps) ============ -->
-      <CalcBand sanfona title="Como Usar a Calculadora de Aposentadoria">
-        <div class="ap__band-body"><CalcSteps :steps="howToSteps" /></div>
-      </CalcBand>
-      <!-- ============ Previdência privada (split: título à esquerda, tiles à direita) ============ -->
-      <CalcSplit sanfona>
-        <template #title>Previdência Privada (PGBL e VGBL) vs Investimentos Diretos</template>
-        <template #dek>
-          <p>Previdência privada complementa o INSS e funciona como veículo automatizado de aposentadoria, com débito mensal e benefício fiscal. PGBL e VGBL são os dois principais formatos no Brasil, cada um indicado pra um perfil específico de declaração de Imposto de Renda. Saber qual escolher (e se vale escolher algum) muda bastante o resultado de longo prazo.</p>
-        </template>
-        <div class="ap__tiles ap__tiles--two">
-          <div v-for="c in previdenciaCards" :key="c.title" class="ap__tile">
-            <h4 class="ap__h4 ap__h4--accent">{{ c.title }}</h4>
-            <p class="ap__card-p">{{ c.body }}</p>
-          </div>
-        </div>
-        <div class="ap__prose ap__prose--push">
-          <p>Investir direto em Tesouro IPCA+, FIIs e ações tem custos menores e flexibilidade maior, mas exige disciplina pra manter os aportes. Previdência privada é boa pra quem quer débito automático e benefício fiscal, mas só vale a pena com taxa de administração abaixo de 1% ao ano e fundo com bom histórico.</p>
-        </div>
-      </CalcSplit>
       </div>
+    </CalcBand>
+
+    <!-- ============ Como usar (anatomia EXATA do design: banda creme + card branco de steps) ============ -->
+    <CalcBand v-revelar tone="cream" title="Como Usar a Calculadora de Aposentadoria">
+      <div class="ap__band-body"><CalcSteps :steps="howToSteps" /></div>
+    </CalcBand>
+
+    <!-- ============ Previdência privada (split: título à esquerda, tiles à direita) ============ -->
+    <CalcSplit v-revelar tone="white">
+      <template #title>Previdência Privada (PGBL e VGBL) vs Investimentos Diretos</template>
+      <template #dek>
+        <p>Previdência privada complementa o INSS e funciona como veículo automatizado de aposentadoria, com débito mensal e benefício fiscal. PGBL e VGBL são os dois principais formatos no Brasil, cada um indicado pra um perfil específico de declaração de Imposto de Renda. Saber qual escolher (e se vale escolher algum) muda bastante o resultado de longo prazo.</p>
+      </template>
+      <div class="ap__tiles ap__tiles--two">
+        <div v-for="c in previdenciaCards" :key="c.title" class="ap__tile">
+          <h4 class="ap__h4 ap__h4--accent">{{ c.title }}</h4>
+          <p class="ap__card-p">{{ c.body }}</p>
+        </div>
+      </div>
+      <div class="ap__prose ap__prose--push">
+        <p>Investir direto em Tesouro IPCA+, FIIs e ações tem custos menores e flexibilidade maior, mas exige disciplina pra manter os aportes. Previdência privada é boa pra quem quer débito automático e benefício fiscal, mas só vale a pena com taxa de administração abaixo de 1% ao ano e fundo com bom histórico.</p>
+      </div>
+    </CalcSplit>
+
     <!-- ============ FAQ (anatomia EXATA do design: banda creme, cards brancos, pill IA) ============ -->
-      <CalcPerguntas :items="faqItems">
-        <template #titulo>Perguntas Frequentes sobre Aposentadoria</template>
-      </CalcPerguntas>
-      <div class="cpa-sanfonas csf-lista">
-      <!-- ============ Dicas (texto verbatim) ============ -->
-      <CalcBand sanfona title="Dicas para Acelerar sua Aposentadoria">
-        <div class="ap__tiles">
-          <div v-for="c in tipCards" :key="c.title" class="ap__tile">
-            <h4 class="ap__h4 ap__h4--accent">{{ c.title }}</h4>
-            <p class="ap__card-p">{{ c.body }}</p>
-          </div>
+    <CalcSplit v-revelar tone="cream" wide>
+      <template #title>Perguntas Frequentes sobre Aposentadoria</template>
+      <template #left>
+        <CalcPerguntarIa />
+      </template>
+      <NuFaqAccordion :items="faqItems" surface="white" />
+    </CalcSplit>
+
+    <!-- ============ Dicas (texto verbatim) ============ -->
+    <CalcBand v-revelar tone="white" title="Dicas para Acelerar sua Aposentadoria">
+      <div class="ap__tiles">
+        <div v-for="c in tipCards" :key="c.title" class="ap__tile">
+          <h4 class="ap__h4 ap__h4--accent">{{ c.title }}</h4>
+          <p class="ap__card-p">{{ c.body }}</p>
         </div>
-      </CalcBand>
       </div>
+    </CalcBand>
+
     <!-- ============ Rankings + outras calculadoras + E-E-A-T + CTA ============ -->
-      <CalcBand secao class="cpa-fim" title="Rankings Relacionados">
-        <template #dek>
-          <p>Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p>
-        </template>
-        <ul class="nu-grade-cartoes ap__grade">
-          <li v-for="r in relatedRankings" :key="r.to">
-            <NuCartaoLink :to="r.to" :titulo="r.title" :texto="r.sub" tag="h3" />
-          </li>
-        </ul>
-      </CalcBand>
-      <CalcBand secao class="cpa-fim" title="Outras Calculadoras">
-        <ul class="nu-grade-cartoes ap__grade">
-          <li><NuCartaoLink to="/calculadora/quanto-investir" titulo="Quanto Investir por Mês" texto="Calcule o aporte para suas metas" tag="h3" /></li>
-          <li><NuCartaoLink to="/calculadora/juros-compostos" titulo="Juros Compostos" texto="Simule a evolução do patrimônio" tag="h3" /></li>
-        </ul>
+    <CalcBand v-revelar tone="cream" title="Rankings Relacionados">
+      <template #dek>
+        <p>Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p>
+      </template>
+      <div class="ap__grid-cards">
+        <NuxtLink v-for="r in relatedRankings" :key="r.to" :to="r.to" class="ap__card-link">
+          <h3 class="ap__card-link-title">{{ r.title }}</h3>
+          <p class="ap__card-p">{{ r.sub }}</p>
+        </NuxtLink>
+      </div>
+    </CalcBand>
 
-      </CalcBand>
+    <CalcBand v-revelar tone="cream" title="Outras Calculadoras">
+      <div class="ap__grid-cards">
+        <NuxtLink to="/calculadora/quanto-investir" class="ap__card-link">
+          <h3 class="ap__card-link-title">Quanto Investir por Mês</h3>
+          <p class="ap__card-p">Calcule o aporte para suas metas</p>
+        </NuxtLink>
+        <NuxtLink to="/calculadora/juros-compostos" class="ap__card-link">
+          <h3 class="ap__card-link-title">Juros Compostos</h3>
+          <p class="ap__card-p">Simule a evolução do patrimônio</p>
+        </NuxtLink>
+      </div>
+
+      <aside class="ap__eeat">
+        <p class="ap__eeat-title">Metodologia revisada pela equipe de análise da Aportou</p>
+        <p class="ap__eeat-p">
+          Cálculos baseados na regra dos 4% do Trinity Study (1998), na fórmula de anuidade dos juros compostos e em médias históricas do mercado brasileiro (CDI, Ibovespa, IPCA, INPC, INSS). Projeções consideram capitalização mensal, ajuste pela inflação anual e duas fases (acumulação e fruição) com retornos distintos.
+        </p>
+        <p class="ap__eeat-small">
+          Fontes: <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow" class="ap__link">Banco Central do Brasil</a>,
+          <a href="https://www.gov.br/inss" target="_blank" rel="noopener nofollow" class="ap__link">INSS</a>,
+          <a href="https://www.ibge.gov.br" target="_blank" rel="noopener nofollow" class="ap__link">IBGE</a>,
+          <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow" class="ap__link">B3</a>.
+        </p>
+      </aside>
+    </CalcBand>
+
     <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
-      <CalcFaixaCta
-      class="cpa-final"
-        titulo="Acompanhe seus investimentos pra aposentadoria"
-        texto="Monitore seu progresso rumo à independência financeira na Aportou com análises em tempo real e IA."
-        :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=aposentadoria' }"
-        :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
-      />
-
-      <!-- o pé: o eyebrow antigo, os chips e a data (texto de sempre) -->
-      <!-- o pé (segunda passada, 08/12/2026): a metodologia desce para o pé; os chips sairam -->
-      <footer class="cpa-pe">
-      <CalcMetaStrip :updated="lastUpdatedText">
-        <span class="ap__pe-linha ap__pe-linha--forte">Metodologia revisada pela equipe de análise da Aportou</span>
-        <span class="ap__pe-linha">
-            Cálculos baseados na regra dos 4% do Trinity Study (1998), na fórmula de anuidade dos juros compostos e em médias históricas do mercado brasileiro (CDI, Ibovespa, IPCA, INPC, INSS). Projeções consideram capitalização mensal, ajuste pela inflação anual e duas fases (acumulação e fruição) com retornos distintos.
-        </span>
-        <span class="ap__pe-linha">
-            Fontes: <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central do Brasil</a>,
-            <a href="https://www.gov.br/inss" target="_blank" rel="noopener nofollow">INSS</a>,
-            <a href="https://www.ibge.gov.br" target="_blank" rel="noopener nofollow">IBGE</a>,
-            <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow">B3</a>.
-        </span>
-      </CalcMetaStrip>
-      </footer>
-    </div>
+    <CalcFaixaCta
+      titulo="Acompanhe seus investimentos pra aposentadoria"
+      texto="Monitore seu progresso rumo à independência financeira na Aportou com análises em tempo real e IA."
+      :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=aposentadoria' }"
+      :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
+    />
   </div>
 </template>
 
 <style scoped>
-/* Segunda passada (08/12/2026): o corpo nas peças da base. Os cartões de link são
-   o NuCartaoLink na .nu-grade-cartoes; os blocos dentro das sanfonas são o
-   .nu-painel (nada de cartão dentro do cartão); os cenários reais são o cartão
-   branco com o H3 dentro; a metodologia desceu para o pé. */
-.ap__h4 { margin: 0 0 6px; color: var(--nu-ink); font-size: 16px; font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.35; }
+/* ——— tipografia compartilhada ——— */
+.ap__h4 { margin: 0 0 8px; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
+/* robustez (11/11/2026): título de cartão que não é link fica em carvão (azul é o que se clica ou se mexe) */
 .ap__h4--accent { color: var(--nu-ink); }
+.ap__link { text-decoration: underline; }
+.ap__link:hover { color: var(--nu-blue-text); }
 
-/* a prosa da coluna direita das sanfonas */
-.ap__prose p { margin: 0 0 16px; color: var(--nu-gray-3); font-size: 16px; font-weight: var(--nu-w-texto); line-height: 1.65; }
+/* ——— prosa da coluna direita (bandas split do design) ——— */
+.ap__prose p {
+  margin: 0 0 16px; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto);
+  line-height: 1.7;
+}
 .ap__prose p:last-child { margin-bottom: 0; }
-.ap__prose strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
+.ap__prose strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
 .ap__prose--push { margin-top: 20px; }
-.ap__band-body { margin-top: var(--nu-respiro-titulo); }
+
+/* ——— corpo de banda centrada (card 1080 do design) ——— */
+.ap__band-body { margin-top: clamp(30px, 4vw, 48px); }
+
+/* ——— cenários populares ——— */
+.ap__scenarios {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px; margin-top: clamp(24px, 3.5vw, 36px);
+}
+.ap__scenario {
+  background: var(--nu-white); box-shadow: var(--nu-shadow-branco); border-radius: var(--nu-r-tile); padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 3px;
+  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
+}
+.ap__scenario:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+.ap__scenario:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
+.ap__scenario:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.ap__scenario-label { color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: -.1px; }
+.ap__scenario-sub { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
+
+/* ——— tiles (grid de cards pequenos, mesma família do hub) ——— */
+.ap__tiles {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px; margin-top: clamp(30px, 4vw, 48px);
+  max-width: 1080px; margin-left: auto; margin-right: auto;
+}
+.ap__tiles--two {
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  max-width: none; margin-top: 0;
+}
+.ap__tile { background: var(--nu-cream); border-radius: var(--nu-r-panel); padding: 24px; }
+.cbd--cream .ap__tile { background: var(--nu-white); }
+.csp--cream .ap__tile { background: var(--nu-white); }
+.ap__tile--push { margin-top: 22px; }
+.ap__card-p { margin: 6px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
+.ap__card-small { margin: 12px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.6; }
+.ap__list { margin: 8px 0 0; padding-left: 18px; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.7; }
+.ap__list strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
+.ap__result-box { background: var(--nu-blue-tint); border-radius: var(--nu-r-input); padding: 14px 16px; margin-top: 14px; }
+.ap__result-main { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55; font-variant-numeric: tabular-nums; }
+
+/* ——— exemplos da fórmula (coluna direita do split) ——— */
+.ap__examples { margin-top: 18px; }
+.ap__examples p {
+  margin: 10px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto);
+  line-height: 1.65;
+}
+.ap__examples strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
+
+/* ——— cenários reais (cards na banda, regra tile creme/branco) ——— */
+.ap__ex-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: 18px; margin-top: clamp(30px, 4vw, 48px);
+  max-width: 1080px; margin-left: auto; margin-right: auto;
+}
+.ap__ex-title { margin: 0 0 14px; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
+.ap__ex-card { background: var(--nu-cream); border-radius: var(--nu-r-panel); padding: 26px; }
+.cbd--cream .ap__ex-card { background: var(--nu-white); }
+
+/* ——— cards-link (rankings / outras calculadoras) ——— */
+.ap__grid-cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 16px; margin-top: clamp(30px, 4vw, 48px);
+  max-width: 980px; margin-left: auto; margin-right: auto;
+}
+.ap__card-link {
+  background: var(--nu-white); box-shadow: var(--nu-shadow-branco); border-radius: var(--nu-r-panel); padding: 26px;
+  display: flex; flex-direction: column; gap: 6px;
+  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
+}
+.ap__card-link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+.ap__card-link:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
+.ap__card-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.ap__card-link-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
+
+/* ——— pills / E-E-A-T / CTA ——— */
+.ap__eeat {
+  background: var(--nu-white); border-radius: var(--nu-r-card-lg);
+  padding: clamp(24px, 3vw, 36px); margin: clamp(44px, 6vw, 72px) auto 0; max-width: 980px;
+}
+.ap__eeat-title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
+.ap__eeat-p { margin: 10px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.65; }
+.ap__eeat-small { margin: 12px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
 .ap__prose a {
   color: var(--nu-blue-text); font-weight: var(--nu-w-medio); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px;
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); transition: text-decoration-color var(--nu-dur-media) var(--nu-ease-cor);
@@ -552,44 +653,6 @@ definePageMeta({ azul: true })
 .ap__prose a:hover { text-decoration-color: currentColor; }
 /* viver de renda (10/12/2026): a tabela e a lista na régua da seção */
 .ap__viver-tabela { margin-top: 18px; }
+.ap__viver-titulo { margin: 0 0 12px; font-size: var(--nu-fs-lg); font-weight: var(--nu-w-medio); color: var(--nu-ink); letter-spacing: -0.01em; }
 .ap__list--prosa { margin: 0 0 16px; font-size: var(--nu-fs-md); }
-
-/* a grade de cartões de link: o vão vem do título (20) */
-.ap__grade { margin-top: var(--nu-respiro-titulo); }
-
-/* os blocos dentro das sanfonas: o painel creme, duas colunas (sem órfão) */
-.ap__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: var(--nu-respiro-titulo); }
-.ap__tiles--two { margin-top: 0; }
-.ap__tile { padding: 20px 22px; background: var(--nu-painel); border-radius: var(--nu-r-cartao-p); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
-.ap__tile--push { margin-top: 20px; }
-.ap__card-p { margin: 4px 0 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; }
-.ap__card-small { margin: 12px 0 0; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); line-height: 1.55; }
-.ap__list { margin: 8px 0 0; padding-left: 18px; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.65; }
-.ap__list strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
-
-/* a fórmula e os exemplos */
-.ap__examples { margin-top: 18px; }
-.ap__examples p { margin: 10px 0 0; color: var(--nu-gray-3); font-size: 16px; font-weight: var(--nu-w-texto); line-height: 1.6; }
-.ap__examples strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
-
-/* cenários reais: o cartão branco com o H3 dentro e o resultado no painel */
-.ap__ex-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: var(--nu-respiro-titulo); align-items: stretch; }
-.ap__ex-card { display: flex; flex-direction: column; padding: 24px; }
-.ap__ex-card > div { display: flex; flex-direction: column; flex: 1; }
-.ap__ex-title { margin: 0 0 14px; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
-.ap__result-box { margin-top: auto; padding: 14px 16px; }
-.ap__list + .ap__result-box { margin-top: 16px; }
-.ap__result-main { margin: 0; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.55; font-variant-numeric: tabular-nums; }
-
-/* o pé: cada parte da metodologia numa linha */
-.ap__pe-linha { display: block; }
-.ap__pe-linha + .ap__pe-linha { margin-top: 4px; }
-.ap__pe-linha--forte { color: var(--nu-gray-3); font-weight: var(--nu-w-medio); }
-
-@media (max-width: 1023px) {
-  .ap__ex-grid { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 640px) {
-  .ap__tiles { grid-template-columns: minmax(0, 1fr); }
-}
 </style>

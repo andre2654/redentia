@@ -17,7 +17,7 @@ const aberto = ref(false)
 <template>
   <div class="lgi">
     <NuAcordeao v-model:aberto="aberto">
-      <template #titulo><span class="lgi__rotulo">{{ rotulo }}</span></template>
+      <template #titulo><span class="lgi__rotulo"><MarcaCorte :largura="18" />{{ rotulo }}</span></template>
       <ol class="lgi__lista">
         <li v-for="it in items" :key="it.targetId">
           <a :href="`#${it.targetId}`">
@@ -34,15 +34,15 @@ const aberto = ref(false)
 .lgi { display: none; }
 @media (max-width: 1080px) {
   .lgi {
-    display: block; margin-bottom: clamp(32px, 6vw, 44px); padding: 0 16px 0 20px; border-radius: var(--nu-r-cartao-p);
-    background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
+    display: block; margin-bottom: clamp(32px, 6vw, 44px); padding: 0 16px 0 20px; border-radius: var(--nu-r-panel);
+    background: var(--nu-card); box-shadow: var(--nu-shadow-quente);
   }
   .lgi__rotulo {
     display: inline-flex; align-items: center; gap: 9px; color: inherit;
-    font-size: 15px; font-weight: var(--nu-w-medio);
+    font-size: var(--nu-fs-marca); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase;
   }
   .lgi__lista { list-style: none; margin: -8px 0 0; padding: 0; }
-  .lgi__lista li { border-top: 1px solid var(--nu-cartao-fio); }
+  .lgi__lista li { border-top: 1px solid var(--nu-line-2); }
   /* .lgi na frente: o sumário mora dentro do artigo, cujo link de texto (cobalto, sublinhado) não vale aqui */
   .lgi .lgi__lista a {
     display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 10px 0;

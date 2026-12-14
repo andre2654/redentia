@@ -79,13 +79,9 @@ const activeLetters = computed(() => new Set(sections.value.map((s) => s.letter)
 
 const totalShown = computed(() => filtered.value.length)
 
-// segunda passada (08/12/2026): a conversa dentro da página saiu (regra 7c): o
-// vazio da busca não abre mais o painel; a pergunta sobre o termo buscado vira a
-// sugestão do lançador do canto.
-useChatDaPagina(() => ({
-  contexto: { rotulo: 'O glossário', icone: 'guias' },
-  sugestoes: query.value.trim() ? [`O que é ${query.value.trim()}?`] : undefined,
-}))
+// "Perguntar à IA" abre o painel do chat aqui mesmo (11/11/2026): a pergunta
+// mora no painel desde 02/11, e a /busca não é mais onde se conversa.
+const painel = useChatPainel()
 
 // ROBUSTEZ (11/11/2026): o A-Z mostra onde a leitura está. A letra da seção
 // atual ganha o traço cobalto de 2px que DESLIZA de letra em letra (o mesmo do
@@ -123,9 +119,6 @@ function medirAz(): boolean {
   return true
 }
 watch(letraAtual, (agora, antes) => {
-  // de volta ao topo (nenhuma letra lida): a faixa volta ao começo (no celular ela
-  // abria rolada até a última letra lida, escondendo o A)
-  if (!agora && azEl.value) azEl.value.scrollTo({ left: 0, behavior: 'auto' })
   // a primeira letra aparece no lugar, sem vir deslizando da ponta
   if (!antes) azQuieto.value = true
   medirAz()
@@ -149,26 +142,23 @@ function irParaLetra(l: string, ev: MouseEvent) {
   }
 }
 const estiloAzMarca = computed(() => ({ width: `${azMarca.value.w}px`, transform: `translateX(${azMarca.value.x}px)` }))
-// repasse (07/12/2026): o topo é o azul curto; no celular o topo fino vai por cima
-definePageMeta({ azul: true })
 </script>
 
 <template>
   <div class="glx">
-    <!-- o topo azul curto (repasse 07/12): o rótulo de sempre na trilha, o H1 de antes; a linha de apoio e a busca no azul -->
-    <LeituraTopo rotulo="Glossário" :trilha="[{ rotulo: 'Início', to: '/' }, { rotulo: 'Glossário' }]">
-      <template #titulo>O glossário do investidor</template>
+    <NuPageHero eyebrow="Glossário" size="lg">
+      <template #title>O glossário do investidor</template>
       <template #default>
         <p class="glx__hero-sub">
           {{ TERM_COUNT }} termos do mercado financeiro brasileiro, de Dividend Yield a P/L,
           explicados sem juridiquês e com exemplos. Busque ou navegue de A a Z.
         </p>
         <div class="glx__search">
-          <svg class="glx__search-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.2-3.2" /></svg>
+          <svg class="glx__search-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.2-3.2" /></svg>
           <input
             v-model="query"
             type="search"
-            class="nu-campo glx__search-input"
+            class="glx__search-input"
             placeholder="Buscar termo (ex.: dividendos, P/L, vacância)"
             aria-label="Buscar termo no glossário"
           >
@@ -177,7 +167,7 @@ definePageMeta({ azul: true })
           </button>
         </div>
       </template>
-    </LeituraTopo>
+    </NuPageHero>
 
     <!-- nav A-Z sticky -->
     <nav ref="azBarra" class="glx__az" aria-label="Índice alfabético">
@@ -204,20 +194,26 @@ definePageMeta({ azul: true })
         <span v-else>{{ totalShown }} {{ totalShown === 1 ? 'termo' : 'termos' }} para "{{ query }}"</span>
       </div>
 
-      <p v-if="totalShown === 0" class="glx__empty">Tente outra palavra.</p>
+      <p v-if="totalShown === 0" class="glx__empty">
+        Tente outra palavra, ou pergunte direto à
+        <button type="button" class="glx__empty-link" @click="painel.preencher(`O que é ${query}?`)">IA da Aportou</button>.
+      </p>
 
       <section v-for="sec in sections" :id="`letra-${sec.letter}`" :key="sec.letter" class="glx__section">
         <div class="glx__letter">{{ sec.letter }}</div>
         <div v-revelar="{ alvo: 'filhos' }" class="glx__grid">
-          <NuCartaoLink
+          <NuxtLink
             v-for="t in sec.terms"
             :key="t.slug"
             :to="`/glossario/${t.slug}`"
-            :titulo="t.term"
             class="glx__card"
           >
+            <span class="glx__card-term">{{ t.term }}</span>
             <span class="glx__card-short">{{ t.short }}</span>
-          </NuCartaoLink>
+            <span class="glx__card-arrow">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </span>
+          </NuxtLink>
         </div>
       </section>
     </div>
@@ -234,19 +230,32 @@ definePageMeta({ azul: true })
 /* --lado: a coluna do site (1240px centrada, margem fluida abaixo de 1400px) */
 .glx { --lado: var(--nu-coluna); background: var(--nu-page); }
 
-/* repasse (07/12/2026): a linha de apoio e a busca dentro do azul curto (LeituraTopo) */
+/* hero extras (a linha de apoio e a busca dentro do slot de ações do NuPageHero) */
+.glx :deep(.nph__actions) { margin-top: 20px; }
 .glx__hero-sub {
-  margin: -10px 0 0; color: var(--nu-azul-apoio); font-size: 17px; font-weight: var(--nu-w-texto);
-  line-height: 1.55; max-width: 620px; text-wrap: pretty;
+  margin: 0; color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto);
+  line-height: 1.45; max-width: 620px; text-wrap: pretty;
 }
-/* segunda passada (08/12/2026): a busca é o campo de base (.nu-campo, 48) com a
-   lupa por dentro, sobre o azul com a sombra fria do cartão azul */
-.glx__search { position: relative; display: flex; align-items: center; margin-top: 24px; max-width: 560px; }
-.glx__search-ic { position: absolute; left: 18px; color: var(--nu-gray); pointer-events: none; }
-.glx__search-input { padding-left: 46px; padding-right: 52px; border-color: transparent; box-shadow: var(--nu-cartao-sombra-azul); }
+.glx__search {
+  display: flex; align-items: center; gap: 12px; margin-top: 40px;
+  max-width: 560px; min-height: 56px; background: var(--nu-white);
+  border: 1.5px solid var(--nu-borda-campo); border-radius: var(--nu-r-pill);
+  padding: 0 8px 0 20px;
+  transition: border-color var(--nu-dur-media) var(--nu-ease-cor), box-shadow var(--nu-dur-media) var(--nu-ease-cor);
+}
+.glx__search:hover { border-color: var(--nu-gray); }
+.glx__search:focus-within { border-color: var(--nu-blue); box-shadow: 0 0 0 3px var(--nu-blue-tint); }
+.glx__search-ic { color: var(--nu-gray); flex-shrink: 0; transition: color var(--nu-dur-media) var(--nu-ease-cor); }
+.glx__search:focus-within .glx__search-ic { color: var(--nu-ink); }
+.glx__search-input {
+  flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+  font-family: inherit; font-size: 17px; font-weight: var(--nu-w-texto); color: var(--nu-ink);
+  padding: 14px 0;
+}
+.glx__search-input::placeholder { color: var(--nu-gray); font-weight: var(--nu-w-texto); }
 .glx__search-input::-webkit-search-cancel-button { display: none; }
 .glx__search-clear {
-  position: absolute; right: 6px; width: 36px; height: 36px; border: none; cursor: pointer;
+  width: 40px; height: 40px; flex-shrink: 0; border: none; cursor: pointer;
   background: var(--nu-cream-2); border-radius: 50%; color: var(--nu-ink);
   display: flex; align-items: center; justify-content: center;
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
@@ -255,18 +264,18 @@ definePageMeta({ azul: true })
 .glx__search-clear:hover { background: var(--nu-line); }
 .glx__search-clear:active { transform: scale(.92); }
 
-/* nav A-Z: gruda no alto da tela (a moldura nova não tem barra presa), com o fio de baixo */
+/* nav A-Z: gruda embaixo do topo E da régua do mercado, como a barra dos guias */
 .glx__az {
-  position: sticky; top: 0; z-index: 20;
+  position: sticky; top: calc(var(--nuh-h, 72px) + var(--nut-h, 40px) - 1px); z-index: 20;
   background: color-mix(in srgb, var(--nu-page) 92%, transparent);
   -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
-  border-bottom: 1px solid var(--nu-painel-fio);
+  border-top: 1px solid var(--nu-line-2); border-bottom: 1px solid var(--nu-line-2);
+  transition: top var(--nu-dur-topo) var(--nu-ease-saida);
 }
-/* uma linha só, na régua da coluna (as 27 letras ocupam de ponta a ponta);
-   quando não cabe (tablet, celular) rola de lado */
+/* uma linha só, na coluna: quando não cabe (tablet, celular) rola de lado */
 .glx__az-inner {
-  position: relative; display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 4px; overflow-x: auto; scrollbar-width: none;
-  padding: 8px var(--lado);
+  position: relative; display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; scrollbar-width: none;
+  padding: 8px var(--lado) 8px calc(var(--lado) - 11px);
 }
 .glx__az-inner::-webkit-scrollbar { display: none; }
 .glx__az-item {
@@ -277,7 +286,7 @@ definePageMeta({ azul: true })
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
   font-variant-numeric: tabular-nums;
 }
-.glx__az-item:hover { background: var(--nu-white); color: var(--nu-ink); }
+.glx__az-item:hover { background: var(--nu-cream-2); color: var(--nu-ink); }
 .glx__az-item:active { transform: scale(.94); }
 .glx__az-item:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -3px; }
 .glx__az-item--atual { color: var(--nu-ink); }
@@ -291,42 +300,65 @@ definePageMeta({ azul: true })
 .glx__az-marca--on { opacity: 1; }
 .glx__az-marca--quieto { transition: opacity var(--nu-dur-media) var(--nu-ease-cor); }
 
-.glx__body { padding: 32px var(--lado) var(--nu-respiro-secao); }
+.glx__body { padding: clamp(32px, 5vw, 56px) var(--lado) clamp(72px, 8vw, 128px); }
 .glx__count {
   color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto);
   font-variant-numeric: tabular-nums; margin-bottom: 12px;
 }
 .glx__empty { color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); margin-top: 24px; animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; }
+.glx__empty-link {
+  padding: 0; border: 0; background: none; font: inherit; cursor: pointer;
+  color: var(--nu-blue-text); font-weight: var(--nu-w-medio);
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; text-decoration-color: var(--nu-blue-soft);
+  transition: color var(--nu-dur-media) var(--nu-ease-cor), text-decoration-color var(--nu-dur-media) var(--nu-ease-cor);
+}
+.glx__empty-link:hover { color: var(--nu-blue-hover); text-decoration-color: currentColor; }
 
-.glx__section { margin-top: 56px; scroll-margin-top: 72px; }
+.glx__section { margin-top: clamp(40px, 5vw, 64px); scroll-margin-top: calc(var(--nuh-h, 72px) + var(--nut-h, 40px) + 72px); }
 .glx__section:first-of-type { margin-top: 8px; }
-/* a letra: o título de seção do canvas (30px 500), sem o fio carvão */
+/* a letra: número-herói cobalto sobre um fio carvão de 3px */
 .glx__letter {
-  color: var(--nu-ink); font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display);
-  letter-spacing: -0.03em; line-height: 1.15; margin-bottom: var(--nu-respiro-titulo);
+  color: var(--nu-blue); font-size: clamp(46px, 5.2vw, 68px); font-weight: var(--nu-w-display);
+  letter-spacing: var(--nu-ls-display); line-height: 1; margin-bottom: 24px;
+  padding-bottom: 12px; border-bottom: 3px solid var(--nu-ink);
 }
 .glx__grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
-  gap: 12px;
+  gap: clamp(12px, 1.4vw, 18px);
 }
-/* o cartão-link da base (NuCartaoLink): o termo, a definição em até 3 linhas, o chevron */
-.glx__card { height: 100%; }
+.glx__card {
+  position: relative; display: flex; flex-direction: column; gap: 8px;
+  background: var(--nu-card); border-radius: var(--nu-r-panel);
+  box-shadow: var(--nu-shadow-quente); -webkit-tap-highlight-color: transparent;
+  padding: 22px 24px;
+  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
+}
+@media (hover: hover) { .glx__card:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); } }
+.glx__card:active { transform: scale(.995); transition-duration: var(--nu-dur-rapida); }
+.glx__card:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.glx__card-term { color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); padding-right: 28px; }
 .glx__card-short {
-  color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); line-height: 1.55;
+  color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55;
   display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
+/* a seta sempre à vista (o que é clicável parece clicável); sob o ponteiro fica cobalto e anda */
+.glx__card-arrow {
+  position: absolute; top: 24px; right: 20px; display: flex; color: var(--nu-sand);
+  transition: color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--nu-ease-saida);
+}
+.glx__card:hover .glx__card-arrow { color: var(--nu-blue); transform: translateX(3px); }
 
 @media (max-width: 760px) {
   .glx__grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   /* no dedo: alvo de 44px, e a letra cortada na borda diz que tem mais */
-  .glx__az-inner { justify-content: flex-start; gap: 2px; padding: 6px var(--lado); }
+  .glx__az-inner { gap: 2px; padding: 6px var(--lado) 6px calc(var(--lado) - 14px); }
   .glx__az-item { min-width: 44px; height: 44px; }
   .glx__az-marca { bottom: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .glx__az-item, .glx__az-marca { transition: none; }
+  .glx__card, .glx__card-arrow, .glx__az-item, .glx__az-marca, .glx__az { transition: none; }
   .glx__empty, .glx__search-clear { animation: none; }
 }
 </style>

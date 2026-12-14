@@ -333,7 +333,7 @@ const linkLogin = computed(() => `/login?redirect=${encodeURIComponent(voltar.va
 .ncf__card {
   position: relative; width: min(400px, 100%); max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain;
   box-sizing: border-box; padding: 24px 24px 20px;
-  background: var(--nu-white); color: var(--nu-ink); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra-folha); outline: none;
+  background: var(--nu-white); color: var(--nu-ink); border-radius: 24px; box-shadow: var(--nu-shadow-float); outline: none;
   animation: nu-subir var(--nu-dur-lenta) var(--nu-ease-saida) backwards;
 }
 .ncf__alca { display: none; }
@@ -344,11 +344,11 @@ const linkLogin = computed(() => `/login?redirect=${encodeURIComponent(voltar.va
   display: inline-flex; align-items: center; gap: 9px; min-width: 0; height: 36px; padding: 0 12px 0 4px; border-radius: var(--nu-r-pill);
   background: var(--nu-cream); color: var(--nu-ink); font-size: 13.5px; font-weight: var(--nu-w-medio); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.ncf__selo-logo { width: 28px; height: 28px; flex: none; border-radius: var(--nu-r-tag); object-fit: cover; box-shadow: 0 0 0 1px var(--nu-ink-10); }
-.ncf__selo-icone { width: 28px; height: 28px; flex: none; border-radius: var(--nu-r-tag); display: grid; place-items: center; background: var(--nu-blue-bg); color: var(--nu-blue); }
+.ncf__selo-logo { width: 28px; height: 28px; flex: none; border-radius: 27%; object-fit: cover; box-shadow: 0 0 0 1px var(--nu-ink-10); }
+.ncf__selo-icone { width: 28px; height: 28px; flex: none; border-radius: 27%; display: grid; place-items: center; background: var(--nu-blue-bg); color: var(--nu-blue); }
 .ncf__fechar {
   position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
-  display: grid; place-items: center; background: var(--nu-row-hover); color: var(--nu-gray);
+  display: grid; place-items: center; background: var(--nu-band); color: var(--nu-gray);
   transition: background var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
 /* o alvo de toque tem 44px, o círculo fica em 36 */
@@ -363,10 +363,10 @@ const linkLogin = computed(() => `/login?redirect=${encodeURIComponent(voltar.va
 .ncf__apoio { margin: 10px 0 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.45; }
 .ncf__apoio b { color: var(--nu-ink); font-weight: var(--nu-w-medio); overflow-wrap: anywhere; }
 
-/* as duas linhas: o painel creme do cartão branco (.nu-painel), o ícone no círculo branco, o fio entre elas */
-.ncf__linhas { list-style: none; margin: 14px 0 0; padding: 2px 14px; border-radius: var(--nu-r-cartao-p); background: var(--nu-painel); box-shadow: inset 0 0 0 1px var(--nu-painel-fio); }
+/* as duas linhas: a caixa creme clara, o ícone no círculo branco, o fio entre elas */
+.ncf__linhas { list-style: none; margin: 14px 0 0; padding: 2px 14px; border-radius: var(--nu-r-tile); background: color-mix(in srgb, var(--nu-cream) 55%, var(--nu-white)); }
 .ncf__linha { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
-.ncf__linha + .ncf__linha { border-top: 1px solid var(--nu-painel-fio); }
+.ncf__linha + .ncf__linha { border-top: 1px solid var(--nu-line-2); }
 .ncf__icone { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--nu-white); color: var(--nu-blue); box-shadow: 0 0 0 1px var(--nu-line-2); }
 .ncf__linha-texto { flex: 1; min-width: 0; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.3; overflow-wrap: anywhere; }
 .ncf__linha-texto span { display: block; margin-top: 1px; color: var(--nu-gray); font-size: 13.5px; font-weight: 400; }
@@ -402,7 +402,7 @@ const linkLogin = computed(() => `/login?redirect=${encodeURIComponent(voltar.va
 .ncf-erro-enter-from { opacity: 0; transform: translateY(-3px); }
 .ncf-erro-leave-to { opacity: 0; }
 /* o aceite, discreto, no pé da folha */
-.ncf__aceite { margin: 8px 0 0; color: var(--nu-gray); font-size: 13px; line-height: 1.45; }
+.ncf__aceite { margin: 8px 0 0; color: var(--nu-gray); font-size: 12px; line-height: 1.45; }
 .ncf__aceite a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 /* o rodapé: "Grátis, sem cartão." e "Já tem conta? Entrar" */
 .ncf__pe {

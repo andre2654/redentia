@@ -25,12 +25,6 @@
 // v-revelar (título, texto, ações e cápsulas em cascata de 60ms), que nunca
 // esconde nada: antes a faixa ficava invisível esperando o observador (e
 // saía vazia na impressão e na foto da página inteira).
-// Repasse da identidade (07/12/2026): o painel azul de ponta a ponta saiu.
-// A faixa é o cartão branco do canvas, na régua da coluna: o título de seção
-// (30px, 500) e o texto à esquerda, a chamada à direita, e o que a conta dá
-// em pílulas claras embaixo. Um azul por tela: a compacta (a do meio) usa o
-// carvão; a do fim, o azul em pílula de 48px. Os textos, o H2 e os destinos
-// são os de sempre.
 // C1Folha (07/12/2026): o botão principal também aceita `{ label; gesto }`.
 // Para o visitante ele abre a folha de conta com o gesto do assunto (o
 // 'guardar' guarda a conta que está na tela); quem já tem conta segue para
@@ -65,61 +59,78 @@ const BENEFICIOS = [
 
 <template>
   <section class="cft" :class="{ 'cft--compacta': compacta }">
-    <div v-revelar="{ alvo: 'filhos', passo: 60 }" class="cft__painel nu-cartao-b">
-      <div class="cft__miolo">
-        <h2 class="cft__titulo">{{ titulo }}</h2>
-        <p class="cft__texto">{{ texto }}</p>
-      </div>
+    <div class="cft__painel">
+    <MarcaCorte class="cft__corte nu-corte-fundo" :largura="compacta ? 460 : 620" cor="var(--nu-white)" />
+    <div v-revelar="{ alvo: 'filhos', passo: 60 }" class="cft__miolo">
+      <h2 class="cft__titulo">{{ titulo }}</h2>
+      <p class="cft__texto">{{ texto }}</p>
       <div class="cft__acoes">
-        <NuBotaoSeta :to="'to' in primario ? primario.to : undefined" :variante="compacta ? 'carvao' : 'azul'" tamanho="m" @click="clicar(primario)">{{ primario.label }}</NuBotaoSeta>
-        <NuLinkSeta :to="'to' in secundario ? secundario.to : undefined" class="cft__link" @click="clicar(secundario)">{{ secundario.label }}</NuLinkSeta>
+        <NuBotaoSeta :to="'to' in primario ? primario.to : undefined" variante="creme" @click="clicar(primario)">{{ primario.label }}</NuBotaoSeta>
+        <NuLinkSeta :to="'to' in secundario ? secundario.to : undefined" tom="claro" class="cft__link" @click="clicar(secundario)">{{ secundario.label }}</NuLinkSeta>
       </div>
-      <ul v-if="!compacta" class="cft__beneficios" aria-label="O que a conta dá">
+      <ul class="cft__beneficios" aria-label="O que a conta dá">
         <li v-for="b in BENEFICIOS" :key="b.texto" class="cft__beneficio">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path v-for="d in b.d" :key="d" :d="d" /></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path v-for="d in b.d" :key="d" :d="d" /></svg>
           {{ b.texto }}
         </li>
       </ul>
+    </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-.cft { padding: var(--nu-respiro-secao) var(--nu-coluna) 0; }
-/* o cartão branco: texto à esquerda, a chamada à direita, as pílulas embaixo */
+.cft { background: var(--nu-page); padding: clamp(28px, 4vw, 56px) max(clamp(12px, 5.5vw, 80px), calc((100% - 1240px) / 2)) clamp(56px, 7vw, 96px); }
+.cft--compacta { padding-top: 0; }
+/* o painel azul do contrato */
 .cft__painel {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px 40px;
-  padding: 32px;
+  position: relative; isolation: isolate; overflow: hidden; text-align: center;
+  padding: clamp(56px, 8vw, 112px) clamp(22px, 5vw, 64px) clamp(48px, 7vw, 96px);
+  border-radius: var(--nu-r-secao); background: var(--nu-grad-cobalto); color: var(--nu-white);
 }
-.cft__miolo { min-width: 0; }
+
+/* a do meio da página (logo depois da conta e das tags): menos alta, título um tom abaixo */
+.cft--compacta .cft__painel { padding: clamp(44px, 5.4vw, 76px) clamp(22px, 5vw, 64px) clamp(40px, 5vw, 68px); }
+.cft--compacta .cft__titulo { font-size: var(--nu-fs-h2-sm); }
+.cft--compacta .cft__beneficios { margin-top: 32px; }
+
+/* o corte do "t" da marca, gigante e quase transparente, no canto de baixo */
+.cft__corte { position: absolute; right: -110px; bottom: -70px; z-index: -1; opacity: .08; pointer-events: none; }
+.cft--compacta .cft__corte { right: -80px; bottom: -60px; }
+
+.cft__miolo { position: relative; max-width: 980px; margin: 0 auto; }
 .cft__titulo {
-  margin: 0; max-width: 640px; color: var(--nu-ink);
-  font-size: var(--nu-fs-secao); font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance;
+  margin: 0 auto; max-width: 900px; color: var(--nu-white);
+  font-size: var(--nu-fs-h2); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02; text-wrap: balance;
 }
 .cft__texto {
-  margin: 8px 0 0; max-width: 620px; color: var(--nu-gray);
-  font-size: var(--nu-fs-secao-dek); font-weight: var(--nu-w-texto); line-height: 1.6; text-wrap: pretty;
+  margin: 18px auto 0; max-width: 560px; color: var(--nu-blue-on-blue);
+  font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); line-height: 1.45; text-wrap: balance;
 }
-.cft__acoes { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.cft__link { font-size: 15px; }
+.cft__acoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 28px; margin-top: 40px; }
+/* a segunda chamada: o link com seta, em branco, no tamanho da letra do botão */
+.cft__link { font-size: 17px; }
+.cft__acoes :focus-visible { outline: 3px solid var(--nu-white); outline-offset: 3px; }
+/* o anel do link com seta é desenhado no ::after: sobre o azul, branco */
+.cft__acoes :deep(.nls:focus-visible::after) { outline-color: var(--nu-white); }
 
-/* o que a conta dá (segunda passada, 08/12/2026): uma linha quieta de ícone e texto,
-   sem pílula, só no convite do fim (a compacta não repete) */
-.cft__beneficios {
-  grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; padding: 24px 0 0; list-style: none;
-  border-top: 1px solid var(--nu-cartao-fio);
-}
+/* o que a conta dá: chips sobre o azul */
+.cft__beneficios { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 40px 0 0; padding: 0; list-style: none; }
 .cft__beneficio {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 24px;
-  color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-medio); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: var(--nu-r-pill);
+  background: var(--nu-white-14); box-shadow: inset 0 0 0 1px var(--nu-white-30);
+  color: var(--nu-white); font-size: 14.5px; font-weight: var(--nu-w-medio); white-space: nowrap;
 }
-.cft__beneficio svg { color: var(--nu-blue-text); }
+.cft__beneficio svg { color: var(--nu-white); opacity: .9; }
 
-@media (max-width: 760px) {
-  .cft__painel { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 24px 20px; }
-  .cft__acoes { align-items: stretch; }
-  .cft__acoes :deep(.nbs) { width: 100%; }
+@media (max-width: 640px) {
+  .cft__painel { text-align: left; border-radius: var(--nu-r-card); }
+  .cft__titulo, .cft__texto { margin-left: 0; }
+  .cft__acoes, .cft__beneficios { justify-content: flex-start; }
+  .cft__acoes { flex-direction: column; align-items: stretch; gap: 12px; }
   .cft__acoes .cft__link { align-self: flex-start; }
-  .cft__beneficios { padding-top: 20px; }
+  .cft__beneficios { gap: 8px; margin-top: 32px; }
+  .cft__beneficio { min-height: 36px; padding: 0 12px; gap: 6px; font-size: var(--nu-fs-dense); }
+  .cft__corte, .cft--compacta .cft__corte { right: -260px; }
 }
 </style>

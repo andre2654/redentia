@@ -72,10 +72,9 @@ usePageSeo({
 // Title antigo já traz a marca + cauda de SEO — opt-out do sufixo global (igual /login).
 useHead({ titleTemplate: null })
 
-// Segunda passada (08/12/2026): o "Perguntar à IA" saiu da página (a conversa
-// mora no lançador do canto, identidade-nova.md §7c); a página registra o que
-// oferece ao lançador.
-useChatDaPagina(() => ({ sugestoes: ['Como conecto a minha corretora?', 'Meus dados estão seguros?'] }))
+// "Perguntar à IA" abre o painel do chat aqui mesmo (11/11/2026): a pergunta
+// mora no painel desde 02/11, e a /busca não é mais onde se conversa.
+const painel = useChatPainel()
 </script>
 
 <template>
@@ -100,8 +99,7 @@ useChatDaPagina(() => ({ sugestoes: ['Como conecto a minha corretora?', 'Meus da
               <svg v-else width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>
             </div>
             <div class="ctc__channel-label">{{ c.label }}</div>
-            <!-- o e-mail quebra só depois do @, nunca no meio do domínio -->
-            <a v-if="c.href" :href="c.href" class="ctc__channel-value ctc__channel-value--link">{{ c.value.split('@')[0] }}@<wbr>{{ c.value.split('@')[1] }}</a>
+            <a v-if="c.href" :href="c.href" class="ctc__channel-value ctc__channel-value--link">{{ c.value }}</a>
             <div v-else class="ctc__channel-value">{{ c.value }}</div>
           </div>
         </div>
@@ -109,12 +107,19 @@ useChatDaPagina(() => ({ sugestoes: ['Como conecto a minha corretora?', 'Meus da
       </div>
     </section>
 
-    <!-- FAQ: a seção de perguntas do site (NuSecaoFaq), ao lado como nas
-         calculadoras; o título e o texto de antes, sem botão de conversa -->
-    <NuSecaoFaq v-revelar class="cfq" rotulo="Dúvidas" :itens="faqs" lado regua>
-      <template #titulo>Ficou com alguma<br class="cfq__br"> dúvida?</template>
-      <template #dek>Respostas para as principais dúvidas sobre a Aportou. Se preferir, pergunte direto à nossa IA.</template>
-    </NuSecaoFaq>
+    <!-- FAQ — seção padrão das outras telas (mesmo bloco do /mercado) -->
+    <section v-revelar class="cfq">
+      <div class="cfq__cols">
+        <div class="cfq__left">
+          <NuSectionHeading eyebrow="Dúvidas">Ficou com alguma<br>dúvida?</NuSectionHeading>
+          <div class="cfq__copy">Respostas para as principais dúvidas sobre a Aportou. Se preferir, pergunte direto à nossa IA.</div>
+          <NuBotaoSeta variante="carvao" tamanho="m" class="cfq__cta" @click="painel.abrir()">Perguntar à IA</NuBotaoSeta>
+        </div>
+        <div class="cfq__right">
+          <NuFaqAccordion :items="faqs" />
+        </div>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -126,48 +131,56 @@ useChatDaPagina(() => ({ sugestoes: ['Como conecto a minha corretora?', 'Meus da
    chegar (v-revelar), o e-mail com o sublinhado que escurece; tudo em token. */
 .ctc {
   background: var(--nu-page);
-  padding: var(--nu-respiro-topo) var(--nu-coluna) 0;
+  padding: clamp(44px, 6vw, 76px) var(--nu-coluna) clamp(72px, 8vw, 128px);
   animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) var(--nu-passo-cascata) both;
 }
 .ctc__inner { max-width: 760px; }
 
 .ctc__lede {
   margin: 0; color: var(--nu-gray-3);
-  font-size: clamp(18px, 1.5vw, 19px); font-weight: var(--nu-w-texto); line-height: 1.55;
+  font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); line-height: 1.45;
 }
 .ctc__form { margin-top: clamp(28px, 3.5vw, 40px); }
 
 .ctc__h2 {
   margin: clamp(48px, 5.5vw, 68px) 0 0; color: var(--nu-ink);
-  font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio);
-  letter-spacing: -0.01em; line-height: 1.3;
+  font-size: var(--nu-fs-h3); font-weight: var(--nu-w-display);
+  letter-spacing: var(--nu-ls-titulo); line-height: 1.05;
 }
 
 .ctc__channels {
-  margin-top: 16px; display: grid; gap: 12px;
+  margin-top: 24px; display: grid; gap: 16px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .ctc__channel {
-  background: var(--nu-white); border-radius: var(--nu-r-cartao-p); box-shadow: var(--nu-cartao-sombra);
-  padding: 20px 22px;
+  background: var(--nu-card); border-radius: var(--nu-r-panel); box-shadow: var(--nu-shadow-quente);
+  padding: 24px 26px;
 }
 .ctc__channel-icon {
   display: inline-flex; align-items: center; justify-content: center;
   width: 44px; height: 44px; border-radius: 50%;
-  background: var(--nu-blue-bg); color: var(--nu-blue-text); margin-bottom: 16px;
+  background: var(--nu-ink); color: var(--nu-white); margin-bottom: 16px;
 }
-.ctc__channel-label { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); }
-.ctc__channel-value { margin-top: 6px; color: var(--nu-ink); font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); line-height: 1.35; overflow-wrap: normal; word-break: normal; }
+.ctc__channel-label { color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
+.ctc__channel-value { margin-top: 8px; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-medio); line-height: 1.35; overflow-wrap: anywhere; }
 .ctc__channel-value--link {
-  display: inline-block; color: var(--nu-blue-text); font-size: 15.5px;
+  display: inline-block; color: var(--nu-blue-text);
   text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; text-decoration-color: var(--nu-blue-soft);
   transition: color var(--nu-dur-media) var(--nu-ease-cor), text-decoration-color var(--nu-dur-media) var(--nu-ease-cor);
 }
 .ctc__channel-value--link:hover { color: var(--nu-blue-hover); text-decoration-color: currentColor; }
 
-/* FAQ: a seção do site (NuSecaoFaq lado), na régua; 112 depois do contato e 112 até o rodapé */
-.cfq { padding-bottom: var(--nu-respiro-secao); }
-@media (max-width: 1023px) { :deep(.cfq__br) { display: none; } }
+/* FAQ — seção padrão: 2 colunas, título + texto + chamada à esquerda,
+   accordion à direita, sobre a faixa quente */
+.cfq {
+  background: var(--nu-band);
+  padding: clamp(72px, 8vw, 128px) var(--nu-coluna);
+}
+.cfq__cols { display: flex; gap: clamp(28px, 5vw, 80px); align-items: flex-start; flex-wrap: wrap; max-width: 1240px; margin: 0 auto; }
+.cfq__left { flex: 1 1 300px; min-width: min(280px, 100%); }
+.cfq__copy { color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); line-height: 1.5; margin-top: 20px; max-width: 420px; }
+.cfq__cta { margin-top: 32px; }
+.cfq__right { flex: 1.6 1 480px; min-width: min(340px, 100%); }
 
 /* ——— computador: a conversa de um lado (a frase e os canais), o formulário
    do outro, na coluna da página. A ordem no HTML é a de sempre. ——— */
@@ -176,9 +189,9 @@ useChatDaPagina(() => ({ sugestoes: ['Como conecto a minha corretora?', 'Meus da
     max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 640px);
     grid-template-rows: auto auto 1fr; column-gap: clamp(48px, 6vw, 96px); align-items: start;
   }
-  .ctc__lede { grid-column: 1; grid-row: 1; color: var(--nu-ink); font-size: clamp(20px, 1.8vw, 22px); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.45; text-wrap: pretty; }
+  .ctc__lede { grid-column: 1; grid-row: 1; color: var(--nu-ink); font-size: clamp(22px, 2vw, 27px); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-titulo); line-height: 1.35; text-wrap: pretty; }
   .ctc__form { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
-  .ctc__h2 { grid-column: 1; grid-row: 2; margin-top: clamp(40px, 4.4vw, 56px); font-size: var(--nu-fs-cartao); }
+  .ctc__h2 { grid-column: 1; grid-row: 2; margin-top: clamp(40px, 4.4vw, 56px); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; line-height: 1.3; }
   .ctc__channels { grid-column: 1; grid-row: 3; grid-template-columns: 1fr; margin-top: 16px; gap: 12px; }
   .ctc__channel { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 20px 22px; }
   .ctc__channel-icon { grid-row: 1 / span 2; margin-bottom: 0; }

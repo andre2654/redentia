@@ -105,113 +105,148 @@ usePageSeo({
   ],
 })
 
-definePageMeta({ azul: true })
 </script>
 
 <template>
   <div>
-    <CalcSelicSection section-id="selic" :trilha="trilha">
-      <template #h1>Quanto rende o seu dinheiro na Selic?</template>
-      <template #apoio>Informe o valor inicial, o aporte mensal e o prazo. A conta desconta o IR de cada aporte e a taxa de custódia do Tesouro Selic.</template>
-    </CalcSelicSection>
+    <!-- ============ Topo e conta na primeira tela, no padrão das outras calculadoras ============ -->
+    <CalcTopo desc="Informe o valor inicial, o aporte mensal e o prazo. A conta desconta o IR de cada aporte e a taxa de custódia do Tesouro Selic." :trilha="trilha">
+      Quanto rende o seu dinheiro na Selic?
+    </CalcTopo>
 
-    <div class="cpa-corpo">
-      <CalcBand secao title="Quanto rende o Tesouro Selic">
-        <div class="selp__prosa">
+    <!-- ============ Calculadora na frase ============ -->
+    <CalcSelicSection section-id="selic" />
+
+    <CalcMetaStrip
+      label="Calculadora · Selic"
+      :chips="['100% gratuito', 'IR e custódia na conta', 'Selic do Banco Central', 'Aporte mensal']"
+      :updated="lastUpdatedText"
+    />
+
+    <CalcSplit v-revelar tone="cream">
+      <template #title>Quanto rende o Tesouro Selic</template>
+      <div class="selp__prosa">
+        <p>
+          O Tesouro Selic rende a Selic de cada dia útil.
+          Com uma Selic de exemplo de {{ fmt(SELIC_EXEMPLO, 0) }}% ao ano, R$ 1.000 por mês por 5 anos somam {{ reaisRf(exemplo5Anos.investido) }} investidos e chegam a <strong>{{ reaisRf(exemplo5Anos.liquido) }} líquidos</strong>,
+          depois de {{ reaisRf(exemplo5Anos.ir) }} de IR e {{ reaisRf(exemplo5Anos.custodia) }} de taxa de custódia.
+          A Selic de {{ fmt(SELIC_EXEMPLO, 0) }}% ao ano é {{ fmt(taxa.mensal, 3) }}% ao mês.
+        </p>
+      </div>
+    </CalcSplit>
+
+    <CalcBand v-revelar tone="white" title="Quanto rende R$ 1.000 por mês no Tesouro Selic e na poupança">
+      <template #dek>
+        <p>Aporte no fim de cada mês, com uma Selic de exemplo de {{ fmt(SELIC_EXEMPLO, 0) }}% ao ano. Para a Selic de hoje, use a calculadora.</p>
+      </template>
+      <div class="selp__corpo">
+        <CalcTableCard alinhar-numeros tone="cream"
+          :columns="['Prazo', 'Investido', 'Tesouro Selic líquido', 'Poupança']"
+          :rows="linhasRende"
+          :note="`No Tesouro Selic, o IR de cada aporte vai pela idade dele no resgate, e a custódia entra acima de R$ 10.000. A poupança está com ${fmt(POUPANCA_EXEMPLO, 1)}% ao mês e a TR em zero, isenta de IR. Simulação, não promessa de rendimento.`"
+        />
+      </div>
+    </CalcBand>
+
+    <CalcBand v-revelar tone="cream" title="A taxa de custódia do Tesouro Selic">
+      <template #dek>
+        <p>A B3 cobra 0,20% ao ano, mas no Tesouro Selic só sobre o que passar de R$ 10.000 por CPF.</p>
+      </template>
+      <div class="selp__corpo">
+        <CalcTableCard alinhar-numeros
+          :columns="['Saldo aplicado por 1 ano', 'Custódia no ano']"
+          :rows="linhasCustodia"
+          :note="`Com a Selic de exemplo de ${fmt(SELIC_EXEMPLO, 0)}% ao ano, sobre o saldo de cada mês. A taxa é descontada no resgate.`"
+        />
+      </div>
+    </CalcBand>
+
+    <CalcBand v-revelar tone="white" title="O imposto de renda no Tesouro Selic">
+      <template #dek>
+        <p>A alíquota cai com o tempo e incide só sobre o rendimento (Lei 11.033/2004). Cada aporte conta o próprio prazo.</p>
+      </template>
+      <div class="selp__corpo">
+        <CalcTableCard alinhar-numeros tone="cream"
+          :columns="['Prazo da aplicação', 'Alíquota do IR']"
+          :rows="linhasIr"
+          note="Resgate nos primeiros 30 dias também paga IOF sobre o rendimento (Decreto 6.306/2007)."
+        />
+        <div class="selp__prosa selp__prosa--mt">
           <p>
-            O Tesouro Selic rende a Selic de cada dia útil.
-            Com uma Selic de exemplo de {{ fmt(SELIC_EXEMPLO, 0) }}% ao ano, R$ 1.000 por mês por 5 anos somam {{ reaisRf(exemplo5Anos.investido) }} investidos e chegam a <strong>{{ reaisRf(exemplo5Anos.liquido) }} líquidos</strong>,
-            depois de {{ reaisRf(exemplo5Anos.ir) }} de IR e {{ reaisRf(exemplo5Anos.custodia) }} de taxa de custódia.
-            A Selic de {{ fmt(SELIC_EXEMPLO, 0) }}% ao ano é {{ fmt(taxa.mensal, 3) }}% ao mês.
+            No exemplo de R$ 1.000 por mês por 5 anos, a alíquota média sobre o rendimento fica em {{ pctRf(exemplo5Anos.aliquotaMediaIr, false, 1) }}.
+            Para comparar com renda fixa de banco, a <NuxtLink to="/calculadora/cdi">calculadora de CDI</NuxtLink> faz a mesma conta com um percentual do CDI.
           </p>
         </div>
-      </CalcBand>
+      </div>
+    </CalcBand>
 
-      <CalcBand secao title="Quanto rende R$ 1.000 por mês no Tesouro Selic e na poupança">
-        <template #dek>
-          <p>Aporte no fim de cada mês, com uma Selic de exemplo de {{ fmt(SELIC_EXEMPLO, 0) }}% ao ano. Para a Selic de hoje, use a calculadora.</p>
-        </template>
-        <div class="selp__corpo">
-          <CalcTableCard
-            matriz
-            :columns="['Prazo', 'Investido', 'Tesouro Selic líquido', 'Poupança']"
-            :rows="linhasRende"
-            :note="`No Tesouro Selic, o IR de cada aporte vai pela idade dele no resgate, e a custódia entra acima de R$ 10.000. A poupança está com ${fmt(POUPANCA_EXEMPLO, 1)}% ao mês e a TR em zero, isenta de IR. Simulação, não promessa de rendimento.`"
-          />
-        </div>
-      </CalcBand>
+    <!-- o NuFaqAccordion emite o único FAQPage da página -->
+    <CalcSplit v-revelar tone="cream" wide>
+      <template #title>Perguntas sobre a Selic</template>
+      <template #left>
+        <CalcPerguntarIa />
+      </template>
+      <NuFaqAccordion :items="faqItems" surface="white" />
+    </CalcSplit>
 
-      <CalcBand secao title="A taxa de custódia do Tesouro Selic">
-        <template #dek>
-          <p>A B3 cobra 0,20% ao ano, mas no Tesouro Selic só sobre o que passar de R$ 10.000 por CPF.</p>
-        </template>
-        <div class="selp__corpo">
-          <CalcTableCard
-            :columns="['Saldo aplicado por 1 ano', 'Custódia no ano']"
-            :rows="linhasCustodia"
-            :note="`Com a Selic de exemplo de ${fmt(SELIC_EXEMPLO, 0)}% ao ano, sobre o saldo de cada mês. A taxa é descontada no resgate.`"
-          />
-        </div>
-      </CalcBand>
+    <CalcFaixaCta
+      titulo="Quer ver os seus investimentos num lugar só?"
+      texto="Com a conta grátis da Aportou, você guarda as suas contas e acompanha a carteira com os seus números de verdade."
+      :primario="{ label: 'Criar conta grátis', gesto: 'geral', comConta: '/assinar?quiz=1&de=selic' }"
+      :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
+    />
 
-      <CalcBand secao title="O imposto de renda no Tesouro Selic">
-        <template #dek>
-          <p>A alíquota cai com o tempo e incide só sobre o rendimento (Lei 11.033/2004). Cada aporte conta o próprio prazo.</p>
-        </template>
-        <div class="selp__corpo">
-          <CalcTableCard
-            :columns="['Prazo da aplicação', 'Alíquota do IR']"
-            :rows="linhasIr"
-            note="Resgate nos primeiros 30 dias também paga IOF sobre o rendimento (Decreto 6.306/2007)."
-          />
-          <div class="selp__prosa selp__prosa--mt">
-            <p>
-              No exemplo de R$ 1.000 por mês por 5 anos, a alíquota média sobre o rendimento fica em {{ pctRf(exemplo5Anos.aliquotaMediaIr, false, 1) }}.
-              Para comparar com renda fixa de banco, a <NuxtLink to="/calculadora/cdi">calculadora de CDI</NuxtLink> faz a mesma conta com um percentual do CDI.
-            </p>
-          </div>
-        </div>
-      </CalcBand>
-
-      <CalcPerguntas :items="faqItems">
-        <template #titulo>Perguntas sobre a Selic</template>
-      </CalcPerguntas>
-
-      <CalcFaixaCta
-        class="cpa-final"
-        titulo="Quer ver os seus investimentos num lugar só?"
-        texto="Com a conta grátis da Aportou, você guarda as suas contas e acompanha a carteira com os seus números de verdade."
-        :primario="{ label: 'Criar conta grátis', gesto: 'geral', comConta: '/assinar?quiz=1&de=selic' }"
-        :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
-      />
-
-      <CalcBand secao class="cpa-fim" title="Continue a leitura">
-        <ul class="nu-grade-cartoes selp__grade">
-          <li><NuCartaoLink to="/calculadora/cdi" titulo="Calculadora de CDI" texto="Quanto rende o seu dinheiro no CDI com aporte todo mês, já com o IR." tag="h3" /></li>
-          <li><NuCartaoLink to="/calculadora/cdb" titulo="Calculadora de CDB, LCI e LCA" texto="O líquido de um valor único, com IR e IOF, e a equivalência entre os títulos." tag="h3" /></li>
-          <li><NuCartaoLink to="/tesouro" titulo="Tesouro Direto" texto="Os títulos públicos e as taxas de hoje, por indexador e vencimento." tag="h3" /></li>
-        </ul>
-      </CalcBand>
-
-      <footer class="cpa-pe">
-        <CalcMetaStrip :updated="lastUpdatedText">
-          <span class="selp__pe">IR: <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033compilado.htm" target="_blank" rel="noopener nofollow">Lei 11.033/2004</a>, art. 1º. IOF: <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener nofollow">Decreto 6.306/2007</a>, anexo. Custódia: <a href="https://www.b3.com.br/pt_br/produtos-e-servicos/tarifas/tarifas-de-tesouro-direto/" target="_blank" rel="noopener nofollow">tarifas do Tesouro Direto na B3</a>.</span>
-          <span class="selp__pe">Selic: SGS do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a> (séries 11 e 1178). Prazo em dias corridos sobre 365. Simulação educativa, não recomendação.</span>
-        </CalcMetaStrip>
-      </footer>
-    </div>
+    <CalcBand v-revelar tone="white" title="Continue a leitura">
+      <div class="selp__links">
+        <NuxtLink to="/calculadora/cdi" class="selp__link">
+          <h3 class="selp__link-titulo">Calculadora de CDI</h3>
+          <p class="selp__link-p">Quanto rende o seu dinheiro no CDI com aporte todo mês, já com o IR.</p>
+        </NuxtLink>
+        <NuxtLink to="/calculadora/cdb" class="selp__link">
+          <h3 class="selp__link-titulo">Calculadora de CDB, LCI e LCA</h3>
+          <p class="selp__link-p">O líquido de um valor único, com IR e IOF, e a equivalência entre os títulos.</p>
+        </NuxtLink>
+        <NuxtLink to="/tesouro" class="selp__link">
+          <h3 class="selp__link-titulo">Tesouro Direto</h3>
+          <p class="selp__link-p">Os títulos públicos e as taxas de hoje, por indexador e vencimento.</p>
+        </NuxtLink>
+      </div>
+      <aside class="selp__fontes">
+        <p class="selp__fontes-titulo">De onde vem a conta</p>
+        <p class="selp__fontes-p">IR: <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033compilado.htm" target="_blank" rel="noopener nofollow">Lei 11.033/2004</a>, art. 1º. IOF: <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener nofollow">Decreto 6.306/2007</a>, anexo. Custódia: <a href="https://www.b3.com.br/pt_br/produtos-e-servicos/tarifas/tarifas-de-tesouro-direto/" target="_blank" rel="noopener nofollow">tarifas do Tesouro Direto na B3</a>.</p>
+        <p class="selp__fontes-p">Selic: SGS do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a> (séries 11 e 1178). Prazo em dias corridos sobre 365. Simulação educativa, não recomendação.</p>
+      </aside>
+    </CalcBand>
   </div>
 </template>
 
 <style scoped>
-.selp__corpo { margin-top: var(--nu-respiro-titulo); }
-.selp__grade { margin-top: var(--nu-respiro-titulo); }
+.selp__corpo { margin-top: clamp(30px, 4vw, 48px); }
 .selp__prosa { max-width: 72ch; }
 .selp__prosa p { margin: 0 0 16px; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); line-height: 1.7; }
 .selp__prosa p:last-child { margin-bottom: 0; }
 .selp__prosa strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
 .selp__prosa a { color: var(--nu-blue-text); font-weight: var(--nu-w-medio); text-decoration: underline; text-underline-offset: 3px; }
 .selp__prosa--mt { margin-top: 18px; }
-.selp__pe { display: block; }
-.selp__pe + .selp__pe { margin-top: 4px; }
+.selp__corpo { max-width: 980px; margin-left: auto; margin-right: auto; }
+/* cartões de link (Continue a leitura), como os das outras calculadoras */
+.selp__links {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 16px; margin: clamp(30px, 4vw, 48px) auto 0; max-width: 980px;
+}
+.selp__link {
+  display: flex; flex-direction: column; gap: 6px; padding: 24px; border-radius: var(--nu-r-panel);
+  background: var(--nu-white); box-shadow: var(--nu-shadow-branco);
+  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
+}
+.selp__link:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
+.selp__link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.selp__link-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
+.selp__link-p { margin: 0; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.6; }
+/* as fontes da conta, no cartão de metodologia das outras calculadoras */
+.selp__fontes { margin: clamp(44px, 6vw, 72px) auto 0; max-width: 980px; padding: clamp(24px, 3vw, 36px); border-radius: var(--nu-r-card-lg); background: var(--nu-white); }
+.selp__fontes-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
+.selp__fontes-p { margin: 10px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.65; }
+.selp__fontes-p a { text-decoration: underline; }
+.selp__fontes-p a:hover { color: var(--nu-blue-text); }
 </style>

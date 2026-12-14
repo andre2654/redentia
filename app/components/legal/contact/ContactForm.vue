@@ -107,8 +107,8 @@ function onSubmit() {
           v-model="state.name"
           type="text"
           name="name"
-          class="nu-campo"
-          :aria-invalid="errors.name ? 'true' : undefined"
+          class="ctf__input"
+          :class="{ 'ctf__input--err': errors.name }"
           placeholder="Seu nome completo"
           autocomplete="name"
         >
@@ -123,8 +123,8 @@ function onSubmit() {
           v-model="state.email"
           type="email"
           name="email"
-          class="nu-campo"
-          :aria-invalid="errors.email ? 'true' : undefined"
+          class="ctf__input"
+          :class="{ 'ctf__input--err': errors.email }"
           placeholder="seu@email.com"
           autocomplete="email"
         >
@@ -140,7 +140,7 @@ function onSubmit() {
           type="tel"
           name="phone"
           inputmode="numeric"
-          class="nu-campo ctf__tabular"
+          class="ctf__input ctf__input--tabular"
           placeholder="(11) 99999-9999"
           autocomplete="tel"
           @input="onPhone"
@@ -150,17 +150,19 @@ function onSubmit() {
       <!-- Assunto -->
       <div class="ctf__field">
         <label class="ctf__label" for="ctf-subject">Assunto *</label>
-        <select
-          id="ctf-subject"
-          v-model="state.subject"
-          name="subject"
-          class="nu-campo nu-campo--select"
-          :class="{ 'ctf__vazio': !state.subject }"
-          :aria-invalid="errors.subject ? 'true' : undefined"
-        >
-          <option value="" disabled>Selecione o assunto</option>
-          <option v-for="o in subjectOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
-        </select>
+        <div class="ctf__select-wrap">
+          <select
+            id="ctf-subject"
+            v-model="state.subject"
+            name="subject"
+            class="ctf__input ctf__select"
+            :class="{ 'ctf__input--err': errors.subject, 'ctf__select--empty': !state.subject }"
+          >
+            <option value="" disabled>Selecione o assunto</option>
+            <option v-for="o in subjectOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
+          </select>
+          <svg class="ctf__chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+        </div>
         <p v-if="errors.subject" class="ctf__err">{{ errors.subject }}</p>
       </div>
 
@@ -172,8 +174,8 @@ function onSubmit() {
           v-model="state.message"
           name="message"
           rows="5"
-          class="nu-campo nu-campo--area"
-          :aria-invalid="errors.message ? 'true' : undefined"
+          class="ctf__input ctf__textarea"
+          :class="{ 'ctf__input--err': errors.message }"
           placeholder="Descreva sua dúvida, sugestão ou como podemos ajudar"
         />
         <p v-if="errors.message" class="ctf__err">{{ errors.message }}</p>
@@ -182,7 +184,7 @@ function onSubmit() {
       <!-- Aceite dos termos -->
       <div class="ctf__field">
         <label class="ctf__check">
-          <input v-model="state.acceptTerms" type="checkbox" name="acceptTerms" class="nu-check">
+          <input v-model="state.acceptTerms" type="checkbox" name="acceptTerms" class="ctf__checkbox">
           <span class="ctf__check-text">
             Ao enviar esta mensagem, você concorda com nossos
             <NuxtLink to="/institucional/terms" class="ctf__link">Termos de Serviço</NuxtLink>
@@ -202,25 +204,55 @@ function onSubmit() {
 </template>
 
 <style scoped>
-/* Segunda passada (08/12/2026): os campos são os da base (.nu-campo,
-   .nu-campo--select, .nu-campo--area, .nu-check; o erro pinta o fio pelo
-   aria-invalid). Aqui só o cartão, o ritmo e o botão de envio, que não quebra
-   feio no celular (o rótulo centrado e equilibrado). Textos iguais. */
+/* O formulário no padrão de campo da Aportou (11/11/2026): cartão creme com a
+   sombra quente, campo branco de 56px com borda de 1,5px e raio 16, rótulo de
+   15px em 700 acima, anel cobalto de 3px no foco, e a pílula da seta no envio.
+   Robustez (11/11/2026): o campo tem os quatro estados (repouso, ponteiro com a
+   borda mais escura, foco com o anel, erro com a mensagem que entra num fade);
+   tudo em token. */
 .ctf {
-  background: var(--nu-white); border-radius: var(--nu-r-cartao-g); box-shadow: var(--nu-cartao-sombra);
-  padding: clamp(20px, 3vw, 32px);
+  background: var(--nu-card); border-radius: var(--nu-r-card); box-shadow: var(--nu-shadow-quente);
+  padding: clamp(24px, 3vw, 40px);
   animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both;
 }
 .ctf__form { display: flex; flex-direction: column; gap: 22px; }
 
 .ctf__field { display: flex; flex-direction: column; gap: 8px; }
-.ctf__label { color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); }
-.ctf__tabular { font-variant-numeric: tabular-nums; }
-.ctf__vazio { color: var(--nu-placeholder); }
+.ctf__label { color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); }
+
+.ctf__input {
+  width: 100%; min-height: 56px; background: var(--nu-white);
+  border: 1.5px solid var(--nu-borda-campo); border-radius: var(--nu-r-input);
+  outline: none; padding: 14px 16px; color: var(--nu-ink);
+  font-family: var(--nu-font); font-size: 17px; font-weight: var(--nu-w-texto); line-height: 1.4;
+  transition: border-color var(--nu-dur-media) var(--nu-ease-cor);
+}
+.ctf__input:hover:not(:focus) { border-color: var(--nu-borda-campo-hover); }
+.ctf__input::placeholder { color: var(--nu-placeholder); font-weight: var(--nu-w-texto); }
+.ctf__input:focus, .ctf__input:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 1px; border-color: var(--nu-blue); }
+.ctf__input--tabular { font-variant-numeric: tabular-nums; }
+.ctf__input--err { border-color: var(--nu-red); }
+.ctf__input--err:focus, .ctf__input--err:focus-visible { outline-color: var(--nu-red); border-color: var(--nu-red); }
+
+.ctf__textarea { resize: vertical; min-height: 140px; }
+
+.ctf__select-wrap { position: relative; }
+.ctf__select {
+  appearance: none; -webkit-appearance: none; -moz-appearance: none;
+  padding-right: 48px; cursor: pointer;
+}
+.ctf__select--empty { color: var(--nu-placeholder); }
+.ctf__chev {
+  position: absolute; right: 17px; top: 50%; transform: translateY(-50%);
+  color: var(--nu-ink); pointer-events: none;
+}
 
 .ctf__check { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; cursor: pointer; }
-.ctf__check .nu-check { flex: none; margin-top: 1px; }
-.ctf__check-text { color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.5; }
+.ctf__checkbox {
+  appearance: auto; width: 22px; height: 22px; margin-top: 1px; flex-shrink: 0;
+  accent-color: var(--nu-blue); cursor: pointer;
+}
+.ctf__check-text { color: var(--nu-gray-3); font-size: 15.5px; font-weight: var(--nu-w-texto); line-height: 1.5; }
 .ctf__link {
   color: var(--nu-blue-text); font-weight: var(--nu-w-medio); text-decoration: underline;
   text-underline-offset: 3px; text-decoration-thickness: 1.5px; text-decoration-color: var(--nu-blue-soft);
@@ -228,14 +260,12 @@ function onSubmit() {
 }
 .ctf__link:hover { color: var(--nu-blue-hover); text-decoration-color: currentColor; }
 
-/* o rótulo longo: centrado e equilibrado em duas linhas no celular, com altura que acompanha */
-.ctf__submit { margin-top: 4px; }
-.ctf__submit.nu-botao { height: auto; min-height: 48px; padding-block: 12px; white-space: normal; text-align: center; text-wrap: balance; line-height: 1.3; }
+.ctf__submit { margin-top: 4px; white-space: normal; text-align: left; }
 
 .ctf__err { margin: 0; color: var(--nu-red-text); font-size: 13.5px; font-weight: var(--nu-w-medio); animation: nu-fade var(--nu-dur-media) var(--nu-ease-saida) both; }
 
 .ctf__done { text-align: center; padding: 8px 0; animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; }
-.ctf__done-title { color: var(--nu-ink); font-size: var(--nu-fs-bloco); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; line-height: 1.3; }
+.ctf__done-title { color: var(--nu-ink); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.15; }
 .ctf__done-sub { margin-top: 8px; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); }
 @media (prefers-reduced-motion: reduce) { .ctf, .ctf__done, .ctf__err { animation: none; } }
 </style>

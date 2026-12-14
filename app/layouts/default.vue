@@ -1,59 +1,34 @@
 <script setup lang="ts">
-// A MOLDURA NOVA (07/12/2026, o dono aprovou o redesenho do site inteiro no
-// canvas e mandou levar a tudo: "faça pra tudo já"). Uma moldura só para o site
-// todo ("A regra do formato"): no computador, a lateral creme com a marca, a
-// busca, o menu curto e o resumo de quem vê (MolduraLateral); no celular, o topo
-// fino e a barra de baixo com Início, Carteira, Explorar e WhatsApp. Saíram o
-// header com os menus Ferramentas e Informações (NuHeader), a régua do mercado
-// (NuMarketTicker) e a barra de pergunta flutuante (ChatBarra). A conversa: no
-// Início e na Carteira, a caixa encaixada no azul (NuConversa); no resto, o
-// lançador no canto inferior direito (ChatCanto, 08/12/2026), que cresce até o
-// painel. Contrato: docs/aportou/moldura-nova.md.
-//
-// O que a página pode declarar (definePageMeta):
-//   azul: true            a página abre com o NuAzul: no celular o topo fino vai
-//                         por cima dele, em branco (o azul sobe até o alto)
-//   rodape: 'enxuto'      só a linha legal (telas logadas e noindex); false: sem
-//                         rodapé (a conversa em tela cheia). Sem declarar, vale a
-//                         rota (utils/rodape.ts: rodapeDaPagina)
-// Lido da rota (route.meta), que existe antes do layout desenhar: o HTML do
-// servidor e a hidratação saem iguais. O que a página oferece à conversa (o
-// contexto, as perguntas prontas) ela registra no cliente: useChatDaPagina.
-//
-// Faixa contextual (PR-R6): as páginas que declaram seções (useSectionRail)
-// continuam com o rail de seções, agora no alto da coluna de conteúdo.
-import { rodapeDaPagina } from '~/utils/rodape'
-
+// Faixa contextual (PR-R6): páginas que declaram seções (useSectionRail) trocam
+// o ticker "Mercado agora" por um rail de seções; todo o resto mantém o ticker,
+// automático. Ver useSectionRail.ts p/ a nota de SSR (rail entra na hidratação).
 const railSections = useState<RailState | null>('nu:section-rail', () => null)
+// 24/11 (o dono: "tirar esse carrossel ali e passar para dentro do scroll"): o Início logado e a /carteira nova
+// dispensam a faixa presa embaixo do topo e mostram o mesmo conteúdo dentro da página. A decisão é DAQUI, pela rota e
+// pela sessão: o layout é desenhado antes da página, e um aviso vindo dela chegava tarde (a faixa saía no HTML do
+// servidor e sumia na hidratação). Na /carteira antiga a faixa das seções (railSections) continua valendo.
 const route = useRoute()
-const sobreAzul = computed(() => route.meta.azul === true)
-const rodape = computed(() => rodapeDaPagina(route.path, route.meta.rodape))
+const { isAuthenticated } = useAuthState()
+const semFaixa = computed(() => route.path === '/carteira' || (route.path === '/' && isAuthenticated.value))
 </script>
 
 <template>
-  <div class="nu-shell nmo" :class="{ 'nmo--azul': sobreAzul }">
-    <MolduraLateral />
-    <div class="nmo__coluna">
-      <!-- o topo fino do celular; nas páginas com azul ele vai por cima do azul, logo acima do <main> -->
-      <MolduraTopoCel v-if="!sobreAzul" />
-      <!-- Aviso de cookies no fluxo, no alto da coluna: não cobre a marca nem a lateral. -->
-      <ConsentBanner />
-      <NuSectionRail v-if="railSections" />
-      <!-- A faixa do recado do André (26/10/2026, pedido do dono): abre a
-           janela NuRecado e some sozinha na data do recado. -->
-      <NuRecadoFaixa />
-      <div class="nmo__palco">
-        <MolduraTopoCel v-if="sobreAzul" sobre-azul />
-        <main>
-          <slot />
-        </main>
-      </div>
-      <!-- O rodapé fica dentro da coluna: ele carrega os links que o Google
-           segue (calculadoras, recursos, empresa). Sem o convite da newsletter
-           antes dele (02/11/2026, dono: "já tem no footer"). -->
-      <NuFooter v-if="rodape" :variante="rodape" />
-    </div>
-    <MolduraBarraCel />
+  <div class="nu-shell">
+    <NuHeader />
+    <!-- Aviso de cookies no fluxo, abaixo do header: não cobre a marca
+         nem o hero do ativo. -->
+    <ConsentBanner />
+    <NuSectionRail v-if="railSections" />
+    <NuMarketTicker v-else-if="!semFaixa" />
+    <!-- A faixa do recado do André (26/10/2026, pedido do dono): abre a
+         janela NuRecado e some sozinha na data do recado. -->
+    <NuRecadoFaixa />
+    <main>
+      <slot />
+    </main>
+    <!-- Sem o convite da newsletter antes do rodapé (02/11/2026, dono: "remova
+         isso, porque já tem no footer"): a assinatura semanal fica no rodapé. -->
+    <NuFooter />
     <!-- Sem modal de anúncio: o NuMcpPromo (o pop-up que abria 5 s depois de
          entrar) saiu de vez em 15/10/2026, a pedido do dono. Não remonte
          anúncio por cima da página sem decisão dele. -->
@@ -74,17 +49,13 @@ const rodape = computed(() => rodapeDaPagina(route.path, route.meta.rodape))
          nasceu e depois do recado; ?converse=1 abre sempre. As travas estão em
          utils/converse.ts e utils/convites.ts. -->
     <NuConverse />
-    <!-- O chat em painel (02/11/2026): o painel à direita e o cursor mágico que
-         mostra pedaços da página à Aportou. A pergunta nasce na NuConversa do
-         Início e da Carteira ou no lançador do canto (ChatCanto); o painel fica
-         solto por cima da página, que não encolhe (X1ChatPainel). -->
+    <!-- O chat em painel (02/11/2026, pedido do dono): a barra de pergunta no pé
+       de toda página, o painel à direita e o cursor mágico que mostra pedaços
+       da página à Redentia. Os três são position: fixed (o clip do shell não
+       os prende); o shell encolhe ao lado do painel (ChatPainel). -->
+    <ChatBarra />
     <ChatPainel />
     <ChatSeletor />
-    <!-- O lançador da conversa no canto (08/12/2026, pedido do dono): fora do
-         Início e da Carteira a conversa mora aqui e cresce até o painel. Só no
-         cliente: nada dele vai ao HTML cacheado (utils/moldura.ts,
-         temLancadorDaConversa). -->
-    <ClientOnly><ChatCanto /></ClientOnly>
     <!-- A janelinha de espiar ativo (03/11/2026, pedido do dono): o clique num
          link para /asset/X abre um cartão no canto em vez da página
          (plugins/espiar-ativo.client.ts); maximizar leva à página. -->
@@ -97,21 +68,7 @@ const rodape = computed(() => rodapeDaPagina(route.path, route.meta.rodape))
 
 <style scoped>
 /* overflow-x: CLIP (não hidden) — hidden transforma o shell em scroll
-   container e mata o position:sticky da lateral; clip corta igual sem isso. */
-.nu-shell { min-height: 100vh; background: var(--nu-page); overflow-x: clip; display: flex; align-items: stretch; }
-.nmo__coluna {
-  /* a coluna de conteúdo: 1080 no máximo, 48px de respiro dos lados no computador
-     (o quadro), 20 no celular. --nu-coluna é a margem que as seções antigas já usam. */
-  --nu-coluna: max(clamp(20px, 4vw, 48px), calc((100% - 1080px) / 2));
-  position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column;
-}
-/* o palco segura o topo fino que vai por cima do azul (position: absolute) */
-.nmo__palco { position: relative; flex: 1; display: flex; flex-direction: column; }
+   container e mata o position:sticky do ticker; clip corta igual sem isso. */
+.nu-shell { min-height: 100vh; background: var(--nu-page); overflow-x: clip; display: flex; flex-direction: column; }
 main { flex: 1; }
-@media (max-width: 1023px) {
-  /* a barra de baixo é fixa: a coluna desconta a altura dela, e o fim da página não fica embaixo */
-  .nmo__coluna { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
-  /* o topo fino vai por cima do azul: o NuAzul reserva o espaço dele */
-  .nmo--azul .nmo__coluna { --nmo-sobre-azul: 56px; }
-}
 </style>

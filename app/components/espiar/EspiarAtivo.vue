@@ -11,14 +11,9 @@
 // Diálogo NÃO modal: a página atrás continua viva (rolar, clicar em outro
 // ativo troca o conteúdo). Esc fecha e o foco volta ao link de origem.
 //
-// O lançador da conversa (ChatCanto, 08/12/2026) mora no mesmo canto: quando a
-// janelinha abre ele vira a bolinha logo acima dela, e o "Perguntar sobre X"
-// transforma o cartão no painel (a forma cresce do retângulo dele; o cartão
-// some por cima, com o ativo anexado).
-//
-// Com o painel do chat já aberto, clicar num ativo: a janelinha anda para a
-// esquerda dele e os dois ficam lado a lado no canto (a pessoa lê os números
-// enquanto escreve), entrando do canto como sempre. Sem espaço para os
+// Com o painel do chat: a janelinha anda para a esquerda dele e os dois ficam
+// lado a lado no canto (o "Perguntar sobre X" abre o painel com o ativo
+// anexado, e a pessoa lê os números enquanto escreve). Sem espaço para os
 // dois (abaixo de ~860px), a janelinha dá lugar ao painel: o ativo já foi
 // junto como anexo. No computador, a barra do chat vem para baixo do cartão,
 // na largura dele, e pergunta sobre o ativo (dono, 12/11/2026: "deixar o input
@@ -119,9 +114,7 @@ function posicionar() {
   direita.value = d
   // no computador a barra do chat vem para baixo do cartão (a ChatBarra segue o aoLado)
   const visivel = barraVisivel(route.path, painel.aberto.value)
-  // A barra flutuante (ChatBarra) saiu com a moldura nova: nada vem para baixo do cartão, e o
-  // "Perguntar" fica sempre no próprio cartão.
-  espiar.aoLado.value = false
+  espiar.aoLado.value = barraAoLado({ vw, celular: false, barraVisivel: visivel })
   espiar.geometria.value = espiar.aoLado.value ? { direita: d, largura } : null
   if (espiar.aoLado.value) { pe.value = PE_BARRA + ALTURA_BARRA_AO_LADO + VAO_BARRA_CARTAO; return }
   // sem ela ao lado: se a barra cruza com o cartão na horizontal, o cartão sobe acima dela
@@ -162,22 +155,9 @@ function onKey(e: KeyboardEvent) {
   espiar.fechar()
 }
 
-/* ——— as ações ———
-   "Perguntar sobre X" (08/12/2026): o cartão vira o painel. O retângulo dele é a
-   origem da forma que cresce até o painel (ChatCanto); o cartão some num fade
-   curto por cima dela, sem o caminho de sair, e o ativo vai anexado. */
-const recolhendo = ref(false)
+/* ——— as ações ——— */
 function perguntar() {
-  const ctx = contexto.value
-  if (!ctx) return
-  const el = cartao.value
-  if (el && !calmo()) {
-    const r = el.getBoundingClientRect()
-    painel.origem.value = { x: r.left, y: r.top, w: r.width, h: r.height, raio: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 28 }
-    recolhendo.value = true
-    espiar.fechar(false)
-  }
-  painel.abrir(undefined, [ctx])
+  if (contexto.value) painel.abrir(undefined, [contexto.value])
 }
 function carteira() {
   if (isAuthenticated.value) { void navigateTo('/carteira'); return }
@@ -342,7 +322,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Transition :name="recolhendo ? 'esp-recolhe' : 'esp'" @after-leave="recolhendo = false">
+  <Transition name="esp">
     <section
       v-if="aberto"
       ref="cartao"
@@ -447,18 +427,18 @@ onBeforeUnmount(() => {
             </div>
           </dl>
 
-          <div v-if="vm.porQue" class="nu-painel esp__porque">
+          <div v-if="vm.porQue" class="esp__porque">
             <p class="esp__rotulo">{{ vm.porQue.titulo }}</p>
             <p class="esp__porque-texto">{{ vm.porQue.texto }}</p>
             <p class="esp__fonte"><MarcaCorte :largura="14" />Leitura da Aportou<template v-if="vm.porQue.fonte"> · {{ vm.porQue.fonte }}</template></p>
           </div>
 
           <div class="esp__botoes">
-            <SeguirAtivo :ticker="vm.ticker" :path="`/asset/${vm.ticker}`" tamanho="p" />
+            <SeguirAtivo :ticker="vm.ticker" :path="`/asset/${vm.ticker}`" />
             <NuLinkSeta tom="tinta" @click="carteira">Adicionar à carteira</NuLinkSeta>
           </div>
           <!-- com a barra do chat embaixo do cartão, ela é a pergunta: o botão sai -->
-          <NuBotaoSeta v-if="!espiar.aoLado.value || celular" class="esp__perguntar" variante="contorno" tamanho="m" largo @click="perguntar">Perguntar sobre {{ vm.ticker }}</NuBotaoSeta>
+          <NuBotaoSeta v-if="!espiar.aoLado.value || celular" class="esp__perguntar" variante="carvao" tamanho="m" largo @click="perguntar">Perguntar sobre {{ vm.ticker }}</NuBotaoSeta>
         </div>
       </Transition>
     </section>
@@ -475,25 +455,19 @@ onBeforeUnmount(() => {
   position: fixed; z-index: 48; right: 16px; bottom: 20px;
   width: min(384px, calc(100vw - 32px)); max-height: calc(100dvh - 32px);
   display: flex; flex-direction: column; overflow: hidden;
-  background: var(--nu-white); color: var(--nu-ink); border-radius: var(--nu-r-cartao-g);
-  box-shadow: var(--nu-cartao-sombra-folha);
+  background: var(--nu-white); color: var(--nu-ink); border-radius: var(--nu-r-card);
+  box-shadow: var(--nu-shadow-float);
   /* com o painel do chat abrindo, a janelinha muda de lugar: a curva de troca */
   transition: right var(--nu-dur-lenta) var(--nu-ease-troca), bottom var(--nu-dur-lenta) var(--nu-ease-troca);
   outline: none;
 }
-.esp:focus-visible { box-shadow: var(--nu-cartao-sombra-folha), 0 0 0 3px var(--nu-blue-30); }
+.esp:focus-visible { box-shadow: var(--nu-shadow-float), 0 0 0 3px var(--nu-blue-30); }
 
-/* chegar: cresce do canto inferior direito (a família do lançador da conversa,
-   ChatCanto: o mesmo tempo e a mesma curva com que a pílula sobe para dar o
-   lugar); sair: volta para o canto, rápido */
-.esp { transform-origin: 100% 100%; }
-.esp-enter-active { transition: opacity 200ms var(--nu-ease-cor), transform 360ms var(--entra); }
+/* chegar: sobe 16px com fade (o que chega); sair: o inverso, rápido */
+.esp-enter-active { transition: opacity var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-lenta) var(--entra); }
 .esp-leave-active { transition: opacity var(--nu-dur-rapida) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-cor); }
-.esp-enter-from { opacity: 0; transform: translateY(10px) scale(.94); }
-.esp-leave-to { opacity: 0; transform: translateY(6px) scale(.97); }
-/* virando o painel ("Perguntar sobre X"): só o fade, por cima da forma que cresce */
-.esp-recolhe-leave-active { transition: opacity 140ms var(--nu-ease-cor); }
-.esp-recolhe-leave-to { opacity: 0; }
+.esp-enter-from { opacity: 0; transform: translateY(16px) scale(.98); }
+.esp-leave-to { opacity: 0; transform: translateY(8px); }
 
 /* a troca entre esqueleto, erro e dado: um fade curto, sem pulo */
 .esp-troca-enter-active, .esp-troca-leave-active { transition: opacity var(--nu-dur-media) var(--nu-ease-cor); }
@@ -519,14 +493,14 @@ onBeforeUnmount(() => {
 }
 /* o alvo de toque tem 44px; o círculo, 36 */
 .esp__icone::after { content: ''; position: absolute; inset: -4px; }
-.esp__icone:hover { background: var(--nu-row-hover); color: var(--nu-ink); }
+.esp__icone:hover { background: var(--nu-cream-2); color: var(--nu-ink); }
 .esp__icone:active { transform: scale(.92); }
 .esp__icone:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 1px; }
 
 /* ——— corpo ——— */
 .esp__corpo { padding: 16px 20px 20px; overflow-y: auto; overscroll-behavior: contain; }
 .esp__preco-linha { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 0; }
-.esp__preco { font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-titulo); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.esp__preco { font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .esp__tri--baixo { transform: rotate(180deg); }
 .esp__quando { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
 
@@ -549,14 +523,14 @@ onBeforeUnmount(() => {
 
 .esp__nums {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px;
-  margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid var(--nu-cartao-fio);
+  margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid var(--nu-line-2);
 }
 .esp__num { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.esp__num dt { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.3; }
+.esp__num dt { color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-texto); line-height: 1.3; }
 .esp__num dd { margin: 0; font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-texto); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.esp__porque { margin-top: 16px; padding: 12px 16px; }
-.esp__rotulo { margin: 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio); }
+.esp__porque { margin-top: 16px; padding: 12px 16px; border-radius: var(--nu-r-tile); background: var(--nu-page); }
+.esp__rotulo { margin: 0; color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
 .esp__porque-texto { margin: 8px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5; font-variant-numeric: tabular-nums; }
 .esp__fonte { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-texto); }
 .esp__sk-texto { margin-top: 16px; }
@@ -565,18 +539,27 @@ onBeforeUnmount(() => {
 
 /* ——— botões: o Seguir (estado), o link com seta e a pílula cheia; mola só no toque ——— */
 .esp__botoes { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; font-size: var(--nu-fs-sm); }
-/* o Seguir é o NuFollowButton da base, carvão no tamanho p (40px) deste cartão */
+/* o Seguir é a mesma pílula de contorno da base (NuFollowButton), na altura deste cartão */
+.esp__botoes :deep(.nfb) {
+  height: 40px; min-height: 40px; padding: 0 16px; gap: 8px; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio);
+  background: var(--nu-white); color: var(--nu-ink); box-shadow: inset 0 0 0 1.5px var(--nu-ink);
+  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--mola);
+}
+.esp__botoes :deep(.nfb:hover) { background: var(--nu-row-hover); transform: translateY(-1px); }
+.esp__botoes :deep(.nfb:active) { transform: scale(.96); transition-duration: var(--nu-dur-rapida); }
+.esp__botoes :deep(.nfb--on), .esp__botoes :deep(.nfb--on:hover) { background: var(--nu-blue-bg); color: var(--nu-blue-text); box-shadow: none; }
 .esp__botoes :deep(.sga__msg--on) { font-size: var(--nu-fs-dense); }
 .esp__perguntar { margin-top: 12px; }
 /* a barra do chat embaixo: o cartão cabe acima dela */
 .esp--com-barra { max-height: calc(100dvh - 32px - 74px); }
+.esp__botoes :deep(.nfb:focus-visible) { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 .esp__sk-perguntar { margin-top: 12px; }
 
 /* ——— celular: a folha que sobe do pé ——— */
 @media (max-width: 640px) {
   .esp {
     left: 0; right: 0 !important; bottom: 0 !important; width: 100%; max-height: 84dvh;
-    border-radius: var(--nu-r-cartao-g) var(--nu-r-cartao-g) 0 0; padding-bottom: env(safe-area-inset-bottom);
+    border-radius: var(--nu-r-card-lg) var(--nu-r-card-lg) 0 0; padding-bottom: env(safe-area-inset-bottom);
     transition: transform var(--nu-dur-lenta) var(--mola);
   }
   .esp--arrastando { transition: none; }
@@ -585,18 +568,15 @@ onBeforeUnmount(() => {
     display: block; position: absolute; top: 8px; left: 50%; width: 36px; height: 5px; margin-left: -18px;
     border-radius: var(--nu-r-pill); background: var(--nu-line);
   }
-  .esp { transform-origin: 50% 100%; }
   .esp-enter-from, .esp-leave-to { opacity: 1; transform: translateY(100%); }
   .esp-enter-active { transition: transform var(--nu-dur-lenta) var(--entra); }
   .esp-leave-active { transition: transform var(--nu-dur-media) var(--nu-ease-cor); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .esp, .esp-troca-enter-active, .esp-troca-leave-active,
-  .esp__icone { transition: none; }
-  /* sem movimento: a troca seca, com um fade curto */
-  .esp-enter-active, .esp-leave-active { transition: opacity 150ms linear; }
-  .esp-enter-from, .esp-leave-to { transform: none; opacity: 0; }
+  .esp, .esp-enter-active, .esp-leave-active, .esp-troca-enter-active, .esp-troca-leave-active,
+  .esp__icone, .esp__botoes :deep(.nfb) { transition: none; }
+  .esp-enter-from, .esp-leave-to { transform: none; }
 }
 </style>
 

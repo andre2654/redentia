@@ -32,8 +32,6 @@ const props = defineProps<{
   eyebrow?: string
   bg?: 'white' | 'cream'
   sectionId?: string
-  /** a trilha visível no alto do azul (site novo, 07/12/2026) */
-  trilha: { name: string; path: string }[]
 }>()
 
 // defaults exatos do Retirement.vue antigo
@@ -284,42 +282,10 @@ const rateTxt = computed(() => pct(returnRate.value) + ' a.a.')
 const withdrawalTxt = computed(() => pct(withdrawalRate.value) + ' a.a.')
 const inflationTxt = computed(() => pct(inflation.value) + ' a.a.')
 const inssTxt = computed(() => brl(inss.value) + '/mês')
-
-// ——— site novo (07/12/2026): o número vai grande no topo azul (CalcPaginaAzul) ———
-const numeroDoAzul = computed(() => (results.value
-  ? {
-      legenda: `Aos ${retirementAge.value} anos, você terá`,
-      valor: formatCurrency(results.value.projectedWealth),
-      selo: selo.value,
-      tom: (results.value.viable ? 'ok' : 'falta') as 'ok' | 'falta',
-      explica: explicacao.value,
-    }
-  : null))
-const perguntaDoAzul = computed(() => (results.value
-  ? `Como chegar a ${brl(monthlyIncome.value)} por mês aos ${retirementAge.value} anos?`
-  : 'Com que idade dá para me aposentar?'))
-const contextoDoAzul = computed(() => contextoDaConta(
-  `aposentadoria-${currentAge.value}-${retirementAge.value}-${monthlyIncome.value}-${monthlyContribution.value}`,
-  'Aposentadoria',
-  CAMINHO,
-  [
-    `Calculadora de aposentadoria da Aportou: ${simLabel.value}.`,
-    results.value ? `Patrimônio projetado ${formatCurrency(results.value.projectedWealth)}. ${selo.value}. ${explicacao.value}` : '',
-  ],
-))
-const sugestoesDoAzul = [
-  { texto: 'O que é a regra dos 4%?' },
-  { texto: 'Quanto o INSS entra nessa conta?' },
-]
 </script>
 
 <template>
-  <CalcPaginaAzul :section-id="sectionId ?? 'aposentadoria'"
-    :trilha="trilha" :numero="numeroDoAzul"
-    :pergunta="perguntaDoAzul" :contexto="contextoDoAzul" :sugestoes="sugestoesDoAzul"
-  >
-    <template #h1><slot name="h1" /></template>
-    <template v-if="$slots.apoio" #apoio><slot name="apoio" /></template>
+  <CalcConta :section-id="sectionId ?? 'aposentadoria'" :bg="bg">
     <template #title><slot name="title">Calculadora de aposentadoria</slot></template>
     <template #topo>
       <CalcSimSaves variant="history" calculator="aposentadoria" :format-value="brl" @apply="aplicar" />
@@ -342,8 +308,16 @@ const sugestoesDoAzul = [
       </CalcFrase>
     </template>
 
-    <template #numero-vazio>
-      <p class="crs__invalido crs__invalido--azul">A idade de se aposentar precisa ser maior que a sua idade hoje.</p>
+    <template #resultado>
+      <CalcNumero
+        v-if="results"
+        :legenda="`Aos ${retirementAge} anos, você terá`"
+        :valor="formatCurrency(results.projectedWealth)"
+        :selo="selo"
+        :tom="results.viable ? 'ok' : 'falta'"
+        :explica="explicacao"
+      />
+      <p v-else class="crs__invalido">A idade de se aposentar precisa ser maior que a sua idade hoje.</p>
     </template>
 
     <template #acoes>
@@ -394,11 +368,10 @@ const sugestoesDoAzul = [
     <template #depois>
       <CalcEse :itens="ese" aviso="É uma projeção, não uma promessa. Revise a conta todo ano e ajuste quando a vida mudar." />
     </template>
-  </CalcPaginaAzul>
+  </CalcConta>
 </template>
 
 <style scoped>
 .crs__invalido { margin: 0; color: var(--nu-red-text); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
 .crs__dica { margin: 10px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.5; }
-.crs__invalido--azul { color: var(--nu-white); font-size: 22px; }
 </style>

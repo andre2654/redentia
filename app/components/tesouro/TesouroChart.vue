@@ -14,8 +14,6 @@ const props = defineProps<{
   pillLabel: string
   /** 'R$ 3.378,43' | '8,37% a.a.' — valor da pill no eixo ativo */
   currentLabel: string
-  /** sobre o cartão branco (repasse da identidade, 07/12/2026): grade, rótulos e ponto no tom claro */
-  claro?: boolean
 }>()
 
 const H = 320
@@ -123,7 +121,7 @@ const hov = computed(() => {
 </script>
 
 <template>
-  <div class="tch" :class="{ 'tch--claro': claro }" @mousemove="onMove" @mouseleave="onLeave">
+  <div class="tch" @mousemove="onMove" @mouseleave="onLeave">
     <template v-for="g in grid" :key="g.lbl">
       <div class="tch__gridline" :style="{ top: g.top }" />
       <div class="tch__gridlbl" :style="{ top: g.top }">{{ g.lbl }}</div>
@@ -185,24 +183,17 @@ const hov = computed(() => {
 }
 .tch__endpill {
   position: absolute; right: 16px; transform: translateY(calc(-100% - 14px));
-  background: var(--nu-creme); border-radius: var(--nu-r-cartao-p); padding: 9px 15px;
+  background: var(--nu-creme); border-radius: var(--nu-r-chip); padding: 9px 15px;
   white-space: nowrap; box-shadow: var(--nu-shadow-chart-pill);
 }
 .tch__endpill-label {
-  display: block; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-medio);
+  display: block; color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio);
+  letter-spacing: .12em; text-transform: uppercase;
 }
 .tch__endpill-val {
   display: block; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte);
   font-variant-numeric: tabular-nums; margin-top: 2px;
 }
-/* sobre o cartão branco: o fio de dentro do cartão, rótulos cinza, o ponto com anel branco */
-.tch--claro .tch__glow { stroke: var(--nu-blue-soft); }
-.tch--claro .tch__gridline { background: var(--nu-cartao-fio); }
-.tch--claro .tch__gridlbl { color: var(--nu-gray); }
-.tch--claro .tch__enddot { background: var(--nu-blue); border-color: var(--nu-white); box-shadow: 0 0 0 6px var(--nu-blue-soft); }
-.tch--claro .tch__endpill { background: var(--nu-white); box-shadow: var(--nu-cartao-sombra); }
-.tch--claro .tch__endpill-label { letter-spacing: 0; text-transform: none; }
-.tch--claro .tch__cross { background: var(--nu-painel-fio); }
 .tch__cross {
   position: absolute; top: 0; bottom: 0; width: 1px;
   background: var(--nu-cream-text-30); pointer-events: none; z-index: 2;

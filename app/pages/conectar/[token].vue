@@ -12,6 +12,10 @@
 //
 // O /dev/conectar monta esta página com um estado de exemplo (`provide('conectar:exemplo')`), sem
 // backend e sem widget. Fora de cache e sem Referer (nuxt.config, '/conectar/**').
+//
+// Visual (13/12/2026, a volta ao site de 07/12): a casca do /login de então (LoginMinimo: o creme, a
+// marca do topo, a coluna no meio e o pé de legenda), com a tela num cartão branco de raio 24 e a sombra
+// de cartão de sempre. Os textos, os estados e a lógica são os do #234.
 import { INSTITUICOES, iniciaisDe, type Instituicao } from '~/content/instituicoes'
 import { WHATSAPP_DA_APORTOU } from '~/utils/converse'
 import { textoDoLink, textoDoSucesso, voltarAoWhatsapp, type EstadoDeDev } from '~/utils/conexaoPorLink'
@@ -67,7 +71,7 @@ useHead({ titleTemplate: null, meta: [{ name: 'referrer', content: 'no-referrer'
 <template>
   <div class="cpl">
     <header class="cpl__topo">
-      <MarcaAportou :altura="28" rotulo="Aportou" />
+      <NuTopoMarca :tamanho="36" />
     </header>
 
     <main class="cpl__miolo">
@@ -153,25 +157,25 @@ useHead({ titleTemplate: null, meta: [{ name: 'referrer', content: 'no-referrer'
             <p class="cpl__frase">{{ frase }}</p>
           </div>
           <div class="cpl__acao">
-            <NuBotaoSeta largo sem-seta @click="tentarDeNovo">Tentar de novo</NuBotaoSeta>
-            <a :href="whatsapp" class="nu-link-sublinhado cpl__link">Voltar ao WhatsApp</a>
+            <NuBotaoSeta largo @click="tentarDeNovo">Tentar de novo</NuBotaoSeta>
+            <a :href="whatsapp" class="cpl__link">Voltar ao WhatsApp</a>
           </div>
         </section>
       </Transition>
-      <p class="nu-sr-only" aria-live="polite">{{ anuncio }}</p>
+      <p class="cpl__sr" aria-live="polite">{{ anuncio }}</p>
     </main>
 
-    <NuPeMeta quieto class="cpl__pe">
+    <p class="cpl__pe">
       <span class="cpl__seguro">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></svg>
         Open Finance, regulado pelo Banco Central. A sua senha fica no banco.
       </span>
-    </NuPeMeta>
+    </p>
   </div>
 </template>
 
 <style scoped>
-/* A casca do /login, sem o painel: o creme, a marca no alto, uma coluna de 400 no meio e o pé quieto. No
+/* A casca do /login, sem o painel: o creme, a marca no alto, uma coluna de 480 no meio e o pé de legenda. No
    computador a coluna mora num cartão branco; no celular (de onde a pessoa vem, no navegador do
    WhatsApp) o cartão se desfaz e a coluna fica sobre o creme. */
 .cpl {
@@ -180,27 +184,33 @@ useHead({ titleTemplate: null, meta: [{ name: 'referrer', content: 'no-referrer'
   background: var(--nu-page); color: var(--nu-ink); font-size: 16px; line-height: 1.5;
 }
 .cpl__topo { width: 100%; max-width: 480px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.cpl__topo :deep(.ntm) { padding-left: 0; margin-left: 0; }
 .cpl__miolo { width: 100%; max-width: 480px; margin: auto 0; padding: 32px 0; }
 
 .cpl__tela {
   box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 28px; text-align: center;
-  padding: 44px 40px 26px; border-radius: var(--nu-r-cartao-g); background: var(--nu-white); box-shadow: var(--nu-cartao-sombra);
+  padding: 44px 40px 26px; border-radius: 24px; background: var(--nu-white); box-shadow: var(--nu-shadow-card);
 }
 .cpl__textos { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.cpl__titulo { margin: 0; font-size: 36px; font-weight: var(--nu-w-display); line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
-.cpl__frase { margin: 0; max-width: 36ch; color: var(--nu-gray-3); font-size: 17px; font-weight: var(--nu-w-texto); line-height: 1.5; text-wrap: pretty; }
+.cpl__titulo { margin: 0; font-size: 36px; font-weight: var(--nu-w-display); line-height: 1.05; letter-spacing: var(--nu-ls-display); text-wrap: balance; }
+.cpl__frase { margin: 0; max-width: 36ch; color: var(--nu-gray-3); font-size: 17px; font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.5; text-wrap: pretty; }
 .cpl__acao { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .cpl__acao :deep(.nbs) { width: 100%; }
 
 /* a linha de baixo do botão: ocupa o lugar sempre (nada pula quando o botão começa a esperar) */
 .cpl__espera { margin: 0; min-height: 20px; color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); line-height: 1.45; opacity: 0; transition: opacity var(--nu-dur-media) var(--nu-ease-saida); }
 .cpl__espera--on { opacity: 1; }
-.cpl__link { display: inline-flex; align-items: center; min-height: 44px; }
+.cpl__link {
+  display: inline-flex; align-items: center; min-height: 44px; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+}
+.cpl__link:hover { color: var(--nu-blue-text); }
+.cpl__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* o banco: 64px, redondo, com o fio de sempre */
 .cpl__marca-banco {
   display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; flex: none;
-  background: var(--nu-white); box-shadow: 0 0 0 1px var(--nu-cartao-fio), var(--nu-cartao-sombra);
+  background: var(--nu-white); box-shadow: 0 0 0 1px var(--nu-line-2), var(--nu-shadow-card);
 }
 .cpl__marca-banco :deep(.cil) { border: 0; border-radius: 50% !important; }
 .cpl__logo-img { width: 100%; height: 100%; object-fit: cover; }
@@ -208,15 +218,14 @@ useHead({ titleTemplate: null, meta: [{ name: 'referrer', content: 'no-referrer'
 .cpl__icone { width: 28px; height: 28px; color: var(--nu-blue); }
 
 /* o selo dos outros estados: o círculo creme com o traço; o sucesso em verde, a atenção em âmbar */
-.cpl__selo { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--nu-painel); color: var(--nu-gray-3); flex: none; }
+.cpl__selo { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--nu-band); color: var(--nu-gray-3); flex: none; }
 .cpl__selo svg { width: 28px; height: 28px; }
 .cpl__selo--ok { background: var(--nu-green-bg); color: var(--nu-green-text); }
 .cpl__selo--atencao { background: var(--nu-amber-bg); color: var(--nu-ink); }
 .cpl__check { stroke-dasharray: 22; stroke-dashoffset: 22; animation: cpl-traco 520ms var(--nu-ease-saida) 180ms forwards; }
 @keyframes cpl-traco { to { stroke-dashoffset: 0; } }
 
-.cpl__pe { width: 100%; max-width: 480px; }
-.cpl__pe :deep(.npm__linha) { justify-content: center; text-align: center; }
+.cpl__pe { width: 100%; max-width: 480px; margin: 0; display: flex; justify-content: center; text-align: center; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.45; }
 .cpl__seguro { display: inline-flex; align-items: flex-start; justify-content: center; gap: 6px; }
 .cpl__seguro svg { flex: none; margin-top: 3px; }
 
@@ -237,9 +246,9 @@ useHead({ titleTemplate: null, meta: [{ name: 'referrer', content: 'no-referrer'
   /* o botão desce para perto do polegar */
   .cpl__acao { margin-top: auto; }
   /* sobre o creme o círculo creme some: o neutro vira branco com o fio */
-  .cpl__selo:not(.cpl__selo--ok):not(.cpl__selo--atencao) { background: var(--nu-white); box-shadow: 0 0 0 1px var(--nu-cartao-fio); }
+  .cpl__selo:not(.cpl__selo--ok):not(.cpl__selo--atencao) { background: var(--nu-white); box-shadow: 0 0 0 1px var(--nu-line-2); }
   .cpl__pe { margin-top: 24px; }
-  .cpl__pe :deep(.npm__linha) { justify-content: flex-start; text-align: left; }
+  .cpl__pe { justify-content: flex-start; text-align: left; }
   .cpl__seguro { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {

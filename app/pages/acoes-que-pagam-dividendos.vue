@@ -12,8 +12,6 @@ import {
   ACOES_DIV_TITLE,
 } from '~/content/seo/acoes-dividendos'
 import { spISODate } from '~/utils/format'
-
-definePageMeta({ azul: true })
 import {
   passaNoFiltro,
   resultadoVazio,
@@ -95,39 +93,50 @@ const faixasDy = [
 
 <template>
   <div class="adv">
-    <!-- D1Dividendos (07/12/2026): o topo azul das páginas de dividendos, com
-         o número de ações do ranking e os atalhos de antes em pílulas -->
-    <DividendosTopo
-      rotulo="Ações que pagam dividendos"
-      :trilha="[{ rotulo: 'Início', to: '/' }, { rotulo: 'Dividendos', to: '/dividendos/agenda' }, { rotulo: 'Ações que pagam' }]"
-      :titulo="ACOES_DIV_H1"
-      :subtitulo="ACOES_DIV_SUBTITLE"
-      :numero="pacote.rankingTotal ? { valor: String(pacote.rankingTotal), legenda: 'ações da B3 com dividend yield de 12 meses' } : null"
-      :atalhos="[
-        { to: '/acoes-que-pagam-dividendos-mensais', rotulo: 'Pagamentos em 10 meses ou mais' },
-        { to: '/dividendos/agenda', rotulo: 'Agenda de dividendos' },
-        { to: '/calculadora/ir-dividendos-jcp', rotulo: 'IR sobre dividendos e JCP' },
-        { to: '/ranking/maiores-dividend-yield', rotulo: 'Ranking de dividend yield' },
-      ]"
-      :perguntas="['Quais ações pagaram em mais meses?', 'O que é dividend yield?', 'Quando sai o próximo provento?']"
-    />
+    <NuPageHero eyebrow="Dividendos" :subtitle="ACOES_DIV_SUBTITLE">
+      <template #title>{{ ACOES_DIV_H1 }}</template>
+      <div class="adv__atalhos">
+        <NuLinkSeta to="/acoes-que-pagam-dividendos-mensais">Pagamentos em 10 meses ou mais</NuLinkSeta>
+        <NuLinkSeta to="/dividendos/agenda">Agenda de dividendos</NuLinkSeta>
+        <NuLinkSeta to="/calculadora/ir-dividendos-jcp">IR sobre dividendos e JCP</NuLinkSeta>
+        <NuLinkSeta to="/ranking/maiores-dividend-yield">Ranking de dividend yield</NuLinkSeta>
+      </div>
+    </NuPageHero>
 
     <CalcBand tone="white" title="Ranking por dividend yield de 12 meses">
       <template #dek>
         <p>{{ ACOES_DIV_CRITERIO }}</p>
       </template>
-      <NuPeMeta v-if="pacote.fonte" quieto class="adv__fonte">{{ pacote.fonte }}</NuPeMeta>
+      <p v-if="pacote.fonte" class="adv__fonte">{{ pacote.fonte }}</p>
       <p v-if="pacote.incompleto" class="adv__fonte">Parte da leitura não respondeu. A lista pode estar incompleta.</p>
       <p v-if="pacote.rankingTotal > pacote.ranking.length" class="adv__fonte">
         {{ pacote.ranking.length }} de {{ pacote.rankingTotal }} ações que passam no critério.
       </p>
 
       <div v-if="pacote.ranking.length" class="adv__filtros">
-        <NuFiltro v-model="meses" :opcoes="faixasMeses.map((f) => ({ valor: f.id, rotulo: f.rotulo }))" rotulo="Filtrar por meses com pagamento" />
-        <NuFiltro v-model="dy" :opcoes="faixasDy.map((f) => ({ valor: f.id, rotulo: f.rotulo }))" rotulo="Filtrar por dividend yield" />
+        <div class="adv__grupo" role="group" aria-label="Filtrar por meses com pagamento">
+          <button
+            v-for="f in faixasMeses"
+            :key="f.id"
+            type="button"
+            class="adv__chip"
+            :aria-pressed="meses === f.id"
+            @click="meses = f.id"
+          >{{ f.rotulo }}</button>
+        </div>
+        <div class="adv__grupo" role="group" aria-label="Filtrar por dividend yield">
+          <button
+            v-for="f in faixasDy"
+            :key="f.id"
+            type="button"
+            class="adv__chip"
+            :aria-pressed="dy === f.id"
+            @click="dy = f.id"
+          >{{ f.rotulo }}</button>
+        </div>
         <label class="adv__setor">
           <span>Setor</span>
-          <select v-model="setor" class="nu-campo nu-campo--p nu-campo--select">
+          <select v-model="setor">
             <option value="">Todos</option>
             <option v-for="nome in setores" :key="nome" :value="nome">{{ nome }}</option>
           </select>
@@ -165,18 +174,33 @@ const faixasDy = [
 <style scoped>
 .adv { background: var(--nu-page); overflow-wrap: break-word; }
 .adv__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; max-width: 720px; }
-.adv__atalhos--banda { margin: 20px 0 0; }
+.adv__atalhos--banda { max-width: 760px; margin: 20px auto 0; }
 .adv__atalhos :deep(.nls) { margin: 0; }
-/* segunda passada (08/12/2026): os filtros são o NuFiltro (as pílulas de
-   filtro do site), o setor é o .nu-campo--select, a fonte é o NuPeMeta quieto */
 .adv__fonte, .adv__vazio, .adv__prosa {
-  max-width: 72ch; margin: 16px 0 0; color: var(--nu-gray);
+  max-width: 72ch; margin: clamp(24px, 3vw, 32px) auto 0; color: var(--nu-gray-3);
   font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55;
 }
-.adv__prosa { color: var(--nu-gray-3); font-size: var(--nu-fs-md); }
+.adv__prosa { font-size: var(--nu-fs-md); }
 .adv__fonte + .adv__fonte { margin-top: 8px; }
-.adv__filtros { display: flex; flex-direction: column; align-items: stretch; gap: 12px; margin: 24px 0 0; min-width: 0; }
-.adv__setor { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--nu-gray-3); font-size: 14px; font-weight: var(--nu-w-medio); max-width: 100%; }
-.adv__faq { margin: 0; }
-.adv__setor select { width: auto; min-width: 200px; max-width: 100%; }
+.adv__filtros {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  max-width: 980px; margin: clamp(20px, 3vw, 28px) auto 0;
+}
+.adv__grupo { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 100%; }
+.adv__chip {
+  appearance: none; border: 1px solid var(--nu-line); background: var(--nu-card); color: var(--nu-ink);
+  border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: var(--nu-w-medio);
+  line-height: 1.3; cursor: pointer; max-width: 100%;
+}
+.adv__chip[aria-pressed="true"] { background: var(--nu-ink); color: var(--nu-white); border-color: var(--nu-ink); }
+.adv__chip:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.adv__setor {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+  color: var(--nu-gray-3); font-size: 14px; max-width: 100%;
+}
+.adv__setor select {
+  max-width: 100%; min-width: 0; font: inherit; font-size: 14px; color: var(--nu-ink);
+  background: var(--nu-card); border: 1px solid var(--nu-line); border-radius: 10px; padding: 8px 12px;
+}
+.adv__faq { max-width: 760px; margin: clamp(8px, 2vw, 16px) auto 0; }
 </style>

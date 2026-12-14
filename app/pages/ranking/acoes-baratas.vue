@@ -3,13 +3,6 @@
  * /ranking/acoes-baratas — hub indexável das listas em que "barata" é a
  * cotação abaixo da fórmula (Graham, Bazin) ou P/VP baixo. A lista compacta
  * reusa useRanking e RankTable. Sem número da API, a lista não aparece.
- *
- * Desenho novo (R1Rankings, 07/12/2026): o topo azul com o maior upside
- * teórico de Graham e a régua da lista, o seletor, as listas de Graham e de
- * Bazin na tabela calma (dez linhas, as 50 no HTML), "Como a conta
- * é feita", as perguntas e "As listas" nos cartões dos irmãos. O texto e as
- * tabelas de antes (as cinco primeiras linhas com todas as colunas) seguem nas
- * sanfonas do fim.
  */
 import { RANKINGS } from '~/content/rankings/registry'
 import {
@@ -23,20 +16,14 @@ import {
   ACOES_BARATAS_TITLE,
 } from '~/content/seo/acoes-baratas'
 import { topoDaLista } from '~/utils/topoDaLista'
-import { nomeDaEmpresa } from '~/utils/nomeB3'
-import type { RankingColumnKey, RankingRowApi } from '~/types/rankings'
-import type { LinhaCalma } from '~/utils/rankingCalmo'
-
-definePageMeta({ azul: true })
 
 const grahamMeta = RANKINGS['mais-baratas-graham']!
 const bazinMeta = RANKINGS['mais-baratas-bazin']!
 // Bindings de topo: ref dentro de objeto comum não desempacota no template.
-const { rows: grahamRows, columns: grahamColumns, pending: grahamPending } = useRanking(grahamMeta)
+const { rows: grahamRows, columns: grahamColumns } = useRanking(grahamMeta)
 const { rows: bazinRows, columns: bazinColumns } = useRanking(bazinMeta)
-type Topo = { rows: RankingRowApi[]; columns: RankingColumnKey[] } | null
-const topoGraham = computed<Topo>(() => topoDaLista(grahamRows.value, grahamColumns.value))
-const topoBazin = computed<Topo>(() => topoDaLista(bazinRows.value, bazinColumns.value))
+const topoGraham = computed(() => topoDaLista(grahamRows.value, grahamColumns.value))
+const topoBazin = computed(() => topoDaLista(bazinRows.value, bazinColumns.value))
 
 usePageSeo({
   title: ACOES_BARATAS_TITLE,
@@ -48,135 +35,113 @@ usePageSeo({
     { name: 'Ações baratas', path: ACOES_BARATAS_PATH },
   ],
 })
-
-// ————— o desenho novo —————
-const upside = RANKING_COLUMNS.upsidePct
-const calmas = (rows: RankingRowApi[]): LinhaCalma[] => rows.map((row) => {
-  const ticker = rankingTicker(row)
-  const bruto = String(row.name ?? '').trim()
-  return {
-    ticker, nome: (bruto ? nomeDaEmpresa(bruto) : '') || ticker, href: `/asset/${ticker}`,
-    valor: upside.format(row), bruto: upside.raw(row), preco: rankingPrice(row), sub: ticker, logo: true,
-  }
-})
-const linhasGraham = computed(() => calmas(grahamRows.value))
-const linhasBazin = computed(() => calmas(bazinRows.value))
-const primeiro = computed(() => linhasGraham.value.find((l) => l.bruto != null) ?? null)
-const pregao = computed(() => pregaoPorExtenso(rankingDataDate([...grahamRows.value, ...bazinRows.value])))
-const pe = computed(() => `Ações. ${pregao.value ? `Atualizado depois do pregão de ${pregao.value}.` : 'Atualizado depois de cada pregão.'}`)
-const regua = computed(() => {
-  const p = primeiro.value
-  const valores = linhasGraham.value.map((l) => l.bruto).filter((v): v is number => v != null)
-  if (!p || valores.length < 2) return null
-  return {
-    valores,
-    formato: formatoDaRegua('upsidePct'),
-    etiqueta: `${p.nome}, 1º · ${p.valor}`,
-    etiquetaCurta: `${p.nome} · ${p.valor}`,
-    rotulo: `As ${valores.length} ações da lista de Graham numa régua de upside teórico. ${p.nome} lidera com ${p.valor}.`,
-  }
-})
-const comoItens = [
-  { termo: 'Graham', texto: 'Preço justo = √(22,5 × LPA × VPA). A lista ordena pela distância entre a cotação e esse preço, da maior para a menor.' },
-  { termo: 'Bazin', texto: 'Preço justo = dividendo médio anual ÷ 6%. A lista ordena pela distância entre a cotação e esse teto.' },
-  { termo: 'P/VP', texto: 'Não há uma lista só de P/VP. A lista de menores P/L ordena por outro múltiplo, o preço sobre o lucro.' },
-]
-const legenda = computed(() => {
-  const p = primeiro.value
-  if (!p) return null
-  return { logo: p.ticker, forte: `${p.nome}, ${p.valor} a ${p.preco}.`, texto: 'É o 1º da lista de Graham.' }
-})
-const contexto = computed(() => ({
-  rotulo: 'Este ranking',
-  icone: 'rankings' as const,
-  chat: {
-    id: 'ranking:acoes-baratas', tipo: 'ranking', rotulo: 'Ações pelas fórmulas', rota: ACOES_BARATAS_PATH,
-    texto: `Listas de Graham e Bazin. Graham: ${linhasGraham.value.slice(0, 5).map((l, i) => `${i + 1}º ${l.ticker} ${l.valor}`).join('; ')}. Bazin: ${linhasBazin.value.slice(0, 5).map((l, i) => `${i + 1}º ${l.ticker} ${l.valor}`).join('; ')}.`,
-  },
-}))
-const listas = ACOES_BARATAS_LINKS.map((l) => ({ rotulo: l.title, resumo: l.sub, to: l.to }))
-// a conversa mora no lançador do canto (ChatCanto): as duas listas vão junto quando ela abre
-useChatDaPagina(() => ({
-  contexto: contexto.value,
-  sugestoes: ['O que é a fórmula de Graham?', ...(ACOES_BARATAS_FAQ[0] ? [ACOES_BARATAS_FAQ[0].q] : [])],
-}))
-const irmaos = irmaosDoRanking('acoes-baratas')
 </script>
 
 <template>
-  <div class="abh">
-    <RankAzul
-      rotulo="O primeiro da lista de Graham"
-      :trilha="[{ rotulo: 'Rankings', to: '/rankings' }, { rotulo: 'Ações pelas fórmulas' }]"
-      :titulo="ACOES_BARATAS_H1"
-      :numero="primeiro ? partesDoNumero(primeiro.valor) : null"
-      :rotulo-numero="primeiro ? `${primeiro.valor}, ${primeiro.nome}` : undefined"
-      :logo="primeiro?.ticker ?? null"
-      :frase="primeiro ? `é o upside teórico de ${primeiro.nome} pela fórmula de Graham, o maior da lista.` : null"
-      :regua="regua"
-      :carregando="grahamPending && !primeiro"
-    />
+  <div>
+    <NuPageHero eyebrow="Rankings" :subtitle="ACOES_BARATAS_INTRO">
+      <template #title>{{ ACOES_BARATAS_H1 }}</template>
+    </NuPageHero>
 
-    <div class="abh__corpo">
-      <RankSeletor atual="acoes-baratas" />
-
-      <p class="abh__intro">{{ ACOES_BARATAS_INTRO }}</p>
+    <section class="abh">
       <p class="abh__nota" role="note">{{ ACOES_BARATAS_NOTA }}</p>
 
-      <RankCalma v-if="linhasGraham.length" class="abh__lista" :linhas="linhasGraham" rotulo="Upside teórico" :pe="pe" titulo="A lista de Graham">
-        <template #topo>
-          <h2 class="abh__h2">Topo da lista de Graham</h2>
-          <NuxtLink to="/ranking/mais-baratas-graham" class="nu-botao nu-botao--p nu-botao--contorno abh__ir">Ver a lista de Graham</NuxtLink>
-        </template>
-      </RankCalma>
-      <RankCalma v-if="linhasBazin.length" class="abh__lista abh__lista--segunda" :linhas="linhasBazin" rotulo="Upside teórico" :pe="pe" titulo="A lista de Bazin">
-        <template #topo>
-          <h2 class="abh__h2">Topo da lista de Bazin</h2>
-          <NuxtLink to="/ranking/mais-baratas-bazin" class="nu-botao nu-botao--p nu-botao--contorno abh__ir">Ver a lista de Bazin</NuxtLink>
-        </template>
-      </RankCalma>
+      <h2 class="abh__h2">As listas</h2>
+      <ul class="abh__links">
+        <li v-for="link in ACOES_BARATAS_LINKS" :key="link.to">
+          <NuxtLink :to="link.to" class="abh__link nu-cartao nu-cartao--vivo">
+            <span class="abh__link-title">{{ link.title }}</span>
+            <span class="abh__link-sub">{{ link.sub }}</span>
+          </NuxtLink>
+        </li>
+      </ul>
 
+      <div v-if="topoGraham" class="abh__lista">
+        <h2 class="abh__h2">Topo da lista de Graham</h2>
+        <p class="abh__dek">As cinco primeiras linhas da lista de Graham, com os números que a API já devolve. A lista inteira está na página do ranking.</p>
+        <RankTable :rows="topoGraham.rows" :columns="topoGraham.columns" :primary="grahamMeta.primaryMetric" />
+        <p class="abh__mais"><NuxtLink to="/ranking/mais-baratas-graham">Ver a lista de Graham</NuxtLink></p>
+      </div>
 
-      <RankComo
-        class="abh__bloco" titulo="Como a conta é feita"
-        intro="As duas listas comparam a cotação de hoje com um preço justo calculado por uma fórmula. O número da tabela é a distância entre os dois, em porcentagem da cotação."
-        :itens="comoItens" :nota="ACOES_BARATAS_NOTA" :conta="CONTA_DA_METRICA.upsidePct" :legenda="legenda"
-      />
+      <div v-if="topoBazin" class="abh__lista">
+        <h2 class="abh__h2">Topo da lista de Bazin</h2>
+        <p class="abh__dek">As cinco primeiras linhas da lista de Bazin, com os números que a API já devolve. A lista inteira está na página do ranking.</p>
+        <RankTable :rows="topoBazin.rows" :columns="topoBazin.columns" :primary="bazinMeta.primaryMetric" />
+        <p class="abh__mais"><NuxtLink to="/ranking/mais-baratas-bazin">Ver a lista de Bazin</NuxtLink></p>
+      </div>
+    </section>
 
-      <RankPerguntas class="abh__bloco" titulo="Perguntas frequentes">
-        <NuFaqAccordion :items="[...ACOES_BARATAS_FAQ]" />
-      </RankPerguntas>
-
-      <RankIrmaos class="abh__bloco" titulo="As listas" :itens="listas" />
-      <RankIrmaos class="abh__bloco" :itens="irmaos" />
-
-      <section class="abh__bloco" aria-label="Mais sobre estas listas">
-        <div class="nu-secao__cabeca"><p class="nu-secao__titulo">Mais sobre estas listas</p></div>
-        <div class="rsf-cartao abh__mais-cartao">
-          <RankSanfona v-if="topoGraham" titulo="As cinco primeiras de Graham, com todas as colunas" nivel="h3">
-            <p class="abh__dek">As cinco primeiras linhas da lista de Graham, com os números que a API já devolve. A lista inteira está na página do ranking.</p>
-            <RankTable :rows="topoGraham.rows" :columns="topoGraham.columns" :primary="grahamMeta.primaryMetric" solto />
-          </RankSanfona>
-          <RankSanfona v-if="topoBazin" titulo="As cinco primeiras de Bazin, com todas as colunas" nivel="h3">
-            <p class="abh__dek">As cinco primeiras linhas da lista de Bazin, com os números que a API já devolve. A lista inteira está na página do ranking.</p>
-            <RankTable :rows="topoBazin.rows" :columns="topoBazin.columns" :primary="bazinMeta.primaryMetric" solto />
-          </RankSanfona>
-        </div>
-      </section>
-    </div>
+    <section class="abh abh--faq">
+      <h2 class="abh__h2">Perguntas frequentes</h2>
+      <NuFaqAccordion :items="[...ACOES_BARATAS_FAQ]" />
+    </section>
   </div>
 </template>
 
 <style scoped>
-.abh { background: var(--nu-page); }
-.abh__corpo { display: flex; flex-direction: column; padding: calc(var(--nu-respiro-bloco) / 2) var(--nu-coluna) var(--nu-respiro-pe); }
-.abh__intro { margin: 24px 0 0; max-width: 72ch; font-size: var(--nu-fs-secao-dek); line-height: 1.6; color: var(--nu-gray); }
-.abh__nota { margin: 8px 0 0; max-width: 72ch; font-size: 15px; line-height: 1.5; font-weight: var(--nu-w-medio); color: var(--nu-ink); }
-.abh__lista { margin-top: 20px; }
-.abh__lista--segunda { margin-top: 24px; }
-/* o título do cartão (o H2 de antes, no tamanho de título de cartão) */
-.abh__h2 { margin: 0; font-size: var(--nu-fs-cartao); font-weight: var(--nu-w-medio); letter-spacing: -0.01em; color: var(--nu-ink); }
-.abh__ir { flex: none; }
-.abh__bloco { margin-top: var(--nu-respiro-bloco); }
-.abh__dek { margin: 0 0 12px; }
+.abh {
+  background: var(--nu-page);
+  padding: 0 var(--nu-coluna) clamp(48px, 6vw, 80px);
+}
+.abh--faq { padding-top: clamp(8px, 2vw, 24px); }
+.abh__nota {
+  margin: 0 0 28px;
+  max-width: 68ch;
+  color: var(--nu-ink);
+  font-size: var(--nu-fs-md);
+  font-weight: var(--nu-w-medio);
+  line-height: 1.5;
+}
+.abh__h2 {
+  margin: 0;
+  color: var(--nu-ink);
+  font-size: var(--nu-fs-h3);
+  font-weight: var(--nu-w-display);
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+.abh__dek {
+  margin: 12px 0 20px;
+  max-width: 68ch;
+  color: var(--nu-gray);
+  font-size: var(--nu-fs-md);
+  line-height: 1.5;
+}
+.abh__links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 16px;
+  margin: 16px 0 40px;
+  padding: 0;
+  list-style: none;
+}
+.abh__link {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+  color: inherit;
+  text-decoration: none;
+}
+.abh__link-title {
+  color: var(--nu-ink);
+  font-size: clamp(18px, 1.5vw, 22px);
+  font-weight: var(--nu-w-forte);
+  letter-spacing: var(--nu-ls-titulo);
+  line-height: 1.2;
+}
+.abh__link-sub {
+  color: var(--nu-gray-3);
+  font-size: 14.5px;
+  font-weight: var(--nu-w-texto);
+  line-height: 1.5;
+}
+.abh__lista { margin-top: 8px; }
+.abh__lista + .abh__lista { margin-top: 40px; }
+.abh__mais { margin: 16px 0 0; }
+.abh__mais a {
+  color: var(--nu-blue-text);
+  font-size: var(--nu-fs-md);
+  font-weight: var(--nu-w-medio);
+}
 </style>

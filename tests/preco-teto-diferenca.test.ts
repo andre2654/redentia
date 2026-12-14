@@ -9,7 +9,6 @@ import { readFileSync } from 'node:fs'
 import { metrics } from '../app/utils/preco-teto.ts'
 import { montarPrecoTeto } from '../app/utils/preco-teto-pagina.ts'
 import { RANKING_COLUMNS } from '../app/utils/rankings.ts'
-import { partesDoNumero } from '../app/utils/rankingCalmo.ts'
 import {
   diferencaSobreTeto,
   formatarDiferencaPct,
@@ -60,11 +59,10 @@ test('o hub pinta os selos da régua e o título indexável fica', () => {
   assert.match(pagina, /pt__method--positive/)
   assert.match(pagina, /pt__method--neutral/)
   assert.match(pagina, /pt__method--negative/)
-  // segunda passada (08/12/2026): a situação é texto na cor (sem selo cheio)
-  assert.match(pagina, /pt__method--positive \.pt__method-badge \{ color: var\(--nu-green-text\)/)
-  assert.match(pagina, /pt__method--negative \.pt__method-badge \{ color: var\(--nu-red-text\)/)
-  // site novo (07/12/2026): o selo mora no azul, ao lado do número, com o mesmo texto
-  assert.match(pagina, /\{\{ `Posição em relação ao teto: \$\{results\.consensus\.recommendation\}` \}\}/)
+  // visual de antes (07/12/2026, f5b69c2a): o selo cheio em cada método e o selo no CalcNumero
+  assert.match(pagina, /pt__method--positive \.pt__method-badge \{ background: var\(--nu-green-bg\)/)
+  assert.match(pagina, /pt__method--negative \.pt__method-badge \{ background: var\(--nu-red-bg\)/)
+  assert.match(pagina, /:selo="`Posição em relação ao teto: \$\{results\.consensus\.recommendation\}`"/)
   assert.match(pagina, /está 14% abaixo do teto médio/)
   assert.match(pagina, /pt__result-box--positive/)
   assert.equal(pagina.includes('linhaDiferencaPrecoTeto'), false)
@@ -107,14 +105,10 @@ test('a página do ticker fica com a média do PR 163 e o upside do ranking pint
   const tabela = ler('app/components/ranking/RankTable.vue')
   assert.match(tabela, /if \(!def\.signed\) return null/)
   assert.equal(tabela.includes('semCor'), false)
-  // o cartão do líder (RankLeader) saiu em 07/12/2026: o número do 1º é o do topo azul (RankAzul),
-  // que pinta o sinal (+ alta, − queda) que a coluna com sinal escreve
-  const lider = ler('app/components/ranking/RankAzul.vue')
-  assert.match(lider, /:class="`raz__sinal--\$\{numero!\.tom\}`"/)
-  assert.match(lider, /raz__sinal--alta/)
-  assert.match(lider, /raz__sinal--queda/)
-  assert.equal(partesDoNumero('+42,3%').tom, 'alta')
-  assert.equal(partesDoNumero('−8,1%').tom, 'queda')
+  const lider = ler('app/components/ranking/RankLeader.vue')
+  assert.match(lider, /if \(!col\.value\.signed\) return ''/)
+  assert.match(lider, /rkl__value--up/)
+  assert.match(lider, /rkl__value--down/)
 })
 
 test('XPML11 e PRIO3 medem a distância sobre a média, e acima da média não chama de barata', () => {
