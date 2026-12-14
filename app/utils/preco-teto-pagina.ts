@@ -11,7 +11,7 @@
  * resultado seria um único VPA×1,5 ou uma tabela de zeros. Isso é 404, e o
  * sitemap usa a mesma régua.
  */
-import { relacionadosPrecoTeto } from '../content/seo/preco-teto-indexaveis.ts'
+import { precoTetoIndexavel, relacionadosPrecoTeto } from '../content/seo/preco-teto-indexaveis.ts'
 import { SETORES_BY_API } from '../content/setores.ts'
 import { nomeDaEmpresa } from './nomeB3.ts'
 import { diferencaSobreTeto } from './preco-teto-diferenca.ts'
@@ -240,6 +240,23 @@ export function hrefPrecoTeto(input: {
   })
   if (!ticker || !paginaPrecoTetoExiste(input.lpa, input.dividendo)) return null
   return `/calculadora/preco-teto/${ticker}`
+}
+
+/**
+ * Link de /dividendos/{TICKER} para o preço teto do mesmo papel (14/12/2026).
+ * As páginas de dividendos seguraram a busca depois da troca de domínio; as
+ * de preço teto por ticker perderam quase tudo. O link só sai para página que
+ * existe e está no conjunto indexável: mandar força para `noindex` não rende.
+ * /dividendos não carrega o LPA, então a régua aqui é a renda de 12 meses, a
+ * mesma que sustenta o Bazin na página de destino.
+ */
+export function hrefPrecoTetoDeDividendos(input: {
+  ticker: string
+  type?: string | null
+  renda12m: number
+}): string | null {
+  if (!precoTetoIndexavel(input.ticker)) return null
+  return hrefPrecoTeto({ type: input.type, ticker: input.ticker, lpa: 0, dividendo: input.renda12m })
 }
 
 export function setorDoPapel(sector: string | null | undefined): { nome: string; href: string | null } | null {

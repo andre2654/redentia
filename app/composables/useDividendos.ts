@@ -109,6 +109,8 @@ export interface DividendosPayload {
   simuladorHref: string | null
   /** /quanto-rende/{TICKER} só com renda em 12 meses; sem isso a página é 404 */
   quantoRendeHref: string | null
+  /** /calculadora/preco-teto/{TICKER}; null se a página não existe ou segue noindex (utils/preco-teto-pagina.ts) */
+  precoTetoHref: string | null
   seo: { title: string; description: string }
 }
 
@@ -643,6 +645,7 @@ function buildPayload(c: Core): DividendosPayload {
     pares: montarParesSegmento(c.ticker, c.segmentoBruto),
     simuladorHref: simuladorAcoesHref(c.ticker, c.type),
     quantoRendeHref: c.sum12 > 0 ? `/quanto-rende/${c.ticker}` : null,
+    precoTetoHref: hrefPrecoTetoDeDividendos({ ticker: c.ticker, type: c.type, renda12m: c.sum12 }),
     seo: {
       title: tituloDividendos(c.ticker, c.name),
       description: descBits.join(' '),

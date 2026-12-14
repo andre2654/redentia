@@ -7,7 +7,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { montarPrecoTeto, paginaPrecoTetoExiste, type MontarPrecoTetoInput } from '../app/utils/preco-teto-pagina.ts'
+import { hrefPrecoTetoDeDividendos, montarPrecoTeto, paginaPrecoTetoExiste, type MontarPrecoTetoInput } from '../app/utils/preco-teto-pagina.ts'
 import {
   PRECO_TETO_COM_CLIQUE,
   PRECO_TETO_INDEXAVEIS,
@@ -309,4 +309,24 @@ test('o texto visível da página por ticker descreve a conta e não um veredito
   assert.match(vue, /Estimativa educacional, não é recomendação/)
   assert.doesNotMatch(vue, PROIBIDO)
   assert.doesNotMatch(vue, /nu-green|nu-red|method--positive|method--negative/)
+})
+
+test('/dividendos liga ao preço teto do mesmo papel só quando a página existe e indexa', () => {
+  // allowlist de cliques, ação e FII de lote aberto: link com o ticker em maiúsculas
+  assert.equal(hrefPrecoTetoDeDividendos({ ticker: 'PETR4', type: 'STOCK', renda12m: 3.1 }), '/calculadora/preco-teto/PETR4')
+  assert.equal(hrefPrecoTetoDeDividendos({ ticker: 'mxrf11', type: 'FUND', renda12m: 1.2 }), '/calculadora/preco-teto/MXRF11')
+  // sem renda em 12 meses /dividendos não prova que a página de destino existe
+  assert.equal(hrefPrecoTetoDeDividendos({ ticker: 'PETR4', type: 'STOCK', renda12m: 0 }), null)
+  // fora do conjunto indexável (mantidos noindex de propósito) não recebe link daqui
+  for (const fora of PRECO_TETO_FORA_DO_LOTE) {
+    assert.equal(hrefPrecoTetoDeDividendos({ ticker: fora, type: 'STOCK', renda12m: 5 }), null, fora)
+  }
+  const fechado = PRECO_TETO_ORDEM[PRECO_TETO_LOTES_ABERTOS * 100]
+  if (fechado) assert.equal(hrefPrecoTetoDeDividendos({ ticker: fechado, type: 'STOCK', renda12m: 5 }), null, fechado)
+  // BDR e ETF não têm página de preço teto
+  assert.equal(hrefPrecoTetoDeDividendos({ ticker: 'PETR4', type: 'BDR', renda12m: 3 }), null)
+  // o cartão está na página, atrás do v-if
+  const pagina = readFileSync(new URL('../app/pages/dividendos/[ticker].vue', import.meta.url), 'utf8')
+  assert.match(pagina, /v-if="div\.precoTetoHref" :to="div\.precoTetoHref"/)
+  assert.match(pagina, /Preço teto de \{\{ ticker \}\}/)
 })
