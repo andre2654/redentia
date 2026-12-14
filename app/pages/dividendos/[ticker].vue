@@ -374,6 +374,12 @@ const atualizadoEm = computed(() => div.value?.dataDate ? div.value.dataDate.spl
           <p class="dvt__card-p">Simule o DY de {{ ticker }} com preço e proventos reais, já preenchidos</p>
           <span class="dvt__card-link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
         </NuxtLink>
+        <!-- SEO (14/12/2026): o preço teto do MESMO papel. Só sai para página que existe e está indexável (hrefPrecoTetoDeDividendos). -->
+        <NuxtLink v-if="div.precoTetoHref" :to="div.precoTetoHref" class="dvt__card-link" :class="{ 'dvt__card-link--white': crossTone === 'cream' }">
+          <h3 class="dvt__card-link-title">Preço teto de {{ ticker }}</h3>
+          <p class="dvt__card-p">A conta de Bazin para {{ ticker }}, com a cotação de hoje e os {{ div.isFii ? 'rendimentos' : 'proventos' }} de 12 meses</p>
+          <span class="dvt__card-link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
+        </NuxtLink>
         <NuxtLink to="/ranking/maiores-dividend-yield" class="dvt__card-link" :class="{ 'dvt__card-link--white': crossTone === 'cream' }">
           <h3 class="dvt__card-link-title">Maiores dividend yields da B3</h3>
           <p class="dvt__card-p">Ranking diário das ações e FIIs que mais pagam proventos</p>

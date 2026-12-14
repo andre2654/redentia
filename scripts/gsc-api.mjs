@@ -46,7 +46,7 @@ async function token() {
  * Autentica e resolve a propriedade. Devolve `query(body)` (Search Analytics)
  * e `inspecionar(url)` (URL Inspection, que dá o lastCrawlTime).
  */
-export async function conectar() {
+export async function conectar(siteForcado = '') {
   const { tok, email } = await token()
 
   // Propriedade: DETECTADA em runtime. A do André é de DOMÍNIO
@@ -56,7 +56,9 @@ export async function conectar() {
   // com a permissão certa concedida. GSC_SITE força uma específica.
   // Falha aqui é de PERMISSÃO, não de código — dizer isso explicitamente
   // evita meia hora procurando bug no lugar errado.
-  let site = process.env.GSC_SITE || ''
+  // `siteForcado` serve a quem lê DUAS propriedades na mesma execução
+  // (gsc-preco-teto.mjs soma redentia.com.br e aportou.com.br).
+  let site = siteForcado || process.env.GSC_SITE || ''
   const sites = await (await fetch('https://www.googleapis.com/webmasters/v3/sites', { headers: { authorization: `Bearer ${tok}` } })).json()
   const lista = (sites.siteEntry || []).map((s) => s.siteUrl)
   if (!lista.length) {
@@ -65,7 +67,7 @@ Search Console > Configurações > Usuários e permissões > Adicionar usuário
   e-mail: ${email}
   permissão: Restrito`)
   }
-  if (site && !lista.includes(site)) fatal(`GSC_SITE=${site} não está entre as visíveis: ${lista.join(', ')}`)
+  if (site && !lista.includes(site)) fatal(`propriedade ${site} não está entre as visíveis: ${lista.join(', ')}`)
   if (!site) {
     // Preferência: domínio (cobre tudo) > prefixo com www > o que houver.
     site = lista.find((s) => s.startsWith('sc-domain:'))
