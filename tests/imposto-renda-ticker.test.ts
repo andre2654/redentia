@@ -10,7 +10,7 @@ import { PRECO_TETO_FICHA } from '../server/data/preco-teto-lotes.ts'
 import { destinoSemBarra } from '../server/utils/sem-barra.ts'
 import { tipoDoSitemap } from '../server/utils/sitemap-xml.ts'
 import { SUFIXO_MARCA, TETO_DESCRICAO, TETO_TITULO } from '../app/utils/serp.ts'
-import { TICKERS_IMPOSTO_RENDA, pathsImpostoRenda, tickerNaListaImpostoRenda } from '../app/utils/impostoRendaLiquidos.ts'
+import { TICKERS_IMPOSTO_RENDA, TICKERS_IMPOSTO_RENDA_PROCURADOS, pathsImpostoRenda, tickerNaListaImpostoRenda } from '../app/utils/impostoRendaLiquidos.ts'
 import {
   URL_BENS_RECEITA,
   classeDeImpostoRenda,
@@ -36,13 +36,33 @@ test('os 50 seguem a liquidez de PRECO_TETO_FICHA e pulam RZZI11, que não tem p
   assert.equal(tickerNaListaImpostoRenda('petr4'), true)
   assert.equal(tickerNaListaImpostoRenda('RZZI11'), false)
   assert.equal(tickerNaListaImpostoRenda('XPML11'), true)
-  assert.equal(tickerNaListaImpostoRenda('HGLG11'), false)
-  assert.deepEqual(pathsImpostoRenda(), TICKERS_IMPOSTO_RENDA.map((t) => `/imposto-de-renda/${t}`))
-  const universo = new Map(TICKERS_IMPOSTO_RENDA.map((t) => [t, { aliasOf: t === 'PETR3' ? 'PETR4' : null }]))
+  const todos = [...TICKERS_IMPOSTO_RENDA, ...TICKERS_IMPOSTO_RENDA_PROCURADOS]
+  assert.deepEqual(pathsImpostoRenda(), todos.map((t) => `/imposto-de-renda/${t}`))
+  const universo = new Map(todos.map((t) => [t, { aliasOf: t === 'PETR3' ? 'PETR4' : null }]))
   const paths = pathsImpostoRenda(universo)
   assert.equal(paths.includes('/imposto-de-renda/PETR3'), false)
-  assert.equal(paths.length, 49)
+  assert.equal(paths.length, todos.length - 1)
   assert.deepEqual(pathsImpostoRenda(new Map()), pathsImpostoRenda())
+})
+
+test('a segunda leva soma 212 tickers procurados, sem repetir os 50 e no formato de ticker', () => {
+  assert.equal(TICKERS_IMPOSTO_RENDA_PROCURADOS.length, 212)
+  const liquidos = new Set<string>(TICKERS_IMPOSTO_RENDA)
+  const vistos = new Set<string>()
+  for (const ticker of TICKERS_IMPOSTO_RENDA_PROCURADOS) {
+    assert.match(ticker, /^[A-Z][A-Z0-9]{3}\d{1,2}$/, ticker)
+    assert.equal(liquidos.has(ticker), false, `${ticker} já está nos 50`)
+    assert.equal(vistos.has(ticker), false, `${ticker} repetido`)
+    vistos.add(ticker)
+    assert.equal(tickerNaListaImpostoRenda(ticker), true)
+    // o title com CNPJ cabe com a marca em todo ticker da lista
+    assert.ok(tituloImpostoRenda(ticker, true).length + SUFIXO_MARCA.length <= TETO_TITULO, ticker)
+  }
+  assert.equal(TICKERS_IMPOSTO_RENDA_PROCURADOS[0], 'SAPR4')
+  assert.equal(tickerNaListaImpostoRenda('HGLG11'), true)
+  // fora das duas listas segue 404
+  assert.equal(tickerNaListaImpostoRenda('RZZI11'), false)
+  assert.equal(tickerNaListaImpostoRenda('BOVA11'), false)
 })
 
 test('title cabe em 60 com a marca e a description fica entre 120 e 155', () => {
@@ -57,6 +77,31 @@ test('title cabe em 60 com a marca e a description fica entre 120 e 155', () => 
       assert.match(desc, /não é consultoria tributária/)
     }
   }
+})
+
+test('com o CNPJ no cadastro, o title e a description dizem CNPJ, e a página o mostra no alto', () => {
+  const classes: ClasseIr[] = ['acao', 'fii', 'bdr', 'etf']
+  for (const ticker of ['VALE3', 'TAEE11', 'XPML11', 'BOVA11']) {
+    const title = tituloImpostoRenda(ticker, true)
+    assert.equal(title, `${ticker} no Imposto de Renda: CNPJ e como declarar`)
+    assert.ok(title.length + SUFIXO_MARCA.length <= TETO_TITULO, `${title} ${title.length}`)
+    for (const classe of classes) {
+      const desc = descricaoImpostoRenda(ticker, classe, true)
+      assert.match(desc, new RegExp(`^CNPJ de ${ticker} para o IR e como declarar: `))
+      assert.ok(desc.length >= 120 && desc.length <= TETO_DESCRICAO, `${classe} ${ticker} ${desc.length}`)
+      assert.match(desc, /não é consultoria tributária/)
+    }
+  }
+  const base = { ticker: 'PETR4', nome: 'Petrobras', classe: 'acao' as const, hoje: '2026-11-24', rows: [] as const }
+  const com = montarPaginaImpostoRenda({ ...base, cnpj: '33.000.167/0001-01' })
+  assert.equal(com.cnpj, '33.000.167/0001-01')
+  assert.equal(com.seo.title, 'PETR4 no Imposto de Renda: CNPJ e como declarar')
+  // sem o CNPJ no cadastro, a página não promete o que não mostra
+  const sem = montarPaginaImpostoRenda({ ...base, cnpj: null })
+  assert.equal(sem.cnpj, null)
+  assert.equal(sem.seo.title, 'Como declarar PETR4 no Imposto de Renda')
+  assert.doesNotMatch(sem.seo.description, /CNPJ/)
+  assert.match(ler('app/pages/imposto-de-renda/[ticker].vue'), /v-if="ir\.cnpj" class="ir-t__cnpj"/)
 })
 
 test('a classe segue o cadastro, e AURA33 com coluna DR3 é BDR', () => {
@@ -155,7 +200,7 @@ test('cada classe cita a regra já usada no site e não inventa código de grupo
   }
 })
 
-test('a página, o sitemap e o link em /dividendos ficam nos 50', () => {
+test('a página, o sitemap e o link em /dividendos ficam na lista', () => {
   const pagina = ler('app/pages/imposto-de-renda/[ticker].vue')
   const dividendos = ler('app/pages/dividendos/[ticker].vue')
   const sitemap = ler('server/utils/sitemap-xml.ts')

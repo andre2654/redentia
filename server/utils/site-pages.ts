@@ -1059,7 +1059,7 @@ export async function getSiteSections(): Promise<SiteSection[]> {
     sections.push({
       id: 'imposto-de-renda',
       title: 'Como declarar no Imposto de Renda',
-      description: 'Como declarar cada um dos 50 tickers mais líquidos no IR. Conteúdo educativo, não é consultoria tributária.',
+      description: 'Como declarar no IR as ações e os fundos imobiliários mais negociados e mais procurados, com o CNPJ de cada um. Conteúdo educativo, não é consultoria tributária.',
       pages: impostoRenda,
     })
   }
