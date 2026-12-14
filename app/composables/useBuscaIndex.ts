@@ -25,6 +25,7 @@ import type { NuDir } from '~/types/market'
 import type { Casado } from '~/utils/buscaRanking'
 import type { BuscaRecente } from '~/utils/buscaRecentes'
 import { FEATURED_GUIDE, GUIDES, guideCardTo } from '~/content/guias/index'
+import { indiceDePaginas, paginasQueCasam } from '~/utils/buscaPaginas'
 
 /* ————— tipos de ativo (pills do dono) ————— */
 
@@ -62,7 +63,7 @@ const TYPE_CLASSE: Partial<Record<BuscaType, string>> = {
 export interface BuscaItem {
   /** estável por destino: 'ativo:PETR4', 'tese:a-conta-de-luz-da-ia' */
   id: string
-  tipo: 'ativo' | 'tesouro' | 'tese' | 'guia'
+  tipo: 'ativo' | 'tesouro' | 'tese' | 'guia' | 'pagina'
   /** ticker do ativo, nome do título/tese/guia */
   titulo: string
   /** 'Petrobras · Ação', 'IPCA+ · vence em 2035', a convicção da tese */
@@ -225,6 +226,12 @@ function teseItem(t: RawThesis): BuscaItem {
   return { id: `tese:${t.slug}`, tipo: 'tese', titulo: t.title, sub: t.meta, href: t.href, imagem: t.image }
 }
 
+const INDICE_DE_PAGINAS = indiceDePaginas()
+
+function paginaItem(p: ReturnType<typeof indiceDePaginas>[number]): BuscaItem {
+  return { id: p.id, tipo: 'pagina', titulo: p.titulo, sub: p.sub, href: p.href }
+}
+
 function guiaItem(g: RawGuide): BuscaItem {
   return { id: `guia:${g.href}`, tipo: 'guia', titulo: g.title, sub: g.tag, href: g.href, valor: g.minutes }
 }
@@ -308,6 +315,8 @@ const GUIAS: RawGuide[] = [
 const BROWSE_PAGE = 30
 
 export function useBuscaIndex() {
+  // a Simulação pede conta: sem sessão, a busca não aponta para ela
+  const { isAuthenticated: logado } = useAuthState()
   const assets = useState<RawAsset[]>('nu:busca:assets', () => [])
   const assetsStatus = useState<LoadStatus>('nu:busca:assets-status', () => 'idle')
 
@@ -504,7 +513,15 @@ export function useBuscaIndex() {
       ? GUIAS.filter((g) => normBusca(g.title).includes(ql) || normBusca(g.tag).includes(ql)).slice(0, 4).map(guiaItem)
       : []
 
+    // calculadoras e páginas do site pelo nome ("cdb", "juros", "selic"): só
+    // casam quando a palavra começa um título ou palavra-chave, então ticker
+    // ("petr") não traz página nenhuma
+    const paginas = type === 'todos'
+      ? paginasQueCasam(q, INDICE_DE_PAGINAS, logado.value).slice(0, 3).map(paginaItem)
+      : []
+
     const grupos: BuscaGrupo[] = [
+      { id: 'paginas', titulo: 'Calculadoras e páginas', itens: paginas },
       { id: 'ativos', titulo: type === 'cripto' ? 'Cripto' : 'Ativos', itens: ativos },
       { id: 'tesouro', titulo: 'Tesouro Direto', itens: titulos },
       { id: 'teses', titulo: 'Teses', itens: teses },
