@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// /imposto-de-renda/{TICKER} — como declarar o papel no IR, para os 50
-// tickers mais líquidos de PRECO_TETO_FICHA. Fora da lista: 404.
+// /imposto-de-renda/{TICKER}: como declarar o papel no IR, para os tickers de
+// utils/impostoRendaLiquidos (os 50 mais líquidos e os mais procurados que têm
+// CNPJ no cadastro). Fora da lista: 404.
 // O texto legal reusa a calculadora, /quanto-rende e /dividendos.
 // O tipo de Bens e Direitos cita o manual da Receita, sem código numérico.
 
@@ -77,6 +78,7 @@ if (data.value) {
   <div v-if="data" class="ir-t">
     <NuPageHero :eyebrow="`${ir.classeRotulo} · ${ticker}`" subtitle="Ficha, rendimentos e ganho de capital, com a regra que o site já cita e os proventos que a base registra.">
       <template #title>Como declarar {{ ticker }} no IR.</template>
+      <p v-if="ir.cnpj" class="ir-t__cnpj">CNPJ <strong>{{ ir.cnpj }}</strong></p>
       <p class="ir-t__aviso">{{ ir.aviso }}</p>
     </NuPageHero>
 
@@ -158,6 +160,12 @@ if (data.value) {
 
 <style scoped>
 .ir-t { min-width: 0; }
+/* o CNPJ do cadastro, à vista no alto: é o que a busca da página pede */
+.ir-t__cnpj {
+  margin: 0 0 14px; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto);
+  line-height: 1.4; font-variant-numeric: tabular-nums;
+}
+.ir-t__cnpj strong { font-weight: var(--nu-w-forte); user-select: all; }
 .ir-t__aviso {
   display: block; width: fit-content; max-width: 100%; margin: 0;
   padding: 10px 14px; border-radius: var(--nu-r-tag); background: var(--nu-cream-2);
