@@ -10,7 +10,7 @@
 // /calculadora/cdb, /quanto-rende e do Tesouro Reserva). Sem a série, o campo
 // abre com um número de exemplo, dito como exemplo.
 import type { TaxasQuantoRendeValor } from '~/utils/quanto-rende-valor'
-import { numeroBrRf, pctRf, reaisRf } from '~/utils/rendaFixa'
+import { numeroBrRf, pctRf, reaisDoLinkRf, reaisRf } from '~/utils/rendaFixa'
 import { MESES_MAX_CDI, evolucaoCdi, mesesPorExtensoCdi, simularCdi } from '~/utils/cdi'
 
 const props = defineProps<{ sectionId?: string; trilha?: { name: string; path: string }[] }>()
@@ -50,9 +50,9 @@ function txt(v: unknown): string {
 }
 function lerQuery() {
   const q = route.query
-  const inicial = numeroBrRf(txt(q.valor), true)
+  const inicial = reaisDoLinkRf(txt(q.valor))
   if (Number.isFinite(inicial) && inicial >= 0) inicialTxt.value = nf(inicial)
-  const mensal = numeroBrRf(txt(q.aporte), true)
+  const mensal = reaisDoLinkRf(txt(q.aporte))
   if (Number.isFinite(mensal) && mensal >= 0) mensalTxt.value = nf(mensal)
   const prazo = numeroBrRf(txt(q.prazo))
   if (Number.isFinite(prazo) && prazo > 0) prazoTxt.value = nf(prazo)
@@ -173,11 +173,50 @@ const cdiNum = campoNum(cdiTxt)
 const OPCOES_TITULO = opcoesTitulo.map((o) => ({ value: o.valor, label: o.valor === 'cdb' ? 'um CDB' : 'uma LCI ou LCA' }))
 const percentualAtalhos = [90, 100, 110, 120].map((v) => ({ label: `${v}%`, value: v }))
 function restaurarCdi() { cdiTxt.value = nf(cdiDoBc.value ?? CDI_EXEMPLO) }
+
+// guardar, compartilhar e reabrir (o vocabulário do link: ?valor=&aporte=&prazo=&unidade=&taxa=&titulo=)
+const CAMINHO = '/calculadora/cdi'
+const simParams = computed<Record<string, number>>(() => ({
+  valor: entrada.value.inicial,
+  aporte: entrada.value.mensal,
+  prazo: numeroBrRf(prazoTxt.value),
+  taxa: percentual.value,
+}))
+const simTextos = computed<Record<string, string>>(() => ({ unidade: unidade.value, titulo: titulo.value }))
+const simLabel = computed(() => `${aplicadoEscrito.value} em ${NOME[titulo.value]} a ${nf(percentual.value)}% do CDI por ${prazoEscrito.value}`.slice(0, 120))
+const simResult = computed<Record<string, number> | undefined>(() => (conta.value ? { total: Math.round(conta.value.liquido * 100) / 100 } : undefined))
+const link = computed(() => `${CAMINHO}?${Object.entries({ ...simParams.value, ...simTextos.value }).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')}`)
+const folhaConta = computed(() => {
+  const c = conta.value
+  if (!c) return undefined
+  return {
+    gesto: 'conta' as const,
+    rotulo: `${nf(percentual.value)}% do CDI por ${prazoEscrito.value}`,
+    valor: reaisRf(c.liquido),
+    selo: `${c.rendimentoLiquido >= 0 ? '+' : '−'}${reaisRf(Math.abs(c.rendimentoLiquido))} de rendimento líquido`,
+    serie: [entrada.value.inicial, ...evolucao.value.map((l) => l.liquido)],
+    rotulos: ['hoje', prazoEscrito.value] as [string, string],
+    pergunta: `“E se eu guardar ${reaisRf(Math.max(entrada.value.mensal * 2, 500))} por mês?”`,
+  }
+})
+function aplicar(p: Record<string, number>) {
+  if (Number.isFinite(p.valor)) inicialTxt.value = nf(p.valor!)
+  if (Number.isFinite(p.aporte)) mensalTxt.value = nf(p.aporte!)
+  if (Number.isFinite(p.prazo)) prazoTxt.value = nf(p.prazo!)
+  if (Number.isFinite(p.taxa)) percentualTxt.value = nf(p.taxa!)
+}
+function aplicarTextos(t: Record<string, string>) {
+  if (t.unidade === 'meses' || t.unidade === 'anos') unidade.value = t.unidade
+  if (t.titulo === 'cdb' || t.titulo === 'lci') titulo.value = t.titulo
+}
 </script>
 
 <template>
   <CalcConta :section-id="sectionId ?? 'cdi'">
     <template #title>Calculadora de CDI</template>
+    <template #topo>
+      <CalcSimSaves variant="history" calculator="cdi" :format-value="reaisRf" @apply="aplicar" @apply-textos="aplicarTextos" />
+    </template>
     <template #frase>
       <CalcFrase>
         Começo com <CalcFraseCampo
@@ -204,6 +243,15 @@ function restaurarCdi() { cdiTxt.value = nf(cdiDoBc.value ?? CDI_EXEMPLO) }
     <template #resultado>
       <CalcNumero v-if="numeroDoAzul" v-bind="numeroDoAzul" />
       <p v-else class="cdi__vazio" role="alert">Informe um valor inicial ou um aporte mensal, um prazo de 1 a {{ MESES_MAX_CDI / 12 }} anos e um percentual do CDI para ver o líquido.</p>
+    </template>
+
+    <template v-if="conta" #acoes>
+      <CalcSimSaves
+        variant="save" calculator="cdi" :caminho="CAMINHO"
+        :params="simParams" :textos="simTextos" :label="simLabel" :result="simResult" :folha="folhaConta"
+      >
+        <CalcCompartilhar :link="link" titulo="A minha conta de CDI, na Aportou" />
+      </CalcSimSaves>
     </template>
 
     <template #grafico>

@@ -192,7 +192,7 @@ usePageSeo({
     <CalcFaixaCta
       titulo="Quer ver os seus investimentos num lugar só?"
       texto="Com a conta grátis da Aportou, você guarda as suas contas e acompanha a carteira com os seus números de verdade."
-      :primario="{ label: 'Criar conta grátis', gesto: 'geral', comConta: '/assinar?quiz=1&de=selic' }"
+      :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=selic' }"
       :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
     />
 

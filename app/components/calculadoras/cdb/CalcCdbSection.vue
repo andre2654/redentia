@@ -17,6 +17,7 @@ import {
   numeroBrRf,
   pctRf,
   prazoEmDiasRf,
+  reaisDoLinkRf,
   reaisRf,
   simularPoupancaRf,
   simularRendaFixa,
@@ -68,7 +69,7 @@ let lendoQuery = false
 function lerQuery() {
   const q = route.query
   lendoQuery = true
-  const valor = numeroBrRf(txt(q.valor), true)
+  const valor = reaisDoLinkRf(txt(q.valor))
   if (Number.isFinite(valor) && valor > 0) valorTxt.value = nf(valor)
   const prazo = numeroBrRf(txt(q.prazo))
   if (Number.isFinite(prazo) && prazo > 0) prazoTxt.value = nf(prazo)
@@ -116,12 +117,12 @@ function taxaEscrita(t: number): string {
   if (indexador.value === 'pre') return `${nf(t)}% ao ano`
   return `IPCA + ${nf(t)}% ao ano`
 }
-const prazoEscrito = computed(() => {
+const prazoCurto = computed(() => {
   const n = numeroBrRf(prazoTxt.value)
   const rot = unidade.value === 'dias' ? (n === 1 ? 'dia' : 'dias') : unidade.value === 'meses' ? (n === 1 ? 'mês' : 'meses') : (n === 1 ? 'ano' : 'anos')
-  const base = `${nf(n)} ${rot}`
-  return unidade.value === 'dias' ? base : `${base} (${nf(dias.value, 0)} dias corridos)`
+  return `${nf(n)} ${rot}`
 })
+const prazoEscrito = computed(() => (unidade.value === 'dias' ? prazoCurto.value : `${prazoCurto.value} (${nf(dias.value, 0)} dias corridos)`))
 
 const opcoesUnidade = [
   { valor: 'dias' as const, rotulo: 'Dias' },
@@ -238,11 +239,46 @@ function restaurarIndicadores() {
   ipcaTxt.value = nf(EXEMPLO.ipca)
   trTxt.value = nf(trDoBc.value ?? 0, 4)
 }
+
+// guardar, compartilhar e reabrir (o vocabulário do link: ?valor=&prazo=&unidade=&titulo=&tipo=&taxa=)
+const CAMINHO = '/calculadora/cdb'
+const simParams = computed<Record<string, number>>(() => ({ valor: valor.value, prazo: numeroBrRf(prazoTxt.value), taxa: taxa.value }))
+const simTextos = computed<Record<string, string>>(() => ({ unidade: unidade.value, titulo: titulo.value, tipo: indexador.value }))
+const simLabel = computed(() => `${reaisRf(valor.value)} em ${NOME[titulo.value]} a ${taxaEscrita(taxa.value)} por ${prazoCurto.value}`.slice(0, 120))
+const simResult = computed<Record<string, number> | undefined>(() => (conta.value ? { total: Math.round(conta.value.liquido * 100) / 100 } : undefined))
+const link = computed(() => `${CAMINHO}?${Object.entries({ ...simParams.value, ...simTextos.value }).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')}`)
+const folhaConta = computed(() => {
+  const c = conta.value
+  if (!c) return undefined
+  return {
+    gesto: 'conta' as const,
+    rotulo: `${reaisRf(c.valor)} em ${NOME[c.titulo]} por ${prazoCurto.value}`,
+    valor: reaisRf(c.liquido),
+    selo: `${c.rendimentoLiquido >= 0 ? '+' : '−'}${reaisRf(Math.abs(c.rendimentoLiquido))} líquidos`,
+    pergunta: '“CDB a 110% do CDI ou LCI a 90%: qual rende mais?”',
+  }
+})
+function aplicar(p: Record<string, number>) {
+  if (Number.isFinite(p.valor)) valorTxt.value = nf(p.valor!)
+  if (Number.isFinite(p.prazo)) prazoTxt.value = nf(p.prazo!)
+  if (Number.isFinite(p.taxa)) taxaTxt.value = nf(p.taxa!)
+}
+/** Vem depois do `aplicar`: trocar o tipo não pode trocar a taxa que acabou de voltar. */
+function aplicarTextos(t: Record<string, string>) {
+  lendoQuery = true
+  if (t.unidade === 'dias' || t.unidade === 'meses' || t.unidade === 'anos') unidade.value = t.unidade
+  if (t.titulo === 'cdb' || t.titulo === 'lci') titulo.value = t.titulo
+  if (t.tipo === 'cdi' || t.tipo === 'pre' || t.tipo === 'ipca') indexador.value = t.tipo
+  lendoQuery = false
+}
 </script>
 
 <template>
   <CalcConta :section-id="sectionId ?? 'cdb'">
     <template #title>Calculadora de CDB, LCI e LCA</template>
+    <template #topo>
+      <CalcSimSaves variant="history" calculator="cdb" :format-value="reaisRf" @apply="aplicar" @apply-textos="aplicarTextos" />
+    </template>
     <template #frase>
       <CalcFrase>
         Aplico <CalcFraseCampo
@@ -267,6 +303,15 @@ function restaurarIndicadores() {
     <template #resultado>
       <CalcNumero v-if="numeroDoAzul" v-bind="numeroDoAzul" />
       <p v-else class="cdb__vazio" role="alert">Informe um valor, um prazo de pelo menos 1 dia e uma taxa para ver o líquido.</p>
+    </template>
+
+    <template v-if="conta" #acoes>
+      <CalcSimSaves
+        variant="save" calculator="cdb" :caminho="CAMINHO"
+        :params="simParams" :textos="simTextos" :label="simLabel" :result="simResult" :folha="folhaConta"
+      >
+        <CalcCompartilhar :link="link" titulo="A minha conta de CDB, na Aportou" />
+      </CalcSimSaves>
     </template>
 
     <template #grafico>

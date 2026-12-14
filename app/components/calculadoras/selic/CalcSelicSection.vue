@@ -11,7 +11,7 @@
 // CalcPremissas, como a calculadora de juros compostos. A conta, os textos e os
 // links são os do PR que criou a página.
 import type { TaxasQuantoRendeValor } from '~/utils/quanto-rende-valor'
-import { numeroBrRf, pctRf, reaisRf } from '~/utils/rendaFixa'
+import { numeroBrRf, pctRf, reaisDoLinkRf, reaisRf } from '~/utils/rendaFixa'
 import { mesesPorExtensoCdi, simularCdi } from '~/utils/cdi'
 import { MESES_MAX_SELIC, evolucaoSelic, poupancaComAportes, simularSelic } from '~/utils/selic'
 
@@ -52,14 +52,17 @@ function txt(v: unknown): string {
 }
 function lerQuery() {
   const q = route.query
-  const inicial = numeroBrRf(txt(q.valor), true)
+  const inicial = reaisDoLinkRf(txt(q.valor))
   if (Number.isFinite(inicial) && inicial >= 0) inicialTxt.value = nf(inicial)
-  const mensal = numeroBrRf(txt(q.aporte), true)
+  const mensal = reaisDoLinkRf(txt(q.aporte))
   if (Number.isFinite(mensal) && mensal >= 0) mensalTxt.value = nf(mensal)
   const prazo = numeroBrRf(txt(q.prazo))
   if (Number.isFinite(prazo) && prazo > 0) prazoTxt.value = nf(prazo)
   const u = txt(q.unidade)
   if (u === 'meses' || u === 'anos') unidade.value = u
+  // a taxa acima da Selic, que a conta guardada leva no link
+  const a = numeroBrRf(txt(q.adicional))
+  if (Number.isFinite(a) && a >= 0 && a <= 1) adicionalTxt.value = nf(a, 4)
 }
 lerQuery()
 watch(() => route.query, () => {
@@ -188,11 +191,49 @@ function restaurarSelic() {
   selicTxt.value = nf(selicDoBc.value ?? SELIC_EXEMPLO)
   custodiaSel.value = 'com'
 }
+
+// guardar, compartilhar e reabrir (o vocabulário do link: ?valor=&aporte=&prazo=&unidade=&adicional=)
+const CAMINHO = '/calculadora/selic'
+const simParams = computed<Record<string, number>>(() => ({
+  valor: entrada.value.inicial,
+  aporte: entrada.value.mensal,
+  prazo: numeroBrRf(prazoTxt.value),
+  adicional: Number.isFinite(adicional.value) ? adicional.value : 0,
+}))
+const simTextos = computed<Record<string, string>>(() => ({ unidade: unidade.value }))
+const simLabel = computed(() => `${aplicadoEscrito.value} no Tesouro Selic por ${prazoEscrito.value}`.slice(0, 120))
+const simResult = computed<Record<string, number> | undefined>(() => (conta.value ? { total: Math.round(conta.value.liquido * 100) / 100 } : undefined))
+const link = computed(() => `${CAMINHO}?${Object.entries({ ...simParams.value, ...simTextos.value }).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')}`)
+const folhaConta = computed(() => {
+  const c = conta.value
+  if (!c) return undefined
+  return {
+    gesto: 'conta' as const,
+    rotulo: `Tesouro Selic por ${prazoEscrito.value}`,
+    valor: reaisRf(c.liquido),
+    selo: `${c.rendimentoLiquido >= 0 ? '+' : '−'}${reaisRf(Math.abs(c.rendimentoLiquido))} de rendimento líquido`,
+    serie: [entrada.value.inicial, ...evolucao.value.map((l) => l.liquido)],
+    rotulos: ['hoje', prazoEscrito.value] as [string, string],
+    pergunta: '“Tesouro Selic ou CDB a 100% do CDI: qual rende mais?”',
+  }
+})
+function aplicar(p: Record<string, number>) {
+  if (Number.isFinite(p.valor)) inicialTxt.value = nf(p.valor!)
+  if (Number.isFinite(p.aporte)) mensalTxt.value = nf(p.aporte!)
+  if (Number.isFinite(p.prazo)) prazoTxt.value = nf(p.prazo!)
+  if (Number.isFinite(p.adicional)) adicionalTxt.value = nf(p.adicional!, 4)
+}
+function aplicarTextos(t: Record<string, string>) {
+  if (t.unidade === 'meses' || t.unidade === 'anos') unidade.value = t.unidade
+}
 </script>
 
 <template>
   <CalcConta :section-id="sectionId ?? 'selic'">
     <template #title>Calculadora da Selic</template>
+    <template #topo>
+      <CalcSimSaves variant="history" calculator="selic" :format-value="reaisRf" @apply="aplicar" @apply-textos="aplicarTextos" />
+    </template>
     <template #frase>
       <CalcFrase>
         Começo com <CalcFraseCampo
@@ -215,6 +256,15 @@ function restaurarSelic() {
     <template #resultado>
       <CalcNumero v-if="numeroDoAzul" v-bind="numeroDoAzul" />
       <p v-else class="sel__vazio" role="alert">Informe um valor inicial ou um aporte mensal e um prazo de 1 a {{ MESES_MAX_SELIC / 12 }} anos para ver o líquido.</p>
+    </template>
+
+    <template v-if="conta" #acoes>
+      <CalcSimSaves
+        variant="save" calculator="selic" :caminho="CAMINHO"
+        :params="simParams" :textos="simTextos" :label="simLabel" :result="simResult" :folha="folhaConta"
+      >
+        <CalcCompartilhar :link="link" titulo="A minha conta do Tesouro Selic, na Aportou" />
+      </CalcSimSaves>
     </template>
 
     <template #grafico>
