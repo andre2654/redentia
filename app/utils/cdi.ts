@@ -124,6 +124,61 @@ export function simularCdi(e: EntradaCdi): ContaCdi | null {
   }
 }
 
+/**
+ * Os percentuais da tabela "quanto rende cada percentual" (14/12/2026). Em
+ * quatro dias no ar, 25 das 54 buscas nomeadas que acharam a página eram
+ * "N% do CDI rende quanto" (Search Console, 10 a 14/12): 80, 93, 97, 120, 130
+ * e 150 entre elas. A lista junta essas com as faixas que os bancos anunciam.
+ */
+export const PERCENTUAIS_TABELA_CDI = [80, 85, 90, 93, 95, 97, 100, 102, 105, 110, 115, 120, 130, 150] as const
+
+/** Os valores da tabela "quanto rende cada valor": a outra família de busca ("quanto rende 5 mil no CDI por mês"). */
+export const VALORES_TABELA_CDI = [1_000, 5_000, 10_000, 50_000, 100_000, 500_000, 1_000_000] as const
+
+export interface LinhaPercentualCdi {
+  percentual: number
+  /** a taxa em % ao ano e em % ao mês (anual composta) */
+  anual: number
+  mensal: number
+  /** rendimento de `valor` num CDB resgatado em 30 dias, depois do IR de 22,5% (R$) */
+  liquido30d: number
+}
+
+/** Uma linha por percentual do CDI, para um valor único sem aportes. CDI inválido devolve []. */
+export function linhasPorPercentualCdi(cdiAnual: number, valor = 1_000): LinhaPercentualCdi[] {
+  const linhas: LinhaPercentualCdi[] = []
+  for (const percentual of PERCENTUAIS_TABELA_CDI) {
+    const t = taxasDoPercentualCdi(cdiAnual, percentual)
+    const c = simularCdi({ inicial: valor, mensal: 0, meses: 1, percentual, cdiAnual, isento: false })
+    if (!t || !c) return []
+    linhas.push({ percentual, anual: t.anual, mensal: t.mensal, liquido30d: c.rendimentoLiquido })
+  }
+  return linhas
+}
+
+export interface LinhaValorCdi {
+  valor: number
+  /** rendimento líquido num CDB em 30 dias (IR de 22,5%) e em 1 ano (IR de 17,5%) */
+  liquido30d: number
+  liquido1a: number
+  /** rendimento em 1 ano numa LCI ou LCA com a mesma taxa, sem IR */
+  isento1a: number
+}
+
+/** Uma linha por valor aplicado de uma vez, sem aportes, a `percentual` do CDI. CDI inválido devolve []. */
+export function linhasPorValorCdi(cdiAnual: number, percentual = 100): LinhaValorCdi[] {
+  const linhas: LinhaValorCdi[] = []
+  for (const valor of VALORES_TABELA_CDI) {
+    const base = { inicial: valor, mensal: 0, percentual, cdiAnual }
+    const mes = simularCdi({ ...base, meses: 1, isento: false })
+    const ano = simularCdi({ ...base, meses: 12, isento: false })
+    const anoIsento = simularCdi({ ...base, meses: 12, isento: true })
+    if (!mes || !ano || !anoIsento) return []
+    linhas.push({ valor, liquido30d: mes.rendimentoLiquido, liquido1a: ano.rendimentoLiquido, isento1a: anoIsento.rendimentoLiquido })
+  }
+  return linhas
+}
+
 export interface LinhaCdi {
   mes: number
   investido: number

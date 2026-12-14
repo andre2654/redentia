@@ -10,7 +10,11 @@ import { readFileSync } from 'node:fs'
 import {
   MESES_MAX_CDI,
   diaDoAporteCdi,
+  PERCENTUAIS_TABELA_CDI,
+  VALORES_TABELA_CDI,
   evolucaoCdi,
+  linhasPorPercentualCdi,
+  linhasPorValorCdi,
   mesesPorExtensoCdi,
   simularCdi,
   taxasDoPercentualCdi,
@@ -133,4 +137,58 @@ test('a página: title, description com o exemplo calculado, H1, ligações e ve
   assert.match(ler('server/utils/site-pages.ts'), /path: '\/calculadora\/cdi'/)
   assert.match(ler('server/routes/llms.txt.ts'), /\/calculadora\/cdi\)/)
   assert.match(ler('app/utils/buscaPaginas.ts'), /href: '\/calculadora\/cdi'/)
+})
+
+test('quanto rende cada percentual: a taxa da conta e R$ 1.000 em 30 dias com IR de 22,5%', () => {
+  const l = linhasPorPercentualCdi(14)
+  assert.deepEqual(l.map((x) => x.percentual), [...PERCENTUAIS_TABELA_CDI])
+  // conferido à mão: 100% de um CDI de 14% em 30 dias = 1000 × (1,14^(30/365) − 1) = R$ 10,83 brutos; menos 22,5% = R$ 8,39
+  const cem = l.find((x) => x.percentual === 100)!
+  perto(cem.anual, 14, 1e-9)
+  perto(cem.liquido30d, 1000 * (1.14 ** (30 / 365) - 1) * 0.775, 1e-9)
+  perto(cem.liquido30d, 8.39)
+  // cada linha bate com a função da calculadora e cresce com o percentual
+  for (const x of l) {
+    const t = taxasDoPercentualCdi(14, x.percentual)!
+    perto(x.anual, t.anual, 1e-12)
+    perto(x.mensal, t.mensal, 1e-12)
+    perto(x.liquido30d, simularCdi({ ...base, inicial: 1000, meses: 1, percentual: x.percentual })!.rendimentoLiquido, 1e-12)
+  }
+  for (let k = 1; k < l.length; k++) assert.ok(l[k]!.liquido30d > l[k - 1]!.liquido30d)
+  // o valor é proporcional; CDI inválido não inventa linha
+  perto(linhasPorPercentualCdi(14, 5000)[6]!.liquido30d, cem.liquido30d * 5, 1e-9)
+  assert.deepEqual(linhasPorPercentualCdi(Number.NaN), [])
+})
+
+test('quanto rende cada valor a 100% do CDI: 30 dias, 1 ano no CDB e 1 ano isento', () => {
+  const l = linhasPorValorCdi(14)
+  assert.deepEqual(l.map((x) => x.valor), [...VALORES_TABELA_CDI])
+  // R$ 10.000 por 1 ano: o exemplo do cabeçalho (R$ 1.400 brutos, R$ 1.155 líquidos de 17,5%)
+  const dezMil = l.find((x) => x.valor === 10_000)!
+  perto(dezMil.liquido1a, 1155, 1e-6)
+  perto(dezMil.isento1a, 1400, 1e-6)
+  perto(dezMil.liquido30d, 83.91)
+  for (const x of l) {
+    assert.ok(x.isento1a > x.liquido1a && x.liquido1a > x.liquido30d)
+    perto(x.liquido1a / x.valor, 0.1155, 1e-9)
+  }
+  assert.deepEqual(linhasPorValorCdi(-100), [])
+})
+
+test('a página responde as buscas de percentual e de valor com o CDI do Banco Central e cai no exemplo sem ele', () => {
+  const src = ler('app/pages/calculadora/cdi/index.vue')
+  // a mesma chave do useAsyncData da conta: um pedido só
+  assert.match(src, /useAsyncData\(\s*'quanto-rende-taxas'/)
+  assert.match(ler('app/components/calculadoras/cdi/CalcCdiSection.vue'), /useAsyncData\(\s*'quanto-rende-taxas'/)
+  assert.match(src, /cdiDoBc\.value \?\? CDI_EXEMPLO/)
+  assert.match(src, /Com um CDI de exemplo de/)
+  assert.match(src, /o último dado do Banco Central/)
+  assert.match(src, /Quanto rende cada percentual do CDI<\/h3>/)
+  assert.match(src, /Quanto rende cada valor a 100% do CDI<\/h3>/)
+  // os atalhos usam os parâmetros que a conta lê da URL
+  const comp = ler('app/components/calculadoras/cdi/CalcCdiSection.vue')
+  for (const param of ['taxa', 'valor', 'aporte', 'prazo', 'unidade']) {
+    assert.match(comp, new RegExp(`q\\.${param}\\b`), param)
+    assert.ok(src.includes(`${param}=`), param)
+  }
 })
