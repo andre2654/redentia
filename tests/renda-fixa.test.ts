@@ -16,6 +16,7 @@ import {
   mesesCompletosRf,
   numeroBrRf,
   prazoEmDiasRf,
+  reaisDoLinkRf,
   simularPoupancaRf,
   simularRendaFixa,
   taxaAnualDoTituloRf,
@@ -160,4 +161,37 @@ test('a página: title, description com o exemplo calculado, H1 e as ligações'
   assert.match(ler('server/utils/site-pages.ts'), /path: '\/calculadora\/cdb'/)
   assert.match(ler('server/routes/llms.txt.ts'), /\/calculadora\/cdb\)/)
   assert.match(ler('app/utils/buscaPaginas.ts'), /href: '\/calculadora\/cdb'/)
+})
+
+// a conta guardada (14/12/2026): CDB, CDI e Selic guardam, compartilham e reabrem a conta
+
+test('o valor do link aceita o formato brasileiro e o número cru da conta guardada', () => {
+  assert.equal(reaisDoLinkRf('10.000'), 10000)
+  assert.equal(reaisDoLinkRf('10.000,50'), 10000.5)
+  assert.equal(reaisDoLinkRf('10000'), 10000)
+  // o link da conta guardada escreve o número como o JavaScript escreve: ponto é centavo
+  assert.equal(reaisDoLinkRf('10000.5'), 10000.5)
+  assert.equal(reaisDoLinkRf('1234.56'), 1234.56)
+  // três algarismos depois do ponto continuam milhar
+  assert.equal(reaisDoLinkRf('1.234'), 1234)
+  assert.ok(Number.isNaN(reaisDoLinkRf('dez')))
+})
+
+test('CDB, CDI e Selic têm o guardar, o histórico e o compartilhar, e o botão do fim guarda a conta', () => {
+  const contas: [string, string][] = [
+    ['cdb', 'app/components/calculadoras/cdb/CalcCdbSection.vue'],
+    ['cdi', 'app/components/calculadoras/cdi/CalcCdiSection.vue'],
+    ['selic', 'app/components/calculadoras/selic/CalcSelicSection.vue'],
+  ]
+  for (const [slug, arquivo] of contas) {
+    const fonte = readFileSync(new URL(`../${arquivo}`, import.meta.url), 'utf8')
+    assert.match(fonte, new RegExp(`variant="history" calculator="${slug}"`), `${slug}: histórico`)
+    assert.match(fonte, new RegExp(`variant="save" calculator="${slug}"`), `${slug}: guardar`)
+    assert.match(fonte, /:folha="folhaConta"/, `${slug}: o convite na página`)
+    assert.match(fonte, /<CalcCompartilhar :link="link"/, `${slug}: compartilhar`)
+    // o valor em reais do link passa pelo leitor que entende o número cru
+    assert.match(fonte, /reaisDoLinkRf\(txt\(q\.valor\)\)/, `${slug}: valor do link`)
+    const pagina = readFileSync(new URL(`../app/pages/calculadora/${slug}/index.vue`, import.meta.url), 'utf8')
+    assert.match(pagina, new RegExp(`gesto: 'guardar', comConta: '/assinar\\?quiz=1&de=${slug}'`), `${slug}: o botão do fim`)
+  }
 })
