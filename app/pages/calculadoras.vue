@@ -117,6 +117,14 @@ const calculators = [
     cta: 'Calcular Selic',
   },
   {
+    to: '/calculadora/poupanca',
+    icon: ['M4 19h16', 'M6 19v-7', 'M10 19v-10', 'M14 19v-5', 'M18 19v-12'],
+    eyebrow: 'Renda fixa',
+    title: 'Poupança',
+    body: 'Calcule quanto rende a poupança com depósito mensal, com o rendimento do dia do Banco Central, e compare com o CDB, o Tesouro Selic e a inflação.',
+    cta: 'Calcular poupança',
+  },
+  {
     to: '/calculadora/ipca',
     icon: ['M4 19h16', 'M6 15l4-4 3 3 5-6', 'M4 5h4', 'M6 3v4'],
     eyebrow: 'Inflação',

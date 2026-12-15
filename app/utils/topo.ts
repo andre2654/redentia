@@ -37,6 +37,7 @@ export const NAV_DO_TOPO: NavItem[] = [
       { label: 'CDI', to: '/calculadora/cdi', desc: 'Quanto rende um % do CDI com aporte mensal.', vig: 'calc-juros' },
       { label: 'Selic', to: '/calculadora/selic', desc: 'Quanto rende o Tesouro Selic com aporte mensal.', vig: 'calc-juros' },
       { label: 'IPCA', to: '/calculadora/ipca', desc: 'Quanto vale hoje um valor de antes, corrigido pela inflação.', vig: 'calc-juros' },
+      { label: 'Poupança', to: '/calculadora/poupanca', desc: 'Quanto rende a poupança hoje, com depósito mensal.', vig: 'calc-juros' },
       { label: 'Simulador de ações', to: '/calculadora/acoes', desc: 'Dividendos e o histórico de uma ação da B3.', vig: 'calc-acoes' },
       { label: 'Aportou MCP', to: '/mcp', desc: 'Os dados e a leitura da Aportou dentro do seu Claude ou ChatGPT.', vig: 'mcp' },
       // os rankings com demanda medida no Search Console (ver NuHeader)
