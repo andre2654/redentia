@@ -117,6 +117,14 @@ const calculators = [
     cta: 'Calcular Selic',
   },
   {
+    to: '/calculadora/ipca',
+    icon: ['M4 19h16', 'M6 15l4-4 3 3 5-6', 'M4 5h4', 'M6 3v4'],
+    eyebrow: 'Inflação',
+    title: 'IPCA',
+    body: 'Corrija um valor pela inflação do IPCA entre dois meses, de 1994 até hoje, com o índice de correção, a média ao ano e a perda do poder de compra.',
+    cta: 'Corrigir pelo IPCA',
+  },
+  {
     to: '/calculadora/dividend-yield',
     icon: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z', 'M12 7v10M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-1.9-.4-2.5-1.2'],
     eyebrow: 'Renda passiva',
