@@ -93,6 +93,14 @@ const calculators = [
     cta: 'Calcular líquido',
   },
   {
+    to: '/calculadora/renda-fixa',
+    icon: ['M4 19h16', 'M5 15h3', 'M5 11h7', 'M5 7h11', 'M19 5v10'],
+    eyebrow: 'Renda fixa',
+    title: 'Simulador de renda fixa',
+    body: 'Compare o mesmo dinheiro em CDB, LCI ou LCA, Tesouro Selic e poupança, com aporte mensal e o imposto de cada um, e veja quanto a LCI precisa pagar para empatar com o CDB.',
+    cta: 'Comparar renda fixa',
+  },
+  {
     to: '/calculadora/cdb',
     icon: ['M4 19h16', 'M5 19V9l7-4 7 4v10', 'M9 19v-6M15 19v-6'],
     eyebrow: 'Renda fixa',
