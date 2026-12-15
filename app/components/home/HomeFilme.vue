@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // O filme de lançamento, no herói do visitante (13/11/2026; o dono, com o
 // filme na mão: "vamos trocar a hero para quando não tem usuário logado para
-// mostrar o nosso vídeo em full").
+// mostrar o nosso vídeo em full"). Desde 15/12/2026 é o filme do WhatsApp
+// ("Seu dinheiro mandou mensagem"), no lugar do que mostrava o app.
 //
 // O filme ocupa a largura inteira da tela, inteiro (sem cortar: as letras
 // miúdas dele, "Simulação com carteira de exemplo. Não é promessa de retorno.",
@@ -10,7 +11,7 @@
 // começo ao fim, então nada da página escreve por cima dele.
 //
 // COMO ELE COMEÇA
-//  - A capa é uma imagem (o quadro "Sua carteira é boa?", a 1,5 s do filme),
+//  - A capa é uma imagem (o quadro "Seu dinheiro mandou mensagem", a 1,5 s do filme),
 //    que chega antes de qualquer vídeo e é o maior elemento da dobra. O vídeo
 //    só é pedido depois que a página monta.
 //  - Sem som e sozinho, como o navegador permite, e começando do mesmo quadro
@@ -68,8 +69,8 @@
 // bonito"). É uma cápsula de vidro, como os controles, com duas divisas; ela
 // desce e volta três vezes e para (nada de animação sem fim). O toque leva ao
 // título; ela some junto com a barra que volta. O centro de baixo é onde o
-// filme às vezes escreve (a letra miúda do 16:9 na cena do número e no cartão
-// final, e as telas do app no 9:16): nesses trechos, medidos quadro a quadro,
+// filme às vezes escreve (o celular deitado, o campo de mensagem, os cartões
+// e a letra miúda do fim no 16:9; o celular deitado no 9:16): nesses trechos, medidos quadro a quadro,
 // a seta sai de cena e volta depois (TEXTO_NO_PE).
 //
 // OS ARQUIVOS ficam em public/video: HEVC primeiro (iPhone, Mac e Chrome
@@ -143,12 +144,12 @@ let olho: IntersectionObserver | null = null
 const { aberto: avisoAberto } = useConsent()
 
 /** os trechos do filme (em segundos) em que há texto no centro de baixo, onde a seta fica: medidos quadro a quadro, quatro
- *  por segundo, na área dela (13/11/2026). Filme novo: medir de novo (docs/aportou/decisoes.md, "O filme no herói") */
+ *  por segundo, na área dela (filme do WhatsApp, 15/12/2026). Filme novo: medir de novo (docs/aportou/decisoes.md, "O filme no herói") */
 const TEXTO_NO_PE: Record<'deitado' | 'emPe', Array<[number, number]>> = {
-  // o celular com o chat (86%), a letra miúda da cena do número, a notificação do BB, a barra do app, o cartão final
-  deitado: [[11.5, 13.6], [19, 23.4], [26, 27.8], [41.9, 42.6], [48.9, 60]],
-  // no 9:16 as telas do app descem até o pé: a barra de abas, o 86%, o gráfico, o BB, o "Aportou", os R$ 102 mil, o "só lê"
-  emPe: [[5, 9.3], [11.5, 13.6], [19, 23.4], [26, 27.8], [30.5, 31.6], [35.5, 37.3], [40, 41.8]],
+  // o celular deitado (BTC), o campo "Mensagem", a figurinha "liso", o fim do celular e os cartões que voam, a letra miúda final
+  deitado: [[14, 23.4], [25.8, 28], [31, 32.6], [39.6, 46], [49.2, 60]],
+  // no 9:16: a conversa que gira e o celular deitado (BTC), e um cartão que passa
+  emPe: [[11.3, 23.4], [42, 42.9]],
 }
 /** o tempo chega a cada quarto de segundo: a seta sai um pouco antes do texto entrar */
 const ANTES_DO_TEXTO = 0.35
