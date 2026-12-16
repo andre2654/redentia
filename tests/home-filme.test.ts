@@ -132,7 +132,8 @@ test('a barra do chat sai da frente do filme, e a seta de rolar fica no lugar de
   assert.match(estilo, /\.hfi__descer \{\n  position: absolute; left: 50%; bottom: clamp\(14px, 1\.8vw, 24px\);/)
   assert.match(estilo, /\.hfi__descer--texto:not\(:focus-visible\) \{ opacity: 0; pointer-events: none; \}/)
   // os trechos em que o filme escreve no centro de baixo, por formato (a letra miúda do 16:9 entre eles)
-  assert.match(filme, /deitado: \[\[11\.5, 13\.6\], \[19, 23\.4\], \[26, 27\.8\], \[41\.9, 42\.6\], \[48\.9, 60\]\],/)
+  assert.match(filme, /deitado: \[\[14, 23\.4\], \[25\.8, 28\], \[31, 32\.6\], \[39\.6, 46\], \[49\.2, 60\]\],/)
+  assert.match(filme, /emPe: \[\[11\.3, 23\.4\], \[42, 42\.9\]\],/)
   assert.match(filme, /const trechos = TEXTO_NO_PE\[v\.currentSrc\.includes\('9x16'\) \? 'emPe' : 'deitado'\]/)
   // ela desce e volta três vezes e para: nada de animação sem fim
   assert.match(estilo, /\.hfi__descer svg \{ animation: hfi-desce [^;]* 3 backwards; \}/)

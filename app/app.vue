@@ -54,6 +54,7 @@ function progressoEstimado(duracao: number, passou: number): number {
          embaixo. No default ele fica no layout, depois do header, no
          fluxo — não cobre o header nem títulos. -->
     <ConsentBanner v-if="semLayout && !semAvisoDeCookies" />
+    <AvisoWhatsApp />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

@@ -190,7 +190,7 @@ const rotuloDoMes = (m: { nomeLongo: string; futuro: boolean; total: number; por
   `${m.nomeLongo}${m.futuro ? ', a cair' : ''}: ${mask(brl0(m.total))}${m.porClasse ? `, ${mask(brl0(m.porClasse.fii))} de FIIs e ${mask(brl0(m.porClasse.acoes))} de ações` : ''}`
 const proximo = computed(() => {
   const hoje = agoraEmSP().iso.slice(0, 10)
-  return r.value.marcados.find((m) => m.data >= hoje) ?? r.value.marcados[0] ?? null
+  return r.value.marcados.find((m) => m.data >= hoje) ?? null
 })
 const ultimoReal = computed(() => r.value.meses[r.value.meses.length - 1]?.mes)
 
@@ -359,13 +359,14 @@ function simular() {
         <template v-else>
 
         <h3 class="vrd__h3 vrd__h3--2">Em {{ mesMarcado }}, já marcados</h3>
+        <p v-if="r.legendaPrevisao" class="vrd__prox">{{ r.legendaPrevisao }}</p>
         <!-- o total do mês em número-herói (a mesma soma da barra "a cair" e da linha Total): o painel azul da marca -->
-        <p v-if="futuro != null" class="vrd__marc-total"><b>{{ mask(brl0(marcadosTotal)) }}</b> a cair</p>
+        <p v-if="futuro != null" class="vrd__marc-total"><b>{{ mask(brl0(marcadosTotal)) }}</b> previstos</p>
         <p v-if="futuro != null && proximo && !verMarcados" class="vrd__prox">
           Próximo: <b>{{ fmtDia(proximo.data) }}</b>, {{ mask(brl0(proximo.valor)) }} de {{ proximo.tickers.join(' e ') }}.
           <NuLinkSeta v-if="r.marcados.length > 1" tom="claro" class="vrd__ver" @click="verMarcados = true">Ver os {{ r.marcados.length }}</NuLinkSeta>
         </p>
-        <ul v-if="futuro == null || verMarcados" class="vrd__agenda">
+        <ul v-if="futuro == null || !proximo || verMarcados" class="vrd__agenda">
           <li v-for="m in r.marcados" :key="m.data">
             <span class="vrd__ag-d">{{ fmtDia(m.data) }}</span>
             <span class="vrd__ag-t">{{ m.tickers.join(', ') }}</span>

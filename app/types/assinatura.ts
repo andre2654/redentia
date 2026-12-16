@@ -52,7 +52,7 @@ export interface EntitlementsApi {
 
 export interface CheckoutApi { checkout_url: string }
 /** O que vai no POST /billing/checkout além do plano: o CPF (obrigatório na 1ª vez) e o WhatsApp. */
-export interface DadosDoTitular { cpf?: string; email?: string; celular?: string; whatsapp_opt_in?: boolean }
+export interface DadosDoTitular { cpf?: string; email?: string; celular?: string; whatsapp_opt_in?: boolean; whatsapp_consent_version?: string }
 export interface PortalApi { portal_url: string }
 
 /** Um ponto do leque, em reais de hoje. A série é MENSAL (mês 0 a 60). */

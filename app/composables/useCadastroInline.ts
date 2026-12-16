@@ -1,3 +1,4 @@
+import { VERSAO_ACEITE_WHATSAPP } from '~/utils/assinatura'
 import type { MagicLinkVerifyResponse, MagicPinVerifyResponse, MeResponse, SocialLoginResponse } from '~/types/auth'
 import type { AppleCredencial } from '~/composables/useAppleAuth'
 import type { CadastroFeito } from '~/composables/useCadastroFolha'
@@ -134,7 +135,7 @@ export function useCadastroInline() {
         // o magic-pin devolve o token em `token` (não access_token)
         const r = await publicFetch<MagicPinVerifyResponse>('/auth/magic-pin/verify', {
           method: 'POST',
-          body: { phone: contato.value, pin },
+          body: { phone: contato.value, pin, whatsapp_origin: 'cadastro', whatsapp_consent_version: VERSAO_ACEITE_WHATSAPP },
           headers: cabecalhosAtribuicaoDaSessao(),
         })
         dispararEventoAuth('magic_pin', r.is_new_user === true)

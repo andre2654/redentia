@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { TEXTO_ACEITE_WHATSAPP } from '~/utils/assinatura'
+
 // A tela do /login na identidade da Aportou (11/11/2026), seguindo de perto o
 // quadro Login.dc.html: a coluna do formulário sobre o creme (o wordmark no
 // alto, o eyebrow com o corte, o título em 800, a marca social em pílula
@@ -22,6 +24,7 @@ import LoginCodigo from './LoginCodigo.vue'
 
 const props = defineProps<{ porta: PortaLogin }>()
 const p = props.porta
+const confirmarWhatsApp = useRoute().query.redirect === '/verificar-whatsapp'
 
 const eyebrow = computed(() => {
   if (p.step === 'pin') return 'Código'
@@ -101,7 +104,7 @@ useCampoAVista(bloco)
               <div class="lmi__rotulos">
                 <label class="lmi__rotulo" for="lmi-campo">{{ p.isPhone ? 'Celular' : 'E-mail' }}</label>
                 <NuSelo v-if="p.whatsappDown && !p.isPhone" tom="ambar" tamanho="p" ponto>WhatsApp fora do ar</NuSelo>
-                <NuLinkSeta v-else seta="nenhuma" class="lmi__troca" @click="trocarCanal">{{ p.isPhone ? 'Usar e-mail' : 'Usar celular' }}</NuLinkSeta>
+                <NuLinkSeta v-else-if="!confirmarWhatsApp" seta="nenhuma" class="lmi__troca" @click="trocarCanal">{{ p.isPhone ? 'Usar e-mail' : 'Usar celular' }}</NuLinkSeta>
               </div>
               <input
                 id="lmi-campo" ref="campo" class="lmi__campo" :class="{ 'lmi__campo--erro': p.identifierError }" :value="p.isPhone ? p.phone : p.email"
@@ -122,6 +125,7 @@ useCampoAVista(bloco)
                 </Transition>
               </p>
             </div>
+            <p v-if="p.isPhone" class="lmi__aviso">{{ TEXTO_ACEITE_WHATSAPP }}</p>
             <NuBotaoSeta type="submit" largo :disabled="!p.ready" :loading="p.sending">{{ p.mainCta }}</NuBotaoSeta>
           </form>
 
@@ -314,4 +318,8 @@ useCampoAVista(bloco)
 @media (prefers-reduced-motion: reduce) {
   .lmi__coluna > *, .lmi__painel, .lmi__corte, .lmi__frase, .lmi__apoio, .lmi__leque img, .lmi__selo { animation: none; }
 }
+</style>
+
+<style scoped>
+.lmi__aviso { margin: 4px 0 16px; font-size: 14px; line-height: 1.45; color: var(--nu-gray-3); }
 </style>

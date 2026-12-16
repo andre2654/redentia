@@ -311,3 +311,13 @@ test('o hub aponta para o mês corrente e o próximo, com o nome inteiro na ânc
   assert.deepEqual(mesesDeAgora({ ...hub, hoje: '2027-01-15' }).map((l) => l.to), ['/dividendos/agenda/janeiro-2027'])
   assert.deepEqual(mesesDeAgora({ ...hub, hoje: null }), [])
 })
+
+test('pagamento sem data fica no hub, fora dos totais mensais', async () => {
+  const { fontesDaAgenda } = await import('../app/utils/agendaDividendos.ts')
+  const pendente = { ticker: 'ZBTS5', label: 'Dividendo', payment_date: null, payment_status: 'a_confirmar', last_date_prior: '2026-09-03', rate: 4.7268 }
+  const fontes = await fontesDaAgenda(async (path) => ({
+    total: 0, data: [], a_confirmar: path.includes('upcoming') ? [pendente] : [],
+  }), '2026-12-16', Number.MAX_SAFE_INTEGER)
+  assert.deepEqual(hubDeAgenda(fontes).pendentes, [pendente])
+  assert.deepEqual(fontes.futuros.itens, [])
+})

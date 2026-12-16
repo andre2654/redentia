@@ -13,8 +13,7 @@
 //  5. O resultado: o retrato do assunto escolhido (selo "Ilustração"), os
 //     bancos marcados, o aviso escolhido e a oferta com as datas. O PREÇO SÓ
 //     APARECE AQUI (decisão do dono).
-//  6. Os dados do titular (CPF, e-mail, celular), cada campo com o porquê, e a
-//     caixa do WhatsApp, que continua obrigatória (15/11/2026).
+//  6. Os dados do titular (CPF, e-mail, celular), cada campo com o porquê.
 //
 // Gestos: escolha única avança sozinha (0,22 s para o toque aparecer); Enter
 // continua; Esc sai; "Sair" fica no topo em todo passo. Acessibilidade do
@@ -22,7 +21,7 @@
 // vai para o título (o leitor de tela anuncia a pergunta nova).
 // As regras e as frases estão em utils/quizAssinatura.
 import type { AppleCredencial } from '~/composables/useAppleAuth'
-import { TEXTO_ACEITE_WHATSAPP, emailValido, oQueFaltaNoTitular, PRECO_MENSAL, cpfValido, formatarCelular, formatarCpf, normalizarCelular } from '~/utils/assinatura'
+import { TEXTO_ACEITE_WHATSAPP, VERSAO_ACEITE_WHATSAPP, emailValido, oQueFaltaNoTitular, PRECO_MENSAL, cpfValido, formatarCelular, formatarCpf, normalizarCelular } from '~/utils/assinatura'
 import { INSTITUICOES } from '~/content/instituicoes'
 import {
   passosDoQuiz,
@@ -55,23 +54,10 @@ const { erro, primeiraAssinatura, abrindo } = assinatura
 // os dados do titular (01/11/2026; e-mail e celular obrigatórios em 02/11/2026):
 // toda assinatura termina com e-mail real, celular e CPF. O passo pede só o que
 // falta: quem entrou pelo celular dá o e-mail; quem entrou pelo e-mail dá o
-// celular; o "Ocultar meu e-mail" da Apple dá um e-mail de verdade. O aceite do
-// WhatsApp continua à parte, numa caixa desmarcada. Desde 15/11/2026 a caixa é
-// obrigatória: fica colada ao celular e, desmarcada, segura o "continuar" com a
-// frase ao lado dela (o gesto continua sendo da pessoa; o texto e a versão são os
-// de App\Services\WhatsAppConsent).
+// celular; o "Ocultar meu e-mail" da Apple dá um e-mail de verdade.
 const cpf = ref('')
 const celular = ref('')
 const emailReal = ref('')
-// o "sim" do WhatsApp é um gesto: a caixa começa desmarcada (LGPD)
-const aceiteWhatsapp = ref(false)
-const erroAceite = ref<string | null>(null)
-const caixaAceite = ref<HTMLInputElement | null>(null)
-watch(aceiteWhatsapp, (marcado) => { if (marcado) erroAceite.value = null })
-/** no pré-lançamento (aportou.com.br antes da troca) o aceite do WhatsApp não é oferecido: o backend de produção ainda
- *  carimba a versão antiga do texto (nuxt.config, preLancamento) */
-const preLancamento = useRuntimeConfig().public.preLancamento as unknown
-const semAceiteWhatsapp = preLancamento === true || preLancamento === 'true'
 const erroDados = ref<string | null>(null)
 const { user: usuario } = useAuthState()
 const falta = computed(() => oQueFaltaNoTitular(assinatura.ent.value, usuario.value?.email))
@@ -114,7 +100,6 @@ async function abrirPagamento() {
 }
 async function enviarDados() {
   erroDados.value = null
-  erroAceite.value = null
   if (falta.value.cpf && !cpfValido(cpf.value)) {
     erroDados.value = 'Confira o CPF: os números não batem.'
     return
@@ -128,20 +113,11 @@ async function enviarDados() {
     erroDados.value = 'Confira o celular, com o DDD: (11) 98765-4321.'
     return
   }
-  // o aceite é obrigatório onde a caixa existe: sem ele o passo não segue
-  if (!semAceiteWhatsapp && !aceiteWhatsapp.value) {
-    erroAceite.value = 'Marque para receber a Aportou no WhatsApp.'
-    caixaAceite.value?.focus()
-    // quantos param na caixa do WhatsApp (03/12/2026): o funil mostra se ela é a parede
-    evento('quiz_dados_sem_aceite')
-    return
-  }
-  evento('quiz_dados_enviados', { whatsapp: aceiteWhatsapp.value, email: falta.value.email, celular: falta.value.celular })
+  evento('quiz_dados_enviados', { whatsapp: !!cel && falta.value.celular, email: falta.value.email, celular: falta.value.celular })
   await assinatura.comecar({
     ...(falta.value.cpf ? { cpf: cpf.value.replace(/\D/g, '') } : {}),
     ...(falta.value.email ? { email: emailReal.value.trim().toLowerCase() } : {}),
-    ...(cel ? { celular: cel } : {}),
-    whatsapp_opt_in: !semAceiteWhatsapp && aceiteWhatsapp.value,
+    ...(cel && falta.value.celular ? { celular: cel, whatsapp_consent_version: VERSAO_ACEITE_WHATSAPP } : {}),
   })
   registrarRecusa()
 }
@@ -321,8 +297,6 @@ watch(aberto, (open) => {
     semConta.value = !isAuthenticated.value
     cad.trocarContato()
     erroDados.value = null
-    erroAceite.value = null
-    aceiteWhatsapp.value = false
     respostas.value = {}
     indo.value = 'frente'
     rolou.value = false
@@ -557,14 +531,8 @@ const ICONES: Record<string, string> = {
               <template v-if="falta.celular">
                 <label class="aqz__rotulo" :class="{ 'aqz__rotulo--depois': falta.cpf || falta.email }" for="aqz-cel">Celular</label>
                 <input id="aqz-cel" :value="celular" class="aqz__campo" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(11) 98765-4321" required aria-describedby="aqz-cel-porque" @input="celular = formatarCelular(($event.target as HTMLInputElement).value)">
-                <span id="aqz-cel-porque" class="aqz__porque">Para a ajuda no WhatsApp, se o banco não conectar.</span>
+                <span id="aqz-cel-porque" class="aqz__porque">{{ TEXTO_ACEITE_WHATSAPP }}</span>
               </template>
-              <!-- o aceite fica colado ao celular e é obrigatório (15/11/2026) -->
-              <label v-if="!semAceiteWhatsapp" class="aqz__aceite">
-                <input ref="caixaAceite" v-model="aceiteWhatsapp" type="checkbox" class="aqz__aceite-caixa" :class="{ 'aqz__aceite-caixa--erro': !!erroAceite }" aria-required="true" :aria-invalid="!!erroAceite" :aria-describedby="erroAceite ? 'aqz-aceite-erro' : undefined">
-                <span>{{ TEXTO_ACEITE_WHATSAPP }}</span>
-              </label>
-              <p v-if="erroAceite" id="aqz-aceite-erro" class="aqz__erro" role="alert"><svg class="aqz__erro-icone" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg><span>{{ erroAceite }}</span></p>
               <p v-if="erroDados || erro" class="aqz__erro" role="alert"><svg class="aqz__erro-icone" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg><span>{{ erroDados || erro }}</span></p>
               <NuBotaoSeta type="submit" largo class="aqz__enviar" :loading="abrindo" :disabled="!dadosProntos">{{ abrindo ? 'Abrindo' : 'Continuar' }}</NuBotaoSeta>
             </form>
@@ -788,9 +756,6 @@ const ICONES: Record<string, string> = {
 .aqz__campo--erro:focus { border-color: var(--nu-red); outline-color: var(--nu-red); }
 .aqz__campo--codigo { letter-spacing: .4em; font-weight: var(--nu-w-forte); }
 .aqz__porque { color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.4; }
-.aqz__aceite { display: flex; align-items: flex-start; gap: 12px; margin-top: 12px; color: var(--nu-gray-3); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.45; cursor: pointer; }
-.aqz__aceite-caixa { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--nu-blue); cursor: pointer; }
-.aqz__aceite-caixa--erro { outline: 2px solid var(--nu-red); outline-offset: 2px; }
 .aqz__isca { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .aqz__enviar { margin-top: 16px; }
 .aqz__conferindo { margin-top: 24px; color: var(--nu-gray); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); animation: aqz-respira var(--nu-dur-respiro) var(--nu-ease-cor) infinite alternate; }

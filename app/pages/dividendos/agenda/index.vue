@@ -63,6 +63,16 @@ const agora = computed(() => mesesDeAgora(hub.value))
           <span class="agd__ir">Ver a agenda<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
         </NuxtLink>
       </div>
+      <details v-if="hub.pendentes?.length" class="agd__pendentes">
+        <summary>Data a confirmar ({{ hub.pendentes.length }})</summary>
+        <p>O pagamento ainda não tem data confirmada. Esses valores ficam fora dos totais mensais.</p>
+        <ul>
+          <li v-for="(item, i) in hub.pendentes" :key="i">
+            <strong>{{ item.ticker }}</strong> · {{ item.label }} · {{ item.rate.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 6 }) }} por unidade
+            <span v-if="item.last_date_prior"> · Data com {{ item.last_date_prior.split('-').reverse().join('/') }}</span>
+          </li>
+        </ul>
+      </details>
     </CalcBand>
 
     <CalcSplit tone="white" wide>
@@ -135,6 +145,9 @@ const agora = computed(() => mesesDeAgora(hub.value))
 .agd__agora-link:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; border-radius: 4px; }
 .agd__agora-apoio { color: var(--nu-gray-3); font-size: var(--nu-fs-sm); }
 .agd__aviso { max-width: 680px; margin: 20px auto 0; text-align: center; color: var(--nu-gray-3); font-size: var(--nu-fs-md); line-height: 1.5; }
+.agd__pendentes { margin-top: 32px; line-height: 1.55; }
+.agd__pendentes summary { font-weight: 650; cursor: pointer; padding: 12px 0; }
+.agd__pendentes li { padding: 12px 0; border-bottom: 1px solid #dad7d1; font-variant-numeric: tabular-nums; }
 .agd__meses {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: 16px; max-width: 1080px; margin: clamp(28px, 4vw, 40px) auto 0;

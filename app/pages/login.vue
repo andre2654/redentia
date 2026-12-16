@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { VERSAO_ACEITE_WHATSAPP } from '~/utils/assinatura'
 // /login — porta de entrada do miolo logado (PR6). Em 11/11/2026 a tela vestiu
 // a Aportou (LoginMinimo segue o quadro Login.dc.html: formulário no creme e o
 // painel cobalto da marca); o fluxo abaixo não mudou. Desde 04/11/2026 a tela é
@@ -67,7 +68,8 @@ useHead({ titleTemplate: null })
 // ————— estado (espelho do state do design + etapa PIN) —————
 const prefillEmail = typeof route.query.email === 'string' ? route.query.email.trim() : ''
 const mode = ref<'login' | 'cadastro'>('login')
-const method = ref<'phone' | 'email'>(prefillEmail ? 'email' : 'phone')
+const confirmarWhatsApp = redirectTarget === '/verificar-whatsapp'
+const method = ref<'phone' | 'email'>(prefillEmail || confirmarWhatsApp ? 'email' : 'phone')
 const phone = ref('')
 const email = ref(prefillEmail)
 const step = ref<'identifier' | 'pin'>('identifier')
@@ -107,6 +109,7 @@ function toggleMode() {
   mode.value = isCad.value ? 'login' : 'cadastro'
 }
 function toggleMethod() {
+  if (confirmarWhatsApp) return
   method.value = isPhone.value ? 'email' : 'phone'
   identifierError.value = null
 }
@@ -194,7 +197,7 @@ async function verifyPin(pin: string) {
       // ⚠️ magic-pin devolve o token em `token` (não access_token)
       const r = await publicFetch<MagicPinVerifyResponse>('/auth/magic-pin/verify', {
         method: 'POST',
-        body: { phone: phone.value, pin },
+        body: { phone: phone.value, pin, whatsapp_origin: 'login', whatsapp_consent_version: VERSAO_ACEITE_WHATSAPP },
         headers: cabecalhosAtribuicaoDaSessao(),
       })
       dispararEventoAuth('magic_pin', r.is_new_user === true)

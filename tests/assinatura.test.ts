@@ -8,7 +8,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { TEXTO_ACEITE_WHATSAPP, ehEmailRelayDaApple, emailValido, oQueFaltaNoTitular, cpfValido, formatarCelular, formatarCpf, normalizarCelular } from '../app/utils/assinatura.ts'
+import { TEXTO_ACEITE_WHATSAPP, VERSAO_ACEITE_WHATSAPP, ehEmailRelayDaApple, emailValido, oQueFaltaNoTitular, cpfValido, formatarCelular, formatarCpf, normalizarCelular } from '../app/utils/assinatura.ts'
 import {
   CORPO_CHECKOUT,
   DESTINO_DEPOIS_DO_LOGIN,
@@ -384,35 +384,22 @@ test('checkout que falha não mede begin_checkout', async () => {
   assert.equal(chamadas.eventos.length, 0)
 })
 
-test('o aceite do WhatsApp é o texto registrado no Backend, numa caixa desmarcada', () => {
-  // mesmo texto de App\\Services\\WhatsAppConsent::TEXTO (versão whatsapp-2026-11-01)
-  assert.equal(TEXTO_ACEITE_WHATSAPP, 'Quero receber a Aportou no WhatsApp. Para parar, é só responder SAIR.')
-  const quiz = readFileSync(new URL('../app/components/assinatura/AssinaturaQuiz.vue', import.meta.url), 'utf8')
-  assert.match(quiz, /const aceiteWhatsapp = ref\(false\)/)
-  // a escolha da pessoa (no pré-lançamento o aceite não é oferecido e vai false: tests/pre-lancamento.test.ts)
-  assert.match(quiz, /whatsapp_opt_in: !semAceiteWhatsapp && aceiteWhatsapp\.value/)
-  assert.doesNotMatch(quiz, /whatsapp_opt_in: true/)
-})
-
-test('o aceite do WhatsApp é obrigatório, colado ao celular, com a frase ao lado da caixa (15/11/2026)', () => {
-  const quiz = readFileSync(new URL('../app/components/assinatura/AssinaturaQuiz.vue', import.meta.url), 'utf8')
-  // a caixa vem logo depois do campo do celular, no mesmo passo
-  const iCel = quiz.indexOf('id="aqz-cel"')
-  const iCaixa = quiz.indexOf('<label v-if="!semAceiteWhatsapp" class="aqz__aceite">')
-  assert.ok(iCel > 0 && iCaixa > iCel, 'a caixa do aceite fica depois do celular')
-  assert.ok(!quiz.slice(iCel, iCaixa).includes('<input id='), 'nenhum campo entre o celular e o aceite')
-  // desmarcada: segura o passo, mostra a frase e leva o foco à caixa
-  assert.match(quiz, /if \(!semAceiteWhatsapp && !aceiteWhatsapp\.value\) \{\n\s+erroAceite\.value = 'Marque para receber a Aportou no WhatsApp\.'\n\s+caixaAceite\.value\?\.focus\(\)\n(?:\s+\/\/[^\n]*\n\s+evento\('quiz_dados_sem_aceite'\)\n)?\s+return\n\s+\}/)
-  // a checagem vem antes do envio
-  assert.ok(quiz.indexOf("erroAceite.value = 'Marque") < quiz.indexOf('await assinatura.comecar({'))
-  // a frase fica junto da caixa, não no pé do formulário
-  const iErroAceite = quiz.indexOf('<p v-if="erroAceite" id="aqz-aceite-erro"')
-  assert.ok(iErroAceite > iCaixa && iErroAceite < quiz.indexOf('<p v-if="erroDados || erro"'))
-  assert.match(quiz, /<input ref="caixaAceite" v-model="aceiteWhatsapp" type="checkbox"/)
-  // sem o required nativo: o balão do navegador passaria na frente da frase
-  assert.doesNotMatch(quiz, /type="checkbox" class="aqz__aceite-caixa"[^>]* required/)
-  // o botão não fica cinza por causa da caixa: o clique é que explica o que falta
-  assert.doesNotMatch(quiz, /dadosProntos = computed\(\(\) =>[^]*?aceiteWhatsapp[^]*?\n\s*const subDosDados/)
+test('aviso junto do telefone e versão só quando a pessoa envia o número', () => {
+  assert.equal(TEXTO_ACEITE_WHATSAPP, 'Vamos te avisar pelo WhatsApp sobre pagamentos e novidades da sua carteira. Para parar, responda SAIR.')
+  assert.equal(VERSAO_ACEITE_WHATSAPP, 'whatsapp-2026-12-16')
+  const fonte = (arquivo: string) => readFileSync(new URL('../app/' + arquivo, import.meta.url), 'utf8')
+  const quiz = fonte('components/assinatura/AssinaturaQuiz.vue')
+  assert.doesNotMatch(quiz, /aceiteWhatsapp|caixaAceite|erroAceite|whatsapp_opt_in|quiz_dados_sem_aceite/)
+  assert.match(quiz, /id="aqz-cel-porque"[^>]*>{{ TEXTO_ACEITE_WHATSAPP }}/)
+  assert.match(quiz, /cel && falta\.value\.celular \? { celular: cel, whatsapp_consent_version: VERSAO_ACEITE_WHATSAPP }/)
+  for (const [tela, condicao, envio, origem] of [
+    ['cadastro/CadastroFolha', 'ehWhats', 'composables/useCadastroInline.ts', 'cadastro'],
+    ['login/LoginMinimo', 'p.isPhone', 'pages/login.vue', 'login'],
+  ]) {
+    assert.ok(fonte('components/' + tela + '.vue').includes('<p v-if="' + condicao + '" class='))
+    assert.ok(fonte('components/' + tela + '.vue').includes('{{ TEXTO_ACEITE_WHATSAPP }}'))
+    assert.ok(fonte(envio).includes("pin, whatsapp_origin: '" + origem + "', whatsapp_consent_version: VERSAO_ACEITE_WHATSAPP"))
+  }
 })
 
 // os precisa_* ficam na raiz do /me/entitlements (o ent() põe o extra na assinatura)
@@ -478,14 +465,13 @@ test('o controle guarda o código da recusa e limpa no clique seguinte', async (
   assert.equal(sem.estado.erro.value, ERRO_CHECKOUT)
 })
 
-test('o quiz registra a recusa do checkout, a parada na caixa do WhatsApp e relê a assinatura depois da conta', () => {
+test('o quiz registra a recusa do checkout e relê a assinatura depois da conta', () => {
   const quiz = readFileSync(new URL('../app/components/assinatura/AssinaturaQuiz.vue', import.meta.url), 'utf8')
   assert.match(quiz, /evento\('quiz_checkout_recusado', \{ nome: codigo \}\)/)
   // as duas chamadas ao checkout registram a recusa
   assert.equal(quiz.match(/registrarRecusa\(\)\n/g)?.length, 2)
-  assert.match(quiz, /caixaAceite\.value\?\.focus\(\)\n\s+\/\/[^\n]*\n\s+evento\('quiz_dados_sem_aceite'\)\n\s+return/)
   // e-mail com código e Apple/Google: os dois caminhos da conta releem o snapshot
   assert.equal(quiz.match(/releAssinatura\(\)\n\s+avancar\(\)/g)?.length, 2)
   // o nome do evento passa no regex do Backend (quiz_[a-z_]+, até 48)
-  for (const nome of ['quiz_checkout_recusado', 'quiz_dados_sem_aceite']) assert.match(nome, /^quiz_[a-z_]{1,43}$/)
+  for (const nome of ['quiz_checkout_recusado']) assert.match(nome, /^quiz_[a-z_]{1,43}$/)
 })
