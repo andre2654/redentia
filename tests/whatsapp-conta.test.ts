@@ -17,10 +17,10 @@ test('verificação exige a conta e um gesto em separado do login e do checkout'
   assert.match(ler('pages/checkout-whatsapp.vue'), /<WhatsappPassagem/)
 })
 
-test('home respeita a chave pública e o controle da API', () => {
-  const home = ler('components/home/HomeHeroVisitante.vue')
-  assert.match(home, /public\.conferirWhatsapp/)
-  assert.match(home, /config\.conferir_whatsapp === true/)
-  assert.match(home, /<template v-if="conferirWhatsapp">[^]*?Conferir no WhatsApp[^]*?<\/template>/)
-  assert.match(home, /<NuxtLink v-else [^>]*to="\/carteira"/)
+test('a confirmação permite Google e e-mail, sem opção de trocar para o PIN do WhatsApp', () => {
+  const login = ler('components/login/LoginMinimo.vue')
+  assert.match(login, /const temMarcas = !!\(useGoogleAuth\(\).clientId/)
+  assert.match(login, /<template v-if="temMarcas">\s*<div[^>]+>\s*<LoginGoogleButton[^>]*@credential="p.onGoogleCredential"/)
+  assert.match(login, /v-else-if="!confirmarWhatsApp"[^>]*@click="trocarCanal"/)
+  assert.match(ler('pages/login.vue'), /function toggleMethod\(\) \{\s*if \(confirmarWhatsApp\) return/)
 })
