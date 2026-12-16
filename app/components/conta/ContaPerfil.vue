@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { VERSAO_ACEITE_WHATSAPP, TEXTO_ACEITE_WHATSAPP } from '~/utils/assinatura'
 // Seção Perfil de /conta (PR1). Nome e telefone editáveis via PUT /auth/profile
 // (aceita name + celular direto, sem PIN). E-mail read-only: a troca passa pela
 // verificação por código (fluxo separado, fora deste PR). CPF fica de fora: o
@@ -37,7 +38,10 @@ async function save() {
   if (form.name.trim() && form.name.trim() !== baseline.name) body.name = form.name.trim()
   // celular só vai se mudou E não está vazio: mandar '' apagaria o número
   // (coluna unique) por engano — pra remover, seria um fluxo próprio.
-  if (form.celular.trim() && form.celular.trim() !== baseline.celular) body.celular = form.celular.trim()
+  if (form.celular.trim() && form.celular.trim() !== baseline.celular) {
+    body.celular = form.celular.trim()
+    body.whatsapp_consent_version = VERSAO_ACEITE_WHATSAPP
+  }
   if (!Object.keys(body).length) { saving.value = false; return }
 
   try {
@@ -95,6 +99,7 @@ function relativeTimePt(iso: string): string {
           hint="Para trocar o e-mail usamos verificação por código."
         />
         <ContaField v-model="form.celular" label="Telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000" />
+        <small v-if="form.celular.trim() && form.celular.trim() !== baseline.celular">{{ TEXTO_ACEITE_WHATSAPP }}</small>
       </div>
 
       <p v-if="errorMsg" class="pf__err">{{ errorMsg }}</p>

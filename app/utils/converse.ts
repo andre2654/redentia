@@ -183,5 +183,5 @@ export function podeAbrirConverse(s: SituacaoDoConverse): boolean {
 
 /** Só a intenção viaja no link. A pessoa decide se envia o texto. */
 export function linkDaPrimeiraCarteira() {
-  return linkDoWhatsapp(WHATSAPP_DA_APORTOU, 'Quero saber como está minha carteira.')!
+  return linkDoWhatsapp(WHATSAPP_DA_APORTOU, 'Quero saber como está minha carteira. Quero receber avisos de pagamentos e novidades da minha carteira pelo WhatsApp.')!
 }

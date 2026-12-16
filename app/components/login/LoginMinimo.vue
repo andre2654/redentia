@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { TEXTO_ACEITE_WHATSAPP } from '~/utils/assinatura'
+
 // A tela do /login na identidade da Aportou (11/11/2026), seguindo de perto o
 // quadro Login.dc.html: a coluna do formulário sobre o creme (o wordmark no
 // alto, o eyebrow com o corte, o título em 800, a marca social em pílula
@@ -122,6 +124,7 @@ useCampoAVista(bloco)
                 </Transition>
               </p>
             </div>
+            <p v-if="p.isPhone" class="lmi__aviso">{{ TEXTO_ACEITE_WHATSAPP }}</p>
             <NuBotaoSeta type="submit" largo :disabled="!p.ready" :loading="p.sending">{{ p.mainCta }}</NuBotaoSeta>
           </form>
 
@@ -314,4 +317,8 @@ useCampoAVista(bloco)
 @media (prefers-reduced-motion: reduce) {
   .lmi__coluna > *, .lmi__painel, .lmi__corte, .lmi__frase, .lmi__apoio, .lmi__leque img, .lmi__selo { animation: none; }
 }
+</style>
+
+<style scoped>
+.lmi__aviso { margin: 4px 0 16px; font-size: 14px; line-height: 1.45; color: var(--nu-gray-3); }
 </style>

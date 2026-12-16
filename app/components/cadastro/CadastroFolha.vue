@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { TEXTO_ACEITE_WHATSAPP } from '~/utils/assinatura'
+
 // A folha de conta (C1Folha, 07/12/2026). Uma folha só para todos os gatilhos:
 // mudam o selo, o título, as duas linhas e o botão (C1FolhaVariantes); Google,
 // Apple e o e-mail ficam sempre no mesmo lugar, e o rodapé é "Grátis, sem
@@ -266,6 +268,7 @@ const linkLogin = computed(() => `/login?redirect=${encodeURIComponent(voltar.va
                   :aria-invalid="campoComErro" :aria-describedby="cad.erro.value ? 'ncf-erro' : undefined"
                 >
                 <input v-model="isca" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" class="ncf__isca">
+                <p v-if="ehWhats" class="ncf__apoio">{{ TEXTO_ACEITE_WHATSAPP }}</p>
                 <NuBotaoSeta type="submit" variante="carvao" tamanho="m" largo class="ncf__botao" :loading="cad.enviando.value">{{ cad.enviando.value ? 'Enviando…' : texto.botao }}</NuBotaoSeta>
               </form>
               <Transition name="ncf-erro">
