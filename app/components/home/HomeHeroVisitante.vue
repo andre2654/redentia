@@ -39,6 +39,8 @@
 //
 // A seta de rolar do filme traz a página até o texto e passa o foco ao título
 // (quem chegou pelo teclado continua dali).
+import { linkDaPrimeiraCarteira } from '~/utils/converse'
+const fotoWhatsapp = String(useRuntimeConfig().public.fotoWhatsapp) === 'true'
 const textoEl = ref<HTMLElement | null>(null)
 const tituloEl = ref<HTMLElement | null>(null)
 function descer() {
@@ -53,8 +55,12 @@ function descer() {
     <HomeFilme class="hhv__filme" @descer="descer" />
     <div ref="textoEl" class="hhv__texto">
       <h1 id="hhv-titulo" ref="tituloEl" class="hhv__titulo" tabindex="-1">Simulamos a sua carteira em 2.000 cenários para ver se ela é boa.</h1>
-      <p class="hhv__dek">Você conecta o banco uma vez. A IA testa a carteira nos próximos cinco anos, vigia todo dia e só chama quando algo pede você.</p>
-      <HomeChamada tom="escuro" porte="calmo" sem-apps class="hhv__chamada" />
+      <p v-if="fotoWhatsapp" class="hhv__dek hhv__intencao">Confira pelo WhatsApp a divisão dos seus investimentos. Envie um print recortado ou digite dois valores.</p>
+      <p v-else class="hhv__dek hhv__intencao">Quanto da sua carteira depende de um só investimento? Descubra o peso do maior investimento com dois valores aproximados.</p>
+      <a class="hhv__chamada hhv__whatsapp" :href="linkDaPrimeiraCarteira()" target="_blank" rel="noopener noreferrer">
+        Conferir no WhatsApp ↗
+      </a>
+      <p class="hhv__previa">A primeira leitura é grátis e dispensa cadastro. A atualização automática faz parte da assinatura.</p>
     </div>
     <div class="hhv__horizonte" aria-hidden="true" />
   </section>
@@ -95,6 +101,10 @@ function descer() {
   margin: 20px 0 0; max-width: 54ch; color: var(--nu-agora-sub);
   font-size: clamp(16px, 1.35vw, 19px); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.5; text-wrap: balance;
 }
+.hhv__whatsapp { color: var(--nu-ink); background: var(--nu-cream); padding: 14px 20px; border-radius: 8px; font-size: 16px; font-weight: 600; text-decoration: none; }
+.hhv__whatsapp:hover { background: var(--nu-white); }
+.hhv__whatsapp:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 4px; }
+.hhv__previa { margin: 14px 0 0; max-width: 46ch; font-size: 14px; line-height: 1.45; color: var(--nu-agora-sub); text-wrap: balance; }
 .hhv__chamada { margin-top: clamp(24px, 2.6vw, 32px); }
 .hhv__chamada :deep(.hch__letra) { color: var(--nu-agora-sub); }
 
@@ -131,7 +141,7 @@ function descer() {
 
 /* tablet: a frase de apoio sai (o "Você não precisa acompanhar tudo." logo abaixo diz o mesmo) */
 @media (max-width: 1023px) {
-  .hhv__dek { display: none; }
+  .hhv__dek:not(.hhv__intencao) { display: none; }
   .hhv__titulo { max-width: 18ch; }
 }
 /* celular: o título menor e a chamada na largura toda */

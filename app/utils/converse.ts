@@ -53,9 +53,9 @@ export const CENAS_DO_CONVERSE: CenaDoConverse[] = [
       { tipo: 'eu', texto: 'quanto cai de provento esse mês?', hora: '09:14' },
       { tipo: 'reacao', emoji: '👀' },
       { tipo: 'digitando', ms: 900 },
-      { tipo: 'ela', texto: '**R$ 912,07** em dezembro, em 5 pagamentos. O maior é PETR4, dia 21.', hora: '09:14' },
+      { tipo: 'ela', texto: 'Estão previstos **R$ 912,07** em dezembro. Os primeiros são GARE11 e HSML11, dia 7.', hora: '09:14' },
       { tipo: 'foto', img: '/converse/proventos.png', alt: 'Proventos de dezembro: cinco pagamentos, R$ 912,07' },
-      { tipo: 'botoes', rotulos: ['Ver o ano inteiro', 'Me avisa quando cair'] },
+      { tipo: 'botoes', rotulos: ['E depois do dia 7?', 'Avisos de pagamentos'] },
     ],
   },
   {
@@ -64,9 +64,9 @@ export const CENAS_DO_CONVERSE: CenaDoConverse[] = [
     dia: 'Hoje',
     passos: [
       { tipo: 'eu', texto: 'e petr4 e btc, como tão?', hora: '14:32' },
-      { tipo: 'reacao', emoji: '🫡' },
+      { tipo: 'reacao', emoji: '👀' },
       { tipo: 'digitando', ms: 800 },
-      { tipo: 'ela', texto: 'Petrobras segurando, bitcoin apanhando: **-6,4%** em 24h.', hora: '14:32' },
+      { tipo: 'ela', texto: 'Petrobras fechou em alta de **1,24%**. O bitcoin caiu **6,4%** nas últimas 24 horas.', hora: '14:32' },
       { tipo: 'carrossel', cartoes: [
         { img: '/converse/petr4.png', texto: 'PETR4 · 8% da sua carteira' },
         { img: '/converse/btc.png', texto: 'BTC · 3% da sua carteira' },
@@ -79,12 +79,12 @@ export const CENAS_DO_CONVERSE: CenaDoConverse[] = [
     chamada: 'caiu dividendo 💸',
     dia: 'Segunda',
     passos: [
-      { tipo: 'figurinha', img: '/converse/caiu-na-conta.webp', alt: 'Figurinha da Aportou: caiu na conta' },
-      { tipo: 'ela', texto: 'Caiu! **R$ 150,62** de GARE11 na sua conta 💸', hora: '08:02' },
-      { tipo: 'eu', texto: 'boaaa! e o resto do mês?', hora: '08:05' },
+      { tipo: 'ela', texto: 'Você recebeu **R$ 150,62** de GARE11 hoje. Quer ver o que ainda está previsto?', hora: '08:02' },
+      { tipo: 'eu', texto: 'boaaa! meu primeiro rendimento! e o resto do mês?', hora: '08:05' },
       { tipo: 'reacao', emoji: '🔥' },
       { tipo: 'digitando', ms: 800 },
-      { tipo: 'ela', texto: 'Faltam **R$ 761,45** até dia 21. Te aviso em cada um.', hora: '08:05' },
+      { tipo: 'ela', texto: 'Aí sim! Ainda estão previstos **R$ 761,45** até dia 21.', hora: '08:05' },
+      { tipo: 'figurinha', img: '/converse/caiu-na-conta.webp', alt: 'Figurinha da Aportou: caiu na conta' },
     ],
   },
 ]
@@ -179,4 +179,9 @@ export function podeAbrirConverse(s: SituacaoDoConverse): boolean {
     jaViu: s.jaViu,
     recadoNoAr: s.recadoNoAr,
   })
+}
+
+/** Só a intenção viaja no link. A pessoa decide se envia o texto. */
+export function linkDaPrimeiraCarteira() {
+  return linkDoWhatsapp(WHATSAPP_DA_APORTOU, 'Quero saber como está minha carteira.')!
 }

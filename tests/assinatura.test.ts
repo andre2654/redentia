@@ -386,7 +386,7 @@ test('checkout que falha não mede begin_checkout', async () => {
 
 test('o aceite do WhatsApp é o texto registrado no Backend, numa caixa desmarcada', () => {
   // mesmo texto de App\\Services\\WhatsAppConsent::TEXTO (versão whatsapp-2026-11-01)
-  assert.equal(TEXTO_ACEITE_WHATSAPP, 'Quero receber a Aportou no WhatsApp. Para parar, é só responder SAIR.')
+  assert.equal(TEXTO_ACEITE_WHATSAPP, 'Quero que a Aportou me avise pelo WhatsApp sobre pagamentos e novidades da minha carteira. Para parar, é só responder SAIR.')
   const quiz = readFileSync(new URL('../app/components/assinatura/AssinaturaQuiz.vue', import.meta.url), 'utf8')
   assert.match(quiz, /const aceiteWhatsapp = ref\(false\)/)
   // a escolha da pessoa (no pré-lançamento o aceite não é oferecido e vai false: tests/pre-lancamento.test.ts)
