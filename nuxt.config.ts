@@ -65,6 +65,7 @@ export default defineNuxtConfig({
     public: {
       // Browser SEMPRE fala com same-origin (/api/backend, /api/chat) — zero CORS.
       // chatDirectUrl: escape hatch se o proxy Vercel bufferizar SSE (lição do Atlas).
+      conferirWhatsapp: true, // NUXT_PUBLIC_CONFERIR_WHATSAPP
       fotoWhatsapp: process.env.NUXT_PUBLIC_FOTO_WHATSAPP === 'true',
       chatDirectUrl: process.env.NUXT_PUBLIC_CHAT_DIRECT_URL || '',
       // Origem CANÔNICA do site. É a fonte única de verdade pra canonical, og:url,
@@ -185,6 +186,8 @@ export default defineNuxtConfig({
     '/conta': { headers: { 'cache-control': 'private, no-store' } },
     // Os avisos (a tela do "Escolher avisos" do WhatsApp): pessoal, noindex,
     // e o link assinado vem no fragmento, que nunca chega ao servidor.
+    '/verificar-whatsapp': { headers: { 'cache-control': 'private, no-store', 'referrer-policy': 'no-referrer' } },
+    '/checkout-whatsapp': { headers: { 'cache-control': 'private, no-store', 'referrer-policy': 'no-referrer' } },
     '/avisos': { headers: { 'cache-control': 'private, no-store' } },
     // O link de conexão do WhatsApp (08/12/2026): o token está no endereço. Fora de cache e sem Referer
     // (nenhum link que a pessoa abrir daqui leva o token junto). A página lê o link só no cliente.

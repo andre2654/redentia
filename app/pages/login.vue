@@ -68,7 +68,8 @@ useHead({ titleTemplate: null })
 // ————— estado (espelho do state do design + etapa PIN) —————
 const prefillEmail = typeof route.query.email === 'string' ? route.query.email.trim() : ''
 const mode = ref<'login' | 'cadastro'>('login')
-const method = ref<'phone' | 'email'>(prefillEmail ? 'email' : 'phone')
+const confirmarWhatsApp = redirectTarget === '/verificar-whatsapp'
+const method = ref<'phone' | 'email'>(prefillEmail || confirmarWhatsApp ? 'email' : 'phone')
 const phone = ref('')
 const email = ref(prefillEmail)
 const step = ref<'identifier' | 'pin'>('identifier')
@@ -108,6 +109,7 @@ function toggleMode() {
   mode.value = isCad.value ? 'login' : 'cadastro'
 }
 function toggleMethod() {
+  if (confirmarWhatsApp) return
   method.value = isPhone.value ? 'email' : 'phone'
   identifierError.value = null
 }

@@ -102,7 +102,23 @@ export interface FeedAgenda {
   itens: ItemBruto[]
 }
 
+export interface PendenteAgenda {
+  ticker: string
+  label: string
+  rate: number
+  last_date_prior: string | null
+}
+
+function pendentesDaAgenda(body: unknown): PendenteAgenda[] {
+  const itens = (body as { a_confirmar?: unknown } | null)?.a_confirmar
+  if (!Array.isArray(itens)) return []
+  return itens.filter((item) => item?.payment_status === 'a_confirmar' && item.payment_date === null
+    && typeof item.ticker === 'string' && typeof item.label === 'string'
+    && Number.isFinite(item.rate) && item.rate > 0)
+}
+
 export interface FontesAgenda {
+  pendentes?: PendenteAgenda[]
   hoje: string
   recentes: FeedAgenda
   futuros: FeedAgenda
@@ -179,6 +195,7 @@ export interface CartaoMes {
 }
 
 export interface HubAgenda {
+  pendentes: PendenteAgenda[]
   /** o dia da leitura dos avisos; null quando os dois feeds caíram */
   hoje: string | null
   titulo: string
@@ -410,6 +427,7 @@ export async function lerFontesAgenda(
   return {
     hoje,
     recentes,
+    pendentes: pendentesDaAgenda(futRes.body),
     futuros: feedDe(futRes.ok, futRes.body, { desde: hoje, ate: ateFuturo }, 'futuro'),
   }
 }
@@ -775,6 +793,7 @@ export function hubDeAgenda(fontes: FontesAgenda | null): HubAgenda {
       }))
   return {
     hoje: fontes?.hoje ?? null,
+    pendentes: fontes?.pendentes ?? [],
     titulo: TITULO_HUB,
     description: DESC_HUB,
     lead: 'A agenda de dividendos lista, mês a mês, os proventos com data de pagamento naquele mês: ações, FIIs e BDRs, com o valor do aviso, a data com e a data de pagamento.',

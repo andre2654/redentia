@@ -40,6 +40,15 @@
 // A seta de rolar do filme traz a página até o texto e passa o foco ao título
 // (quem chegou pelo teclado continua dali).
 import { linkDaPrimeiraCarteira } from '~/utils/converse'
+const habilitado = String(useRuntimeConfig().public.conferirWhatsapp) === 'true'
+const conferirWhatsapp = ref(false)
+onMounted(async () => {
+  if (!habilitado) return
+  try {
+    const config = await $fetch<{ conferir_whatsapp: boolean }>('/api/backend/whatsapp/home', { cache: 'no-store' })
+    conferirWhatsapp.value = config.conferir_whatsapp === true
+  } catch { /* Sem confirmação da API, a página mantém o caminho da conta. */ }
+})
 const fotoWhatsapp = String(useRuntimeConfig().public.fotoWhatsapp) === 'true'
 const textoEl = ref<HTMLElement | null>(null)
 const tituloEl = ref<HTMLElement | null>(null)
@@ -55,12 +64,15 @@ function descer() {
     <HomeFilme class="hhv__filme" @descer="descer" />
     <div ref="textoEl" class="hhv__texto">
       <h1 id="hhv-titulo" ref="tituloEl" class="hhv__titulo" tabindex="-1">Simulamos a sua carteira em 2.000 cenários para ver se ela é boa.</h1>
+      <template v-if="conferirWhatsapp">
       <p v-if="fotoWhatsapp" class="hhv__dek hhv__intencao">Confira pelo WhatsApp a divisão dos seus investimentos. Envie um print recortado ou digite dois valores.</p>
       <p v-else class="hhv__dek hhv__intencao">Quanto da sua carteira depende de um só investimento? Descubra o peso do maior investimento com dois valores aproximados.</p>
       <a class="hhv__chamada hhv__whatsapp" :href="linkDaPrimeiraCarteira()" target="_blank" rel="noopener noreferrer">
         Conferir no WhatsApp ↗
       </a>
       <p class="hhv__previa">A primeira leitura é grátis e dispensa cadastro. A atualização automática faz parte da assinatura.</p>
+      </template>
+      <NuxtLink v-else class="hhv__chamada hhv__whatsapp" to="/carteira">Conferir minha carteira</NuxtLink>
     </div>
     <div class="hhv__horizonte" aria-hidden="true" />
   </section>

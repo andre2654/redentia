@@ -24,6 +24,7 @@ import LoginCodigo from './LoginCodigo.vue'
 
 const props = defineProps<{ porta: PortaLogin }>()
 const p = props.porta
+const confirmarWhatsApp = useRoute().query.redirect === '/verificar-whatsapp'
 
 const eyebrow = computed(() => {
   if (p.step === 'pin') return 'Código'
@@ -103,7 +104,7 @@ useCampoAVista(bloco)
               <div class="lmi__rotulos">
                 <label class="lmi__rotulo" for="lmi-campo">{{ p.isPhone ? 'Celular' : 'E-mail' }}</label>
                 <NuSelo v-if="p.whatsappDown && !p.isPhone" tom="ambar" tamanho="p" ponto>WhatsApp fora do ar</NuSelo>
-                <NuLinkSeta v-else seta="nenhuma" class="lmi__troca" @click="trocarCanal">{{ p.isPhone ? 'Usar e-mail' : 'Usar celular' }}</NuLinkSeta>
+                <NuLinkSeta v-else-if="!confirmarWhatsApp" seta="nenhuma" class="lmi__troca" @click="trocarCanal">{{ p.isPhone ? 'Usar e-mail' : 'Usar celular' }}</NuLinkSeta>
               </div>
               <input
                 id="lmi-campo" ref="campo" class="lmi__campo" :class="{ 'lmi__campo--erro': p.identifierError }" :value="p.isPhone ? p.phone : p.email"
