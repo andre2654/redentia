@@ -306,7 +306,7 @@ function aoApertar(e: PointerEvent) {
 }
 function aoMover(e: PointerEvent) {
   if (props.ativo.length < 2) return
-  if (props.barras && e.pointerType !== 'touch' && !arrastando) {
+  if (e.pointerType !== 'touch' && !arrastando) {
     ultimoX = e.clientX
     if (quadro == null) quadro = requestAnimationFrame(seguirMira)
     return

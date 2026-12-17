@@ -58,8 +58,12 @@ function aoCarregar() {
 onMounted(() => { if (imagem.value?.complete) aoCarregar() })
 onBeforeUnmount(() => clearTimeout(pausa))
 const raiz = computed(() => props.base.replace(/\/+$/, ''))
-const animada = computed(() => `${raiz.value}/${props.chave}.webp`)
-const parada = computed(() => `${raiz.value}/${props.chave}.png`)
+// Derivados web para as reações pequenas. O chat com base externa conserva o original.
+const pequenas = new Set(['de_olho', 'pensando', 'caiu_na_conta', 'bandeira_no_topo', 'joinha', 'comemorando', 'oi', 'piscadinha', 'quase_la'])
+const pasta = computed(() => props.breve && props.tamanho <= 88 && raiz.value === '/figurinhas' && pequenas.has(props.chave)
+  ? '/figurinhas/web' : raiz.value)
+const animada = computed(() => `${pasta.value}/${props.chave}.webp`)
+const parada = computed(() => `${pasta.value}/${props.chave}.png`)
 const descricao = computed(() => props.alt?.trim() || DESCRICAO[props.chave])
 </script>
 
