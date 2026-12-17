@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { recadoNoAr } from '~/composables/useRecado'
 // Faixa contextual (PR-R6): páginas que declaram seções (useSectionRail) trocam
 // o ticker "Mercado agora" por um rail de seções; todo o resto mantém o ticker,
 // automático. Ver useSectionRail.ts p/ a nota de SSR (rail entra na hidratação).
@@ -29,6 +30,9 @@ function aposPrimeiraAbertura(estado: Readonly<Ref<unknown>>) {
 const comCadastro = aposPrimeiraAbertura(cadastro)
 const comQuiz = aposPrimeiraAbertura(quiz)
 const comEspiar = aposPrimeiraAbertura(espiar)
+// Auditoria 17/12 (#N5): o recado saiu do ar em 28/10 (useRecado.ts); a faixa e a janela só
+// entram no HTML e na hidratação enquanto ele está no ar; o ?recado=1 continua abrindo.
+const recadoVivo = computed(() => recadoNoAr() || route.query.recado === '1')
 onMounted(() => { montado.value = true })
 onBeforeUnmount(() => { montado.value = false })
 // O atalho do cabeçalho acompanha o exemplo da calculadora aberta.
@@ -49,16 +53,17 @@ const publica = computed(() => !/^\/(assinar|conta|carteira|login|avisos|conecta
     <ConsentBanner />
     <AvisoWhatsApp />
     <NuSectionRail v-if="railSections" />
-    <NuMarketTicker v-else-if="!semFaixa && mostrarMercado" />
+    <LazyNuMarketTicker v-else-if="!semFaixa && mostrarMercado" />
     <!-- A faixa do recado do André (26/10/2026, pedido do dono): abre a
          janela NuRecado e some sozinha na data do recado. -->
-    <NuRecadoFaixa />
+    <LazyNuRecadoFaixa v-if="recadoVivo" />
     <main>
       <slot />
     </main>
     <!-- Sem o convite da newsletter antes do rodapé (02/11/2026, dono: "remova
          isso, porque já tem no footer"): a assinatura semanal fica no rodapé. -->
-    <NuFooter />
+    <!-- Auditoria 17/12 (#N3): o rodapé sai pronto no HTML e só hidrata ao aparecer. -->
+    <LazyNuFooter hydrate-on-visible />
     <!-- Sem modal de anúncio: o NuMcpPromo (o pop-up que abria 5 s depois de
          entrar) saiu de vez em 15/10/2026, a pedido do dono. Não remonte
          anúncio por cima da página sem decisão dele. -->
@@ -72,7 +77,7 @@ const publica = computed(() => !/^\/(assinar|conta|carteira|login|avisos|conecta
          decisão do dono. Abre sozinho uma vez para quem está logado, fora das
          páginas de busca; a faixa acima abre para todo mundo. Some sozinho na
          data de useRecado. -->
-    <NuRecado />
+    <LazyNuRecado v-if="recadoVivo" />
     <!-- "Converse com o seu dinheiro" (06/12/2026, pedido do dono): a janela que
          apresenta a Aportou no WhatsApp. Abre sozinha uma vez, só para quem
          tem conta, só no Início e na carteira, nunca na visita em que a conta

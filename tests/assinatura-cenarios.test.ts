@@ -29,13 +29,13 @@ test('o convite mora no fim da conta do preço teto e na home aberta, com origen
   const hub = semComentarios(ler('app/pages/calculadora/preco-teto/index.vue'))
   const home = ler('app/components/home/HomeContent.vue')
   assert.match(hub, /<AssinaturaCenarios\s+de="preco-teto-cenarios"/)
-  assert.match(home, /<AssinaturaCenarios de="inicio-cenarios"/)
+  assert.match(home, /<LazyAssinaturaCenarios de="inicio-cenarios"/)
   // Uma chamada no encerramento, sem intercalar ofertas com o cálculo e os papéis.
   assert.ok(hub.indexOf('<NuFaqAccordion') > hub.indexOf('</CalcConta>'))
   assert.ok(hub.indexOf('<AssinaturaCenarios') > hub.indexOf('<NuFaqAccordion'))
   // home de quem entrou: antes das ferramentas abertas. O visitante vê a home nova desde 14/12/2026 (HomeNova),
   // que tem a própria seção dos 2.000 cenários; a bolsa e os rankings saíram da home dele (tests/home-nova.test.ts)
-  assert.ok(home.indexOf('<AssinaturaCenarios') > home.indexOf('<HomeNova'))
-  assert.ok(home.indexOf('<AssinaturaCenarios') < home.indexOf('<HomeMais'))
+  assert.ok(home.indexOf('<LazyAssinaturaCenarios') > home.indexOf('<HomeNova'))
+  assert.ok(home.indexOf('<LazyAssinaturaCenarios') < home.indexOf('<LazyHomeMais'))
   for (const de of ['preco-teto-cenarios', 'inicio-cenarios']) assert.ok(de.length <= 24, de)
 })
