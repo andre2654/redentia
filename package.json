@@ -3,7 +3,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "build": "node scripts/atualizar-preco-teto-sitemap.ts && node scripts/atualizar-sitemap-semente.mjs && nuxt build && node scripts/sitemap-isr-fallback.mjs",
+    "build": "node scripts/atualizar-preco-teto-sitemap.ts && node scripts/atualizar-sitemap-semente.mjs && nuxt build && node scripts/conferir-manifesto-cliente.mjs && node scripts/sitemap-isr-fallback.mjs",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",

@@ -42,6 +42,24 @@ export default defineNuxtConfig({
   // Os <link rel="stylesheet"> que sobram não bloqueiam: server/plugins/css-sem-bloquear.ts.
   features: { inlineStyles: true },
 
+  // ChatPilula é usada pelo layout (ChatBarra) e pelo ChatPainel, que é preguiçoso.
+  // Sem chunk próprio, o Rollup a põe dentro do chunk do layout e passa a exportar
+  // o layout como namespace: o manifesto perde a chave layouts/default.vue e o
+  // HTML só faz prefetch (prioridade mínima) do JS e do CSS do layout, que a
+  // hidratação de toda página espera. Com o chunk próprio o layout volta a ter
+  // modulepreload. scripts/conferir-manifesto-cliente.mjs falha o build se a chave sumir.
+  vite: {
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id: string) {
+            if (id.includes('/components/chat/ChatPilula.vue')) return 'chat-pilula'
+          },
+        },
+      },
+    },
+  },
+
   // Hover só onde há mouse (11/11/2026, robustez): no toque, o realce ficava
   // preso depois de tocar (o cartão erguido, a linha acesa, a seta adiantada).
   // Toda regra com :hover vai para dentro de @media (hover: hover), no mesmo
