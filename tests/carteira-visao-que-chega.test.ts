@@ -114,3 +114,10 @@ test('a abertura pede ?pendente=1, a visão pendente não cai nas nove leituras 
   // 503/429 da abertura continuam erro (tela "Tentar de novo"); só 404/405 (servidor antigo) vão ao caminho legado
   assert.match(src, /if \(status === 404 \|\| status === 405\) return null\n\s+throw e/)
 })
+
+test('abertura válida sem visão e sem visaoPendente: só proventos a caminho e score, nunca as nove leituras (auditoria #13)', () => {
+  const src = readFileSync(new URL('../app/composables/useCarteira.ts', import.meta.url), 'utf8')
+  const bloco = src.slice(src.indexOf('  if (ab) {\n    const [upcomingR, scoreR]'), src.indexOf('homeFetchPortfolio(base, headers),\n    homeFetchToday'))
+  assert.match(bloco, /carteiraFetchUpcomingDividends\(base, 180\),\n\s+acaoFetchScoreRanking\(base\),\n\s+\]\)\n\s+return montarCarteira\(ab, ok\(upcomingR\), ok\(scoreR\)\?\.data \?\? null\)/)
+  assert.doesNotMatch(bloco, /homeFetch(Portfolio|Today|EquityCurve|Income|Macro)|carteiraFetchTrades|acaoFetchIbovPrices/)
+})

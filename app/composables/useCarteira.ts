@@ -896,6 +896,16 @@ async function loadCarteira(base: string, token: string): Promise<CarteiraPayloa
   // busca a visão depois do saldo (useVisaoQueChega). Nunca as nove leituras.
   if (ab?.visaoPendente) return { ...montarCarteira(ab, null, null), visaoPendente: true, patrimonioTopo: ab.patrimonio ?? null }
   const headers = { Accept: 'application/json', Authorization: `Bearer ${token}` }
+  // Abertura válida sem a visão (servidor sem o modo pendente, visão com erro):
+  // a abertura já trouxe posições, dia, renda, curva, negócios, IBOV e CDI. Só
+  // faltam os proventos a caminho e o score (auditoria #13: 10 → 3 pedidos).
+  if (ab) {
+    const [upcomingR, scoreR] = await Promise.allSettled([
+      carteiraFetchUpcomingDividends(base, 180),
+      acaoFetchScoreRanking(base),
+    ])
+    return montarCarteira(ab, ok(upcomingR), ok(scoreR)?.data ?? null)
+  }
 
   const [
     portfolioR, todayR, curveR, incomeR, tradesR,
