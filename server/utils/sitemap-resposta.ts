@@ -55,7 +55,8 @@ function remoto() {
 }
 
 function sementeDe(tipo: string): CopiaSitemap | null {
-  const item = SEMENTES_SITEMAP[tipo]
+  if (!Object.hasOwn(SEMENTES_SITEMAP, tipo)) return null
+  const item = SEMENTES_SITEMAP[tipo as keyof typeof SEMENTES_SITEMAP]
   if (!item || typeof item.xml !== 'string' || item.xml.length === 0) return null
   return {
     xml: item.xml,
@@ -237,7 +238,7 @@ export async function responderSitemapPesado(event: H3Event, tipo: string, origi
     if (e instanceof SitemapIndisponivel) {
       adiar(e.renovacao)
       setHeader(event, 'cache-control', 'private, no-store')
-      setHeader(event, 'retry-after', '60')
+      setHeader(event, 'retry-after', 60)
       throw createError({ statusCode: 503, statusMessage: 'Sitemap temporariamente indisponível' })
     }
     throw e

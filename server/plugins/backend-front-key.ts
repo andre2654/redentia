@@ -1,10 +1,16 @@
 import type { H3Event } from 'h3'
-import type { $Fetch, FetchOptions, FetchRequest } from 'ofetch'
+import type { $Fetch } from 'ofetch'
+import type { NitroFetchOptions, NitroFetchRequest } from 'nitropack/types'
+
 import {
   MARCADOR_BUILD_PROXY,
   MARCADOR_BUILD_PROXY_VALOR,
   caminhoDoProxyBackend,
 } from '../utils/backend-proxy-json'
+
+// O Nitro tipa as rotas de $fetch e raw. A instância do ofetch também expõe native.
+type FetchDoServidor = typeof globalThis.$fetch & Pick<$Fetch, 'native'>
+type Opcoes = NitroFetchOptions<NitroFetchRequest>
 
 /**
  * Carimba a chave do Frontend (`X-Redentia-Front-Key`) e o IP do VISITANTE em
@@ -73,24 +79,24 @@ export default defineNitroPlugin((nitroApp) => {
   if (!key) return
 
   // 2. SSR: embrulha o $fetch global (o Nitro o cria antes de rodar os plugins).
-  const original = globalThis.$fetch as $Fetch
+  const original = globalThis.$fetch as FetchDoServidor
 
-  function stamp(request: FetchRequest, options?: FetchOptions<any>): FetchOptions<any> | undefined {
+  function stamp(request: NitroFetchRequest, options?: Opcoes): Opcoes | undefined {
     const url = typeof request === 'string' ? request : request instanceof Request ? request.url : String(request)
     const full = options?.baseURL && url.startsWith('/') ? `${options.baseURL.replace(/\/+$/, '')}${url}` : url
     if (!full.startsWith(backendBase) && !full.startsWith(PROXY_PREFIX)) return options
 
-    const headers = new Headers(options?.headers as HeadersInit | undefined)
+    const headers = new Headers(options?.headers)
     headers.set(FRONT_KEY_HEADER, key)
     const ip = currentVisitorIp()
     if (ip) headers.set('x-forwarded-for', ip)
     return { ...options, headers }
   }
 
-  const wrapped = ((request: FetchRequest, options?: FetchOptions<any>) =>
-    original(request, stamp(request, options))) as $Fetch
-  wrapped.raw = ((request: FetchRequest, options?: FetchOptions<any>) =>
-    original.raw(request, stamp(request, options))) as $Fetch['raw']
+  const wrapped = ((request: NitroFetchRequest, options?: Opcoes) =>
+    original(request, stamp(request, options))) as FetchDoServidor
+  wrapped.raw = ((request: NitroFetchRequest, options?: Opcoes) =>
+    original.raw(request, stamp(request, options))) as FetchDoServidor['raw']
   wrapped.native = original.native
   wrapped.create = original.create
   globalThis.$fetch = wrapped

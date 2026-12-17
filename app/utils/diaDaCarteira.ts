@@ -166,7 +166,7 @@ export function montarResumoDoDia(e: {
 export function proventoDoDiaDe(
   priceDate: string | null,
   income: { months: { entries: { ticker?: string; trade_date: string; amount: number }[] }[] } | null,
-): Pick<ResumoDoDia, 'provento' | 'proventoDoDia'> {
+): Required<Pick<ResumoDoDia, 'provento' | 'proventoDoDia'>> {
   const doDia = priceDate
     ? (income?.months ?? []).flatMap((m) => m.entries).filter((x) => x.trade_date?.slice(0, 10) === priceDate && x.amount > 0)
     : []

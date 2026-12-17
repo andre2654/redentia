@@ -75,7 +75,7 @@ export interface IncomeApi {
     month: string // 'YYYY-MM'
     label: string // 'Jul'
     total: number
-    entries: { ticker: string; side: string; trade_date: string; amount: number }[]
+    entries: { ticker: string; side: string; trade_date: string; amount: number; name?: string | null }[]
   }[]
   summary: { totalAll: number; monthsCovered: number; from: string; to: string }
 }

@@ -345,7 +345,7 @@ function paragrafoIdentidade(i: ResumoAtivoInput): string | null {
   if (setor && !(i.kind === 'fii' && setor === 'imobiliário')) partes.push(`O setor é ${setor}.`)
   if (ok(i.preco)) partes.push(fraseCotacao(i))
   const faixa = faixa52(i.min52, i.max52, i.kind, i.moeda)
-  if (faixa && i.kind !== 'crypto') partes.push(faixa)
+  if (faixa) partes.push(faixa)
   return partes.join(' ')
 }
 

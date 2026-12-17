@@ -30,11 +30,11 @@ import {
  * em teste de 3 dias (o resto do snapshot é o de verdade). Em produção o
  * `import.meta.dev` é falso e o bloco some do bundle.
  */
-function comoAssinanteNoDev(e: EntitlementsApi | null): EntitlementsApi | null {
+function comoAssinanteNoDev(e: EntitlementsApi): EntitlementsApi {
   if (!import.meta.dev || useCookie('nu-dev-assinante').value !== '1') return e
   const fim = new Date(Date.now() + 3 * 86_400_000).toISOString()
   return {
-    ...(e ?? {}),
+    ...e,
     plan: { slug: 'redentia', name: 'Redentia' },
     subscription: { status: 'trialing', trial_ends_at: fim, current_period_end: fim, cancel_at_period_end: false },
     has_active_subscription: true,
@@ -47,7 +47,7 @@ function comoAssinanteNoDev(e: EntitlementsApi | null): EntitlementsApi | null {
  * navegador (12/11/2026): a home e a régua do topo montam juntas e pedem juntas;
  * o `emVoo` do controle é de cada instância e deixava sair dois pedidos iguais.
  */
-let entitlementsEmVoo: Promise<EntitlementsApi | null> | null = null
+let entitlementsEmVoo: Promise<EntitlementsApi> | null = null
 
 export function useAssinatura() {
   const { token, isAuthenticated, clearSession } = useAuthState()

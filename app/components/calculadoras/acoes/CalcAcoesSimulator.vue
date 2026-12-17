@@ -113,7 +113,7 @@ const normalizedAssets = computed<AssetItem[]>(() => {
       // tipos que ela cobre.
       return SIMULADOR_TYPES.has(String(a.type ?? '').toUpperCase())
     })
-    .map((a) => {
+    .map((a): AssetItem | null => {
       const ticker = (a.ticker || a.stock) as string | undefined
       if (!ticker) return null
       return { id: ticker, label: ticker, suffix: a.name as string | undefined }

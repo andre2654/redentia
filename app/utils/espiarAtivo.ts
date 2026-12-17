@@ -321,14 +321,14 @@ export function porQueMexeu(
     if (!n.publishedAt || dir !== sentido || diaSp(n.publishedAt) !== dataPreco) return []
     const texto = (n.atlasReading ?? '').trim() || (n.title ?? '').trim()
     if (!texto) return []
-    return [{ n, i, total: lista.length, texto }]
+    return [{ n, i, total: lista.length, texto, publicado: n.publishedAt }]
   })
   if (!cands.length) return null
   // o ativo como protagonista ganha (primeiro da lista, a lista mais curta),
   // depois a relevância e a mais recente
-  cands.sort((a, b) => (a.i - b.i) || (a.total - b.total) || ((b.n.relevance ?? 0) - (a.n.relevance ?? 0)) || (a.n.publishedAt < b.n.publishedAt ? 1 : -1))
-  const { n, texto } = cands[0]!
-  const hora = horaSp(n.publishedAt!)
+  cands.sort((a, b) => (a.i - b.i) || (a.total - b.total) || ((b.n.relevance ?? 0) - (a.n.relevance ?? 0)) || (a.publicado < b.publicado ? 1 : -1))
+  const { n, texto, publicado } = cands[0]!
+  const hora = horaSp(publicado)
   return {
     titulo: dataPreco === hoje ? 'Por que mexeu hoje' : `Por que mexeu em ${ddmm(dataPreco)}`,
     texto: frasesCurtas(texto),

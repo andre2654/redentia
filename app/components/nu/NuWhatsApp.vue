@@ -33,7 +33,7 @@ const habilitado = computed(() => assinatura.ent.value?.whatsapp_conversa === tr
 const gesto = computed(() => props.ranking ? props.ranking.canal : props.calculadora ? 'calc-' + props.calculadora : props.aporte ? 'aporte-carteira' : assunto.value)
 // O canal só fornece o rascunho. O contato já está disponível no primeiro toque.
 const contato = computed(() => props.ranking
-  ? linkDoWhatsapp(undefined, props.ranking.contato)
+  ? linkDoWhatsapp(undefined, props.ranking.contato) ?? undefined
   : voltarAoWhatsapp(WHATSAPP_DA_APORTOU))
 const { abertura } = useAssuntoCarteira()
 const linkContextual = computed(() => {
@@ -63,7 +63,7 @@ watch([convite, gesto], ([botao, canal], _, limpar) => {
   limpar(() => observador.disconnect())
 }, { flush: 'post' })
 
-const conversa = inject<ShallowRef<(() => Promise<void>) | null>>('conversaDaCalculadora', null)
+const conversa = inject<ShallowRef<(() => Promise<void>) | null> | null>('conversaDaCalculadora', null)
 const { isAuthenticated } = useAuthState()
 onMounted(() => {
   if (conversa && props.faixa && cena.value) conversa.value = abrir

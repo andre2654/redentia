@@ -14,7 +14,23 @@ function paginaDeDev(p: { path: string; file?: string }): boolean {
   return p.path === '/dev' || p.path.startsWith('/dev/') || /[\\/]pages[\\/]dev[\\/]/.test(p.file ?? '')
 }
 
+// Os mesmos módulos rodam no Nuxt e em scripts/testes executados diretamente
+// pelo Node, que resolve imports relativos com a extensão .ts explícita.
+// O TypeScript só verifica os projetos, quem gera os bundles é o Nuxt.
+const importsDoNode = { compilerOptions: { allowImportingTsExtensions: true } }
+
 export default defineNuxtConfig({
+  typescript: {
+    tsConfig: importsDoNode,
+    // O módulo de catálogos importa os mesmos guias e termos da aplicação.
+    nodeTsConfig: {
+      compilerOptions: {
+        ...importsDoNode.compilerOptions,
+        paths: { '~/*': [fileURLToPath(new URL('./app/*', import.meta.url))] },
+      },
+    },
+    sharedTsConfig: importsDoNode,
+  },
   compatibilityDate: '2026-07-11',
   devtools: { enabled: false },
   ssr: true,
@@ -374,6 +390,7 @@ export default defineNuxtConfig({
   },
 
   nitro: {
+    typescript: { tsConfig: importsDoNode },
     // useEvent() fora de handler: o server/plugins/backend-front-key.ts lê o
     // request em curso de dentro do $fetch do SSR pra carimbar o IP do visitante.
     experimental: { asyncContext: true },

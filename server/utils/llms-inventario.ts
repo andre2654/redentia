@@ -10,7 +10,7 @@ import { SEMENTES_SITEMAP } from '../data/sitemap-semente.ts'
 import { xmlNaOrigem } from './sitemap-cache.ts'
 import { SITEMAP_ORDEM } from './sitemap-xml.ts'
 
-const HOSTS_ANTIGOS = ['https://www.redentia.com.br', 'https://redentia.com.br']
+const HOSTS_ANTIGOS = ['https://www.redentia.com.br', 'https://redentia.com.br'] as const
 const CAMINHO_B2B = /^\/(?:business|cliente|jantar|whitelabel|pricing|relatorio|entrar)(?:\/|$)/i
 
 type Semente = { xml?: string; origin?: string }
