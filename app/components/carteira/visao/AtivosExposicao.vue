@@ -82,7 +82,7 @@ const riscoDoAtivo = computed(() => !risco.value && !aba.value && props.visao.fa
 const foco = computed(() => props.visao.fatores.find(f => f.chave === risco.value) ?? props.visao.fatores[0])
 const maiorRisco = computed(() => Math.max(1, ...props.visao.fatores.map(f => f.pct)))
 const temEmpresas = computed(() => props.posicoes.some(p => p.classe === 'STOCK'))
-const { vm: cadeia, pendente } = useCadeiaDaCarteira(() => props.posicoes)
+const { vm: cadeia, pendente, falhou: cadeiaFalhou } = useCadeiaDaCarteira(() => props.posicoes)
 function abrir(alvo: Aba | 'cadeia') {
   if (alvo === 'cadeia') {
     conexoes.value = true
@@ -134,7 +134,7 @@ defineExpose({ abrir })
       <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 6h5m4 0h7M2 14h9m4 0h3"/><circle cx="9" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>
       Filtros <b v-if="aplicados">{{ aplicados }}</b>
     </button>
-    <button v-if="temEmpresas && !pendente && !cadeia.vazia" type="button" class="exp__rel" @click="abrir('cadeia')">Clientes e fornecedores <i /></button>
+    <button v-if="temEmpresas && !pendente && !cadeiaFalhou && !cadeia.vazia" type="button" class="exp__rel" @click="abrir('cadeia')">Clientes e fornecedores <i /></button>
 
     <AtivosJanela v-if="aba" titulo="Filtrar ativos" :pagina="aba" @fechar="aba = undefined">
       <template #navegacao>
@@ -203,7 +203,7 @@ defineExpose({ abrir })
     </AtivosJanela>
     <AtivosJanela v-if="conexoes" titulo="Clientes e fornecedores" ampla @fechar="conexoes = false">
       <CarteiraCadeia v-if="temEmpresas" :posicoes="posicoes" />
-      <p v-if="!pendente && cadeia.vazia">Sem relações confirmadas de compra e venda entre as empresas da carteira.</p>
+      <p v-if="!pendente && !cadeiaFalhou && cadeia.vazia">Sem relações confirmadas de compra e venda entre as empresas da carteira.</p>
     </AtivosJanela>
   </div>
 </template>

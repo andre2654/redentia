@@ -166,6 +166,13 @@ export function useExposicaoNoMundo(posicoes: MaybeRefOrGetter<PosicaoMundo[]>) 
       }>('mundo', tickers, i === 0 ? { paises, fundos } : undefined).catch(() => undefined)
       if (meu !== seq) return
       if (grupo === null) break // API antiga
+      if (grupo === undefined) {
+        // 503, 429, rede: a carga termina (nunca "Carregando regiões…" para sempre).
+        // Sem a resposta, cada papel fica sem dado, como uma falha individual em A.
+        for (const t of [...receita, ...paises, ...fundos]) if (!(t in novo)) novo[t] = null
+        fontes.value = novo
+        return
+      }
       if (grupo) {
         for (const t of tickers) novo[t] = fonteDaReceita(grupo.receita?.[t])
         if (i === 0) {

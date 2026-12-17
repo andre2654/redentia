@@ -39,7 +39,11 @@ export function usePlAtivos(raiz: Ref<HTMLElement | undefined>, posicoes: () => 
           const n = resposta ? resposta[t] : (await acaoFetchOverview('/api/backend', encodeURIComponent(t)).catch(() => null))?.data?.scrape_extras?.valuation?.price_to_earnings
           novos[t] = n != null && Number.isFinite(n) ? n : null
         }
-      } catch { /* ausência de uma fonte não é P/L zero */ }
+      } catch {
+        // 503, 429, rede: o lote fica marcado como indisponível (null, o "—" da
+        // coluna), nunca zero e nunca sumido calado à espera de outra rolagem.
+        for (const t of grupo) if (!(t in novos)) novos[t] = null
+      }
       return novos
     }
     async function carregar() {
