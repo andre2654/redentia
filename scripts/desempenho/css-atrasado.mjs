@@ -162,13 +162,15 @@ try {
           } finally { await s.ctx.close() }
         }
         const pct = capturas.base && capturas.candidato ? await diferenca(comparador, capturas.base, capturas.candidato) : null
-        const ok = pct != null && pct <= LIMITE_PCT && !info.candidato?.erro
+        // gatilho que nem a base consegue clicar (coberto, fora da tela) não mede nada: pula
+        const pulado = !!info.base?.erro && !!info.candidato?.erro
+        const ok = pulado || (pct != null && pct <= LIMITE_PCT && !info.candidato?.erro)
         if (!ok) falhas++
         // só discrimina se o candidato abriu com .css ainda a caminho (senão o estilo já estava lá)
         const discriminante = (info.candidato?.cssPendenteNaCaptura ?? 0) > 0
-        const linha = { rota, largura, gatilho: g.i, rotulo: g.rotulo, pct, ok, discriminante, base: info.base, candidato: info.candidato }
+        const linha = { rota, largura, gatilho: g.i, rotulo: g.rotulo, pct, ok, pulado, discriminante, base: info.base, candidato: info.candidato }
         linhas.push(linha)
-        console.log(`${ok ? 'ok  ' : 'DIFF'} ${largura} ${rota} #${g.i} "${g.rotulo}" ${pct}% css pendente na captura (base/cand) ${info.base?.cssPendenteNaCaptura}/${info.candidato?.cssPendenteNaCaptura}${discriminante ? '' : ' (não discriminante)'} hidratou (base/cand) ${info.base?.hidratouEm}/${info.candidato?.hidratouEm} ms`)
+        console.log(`${pulado ? 'pula' : ok ? 'ok  ' : 'DIFF'} ${largura} ${rota} #${g.i} "${g.rotulo}" ${pct}% css pendente na captura (base/cand) ${info.base?.cssPendenteNaCaptura}/${info.candidato?.cssPendenteNaCaptura}${discriminante ? '' : ' (não discriminante)'} hidratou (base/cand) ${info.base?.hidratouEm}/${info.candidato?.hidratouEm} ms`)
       }
     }
   }
