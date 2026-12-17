@@ -303,11 +303,15 @@ test('média mensal: um ano só não repete a conta; carteira soma os papéis; v
   assert.equal(proventosPorMes([{ inicio: '2026-12-01', fim: '2026-12-04', dividendsHistory: [] }])!.meses, 1)
 })
 
-test('o bloco mensal só aparece com a conta pronta ou no HTML do servidor, nunca em revisão', () => {
+test('a média mensal exige uma conta pronta e proventos disponíveis para todos os ativos válidos', () => {
   const vue = ler('app/components/calculadoras/acoes/CalcAcoesSimulator.vue')
-  assert.match(vue, /Quanto essas ações pagaram por mês/)
-  assert.match(vue, /proventosPorMes\(/)
-  // a média vem do pronto (que é null em revisão); o texto sem número só no estado "lendo"
-  assert.match(vue, /const porMes = computed\(\(\) => \(pronto\.value \? proventosPorMes\(pronto\.value\.validos\) : null\)\)/)
-  assert.match(vue, /v-if="porMes \|\| calculo\.estado === 'lendo'"/)
+  assert.match(vue, /const pronto = computed\(\(\) => \(calculo\.value\.estado === 'pronto' \? calculo\.value : null\)\)/)
+  assert.match(vue, /const semProventos = conta\.validos\.filter\(a => lidos\.value\[a\.ticker\]\?\.semProventos\)/)
+  assert.match(vue, /const porMes = computed\(\(\) => \(pronto\.value && !pronto\.value\.semProventos\.length \? proventosPorMes\(pronto\.value\.validos\) : null\)\)/)
+  // No HTML inicial o título e a explicação ficam acessíveis durante a leitura.
+  const bloco = /<section v-if="porMes \|\| calculo\.estado === 'lendo'"[^>]*>([\s\S]*?)<\/section>/.exec(vue)?.[1] ?? ''
+  assert.match(bloco, /Quanto essas ações pagaram por mês<\/h2>/)
+  assert.match(bloco, /porMesTabela\?\.apoio \?\? PORMES_ESPERA/)
+  assert.match(bloco, /<CalcTableCard\s+v-if="porMesTabela"[^>]*:rows="porMesTabela\.linhas"/)
+  assert.match(bloco, /É a média do passado, não uma previsão\./)
 })

@@ -1,40 +1,75 @@
 /**
- * O lado a lado do "Quanto ele te paga" (08/11/2026). Sem os 5 anos, o mês a
- * mês e o mês corrente ficavam lado a lado num grid que encaixava os filhos em
- * duas linhas (grid-auto-flow: column). A legenda por tipo entrou como um filho
- * a mais e empurrou o "Em novembro, já marcados" e o "Próximo" para uma
- * terceira coluna: o gráfico ficou com 200 px e os valores quebraram em cima
- * uns dos outros. Agora cada parte tem a sua caixa (.vrd__parte), e a grade não
- * depende de quantos filhos ela tem.
+ * A legenda opcional e os pagamentos não podem criar uma terceira coluna
+ * nem sobrepor os rótulos das barras. A visão atual agrupa resumo e gráfico
+ * na grade. O detalhamento do mês abre em uma janela fora dela.
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { ref } from 'vue'
+import { parse } from 'vue/compiler-sfc'
+import { globais, renderizar, urlDe } from './montar-sfc.ts'
+import { visaoMock } from '../app/dev/carteiraVisaoMock.ts'
 
-const fonte = readFileSync(new URL('../app/components/carteira/visao/VisaoRenda.vue', import.meta.url), 'utf8')
+const arquivo = 'app/components/carteira/visao/VisaoRenda.vue'
+const fonte = readFileSync(new URL('../' + arquivo, import.meta.url), 'utf8')
+const oculto = ref(false)
+globais({
+  useHiddenValues: () => ({ mask: (v: string) => oculto.value ? '••••' : v, hidden: oculto }),
+  useState: (_chave: string, inicial: () => number) => ref(inicial()),
+})
+const VisaoRenda = (await import(urlDe(arquivo))).default
 
-test('o mês a mês e o mês corrente moram em duas caixas dentro da coluna', () => {
-  const col = fonte.slice(fonte.indexOf('<div class="vrd__col">'), fonte.indexOf('<!-- daqui a 5 anos -->'))
-  // as duas caixas ganharam nome (10/11, o foco no mês a cair): --meses e --marcados, a primeira com o ref da rolagem
-  const caixas = [...col.matchAll(/<div (?:ref="\w+" )?class="vrd__parte(?: vrd__parte--\w+)?">/g)]
-  assert.equal(caixas.length, 2)
-  // a legenda, as barras e o mês clicado ficam dentro das partes
-  const p1 = caixas[0]!.index!
-  const p2 = caixas[1]!.index!
-  assert.ok(col.indexOf('vrd__classes') > p1 && col.indexOf('vrd__classes') < p2)
-  assert.ok(col.indexOf('vrd__meses') > p1 && col.indexOf('vrd__meses') < p2)
-  assert.ok(col.indexOf('Pagamentos de {{ mesMarcado }}') > p2)
+async function montar(comLegenda: boolean, esconder = false) {
+  const visao = visaoMock()
+  assert.ok(visao.renda)
+  visao.renda.meses = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'].map(mes => ({
+    mes, renda: 1234, gasto: null, porClasse: comLegenda ? { acoes: 234, fii: 1000 } : undefined,
+  }))
+  visao.renda.marcados = [{ data: '2099-12-10', tickers: ['ITUB4'], valor: 77 }]
+  oculto.value = esconder
+  return renderizar(VisaoRenda, { visao }, { NuLinkSeta: () => null })
+}
+
+test('a legenda fica com as barras, o próximo pagamento com o resumo e o detalhe fora da grade', async () => {
+  for (const comLegenda of [false, true]) {
+    const html = await montar(comLegenda)
+    const { descriptor, errors } = parse('<template>' + html + '</template>')
+    assert.deepEqual(errors, [])
+    const raiz = descriptor.template!.ast!.children[0]!
+    assert.ok('tag' in raiz)
+    const grade = raiz.children.find(c => c.loc.source.startsWith('<div id="renda"'))
+    assert.ok(grade && 'tag' in grade)
+    const partes = grade.children.filter(c => 'tag' in c).map(c => c.loc.source)
+    assert.equal(partes.length, 2)
+    assert.match(partes[0]!, /class="renda__resumo".*Próximo pagamento.*77,00/s)
+    assert.match(partes[1]!, /class="renda__evolucao".*class="renda__grafico"/s)
+    assert.equal(partes[1]!.includes('Fundos imobiliários'), comLegenda)
+    assert.equal(partes[1]!.includes('Ações'), comLegenda)
+    assert.doesNotMatch(grade.loc.source, /id="pagamentos"|Ver detalhes/)
+  }
+  assert.match(fonte, /@click="abrir\('pagamentos',\s*m\.mes\)/)
+  assert.match(fonte, /<AtivosJanela\b[^>]*:pagina="aba"[^>]*>[\s\S]*id="pagamentos"[\s\S]*v-model="escolha"[\s\S]*<\/AtivosJanela>/)
 })
 
-test('o lado a lado não conta filhos: sem grid-auto-flow nem linhas fixas', () => {
-  const regra = fonte.match(/\.vrd__grade--lado \.vrd__col \{[^}]*\}/)?.[0] ?? ''
-  assert.match(regra, /grid-template-columns: repeat\(2/)
-  assert.doesNotMatch(regra, /grid-auto-flow/)
-  assert.doesNotMatch(regra, /grid-template-rows/)
+test('a grade de duas colunas se empilha em espaço estreito e redistribui mais de seis meses', () => {
+  const grade = fonte.match(/\.renda__grade\s*\{[^}]*\}/)?.[0] ?? ''
+  assert.match(grade, /display: grid/)
+  assert.match(grade, /grid-template-columns: minmax\(0,\s*[.\d]+fr\) minmax\(0,\s*1fr\)/)
+  assert.doesNotMatch(grade, /grid-auto-flow|grid-template-rows/)
+  assert.match(fonte, /@container secao \(max-width: 720px\)\s*\{\s*\.renda__grade\s*\{\s*grid-template-columns: minmax\(0,\s*1fr\)/)
+  assert.match(fonte, /@container recebido \(max-width: 490px\)\s*\{\s*\.renda__grafico:has\(button:nth-child\(7\)\)[^{]*\{[^}]*grid-template-columns: repeat\(6,\s*1fr\)/)
 })
 
-test('o rótulo do mês não quebra a linha, e com o gráfico estreito o "R$ " sai', () => {
-  assert.match(fonte, /\.vrd__mes-v, \.vrd__mes-n \{ white-space: nowrap; \}/)
-  assert.match(fonte, /@container \(max-width: \d+px\) \{\s*\.vrd__mes-rs, \.vrd__mes-acair \{ display: none; \}/)
-  assert.match(fonte, /<span class="vrd__mes-rs">R\$ <\/span>/)
+test('cada barra tem só o mês no rótulo curto e o valor acessível respeita o olho fechado', async () => {
+  const html = await montar(true)
+  assert.equal(html.match(/<button\b[^>]*aria-label="[^"]+,\sR\$\s1\.234,00"[^>]*aria-haspopup="dialog"/g)?.length, 12)
+  assert.match(html, /aria-label="janeiro, R\$\s1\.234,00"/)
+  assert.match(html, /<span>jan<\/span><\/button>/)
+  assert.match(html, /<span>dez<\/span><\/button>/)
+  assert.match(fonte, /\.renda__grafico button\s*\{[^}]*min-width: 0/)
+  assert.match(fonte, /\.renda__valor\s*\{[^}]*white-space: nowrap/)
+  const privado = await montar(true, true)
+  assert.match(privado, /aria-label="janeiro, ••••"/)
+  assert.doesNotMatch(privado, /1\.234,00|77,00/)
 })

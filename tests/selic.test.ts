@@ -86,21 +86,28 @@ test('a evolução: mês a mês até 24 meses, depois ano a ano e o último mês
   for (let k = 1; k < l.length; k++) assert.ok(l[k]!.liquido > l[k - 1]!.liquido)
 })
 
-test('a página: title, description com o exemplo calculado, H1, ligações e vetos', () => {
+test('a página preserva os metadados, a tabela de saldos, o exemplo de aportes e os links', () => {
   const src = ler('app/pages/calculadora/selic/index.vue')
   const title = /title: '([^']+)'/.exec(src)?.[1] ?? ''
-  assert.ok(title.startsWith('Calculadora da Selic'), title)
+  assert.equal(title, 'Simulador do Tesouro Selic: rendimento líquido')
   assert.ok((title + SUFIXO_MARCA).length <= TETO_TITULO, title)
   const description = /description:\s*'([^']+)'/.exec(src)?.[1] ?? ''
   assert.ok(description.length <= TETO_DESCRICAO, `${description.length}`)
-  // o número da description é o da conta
+  assert.equal(description, 'Calcule quanto rendem R$ 1.000 ou R$ 10 mil no Tesouro Selic em um mês e um ano. Simule aportes mensais com IR, IOF e taxa de custódia.')
+  // Os dois valores e prazos descritos correspondem à tabela de aplicações únicas.
+  assert.match(src, /const aplicacoes = \[1_000, 5_000, 10_000, 50_000\]/)
+  assert.match(src, /return \[reaisRf\(inicial\), saldo\(1\), saldo\(12\)\]/)
+  assert.match(src, /<CalcTableCard\b[^>]*:rows="saldos"/)
+  // O exemplo de cinco anos está no corpo, calculado com a taxa de exemplo.
   const ex = simularSelic({ inicial: 0, mensal: 1_000, meses: 60, selicAnual: 14, adicional: 0, custodia: true })!
-  assert.ok(description.includes(`R$ ${Math.round(ex.liquido).toLocaleString('pt-BR')}`), description)
-  // visual de antes (13/12/2026): sem o topo azul; o H1 é o do CalcTopo
-  assert.doesNotMatch(src, /azul: true/)
-  assert.match(src, /<CalcTopo>/)
-  assert.equal(src.match(/<CalcTopo>/g)?.length ?? 0, 1)
+  perto(ex.liquido, 80_263.45)
+  assert.match(src, /const SELIC_EXEMPLO = 14\b/)
+  assert.match(src, /inicial: 0, mensal: 1_000, meses: 60, selicAnual: SELIC_EXEMPLO, adicional: 0, custodia: true/)
+  assert.match(src, /const exemplo5Anos = simularSelic\(base\)/)
+  assert.match(src, /R\$ 1\.000 por mês por 5 anos[^<]*<strong>{{ reaisRf\(exemplo5Anos\.liquido\) }} líquidos<\/strong>/)
   const comp = ler('app/components/calculadoras/selic/CalcSelicSection.vue')
+  assert.equal(src.match(/<CalcSelicSection\b/g)?.length, 1)
+  assert.match(comp, /<CalcConta\b[^>]*>\s*<template #title><span class="nu-sr">Simulador do <\/span>Tesouro Selic<\/template>/)
   for (const f of [src, comp]) {
     assert.doesNotMatch(f, /Redentia|<NuConversa/)
     assert.doesNotMatch(f, /—/)

@@ -1,12 +1,13 @@
 /**
  * Linkagem interna e trilha das páginas do ctr-top20.
  * O bloco "Veja também" aponta para /dividendos dos papéis de maior liquidez
- * já usados no site, para a agenda e para os hubs. O BreadcrumbList e a
- * trilha visível usam a mesma lista.
+ * já usados no site, para a agenda e para os hubs. As calculadoras mantêm
+ * o BreadcrumbList e a seta de volta. As fichas exibem a trilha completa.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { parse } from 'vue/compiler-sfc'
 import { breadcrumbJsonLd } from '../app/utils/json-ld.ts'
 import { relacionadosComProventos } from '../app/utils/proventosLinks.ts'
 import { linksVejaTambem, trilhaAtivo } from '../app/utils/vejaTambemCtr.ts'
@@ -81,7 +82,7 @@ const COM_TRILHA_E_BLOCO: Array<[string, string, string?]> = [
   ['app/pages/calculadora/acoes.vue', 'acoes', 'Simulador de ações com dividendos reinvestidos'],
   ['app/pages/calculadora/dividend-yield.vue', 'dy', 'Calculadora de Dividend Yield 2026 - Grátis'],
   ['app/pages/calculadora/imposto-renda.vue', 'ir', 'IR swing trade e day trade: calcule o DARF 2026'],
-  ['app/pages/calculadora/quanto-investir/index.vue', 'quanto-investir', 'Quanto investir por mês para sua meta'],
+  ['app/pages/calculadora/quanto-investir/index.vue', 'quanto-investir', 'Quanto investir por mês para atingir sua meta?'],
   ['app/pages/calculadora/juros-compostos/[scenario].vue', 'juros'],
   ['app/pages/calculadora/preco-teto/index.vue', 'preco-teto', 'Calculadora de Preço Teto 2026 - Grátis'],
   ['app/components/calc/CalcPrecoTetoTicker.vue', 'preco-teto-ticker'],
@@ -90,19 +91,58 @@ const COM_TRILHA_E_BLOCO: Array<[string, string, string?]> = [
   ['app/pages/dividendos/[ticker].vue', 'dividendos'],
 ]
 
-test('cada rota do ctr-top20 tem o bloco, a navegação e o BreadcrumbList, sem trocar title', () => {
+const SECOES: Record<string, string> = {
+  juros: 'calc/CalcCompoundSection',
+  acoes: 'calculadoras/acoes/CalcAcoesSimulator',
+  dy: 'calculadoras/dividend-yield/CalcDividendYieldSection',
+  ir: 'calculadoras/imposto-renda/CalcImpostoRendaSection',
+  'quanto-investir': 'calculadoras/quanto-investir/QuantoInvestirCalc',
+}
+
+test('a seta e o H1 ficam na conta, com volta ao hub de preço teto no caso de um papel', () => {
+  const conta = ler('app/components/calc/CalcConta.vue')
+  assert.match(conta, /<NuxtLink to="\/calculadoras"[^>]*aria-label="Voltar às calculadoras"/)
+  assert.match(conta, /<h1><slot name="title" \/><\/h1>/)
+  assert.equal(conta.match(/<h1\b/g)?.length, 1)
+  const painel = ler('app/components/calc/CalcTetoPainel.vue')
+  assert.match(painel, /<NuxtLink :to="ativo \? '\/calculadora\/preco-teto' : '\/calculadoras'"/)
+  assert.match(painel, /<h1>.*Preço teto<span v-if="ativo"[^>]*> de {{ ticker }}<\/span><\/h1>/)
+})
+
+test('cada rota do ctr-top20 liga o bloco e a navegação visível ao BreadcrumbList e preserva o title publicado', () => {
+  assert.match(ler('app/composables/usePageSeo.ts'), /breadcrumbJsonLd\(origin, crumbs\)/)
   for (const [arquivo, pagina, title] of COM_TRILHA_E_BLOCO) {
     const vue = ler(arquivo)
-    assert.match(vue, new RegExp(`pagina: '${pagina}'`), arquivo)
+    assert.match(vue, new RegExp("linksVejaTambem\\(\\{\\s*pagina: '" + pagina + "'"), arquivo)
     assert.match(vue, /breadcrumbs:\s*trilha\b/, arquivo)
     if (arquivo.includes('/calculadora/') || arquivo.includes('/calc/')) {
-      assert.match(vue, /<CalcTopo>/, arquivo)
+      assert.match(vue, /name: 'Calculadoras', path: '\/calculadoras'/, arquivo)
       assert.doesNotMatch(vue, /<NuTrilha/, arquivo)
+      if (pagina === 'preco-teto-ticker') {
+        assert.match(vue, /<CalcTetoPainel ativo :ticker="view\.ticker"/)
+        assert.match(vue, /name: 'Preço Teto', path: '\/calculadora\/preco-teto'/)
+      } else if (pagina === 'preco-teto') {
+        assert.match(vue, /<CalcTetoPainel :ticker="activeTicker"/)
+      } else {
+        const secao = SECOES[pagina]
+        assert.ok(secao, arquivo)
+        const nome = secao.split('/').at(-1)
+        assert.equal(vue.match(new RegExp('<' + nome + '\\b', 'g'))?.length, 1, arquivo)
+        const componente = parse(ler('app/components/' + secao + '.vue'))
+        assert.deepEqual(componente.errors, [], arquivo)
+        const conta = componente.descriptor.template!.ast!.children.find(c => 'tag' in c && c.tag === 'CalcConta')
+        assert.ok(conta && 'tag' in conta, arquivo)
+        const titulos = conta.children.filter(c =>
+          'tag' in c && c.props.some(p => p.name === 'slot' && 'arg' in p && p.arg?.loc.source === 'title'),
+        )
+        assert.equal(titulos.length, 1, arquivo)
+        assert.match(titulos[0]!.loc.source, /<template #title>\s*\S[\s\S]*<\/template>/, arquivo)
+      }
     } else {
-      assert.match(vue, /NuTrilha|:trilha="trilha"|#trilha/, arquivo)
+      assert.match(vue, /<NuTrilha :crumbs="trilha"/, arquivo)
     }
-    assert.match(vue, /NuVejaTambem/, arquivo)
-    if (title) assert.match(vue, new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), arquivo)
+    assert.match(vue, /<NuVejaTambem :links="(?:\[\.\.\.)?veja\b/, arquivo)
+    if (title) assert.ok(vue.includes("title: '" + title + "'"), arquivo)
   }
 
   const asset = ler('app/pages/asset/[ticker].vue')
