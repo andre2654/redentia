@@ -61,8 +61,7 @@ const publica = computed(() => !/^\/(assinar|conta|carteira|login|avisos|conecta
        da página à Redentia. Os três são position: fixed (o clip do shell não
        os prende); o shell encolhe ao lado do painel (ChatPainel). -->
     <ChatBarra />
-    <ChatPainel />
-    <ChatSeletor />
+    <ChatAcesso />
     <!-- A janelinha de espiar ativo (03/11/2026, pedido do dono): o clique num
          link para /asset/X abre um cartão no canto em vez da página
          (plugins/espiar-ativo.client.ts); maximizar leva à página. -->
