@@ -308,3 +308,20 @@ test('as rotas, o 301, o sitemap e o llms.txt', () => {
   assert.match(bloco, /\/acoes-que-pagam-dividendos-mensais\)/)
   assert.doesNotMatch(bloco.slice(bloco.indexOf('/acoes-que-pagam-dividendos')), PROIBIDO)
 })
+
+test('lote do dia equivale ao histórico e leitura vencida ou incompleta não encobre o histórico', () => {
+  const rows = meses('2025-12', '2026-11').map(dia => aviso(dia))
+  const leitura = { ...leituraDeProventos(parseProventos(rows), HOJE), dia: HOJE }
+  const papel = { ticker: 'ITUB4', type: 'STOCK', count_12m: rows.length }
+  const base = { today: HOJE, ranking: [rank('ITUB4', 6)], cadastro: cadastroDe('ITUB4'),
+    pagadores: [papel], historicos: historico('ITUB4', rows) }
+  const original = montarAcoesDividendos(base)
+  assert.ok(JSON.stringify(original).includes('ITUB4'))
+  assert.deepEqual(montarAcoesDividendos({ ...base, historicos: {}, pagadores: [{ ...papel, leitura }] }), original)
+  for (const invalida of [
+    { ...leitura, dia: '2026-11-26', ultimoValor: 99 },
+    { ...leitura, mesesIso: [], ultimoValor: 99 },
+  ]) {
+    assert.deepEqual(montarAcoesDividendos({ ...base, pagadores: [{ ...papel, leitura: invalida }] }), original)
+  }
+})

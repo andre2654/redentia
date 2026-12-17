@@ -25,7 +25,7 @@ import type {
 import type { NewsApi, ThesisCardApi } from '~/types/market'
 import type { TickerMetaEnvelope } from '~/utils/delisted'
 
-const json = { headers: { Accept: 'application/json' } }
+const json = { headers: { Accept: 'application/json' }, timeout: 8000, retry: 0 }
 
 /**
  * GET /tickers/{t} — perfil + cotação (404 quando o ticker não existe).
@@ -67,9 +67,11 @@ export function acaoFetchEtfXray(base: string, ticker: string) {
   return $fetch<EtfXrayApi>(`${base}/etfs/${ticker}/xray`, json)
 }
 
-/** GET /rankings/redentia-score — universo ranqueado (cap real de 100 linhas). */
-export function acaoFetchScoreRanking(base: string) {
-  return $fetch<{ data: ScoreRowApi[] }>(`${base}/rankings/redentia-score?limit=500`, json)
+/** GET /rankings/redentia-score — posição na edição ou lista com até 100 linhas na API anterior. */
+export function acaoFetchScoreRanking(base: string, ticker?: string) {
+  return $fetch<{ data: ScoreRowApi[]; meta?: { position: number | null; total: number } }>(
+    `${base}/rankings/redentia-score`, { ...json, query: { limit: 100, posicao: ticker } },
+  )
 }
 
 /** GET /consensus/{t} — 200 com coverage:'none' quando não coberto (e 204 doc). */

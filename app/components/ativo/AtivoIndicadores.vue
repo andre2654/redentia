@@ -37,7 +37,7 @@ type Termo = { slug: string; term: string; short: string }
 let lerTermo: ((s: string) => Termo | null) | null = null
 let carregando: Promise<void> | null = null
 function carregarGlossario() {
-  carregando ??= import('~/content/glossario').then((m) => { lerTermo = m.getTerm }).catch(() => {})
+  carregando ??= import('~/content/glossario/resumos').then((m) => { lerTermo = m.getTerm }).catch(() => {})
   return carregando
 }
 const lista = ref<HTMLElement | null>(null)

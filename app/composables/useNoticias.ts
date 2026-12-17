@@ -1,10 +1,8 @@
 /**
  * Dados do /noticias (PR3). Contrato de UX: designs/Redentia Noticias Nu.dc.html.
  *
- * SSR-FIRST com seed (o melhor dos dois padrões anteriores): a 1ª leva do feed
- * é buscada no servidor via useAsyncData (HTML indexável com notícia real) e
- * QUALQUER falha degrada pro SEED — os 8 itens exatos do mock do design — pra
- * página nunca renderizar vazia.
+ * O HTML inclui as primeiras manchetes. A indisponibilidade das duas
+ * fontes é temporária (503), diferente de um feed válido sem itens.
  *
  * Decisões documentadas:
  *  - Fonte primária = GET /research/news (news_takes: leitura do Atlas +
@@ -19,10 +17,9 @@
  *  - "Sua carteira": V1 sem cruzamento real (a carteira Nu é o PR8) —
  *    `portfolioTickers` é o GANCHO (hidratar via GET /portfolio no PR8); tab
  *    visível, filtro cai no empty-state elegante com CTA de login/conexão.
- *  - "Carregar mais": /research/news só tem `limit` (sem offset) → incrementa
- *    o limit, deduplica por id/título e esconde o botão quando nada novo vem
- *    (cap de 60 itens em prod). Offset real = melhoria de backend.
+ *  - A continuação usa sempre a mesma fonte e o último par data + id.
  */
+import type { CursorNoticias } from '~/services/noticias'
 import type { NewsApi, NewsTakeApi } from '~/types/market'
 import type { NoticiasItem, NoticiasTab, NoticiasTickerChip } from '~/types/noticias'
 
@@ -158,15 +155,25 @@ function dedupe(items: NoticiasItem[]): NoticiasItem[] {
   return out
 }
 
-/** Busca real: research/news primeiro; vazio/erro cai pro /news/latest. */
-async function fetchFeed(base: string, limit: number): Promise<NoticiasItem[]> {
-  try {
-    const res = await noticiasFetchResearchNews(base, limit)
-    const items = dedupe((res?.data ?? []).filter((n) => !!n.title).map(fromTake))
-    if (items.length) return items
-  } catch { /* tenta o fallback */ }
-  const latest = await noticiasFetchLatestNews(base, limit)
-  return dedupe((latest?.data ?? []).filter((n) => !!n.title).map(fromLatest))
+type Fonte = 'research' | 'latest'
+interface PaginaFeed {
+  items: NoticiasItem[]
+  fonte: Fonte
+  proxima?: CursorNoticias | null
+}
+
+async function fetchFeed(base: string, limit: number, fonte?: Fonte, cursor?: CursorNoticias): Promise<PaginaFeed> {
+  if (fonte !== 'latest') {
+    try {
+      const res = await noticiasFetchResearchNews(base, limit, cursor)
+      const items = dedupe(res.data.filter(n => !!n.title).map(fromTake))
+      if (items.length || fonte) return { items, fonte: 'research', proxima: res.proxima }
+    } catch (e) {
+      if (fonte) throw e // não trocar de coleção no meio da lista
+    }
+  }
+  const latest = await noticiasFetchLatestNews(base, limit, cursor)
+  return { items: dedupe(latest.data.filter(n => !!n.title).map(fromLatest)), fonte: 'latest', proxima: latest.proxima }
 }
 
 /* ————— composable ————— */
@@ -179,47 +186,39 @@ export async function useNoticias() {
   const clientBase = '/api/backend'
   const { isAuthenticated } = useAuthState()
 
-  const { data } = await useAsyncData<NoticiasItem[]>('noticias:feed', async () => {
-    // As manchetes de exemplo do design (atribuídas a veículos de verdade) só no
-    // dev. Em produção: o feed que vier, mesmo curto (a página tem o vazio), e
-    // sem feed, 503 (a borda não guarda erro; guardava o seed como notícia).
+  const { data, error } = await useAsyncData<PaginaFeed>('noticias:feed', async () => {
     try {
-      const items = await fetchFeed(import.meta.server ? serverBase : clientBase, PAGE_SIZE)
-      if (items.length >= 2 || !import.meta.dev) return items.slice(0, PAGE_SIZE)
-    } catch {
-      if (!import.meta.dev) throw createError({ statusCode: 503, statusMessage: 'Notícias temporariamente indisponíveis' })
+      const pagina = await fetchFeed(import.meta.server ? serverBase : clientBase, PAGE_SIZE)
+      if (pagina.items.length >= 2 || !import.meta.dev) return pagina
+    } catch (e) {
+      if (!import.meta.dev) throw e
     }
-    return NOTICIAS_SEED
+    return { items: NOTICIAS_SEED, fonte: 'research' as const }
   })
-
-  const items = ref<NoticiasItem[]>(data.value ?? (import.meta.dev ? NOTICIAS_SEED : []))
-  const isSeed = computed(() => items.value[0]?.id.startsWith('seed-') ?? false)
-
-  /* — carregar mais (limit incremental + dedupe; sem offset no backend) — */
-  const limit = ref(PAGE_SIZE)
-  const exhausted = ref(false)
+  if (error.value || !data.value) {
+    throw createError({ statusCode: 503, statusMessage: 'Notícias temporariamente indisponíveis' })
+  }
+  const items = ref<NoticiasItem[]>(data.value.items)
+  const exhausted = ref(data.value.proxima === null)
   const loadingMore = ref(false)
+  let pagina = data.value
+  let limite = PAGE_SIZE
 
   async function loadMore() {
     if (loadingMore.value || exhausted.value) return
     loadingMore.value = true
     try {
-      const next = limit.value + PAGE_SIZE
-      const fetched = await fetchFeed(clientBase, next)
-      if (fetched.length) {
-        if (isSeed.value) {
-          // backend voltou depois de um SSR degradado — troca o seed pelo real
-          items.value = fetched
-        } else {
-          const known = new Set(items.value.map((n) => n.id))
-          const knownTitles = new Set(items.value.map((n) => n.titulo.trim().toLowerCase()))
-          const fresh = fetched.filter((n) => !known.has(n.id) && !knownTitles.has(n.titulo.trim().toLowerCase()))
-          if (fresh.length) items.value = [...items.value, ...fresh]
-          else exhausted.value = true // cap do endpoint — botão some
-        }
-        limit.value = next
-      }
-    } catch { /* transiente: mantém a lista e o botão */ } finally {
+      // Quando a API anterior ainda não envia o cursor, mantém o contrato incremental.
+      const legado = pagina.proxima === undefined
+      const next = legado ? limite + PAGE_SIZE : PAGE_SIZE
+      const nova = await fetchFeed(clientBase, next, pagina.fonte, pagina.proxima ?? undefined)
+      const seed = items.value[0]?.id.startsWith('seed-')
+      const unicas = dedupe([...(seed ? [] : items.value), ...nova.items])
+      exhausted.value = nova.proxima === null || (nova.proxima === undefined && unicas.length === items.value.length)
+      items.value = unicas
+      pagina = nova
+      limite = next
+    } catch { /* falha transitória mantém cursor, lista e botão */ } finally {
       loadingMore.value = false
     }
   }

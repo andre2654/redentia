@@ -21,12 +21,26 @@ let voo: Promise<TaxasQuantoRendeValor | null> | null = null
 async function serie(codigo: number, n: number): Promise<unknown> {
   return await $fetch(`${BCB}.${codigo}/dados/ultimos/${n}?formato=json`, {
     timeout: 8_000,
+    retry: 0,
     headers: { accept: 'application/json' },
   })
 }
 
 async function buscar(): Promise<TaxasQuantoRendeValor | null> {
   const hoje = spISODate()
+  // A mesma função verifica as datas e os pontos nas duas origens.
+  // Se a API anterior ainda estiver no ar, mantenha o caminho direto.
+  const base = useRuntimeConfig().backendDirectBase
+  if (base) {
+    try {
+      type Edicao = Omit<Parameters<typeof montarTaxasQuantoRende>[0], 'hoje'> & { dia: string }
+      const lote = await $fetch<Edicao>('/macro/taxas-calculadoras', { baseURL: base, timeout: 800, retry: 0 })
+      if (lote?.dia === hoje) {
+        const taxas = montarTaxasQuantoRende({ ...lote, hoje })
+        if (taxas) return taxas
+      }
+    } catch { /* sem edição válida, tenta o SGS */ }
+  }
   const [s4389, s12, s1178, s11, s432, s195] = await Promise.all([
     serie(4389, 5).catch(() => null),
     serie(12, 5).catch(() => null),
@@ -48,11 +62,11 @@ async function buscar(): Promise<TaxasQuantoRendeValor | null> {
 
 export async function carregarTaxasQuantoRende(): Promise<TaxasQuantoRendeValor | null> {
   const dia = spISODate()
-  if (cache && cache.dia === dia && (cache.taxas || cache.expira > Date.now())) return cache.taxas
+  if (cache && cache.dia === dia && cache.expira > Date.now()) return cache.taxas
   if (!voo) {
     voo = buscar().then(
       (taxas) => {
-        cache = { dia, taxas, expira: taxas ? Number.POSITIVE_INFINITY : Date.now() + FALHA_MS }
+        cache = { dia, taxas, expira: Date.now() + (taxas ? 3600_000 : FALHA_MS) }
         return taxas
       },
       () => {

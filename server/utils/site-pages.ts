@@ -576,6 +576,7 @@ async function lerTickersDoEndpoint(): Promise<string[] | null> {
     const pausa = pausas[i] ?? 0
     if (pausa > 0) await new Promise((r) => setTimeout(r, pausa))
     try {
+      const hoje = spISODate()
       const res = await $fetch<{ data?: DividendTickerRow[] }>('/dividends/tickers', {
         baseURL: backendBase(),
         timeout: 20_000,
@@ -741,7 +742,8 @@ export function resetQuantoRendeGeracao(): void {
 const fetchQuantoRendeTickers = defineCachedFunction(
   async (): Promise<QuantoRendeTickersCache> => {
     try {
-      const res = await $fetch<{ data?: DividendTickerRow[] }>('/dividends/tickers', {
+      const hoje = spISODate()
+      const res = await $fetch<{ data?: DividendTickerRow[] }>('/dividends/tickers?leitura=1&dia=' + hoje, {
         baseURL: backendBase(),
         timeout: 25_000,
       })
@@ -750,8 +752,16 @@ const fetchQuantoRendeTickers = defineCachedFunction(
         geracaoQuantoRendeCompleta = false
         return { tickers: [], completo: false }
       }
-      const { historicos, falhas } = await historicosEmFila(backendBase(), candidatos)
-      const tickers = filtrarTickersComRenda(candidatos, historicos, spISODate())
+      const lote = new Map<string, boolean>()
+      for (const row of res.data ?? []) {
+        if (row.ticker && row.leitura?.dia === hoje && typeof row.leitura.temRendaNaJanela === 'boolean') {
+          lote.set(row.ticker, row.leitura.temRendaNaJanela)
+        }
+      }
+      const faltantes = candidatos.filter(c => !lote.has(c.ticker))
+      const { historicos, falhas } = await historicosEmFila(backendBase(), faltantes)
+      for (const c of filtrarTickersComRenda(faltantes, historicos, hoje)) lote.set(c.ticker, true)
+      const tickers = candidatos.filter(c => lote.get(c.ticker))
       const completo = falhas === 0
       geracaoQuantoRendeCompleta = completo
       return { tickers, completo }
@@ -764,7 +774,7 @@ const fetchQuantoRendeTickers = defineCachedFunction(
     name: 'site-pages-quanto-rende-v4',
     maxAge: QUANTO_RENDE_SITEMAP_MAX_AGE,
     swr: true,
-    getKey: () => 'all',
+    getKey: () => spISODate(),
     validate: (entry) => entry.value?.completo === true && Array.isArray(entry.value.tickers) && entry.value.tickers.length > 0,
   },
 )

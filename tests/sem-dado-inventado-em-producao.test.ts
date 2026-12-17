@@ -15,8 +15,9 @@ test('o seed do design só entra no dev, nos quatro lugares em que existia', () 
   assert.match(ler('app/composables/useDividendos.ts'), /if \(ticker === 'PETR4' && import\.meta\.dev\) return petr4Seed\(\)/)
   assert.match(ler('app/composables/useTese.ts'), /if \(slug === TESE_SEED_SLUG && import\.meta\.dev\) return teseSeed\(\)/)
   const n = ler('app/composables/useNoticias.ts')
-  assert.match(n, /if \(!import\.meta\.dev\) throw createError\(\{ statusCode: 503/)
-  assert.match(n, /data\.value \?\? \(import\.meta\.dev \? NOTICIAS_SEED : \[\]\)/)
+  assert.match(n, /if \(pagina\.items\.length >= 2 \|\| !import\.meta\.dev\) return pagina/)
+  assert.match(n, /if \(!import\.meta\.dev\) throw e\s*\}\s*return \{ items: NOTICIAS_SEED/)
+  assert.match(n, /if \(error\.value \|\| !data\.value\) \{\s*throw createError\(\{ statusCode: 503/)
   // nenhum outro caminho devolve o seed sem a condição do dev
   for (const [p, chamada] of [['app/composables/useAcao.ts', 'return petr4Seed()'], ['app/composables/useDividendos.ts', 'return petr4Seed()'], ['app/composables/useTese.ts', 'return teseSeed()']] as const) {
     const linhas = ler(p).split('\n').filter((l) => l.includes(chamada))

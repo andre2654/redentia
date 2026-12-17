@@ -67,6 +67,7 @@ export interface PagadorDividendoBruto {
   ticker?: string | null
   type?: string | null
   count_12m?: number | null
+  leitura?: LeituraProventos & { dia: string }
 }
 
 export interface LinhaAcaoDividendo {
@@ -340,6 +341,21 @@ export function tickersParaHistorico(input: {
   return saida
 }
 
+// Só aceitar a edição do dia. Na troca de API ou de data, cada ausência
+// continua pelo histórico individual, sem transformar falha em mês sem renda.
+export function leiturasDeHoje(pagadores: readonly PagadorDividendoBruto[] | null, hoje: string) {
+  const prontas = new Map<string, LeituraProventos>()
+  for (const row of pagadores ?? []) {
+    const l = row.leitura
+    if (!l || l.dia !== hoje || typeof l.temRendaNaJanela !== 'boolean'
+      || !Array.isArray(l.mesesIso) || l.mesesIso.length !== l.meses
+      || !l.mesesIso.every(m => /^\d{4}-\d{2}$/.test(m))
+      || !(l.ultimoIso === null && l.ultimoValor === null || isoDia(l.ultimoIso) && Number(l.ultimoValor) > 0)) continue
+    prontas.set(tickerLimpo(row.ticker), l)
+  }
+  return prontas
+}
+
 export function montarAcoesDividendos(input: {
   ranking: readonly RankingDividendoBruto[] | null
   pagadores: readonly PagadorDividendoBruto[] | null
@@ -358,6 +374,13 @@ export function montarAcoesDividendos(input: {
     rankingPorTicker.set(ticker, row)
   }
 
+  const prontas = leiturasDeHoje(input.pagadores, hoje)
+  function ler(ticker: string) {
+    const pronta = prontas.get(ticker)
+    if (pronta) return pronta
+    const rows = lerHistorico(input.historicos, ticker)
+    return rows ? leituraDeProventos(rows, hoje) : null
+  }
   const falhos = new Set<string>()
   const doRanking: BaseLinha[] = []
   for (const [ticker, row] of rankingPorTicker) {
@@ -370,12 +393,11 @@ export function montarAcoesDividendos(input: {
     const pregaoIso = isoDia(row.price_date)
     if (dy == null || dy <= 0 || dy > DY_MAXIMO) continue
     if (preco == null || preco <= 0 || !pregaoIso) continue
-    const rows = lerHistorico(input.historicos, ticker)
-    if (!rows) {
+    const leitura = ler(ticker)
+    if (!leitura) {
       falhos.add(ticker)
       continue
     }
-    const leitura = leituraDeProventos(rows, hoje)
     if (!leitura.temRendaNaJanela) continue
     const nomeCadastro = cadastro?.get(ticker)?.nome
     doRanking.push({
@@ -406,12 +428,11 @@ export function montarAcoesDividendos(input: {
         const c = cadastro.get(ticker)
         if (!c || c.alias) continue
       }
-      const rows = lerHistorico(input.historicos, ticker)
-      if (!rows) {
+      const leitura = ler(ticker)
+      if (!leitura) {
         falhos.add(ticker)
         continue
       }
-      const leitura = leituraDeProventos(rows, hoje)
       if (leitura.meses < MESES_ALTA) continue
       const doRank = rankingPorTicker.get(ticker)
       const dyRank = num(doRank?.dividend_yield)

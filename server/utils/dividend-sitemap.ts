@@ -16,6 +16,7 @@ export interface DividendTickerRow {
   last_payment_date?: string | null
   last_com_date?: string | null
   count_12m?: number | null
+  leitura?: { dia: string; temRendaNaJanela: boolean }
 }
 
 function isoDia(v: unknown): boolean {

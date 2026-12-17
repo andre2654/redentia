@@ -7,6 +7,7 @@
 import { spISODate } from '../../app/utils/format.ts'
 import {
   montarAcoesDividendos,
+  leiturasDeHoje,
   resultadoVazio,
   tickersParaHistorico,
   type CadastroDividendoBruto,
@@ -79,7 +80,7 @@ async function historicosEmFila(
   return { historicos, falhas }
 }
 
-async function lerListas(raiz: string): Promise<{
+async function lerListas(raiz: string, hoje: string): Promise<{
   ranking: RankingDividendoBruto[] | null
   pagadores: PagadorDividendoBruto[] | null
   cadastro: CadastroDividendoBruto[] | null
@@ -89,7 +90,7 @@ async function lerListas(raiz: string): Promise<{
       baseURL: raiz,
       timeout: 15_000,
     }).then((res) => (Array.isArray(res?.data) ? res.data : [])).catch(() => null),
-    $fetch<{ data?: PagadorDividendoBruto[] }>('/dividends/tickers', {
+    $fetch<{ data?: PagadorDividendoBruto[] }>('/dividends/tickers?leitura=1&dia=' + hoje, {
       baseURL: raiz,
       timeout: 15_000,
     }).then((res) => (Array.isArray(res?.data) ? res.data : [])).catch(() => null),
@@ -105,9 +106,10 @@ export const fetchAcoesDividendos = defineCachedFunction(
   async (): Promise<ResultadoAcoesDividendos> => {
     const hoje = spISODate()
     const raiz = base()
-    const listas = await lerListas(raiz)
+    const listas = await lerListas(raiz, hoje)
     if (!listas.ranking) return resultadoVazio(hoje)
-    const tickers = tickersParaHistorico(listas)
+    const prontas = leiturasDeHoje(listas.pagadores, hoje)
+    const tickers = tickersParaHistorico(listas).filter(t => !prontas.has(t))
     const { historicos } = await historicosEmFila(raiz, tickers)
     return montarAcoesDividendos({ ...listas, historicos, today: hoje })
   },
@@ -115,7 +117,7 @@ export const fetchAcoesDividendos = defineCachedFunction(
     name: 'acoes-dividendos-v1',
     maxAge: 3600,
     swr: true,
-    getKey: () => 'all',
+    getKey: () => spISODate(),
     validate: (entry) => entry.value?.ok === true && entry.value?.incompleto === false && entry.value.rankingTotal > 0,
   },
 )

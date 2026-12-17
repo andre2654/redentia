@@ -837,15 +837,20 @@ function buildDividends(rows: ProventoRow[], ticker: string, isFii: boolean, dy:
   }
 }
 
-function buildScore(scoreRows: ScoreRowApi[], ticker: string, f: Fund | null): AcaoScoreVM | null {
-  const idx = scoreRows.findIndex((r) => r.ticker === ticker)
-  if (idx < 0 || scoreRows[idx]?.redentia_score == null) return null
+function buildScore(scoreRows: ScoreRowApi[], ticker: string, f: Fund | null, meta?: { position: number | null; total: number }): AcaoScoreVM | null {
+  const local = scoreRows.findIndex((r) => r.ticker === ticker)
+  if (local < 0 || scoreRows[local]?.redentia_score == null) return null
+  const idx = meta?.position ? meta.position - 1 : local
+  // A edição pode ter mais de 100 linhas. A régua e a cobertura publicadas
+  // continuam sendo as da mesma lista de até 100 da página de rankings.
+  const total = meta?.position ? Math.min(100, meta.total) : scoreRows.length
+  if (idx >= total || idx < 0) return null
   // O score cru do backend (0-10) é COMPRIMIDO — o topo real do universo fica
   // em ~4,4 — então ×10 daria "37/100" pro 5º melhor papel da bolsa, contradizendo
   // o pill. O número /100 exibido é o PERCENTIL no universo ranqueado (mesma
   // régua do pill): 93/100 = melhor que 93% do universo coberto.
-  const pctile = (idx + 1) / scoreRows.length
-  const score100 = Math.min(99, Math.max(1, Math.round((1 - idx / scoreRows.length) * 100)))
+  const pctile = (idx + 1) / total
+  const score100 = Math.min(99, Math.max(1, Math.round((1 - idx / total) * 100)))
   // Selo de posição na lista, não de qualidade do papel. "Excelente" /
   // "Moderado" / "Fraco" lia como recomendação (CVM). A cor fica neutra
   // pelo mesmo motivo: verde no topo parecia selo de compra.
@@ -1550,13 +1555,15 @@ function statusOf(e: unknown): number | null {
   return err?.statusCode ?? err?.status ?? err?.response?.status ?? null
 }
 
-async function loadAcao(base: string, ticker: string): Promise<AcaoPayload> {
+async function loadAcao(base: string, ticker: string, podeSerCripto = false): Promise<AcaoPayload> {
   let res: Awaited<ReturnType<typeof acaoFetchProfile>>
   try {
     res = await acaoFetchProfile(base, ticker)
+    if (!res?.data && !isDelistedEnvelope(res)) throw new Error('Resposta de perfil inválida')
   } catch (e) {
     const status = statusOf(e)
     if (status === 404) {
+      if (podeSerCripto) return loadCrypto(base, ticker)
       throw createError({ statusCode: 404, statusMessage: `Ativo ${ticker} não encontrado` })
     }
     // O perfil NÃO deveria 410 (é o endpoint que o MCP usa), mas se o backend
@@ -1600,18 +1607,19 @@ async function loadAcao(base: string, ticker: string): Promise<AcaoPayload> {
   const setor = profile.type === 'STOCK' ? setorConhecido : null
   // Cadeia de fornecimento: só papel de empresa (o endpoint 404 pra FII/ETF/BDR).
   const temCadeia = profile.type === 'STOCK' || profile.type === 'US_STOCK'
-  const [pricesR, ibovR, overviewR, scoreR, consensusR, dividendsR, editorialR, thesesR, newsR, paresR, cadeiaR] = await Promise.allSettled([
+  const [pricesR, ibovR, overviewR, scoreR, consensusR, dividendsR, editorialR, thesesR, newsR, paresR, cadeiaR, pagadorR] = await Promise.allSettled([
     acaoFetchPrices(base, ticker, '12mo'),
     acaoFetchIbovPrices(base, '12mo'),
     acaoFetchOverview(base, ticker),
-    acaoFetchScoreRanking(base),
+    acaoFetchScoreRanking(base, ticker),
     acaoFetchConsensus(base, ticker),
     acaoFetchDividends(base, ticker),
-    acaoFetchEditorial(base, ticker),
-    acaoFetchTheses(base),
+    ASSET_EDITORIALS[ticker] ? Promise.resolve(null) : acaoFetchEditorial(base, ticker),
+    acaoFetchTheses(base).then(r => r?.data ? buildTheses(base, ticker, r.data) : []),
     newsStrict ? acaoFetchNewsByTicker(base, ticker) : acaoFetchNewsFiltered(base, ticker),
     setor ? acaoFetchPares(setor.ptSlug, ticker) : Promise.resolve(null),
     temCadeia ? acaoFetchSupplyChain(base, ticker) : Promise.resolve(null),
+    newsStrict ? $fetch<{ pagador: boolean }>('/api/dividendos-pagador/' + ticker, { retry: 0 }) : Promise.resolve(null),
   ])
   const ok = <X>(r: PromiseSettledResult<X>): X | null => (r.status === 'fulfilled' ? r.value : null)
 
@@ -1673,14 +1681,14 @@ async function loadAcao(base: string, ticker: string): Promise<AcaoPayload> {
   // Sem série do ativo → seção do gráfico some inteira (nada de linha inventada).
   const series12: AcaoSeriesPair | null = assetSeries.length >= 2 ? { asset: assetSeries, ibov: ibovSeries } : null
 
-  const theses = ok(thesesR)?.data ? await buildTheses(base, ticker, ok(thesesR)!.data) : []
+  const theses = ok(thesesR) ?? []
 
   // Raio-X de ETF: roundtrip extra SÓ pra ETF (o tipo só é conhecido depois
   // do overview; a API cacheia 1h e a carteira é mensal). 404/erro → null e
   // a seção some — mesma política do editorial.
   const etfXrayApi = kind === 'etf' ? await acaoFetchEtfXray(base, ticker).catch(() => null) : null
 
-  const score = buildScore(ok(scoreR)?.data ?? [], ticker, f)
+  const score = buildScore(ok(scoreR)?.data ?? [], ticker, f, ok(scoreR)?.meta)
   const consensus = buildConsensus(ok(consensusR))
   const read = buildAiRead(f, editorial, ticker)
   let ai: AcaoAiVM | null = null
@@ -1780,6 +1788,7 @@ async function loadAcao(base: string, ticker: string): Promise<AcaoPayload> {
   faqUnica(editorialVm, resumo)
 
   return {
+    pagador: !!ok(pagadorR)?.pagador,
     ticker,
     name,
     kind,
@@ -2035,9 +2044,8 @@ export async function useAcao(ticker: string) {
     `acao:${ticker}`,
     async () => {
       const base = import.meta.server ? serverBase : clientBase
-      if (shape === 'b3') return loadAcao(base, ticker)
-      const probe = await acaoFetchProfile(base, ticker).catch(() => null)
-      return probe?.data ? loadAcao(base, ticker) : loadCrypto(base, ticker)
+      // Só o 404 do perfil autoriza a segunda classe. Falha temporária continua 503.
+      return loadAcao(base, ticker, shape === 'flex')
     },
   )
 
@@ -2053,7 +2061,10 @@ export async function useAcao(ticker: string) {
   )
   const rangeLoading = ref(false)
 
+  let pedido = 0
   async function setRange(mode: AcaoRange) {
+    const atual = ++pedido
+    rangeLoading.value = false
     if (mode === activeRange.value) return
     if (rangeSeries.value[mode]) {
       activeRange.value = mode
@@ -2064,7 +2075,7 @@ export async function useAcao(ticker: string) {
       if (isCrypto) {
         const res = await acaoFetchCryptoPrices(clientBase, ticker, CRYPTO_RANGE[mode])
         const pts = toCryptoSeries(res?.data)
-        if (pts.length >= 2) {
+        if (atual === pedido && pts.length >= 2) {
           rangeSeries.value = { ...rangeSeries.value, [mode]: { asset: pts, ibov: [] } }
           activeRange.value = mode
         }
@@ -2074,13 +2085,13 @@ export async function useAcao(ticker: string) {
           acaoFetchIbovPrices(clientBase, mode).catch(() => null),
         ])
         const pts = toSeries(asset?.data)
-        if (pts.length >= 2) {
+        if (atual === pedido && pts.length >= 2) {
           rangeSeries.value = { ...rangeSeries.value, [mode]: { asset: pts, ibov: toSeries(ibov?.data) } }
           activeRange.value = mode
         }
       }
     } catch { /* mantém o range atual */ } finally {
-      rangeLoading.value = false
+      if (atual === pedido) rangeLoading.value = false
     }
   }
 

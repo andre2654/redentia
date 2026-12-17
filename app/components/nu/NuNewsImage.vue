@@ -10,6 +10,7 @@ const props = withDefaults(defineProps<{
   src: string | null | undefined
   alt: string
   tone?: 'light' | 'dark'
+  destaque?: boolean
 }>(), { tone: 'light' })
 
 // falha por src: quando a URL troca (seed → real), a imagem ganha nova chance
@@ -24,7 +25,7 @@ const showImg = computed(() => !!props.src && !failed.value)
     <img
       v-if="showImg"
       :src="src!" :alt="alt" class="nni__img"
-      loading="lazy" @error="failed = true"
+      :loading="destaque ? 'eager' : 'lazy'" :fetchpriority="destaque ? 'high' : 'auto'" @error="failed = true"
     >
     <div v-else class="nni__fallback" role="img" :aria-label="alt || 'Não conseguimos carregar essa imagem'">
       <MarcaAportou class="nni__logo" :altura="28" :sobre="tone === 'dark' ? 'escuro' : 'claro'" />
