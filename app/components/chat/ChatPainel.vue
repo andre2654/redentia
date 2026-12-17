@@ -31,6 +31,7 @@
 import { acaoDoPedido, esquecerPerguntaDoGate, lerPerguntaDoGate, MAX_CONTEXTOS, pedidoDaQuery, podeRetomarPerguntaAqui, querySemPedido, rotaDeConversa, sugestoesDaRota, tickerDaRota } from '~/utils/chat-painel'
 import { CHAVE_POS_LOGIN, type ContextoDoChat } from '~/composables/useChatPainel'
 import type { NuChatMsg } from '~/composables/useNuChat'
+import { criarAquecimento } from '~/utils/aquecimentoDoChat'
 import { temFormaParaDesenhar } from '~/types/chat-pecas'
 
 
@@ -46,6 +47,10 @@ const { aberto, contextos } = painel
 const { messages, streaming, thinking, sessionId, sessions, sessionsLoading, loadingSessionId, anteriores, falhaAnteriores } = chat
 
 const texto = ref('')
+// Aquece o turno no chat-service no primeiro texto de cada abertura (auditoria #124).
+const aquecimento = criarAquecimento(chat.aquecer)
+watch(aberto, (a) => { if (a) aquecimento.aoAbrir() })
+watch(texto, (t) => { if (aberto.value) aquecimento.aoDigitar(t) })
 const historico = ref(false)
 const novoId = ref<string | null>(null)
 const corpo = ref<HTMLElement | null>(null)

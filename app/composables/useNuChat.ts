@@ -598,9 +598,19 @@ export function useNuChat() {
     }
   }
 
+  /**
+   * Aquece o turno no chat-service (GET /stream/aquecer: lê a carteira da pessoa
+   * antes da pergunta; auditoria 17/12/2026, #124). Só com sessão, fogo e esquece:
+   * nunca atrasa a tecla nem mostra erro (204 ok; 401/429/rede ficam em silêncio).
+   */
+  function aquecer() {
+    if (!import.meta.client || !token.value) return
+    void fetch(apiUrl('/stream/aquecer'), { method: 'GET', headers: buildHeaders(), keepalive: true }).catch(() => {})
+  }
+
   return {
     messages, streaming, thinking, sessionId,
     sessions, sessionsLoading, loadingSessionId, anteriores, falhaAnteriores,
-    send, stop, newConversation, loadSessions, openSession, deleteSession,
+    send, stop, newConversation, loadSessions, openSession, deleteSession, aquecer,
   }
 }
