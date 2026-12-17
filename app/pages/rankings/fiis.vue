@@ -23,12 +23,17 @@ const vazio = {
   liquidez: recorteLiquidezFiis(null, null),
 }
 
+// No servidor, direto no backend (ver /fiis): pelo proxy local o timeout não vale.
+const baseDoBackend = import.meta.server
+  ? String(useRuntimeConfig().backendDirectBase || 'https://redentia-api.saraivada.com/api')
+  : '/api/backend'
+
 const { data: pacote } = await useAsyncData('rankings-fiis', async () => {
   let rows: LinhaBruta[] = []
   try {
     const resp = await $fetch<{ data?: LinhaBruta[] }>(
-      '/api/backend/rankings/top-dividend-yield?type=REIT&limit=100&min_cap=0',
-      { headers: { Accept: 'application/json' }, timeout: 8000 },
+      baseDoBackend + '/rankings/top-dividend-yield?type=REIT&limit=100&min_cap=0',
+      { headers: { Accept: 'application/json' }, timeout: 8000, retry: 0 },
     )
     rows = resp?.data ?? []
   } catch {

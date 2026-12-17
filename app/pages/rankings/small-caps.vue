@@ -13,11 +13,17 @@ import {
   SMALL_CAPS_TITLE,
 } from '~/content/seo/rankings-small-caps'
 
+// No servidor, direto no backend (ver /fiis): pelo proxy local o timeout não vale.
+const baseDoBackend = import.meta.server
+  ? String(useRuntimeConfig().backendDirectBase || 'https://redentia-api.saraivada.com/api')
+  : '/api/backend'
+
 const { data: lista } = await useAsyncData('rankings-small-caps', async () => {
   try {
-    const resp = await $fetch<{ data?: LinhaBruta[] }>('/api/backend/tickers-full', {
+    const resp = await $fetch<{ data?: LinhaBruta[] }>(baseDoBackend + '/tickers-full', {
       headers: { Accept: 'application/json' },
       timeout: 20000,
+      retry: 0,
     })
     return recorteSmallCaps(resp?.data ?? [])
   } catch {

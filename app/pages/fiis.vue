@@ -14,11 +14,18 @@ import {
 } from '~/content/seo/fiis-hub'
 import { listaDeFiis } from '~/utils/fiisLista'
 
+// No servidor, direto no backend: pelo proxy local (/api/backend) o `timeout`
+// do $fetch não vale (a chamada em memória ignora o AbortSignal) e uma API
+// parada segurava o SSR até o limite da função.
+const baseDoBackend = import.meta.server
+  ? String(useRuntimeConfig().backendDirectBase || 'https://redentia-api.saraivada.com/api')
+  : '/api/backend'
+
 const { data: lista } = await useAsyncData('fiis-hub-lista', async () => {
   try {
     const resp = await $fetch<{ data?: LinhaFii[] }>(
-      '/api/backend/rankings/top-dividend-yield?type=REIT&limit=100&min_cap=0',
-      { headers: { Accept: 'application/json' }, timeout: 8000 },
+      baseDoBackend + '/rankings/top-dividend-yield?type=REIT&limit=100&min_cap=0',
+      { headers: { Accept: 'application/json' }, timeout: 8000, retry: 0 },
     )
     return listaDeFiis(resp?.data ?? [])
   } catch {
