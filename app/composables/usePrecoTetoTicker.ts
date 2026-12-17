@@ -77,6 +77,15 @@ async function mediaDoSetor(base: string, sectorName: string | null): Promise<nu
 }
 
 async function insumos(base: string, ticker: string, calculadora = false) {
+  // Overview e proventos não dependem do perfil: começam junto com ele. As
+  // regras abaixo (404, 410, 301, tipo, cotação) continuam decididas pelo
+  // perfil antes de qualquer uso dessas respostas.
+  const liquidar = <X>(p: Promise<X>): Promise<PromiseSettledResult<X>> => p.then(
+    (value) => ({ status: 'fulfilled', value }) as PromiseFulfilledResult<X>,
+    (reason) => ({ status: 'rejected', reason }) as PromiseRejectedResult,
+  )
+  const overviewP = liquidar(acaoFetchOverview(base, ticker))
+  const dividendsP = liquidar(acaoFetchDividends(base, ticker))
   let res: Awaited<ReturnType<typeof acaoFetchProfile>>
   try {
     res = await acaoFetchProfile(base, ticker)
@@ -99,10 +108,10 @@ async function insumos(base: string, ticker: string, calculadora = false) {
     throw createError({ statusCode: 404, statusMessage: `${ticker} não tem cotação` })
   }
 
-  const [overviewR, dividendsR, setorR] = await Promise.allSettled([
-    acaoFetchOverview(base, ticker),
-    acaoFetchDividends(base, ticker),
-    mediaDoSetor(base, profile.sector),
+  const [overviewR, dividendsR, setorR] = await Promise.all([
+    overviewP,
+    dividendsP,
+    liquidar(mediaDoSetor(base, profile.sector)),
   ])
   if (overviewR.status === 'rejected' && statusOf(overviewR.reason) === 410) {
     throw delistedError(ticker, delistedAtOfError(overviewR.reason))
