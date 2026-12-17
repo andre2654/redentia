@@ -57,13 +57,21 @@ A segunda rodada privada completou 12 combinações de tela e largura em cada bu
 |---|---|---|
 | Web | Build Nuxt otimizado e scripts de verificação | Build concluído, contrato SSR, gestos e comparador aprovados. Nove fluxos privados passaram |
 | Web | Seis arquivos selecionados de SEO, cálculos e assinatura | 72 de 72 |
-| Web | Todos os testes da aplicação | Base com 1.216 de 1.254. Candidato com 1.231 de 1.262. As 31 falhas restantes também apareciam na base |
-| Web | vue-tsc sobre o app | 214 diagnósticos na base e 210 no candidato. Nenhum diagnóstico novo na comparação por arquivo e mensagem |
+| Web | Todos os testes da aplicação | 1.271 aprovados, zero falhas, zero ignorados. O primeiro candidato tinha 31 falhas em 1.262 testes |
+| Web | vue-tsc sobre o app | Zero erros no app e no projeto completo. O primeiro candidato tinha 210 erros no app |
 | API | Suíte ampla em PHP 8.3 e PostgreSQL 16 | 2.277 casos, quatro ignorados, 112.631 asserções, zero falhas. Rodagem anterior aos últimos ajustes de mercado |
 | API | Repetição final dos 23 arquivos de testes alterados | 224 aprovados, 2.834 asserções. Inclui expiração do cache, escopo bancário e consentimento |
 | Chat | Bun e verificação de tipos | 1.777 testes aprovados e tipos válidos |
 
-Os testes antigos ainda acusam, entre outros pontos, redação das calculadoras, localização de botões e estrutura do resumo da Carteira. Por exemplo, o teste de código com dígito procura uma sequência literal na primeira linha de uma função que já era diferente no redesenho. Os resultados completos de front e tipos continuam pendentes de conciliação com a versão publicada. O build de laboratório executou Nuxt diretamente para isolar a rede. A rotina editorial que atualiza os sitemaps com dados reais e o ambiente da CDN ficaram fora do ensaio.
+### Revisão do front após as otimizações
+
+Comparação entre `ab6da7b0` e `d9706a2c`. Os testes passaram a verificar componentes, textos e links do redesenho. Os nove casos adicionais incluem renderização Vue, saldo oculto, consulta por B3SA3 e prazo da meta de dividendos ao salvar. A folha de cadastro recebe o prazo em anos e meses do gráfico. As fórmulas, os estilos e os metadados das páginas foram preservados.
+
+O comando `npm run typecheck` verifica a aplicação, o Nitro, o código compartilhado e a configuração de build. O projeto mantém o modo estrito. 181 dos 210 diagnósticos iniciais envolviam imports relativos com extensão TypeScript, usados também nos testes executados pelo Node. Os demais envolviam declarações do Node, contratos de dados e casos de ausência. O Nuxt ainda exibe avisos de nomes duplicados nos imports automáticos que já constavam no build anterior.
+
+A [conferência de 25 endereços em duas larguras](revisao-front.csv) usou os dois builds locais com os mesmos dados de exemplo. Mantiveram-se status, título, descrição, H1, canonical, robots, X-Robots-Tag, JSON-LD e links de main, antes e depois da hidratação. Em Notícias no desktop, uma primeira captura divergiu 44 px durante a carga da régua. As duas repetições após estabilizar a rede coincidiram. Os nove fluxos privados passaram novamente. Nas 12 navegações privadas medidas, as contagens de chamadas foram idênticas e as 14 capturas diferiram em até 0,011% dos pixels com tolerância de 10 por canal.
+
+O build de laboratório executou Nuxt diretamente para isolar a rede. A rotina editorial que atualiza os sitemaps com dados reais e o ambiente da CDN ficaram fora do ensaio.
 
 ### Repetir em ambiente local
 
@@ -76,6 +84,8 @@ export NUXT_BACKEND_DIRECT_BASE="$NUXT_BACKEND_URL"
 export NUXT_CHAT_SERVICE_URL=http://127.0.0.1:3698/api/chat
 export NITRO_HOST=127.0.0.1 NITRO_PORT=39146 PORTA_NUXT=39146
 npm ci
+npm run typecheck
+npm test
 node_modules/.bin/nuxt build
 node scripts/desempenho/contrato-ssr.mjs
 node scripts/desempenho/preco-teto-mobile.cjs
