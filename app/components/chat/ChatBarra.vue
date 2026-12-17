@@ -177,15 +177,15 @@ watch([raiz, () => route.path, isAuthenticated], ([barra, caminho, logado], _, l
       && acao.left < centro + metade && acao.right > centro - metade
   }
   function agendar() { if (!quadro) quadro = requestAnimationFrame(medir) }
-  const tamanhos = new ResizeObserver(agendar)
-  tamanhos.observe(barra)
-  tamanhos.observe(document.body)
+  const tamanhos = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(agendar) : undefined
+  tamanhos?.observe(barra)
+  tamanhos?.observe(document.body)
   window.addEventListener('resize', agendar)
   window.addEventListener('scroll', agendar, { passive: true })
   medir()
   limpar(() => {
     cancelAnimationFrame(quadro)
-    tamanhos.disconnect()
+    tamanhos?.disconnect()
     window.removeEventListener('resize', agendar)
     window.removeEventListener('scroll', agendar)
   })

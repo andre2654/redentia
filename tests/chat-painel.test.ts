@@ -331,7 +331,7 @@ test('sem conta, a pergunta abre a folha de cadastro; sem assinatura, o quiz', (
     assert.match(readFileSync(new URL(arq, import.meta.url), 'utf8'), /painel\.perguntar\(/, arq)
   }
   const chat = readFileSync(new URL('../app/composables/useNuChat.ts', import.meta.url), 'utf8')
-  assert.match(chat, /garantirAcesso\('chat'\)\)\) \{\n\s+\/\/[^\n]*\n\s+if \(import\.meta\.client\) guardarPerguntaDoGate/)
+  assert.match(chat, /garantirAcesso\('chat'\)\)\) \{[\s\S]*?if \(turno !== geracao\) return false\s+if \(import\.meta\.client\) guardarPerguntaDoGate/)
   const p = readFileSync(new URL('../app/components/chat/ChatPainel.vue', import.meta.url), 'utf8')
   assert.match(p, /assinatura\.assinante\.value/)
   assert.match(p, /esquecerPerguntaDoGate\(localStorage\)/)
@@ -377,13 +377,13 @@ test('o chat fala como Aportou: nenhum texto visível diz Redentia', () => {
 
 test('o painel abre com a faixa da marca e fecha com a nota da IA', () => {
   const p = ler('app/components/chat/ChatPainel.vue')
-  assert.match(p, /<NuFaixaMarca rotulo="IA da Aportou" :altura="52"/)
+  assert.match(p, /<NuFaixaMarca :rotulo="carteira \? 'Aportou' : 'IA da Aportou'" :altura="52"/)
   assert.match(p, /<template #acoes>/)
   assert.match(p, /aria-label="Conversa com a IA da Aportou"/)
   assert.match(p, /Falando sobre/)
   // o ativo do "Falando sobre" é o mesmo da rota que vai no routeContext, e o
   // nome sai do que a página já carregou: nenhuma chamada nova
-  assert.match(p, /tickerDaRota\(route\.path\)/)
+  assert.match(p, /tickerDaRota\(rotaChat\.value\)/)
   assert.match(p, /nuxtApp\.payload\.data/)
   assert.doesNotMatch(p, /\$fetch|useFetch|useAsyncData/)
   assert.match(p, /Resposta gerada por IA\. Não é recomendação de compra ou venda\./)
@@ -429,9 +429,10 @@ test('na conta, a leitura no celular reserva a base inclusive ao abrir detalhes 
   const barra = ler('app/components/chat/ChatBarra.vue')
   const inicio = ler('app/components/home/HomeAgoraFrase.vue')
   const carteira = ler('app/components/carteira/CarteiraMoldura.vue')
-  assert.match(barra, /isAuthenticated\.value && \(route\.path === '\/' \|\| route\.path === '\/carteira'\)/)
+  assert.match(barra, /isAuthenticated\.value && \(route\.path === '\/' \|\| route\.path === '\/carteira' \|\| simular\.value\)/)
   assert.match(barra, /scroll-padding-bottom: calc\(var\(--nu-base-pergunta\)/)
-  assert.match(carteira, /100svh - var\(--nuh-h-normal, 54px\) - var\(--nu-base-pergunta/)
+  assert.match(carteira, /html\.nu-chat-barra \.cmo__abertura \{ margin-bottom: 86px;/)
+  assert.match(carteira, /html\.nu-chat-barra \.cmo__abertura \{ margin-bottom: 94px;/)
   assert.match(inicio, /@toggle\.capture="revelarDetalhe"/)
   assert.match(inicio, /scrollIntoView\(\{ block: 'nearest'/)
   assert.match(barra, /const mostrarSugestoes = computed\(.*!baseMovel\.value/)
