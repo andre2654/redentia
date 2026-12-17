@@ -1,25 +1,30 @@
 /**
- * Folhas de estilo do documento que ainda não chegaram (auditoria 17/12/2026, N2, risco R7):
- * a hidratação espera por elas (plugins/00.css-antes-da-hidratacao.client.ts).
+ * Folhas de estilo que a hidratação espera (auditoria 17/12/2026, N2; revisão da
+ * leva 1, R-M3): SÓ as que o servidor marcou com `data-espera` (as que trazem
+ * regras podadas do CSS embutido desta resposta), e só enquanto ainda estão
+ * chegando. Estado lido do próprio elemento, sem Resource Timing (que não grava
+ * erro de rede e tem buffer limitado): `css-sem-bloquear` põe `media="print"`,
+ * troca para `all` no `onload` e marca `data-falhou` no `onerror`.
  */
-type Terminou = (href: string) => boolean
-
-/** O navegador já terminou de buscar o arquivo (veio, ou falhou com resposta HTTP). */
-const pelaMedicao: Terminou = href =>
-  typeof performance !== 'undefined' && performance.getEntriesByName(href).some(e => (e as PerformanceResourceTiming).responseEnd > 0)
-
-/** As folhas sem `sheet` cuja busca ainda não terminou. */
-export function folhasPendentes(doc: Pick<Document, 'querySelectorAll'>, terminou: Terminou = pelaMedicao): HTMLLinkElement[] {
-  return [...doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].filter(l => !l.sheet && !terminou(l.href))
+export interface FolhaMarcada {
+  media: string
+  dataset: DOMStringMap
+  addEventListener: HTMLLinkElement['addEventListener']
 }
 
-/**
- * Resolve quando todas carregaram ou falharam (falha não segura ninguém), ou no
- * teto: um erro de rede que já passou sem evento não pode prender a página.
- */
-export function esperarFolhas(links: HTMLLinkElement[], tetoMs = 10_000): Promise<void> {
+/** As folhas marcadas que ainda não carregaram nem falharam. */
+export function folhasPendentes(doc: Pick<Document, 'querySelectorAll'>): HTMLLinkElement[] {
+  return [...doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][data-espera]')]
+    .filter(l => l.media === 'print' && l.dataset.falhou == null)
+}
+
+/** Teto padrão da espera (ms). Configurável: runtimeConfig.public.cssEsperaMs (NUXT_PUBLIC_CSS_ESPERA_MS). */
+export const TETO_DA_ESPERA_MS = 3_000
+
+/** Resolve quando todas carregaram ou falharam (falha não segura ninguém), ou no teto. */
+export function esperarFolhas(links: FolhaMarcada[], tetoMs = TETO_DA_ESPERA_MS): Promise<void> {
   const todas = Promise.all(links.map(l => new Promise<void>((pronto) => {
-    if (l.sheet) return pronto()
+    if (l.media !== 'print' || l.dataset.falhou != null) return pronto()
     l.addEventListener('load', () => pronto(), { once: true })
     l.addEventListener('error', () => pronto(), { once: true })
   })))

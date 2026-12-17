@@ -15,7 +15,7 @@ test('o link de CSS deixa de bloquear e o resto do head fica', () => {
   const out = cssSemBloquear(html)
   assert.match(out, /rel="preload"/)
   assert.match(out, /rel="modulepreload"/)
-  assert.match(out, /href="\/_nuxt\/entry\.css" crossorigin media="print" onload="this\.media='all'"/)
+  assert.match(out, /href="\/_nuxt\/entry\.css" crossorigin media="print" onload="this\.media='all'" onerror="this\.dataset\.falhou=1"/)
   assert.match(out, /href="\/ja\.css" media="print">/)
   assert.doesNotMatch(out, /onload="this\.media='all'"><link rel="stylesheet" href="\/ja/)
 })

@@ -73,7 +73,7 @@ function seletorPodeCasar(sel: string, t: { classes: Set<string>; escopos: Set<s
 }
 
 /** Percorre um trecho de CSS minificado e devolve só o que fica. */
-function podar(css: string, t: { classes: Set<string>; escopos: Set<string> }, protegidos: Set<string>): string {
+function podar(css: string, t: { classes: Set<string>; escopos: Set<string> }, protegidos: Set<string>, podados?: Set<string>): string {
   let out = ''
   let i = 0
   const n = css.length
@@ -111,7 +111,7 @@ function podar(css: string, t: { classes: Set<string>; escopos: Set<string> }, p
     const p = preludio.trim()
     if (p.startsWith('@')) {
       if (/^@(media|supports|container|layer)\b/.test(p)) {
-        const dentro = podar(corpo, t, protegidos)
+        const dentro = podar(corpo, t, protegidos, podados)
         if (dentro.trim()) out += preludio + '{' + dentro + '}'
       } else {
         out += css.slice(i, k) // @font-face, @keyframes, @property…: inteiro
@@ -119,7 +119,11 @@ function podar(css: string, t: { classes: Set<string>; escopos: Set<string> }, p
     } else if (!p.includes('[data-v-') || aninhado) {
       out += css.slice(i, k)
     } else {
-      const vivos = dividirNoTopo(preludio, ',').filter((s) => seletorPodeCasar(s, t, protegidos))
+      const vivos = dividirNoTopo(preludio, ',').filter((s) => {
+        if (seletorPodeCasar(s, t, protegidos)) return true
+        if (podados) for (const m of s.matchAll(RE_ESCOPO_SEL)) podados.add(m[1]!)
+        return false
+      })
       if (vivos.length) out += vivos.join(',') + '{' + corpo + '}'
     }
     i = k
@@ -127,9 +131,40 @@ function podar(css: string, t: { classes: Set<string>; escopos: Set<string> }, p
   return out
 }
 
-export function podarCssEmbutido(head: string[], bodyHtml: string, protegidos: Set<string>): string[] {
+/**
+ * `podados` (opcional) recebe os escopos que perderam alguma regra nesta
+ * resposta: as folhas deles são as únicas que a hidratação precisa esperar
+ * (revisão da leva 1, R-M3; `marcarFolhasDaEspera`).
+ */
+export function podarCssEmbutido(head: string[], bodyHtml: string, protegidos: Set<string>, podados?: Set<string>): string[] {
   const t = tokensDoHtml(head.join('') + bodyHtml)
-  return head.map((trecho) => trecho.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/g, (_m, a: string, css: string, b: string) => a + podar(css, t, protegidos) + b))
+  return head.map((trecho) => trecho.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/g, (_m, a: string, css: string, b: string) => a + podar(css, t, protegidos, podados) + b))
+}
+
+/**
+ * Marca com `data-espera` os <link rel="stylesheet"> dos arquivos que trazem as
+ * regras podadas desta resposta (`cssPorEscopo`: escopo → arquivos .css do build).
+ * Só esses seguram a hidratação (plugins/00.css-antes-da-hidratacao.client.ts).
+ */
+export function marcarFolhasDaEspera(head: string[], podados: Set<string>, cssPorEscopo: Record<string, string[]>): string[] {
+  const arquivos = new Set<string>()
+  for (const e of podados) for (const f of cssPorEscopo[e] ?? []) arquivos.add(f)
+  if (!arquivos.size) return head
+  return head.map(trecho => trecho.replace(/<link\b[^>]*\brel="stylesheet"[^>]*>/gi, (tag) => {
+    const href = /\shref="([^"]+)"/.exec(tag)?.[1] ?? ''
+    const nome = href.split('?')[0]!.split('/').pop() ?? ''
+    return arquivos.has(nome) && !/\sdata-espera\b/.test(tag) ? tag.replace(/^<link\b/i, '<link data-espera') : tag
+  }))
+}
+
+/** Escopo → arquivos .css (sem o entry) do cliente, para `marcarFolhasDaEspera`. */
+export function cssPorEscopoDosArquivos(arquivos: Record<string, string>): Record<string, string[]> {
+  const mapa: Record<string, string[]> = {}
+  for (const [nome, css] of Object.entries(arquivos)) {
+    if (/^entry\./.test(nome)) continue
+    for (const e of escoposDoCss(css)) (mapa[e] ??= []).push(nome)
+  }
+  return mapa
 }
 
 /** Escopos dos componentes cujo CSS vive no entry.css (sem <link> nem import dinâmico). */

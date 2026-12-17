@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -11,6 +11,7 @@ const require = createRequire(import.meta.url)
 // Plano mestre: docs/redentia-nu/PLANO-REDENTIA-NU.md (repo raiz).
 import { CABECALHOS_JSON_DO_PROXY } from './server/utils/backend-proxy-json.ts'
 import { escoposDoEntry, lerEntryCss } from './scripts/escopos-do-entry.mjs'
+import { cssPorEscopoDosArquivos } from './server/utils/css-embutido-podado.ts'
 
 /** Uma rota de app/pages/dev/ (a página ou o arquivo dela). */
 function paginaDeDev(p: { path: string; file?: string }): boolean {
@@ -111,6 +112,8 @@ export default defineNuxtConfig({
       // Browser SEMPRE fala com same-origin (/api/backend, /api/chat) — zero CORS.
       // chatDirectUrl: escape hatch se o proxy Vercel bufferizar SSE (lição do Atlas).
       conferirWhatsapp: true, // NUXT_PUBLIC_CONFERIR_WHATSAPP
+      // Teto (ms) da espera da hidratação pelas folhas com regras podadas (NUXT_PUBLIC_CSS_ESPERA_MS).
+      cssEsperaMs: 3000,
       fotoWhatsapp: process.env.NUXT_PUBLIC_FOTO_WHATSAPP === 'true',
       chatDirectUrl: process.env.NUXT_PUBLIC_CHAT_DIRECT_URL || '',
       // Origem CANÔNICA do site. É a fonte única de verdade pra canonical, og:url,
@@ -486,6 +489,13 @@ export default defineNuxtConfig({
         cfg.virtual['#escopos-do-entry'] = () => nuxt.options.dev
           ? 'export default null'
           : `export default ${JSON.stringify(escoposDoEntry(lerEntryCss(clienteDir())))}`
+        // Revisão R-M3: escopo → arquivos .css, para a hidratação esperar só as folhas podadas.
+        cfg.virtual['#css-por-escopo'] = () => {
+          if (nuxt.options.dev) return 'export default null'
+          const dir = clienteDir()
+          const arquivos = Object.fromEntries(readdirSync(dir).filter(f => f.endsWith('.css')).map(f => [f, readFileSync(join(dir, f), 'utf8')]))
+          return `export default ${JSON.stringify(cssPorEscopoDosArquivos(arquivos))}`
+        }
       })
       if (nuxt.options.dev) return
       nuxt.hook('nitro:init', (nitro) => {
