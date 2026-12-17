@@ -48,16 +48,31 @@ onMounted(() => {
 // GET /me/carteira/visao, ela; com a flag do servidor desligada para a pessoa
 // (404 visao_desligada) ou sem resposta, esta tela, que não depende dela. No
 // dev, ?cenario= força o mock (normal, calmo, velho, semgasto ou real).
+//
+// Abertura com `visaoPendente` (auditoria 17/12/2026, #6/#93): a tela nova monta
+// já com o saldo da abertura e as seções da visão no esqueleto; a visão vem no
+// cliente depois do saldo (useVisaoQueChega). Marcada (`desatualizada`), entra
+// com a indicação de quando é e o topo fica no `patrimonio` da abertura até a
+// atual chegar. Sem resposta nenhuma (desistiu ou flag desligada), a tela antiga
+// com o que a abertura trouxe, sem as nove leituras.
 const route = useRoute()
-const legado = await useCarteiraVisao({ immediate: conectada.value && !props.payload.visao })
-const visao = computed(() => props.payload.visao ?? legado.visao.value)
+const pendente = () => conectada.value && !!props.payload.visaoPendente && !props.payload.visao
+const chegando = useVisaoQueChega(pendente)
+const legado = await useCarteiraVisao({ immediate: conectada.value && !props.payload.visao && !props.payload.visaoPendente })
+const visao = computed(() => props.payload.visao ?? chegando.visao.value ?? legado.visao.value)
 watch(() => props.payload, (atual, anterior) => {
-  if (conectada.value && !atual.visao && (!anterior.agora || anterior.visao)) void legado.refresh()
+  if (!conectada.value || atual.visao) return
+  if (atual.visaoPendente) void chegando.comecar()
+  else if (!anterior.agora || anterior.visao) void legado.refresh()
 })
 const mockDoDev = computed(() => import.meta.dev && !!route.query.cenario)
-const visaoNova = computed(() => mockDoDev.value || !!visao.value)
+// na espera: a visão ainda não veio e a espera não terminou sem ela
+const emEspera = computed(() => pendente() && !chegando.visao.value && (chegando.fim.value == null || chegando.fim.value === 'cancelada'))
+const visaoNova = computed(() => mockDoDev.value || !!visao.value || emEspera.value)
+const topoDaAbertura = computed(() => props.payload.patrimonioTopo ?? null)
+const marcadaEm = computed(() => !props.payload.visao && chegando.marcada.value ? chegando.visao.value?.geradoEm ?? null : null)
 function conectou() {
-  if (conectada.value && !props.payload.visao) void legado.refresh()
+  if (conectada.value && !props.payload.visao && !props.payload.visaoPendente) void legado.refresh()
   emit('connected')
 }
 const agora = computed(() => props.payload.agora as CarteiraAgoraVM)
@@ -104,7 +119,10 @@ onMounted(() => {
 <template>
   <!-- CLARITY (11/10/2026): toda seção com dado da pessoa leva
        data-clarity-mask="true"; o convite de conexão segue legível no funil. -->
-  <CarteiraVisao v-if="conectada && visaoNova" :payload="payload" :visao="mockDoDev ? null : visao" @connected="conectou" />
+  <CarteiraVisao
+    v-if="conectada && visaoNova" :payload="payload" :visao="mockDoDev ? null : visao"
+    :espera="!mockDoDev && emEspera" :topo="topoDaAbertura" :marcada-em="marcadaEm" @connected="conectou"
+  />
   <div v-else-if="conectada">
     <CarteiraAgora id="hoje" :agora="agora" :chart="payload.chart" :stats="payload.hero.stats" :achados="achados" @connected="conectou" />
     <CarteiraPerguntaInicial :atualizacao="agora.atualizado" />

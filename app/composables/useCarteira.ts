@@ -857,13 +857,18 @@ interface AberturaApi extends DiaApi {
   visao: CarteiraVisao | null
   ibov?: PricePointApi[] | null
   cdi?: MacroSnapshotApi['cdi']
+  /** o número do topo, o mesmo da visão da mesma versão (CONTRATO-CARTEIRA.md §3); null sem posições */
+  patrimonio?: number | null
+  /** com ?pendente=1: a visão ainda não está pronta (visao: null) e o servidor agendou o preparo */
+  visaoPendente?: boolean
 }
 
 // Um servidor antigo ou a flag da visão desligada usa a leitura independente.
 // Rejeição de acesso nunca tenta outro caminho (nem um novo pedido de login).
 async function abertura(base: string, token: string, pagina: 'inicio' | 'abertura') {
   try {
-    const r = await $fetch<AberturaApi>(`${base}/me/carteira/${pagina}`, {
+    // ?pendente=1: a abertura não espera o motor da visão (CONTRATO-CARTEIRA.md §4)
+    const r = await $fetch<AberturaApi>(`${base}/me/carteira/${pagina}${pagina === 'abertura' ? '?pendente=1' : ''}`, {
       headers: { Accept: 'application/json', Authorization: `Bearer ${token}` }, retry: 0,
     })
     return Array.isArray(r?.portfolio?.positions) ? r : null
@@ -887,6 +892,9 @@ async function loadCarteira(base: string, token: string): Promise<CarteiraPayloa
   if (ab?.visao) {
     return montarCarteira(ab, null, null, marcaNaResposta(ab.visao, marcaNoTexto))
   }
+  // A visão ainda não está pronta: a página monta com a abertura e o cliente
+  // busca a visão depois do saldo (useVisaoQueChega). Nunca as nove leituras.
+  if (ab?.visaoPendente) return { ...montarCarteira(ab, null, null), visaoPendente: true, patrimonioTopo: ab.patrimonio ?? null }
   const headers = { Accept: 'application/json', Authorization: `Bearer ${token}` }
 
   const [
@@ -933,7 +941,10 @@ function montarCarteira(ab: AberturaApi, upcoming: UpcomingDividendsApi | null, 
     .filter((p) => p.market_price != null)
     .map((p) => ({ t: p.price_at, v: p.market_price as number }))
   const rows = toRows(portfolio)
-  const totalValue = portfolioTotalValue(portfolio, today)
+  // Sem a visão, o topo é o `patrimonio` da abertura (o mesmo que a visão vai
+  // mostrar; `hoje.totals.value_now` difere com Tesouro e papel sem preço).
+  // Com a visão, como antes: a tela nova mostra o patrimônio dela.
+  const totalValue = !visao && ab.patrimonio != null && ab.patrimonio > 0 ? ab.patrimonio : portfolioTotalValue(portfolio, today)
   const { positionsSub, groups } = buildGroups(rows, today)
 
   return {
