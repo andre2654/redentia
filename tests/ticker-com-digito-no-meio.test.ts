@@ -74,7 +74,8 @@ test('Preço Teto usa o perfil e os fundamentos de B3SA3 sem cair no exemplo de 
   const base = await baseDaCalculadora('/api/backend', 'B3SA3')
   assert.equal(base.nome, 'B3')
   assert.equal(base.price, 14.35)
-  assert.equal(base.lpa, 1.2345)
+  // a conta publicada da calculadora geral arredonda as entradas a 2 casas (auditoria #1)
+  assert.equal(base.lpa, 1.23)
   assert.deepEqual(chamadas.sort(), [
     '/api/backend/dividends/B3SA3',
     '/api/backend/fundamentals/B3SA3/overview',
