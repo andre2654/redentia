@@ -122,6 +122,18 @@ async function atender(req,res,porta) {
       const registro={id:1,status:pronto?'UPDATED':'UPDATING',institution_name:c.nome,positions_count:pronto?(estado.pronta?22:0):null,last_synced_at:pronto?new Date().toISOString():null}
       return json({data:p.endsWith('/estado')?registro:[registro]})
     }
+    // Para comparar a API anterior com os três lotes sob as mesmas condições,
+    // inclusive P/L disponível e cobertura vazia para cadeia e geografia.
+    if(process.env.DEMO_FONTES==='1') {
+      if(/^\/fundamentals\/[A-Z0-9]+\/overview$/.test(p))return json({data:{scrape_extras:{valuation:{price_to_earnings:11.5}}}})
+      if(/^\/assets\/[A-Z0-9]+\/supply-chain$/.test(p))return json({compra_de:[],vende_para:[]})
+      if(/^\/etfs\/[A-Z0-9]+\/xray$/.test(p))return json({data:{profile:null}})
+      if(p==='/revenue-geography')return json({data:{}})
+      if(p==='/watchlist')return json({data:[]})
+      if(p==='/bolsa-do-dia')return json({ibov:null})
+      if(p==='/market/snapshot')return json({indices_br:{},macro:{}})
+      if(p==='/tickers/PETR4'||p==='/crypto/btc')return json({data:null})
+    }
     if(p==='/macro/snapshot') return json({usd_brl:{value:5.15,as_of_date:'2026-08-24'},selic_meta:{value:13.9,as_of_date:'2026-08-24'}})
     if(p==='/tickers-full') return json({data:ativos})
     if(p==='/correlations') return json(pares(u.searchParams.get('symbols')))

@@ -1,0 +1,13 @@
+tela,largura_px,abertura_antes,abertura_depois,total_antes,total_depois,preferencias_antes,preferencias_depois,lotes_antes,lotes_depois,falhas_antes,falhas_depois
+inicio,390,9,7,9,7,1,1,0,0,0,0
+inicio,1440,9,7,9,7,1,1,0,0,0,0
+carteira,390,21,7,31,8,1,1,0,3,0,0
+carteira,1440,21,7,31,8,1,1,0,3,0,0
+vazia,390,7,4,7,4,1,1,0,0,0,0
+vazia,1440,7,4,7,4,1,1,0,0,0,0
+simulacao,390,6,3,6,3,1,1,0,0,0,0
+simulacao,1440,6,3,6,3,1,1,0,0,0,0
+conta,390,10,5,10,5,3,1,0,0,0,0
+conta,1440,10,5,10,5,3,1,0,0,0,0
+avisos,390,6,2,6,2,2,1,0,0,0,0
+avisos,1440,6,2,6,2,2,1,0,0,0,0

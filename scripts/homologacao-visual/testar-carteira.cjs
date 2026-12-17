@@ -60,6 +60,7 @@ async function medir(b) {
           tela, largura, abertura, total: respostas.length,
           preferencias: sucesso('/me/notification-preferences'), lotes: sucesso('/me/carteira/ativos'),
           falhas: respostas.filter((r) => r.status >= 400).length,
+          ...(process.env.DEMO_DEBUG ? { ausentes: respostas.filter(r => r.status >= 400).map(r => r.caminho) } : {}),
         }))
       }, largura)
     }
