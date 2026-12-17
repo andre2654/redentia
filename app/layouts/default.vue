@@ -12,7 +12,13 @@ const route = useRoute()
 // preserva a saída animada, o foco e o estado das tentativas.
 const { aberta: cadastro } = useCadastroFolha()
 const { aberto: quiz, montado } = useQuizAssinatura()
-const { ticker: espiar } = useEspiarAtivo()
+const { ticker: espiar, registrar: registrarEspiar } = useEspiarAtivo()
+// Auditoria 17/12 (#N0): o plugin do espiar só intercepta o clique se alguém se registrou (disponivel()), e o
+// EspiarAtivo só monta depois da primeira abertura: sem este registro o clique num link de ativo navegava em vez
+// de abrir a janelinha. O layout se registra; o EspiarAtivo continua montando só na primeira abertura.
+let soltarEspiar: (() => void) | undefined
+onMounted(() => { soltarEspiar = registrarEspiar() })
+onBeforeUnmount(() => { soltarEspiar?.() })
 function aposPrimeiraAbertura(estado: Readonly<Ref<unknown>>) {
   const montar = ref(false)
   onMounted(() => {
