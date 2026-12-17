@@ -192,6 +192,13 @@ watch(parametros, () => {
   } else if (import.meta.client) void seedFromBackend(t)
 }, { immediate: true })
 onBeforeUnmount(() => { requisicao++ })
+// SSR sem mercado (falha transitória da API): o cliente tenta uma vez, em vez
+// de congelar o estado indisponível que veio no HTML.
+onMounted(() => {
+  if (inicial && !inicial.mercado && origemDados.value === 'indisponivel' && activeTicker.value === 'ITUB4') {
+    void seedFromBackend('ITUB4')
+  }
+})
 
 // A matemática (porte exato de calculateFairPrice do FairPrice.vue antigo) saiu
 // daqui pra app/utils/preco-teto.ts em 03/08/2026, sem mudar um número: as

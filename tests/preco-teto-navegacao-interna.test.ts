@@ -20,3 +20,8 @@ test('o useAsyncData da abertura só roda no servidor ou na hidratação', () =>
 test('sem a base embutida, o cliente busca o ativo (nunca fica sem número)', () => {
   assert.match(src, /\} else if \(import\.meta\.client\) void seedFromBackend\(t\)/)
 })
+
+test('SSR sem mercado: o cliente tenta uma vez no onMounted (auditoria #16a)', () => {
+  const m = /onMounted\(\(\) => \{\n\s+if \(inicial && !inicial\.mercado && origemDados\.value === 'indisponivel' && activeTicker\.value === 'ITUB4'\) \{\n\s+void seedFromBackend\('ITUB4'\)/.exec(src)
+  assert.ok(m, 'recuperação no onMounted')
+})
