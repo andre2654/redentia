@@ -76,7 +76,8 @@ async function mediaDoSetor(base: string, sectorName: string | null): Promise<nu
   return pe
 }
 
-async function insumos(base: string, ticker: string, calculadora = false) {
+/** Insumos das páginas por ativo (exportado para teste). */
+export async function insumosPrecoTeto(base: string, ticker: string, calculadora = false) {
   // Overview e proventos não dependem do perfil: começam junto com ele. As
   // regras abaixo (404, 410, 301, tipo, cotação) continuam decididas pelo
   // perfil antes de qualquer uso dessas respostas.
@@ -161,19 +162,89 @@ async function insumos(base: string, ticker: string, calculadora = false) {
   }
 }
 
-// Mesma data-com, tratamento de amortizações/desdobramentos e precisão nas duas telas.
-// A ferramenta editável admite também uma base parcial (ex. só patrimônio).
-export async function baseDaCalculadora(base: string, ticker: string) {
-  const i = await insumos(base, ticker, true)
-  const dia = String(i.priceDate ?? '').slice(0, 10)
+const round2 = (n: number) => Math.round(n * 100) / 100
+const UM_ANO_MS = 365 * 24 * 60 * 60 * 1000
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- cópia literal da conta publicada */
+/**
+ * A conta da calculadora geral, igual à publicada (45a05af2, seedFromBackend +
+ * fetchSectorPE da página): proventos PAGOS nos últimos 365 dias (data de
+ * pagamento, não data-com), DY × cotação só sem provento, P/L do setor pela
+ * média do setor achado por nome ou slug, entradas arredondadas a 2 casas.
+ * As páginas por ativo seguem a própria conta (insumos/montarPrecoTeto).
+ * `brutos` guarda os valores antes do arredondamento: a página publicada
+ * expandia o teto dos controles com eles.
+ */
+export function montarBaseCalculadora(entrada: { overview: any; quote: any; dividends: any; sectorPE: number | null; agora: number }) {
+  const { overview, quote, dividends, sectorPE, agora } = entrada
+  const stats = overview?.data?.key_statistics ?? {}
+  const valuation = overview?.data?.scrape_extras?.valuation ?? {}
+  const px = Number(quote?.data?.market_price) || Number(valuation.price) || 0
+  const eps = Number(stats.trailing_eps) || Number(valuation.earnings_per_share) || 0
+  const bvps = Number(stats.book_value) || Number(valuation.book_value_per_share) || 0
+  const dyPct = Number(stats.dividend_yield) || Number(valuation.dividend_yield) || 0
+  let annualDividend = 0
+  const divList = Array.isArray(dividends?.data) ? dividends.data : []
+  for (const d of divList) {
+    const pd = d?.payment_date ? new Date(d.payment_date).getTime() : NaN
+    if (Number.isFinite(pd) && pd <= agora && agora - pd <= UM_ANO_MS) annualDividend += parseFloat(d?.rate) || 0
+  }
+  const porYield = !annualDividend && dyPct > 0 && px > 0
+  if (porYield) annualDividend = (dyPct / 100) * px
+  if (!(px > 0 && Number.isFinite(px))) return null
+  const dia = String(quote?.data?.price_date ?? '').slice(0, 10)
+  const pe = sectorPE != null && sectorPE > 0 ? sectorPE : 0
   return {
-    nome: i.nomeBruto, price: i.preco, lpa: Math.max(0, i.lpa), vpa: i.vpa, dividend: i.dividendo, pl: i.sectorPL,
-    estimado: i.dividendoFonte === 'dy', data: /^\d{4}-\d{2}-\d{2}$/.test(dia) ? dia : null,
+    nome: typeof quote?.data?.name === 'string' ? quote.data.name as string : '',
+    price: round2(px),
+    lpa: eps > 0 ? round2(eps) : 0,
+    vpa: bvps > 0 ? round2(bvps) : 0,
+    dividend: annualDividend > 0 ? round2(annualDividend) : 0,
+    pl: pe > 0 ? round2(pe) : 0,
+    estimado: porYield,
+    data: Number(quote?.data?.market_price) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(dia) ? dia : null,
+    brutos: { price: px, lpa: eps, vpa: bvps, dividend: annualDividend, pl: pe },
   }
 }
 
+let setoresDaCalculadora: { at: number; rows: SectorRow[] } | null = null
+/** P/L do setor como a página publicada lia: nome ou slug exato, `avg_trailing_pe`, senão média dos 0 < P/L < 100. */
+async function mediaDoSetorDaCalculadora(base: string, sectorName: string, opcoes: Record<string, unknown>): Promise<number | null> {
+  try {
+    if (!setoresDaCalculadora || Date.now() - setoresDaCalculadora.at > HORA) {
+      const resp = await $fetch<any>(`${base}/sectors`, opcoes)
+      setoresDaCalculadora = { at: Date.now(), rows: Array.isArray(resp?.data) ? resp.data : Array.isArray(resp) ? resp : [] }
+    }
+    const target = sectorName.toLowerCase().trim()
+    const found = setoresDaCalculadora.rows.find((s) => s.name?.toLowerCase() === target || s.slug === target)
+    if (!found) return null
+    const resp = await $fetch<any>(`${base}/sectors/${found.slug}/tickers?limit=200`, opcoes)
+    const avg = Number(resp?.aggregates?.avg_trailing_pe)
+    if (Number.isFinite(avg) && avg > 0) return avg
+    const list = Array.isArray(resp?.data) ? resp.data : []
+    const pes = list.map((t: any) => Number(t?.trailing_pe)).filter((n: number) => Number.isFinite(n) && n > 0 && n < 100)
+    return pes.length ? pes.reduce((a: number, b: number) => a + b, 0) / pes.length : null
+  } catch { return null }
+}
+
+export type BaseDaCalculadora = NonNullable<ReturnType<typeof montarBaseCalculadora>>
+
+/** Base de mercado da calculadora geral (/calculadora/preco-teto), com a conta publicada. */
+export async function baseDaCalculadora(base: string, ticker: string, opcoes: Record<string, unknown> = {}): Promise<BaseDaCalculadora> {
+  const [overview, quote, dividends] = await Promise.all([
+    $fetch<any>(`${base}/fundamentals/${ticker}/overview`, opcoes).catch(() => null),
+    $fetch<any>(`${base}/tickers/${ticker}`, opcoes).catch(() => null),
+    $fetch<any>(`${base}/dividends/${ticker}`, opcoes).catch(() => null),
+  ])
+  const sectorPE = quote?.data?.sector ? await mediaDoSetorDaCalculadora(base, String(quote.data.sector), opcoes) : null
+  const pronta = montarBaseCalculadora({ overview, quote, dividends, sectorPE, agora: Date.now() })
+  if (!pronta) throw new Error('Sem cotação')
+  return pronta
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
 async function loadPrecoTeto(base: string, ticker: string): Promise<PrecoTetoView> {
-  const view = montarPrecoTeto(await insumos(base, ticker))
+  const view = montarPrecoTeto(await insumosPrecoTeto(base, ticker))
   if (!view) {
     throw createError({ statusCode: 404, statusMessage: `${ticker} não tem LPA nem dividendo para preço teto` })
   }

@@ -2,6 +2,7 @@
 
 // As páginas de ativo e a calculadora usam a mesma apresentação e computeAll.
 import type { NuFaqItem } from '~/types/market'
+import type { BaseDaCalculadora } from '~/composables/usePrecoTetoTicker'
 import { PRECO_TETO_METODOS } from '~/content/calculadoras/preco-teto-metodos'
 
 const route = useRoute()
@@ -78,18 +79,17 @@ function expandMax(target: Ref<number>, value: number) {
   if (value > target.value * 0.8) target.value = Math.ceil((value * 1.5) / 10) * 10
 }
 
-type BaseMercado = Awaited<ReturnType<typeof baseDaCalculadora>>
-function aplicarBase(base: BaseMercado) {
+function aplicarBase(base: BaseDaCalculadora) {
   preencher(base)
-  empresa.value = { ticker: activeTicker.value, nome: base.nome }
+  empresa.value = base.nome ? { ticker: activeTicker.value, nome: base.nome } : null
   dataCotacao.value = base.data
   estimado.value = base.estimado
   origemDados.value = 'mercado'
-  expandMax(priceMax, base.price)
-  expandMax(lpaMax, base.lpa)
-  expandMax(vpaMax, base.vpa)
-  expandMax(dividendMax, base.dividend)
-  expandMax(plMax, base.pl)
+  expandMax(priceMax, base.brutos.price)
+  expandMax(lpaMax, base.brutos.lpa)
+  expandMax(vpaMax, base.brutos.vpa)
+  expandMax(dividendMax, base.brutos.dividend)
+  expandMax(plMax, base.brutos.pl)
 }
 
 // Somente a última consulta pode preencher os campos. Uma edição em andamento

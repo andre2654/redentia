@@ -25,9 +25,9 @@ function bancada(perfil: () => unknown) {
 }
 
 test('overview e proventos saem antes de o perfil responder; a conta e o conjunto de chamadas não mudam', async () => {
-  const { baseDaCalculadora } = await import('../app/composables/usePrecoTetoTicker.ts')
+  const { insumosPrecoTeto } = await import('../app/composables/usePrecoTetoTicker.ts')
   const { chamadas, soltar } = bancada(() => ({ data: { ticker: 'B3SA3', name: 'B3', type: 'STOCK', market_price: 14.35 } }))
-  const carga = baseDaCalculadora('/api/backend', 'B3SA3')
+  const carga = insumosPrecoTeto('/api/backend', 'B3SA3', true)
   await tique()
   assert.deepEqual([...chamadas].sort(), [
     '/api/backend/dividends/B3SA3',
@@ -36,16 +36,16 @@ test('overview e proventos saem antes de o perfil responder; a conta e o conjunt
   ])
   soltar()
   const base = await carga
-  assert.equal(base.nome, 'B3')
-  assert.equal(base.price, 14.35)
+  assert.equal(base.nomeBruto, 'B3')
+  assert.equal(base.preco, 14.35)
   assert.equal(base.lpa, 1.2345)
 })
 
 test('o perfil continua decidindo: 404 do perfil é 404 mesmo com as leituras adiantadas', async () => {
-  const { baseDaCalculadora } = await import('../app/composables/usePrecoTetoTicker.ts')
+  const { insumosPrecoTeto } = await import('../app/composables/usePrecoTetoTicker.ts')
   globais({ createError: (o: Record<string, unknown>) => Object.assign(new Error(String(o.statusMessage)), o) })
   const { soltar } = bancada(() => { throw Object.assign(new Error('perfil'), { statusCode: 404 }) })
-  const carga = baseDaCalculadora('/api/backend', 'B3SA3')
+  const carga = insumosPrecoTeto('/api/backend', 'B3SA3', true)
   soltar()
   await assert.rejects(carga, (e: { statusCode?: number }) => e.statusCode === 404)
 })
