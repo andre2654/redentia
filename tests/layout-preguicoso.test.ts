@@ -10,11 +10,15 @@ import { RECADO, recadoNoAr } from '../app/composables/useRecado.ts'
 
 const ler = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
-test('régua preguiçosa, rodapé que hidrata ao aparecer', () => {
+test('régua preguiçosa; o rodapé hidrata com a página', () => {
   const layout = ler('app/layouts/default.vue')
   assert.match(layout, /<LazyNuMarketTicker v-else-if="!semFaixa && mostrarMercado" \/>/)
-  assert.match(layout, /<LazyNuFooter hydrate-on-visible \/>/)
-  assert.doesNotMatch(layout, /<NuFooter|<NuMarketTicker/)
+  assert.doesNotMatch(layout, /<NuMarketTicker/)
+  // hydrate-on-visible perdia o primeiro toque num acordeão do rodapé (a hidratação não repete o clique;
+  // medido com scripts/desempenho/css-atrasado.mjs em /busca e /assinar a 390 px) e duplicava o GET de
+  // preferências em /avisos. O rodapé não pode hidratar sob demanda sem repetir o toque.
+  assert.match(layout, /<NuFooter \/>/)
+  assert.doesNotMatch(layout, /<LazyNuFooter/)
 })
 
 test('faixa e janela do recado só enquanto ele está no ar, ou com ?recado=1', () => {

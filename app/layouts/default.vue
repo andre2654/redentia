@@ -62,8 +62,10 @@ const publica = computed(() => !/^\/(assinar|conta|carteira|login|avisos|conecta
     </main>
     <!-- Sem o convite da newsletter antes do rodapé (02/11/2026, dono: "remova
          isso, porque já tem no footer"): a assinatura semanal fica no rodapé. -->
-    <!-- Auditoria 17/12 (#N3): o rodapé sai pronto no HTML e só hidrata ao aparecer. -->
-    <LazyNuFooter hydrate-on-visible />
+    <!-- O rodapé hidrata com a página (auditoria 17/12): com hydrate-on-visible o primeiro
+         toque num acordeão do rodapé, logo depois de ele aparecer, se perdia (a hidratação
+         não repete o clique), e /avisos pedia as preferências duas vezes. -->
+    <NuFooter />
     <!-- Sem modal de anúncio: o NuMcpPromo (o pop-up que abria 5 s depois de
          entrar) saiu de vez em 15/10/2026, a pedido do dono. Não remonte
          anúncio por cima da página sem decisão dele. -->
