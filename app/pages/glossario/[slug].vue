@@ -8,10 +8,16 @@
 // Slug inexistente → 404. JSON-LD DefinedTerm + BreadcrumbList + FAQPage (o
 // FAQPage sai do NuFaqAccordion). routeRules '/glossario/**' cacheia 86400s.
 import type { GlossaryTerm } from '~/types/glossario'
-import artigos from '#build/biblioteca/glossario'
+import artigos, { chaves as chavesDosArtigos } from '#build/biblioteca/glossario'
+import { useSSRContext } from 'vue'
 import { relatedTerms, neighbors } from '~/content/glossario/resumos'
 
 const slug = String(useRoute().params.slug ?? '')
+// O chunk do artigo sai em modulepreload no HTML (auditoria #19): o renderer
+// lê ssrContext.modules, como faz com os componentes usados no SSR.
+if (import.meta.server && Object.hasOwn(chavesDosArtigos, slug)) {
+  (useSSRContext()?.modules as Set<string> | undefined)?.add(chavesDosArtigos[slug]!)
+}
 const term = Object.hasOwn(artigos, slug) ? await artigos[slug as keyof typeof artigos]() as GlossaryTerm : null
 
 if (!term) {
