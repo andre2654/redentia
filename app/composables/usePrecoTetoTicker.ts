@@ -41,7 +41,11 @@ function statusOf(e: unknown): number | null {
 
 const json = { headers: { Accept: 'application/json' }, timeout: 3000, retry: 0 }
 
-/** Média de P/L do setor, a mesma cadeia da calculadora. Cache de 1 h por nome. */
+/**
+ * Média de P/L do setor, a mesma cadeia da calculadora. Cache de 1 h por nome.
+ * null = o setor não tem média (veredito, memorizado). Falha de rede, timeout ou
+ * 5xx REJEITA: setor indisponível não é setor sem média.
+ */
 async function mediaDoSetor(base: string, sectorName: string | null): Promise<number | null> {
   if (!sectorName) return null
   const hit = peCache.get(sectorName)
@@ -69,8 +73,10 @@ async function mediaDoSetor(base: string, sectorName: string | null): Promise<nu
         if (pes.length) pe = pes.reduce((a, b) => a + b, 0) / pes.length
       }
     }
-  } catch {
-    return null // Não memorizar falha transitória como setor sem média.
+  } catch (e) {
+    // 404 é veredito (setor sem média). Rede, timeout e 5xx rejeitam e não são
+    // memorizados: setor indisponível não é setor sem média.
+    if (statusOf(e) !== 404) throw e
   }
   peCache.set(sectorName, { at: Date.now(), pe })
   return pe
@@ -143,6 +149,8 @@ export async function insumosPrecoTeto(base: string, ticker: string, calculadora
   const pe = sectorPlEfetivo(lpa, setorR.status === 'fulfilled' ? setorR.value : null)
   const dyOficial = overviewDyOf(overview)
   return {
+    // A média do setor faltou por falha (não por veredito) e o método dependia dela.
+    setorIndisponivel: setorR.status === 'rejected' && lpa > 0,
     ticker,
     nomeBruto: profile.name,
     fiiTradingName: overview?.scrape_extras?.fii?.trading_name ?? null,
@@ -243,12 +251,28 @@ export async function baseDaCalculadora(base: string, ticker: string, opcoes: Re
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-async function loadPrecoTeto(base: string, ticker: string): Promise<PrecoTetoView> {
-  const view = montarPrecoTeto(await insumosPrecoTeto(base, ticker))
+async function loadPrecoTeto(base: string, ticker: string, degradada?: () => void): Promise<PrecoTetoView> {
+  const { setorIndisponivel, ...i } = await insumosPrecoTeto(base, ticker)
+  const view = montarPrecoTeto(i)
   if (!view) {
     throw createError({ statusCode: 404, statusMessage: `${ticker} não tem LPA nem dividendo para preço teto` })
   }
+  if (setorIndisponivel) degradada?.()
   return view
+}
+
+/**
+ * Média do setor indisponível (timeout/erro): a página sai com um método a
+ * menos, o mesmo conteúdo de hoje, mas sem cache compartilhado, para esse
+ * número não ficar 15 min na borda. Mesmo cabeçalho da resposta degradada da
+ * calculadora geral.
+ */
+function semCacheSeDegradada() {
+  let degradada = false
+  return {
+    marcar: () => { degradada = true },
+    aplicar: () => { if (import.meta.server && degradada) useResponseHeader('cache-control').value = 'private, no-store' },
+  }
 }
 
 /**
@@ -259,16 +283,18 @@ export async function usePrecoTetoTickerOpcional(ticker: string) {
   const config = useRuntimeConfig()
   const serverBase = (config.backendDirectBase as string) || 'https://redentia-api.saraivada.com/api'
   const clientBase = '/api/backend'
+  const sinal = semCacheSeDegradada()
   const { data } = await useAsyncData<PrecoTetoView | null>(
     `preco-teto-guia:${ticker}`,
     async () => {
       try {
-        return await loadPrecoTeto(import.meta.server ? serverBase : clientBase, ticker)
+        return await loadPrecoTeto(import.meta.server ? serverBase : clientBase, ticker, sinal.marcar)
       } catch {
         return null
       }
     },
   )
+  sinal.aplicar()
   return data
 }
 
@@ -276,9 +302,11 @@ export async function usePrecoTetoTicker(ticker: string) {
   const config = useRuntimeConfig()
   const serverBase = (config.backendDirectBase as string) || 'https://redentia-api.saraivada.com/api'
   const clientBase = '/api/backend'
+  const sinal = semCacheSeDegradada()
   const { data, error } = await useAsyncData<PrecoTetoView>(
     `preco-teto:${ticker}`,
-    () => loadPrecoTeto(import.meta.server ? serverBase : clientBase, ticker),
+    () => loadPrecoTeto(import.meta.server ? serverBase : clientBase, ticker, sinal.marcar),
   )
+  sinal.aplicar()
   return { data, error }
 }
