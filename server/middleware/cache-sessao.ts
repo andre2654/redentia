@@ -46,6 +46,7 @@ const EXATAS: Record<string, string> = {
   // /teses: SSR 100% público (seed do design; favoritos hidratam client-side).
   '/teses': CINCO_MIN,
   '/calculadoras': HORA,
+  '/calculadora/preco-teto': QUINZE_MIN,
   // /mcp: docs públicas (o CTA troca de destino client-side pós-mount).
   '/mcp': HORA,
   // /graficos: HTML público por um dia. Sem stale longo: o número é do dia.
@@ -105,6 +106,10 @@ function cachePublicoDaRota(pathname: string): string | null {
 
 export default defineEventHandler((event) => {
   const pathname = (event.path || '/').split('?')[0] || '/'
+  if (pathname === '/calculadora/preco-teto' && event.path.includes('?')) {
+    setResponseHeader(event, 'cache-control', 'private, no-store')
+    return
+  }
   const publico = cachePublicoDaRota(pathname)
   if (!publico) return
   const cookies = parseCookies(event)

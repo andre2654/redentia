@@ -44,6 +44,7 @@ const activeTicker = computed(() => codigoInvalido.value ? 'ITUB4' : queryTicker
 const mostrarCalculo = ref(false)
 const origemDados = ref<'exemplo' | 'mercado' | 'manual' | 'carregando' | 'indisponivel'>('carregando')
 const dataCotacao = ref<string | null>(null)
+const empresa = ref<{ ticker: string; nome: string } | null>(null)
 const estimado = ref(false)
 let requisicao = 0
 
@@ -64,7 +65,6 @@ function usarExemplo() {
   estimado.value = false
   origemDados.value = 'exemplo'
 }
-const round2 = (n: number) => Math.round(n * 100) / 100
 
 // Tetos dos sliders são reativos: dado real acima do teto default expande o
 // range (senão arrastar o slider depois da hidratação "engoliria" o valor;
@@ -78,27 +78,18 @@ function expandMax(target: Ref<number>, value: number) {
   if (value > target.value * 0.8) target.value = Math.ceil((value * 1.5) / 10) * 10
 }
 
-// P/L setorial: só a média do setor (aggregates.avg_trailing_pe, senão média
-// dos trailing_pe 0<pe<100). Sem média, o método fica indisponível. O P/L
-// próprio e o 12 genérico saíram: o primeiro devolve a cotação. Lista de
-// setores cacheada no módulo.
-let sectorsCache: { slug: string; name: string }[] | null = null
-async function fetchSectorPE(sectorName: string): Promise<number | null> {
-  try {
-    if (!sectorsCache) {
-      const resp = await $fetch<any>('/api/backend/sectors')
-      sectorsCache = Array.isArray(resp?.data) ? resp.data : Array.isArray(resp) ? resp : []
-    }
-    const target = sectorName.toLowerCase().trim()
-    const found = (sectorsCache ?? []).find((s) => s.name?.toLowerCase() === target || s.slug === target)
-    if (!found) return null
-    const resp = await $fetch<any>(`/api/backend/sectors/${found.slug}/tickers?limit=200`)
-    const avg = Number(resp?.aggregates?.avg_trailing_pe)
-    if (Number.isFinite(avg) && avg > 0) return avg
-    const list = Array.isArray(resp?.data) ? resp.data : []
-    const pes = list.map((t: any) => Number(t?.trailing_pe)).filter((n: number) => Number.isFinite(n) && n > 0 && n < 100)
-    return pes.length ? pes.reduce((a: number, b: number) => a + b, 0) / pes.length : null
-  } catch { return null }
+type BaseMercado = Awaited<ReturnType<typeof baseDaCalculadora>>
+function aplicarBase(base: BaseMercado) {
+  preencher(base)
+  empresa.value = { ticker: activeTicker.value, nome: base.nome }
+  dataCotacao.value = base.data
+  estimado.value = base.estimado
+  origemDados.value = 'mercado'
+  expandMax(priceMax, base.price)
+  expandMax(lpaMax, base.lpa)
+  expandMax(vpaMax, base.vpa)
+  expandMax(dividendMax, base.dividend)
+  expandMax(plMax, base.pl)
 }
 
 // Somente a última consulta pode preencher os campos. Uma edição em andamento
@@ -113,55 +104,12 @@ async function seedFromBackend(t: string, restaurar = false) {
   dataCotacao.value = null
   preencher()
   try {
-    const [overview, quote, dividends] = await Promise.all([
-      $fetch<any>(`/api/backend/fundamentals/${t}/overview`).catch(() => null),
-      $fetch<any>(`/api/backend/tickers/${t}`).catch(() => null),
-      $fetch<any>(`/api/backend/dividends/${t}`).catch(() => null),
-    ])
-    const stats = overview?.data?.key_statistics ?? {}
-    const valuation = overview?.data?.scrape_extras?.valuation ?? {}
-
-    const px = Number(quote?.data?.market_price) || Number(valuation.price) || 0
-    const eps = Number(stats.trailing_eps) || Number(valuation.earnings_per_share) || 0
-    const bvps = Number(stats.book_value) || Number(valuation.book_value_per_share) || 0
-    const dyPct = Number(stats.dividend_yield) || Number(valuation.dividend_yield) || 0
-
-    let annualDividend = 0
-    const divList = Array.isArray(dividends?.data) ? dividends.data : []
-    const oneYearMs = 365 * 24 * 60 * 60 * 1000
-    for (const d of divList) {
-      const pd = d?.payment_date ? new Date(d.payment_date).getTime() : NaN
-      if (Number.isFinite(pd) && pd <= Date.now() && Date.now() - pd <= oneYearMs) annualDividend += parseFloat(d?.rate) || 0
-    }
-    const porYield = !annualDividend && dyPct > 0 && px > 0
-    if (porYield) annualDividend = (dyPct / 100) * px
-
+    const base = await baseDaCalculadora('/api/backend', t)
     if (id !== requisicao) return
-    const sectorPE = quote?.data?.sector ? await fetchSectorPE(String(quote.data.sector)) : null
-
-    if (id !== requisicao) return
-    if (!(px > 0 && Number.isFinite(px))) throw new Error('Sem cotação')
-    if (anterior && !(annualDividend > 0 || bvps > 0 || (eps > 0 && sectorPE))) {
+    if (anterior && !(base.dividend > 0 || base.vpa > 0 || (base.lpa > 0 && base.pl))) {
       throw new Error('Sem dados suficientes para restaurar')
     }
-    const dia = String(quote?.data?.price_date ?? '').slice(0, 10)
-    dataCotacao.value = Number(quote?.data?.market_price) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(dia) ? dia : null
-    estimado.value = porYield
-    origemDados.value = 'mercado'
-    if (px > 0) { expandMax(priceMax, px); price.value = round2(px) }
-    if (eps > 0) { expandMax(lpaMax, eps); lpa.value = round2(eps) }
-    if (bvps > 0) { expandMax(vpaMax, bvps); vpa.value = round2(bvps) }
-    if (annualDividend > 0) { expandMax(dividendMax, annualDividend); dividend.value = round2(annualDividend) }
-    aplicandoSeed = true
-    if (sectorPE != null && sectorPE > 0) {
-      expandMax(plMax, sectorPE)
-      sectorPL.value = round2(sectorPE)
-      sectorPlConta.value = true
-    } else {
-      sectorPL.value = 0
-      sectorPlConta.value = false
-    }
-    aplicandoSeed = false
+    aplicarBase(base)
   } catch {
     if (id !== requisicao) return
     if (anterior) {
@@ -208,7 +156,22 @@ function aplicarSimulacao() {
 
 // Abrir ou fechar o chat não apaga uma simulação em andamento.
 const parametros = computed(() => JSON.stringify(['ticker', 'price', 'lpa', 'vpa', 'dividend', 'sectorPL', 'exemplo', 'ajustar'].map(k => route.query[k])))
+// Só a abertura pública sem simulação usa a base de mercado embutida no HTML.
+// O envelope não nulo evita uma segunda consulta na hidratação após falha.
+const config = useRuntimeConfig()
+const inicial = !queryTicker.value && route.query.price == null
+  ? (await useAsyncData('teto:abertura:ITUB4', async () => {
+      const base = import.meta.server ? String(config.backendDirectBase || 'https://redentia-api.saraivada.com/api') : '/api/backend'
+      return { mercado: await baseDaCalculadora(base, 'ITUB4').catch(() => null) }
+    })).data.value
+  : null
+if (import.meta.server && inicial && !inicial.mercado) {
+  useResponseHeader('cache-control').value = 'private, no-store'
+}
+let primeira = true
 watch(parametros, () => {
+  const abertura = primeira ? inicial : null
+  primeira = false
   requisicao++
   falhaRestaurar.value = false
   mostrarCalculo.value = route.query.ajustar === '1'
@@ -220,7 +183,10 @@ watch(parametros, () => {
   if (!codigoInvalido.value && aplicarSimulacao()) return
   preencher()
   origemDados.value = 'carregando'
-  if (import.meta.client) seedFromBackend(t)
+  if (abertura && t === 'ITUB4') {
+    if (abertura.mercado) aplicarBase(abertura.mercado)
+    else origemDados.value = 'indisponivel'
+  } else if (import.meta.client) void seedFromBackend(t)
 }, { immediate: true })
 onBeforeUnmount(() => { requisicao++ })
 
@@ -497,7 +463,7 @@ usePageSeo({
 <template>
   <div>
     <p v-if="codigoInvalido" class="pt__invalido" role="status">Código inválido. Mostrando ITUB4. Selecione outro ativo para mudar a consulta.</p>
-    <CalcTetoPainel :ticker="activeTicker" :dados="dados" :data="dataCotacao" :origem="origemDados" :estimado="estimado"
+    <CalcTetoPainel :ticker="activeTicker" :nome="empresa?.ticker === activeTicker ? empresa.nome : undefined" :dados="dados" :data="dataCotacao" :origem="origemDados" :estimado="estimado"
       :link="link" :editando="mostrarCalculo" :pode-exemplo="origemDados === 'indisponivel' && !!EXAMPLES[activeTicker]"
       @trocar="selectTicker" @ajustar="mostrarCalculo = !mostrarCalculo" @exemplo="usarExemplo" @repetir="seedFromBackend(activeTicker)">
       <template #editor>

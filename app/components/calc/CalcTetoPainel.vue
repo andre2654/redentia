@@ -25,8 +25,31 @@ interface AssetItem { id: string; label: string; suffix?: string }
 const { data: assetsData, status: statusBusca, refresh: recarregar } = useAsyncData(
   'calc-teto-tickers-full',
   () => $fetch<unknown>('/api/backend/tickers-full', { headers: { Accept: 'application/json' } }),
-  { server: false },
+  { server: false, immediate: false },
 )
+
+function prepararBusca() {
+  if (statusBusca.value === 'idle') void recarregar({ dedupe: 'defer' })
+}
+// O número já chega no HTML. Se o primeiro toque anteceder a hidratação,
+// abrir o seletor assim que o Vue assumir o botão. Nunca reenviar um formulário.
+onPrehydrate(() => {
+  const botao = document.querySelector('#teto .ctp__ativo .cfa__valor')
+  if (botao instanceof HTMLButtonElement) botao.onclick = () => { botao.dataset.abrir = '1' }
+})
+// Nos links manuais o nome da empresa pode depender do catálogo.
+onMounted(() => {
+  if (!props.nome) prepararBusca()
+  const botao = document.querySelector<HTMLButtonElement>('#teto .ctp__ativo .cfa__valor')
+  if (!botao) return
+  botao.onclick = null
+  if (botao.dataset.abrir) {
+    delete botao.dataset.abrir
+    prepararBusca()
+    if (botao.getAttribute('aria-expanded') !== 'true') botao.click()
+  }
+})
+watch(() => props.nome, nome => { if (!nome && props.origem !== 'carregando') prepararBusca() })
 
 const assetsLoading = computed(() => statusBusca.value === 'idle' || statusBusca.value === 'pending')
 
@@ -44,7 +67,7 @@ const normalizedAssets = computed<AssetItem[]>(() =>
       const type = String(a.type ?? '').toUpperCase()
       return type === 'STOCK' || type === 'FUND' || type === 'REIT'
     })
-    .map((a) => {
+    .map((a): AssetItem | null => {
       const ticker = (a.ticker || a.stock) as string | undefined
       return ticker ? { id: ticker, label: ticker, suffix: a.name as string | undefined } : null
     })
@@ -100,7 +123,7 @@ const rotulo = computed(() => dataPreco.value ? 'Fechamento de ' + dataPreco.val
 
     <div class="ctp__corpo">
       <div class="ctp__resultado">
-        <div class="ctp__ativo">
+        <div class="ctp__ativo" @pointerenter="prepararBusca" @pointerdown="prepararBusca" @focusin="prepararBusca" @click="prepararBusca">
           <CalcFraseAtivos v-model="ativoDaFrase" unico rotulo="Escolha o ativo" placeholder="Buscar ação ou FII"
             rotulo-sugeridos="Sugestões" :ativos="ativosDaBusca" :carregando="assetsLoading" :sugeridos="sugestoes" />
           <span v-if="nomeAtivo && nomeAtivo !== ticker" class="ctp__nome" :title="nomeAtivo">{{ nomeAtivo }}</span>
@@ -241,7 +264,8 @@ const rotulo = computed(() => dataPreco.value ? 'Fechamento de ' + dataPreco.val
   .ctp__ativo :deep(.cfa__valor) { font-size: 17px; }
   .ctp__aviso { font-size: 12px; }
   .ctp__titulo { gap: 0; }
-  .ctp__ajuda, .ctp__linhas { display: none; }
+  .ctp__ajuda { display: none; }
+  .ctp__linhas { min-height: 213px; }
 }
 @media (max-width: 480px) {
   .ctp { margin: 5px; --lateral: 16px; border-radius: 14px; }

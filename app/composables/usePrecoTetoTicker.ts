@@ -39,7 +39,7 @@ function statusOf(e: unknown): number | null {
   return err?.statusCode ?? err?.status ?? err?.response?.status ?? null
 }
 
-const json = { headers: { Accept: 'application/json' }, timeout: 12_000 }
+const json = { headers: { Accept: 'application/json' }, timeout: 3000, retry: 0 }
 
 /** Média de P/L do setor, a mesma cadeia da calculadora. Cache de 1 h por nome. */
 async function mediaDoSetor(base: string, sectorName: string | null): Promise<number | null> {
@@ -56,11 +56,11 @@ async function mediaDoSetor(base: string, sectorName: string | null): Promise<nu
     const slug = target.replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
     const found = sectorsCache.rows.find((s) => s.name?.toLowerCase() === target || s.slug === target || s.slug === slug)
     if (found?.slug) {
-      const resp = await $fetch<{ aggregates?: { avg_trailing_pe?: number | null }; data?: { trailing_pe?: number | null }[] }>(
-        `${base}/sectors/${found.slug}/tickers?limit=200`,
+      const resp = await $fetch<{ aggregates?: { avg_trailing_pe?: number | null; pe_calculadora?: number | null }; data?: { trailing_pe?: number | null }[] }>(
+        `${base}/sectors/${found.slug}/tickers?limit=200&resumo=1`,
         json,
       )
-      const avg = Number(resp?.aggregates?.avg_trailing_pe)
+      const avg = Number(resp?.aggregates?.pe_calculadora ?? resp?.aggregates?.avg_trailing_pe)
       if (Number.isFinite(avg) && avg > 0) pe = avg
       else {
         const pes = (resp?.data ?? [])
@@ -70,13 +70,13 @@ async function mediaDoSetor(base: string, sectorName: string | null): Promise<nu
       }
     }
   } catch {
-    pe = null
+    return null // Não memorizar falha transitória como setor sem média.
   }
   peCache.set(sectorName, { at: Date.now(), pe })
   return pe
 }
 
-async function loadPrecoTeto(base: string, ticker: string): Promise<PrecoTetoView> {
+async function insumos(base: string, ticker: string, calculadora = false) {
   let res: Awaited<ReturnType<typeof acaoFetchProfile>>
   try {
     res = await acaoFetchProfile(base, ticker)
@@ -91,17 +91,18 @@ async function loadPrecoTeto(base: string, ticker: string): Promise<PrecoTetoVie
   if (renamedTo) throw renamedError(ticker, renamedTo)
 
   const profile = res.data
-  if (!TIPOS_PRECO_TETO.has(profile.type)) {
+  if (!calculadora && !TIPOS_PRECO_TETO.has(profile.type)) {
     throw createError({ statusCode: 404, statusMessage: `Preço teto não se aplica a ${ticker}` })
   }
   const preco = Number(profile.market_price)
-  if (!(preco > 0)) {
+  if (!Number.isFinite(preco) || !(preco > 0)) {
     throw createError({ statusCode: 404, statusMessage: `${ticker} não tem cotação` })
   }
 
-  const [overviewR, dividendsR] = await Promise.allSettled([
+  const [overviewR, dividendsR, setorR] = await Promise.allSettled([
     acaoFetchOverview(base, ticker),
     acaoFetchDividends(base, ticker),
+    mediaDoSetor(base, profile.sector),
   ])
   if (overviewR.status === 'rejected' && statusOf(overviewR.reason) === 410) {
     throw delistedError(ticker, delistedAtOfError(overviewR.reason))
@@ -125,13 +126,13 @@ async function loadPrecoTeto(base: string, ticker: string): Promise<PrecoTetoVie
   if ((overviewFalhou || rows == null) && !paginaPrecoTetoExiste(lpa, div.valor)) {
     throw createError({ statusCode: 503, statusMessage: 'Dados temporariamente indisponíveis' })
   }
-  if (!paginaPrecoTetoExiste(lpa, div.valor)) {
+  if (!calculadora && !paginaPrecoTetoExiste(lpa, div.valor)) {
     throw createError({ statusCode: 404, statusMessage: `${ticker} não tem LPA nem dividendo para preço teto` })
   }
 
-  const pe = sectorPlEfetivo(lpa, lpa > 0 ? await mediaDoSetor(base, profile.sector) : null)
+  const pe = sectorPlEfetivo(lpa, setorR.status === 'fulfilled' ? setorR.value : null)
   const dyOficial = overviewDyOf(overview)
-  const view = montarPrecoTeto({
+  return {
     ticker,
     nomeBruto: profile.name,
     fiiTradingName: overview?.scrape_extras?.fii?.trading_name ?? null,
@@ -148,7 +149,22 @@ async function loadPrecoTeto(base: string, ticker: string): Promise<PrecoTetoVie
     sectorPL: pe.valor,
     sectorPLFonte: pe.fonte,
     temPaginaDividendos: (rows != null && rows.length > 0) || dyOficial != null,
-  })
+  }
+}
+
+// Mesma data-com, tratamento de amortizações/desdobramentos e precisão nas duas telas.
+// A ferramenta editável admite também uma base parcial (ex. só patrimônio).
+export async function baseDaCalculadora(base: string, ticker: string) {
+  const i = await insumos(base, ticker, true)
+  const dia = String(i.priceDate ?? '').slice(0, 10)
+  return {
+    nome: i.nomeBruto, price: i.preco, lpa: Math.max(0, i.lpa), vpa: i.vpa, dividend: i.dividendo, pl: i.sectorPL,
+    estimado: i.dividendoFonte === 'dy', data: /^\d{4}-\d{2}-\d{2}$/.test(dia) ? dia : null,
+  }
+}
+
+async function loadPrecoTeto(base: string, ticker: string): Promise<PrecoTetoView> {
+  const view = montarPrecoTeto(await insumos(base, ticker))
   if (!view) {
     throw createError({ statusCode: 404, statusMessage: `${ticker} não tem LPA nem dividendo para preço teto` })
   }
