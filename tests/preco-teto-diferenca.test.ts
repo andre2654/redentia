@@ -1,7 +1,6 @@
 /**
- * A página de método descreve a conta com o percentual assinado do PR 162.
- * O hub volta a pintar Abaixo / Na / Acima da régua. A matemática dos métodos
- * não entra aqui. O ticker do PR 163 fica com a média "abaixo dessa média".
+ * O painel compara o teto com a cotação. A página do ticker descreve a
+ * posição da cotação sobre a média, sem concluir que o papel está barato.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -48,24 +47,27 @@ test('X é (cotação − preço teto) ÷ preço teto, em pt-BR, com 1 casa e si
   )
 })
 
-test('o hub pinta os selos da régua e o título indexável fica', () => {
+test('a calculadora distingue os dois percentuais e conserva o título indexável', () => {
   const pagina = ler('app/pages/calculadora/preco-teto/index.vue')
   assert.match(pagina, /title: 'Calculadora de Preço Teto 2026 - Grátis'/)
   assert.match(pagina, /Resultado em segundos, grátis e sem cadastro: é só digitar o ticker\./)
   assert.equal(pagina.includes('robots'), false)
-  assert.match(pagina, /if \(ratio <= 0\.8\) return 'Abaixo da régua'/)
-  assert.match(pagina, /if \(ratio <= 1\.0\) return 'Na régua'/)
-  assert.match(pagina, /return 'Acima da régua'/)
-  assert.match(pagina, /pt__method--positive/)
-  assert.match(pagina, /pt__method--neutral/)
-  assert.match(pagina, /pt__method--negative/)
-  // visual de antes (07/12/2026, f5b69c2a): o selo cheio em cada método e o selo no CalcNumero
-  assert.match(pagina, /pt__method--positive \.pt__method-badge \{ background: var\(--nu-green-bg\)/)
-  assert.match(pagina, /pt__method--negative \.pt__method-badge \{ background: var\(--nu-red-bg\)/)
-  assert.match(pagina, /<button [^>]*:aria-expanded="mostrarCalculo" aria-controls="dados-teto"/)
-  assert.match(pagina, /v-show="mostrarCalculo" id="dados-teto"[\s\S]+results\.consensus\.explanation/)
-  assert.match(pagina, /está 14% abaixo do teto médio/)
-  assert.match(pagina, /pt__result-box--positive/)
+  const painel = ler('app/components/calc/CalcTetoPainel.vue')
+  const comparacao = ler('app/components/calc/CalcTetoComparacao.vue')
+  assert.match(pagina, /:editando="mostrarCalculo"/)
+  assert.match(pagina, /@ajustar="mostrarCalculo = !mostrarCalculo"/)
+  assert.match(painel, /:aria-expanded="ativo \? undefined : editando" @click="emit\('ajustar'\)"/)
+  assert.match(painel, /<slot v-if="editando" name="editor"[\s\S]*<CalcTetoComparacao v-else-if="teto"/)
+  assert.match(comparacao, /distancia: m\.res\.fairPrice - price/)
+  assert.match(comparacao, /'--cotacao': escala\(0\)/)
+  assert.match(comparacao, /'--teto': escala\(m\.distancia\)/)
+  assert.match(pagina, /diferencaSobreTeto\(price\.value, teto\)/)
+  assert.match(pagina, /Com o preço como base, o teto fica <strong>{{ comparacao\.teto }}/)
+  assert.match(pagina, /Se a base for o teto, o preço fica <strong>{{ comparacao\.preco }}/)
+  // Com um teto de 35 e preço de 28, inverter a base troca 25% por 20%.
+  assert.equal(metrics(35, 28).margin, 0.25)
+  assert.equal(diferencaSobreTeto(28, 35), -0.2)
+  assert.doesNotMatch(painel + comparacao, /Abaixo da régua|Na régua|Acima da régua/)
   assert.equal(pagina.includes('linhaDiferencaPrecoTeto'), false)
   assert.equal(pagina.includes('class="pt__diff"'), false)
   const metodo = ler('app/components/calc/CalcPrecoTetoMetodo.vue')
@@ -76,7 +78,7 @@ test('o hub pinta os selos da régua e o título indexável fica', () => {
   assert.equal(metodo.includes('Abaixo da régua'), false)
 })
 
-test('a página do ticker fica com a média do PR 163 e o upside do ranking pinta', () => {
+test('o ticker descreve a distância à média com ressalva e o ranking mantém o sinal do upside', () => {
   const view = montarPrecoTeto({
     ticker: 'PETR4',
     nomeBruto: 'PETROBRAS   PN      N2',
@@ -94,7 +96,8 @@ test('a página do ticker fica com a média do PR 163 e o upside do ranking pint
     temPaginaDividendos: true,
   })
   assert.ok(view)
-  assert.match(view.paragrafo, /A cotação está 42,3% abaixo da média, o que deixa a ação barata e subvalorizada em relação a esse preço teto\./)
+  assert.match(view.paragrafo, /A cotação está 42,3% abaixo da média\. Só essa diferença não basta para concluir que a ação está barata ou subvalorizada\./)
+  assert.doesNotMatch(view.description, /barata|subvalorizada/)
   assert.match(view.paragrafo, /Estimativa educacional, não é recomendação/)
   assert.equal(/perto do preço teto|Abaixo da régua|Na régua|Acima da régua/.test(view.paragrafo + view.passos.map((p) => p.linhas.join(' ')).join(' ')), false)
   const media = view.passos.find((p) => p.titulo === 'Média dos métodos')
@@ -125,8 +128,10 @@ test('XPML11 e PRIO3 medem a distância sobre a média, e acima da média não c
   assert.equal(distancia(xpml.preco, xpml.consenso), '44,8')
   assert.equal(distancia(prio.preco, prio.consenso), '8,2')
   assert.equal(diferencaSobreTeto(xpml.preco, xpml.consenso), (xpml.preco - xpml.consenso) / xpml.consenso)
-  for (const [view, p] of [[xpml, '44,8'], [prio, '8,2']] as const) {
-    assert.match(view.paragrafo, new RegExp(`A cotação está ${p}% abaixo da média, o que deixa a (ação|cota) barata e subvalorizada em relação a esse preço teto\\.`))
+  for (const [view, p, unidade] of [[xpml, '44,8', 'cota'], [prio, '8,2', 'ação']] as const) {
+    assert.ok(view.paragrafo.includes('A cotação está ' + p + '% abaixo da média.'))
+    assert.ok(view.paragrafo.includes('Só essa diferença não basta para concluir que a ' + unidade + ' está barata ou subvalorizada.'))
+    assert.doesNotMatch(view.description, /barata|subvalorizada/)
     assert.match(view.description, new RegExp(`${p}% abaixo da média`))
     assert.match(view.passos.find((passo) => passo.titulo === 'Média dos métodos')?.linhas.join(' ') ?? '', new RegExp(`${p}% abaixo da média`))
     assert.doesNotMatch(`${view.paragrafo}\n${view.description}`, /\bcara\b|compre|venda/)
@@ -152,7 +157,7 @@ test('XPML11 e PRIO3 medem a distância sobre a média, e acima da média não c
   })
   assert.ok(acima)
   assert.equal(distancia(acima.preco, acima.consenso), '88,2')
-  assert.match(acima.paragrafo, /A cotação está 88,2% acima da média, acima do preço teto calculado\./)
+  assert.match(acima.paragrafo, /A cotação está 88,2% acima da média\. Estimativa educacional, não é recomendação\./)
   assert.match(acima.description, /88,2% acima da média/)
   assert.doesNotMatch(`${acima.paragrafo}\n${acima.description}`, /barata|subvalorizada|\bcara\b|compre|venda/)
 })
