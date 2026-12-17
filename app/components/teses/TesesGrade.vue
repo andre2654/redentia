@@ -156,10 +156,11 @@ const maisPapeis = (t: TeseVitrineVM) => Math.max(0, t.tickers.length - QUANTOS_
       </li>
     </ul>
     <ul v-else-if="visiveis.length" class="tgr__grade">
-      <li v-for="t in visiveis" :key="t.slug" v-revelar class="tgr__item">
+      <li v-for="(t, n) in visiveis" :key="t.slug" v-revelar class="tgr__item">
         <NuxtLink v-contexto-chat="contextoDaTese(t)" :to="t.href" class="tgr__cartao">
           <span v-if="t.capa && !falhouImagem[t.slug]" class="tgr__capa">
-            <img :src="t.capa" :alt="t.titulo" loading="lazy" class="tgr__capa-img" @error="falhouImagem[t.slug] = true">
+            <!-- a primeira capa é candidata a LCP: sem lazy e com prioridade alta (auditoria #41) -->
+            <img :src="t.capa" :alt="t.titulo" :loading="n === 0 ? 'eager' : 'lazy'" :fetchpriority="n === 0 ? 'high' : undefined" class="tgr__capa-img" @error="falhouImagem[t.slug] = true">
           </span>
           <span class="tgr__corpo">
             <span class="tgr__topo-l">
