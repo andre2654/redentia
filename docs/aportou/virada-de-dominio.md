@@ -33,6 +33,25 @@ Este arquivo é o contrato entre as duas sessões que constroem os sites: a do B
 
 **Endereço canônico de cada marca:** `https://aportou.com.br` (sem www; www.aportou.com.br manda para lá) e `https://www.redentia.com.br` (como hoje; o redentia.com.br sem www manda para o www).
 
+**O redentia.com.br sem www, em um salto (no ar desde 14/12/2026).** Antes, medido no mesmo dia: `https://redentia.com.br/calculadora/preco-teto` responde 308 para o www (regra de domínio da Vercel) e só então 301 para a Aportou. Eram dois saltos (três com `http://`), e o Google ainda exibia cerca de 1.650 vezes por dia URLs do B2C em redentia.com.br. A regra, para pedido que chega com host `redentia.com.br`:
+
+- caminho que não é do B2B: 301 direto para `https://aportou.com.br` + caminho + query;
+- caminho que o B2B serve: 308 para o mesmo caminho em `https://www.redentia.com.br` (308 mantém o método; é o que a regra da Vercel já responde hoje);
+- endereço antigo do B2B (`/business`, `/entrar`, `/estudo`): direto para o lugar novo, já no www.
+
+Com www, e em qualquer outro host, nada muda. O canônico do B2B segue `https://www.redentia.com.br`.
+
+Como foi feito, nesta ordem:
+
+1. Código no `redentia-business` (sessão do B2B): `server/utils/destino.ts` e `server/middleware/destino.ts`, PR andre2654/redentia-business#69, mesclado em 14/12/2026.
+2. Vercel, projeto redentia-business › Domains: `redentia.com.br` passou de "Redirect to www" para "Connect to an environment: Production", em 14/12/2026, a mando do dono.
+
+Para voltar atrás: na mesma tela, `redentia.com.br` de volta para "Redirect to Another Domain: 308, www.redentia.com.br". O código do passo 1 pode ficar: sem a troca de domínio ele não tem efeito.
+
+O que muda de lado: os arquivos de `public/` do B2B (favicon, `/media`, `/img/jantar`, `/estudo/wealth-2030.pdf`, a chave do IndexNow) saem da borda da Vercel antes do middleware, então respondem 200 nos dois hosts (conferido em 14/12 com `/favicon.svg` e `/estudo/wealth-2030.pdf`). Para página não muda nada. Se incomodar, a saída é um redirect por host no `vercel.json` só para esses caminhos.
+
+Como conferir: `curl -sI https://redentia.com.br/calculadora/preco-teto` responde 301 com `location: https://aportou.com.br/calculadora/preco-teto`, e `curl -sI https://redentia.com.br/mapa` responde 308 para o www. Conferido em 14/12/2026 pelas duas sessões; com `http://` sobra o salto do https, que é da Vercel.
+
 **O que fica com o B2B em redentia.com.br:**
 
 | Caminho | Por quê |

@@ -256,6 +256,8 @@ export interface CaminhoVisao {
 }
 
 export interface RendaVisao {
+  legendaPrevisao?: string
+  recebidoMesAtual?: number
   /** caiu na conta no último mês fechado */
   caiu: number
   /** rendeu e ficou investido (AUPO11, Tesouro) no mesmo mês, estimado */

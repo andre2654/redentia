@@ -19,7 +19,7 @@
 // Fechada, não desenha nada no servidor nem no cliente (Teleport + v-if): não
 // há o que hidratar. As imagens (public/converse/) só são pedidas ao abrir.
 import {
-  CENAS_DO_CONVERSE, CONVERSE_ABRE_SOZINHO, RESPIRO_DO_CONVERSE, duracaoDaCena, linkDoWhatsapp, pausaDoPasso, pedacosDoTexto, podeAbrirConverse,
+  CENAS_DO_CONVERSE, CONVERSE_ABRE_SOZINHO, RESPIRO_DO_CONVERSE, duracaoDaCena, linkDaPrimeiraCarteira, pausaDoPasso, pedacosDoTexto, podeAbrirConverse,
   type PassoDaConversa,
 } from '~/utils/converse'
 import { lerVisita } from '~/utils/convites'
@@ -37,7 +37,7 @@ type Item =
 
 const route = useRoute()
 const { perfil, pedirJanela } = useConvites()
-const link = linkDoWhatsapp()!
+const link = linkDaPrimeiraCarteira()
 
 const aberto = ref(false)
 const cena = ref(0)
@@ -259,11 +259,11 @@ onBeforeUnmount(() => {
                     <template v-for="(p, k) in pedacosDoTexto(it.texto)" :key="k"><b v-if="p.forte">{{ p.texto }}</b><template v-else>{{ p.texto }}</template></template>
                     <span class="ncv__hora">{{ it.hora }}</span>
                   </p>
-                  <div v-else-if="it.tipo === 'foto'" class="ncv__msg ncv__msg--ela ncv__msg--foto"><img :src="it.img" :alt="it.alt" width="560" height="619"></div>
+                  <div v-else-if="it.tipo === 'foto'" class="ncv__msg ncv__msg--ela ncv__msg--foto"><img :src="it.img" :alt="it.alt" width="900" height="1068"></div>
                   <div v-else-if="it.tipo === 'figurinha'" class="ncv__fig"><img :src="it.img" :alt="it.alt" width="512" height="512"></div>
                   <div v-else-if="it.tipo === 'carrossel'" class="ncv__carro" :class="{ 'ncv__carro--deslizou': it.deslizou }">
                     <div v-for="c in it.cartoes" :key="c.img">
-                      <img :src="c.img" alt="" width="560" height="560">
+                      <img :src="c.img" alt="" width="720" height="720">
                       <p>{{ c.texto }}</p>
                       <span>Detalhar</span>
                     </div>

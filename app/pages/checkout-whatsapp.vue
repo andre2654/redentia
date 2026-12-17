@@ -4,7 +4,7 @@ import { DIAS_GRATIS, PRECO_MENSAL, oQueFaltaNoTitular } from '~/utils/assinatur
 import { linkDoWhatsapp } from '~/utils/converse'
 
 definePageMeta({ layout: false })
-useHead({ title: 'Assinatura da Aportou', meta: [{ name: 'robots', content: 'noindex,nofollow' }, { name: 'referrer', content: 'no-referrer' }] })
+useHead({ title: 'Assinatura', meta: [{ name: 'robots', content: 'noindex,nofollow' }, { name: 'referrer', content: 'no-referrer' }] })
 const { token, user } = useAuthState()
 const { iniciar, executar, ocupado, falha, mensagem, podeRepetir, revisar, concluir } = usePassagemWhatsapp('/checkout-whatsapp')
 const assinatura = useAssinatura()

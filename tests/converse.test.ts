@@ -149,3 +149,11 @@ test('a janela está no layout e abre sozinha (ligada pelo dono em 06/12)', () =
   assert.match(readFileSync(new URL('../app/layouts/default.vue', import.meta.url), 'utf8'), /<NuConverse \/>/)
   assert.equal(CONVERSE_ABRE_SOZINHO, true)
 })
+
+test('primeira carteira abre só com a intenção, sem dados pessoais', async () => {
+  const { linkDaPrimeiraCarteira } = await import('../app/utils/converse.ts')
+  const url = new URL(linkDaPrimeiraCarteira())
+  assert.equal(url.origin, 'https://wa.me')
+  assert.equal(url.pathname, '/' + WHATSAPP_DA_APORTOU)
+  assert.deepEqual([...url.searchParams], [['text', 'Quero saber como está minha carteira. Quero receber avisos de pagamentos e novidades da minha carteira pelo WhatsApp.']])
+})

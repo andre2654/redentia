@@ -12,6 +12,10 @@ export default defineEventHandler(async (event) => {
     return { perguntas: previa.perguntas ?? {}, aporte_carteira: previa.aporte_carteira === true }
   } catch (erro) {
     if ((erro as { statusCode?: number }).statusCode !== 404) throw erro
-    return { perguntas: {}, aporte_carteira: false, modo: 'contato' }
+    // A API anterior já oferece a primeira leitura pelo canal da Home.
+    // Respeitar a chave pública sem prometer as novas respostas por tema.
+    const ativa = String(useRuntimeConfig(event).public.conferirWhatsapp) === 'true'
+    const primeira = ativa && await $fetch('/api/whatsapp-home', { retry: 0 }).catch(() => null)
+    return { perguntas: {}, aporte_carteira: false, primeira_leitura: !!primeira && primeira.conferir_whatsapp === true }
   }
 })

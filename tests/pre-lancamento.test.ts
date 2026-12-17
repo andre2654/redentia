@@ -39,9 +39,8 @@ test('toda resposta sai fora do índice, decidido por pedido (a variável liga e
   assert.doesNotMatch(ler('nuxt.config.ts'), /'x-robots-tag'/i)
 })
 
-test('o quiz da assinatura não oferece o aceite do WhatsApp no pré-lançamento, e nunca manda o "sim"', () => {
+test('o aviso ao informar celular independe do pré-lançamento', () => {
   const quiz = ler('app/components/assinatura/AssinaturaQuiz.vue')
-  assert.match(quiz, /const semAceiteWhatsapp = preLancamento === true \|\| preLancamento === 'true'/)
-  assert.match(quiz, /<label v-if="!semAceiteWhatsapp" class="aqz__aceite">/)
-  assert.match(quiz, /whatsapp_opt_in: !semAceiteWhatsapp && aceiteWhatsapp\.value,/)
+  assert.doesNotMatch(quiz, /semAceiteWhatsapp/)
+  assert.match(quiz, /whatsapp_consent_version: VERSAO_ACEITE_WHATSAPP/)
 })

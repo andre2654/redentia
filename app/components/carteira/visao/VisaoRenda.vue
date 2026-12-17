@@ -143,6 +143,7 @@ watch(pedido, () => abrir('pagamentos'))
             <strong :style="{ '--digitos': subtotal.length }">{{ subtotal }}</strong>
             <span v-if="!escolhido">{{ proximo ? 'previstos' : 'em previsões anteriores' }}</span>
           </p>
+          <p v-if="!escolhido && agenda.length && r.legendaPrevisao" class="renda__previsao">{{ r.legendaPrevisao }}</p>
           <div v-if="porClasse" class="renda__tipos">
             <span><i class="fii" />Fundos imobiliários {{ moeda(porClasse.fii) }}</span>
             <span><i class="acoes" />Ações {{ moeda(porClasse.acoes) }}</span>
@@ -269,6 +270,7 @@ watch(pedido, () => abrir('pagamentos'))
   .renda__serie figcaption { font-size: 14px; }
 }
 .renda__extrato { margin-top: 6px; }
+.renda .renda__previsao { margin: 0 0 14px; color: var(--nu-hn-cinza-2); font-size: 14px; line-height: 1.45; }
 
 .vrd__fonte { margin-top: 4px; }
 .vrd__fonte h3 { font: 300 clamp(26px,3cqi,36px)/1.08 var(--nu-hn-serifa); letter-spacing: -.035em; }

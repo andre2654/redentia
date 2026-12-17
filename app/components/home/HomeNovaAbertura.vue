@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { WHATSAPP_DA_APORTOU } from '~/utils/converse'
+import { linkDaPrimeiraCarteira, WHATSAPP_DA_APORTOU } from '~/utils/converse'
 import { CONVERSAS } from '~/content/home/conversas'
 import { BANCOS_DA_FAIXA, DESTINO_CONECTAR } from '~/content/home/exemplo'
 import { lembrarAssunto, assuntoDaVisita } from '~/utils/jornadaAportou'
@@ -7,8 +7,8 @@ import { medirNaVercel } from '~/utils/funilVercel'
 
 const temas = ['queda', 'proventos', 'indo'] as const
 const assunto = ref<typeof temas[number]>('queda')
-const { whatsapp: exemplo, estado, consultar } = usePreviaWhatsApp(assunto)
-const whatsapp = computed(() => exemplo.value || (estado.value === 'indisponivel' ? voltarAoWhatsapp(WHATSAPP_DA_APORTOU) : null))
+const { whatsapp: exemplo, estado, consultar, primeiraLeitura } = usePreviaWhatsApp(assunto)
+const whatsapp = computed(() => exemplo.value || (primeiraLeitura.value ? linkDaPrimeiraCarteira() : null) || (estado.value === 'indisponivel' ? voltarAoWhatsapp(WHATSAPP_DA_APORTOU) : null))
 const linkExemplo = ref<HTMLAnchorElement>()
 const avisoCanal = ref<HTMLElement>()
 async function prepararExemplo(event: MouseEvent) {
@@ -69,9 +69,10 @@ function demonstrar(tema: typeof temas[number]) {
             {{ estado === 'consultando' ? 'Verificando o canal…' : 'Testar no WhatsApp' }}
           </button>
           <a v-else-if="whatsapp" ref="linkExemplo" class="hab__abrir" :href="whatsapp" target="_blank" rel="noopener noreferrer"
-            @click="lembrarAssunto(assunto); medirNaVercel('whatsapp_abrir', { origem: 'home', gesto: assunto })">Abrir o WhatsApp ↗</a>
+            @click="lembrarAssunto(assunto); medirNaVercel('whatsapp_abrir', { origem: 'home', gesto: assunto })">{{ primeiraLeitura ? 'Conferir no WhatsApp' : 'Abrir o WhatsApp' }} ↗</a>
           <div ref="avisoCanal" role="status" class="hab__status">
             <p v-if="estado === 'pronto'">Envie a pergunta para receber o exemplo.</p>
+            <p v-else-if="primeiraLeitura">Confira o peso do maior investimento com dois valores, sem cadastro. A mensagem também pede avisos. Você pode editá-la antes de enviar.</p>
             <p v-else-if="estado === 'indisponivel'">Fale direto com a Aportou.</p>
           </div>
         </div>

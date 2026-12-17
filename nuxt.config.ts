@@ -65,6 +65,8 @@ export default defineNuxtConfig({
     public: {
       // Browser SEMPRE fala com same-origin (/api/backend, /api/chat) — zero CORS.
       // chatDirectUrl: escape hatch se o proxy Vercel bufferizar SSE (lição do Atlas).
+      conferirWhatsapp: true, // NUXT_PUBLIC_CONFERIR_WHATSAPP
+      fotoWhatsapp: process.env.NUXT_PUBLIC_FOTO_WHATSAPP === 'true',
       chatDirectUrl: process.env.NUXT_PUBLIC_CHAT_DIRECT_URL || '',
       // Origem CANÔNICA do site. É a fonte única de verdade pra canonical, og:url,
       // sitemap, robots e llms-full (ver useSiteOrigin / server/utils/site-origin).

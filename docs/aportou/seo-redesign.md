@@ -35,7 +35,7 @@ Para acompanhar as consultas de Preço Teto por semanas fechadas, com acesso de 
 
 ## Limites da integração
 
-A comparação da branch com `origin/redentia-v2` cobre o conteúdo público de busca, inclusive a agenda de dividendos com pagamentos a confirmar. O acesso e o checkout do WhatsApp foram integrados no redesign local. As rotas privadas `/verificar-whatsapp` e `/checkout-whatsapp` ficam fora da indexação e do cache. A confirmação do número e a abertura do pagamento exigem ações separadas. A validação com serviços reais ainda depende de homologação. Início e Carteira têm alterações próprias na linha de produção e ainda precisam de reconciliação em separado antes de substituir o produto inteiro. Este trabalho não envia URLs aos buscadores, não altera o backend e não publica o site.
+A comparação da branch com `origin/redentia-v2` cobre o conteúdo público de busca, inclusive a agenda de dividendos com pagamentos a confirmar. O acesso e o checkout do WhatsApp foram integrados no redesign local. As rotas privadas `/verificar-whatsapp` e `/checkout-whatsapp` ficam fora da indexação e do cache. A confirmação do número e a abertura do pagamento exigem ações separadas. A validação com serviços reais ainda depende de homologação. A integração com a versão de produção preserva o acesso à primeira leitura do WhatsApp no Início e a ressalva sobre proventos previstos na Carteira. Este trabalho não envia URLs aos buscadores, não altera o backend e não publica o site.
 
 ## Conferência local de 17/12
 

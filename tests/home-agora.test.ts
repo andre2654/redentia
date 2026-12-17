@@ -83,10 +83,13 @@ test('os apps: só o que está na App Store vira link; o resto diz "em breve" (0
   const heroi = ler('app/components/home/HomeHeroVisitante.vue')
   const tela = heroi.slice(heroi.indexOf('<template>'), heroi.lastIndexOf('</template>'))
   assert.doesNotMatch(tela, /iPhone|Apple|App Store|\bMac\b|Watch|fraseDosApps|seloDoApp/)
-  assert.match(tela, /<HomeChamada[^>]*sem-apps/)
+  assert.match(tela, /<a[^>]*:href="linkDaPrimeiraCarteira\(\)"/)
+  assert.match(tela, /<template v-else>[^]*?<HomeChamada tom="escuro" porte="calmo" sem-apps class="hhv__chamada" \/>/)
+  assert.doesNotMatch(tela, /previaWhatsapp/)
+  assert.match(tela, /grátis e dispensa cadastro/)
   assert.match(tela, /<HomeFilme class="hhv__filme" @descer="descer" \/>/)
   assert.doesNotMatch(tela, /<HomeLeque\b/)
-  assert.equal((tela.match(/<HomeChamada\b/g) ?? []).length, 1)
+  assert.equal((tela.match(/<a\b/g) ?? []).length, 1)
   // o filme vem antes do título: ele abre a página, e o H1 segue logo depois dele no HTML
   assert.ok(tela.indexOf('<HomeFilme') < tela.indexOf('<h1 '), 'o filme abre o herói')
   // a linha de luz acende com a rolagem da PÁGINA: o herói recorta com `clip` (com `hidden` ele virava a caixa de
