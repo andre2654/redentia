@@ -16,7 +16,9 @@ const index = useBuscaIndex()
 const recentes = useBuscaRecentes()
 const linkDeChat = acaoDoLinkDeChat(route.query, route.fullPath, isAuthenticated.value)
 const q = ref(typeof route.query.q === 'string' && linkDeChat.tipo === 'nenhuma' ? route.query.q : '')
-const texto = computed(() => q.value.trim())
+// A tecla pinta primeiro; a lista é recalculada no quadro seguinte (INP). Enter usa a consulta em dia.
+const { consulta, emDia: consultaEmDia, parar: pararConsulta } = useConsultaAdiada(q)
+const texto = computed(() => consulta.value.trim())
 const campo = ref<{ focus: () => void }>()
 const corpo = ref<HTMLElement>()
 const tipo = ref<BuscaType>(BUSCA_TIPOS.find(t => t.key === route.query.tipo)?.key ?? 'todos')
@@ -126,7 +128,7 @@ let timer: ReturnType<typeof setTimeout> | undefined
 function sincronizar() {
   clearTimeout(timer)
   const query = { ...route.query }
-  if (texto.value) query.q = q.value
+  if (q.value.trim()) query.q = q.value
   else delete query.q
   if (tipo.value === 'todos') delete query.tipo
   else query.tipo = tipo.value
@@ -141,7 +143,8 @@ watch([texto, itens, () => fontes.value.carregando], () => {
   digitacao = undefined
 }, { flush: 'post' })
 watch([q, tipo], () => {
-  digitacao = texto.value ? performance.now() : undefined
+  // q, não texto: texto acompanha a consulta, que só muda no quadro seguinte
+  digitacao = q.value.trim() ? performance.now() : undefined
   selecao.value = null
   limites.value = {}
   clearTimeout(timer)
@@ -189,6 +192,7 @@ function onTecla(e: KeyboardEvent) {
   } else if (e.key === 'Enter') {
     e.preventDefault()
     if (e.repeat) return
+    consultaEmDia()
     const item = itens.value[ativo.value]
     if (item) void abrir(item)
     else if (selecao.value === 'chat') perguntar()
@@ -227,6 +231,7 @@ onBeforeRouteLeave((_, from) => {
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onTeclaGlobal)
   clearTimeout(timer)
+  pararConsulta()
 })
 if (linkDeChat.tipo === 'login') await navigateTo(linkDeChat.para, { replace: true })
 </script>
