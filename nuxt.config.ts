@@ -62,6 +62,10 @@ export default defineNuxtConfig({
           manualChunks(id: string) {
             if (id.includes('/components/chat/ChatPilula.vue')) return 'chat-pilula'
             if (id.includes('/composables/useRecado.ts')) return 'recado'
+            // Revisão da leva 1 (B2): o Rollup põe no chunk manual as dependências
+            // sem dono; o runtime do Vue (~105 KB, usado por toda página) ia parar no
+            // chunk "recado" e mudava de hash com o useRecado. Ele ganha chunk próprio.
+            if (/\/node_modules\/(@vue\/(runtime-core|runtime-dom|reactivity|shared)|vue)\//.test(id)) return 'vue'
           },
         },
       },

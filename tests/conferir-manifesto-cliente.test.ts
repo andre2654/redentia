@@ -57,3 +57,10 @@ test('a conferência procura o build onde o Nuxt 4 escreve (node_modules/.cache)
   assert.ok(CANDIDATOS.precalculado.includes('.output/server/chunks/build/client.precomputed.mjs'))
   assert.ok(CANDIDATOS.precalculado.some(c => c.startsWith('.vercel/output/functions/')))
 })
+
+test('revisão da leva 1 (B2): o runtime do Vue tem chunk próprio e não vai parar no chunk do recado', () => {
+  const cfg = readFileSync(new URL('../nuxt.config.ts', import.meta.url), 'utf8')
+  const manual = cfg.slice(cfg.indexOf('manualChunks(id: string)'), cfg.indexOf('manualChunks(id: string)') + 900)
+  assert.match(manual, /return 'recado'/)
+  assert.match(manual, /\(@vue\\\/\(runtime-core\|runtime-dom\|reactivity\|shared\)\|vue\)\\\/\/\.test\(id\)\) return 'vue'/)
+})
