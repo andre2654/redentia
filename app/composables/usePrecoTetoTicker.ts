@@ -268,11 +268,9 @@ async function loadPrecoTeto(base: string, ticker: string, degradada?: () => voi
  * calculadora geral.
  */
 function semCacheSeDegradada() {
-  let degradada = false
-  return {
-    marcar: () => { degradada = true },
-    aplicar: () => { if (import.meta.server && degradada) useResponseHeader('cache-control').value = 'private, no-store' },
-  }
+  // O cabeçalho é pego antes de qualquer await (contexto do Nuxt ainda presente).
+  const cabecalho = import.meta.server ? useResponseHeader('cache-control') : null
+  return { marcar: () => { if (cabecalho) cabecalho.value = 'private, no-store' } }
 }
 
 /**
@@ -294,7 +292,6 @@ export async function usePrecoTetoTickerOpcional(ticker: string) {
       }
     },
   )
-  sinal.aplicar()
   return data
 }
 
@@ -307,6 +304,5 @@ export async function usePrecoTetoTicker(ticker: string) {
     `preco-teto:${ticker}`,
     () => loadPrecoTeto(import.meta.server ? serverBase : clientBase, ticker, sinal.marcar),
   )
-  sinal.aplicar()
   return { data, error }
 }
