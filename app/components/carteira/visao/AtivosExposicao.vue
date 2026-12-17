@@ -12,11 +12,14 @@ const props = defineProps<{
   visao: CarteiraVisao
   posicoes: CarteiraPosicaoMundo[]
   emFoco?: { ticker: string; nome: string; fator: string | null }
+  /** o mesmo foco, lido aqui dentro (quem passa o mouse não re-renderiza a lista do pai) */
+  emFocoDe?: () => { ticker: string; nome: string; fator: string | null } | undefined
   grupos: { nome: string; classe: string }[]
   contar: (filtros: FiltrosAtivos) => number
   busca: string
 }>()
 const filtros = defineModel<FiltrosAtivos>({ required: true })
+const focoDoAtivo = () => props.emFocoDe?.() ?? props.emFoco
 const local = computed(() => filtros.value.local)
 const risco = computed(() => filtros.value.risco)
 const { mask } = useHiddenValues()
@@ -43,7 +46,7 @@ const lugares = computed(() => [...mapa.value, ...vm.value.fora.map(f => ({ ...f
 const apontado = ref<string | null>(null)
 // Os títulos do Tesouro chegam ao mapa com o nome curto, os demais pelo código.
 const regioesDoAtivo = computed(() => {
-  const item = props.emFoco
+  const item = focoDoAtivo()
   if (!item || aba.value) return []
   return lugares.value.filter(f => f.tickers.includes(item.ticker) || f.tickers.includes(item.nome))
 })
@@ -75,7 +78,7 @@ const exemplos = computed(() => {
   }
   return [...unicos.values()]
 })
-const riscoDoAtivo = computed(() => !risco.value && !aba.value && props.visao.fatores.find(f => f.chave === props.emFoco?.fator))
+const riscoDoAtivo = computed(() => !risco.value && !aba.value && props.visao.fatores.find(f => f.chave === focoDoAtivo()?.fator))
 const foco = computed(() => props.visao.fatores.find(f => f.chave === risco.value) ?? props.visao.fatores[0])
 const maiorRisco = computed(() => Math.max(1, ...props.visao.fatores.map(f => f.pct)))
 const temEmpresas = computed(() => props.posicoes.some(p => p.classe === 'STOCK'))

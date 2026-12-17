@@ -18,10 +18,12 @@ const valores = new WeakMap<Element, ValorContextoChat>()
 export function registrarContextoChat(el: Element, v: ValorContextoChat | null | undefined) {
   if (v && v.id && v.rotulo) {
     valores.set(el, v)
-    el.setAttribute('data-chat-contexto', v.tipo)
+    // Reescrever o mesmo valor ainda invalida o estilo do elemento: numa lista
+    // de mil ativos, cada nova renderização recalculava o estilo de todas.
+    if (el.getAttribute('data-chat-contexto') !== v.tipo) el.setAttribute('data-chat-contexto', v.tipo)
   } else {
     valores.delete(el)
-    el.removeAttribute('data-chat-contexto')
+    if (el.hasAttribute('data-chat-contexto')) el.removeAttribute('data-chat-contexto')
   }
 }
 

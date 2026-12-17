@@ -6,7 +6,7 @@ import { acaoFetchOverview } from '~/services/acao'
 // o múltiplo projetado (forward_pe), que mede outro período.
 export function usePlAtivos(raiz: Ref<HTMLElement | undefined>, posicoes: () => PosicaoVisao[]) {
   const lote = useLoteDaCarteira()
-  const valores = ref<Record<string, number | null>>({})
+  const valores = shallowRef<Record<string, number | null>>({})
   const visivel = ref(false)
   let io: IntersectionObserver | undefined
   onMounted(() => {
@@ -25,17 +25,27 @@ export function usePlAtivos(raiz: Ref<HTMLElement | undefined>, posicoes: () => 
     let cancelado = false
     limpar(() => { cancelado = true })
     const fila = lista.filter(t => valores.value[t] === undefined)
+    const grupos: string[][] = []
+    for (let i = 0; i < fila.length; i += 30) grupos.push(fila.slice(i, i + 30))
+    // Antes: um lote por vez e uma atribuição por ativo, e a lista inteira
+    // renderizava de novo a cada lote. Agora até quatro lotes juntos e uma
+    // atribuição por rodada.
+    async function umLote(grupo: string[]): Promise<Record<string, number | null>> {
+      const novos: Record<string, number | null> = {}
+      try {
+        const resposta = await lote<Record<string, number | null>>('pl', grupo)
+        for (const t of grupo) {
+          if (cancelado) return novos
+          const n = resposta ? resposta[t] : (await acaoFetchOverview('/api/backend', encodeURIComponent(t)).catch(() => null))?.data?.scrape_extras?.valuation?.price_to_earnings
+          novos[t] = n != null && Number.isFinite(n) ? n : null
+        }
+      } catch { /* ausência de uma fonte não é P/L zero */ }
+      return novos
+    }
     async function carregar() {
-      while (fila.length && !cancelado) {
-        const grupo = fila.splice(0, 30)
-        try {
-          const resposta = await lote<Record<string, number | null>>('pl', grupo)
-          for (const t of grupo) {
-            if (cancelado) return
-            const n = resposta ? resposta[t] : (await acaoFetchOverview('/api/backend', encodeURIComponent(t)).catch(() => null))?.data?.scrape_extras?.valuation?.price_to_earnings
-            if (!cancelado) valores.value[t] = n != null && Number.isFinite(n) ? n : null
-          }
-        } catch { /* ausência de uma fonte não é P/L zero */ }
+      for (let i = 0; i < grupos.length && !cancelado; i += 4) {
+        const partes = await Promise.all(grupos.slice(i, i + 4).map(umLote))
+        if (!cancelado) valores.value = Object.assign({}, valores.value, ...partes)
       }
     }
     void carregar()
