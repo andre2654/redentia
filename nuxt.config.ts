@@ -46,7 +46,7 @@ export default defineNuxtConfig({
         // Fonte auto-hospedada (app/assets/css/fontes.css). Preload do arquivo
         // único: o H1 da home usa o peso 800 e não pode esperar um CSS de terceiro.
         { rel: 'preload', href: '/fonts/figtree-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: 'anonymous' },
-        { rel: 'icon', type: 'image/svg+xml', href: '/icone-aportou.svg' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/icone-bandeirinha.svg' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       ],
       meta: [{ name: 'theme-color', content: '#F9F3EC' }],
@@ -109,6 +109,7 @@ export default defineNuxtConfig({
       //    do texto, e o "sim" ficaria registrado com o texto errado (assinatura.ts, TEXTO_ACEITE_WHATSAPP).
       // Na troca (passo 4), desligar.
       preLancamento: false,
+      testeAportou: '', // NUXT_PUBLIC_TESTE_APORTOU: titulo, botao ou carteira
     },
   },
 
@@ -184,6 +185,8 @@ export default defineNuxtConfig({
     '/conta': { headers: { 'cache-control': 'private, no-store' } },
     // Os avisos (a tela do "Escolher avisos" do WhatsApp): pessoal, noindex,
     // e o link assinado vem no fragmento, que nunca chega ao servidor.
+    '/verificar-whatsapp': { headers: { 'cache-control': 'private, no-store', 'referrer-policy': 'no-referrer' } },
+    '/checkout-whatsapp': { headers: { 'cache-control': 'private, no-store', 'referrer-policy': 'no-referrer' } },
     '/avisos': { headers: { 'cache-control': 'private, no-store' } },
     // O link de conexão do WhatsApp (08/12/2026): o token está no endereço. Fora de cache e sem Referer
     // (nenhum link que a pessoa abrir daqui leva o token junto). A página lê o link só no cliente.

@@ -8,7 +8,7 @@ import type { NuFaqItem } from '../../types/market.ts'
 
 export const SMALL_CAPS_PATH = '/rankings/small-caps'
 export const SMALL_CAPS_TITLE = 'Small caps: ações abaixo de R$ 2 bilhões'
-export const SMALL_CAPS_H1 = 'Small caps por valor de mercado.'
+export const SMALL_CAPS_H1 = 'Small caps por valor de mercado'
 export const SMALL_CAPS_DESCRIPTION =
   'Ações com valor de mercado abaixo de R$ 2 bilhões no pregão informado. Corte declarado desta página, com data e fonte em cada número. Não é recomendação.'
 export const SMALL_CAPS_SUBTITLE =

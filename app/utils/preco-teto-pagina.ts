@@ -11,7 +11,7 @@
  * resultado seria um único VPA×1,5 ou uma tabela de zeros. Isso é 404, e o
  * sitemap usa a mesma régua.
  */
-import { relacionadosPrecoTeto } from '../content/seo/preco-teto-indexaveis.ts'
+import { precoTetoPublicavel, relacionadosPrecoTeto } from '../content/seo/preco-teto-indexaveis.ts'
 import { SETORES_BY_API } from '../content/setores.ts'
 import { nomeDaEmpresa } from './nomeB3.ts'
 import { diferencaSobreTeto } from './preco-teto-diferenca.ts'
@@ -240,6 +240,23 @@ export function hrefPrecoTeto(input: {
   })
   if (!ticker || !paginaPrecoTetoExiste(input.lpa, input.dividendo)) return null
   return `/calculadora/preco-teto/${ticker}`
+}
+
+/**
+ * Link de /dividendos/{TICKER} para o preço teto do mesmo papel (14/12/2026).
+ * As páginas de dividendos seguraram a busca depois da troca de domínio; as
+ * de preço teto por ticker perderam quase tudo. O link só sai para página que
+ * existe e está no conjunto indexável: mandar força para `noindex` não rende.
+ * /dividendos não carrega o LPA, então a régua aqui é a renda de 12 meses, a
+ * mesma que sustenta o Bazin na página de destino.
+ */
+export function hrefPrecoTetoDeDividendos(input: {
+  ticker: string
+  type?: string | null
+  renda12m: number
+}): string | null {
+  if (!precoTetoPublicavel(input.ticker)) return null
+  return hrefPrecoTeto({ type: input.type, ticker: input.ticker, lpa: 0, dividendo: input.renda12m })
 }
 
 export function setorDoPapel(sector: string | null | undefined): { nome: string; href: string | null } | null {
@@ -561,21 +578,6 @@ function textoDaDiferenca(preco: number, consenso: number): string | null {
   return 'junto da média'
 }
 
-/**
- * No parágrafo, cotação abaixo da média pode dizer barata e subvalorizada.
- * Acima, a frase fica na conta. Não é ordem de compra nem previsão.
- */
-function fraseDaDiferenca(preco: number, consenso: number, unidade: 'ação' | 'cota'): string {
-  const x = fracaoSobreMedia(preco, consenso)
-  if (x == null) return ''
-  const p = pctDaFracao(x)
-  if (x < -0.005) {
-    return `A cotação está ${p}% abaixo da média, o que deixa a ${unidade} barata e subvalorizada em relação a esse preço teto.`
-  }
-  if (x > 0.005) return `A cotação está ${p}% acima da média, acima do preço teto calculado.`
-  return 'A cotação está junto da média.'
-}
-
 function montarResposta(p: {
   ticker: string
   preco: number
@@ -586,7 +588,7 @@ function montarResposta(p: {
 }): string {
   const quando = p.dataTexto ? ` no pregão de ${p.dataTexto}` : ''
   const partes = [`${p.ticker} fechou a ${brl(p.preco)}${quando}.`]
-  if (p.consenso > 0) partes.push(`A média dos métodos com número é ${brl(p.consenso)}.`)
+  if (p.consenso > 0) partes.push(`A média dos métodos disponíveis é ${brl(p.consenso)}.`)
   if (p.bazin > 0) partes.push(`Pelo Bazin, o preço teto é ${brl(p.bazin)} (dividendo de 12 meses ÷ 6%).`)
   if (p.graham > 0) partes.push(`Pela fórmula de Graham, o cálculo dá ${brl(p.graham)}.`)
   partes.push('Estimativa educacional, não é recomendação.')
@@ -627,10 +629,13 @@ function montarParagrafo(p: {
     p.plSetorial > 0 ? `P/L setorial ${brl(p.plSetorial)}` : null,
     p.vpaTeto > 0 ? `valor patrimonial ${brl(p.vpaTeto)}` : null,
   ].filter((m): m is string => !!m)
-  if (metodos.length) frases.push(`Os métodos com número são ${listaPt(metodos)}.`)
+  if (metodos.length) frases.push(`As estimativas disponíveis são ${listaPt(metodos)}.`)
   if (p.consenso > 0) {
-    const diff = fraseDaDiferenca(p.preco, p.consenso, p.unidade)
-    frases.push(`A média desses métodos, a mesma média da calculadora, é ${brl(p.consenso)}. ${diff}`.trim())
+    const diff = posicaoConsenso(p.preco, p.consenso)
+    frases.push(`A média é ${brl(p.consenso)}. ${diff}`.trim())
+    if ((fracaoSobreMedia(p.preco, p.consenso) ?? 0) < -0.005) {
+      frases.push(`Só essa diferença não basta para concluir que a ${p.unidade} está barata ou subvalorizada.`)
+    }
   }
   frases.push('Estimativa educacional, não é recomendação.')
   return frases.join(' ')
@@ -737,7 +742,7 @@ function montarPassos(p: {
     passos.push({
       titulo: 'Média dos métodos',
       linhas: [
-        `Média dos métodos com número: (${validos.map((n) => brl(n)).join(' + ')}) ÷ ${validos.length} = ${brl(p.consenso)}.`,
+        `Média dos métodos disponíveis: (${validos.map((n) => brl(n)).join(' + ')}) ÷ ${validos.length} = ${brl(p.consenso)}.`,
         'O método projetivo fica de fora: ele repete o Bazin sobre o mesmo dividendo e puxaria a média.',
         posicaoConsenso(p.preco, p.consenso),
       ].filter(Boolean),
@@ -762,8 +767,8 @@ function montarFaq(p: {
   const faq: { q: string; a: string }[] = [{
     q: `Qual o preço teto de ${p.ticker} hoje?`,
     a: p.consenso > 0
-      ? `A média dos métodos com número para ${p.nome} (${p.ticker}) é ${brl(p.consenso)}, com a cotação a ${brl(p.preco)}. ${p.bazin > 0 ? `Bazin: ${brl(p.bazin)}. ` : ''}${p.graham > 0 ? `Graham: ${brl(p.graham)}. ` : ''}A média é a mesma conta da calculadora de preço teto. Estimativa educacional, não é recomendação.`
-      : `Não há métodos com número suficiente para uma média de ${p.ticker} hoje.`,
+      ? `A média dos métodos disponíveis para ${p.nome} (${p.ticker}) é ${brl(p.consenso)}, com a cotação a ${brl(p.preco)}. ${p.bazin > 0 ? `Bazin: ${brl(p.bazin)}. ` : ''}${p.graham > 0 ? `Graham: ${brl(p.graham)}. ` : ''}A média é a mesma conta da calculadora de preço teto. Estimativa educacional, não é recomendação.`
+      : `Não há métodos com dados suficientes para uma média de ${p.ticker} hoje.`,
   }]
 
   faq.push({
@@ -799,8 +804,8 @@ function montarFaq(p: {
   faq.push({
     q: `O que é o preço teto de ${p.ticker}?`,
     a: p.consenso > 0
-      ? `O preço teto de ${p.ticker} é o limite de cada método desta página, a partir dos fundamentos. A média dos métodos com número é ${brl(p.consenso)}, com a cotação a ${brl(p.preco)}${quando}. Não é ordem de compra nem previsão de cotação. Estimativa educacional, não é recomendação.`
-      : `O preço teto de ${p.ticker} seria a média dos métodos com número. Com os dados atuais não há média. A cotação desta página é ${brl(p.preco)}${quando}. Estimativa educacional, não é recomendação.`,
+      ? `O preço teto de ${p.ticker} é o limite de cada método desta página, a partir dos fundamentos. A média dos métodos disponíveis é ${brl(p.consenso)}, com a cotação a ${brl(p.preco)}${quando}. Não é ordem de compra nem previsão de cotação. Estimativa educacional, não é recomendação.`
+      : `O preço teto de ${p.ticker} seria a média dos métodos disponíveis. Com os dados atuais não há média. A cotação desta página é ${brl(p.preco)}${quando}. Estimativa educacional, não é recomendação.`,
   })
   faq.push({
     q: `Qual a fórmula do preço teto de Bazin de ${p.ticker}?`,
@@ -810,7 +815,7 @@ function montarFaq(p: {
   })
   faq.push({
     q: `Como calcular o preço teto de ${p.ticker}?`,
-    a: `A conta desta página aplica, quando há número, Bazin (dividendo de 12 meses ÷ 0,06), Graham (raiz de 22,5 × LPA × VPA), P/L setorial (LPA × P/L médio do setor) e valor patrimonial (VPA × 1,5). A média usa só os métodos com número. O projetivo fica de fora porque repete o Bazin sobre o mesmo dividendo. ${p.consenso > 0 ? `Para ${p.ticker}, a média é ${brl(p.consenso)}, com a cotação a ${brl(p.preco)}${quando}.` : `Para ${p.ticker}, não há média com os números atuais. A cotação é ${brl(p.preco)}${quando}.`} Estimativa educacional, não é recomendação.`,
+    a: `A conta desta página aplica, quando há número, Bazin (dividendo de 12 meses ÷ 0,06), Graham (raiz de 22,5 × LPA × VPA), P/L setorial (LPA × P/L médio do setor) e valor patrimonial (VPA × 1,5). A média usa só os métodos disponíveis. O projetivo fica de fora porque repete o Bazin sobre o mesmo dividendo. ${p.consenso > 0 ? `Para ${p.ticker}, a média é ${brl(p.consenso)}, com a cotação a ${brl(p.preco)}${quando}.` : `Para ${p.ticker}, não há média com os números atuais. A cotação é ${brl(p.preco)}${quando}.`} Estimativa educacional, não é recomendação.`,
   })
   return faq
 }

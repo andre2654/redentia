@@ -2,7 +2,7 @@
  * Copy do /ranking/maiores-valor-mercado — EXEMPLAR do port (referência dos
  * outros 21). Texto VERBATIM da Redentia antiga
  * (Frontend/app/pages/ranking/[slug].vue, entrada 'maiores-valor-mercado'),
- * na MESMA ordem de tags. Única alteração permitida: " — " → vírgula.
+ * A abertura usa um exemplo curto da métrica na Aportou.
  * Links re-mapeados: /asset/<t> mantém (URL canônica) · /auth/register → /login ·
  * /ranking (hub) → /rankings · /calculadora/* mantém.
  */
@@ -14,10 +14,10 @@ const copy: RankingCopy = {
 
   educationalSections: [
     {
-      h2: 'O que é Valor de Mercado (Market Cap)?',
+      h2: 'Como se calcula o valor de mercado?',
       paragraphs: [
-        'Valor de mercado, ou market cap, é o valor total que o mercado atribui a uma empresa listada na bolsa. A conta é simples: preço atual da ação multiplicado pela quantidade total de ações em circulação. Uma empresa com 1 bilhão de ações cotadas a R$ 30 tem valor de mercado de R$ 30 bilhões.',
-        'O market cap é o jeito mais rápido de comparar o tamanho de empresas listadas e definir em qual segmento elas se encaixam. No Brasil, blue chips são as empresas com market cap acima de R$ 50 bilhões (Petrobras, Vale, Itaú, Ambev, Bradesco), mid caps ficam entre R$ 5 bilhões e R$ 50 bilhões, e small caps abaixo de R$ 5 bilhões.',
+        'Se há 10 milhões de ações de uma única classe e cada uma custa R$ 20, a empresa vale R$ 200 milhões na bolsa.',
+        'A cotação é o preço de uma unidade. Para comparar tamanhos, a quantidade de ações também importa.',
       ],
     },
     {

@@ -2,7 +2,7 @@
 // /rankings/small-caps — ações com valor de mercado abaixo do corte declarado.
 // O número só entra se a base de tickers trouxer valor, cotação e data.
 import type { LinhaBruta } from '~/utils/rankingsRecorte'
-import { recorteSmallCaps } from '~/utils/rankingsRecorte'
+import { recorteSmallCaps, SMALL_CAPS_CORTE_TEXTO } from '~/utils/rankingsRecorte'
 import {
   SMALL_CAPS_CRITERIO,
   SMALL_CAPS_DESCRIPTION,
@@ -60,44 +60,25 @@ usePageSeo({
 </script>
 
 <template>
-  <div class="rksm">
-    <NuPageHero eyebrow="Rankings" :subtitle="SMALL_CAPS_SUBTITLE">
-      <template #title>{{ SMALL_CAPS_H1 }}</template>
-      <div class="rksm__atalhos">
-        <NuLinkSeta to="/rankings">Todos os rankings</NuLinkSeta>
-        <NuLinkSeta to="/glossario/small-caps">Verbete de small caps</NuLinkSeta>
-        <NuLinkSeta to="/guias/small-caps-guia-completo">Guia de small caps</NuLinkSeta>
-      </div>
-    </NuPageHero>
-
-    <CalcBand tone="white" :title="recorte.rotulo">
-      <template #dek>
+  <div>
+    <CalcTopo rankings>{{ SMALL_CAPS_H1 }}</CalcTopo>
+    <RankPainel :titulo="SMALL_CAPS_H1" :link="SMALL_CAPS_PATH" assunto="small-caps" :itens="podioRecorte(recorte.itens)"
+      rotulo="Menor valor de mercado" :data="recorte.itens[0]?.dataIso"
+      :destino="recorte.itens.length ? SMALL_CAPS_PATH + '#lista' : undefined" acao="Ver lista">
+      <template #criterios>
+        <p>{{ SMALL_CAPS_SUBTITLE }}</p>
         <p>{{ SMALL_CAPS_CRITERIO }}</p>
+        <p>{{ recorte.fonte }}</p>
       </template>
-      <p v-if="recorte.fonte" class="rksm__fonte">{{ recorte.fonte }} Não é recomendação.</p>
-      <p v-if="recorte.total > recorte.itens.length" class="rksm__fonte">
-        {{ recorte.itens.length }} de {{ recorte.total }} ações que passam no corte.
-      </p>
-      <RecorteLista v-if="recorte.itens.length" :itens="recorte.itens" />
-      <p v-else class="rksm__vazio">O valor de mercado deste recorte não está disponível agora.</p>
-    </CalcBand>
-
-    <CalcBand tone="cream" title="Perguntas frequentes.">
-      <div class="rksm__faq">
-        <NuFaqAccordion :items="SMALL_CAPS_FAQ" />
-      </div>
-    </CalcBand>
+      <template #vazio><p>Valor de mercado indisponível no momento.</p></template>
+    </RankPainel>
+    <RankLista v-if="recorte.itens.length" v-slot="{ posicoes }" :itens="recorte.itens" :titulo="`Abaixo de ${SMALL_CAPS_CORTE_TEXTO}`">
+      <RecorteLista :itens="recorte.itens" :posicoes="posicoes" :rotulo="recorte.rotulo" />
+    </RankLista>
+    <CalcDuvidas :total="SMALL_CAPS_FAQ.length">
+      <NuFaqAccordion :items="[...SMALL_CAPS_FAQ]" :default-open="-1" />
+    </CalcDuvidas>
+    <NuVejaTambem :links="[{ href: '/glossario/small-caps', label: 'O que são small caps' }, { href: '/guias/small-caps-guia-completo', label: 'Guia de small caps' }, { href: '/rankings', label: 'Todos os rankings' }]" />
+    <MercadoFecho integrado :primary="{ label: 'Criar conta grátis', gesto: 'resumo', comConta: '/assinar?quiz=1&de=ranking' }" />
   </div>
 </template>
-
-<style scoped>
-.rksm { background: var(--nu-page); overflow-wrap: break-word; }
-.rksm__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; max-width: 720px; }
-.rksm__atalhos :deep(.nls) { margin: 0; }
-.rksm__fonte, .rksm__vazio {
-  max-width: 72ch; margin: clamp(24px, 3vw, 32px) auto 0; color: var(--nu-gray-3);
-  font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55;
-}
-.rksm__fonte + .rksm__fonte { margin-top: 8px; }
-.rksm__faq { max-width: 760px; margin: clamp(8px, 2vw, 16px) auto 0; }
-</style>

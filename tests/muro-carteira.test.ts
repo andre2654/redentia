@@ -62,11 +62,12 @@ test('a /carteira mostra o muro no lugar do paywall, e o paywall saiu do site', 
 test('o Início de quem não assina: sem o leque "Daqui a 5 anos", e a chamada abre o quiz para quem tem conta', () => {
   const frase = ler('app/components/home/HomeAgoraFrase.vue')
   const t = tela(frase)
-  const passo = t.slice(t.indexOf('Falta um passo'), t.indexOf('resumo fora do ar') > 0 ? t.indexOf('resumo fora do ar') : undefined)
+  const passo = t.match(/<section [^>]*class="inicio-conectar"[\s\S]*?<\/section>/)?.[0] ?? ''
   assert.doesNotMatch(t, /<HomeLeque\b/)
   assert.doesNotMatch(t, /Daqui a 5 anos/)
   assert.doesNotMatch(passo, /\/assinar\?quiz=1/)
-  assert.match(passo, /<HomeChamada\b/)
+  assert.match(passo, /<HomeChamada v-else-if="naoAssina"/)
+  assert.match(passo, /<NuBotaoSeta v-if="podeVerNumeros" to="\/carteira"/)
 
   const chamada = ler('app/components/home/HomeChamada.vue')
   // quem tem conta e não assina: o quiz ali mesmo

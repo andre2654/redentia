@@ -1,22 +1,9 @@
 <script setup lang="ts">
-// ============================================================================
-// PROTÓTIPO /simulacao — Redentia Simulação (avaliação de UX/UI do dono).
-//
-// O resultado vem do MOTOR (POST /simulations/run); simMock.ts sobrou como
-// fallback ilustrativo quando o motor não responde. O plano real (aprovado 24/08) troca as peças:
-// motor → Laravel ScenarioEngineService (MC mensal índice+beta) · biblioteca → tabela
-// simulation_scenarios + rotina semanal · auth gate (padrão carteira.vue).
-//
-// EXCEÇÃO DE MOVIMENTO SANCIONADA PELO DONO: esta rota usa GSAP (lazy,
-// só aqui) e quebra a política "entrada única" do DS §9 — morph entre
-// séries, contadores e stagger fazem parte do produto desta tela.
-// ============================================================================
 import {
-  runMockSimulation, buildClientSummary, buildCorrelation, buildSeeThrough,
-  fmtBRL, fmtBRLFull, shocksTitle, emFrase,
+  fmtBRL, fmtBRLFull,
   shocksFromDials, DIAL_DEFAULTS, HORIZON_MONTHS,
   type SimResult, type SimSeries, type SimPortfolioInput, type SimShocks, type SimDials,
-  type SimScheduledScenario, type SimMacroKey, type SimCorrelationOut, type SimSeeThroughItem,
+  type SimMacroKey, type SimCorrelationOut, type SimSeeThroughItem,
 } from '~/components/sim/simMock'
 import { adaptResult } from '~/components/sim/simAdapter'
 
@@ -36,90 +23,46 @@ definePageMeta({
 })
 usePageSeo({
   title: 'Simulação: o futuro da sua carteira',
-  description: 'Simule cenários de 10 anos na sua carteira. Protótipo.',
+  description: 'Simule cenários de 10 anos na sua carteira.',
   path: '/simulacao',
   noindex: true,
 })
 
-// WIZARD (dono, 25/08): carteira → choque → simulando → resultado, com o orb
-// persistente mudando de posição e o fundo cream→navy na transição — a cena
-// "Simulando" da referência é a fase film (orb central grande com a palavra).
-// A tela abre no BUILDER e segue assets → shock → film → result.
 type Phase = 'assets' | 'shock' | 'film' | 'result'
 const phase = ref<Phase>('assets')
-// a carteira MONTADA (pivô 24/08: concreto > texto abstrato)
-// ——— MACRO REAL (F3): os dials abrem no valor de HOJE, do BCB, em vez do
-// MACRO_NOW fixo do mock. Falhou o fetch → fica o default e a tela abre igual;
-// o que não pode é o dial dizer "hoje" mostrando cotação de semanas atrás. ———
-const { macro, load: loadMacro } = useMacroNow()
+const { authFetch: enviarCenario, publicFetch } = useApi()
+const { macro, loading: loadingMacro, load: loadMacro } = useMacroNow()
+const portfolio = ref<SimPortfolioInput[]>([])
+const fromExample = ref(false)
+// Na ausência do snapshot, o motor traduz os alvos contra 5,15 e 14%.
+// São referências ilustrativas de edição, nunca uma cotação nem um resultado.
+const base = ref<SimDials>({ ...DIAL_DEFAULTS, selic: 14 })
+const dials = ref<SimDials>({ ...base.value })
+const shocks = computed<SimShocks>(() => shocksFromDials(dials.value, base.value))
 onMounted(async () => {
   const m = await loadMacro()
   if (!m) return
-  if (typeof m.dolar === 'number') dials.value.dolar = Math.round(m.dolar * 100) / 100
-  if (typeof m.selic === 'number') dials.value.selic = m.selic
+  if (m.dolar != null) base.value.dolar = Math.round(m.dolar * 100) / 100
+  if (m.selic != null) base.value.selic = m.selic
+  dials.value = { ...base.value }
 })
-
-const portfolio = ref<SimPortfolioInput[]>([])
-// os DIALS do assessor (v3: sliders que começam em hoje) → choques derivados
-const dials = ref<SimDials>({ ...DIAL_DEFAULTS })
-const shocks = computed<SimShocks>(() => shocksFromDials(dials.value))
 const result = ref<SimResult | null>(null)
-// 422 do motor (ticker fora do universo, choque fora da faixa): a MENSAGEM
-// volta pro construtor — cair no mock esconderia exatamente o que a pessoa
-// precisa corrigir, com um resultado de mentira por cima.
 const runError = ref<string | null>(null)
 const drawing = ref(false)
 const blocksIn = ref(false)
 const cursor = ref<number | null>(null)
 
-// séries EXIBIDAS (alvo do morph — o GSAP tweena estes arrays e os computed
-// do SimFanChart recomputam o `d`)
+// Séries confirmadas pelo motor, compartilhadas com a comparação.
 const display = reactive<SimSeries>({ dates: [], p10: [], p50: [], p90: [], sample: [], baseline: [] })
 
 const portfolioTotal = computed(() => portfolio.value.reduce((s, p) => s + p.value, 0))
-const canRun = computed(() => portfolio.value.length > 0 && portfolioTotal.value > 0)
-const hasShocks = computed(() => Object.keys(shocks.value).length > 0)
-const filmSteps = computed(() => {
-  const n = portfolio.value.length
-  return [
-    `Lendo sua carteira: ${n} ${n === 1 ? 'posição' : 'posições'}, ${fmtBRL(portfolioTotal.value)}`,
-    'Calibrando o beta contra 5 anos de IBOV',
-    'Rodando 2.000 caminhos, mês a mês, por 10 anos',
-    fullSchedule.value.length > 1
-      ? `Aplicando ${fullSchedule.value.length} cenários pela década`
-      : fullSchedule.value.length === 1
-        ? `Aplicando o cenário de ${fullSchedule.value[0]!.year}: ${emFrase(shocksTitle(fullSchedule.value[0]!.shocks))}`
-        : 'Cenário base: compondo o caminho',
-  ]
-})
-// CONSEQUÊNCIA AO VIVO no passo 2 (motor é puro e barato — roda por ajuste)
-const liveResult = computed(() =>
-  phase.value === 'shock' && canRun.value ? runMockSimulation(shocks.value, portfolio.value) : null,
-)
-const liveTotal = computed(() => {
-  const r = liveResult.value
-  if (!r) return 0
-  return Math.round(r.positions.reduce((s2, p2) => s2 + p2.weight * p2.shockPct, 0) * 10) / 10
-})
-// o orb SENTE o choque (vermelho machuca, verde ajuda)
-const orbMood = computed(() => (phase.value === 'shock' ? Math.max(-1, Math.min(1, liveTotal.value / 22)) : 0))
-
-// ——— A DÉCADA (dono 25/08, v2: "selecionar quando acontece CADA COISA
-// separadamente") — cada variável tem o próprio ano no dial-card; a agenda
-// de cenários é DERIVADA agrupando as variáveis ativas por ano. ———
-const dialYears = ref<Record<keyof SimDials, number>>({ dolar: 2027, selic: 2027, bolsa: 2027, petroleo: 2027 })
-const fullSchedule = computed<SimScheduledScenario[]>(() => {
-  const s = shocks.value
-  const byYear = new Map<number, SimShocks>()
-  for (const k of Object.keys(s) as (keyof SimDials)[]) {
-    const y = dialYears.value[k]
-    if (!byYear.has(y)) byYear.set(y, {})
-    ;(byYear.get(y) as Record<string, number>)[k] = s[k]!
-  }
-  return [...byYear.entries()].map(([year, sh]) => ({ year, shocks: sh })).sort((a, b) => a.year - b.year)
-})
-// a agenda usada na última simulação (o what-if roda a MESMA)
-const lastSchedule = ref<SimScheduledScenario[]>([])
+const valorEscolhido = computed(() => Number.isInteger(portfolioTotal.value)
+  ? fmtBRLFull(portfolioTotal.value)
+  : portfolioTotal.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }))
+const canRun = computed(() => portfolio.value.length > 0 && portfolio.value.every(p => p.value > 0))
+const nextYear = new Date().getFullYear() + 1
+const dialYears = ref<Record<keyof SimDials, number>>({ dolar: nextYear, selic: nextYear, bolsa: nextYear, petroleo: nextYear })
+watch([portfolio, dials, dialYears], () => { runError.value = null })
 
 // ——— TRAJETÓRIAS MACRO sobrepostas no fan chart (dono 25/08: "tem que
 // sobrepor no mesmo gráfico") — checks na legenda, pré-marcados nos
@@ -136,8 +79,7 @@ const lastSchedule = ref<SimScheduledScenario[]>([])
 // que não tem fonte não se desenha. O dial de petróleo fica: ele alimenta
 // fatores reais em `ticker_factor_tags`.
 //
-// No fallback de mock (motor fora do ar) não há linha nenhuma — mesma regra do
-// what-if: melhor não oferecer do que oferecer uma falsa. ———
+
 const MACRO_COLOR: Record<SimMacroKey, string> = {
   dolar: 'var(--nu-green-soft)',
   selic: 'var(--nu-alloc-fii)',
@@ -208,14 +150,20 @@ const macroVisible = computed(() =>
  */
 const correlationApi = ref<SimCorrelationOut | null>(null)
 
+let versaoCarteira = 0
+const carregandoCorrelacao = ref(false)
+const erroCorrelacao = ref(false)
 async function loadCorrelation() {
+  const versao = versaoCarteira
+  erroCorrelacao.value = false
   const syms = portfolio.value.map((p) => p.ticker).filter(Boolean)
   if (syms.length < 2) { correlationApi.value = null; return }
   try {
-    const { publicFetch } = useApi()
+    carregandoCorrelacao.value = true
     const r = await publicFetch<{ data: { base: string, other: string, corr: number }[] }>(
       `/correlations?symbols=${encodeURIComponent(syms.join(','))}&period=12m`,
     )
+    if (versao !== versaoCarteira) return
     const pares = new Map<string, number>()
     for (const d of r?.data ?? []) {
       if (typeof d?.corr === 'number') pares.set([d.base, d.other].sort().join('|'), d.corr * 100)
@@ -237,17 +185,15 @@ async function loadCorrelation() {
       totalPairs,
     }
   }
-  catch { correlationApi.value = null }
+  catch {
+    if (versao === versaoCarteira) erroCorrelacao.value = true
+  }
+  finally {
+    if (versao === versaoCarteira) carregandoCorrelacao.value = false
+  }
 }
 
-// Sem dado real a secao NAO desenha (fallback mudo pro mock era numero
-// inventado — cosseno de vetores de fator do catalogo — no bloco-herói e no
-// PDF, sem nenhum selo). O mock so existe em dev, pra trabalhar na UI.
-const correlation = computed(() => {
-  if (!result.value) return null
-  if (correlationApi.value) return correlationApi.value
-  return import.meta.dev ? buildCorrelation(portfolio.value) : null
-})
+const correlation = computed(() => result.value ? correlationApi.value : null)
 /**
  * SEE-THROUGH REAL: quanto da carteira esta em cada empresa somando o que
  * esta DENTRO dos ETFs.
@@ -265,6 +211,7 @@ const correlation = computed(() => {
 const seeThroughApi = ref<SimSeeThroughItem[] | null>(null)
 
 async function loadSeeThrough() {
+  const versao = versaoCarteira
   const r = result.value
   if (!r) { seeThroughApi.value = null; return }
   const total = portfolio.value.reduce((x, p) => x + p.value, 0)
@@ -287,7 +234,6 @@ async function loadSeeThrough() {
     })
   }
 
-  const { publicFetch } = useApi()
   await Promise.all(etfs.map(async (etf) => {
     try {
       const x = await publicFetch<{ tree?: { ticker?: string, name?: string, eff_weight?: number }[] }>(
@@ -310,31 +256,23 @@ async function loadSeeThrough() {
     catch { /* ETF sem raio-x publicado: entra so pela posicao direta */ }
   }))
 
+  if (versao !== versaoCarteira) return
   const out = [...acc.values()]
     .map((i) => ({ ...i, totalPct: Math.round(i.totalPct * 10) / 10 }))
     .filter((i) => i.viaEtf.length > 0)
     .sort((a, b) => b.totalPct - a.totalPct)
     .slice(0, 8)
 
-  // [] e um resultado VALIDO: "carregou e nao ha sobreposicao relevante" —
-  // a secao some com honestidade. null continua sendo "nao carregou".
-  // Antes, [] caia no ?? e servia os holdings CHUMBADOS do mock pra
-  // qualquer carteira sem ETF.
   seeThroughApi.value = out
 }
-
-// Sem dado real nao desenha; mock so em dev.
-const seeThrough = computed(() => {
-  if (!result.value) return []
-  if (seeThroughApi.value !== null) return seeThroughApi.value
-  return import.meta.dev ? buildSeeThrough(portfolio.value) : []
-})
+const seeThrough = computed(() => result.value ? (seeThroughApi.value ?? []) : [])
 
 // ——— WHAT-IF de realocação (gap nº4, 25/08): carteira PROPOSTA roda no
 // MESMO cenário; mediana B entra no fan chart + painel de deltas. ———
 const portfolioB = ref<SimPortfolioInput[] | null>(null)
 const whatifDraft = ref<SimPortfolioInput[]>([])
 const whatifOpen = ref(false)
+const modalVisivel = useJanelaVisivel(whatifOpen)
 const whatifCardRef = ref<HTMLElement | null>(null)
 useModalA11y(whatifCardRef, whatifOpen)
 function onWhatifKey(e: KeyboardEvent) {
@@ -354,64 +292,63 @@ function openWhatif() {
   whatifDraft.value = (portfolioB.value ?? portfolio.value).map((p) => ({ ...p }))
   whatifOpen.value = true
 }
-async function applyWhatif() {
-  portfolioB.value = whatifDraft.value.filter((p) => p.value > 0)
-  whatifOpen.value = false
-  // re-roda contra o motor pra trazer o compare; sem isso a B nunca chega
-  try {
-    const r = await fetchResult()
-    result.value = r
-    Object.assign(display, JSON.parse(JSON.stringify(r.series)))
+const comparing = ref(false)
+const compareError = ref('')
+let request = 0
+watch(whatifDraft, () => { compareError.value = '' })
+watch(whatifOpen, open => {
+  compareError.value = ''
+  if (!open && comparing.value) {
+    request++
+    comparing.value = false
   }
-  catch { /* mantém o resultado atual; o botão continua disponível */ }
+})
+async function applyWhatif() {
+  if (comparing.value) return
+  const proposed = whatifDraft.value
+  if (!proposed.length || proposed.some(p => !Number.isFinite(p.value) || p.value <= 0)) return
+  comparing.value = true
+  compareError.value = ''
+  const id = ++request
+  try {
+    const data = await fetchResult(proposed)
+    if (id !== request) return
+    portfolioB.value = proposed
+    showResult(data)
+    whatifOpen.value = false
+  }
+  catch (error) {
+    if (id === request) compareError.value = failureMessage(error, true)
+  }
+  finally {
+    if (id === request) comparing.value = false
+  }
 }
 function clearWhatif() {
   portfolioB.value = null
   resultBApi.value = null
   anchorGap.value = null
 }
-/**
- * A carteira B vem do MOTOR, dentro do mesmo payload da A. Antes rodava
- * runMockSimulation aqui — o resultado principal era real e a coluna de
- * comparação era mock, lado a lado, sem nada indicando a diferença. E o selo
- * de "dados ilustrativos" só cobria o principal. Era a única parte da tela
- * que mostrava número de mock sem avisar, justamente na hora em que a pessoa
- * decide realocar.
- *
- * No fallback de mock (motor fora do ar) o que-if fica indisponível em vez de
- * inventar: melhor não oferecer a comparação do que oferecer uma falsa.
- */
-const resultB = computed(() => (usingMock.value ? null : resultBApi.value))
+const resultB = computed(() => resultBApi.value)
 
-// ——— RESUMO PRO CLIENTE + PDF (gap nº5, 25/08): dois botões, decisão do
-// dono. Resumo = modal com blocos copiáveis; PDF = window.print() sobre o
-// SimPrintDoc (o @media print esconde o resto da página). ———
-/**
- * O resumo pro cliente vem do MOTOR (`client_summary` no payload), nao do
- * mock. E a peca que o F1 construiu com cuidado justamente pra garantir que
- * nenhum numero passe por LLM e que a FAIXA esteja sempre presente — a tela
- * estava ignorando e templetizando por conta propria.
- *
- * Importa mais que as outras trocas porque este texto sai da tela: vira
- * mensagem de WhatsApp e PDF entregues a um investidor. O motor tambem manda
- * o `disclaimer` no mesmo payload, pelo mesmo motivo (o front nao pode
- * esquecer de exibir).
- *
- * As chaves diferem: o motor manda snake_case, a tela consome camelCase.
- * Fallback no mock so quando o motor nao respondeu — e ai o selo de "dados
- * ilustrativos" ja esta na tela avisando.
- */
+const referenciaIlustrativa = computed(() => {
+  const nomes = []
+  if (shocks.value.dolar != null && macro.value?.dolar == null) nomes.push('dólar')
+  if (shocks.value.selic != null && macro.value?.selic == null) nomes.push('Selic')
+  return nomes.length ? 'O ajuste de ' + nomes.join(' e ') + ' foi feito com base ilustrativa.' : ''
+})
 const clientSummary = computed(() => {
   const api = simExtra.value?.clientSummary
-  if (api) {
+  if (api && [api.whatsapp, api.email_subject, api.email_body, api.footer].every(t => typeof t === 'string' && t.trim())) {
+    const origem = fromExample.value ? 'Carteira de exemplo · ' : ''
     return {
-      whatsapp: api.whatsapp,
-      emailSubject: api.email_subject,
-      emailBody: api.email_body,
+      whatsapp: [origem + api.whatsapp, referenciaIlustrativa.value].filter(Boolean).join('\n'),
+      emailSubject: origem + api.email_subject,
+      emailBody: [api.email_body, referenciaIlustrativa.value].filter(Boolean).join('\n'),
       footer: api.footer,
     }
   }
-  return result.value ? buildClientSummary(result.value) : null
+  return null
 })
 const summaryOpen = ref(false)
 const summaryCardRef = ref<HTMLElement | null>(null)
@@ -420,6 +357,8 @@ function onSummaryKey(e: KeyboardEvent) {
   if (e.key === 'Escape') summaryOpen.value = false
 }
 watch(summaryOpen, (o) => {
+  erroCopia.value = false
+  copiedKey.value = null
   if (!import.meta.client) return
   document.documentElement.style.overflow = o ? 'hidden' : ''
   if (o) document.addEventListener('keydown', onSummaryKey)
@@ -428,32 +367,33 @@ watch(summaryOpen, (o) => {
 onBeforeUnmount(() => {
   if (import.meta.client) document.removeEventListener('keydown', onSummaryKey)
 })
+const erroCopia = ref(false)
+let avisoCopia: ReturnType<typeof setTimeout>
 const copiedKey = ref<string | null>(null)
 async function copyBlock(key: string, text: string) {
   try {
+    clearTimeout(avisoCopia)
+    erroCopia.value = false
+    copiedKey.value = null
     await navigator.clipboard.writeText(text)
     copiedKey.value = key
-    setTimeout(() => { if (copiedKey.value === key) copiedKey.value = null }, 1600)
+    avisoCopia = setTimeout(() => { if (copiedKey.value === key) copiedKey.value = null }, 1600)
   }
-  catch { /* clipboard bloqueado — sem estado de erro no protótipo */ }
+  catch { erroCopia.value = true }
 }
 function printDoc() {
   window.print()
 }
 
-// ——— GSAP lazy (só esta rota paga o bundle) ———
-let gsap: typeof import('gsap').gsap | null = null
 const reduceMotion = ref(false)
-onMounted(async () => {
-  reduceMotion.value = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-  const mod = await import('gsap')
-  gsap = mod.gsap
+onMounted(() => {
+  reduceMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 })
 
 // copy mínima (pedido do dono, 25/08: "tão intuitivo que não precise ler")
 const WIZ_COPY: Record<string, { title: string }> = {
-  assets: { title: 'Monte a carteira.' },
-  shock: { title: 'Desenhe o cenário.' },
+  assets: { title: 'Monte uma carteira.' },
+  shock: { title: 'E se o mercado mudar?' },
   film: { title: '' },
 }
 const wizCopy = computed(() => WIZ_COPY[phase.value] ?? WIZ_COPY.assets!)
@@ -461,42 +401,38 @@ const wizCopy = computed(() => WIZ_COPY[phase.value] ?? WIZ_COPY.assets!)
 // direção da navegação → o slide do conteúdo acompanha (fwd empurra pra
 // esquerda; back devolve pra direita)
 const stepDir = ref<'fwd' | 'back'>('fwd')
+function focusStep() {
+  window.scrollTo({ top: 0, behavior: 'instant' })
+  nextTick(() => document.querySelector<HTMLElement>('.sim__step:not([class*="leave-active"]) h1')?.focus({ preventScroll: true }))
+}
 function goShock() {
-  if (!canRun.value) return
+  if (!canRun.value || phase.value !== 'assets') return
+  runError.value = null
   stepDir.value = 'fwd'
   phase.value = 'shock'
-  window.scrollTo({ top: 0, behavior: reduceMotion.value ? 'auto' : 'smooth' })
+  focusStep()
 }
 function backToAssets() {
+  runError.value = null
   stepDir.value = 'back'
   phase.value = 'assets'
-}
-function run() {
-  if (!canRun.value) return
-  lastSchedule.value = fullSchedule.value
-  phase.value = 'film'
-  blocksIn.value = false
-  window.scrollTo({ top: 0, behavior: reduceMotion.value ? 'auto' : 'smooth' })
+  focusStep()
 }
 
-const finalP50 = ref(0)
-/**
- * O resultado passa a vir do MOTOR (Laravel), não do mock. O adapter traduz o
- * payload pra forma que os componentes já consomem — a tela não muda de forma
- * por causa da troca de fonte.
- *
- * Falhou a chamada → cai no mock e MARCA isso em `usingMock`, pra tela poder
- * dizer que aquilo é ilustrativo. Resultado silenciosamente falso é pior que
- * erro visível numa tela que gera peça pra cliente.
- */
-const usingMock = ref(false)
 const simExtra = ref<import('~/components/sim/simAdapter').SimResultExtra | null>(null)
-
-/** Resultado da carteira B, vindo do MESMO payload — nunca do mock. */
 const resultBApi = ref<SimResult | null>(null)
 const anchorGap = ref<number | null>(null)
+type EngineResponse = import('~/composables/useSimulacao').SimResultApi
+function checkSeries({ series, final }: Pick<EngineResponse, 'series'> & { final: SimResult['final'] }) {
+  const n = series?.dates?.length
+  if (!n || n < HORIZON_MONTHS || !Array.isArray(series.dates) || !series.dates.every(Boolean)
+    || ![final?.p10, final?.p50, final?.p90].every(Number.isFinite)
+    || ![series.p10, series.p50, series.p90, series.baseline_p50].every(values => Array.isArray(values) && values.length === n && values.every(Number.isFinite))) {
+    throw new Error('incomplete')
+  }
+}
 
-async function fetchResult(): Promise<SimResult> {
+async function fetchResult(proposed?: SimPortfolioInput[]) {
   const dials: Record<string, number> = {}
   for (const [k, v] of Object.entries(shocks.value)) {
     if (typeof v === 'number') dials[k] = v
@@ -506,33 +442,42 @@ async function fetchResult(): Promise<SimResult> {
     // What-if no MESMO request: o motor roda a carteira B com a MESMA seed
     // (common random numbers), então a diferença entre A e B é efeito da
     // realocação, não do sorteio de Monte Carlo.
-    ...(portfolioB.value?.length
-      ? { positions_b: portfolioB.value.map((p) => ({ ticker: p.ticker, value: p.value })) }
+    ...(proposed?.length
+      ? { positions_b: proposed.map((p) => ({ ticker: p.ticker, value: p.value })) }
       : {}),
     horizon_years: 10,
     ...(Object.keys(dials).length ? { custom_shocks: dials, shock_month: shockMonthMap() } : {}),
   }
-  const { authFetch } = useApi()
-  const api = await authFetch<import('~/composables/useSimulacao').SimResultApi>('/simulations/run', {
-    method: 'POST',
-    body,
-  })
-  const { result: r, extra } = adaptResult(api)
-  simExtra.value = extra
-  usingMock.value = false
+  const api = await enviarCenario<EngineResponse>('/simulations/run', { method: 'POST', body, timeout: 45000 })
+  checkSeries(api)
+  if (proposed && !api.compare) throw new Error('incomplete')
+  const comparison = proposed ? api.compare : null
+  if (comparison) checkSeries(comparison)
+  if (!Number.isFinite(api.assumptions?.anchor_brl) || typeof api.disclaimer !== 'string' || !api.disclaimer.trim()) throw new Error('incomplete')
+  const other = comparison ? adaptResult({
+    ...api, series: comparison.series, final: { ...api.final, ...comparison.final }, positions_impact: comparison.positions_impact,
+  }).result : null
+  return { ...adaptResult(api), other, gap: comparison?.anchor_gap ?? null }
+}
 
-  // compare vem pronto do motor: série, final e impacto por posição da B
-  if (api.compare) {
-    const { result: rb } = adaptResult({ ...api, series: api.compare.series, final: api.compare.final, positions_impact: api.compare.positions_impact })
-    resultBApi.value = rb
-    // carteiras de tamanhos diferentes é maçã-laranja; a UI precisa avisar
-    anchorGap.value = api.compare.anchor_gap
+function showResult(data: Awaited<ReturnType<typeof fetchResult>>) {
+  simExtra.value = data.extra
+  resultBApi.value = data.other
+  anchorGap.value = data.gap
+  result.value = data.result
+  Object.assign(display, JSON.parse(JSON.stringify(data.result.series)))
+  cursor.value = null
+}
+
+function failureMessage(error: unknown, comparison = false) {
+  const err = error as { statusCode?: number; status?: number; data?: { message?: string } }
+  if ((err?.statusCode ?? err?.status) === 422) {
+    return err.data?.message || 'Confira os ativos e os valores escolhidos.'
   }
-  else {
-    resultBApi.value = null
-    anchorGap.value = null
-  }
-  return r
+  if (comparison) return 'Não foi possível comparar. Seus ajustes continuam aqui e a projeção anterior foi mantida.'
+  return error instanceof Error && error.message === 'incomplete'
+    ? 'A projeção veio incompleta. Mantivemos a carteira e o cenário para você tentar de novo.'
+    : 'Não foi possível calcular agora. Mantivemos a carteira e o cenário nesta tela.'
 }
 
 /**
@@ -550,55 +495,84 @@ function shockMonthMap(): Record<string, number> {
   return out
 }
 
-async function onFilmDone() {
+let espera: ReturnType<typeof setTimeout>
+let desenho: ReturnType<typeof setTimeout>
+let blocos: ReturnType<typeof setTimeout>
+function encerrarResultado() {
+  versaoCarteira++
+  clearTimeout(espera)
+  clearTimeout(desenho)
+  clearTimeout(blocos)
+  clearTimeout(avisoCopia)
+  correlationApi.value = null
+  seeThroughApi.value = null
+  carregandoCorrelacao.value = false
+  erroCorrelacao.value = false
+}
+
+const running = ref(false)
+async function run() {
+  if (running.value || phase.value !== 'shock' || !canRun.value || loadingMacro.value) return
+  stepDir.value = 'fwd'
+  blocksIn.value = false
+  // Falhas imediatas ficam no formulário. Não desmonte os controles por um único quadro.
   runError.value = null
-  let r: SimResult
+  espera = setTimeout(() => { phase.value = 'film' }, 350)
+  window.scrollTo({ top: 0, behavior: 'instant' })
+  const id = ++request
+  running.value = true
   try {
-    r = await fetchResult()
+    const data = await fetchResult()
+    if (id !== request) return
+    showResult(data)
   }
-  catch (e) {
-    const err = e as { statusCode?: number; status?: number; data?: { message?: string } }
-    if ((err?.statusCode ?? err?.status) === 422) {
-      runError.value = err?.data?.message ?? 'A carteira não pôde ser simulada. Confira os ativos.'
-      phase.value = 'assets'
-      return
-    }
-    r = runMockSimulation(shocks.value, portfolio.value, lastSchedule.value)
-    simExtra.value = null
-    usingMock.value = true
+  catch (error) {
+    if (id !== request) return
+    runError.value = failureMessage(error)
+    const err = error as { statusCode?: number; status?: number }
+    stepDir.value = 'back'
+    phase.value = (err?.statusCode ?? err?.status) === 422 ? 'assets' : 'shock'
+    focusStep()
+    return
   }
-  result.value = r
+  finally {
+    clearTimeout(espera)
+    running.value = false
+  }
   // correlação real em paralelo: não bloqueia o desenho do gráfico
   loadCorrelation()
   loadSeeThrough()
   // checks macro nascem marcados nos indicadores TOCADOS pelo cenário — o
   // motor é quem diz quais foram, no mesmo payload das linhas
   macroChecked.value = new Set(macroPaths.value.filter((p) => p.touched).map((p) => p.key))
-  Object.assign(display, JSON.parse(JSON.stringify(r.series)))
-  drawing.value = true
+  drawing.value = !reduceMotion.value
   phase.value = 'result'
   cursor.value = null
-  animateCounter(r.final.p50, 1.9)
-  setTimeout(() => { drawing.value = false }, 2000)
-  setTimeout(() => { blocksIn.value = true }, 650)
+  if (reduceMotion.value) blocksIn.value = true
+  else {
+    desenho = setTimeout(() => { drawing.value = false }, 2000)
+    blocos = setTimeout(() => { blocksIn.value = true }, 650)
+  }
   nextTick(() => document.getElementById('sim-resultado')?.scrollIntoView({ behavior: reduceMotion.value ? 'auto' : 'smooth', block: 'start' }))
 }
 
-function animateCounter(to: number, dur: number) {
-  if (!gsap || reduceMotion.value) { finalP50.value = to; return }
-  const obj = { v: finalP50.value || result.value!.assumptions.anchor }
-  gsap.to(obj, { v: to, duration: dur, ease: 'power2.out', onUpdate: () => { finalP50.value = Math.round(obj.v) } })
-}
-
 function reset() {
+  encerrarResultado()
+  clearWhatif()
+  runError.value = null
+  simExtra.value = null
   // volta pro wizard MANTENDO carteira e choques (re-simular é o caso comum)
   phase.value = 'assets'
   result.value = null
   cursor.value = null
-  finalP50.value = 0
   window.scrollTo({ top: 0, behavior: reduceMotion.value ? 'auto' : 'smooth' })
 }
 
+onBeforeUnmount(() => {
+  request++
+  encerrarResultado()
+  if (whatifOpen.value || summaryOpen.value) document.documentElement.style.overflow = ''
+})
 const fmt = fmtBRL
 const fmtFull = fmtBRLFull
 
@@ -612,13 +586,13 @@ const readingHtml = computed(() => {
 </script>
 
 <template>
-  <div class="sim">
+  <div class="sim" data-clarity-mask="true">
     <!-- ============ WIZARD (orb persistente + fundo que transiciona) ============ -->
     <section v-if="phase !== 'result'" class="sim__wiz" :class="`sim__wiz--${phase}`">
       <!-- o orb: UMA instância, coreografada por fase (direita → esquerda →
            centro grande com "Simulando" dentro, a cena da referência) -->
       <div class="sim__wiz-orb" aria-hidden="true">
-        <SimOrb :state="phase === 'film' ? 'thinking' : 'idle'" :size="460" :mood="orbMood" />
+        <SimOrb :state="phase === 'film' ? 'thinking' : 'idle'" :size="460" />
       </div>
       <!-- passo 2: manchetes REAIS derivando pro orb ("considera o noticiário") -->
       <Transition name="nu-soft">
@@ -644,33 +618,40 @@ const readingHtml = computed(() => {
               <NuEyebrow>Simulação</NuEyebrow>
               <span class="sim__dots" role="img" aria-label="Passo 1 de 2"><i class="sim__dot sim__dot--on" /><i class="sim__dot" /></span>
             </div>
-            <h1 class="sim__title">{{ wizCopy.title }}</h1>
+            <h1 class="sim__title" tabindex="-1">{{ wizCopy.title }}</h1>
             <p v-if="runError" class="sim__run-error" role="alert">{{ runError }}</p>
+            <p class="sim__intro">Escolha os ativos e quanto investir em cada um. Depois, veja uma estimativa para os próximos 10 anos.</p>
             <div class="sim__builder">
-              <SimPortfolioBuilder v-model="portfolio" />
+              <SimPortfolioBuilder v-model="portfolio" v-model:example="fromExample" />
+              <p v-if="portfolio.length && !canRun" role="status">Informe um valor maior que zero para cada ativo ou remova a posição.</p>
             </div>
-            <div class="sim__wiz-nav">
+            <div v-if="portfolio.length" class="sim__wiz-nav">
               <NuBotaoSeta tamanho="m" :disabled="!canRun" @click="goShock">Continuar</NuBotaoSeta>
             </div>
           </div>
 
-          <div v-else-if="phase === 'shock'" key="shock" class="sim__step">
+          <div v-else-if="phase === 'shock'" key="shock" class="sim__step" :inert="running" :aria-busy="running">
             <div class="sim__passo">
               <NuEyebrow>Simulação</NuEyebrow>
               <span class="sim__dots" role="img" aria-label="Passo 2 de 2"><i class="sim__dot sim__dot--on" /><i class="sim__dot sim__dot--on" /></span>
             </div>
-            <h1 class="sim__title">{{ wizCopy.title }}</h1>
+            <h1 class="sim__title" tabindex="-1">{{ wizCopy.title }}</h1>
+            <div v-if="runError && phase === 'shock'" class="sim__failure" role="alert">
+              <span>{{ runError }}</span>
+              <NuBotaoSeta tamanho="m" variante="carvao" :loading="running" @click="run">Tentar de novo</NuBotaoSeta>
+            </div>
+            <p class="sim__selection">{{ fromExample ? 'Carteira de exemplo' : 'Carteira simulada' }} · {{ portfolio.length }} {{ portfolio.length === 1 ? 'ativo' : 'ativos' }} · {{ valorEscolhido }}</p>
             <div class="sim__shockgrid">
-              <SimShockPanel v-model="dials" v-model:years="dialYears" />
+              <SimShockPanel v-model="dials" v-model:years="dialYears" :base="base" :macro="macro" :loading="loadingMacro" />
             </div>
             <div class="sim__wiz-nav">
               <button type="button" class="sim__back" @click="backToAssets">Voltar</button>
-              <NuBotaoSeta tamanho="m" @click="run">Simular · 10 anos</NuBotaoSeta>
+              <NuBotaoSeta v-if="!runError" tamanho="m" :disabled="loadingMacro" :loading="running" @click="run">Simular · 10 anos</NuBotaoSeta>
             </div>
           </div>
 
           <div v-else-if="phase === 'film'" key="film" class="sim__step sim__step--film">
-            <SimFilm :steps="filmSteps" @done="onFilmDone" />
+            <p role="status">Calculando a projeção de 10 anos para {{ portfolio.length }} {{ portfolio.length === 1 ? 'ativo' : 'ativos' }}…</p>
           </div>
         </Transition>
       </div>
@@ -682,22 +663,16 @@ const readingHtml = computed(() => {
       <template v-if="result">
         <div class="sim__result-head">
           <div>
-            <NuEyebrow sobre="escuro">Sua carteira em 10 anos</NuEyebrow>
-            <h2 class="sim__navy-title">Daqui a 10 anos, a mediana diz<br><span class="sim__counter">{{ fmtFull(finalP50) }}</span></h2>
-            <!-- O rótulo de unidade só vale pro número do MOTOR. O mock é
-                 nominal; carimbar "poder de compra" nele seria mentir sobre o
-                 dado justamente na linha que existe pra ser honesta. -->
-            <p v-if="!usingMock" class="sim__unit">em poder de compra de hoje</p>
-            <p class="sim__range">entre <b class="sim__range-lo">{{ fmt(result.final.p10) }}</b> e <b class="sim__range-hi">{{ fmt(result.final.p90) }}</b></p>
-            <!-- Proveniência: cenário da biblioteca foi estudado e tem fonte;
-                 montado nos dials, não. E resultado de mock nunca pode passar
-                 por número real numa tela que gera peça pra cliente. -->
-            <p v-if="usingMock" class="sim__flag sim__flag--mock">Dados ilustrativos: o motor não respondeu</p>
-            <p v-else-if="simExtra && !simExtra.calibrated" class="sim__flag">Cenário que você montou, sem precedente histórico calibrado</p>
+            <NuEyebrow sobre="escuro">{{ fromExample ? 'Carteira de exemplo' : 'Carteira simulada' }} · 10 anos</NuEyebrow>
+            <h2 class="sim__navy-title">Patrimônio estimado em 10 anos<br><span class="sim__counter">{{ fmtFull(result.final.p50) }}</span></h2>
+            <p class="sim__unit">Mediana em poder de compra de hoje</p>
+            <p class="sim__range">Em 8 de 10 cenários, entre <b class="sim__range-lo">{{ fmt(result.final.p10) }}</b> e <b class="sim__range-hi">{{ fmt(result.final.p90) }}</b></p>
+            <p v-if="referenciaIlustrativa" class="sim__flag">{{ referenciaIlustrativa }}</p>
+            <p v-if="simExtra && !simExtra.calibrated" class="sim__flag">Cenário que você montou, sem precedente histórico calibrado</p>
             <!-- A curva DI é digitada à mão e ancora TODO o drift; vencida,
                  o PDF sai com âncora velha sem ninguém notar. O motor manda
                  a flag; a tela obedece. -->
-            <p v-if="!usingMock && driftStale" class="sim__flag">Curva de juros da projeção datada de {{ driftAsOf }}: premissa com mais de 90 dias, peça atualização</p>
+            <p v-if="driftStale" class="sim__flag">Curva de juros da projeção datada de {{ driftAsOf }}: premissa com mais de 90 dias, peça atualização</p>
           </div>
           <div class="sim__pills">
             <NuBotaoSeta v-if="!resultB" variante="creme" tamanho="m" @click="openWhatif">Testar realocação</NuBotaoSeta>
@@ -745,7 +720,8 @@ const readingHtml = computed(() => {
         <p class="sim__blue-text" v-html="readingHtml" />
       </div>
       <!-- entregável do assessor, no layout do "O dia no mercado" (dono 25/08) -->
-      <div class="sim__blue-cta">
+      <p v-if="!clientSummary" role="status">Resumo e PDF indisponíveis para esta projeção.</p>
+      <div v-else class="sim__blue-cta">
         <NuBotaoSeta variante="creme" @click="summaryOpen = true">Gerar resumo</NuBotaoSeta>
         <button type="button" class="sim__blue-btn2" @click="printDoc">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v5h5" /><path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7Z" /><path d="M9 13h6M9 17h6" /></svg>
@@ -758,11 +734,12 @@ const readingHtml = computed(() => {
     <!-- ============ QUEM SANGRA, QUEM SEGURA (faixa quente) ============ -->
     <section v-if="phase === 'result' && result" v-revelar="{ alvo: 'filhos' }" class="sim__band sim__band--faixa">
       <NuSectionHeading eyebrow="O cenário, posição a posição">
-        Quem sangra,<br>quem segura.
+        Como cada ativo reagiria?
         <template #dek>Impacto estimado do cenário em cada posição, pelo mapa de fatores da carteira: peso × sensibilidade.</template>
       </NuSectionHeading>
       <div class="sim__block sim__block--full">
-        <SimPositionsImpact :positions="result.positions" :active="blocksIn" />
+        <p v-if="!result.positions.length">O detalhamento por ativo está indisponível.</p>
+        <SimPositionsImpact v-else :positions="result.positions" :active="blocksIn" />
       </div>
 
       <!-- correlação + sobreposição — dado REAL (/correlations); sem dado a
@@ -770,15 +747,19 @@ const readingHtml = computed(() => {
       <template v-if="correlation">
         <div class="sim__subsection">
           <NuSectionHeading eyebrow="Correlação e sobreposição">
-            Por que sangra<br>junto.
+            Quais ativos se movem juntos?
           </NuSectionHeading>
         </div>
         <div class="sim__block sim__block--full">
           <SimCorrelation :corr="correlation" :see-through="seeThrough" :active="blocksIn" />
         </div>
       </template>
-      <p v-else-if="!usingMock" class="sim__corr-off">
-        Correlação indisponível para esta carteira: falta histórico em comum suficiente entre os ativos.
+      <p v-else-if="portfolio.length > 1" class="sim__corr-off" role="status">
+        <template v-if="carregandoCorrelacao">Consultando o histórico dos ativos…</template>
+        <template v-else-if="erroCorrelacao">
+          Não foi possível consultar o histórico. <button type="button" @click="loadCorrelation">Tentar de novo</button>
+        </template>
+        <template v-else>Sem dados suficientes para calcular a correlação entre os ativos.</template>
       </p>
     </section>
 
@@ -789,13 +770,14 @@ const readingHtml = computed(() => {
         <template #dek>O honesto em 10 anos é o intervalo: a caixa é o espaço entre o pessimista e o otimista; o traço azul, a mediana.</template>
       </NuSectionHeading>
       <div class="sim__block sim__block--full">
-        <SimAnnualBands :annual="result.annual" :active="blocksIn" />
+        <p v-if="!result.annual.length">O detalhamento por ano está indisponível.</p>
+        <SimAnnualBands v-else :annual="result.annual" :active="blocksIn" />
       </div>
 
       <!-- o painel de limites (E2): divulgar a incerteza SÓ dos modelos que
            rodam — falar de meia-vida de Selic implicaria rodar Selic. Por
-           isso o texto muda por etapa do motor, e no mock não aparece. -->
-      <div v-if="!usingMock" class="sim__limits sim__block sim__block--full">
+           isso o texto muda por etapa do motor. -->
+      <div class="sim__limits sim__block sim__block--full">
         <b class="sim__limits-title">O que este número não sabe</b>
         <ul class="sim__limits-list">
           <li v-if="limitsData.fxVivo">"Historicamente o dólar sempre sobe" é falso: o drift nominal de +4,06% a.a. em 26 anos não é estatisticamente significativo, e 54,8% das janelas de 10 anos têm drift REAL negativo. O modelo usa paridade de inflação (+{{ limitsData.fxDrift }}% a.a. nominal; em poder de compra o dólar perde ~2,5% a.a.), e o funil da âncora (gate {{ limitsData.fxGate }}) é o que garante FAIXA no ano do alvo: sem ele o cenário viraria número único, e número único é proibido.</li>
@@ -806,33 +788,35 @@ const readingHtml = computed(() => {
           <li>O prêmio de risco de {{ limitsData.erp }} p.p. é premissa editorial, não estimativa: o intervalo de confiança do dado histórico vai de −15,2 a +8,2 p.p.: o dado não distingue −3 de +6.</li>
           <li>A cauda da faixa se apoia em 4 grandes episódios de crise{{ limitsData.vol ? ` (vol do índice: ${limitsData.vol}% a.a. na série 2001→hoje)` : '' }}; 2008 sozinho responde por 133 dos 211 dias de maior volatilidade da série.</li>
           <li>Nenhum ajuste de reversão à média foi aplicado ao índice: o teste de variância (VR 252/21 = 0,664, p = 0,114) não sustenta nem exige o ajuste.</li>
-          <li>O beta de cada papel usa todo o histórico disponível (até {{ limitsData.anos }} anos; a janela real de cada um está no bloco "Quem sangra", com pregões e o beta de estresse). A mediana fica ~{{ limitsData.gap }} p.p. a.a. abaixo do retorno médio esperado: é a matemática do caminho do meio, não pessimismo.</li>
+          <li>O beta de cada papel usa todo o histórico disponível (até {{ limitsData.anos }} anos; a janela real de cada um está no detalhe de cada posição, com pregões e o beta de estresse). A mediana fica ~{{ limitsData.gap }} p.p. a.a. abaixo do retorno médio esperado: é a matemática do caminho do meio, não pessimismo.</li>
         </ul>
       </div>
 
+      <p v-if="simExtra?.disclaimer" class="sim__corr-off">{{ simExtra.disclaimer }}</p>
       <div class="sim__again">
-        <NuBotaoSeta variante="carvao" tamanho="m" @click="reset">Fazer outra pergunta</NuBotaoSeta>
+        <NuBotaoSeta variante="carvao" tamanho="m" @click="reset">Ajustar simulação</NuBotaoSeta>
       </div>
     </section>
 
     <!-- o documento do "Gerar PDF" — invisível na tela, único visível no print -->
     <SimPrintDoc
-      v-if="result && clientSummary" :result="result" :summary="clientSummary"
+      v-if="result && clientSummary" :result="result" :summary="clientSummary" :exemplo="fromExample"
       :drift-warning="driftStale ? `Curva de juros da projeção datada de ${driftAsOf}: premissa da casa com mais de 90 dias.` : null"
       :fx-note="limitsData.fxVivo ? `Dólar simulado por âncora + funil (gate ${limitsData.fxGate}) + desvio histórico: parâmetro de compliance carimbado.` : null"
-      :engine-rules="pdfRules"
+      :engine-rules="pdfRules" :referencia-ilustrativa="referenciaIlustrativa"
     />
 
     <!-- ——— modal do RESUMO pro cliente: blocos copiáveis ——— -->
     <Teleport to="body">
       <div v-if="summaryOpen && clientSummary" class="simw" role="presentation" @click.self="summaryOpen = false">
-        <div ref="summaryCardRef" class="simw__card simw__card--summary" role="dialog" aria-modal="true" aria-label="Resumo pro cliente" tabindex="-1">
+        <div ref="summaryCardRef" class="simw__card simw__card--summary" role="dialog" aria-modal="true" aria-label="Resumo da simulação" tabindex="-1">
           <div class="simw__head">
-            <b class="simw__title">Resumo pro cliente</b>
+            <b class="simw__title">Resumo da simulação</b>
             <button type="button" class="simw__close" aria-label="Fechar" @click="summaryOpen = false">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           </div>
+          <p v-if="erroCopia" role="alert">Não foi possível copiar. Selecione o texto e copie manualmente.</p>
 
           <div class="sims__block">
             <div class="sims__block-head">
@@ -858,7 +842,7 @@ const readingHtml = computed(() => {
 
     <!-- ——— modal do what-if: monta a carteira PROPOSTA (padrão da casa) ——— -->
     <Teleport to="body">
-      <div v-if="whatifOpen" class="simw" role="presentation" @click.self="whatifOpen = false">
+      <div v-if="whatifOpen" :style="modalVisivel" class="simw" role="presentation" @click.self="whatifOpen = false">
         <div ref="whatifCardRef" class="simw__card" role="dialog" aria-modal="true" aria-label="Testar uma realocação" tabindex="-1">
           <div class="simw__head">
             <b class="simw__title">Testar uma realocação</b>
@@ -867,10 +851,11 @@ const readingHtml = computed(() => {
             </button>
           </div>
           <p class="simw__sub">O mesmo cenário roda nas duas carteiras.</p>
-          <SimPortfolioBuilder v-model="whatifDraft" />
+          <div :inert="comparing"><SimPortfolioBuilder v-model="whatifDraft" /></div>
+          <p v-if="compareError" class="sim__run-error" role="alert">{{ compareError }}</p>
           <div class="simw__foot">
             <button type="button" class="sim__back sim__back--modal" @click="whatifOpen = false">Cancelar</button>
-            <NuBotaoSeta tamanho="m" :disabled="!whatifDraft.some((p) => p.value > 0)" @click="applyWhatif">Comparar</NuBotaoSeta>
+            <NuBotaoSeta tamanho="m" :loading="comparing" :disabled="!whatifDraft.length || whatifDraft.some(p => p.value <= 0)" @click="applyWhatif">{{ compareError ? 'Tentar de novo' : 'Comparar' }}</NuBotaoSeta>
           </div>
         </div>
       </div>
@@ -889,7 +874,7 @@ const readingHtml = computed(() => {
 .sim__wiz {
   position: relative; overflow: hidden;
   background: var(--nu-page);
-  padding: clamp(48px, 6.5vw, 84px) max(clamp(22px, 5.5vw, 80px), calc((100% - 1240px) / 2)) clamp(48px, 6vw, 76px);
+  padding: clamp(30px, 4vw, 56px) max(clamp(22px, 5.5vw, 80px), calc((100% - 1240px) / 2)) clamp(48px, 6vw, 76px);
   transition: background-color var(--nu-dur-entrada) var(--nu-ease-cor);
   animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) backwards;
 }
@@ -911,7 +896,7 @@ const readingHtml = computed(() => {
    centro dos dial-cards (~470px do topo da seção — px porque a altura da seção
    varia com o conteúdo abaixo). O fundo é a sálvia da marca: os dial-cards
    carvão saltam e a progressão fica creme → sálvia → carvão do filme. */
-.sim__wiz--shock { background: var(--nu-sage); }
+.sim__wiz--shock { background: var(--nu-hn-papel); }
 .sim__wiz--shock .sim__wiz-orb {
   left: 85%;
   top: 470px;
@@ -957,16 +942,19 @@ const readingHtml = computed(() => {
 /* slide direcional SOBREPOSTO: o que sai fica absolute (sem colapsar a
    altura) e desliza por cima; o que entra já ocupa o fluxo com um delay
    mínimo — sem frame vazio, sem pulo de layout */
-.wstep-enter-active, .wstepb-enter-active { transition: opacity var(--nu-dur-lenta) var(--nu-ease-saida) 0.08s, transform var(--nu-dur-lenta) var(--nu-ease-troca) 0.08s; }
+.wstep-enter-active, .wstepb-enter-active { transition: opacity 190ms var(--nu-ease-saida) 110ms, transform 260ms var(--nu-ease-troca) 70ms; }
 .wstep-leave-active, .wstepb-leave-active {
   position: absolute; top: 0; left: 0; width: 100%;
-  transition: opacity var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--nu-ease-saida);
+  transition: opacity 110ms ease-in, transform 140ms var(--nu-ease-saida);
   pointer-events: none;
 }
 .wstep-enter-from { opacity: 0; transform: translateX(56px); }
 .wstep-leave-to { opacity: 0; transform: translateX(-44px); }
 .wstepb-enter-from { opacity: 0; transform: translateX(-56px); }
 .wstepb-leave-to { opacity: 0; transform: translateX(44px); }
+@media (prefers-reduced-motion: reduce) {
+  .wstep-enter-active, .wstep-leave-active, .wstepb-enter-active, .wstepb-leave-active { transition: none; }
+}
 .sim__wiz--film .sim__wiz-body { padding-bottom: 6vh; }
 .sim__wiz-nav { margin-top: 28px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 /* a segunda ação: pílula branca de contorno carvão, da altura do botão da seta */
@@ -995,8 +983,8 @@ const readingHtml = computed(() => {
 .sim__wiz--shock .sim__dot { background: var(--nu-sage-line); }
 .sim__wiz--shock .sim__dot--on { background: var(--nu-ink); }
 .sim__title {
-  margin: 18px 0 26px; color: var(--nu-ink);
-  font-size: var(--nu-fs-h2); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02;
+  margin: 18px 0 20px; color: var(--nu-hn-tinta); outline: none;
+  font: 300 clamp(40px,5.1vw,72px)/1 var(--nu-hn-serifa); letter-spacing: -.04em; text-wrap: balance;
 }
 .sim__honest { margin: 16px 0 0; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); line-height: 1.45; position: relative; z-index: 1; }
 .sim__wiz--shock .sim__honest { color: var(--nu-gray-3); }
@@ -1027,7 +1015,7 @@ const readingHtml = computed(() => {
   padding: 6px 12px; border-radius: var(--nu-r-tag);
   background: var(--nu-warning-bg); color: var(--nu-amber-soft);
 }
-.sim__flag--mock { background: color-mix(in srgb, var(--nu-red-soft) 22%, transparent); color: var(--nu-red-soft); }
+.sim__corr-off button { color: var(--nu-blue-text); background: none; border: none; min-height: 44px; font: inherit; cursor: pointer; }
 
 .sim__range { margin: 14px 0 0; color: var(--nu-on-dark); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); max-width: 560px; }
 .sim__range b { font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
@@ -1179,5 +1167,22 @@ const readingHtml = computed(() => {
   .sim__chart { height: 300px; }
   .sim__blue-painel { border-radius: var(--nu-r-card-lg); }
   .sim__wiz-nav > * { flex: 1 1 auto; }
+}
+.sim__intro { max-width: 50ch; text-wrap: pretty; margin: 0 0 24px; font: 400 18px/1.45 var(--nu-font); }
+.sim__selection { margin: -6px 0 22px; font: 500 16px/1.5 var(--nu-font); font-variant-numeric: tabular-nums; }
+.sim__failure { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; justify-content: space-between; max-width: 880px; padding: 16px 20px; margin: 0 0 26px; border-radius: 14px; background: var(--nu-amber-bg, #f7ebd3); color: var(--nu-hn-tinta); }
+.sim__failure span { flex: 1 1 300px; font: 500 16px/1.45 var(--nu-font); text-wrap: pretty; }
+.sim__step--film p { color: var(--nu-white); text-align: center; }
+.sim__wiz:not(.sim__wiz--film) { min-height: min(530px,66dvh); padding-bottom: 32px; }
+.sim__wiz--shock .sim__dot--on { background: var(--nu-blue); }
+@media (max-width: 760px) {
+  .sim__wiz:not(.sim__wiz--film) { padding: 28px 18px 32px; }
+  .sim__wiz--shock .sim__wiz-orb { display: none; }
+  .sim__intro { font-size: 16px; }
+  .sim__wiz-nav { margin-top: 18px; }
+  .sim__back { padding-inline: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sim__wiz, .sim__step, .sim__wiz-orb, .sim__wiz-letter { transition: none; animation: none; opacity: 1; }
 }
 </style>

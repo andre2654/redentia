@@ -93,20 +93,27 @@ test('a esteira só usa token: sem cor em hex, sem peso em número, sem curva ne
   assert.doesNotMatch(css, /cubic-bezier|\b\d+(\.\d+)?m?s\s+(ease|linear)/, 'curva ou tempo à mão')
 })
 
-test('o rodapé fecha com a fila de cima, o wordmark na largura da tela e a fila de baixo', () => {
+test('o mapa substitui o fecho gigante e mantém o acesso aos links em telas pequenas', () => {
   const m = molde(rodape)
-  // fora da coluna: a esteira é irmã do .nfa__in, e o wordmark vai no slot dela
-  assert.match(m, /<\/div>\n\n    <!-- o fecho da marca[^\n]*-->\n    <NuRodapeEsteira class="nfa__esteira">\n      <svg v-revelar="\{ y: 24 \}" class="nfa__gigante" viewBox="-2 -40 681 142" role="img" aria-label="aportou">/)
-  const css = estilo(rodape)
-  assert.match(css, /\.nfa__gigante \{\n  display: block; width: 100%; overflow: visible;/)
-  // as letras em degradê, o corte no cobalto
-  assert.match(m, /<linearGradient :id="idDoDegrade" gradientUnits="userSpaceOnUse"/)
-  assert.match(css, /\.nfa__gigante-corte \{ fill: var\(--nu-blue\); \}/)
-  // a bandeira do "t" sobe com a rolagem, só onde o navegador sabe e sem movimento reduzido
-  assert.match(css, /@supports \(animation-timeline: view\(\)\) \{\n  @media \(prefers-reduced-motion: no-preference\) \{\n    \.nfa__gigante-corte \{ animation: nfa-hasteia linear both; animation-timeline: --nfa-marca; animation-range: entry 10% entry 100%; \}/)
-  assert.match(css, /view-timeline: --nfa-marca block;/)
-  // o recorte do rodapé é clip: com hidden ele viraria a caixa de rolagem do wordmark e a bandeira não subiria
-  assert.match(css, /\.nfa \{[^}]*overflow: hidden; overflow: clip; \}/)
-  // as colunas de links seguem como estavam (são decisão de SEO)
-  assert.match(m, /<NuxtLink v-for="l in col\.links" :key="l\.label" :to="l\.to" class="nfa__link">\{\{ l\.label \}\}<\/NuxtLink>/)
+  assert.doesNotMatch(m, /NuRodapeEsteira|nfa__gigante/)
+  assert.match(m, /<MarcaAportou/)
+  assert.match(m, /v-for="l in col.links".*:to="l.to"/)
+  assert.match(m, /v-for="l in politicas".*:to="l.to"/)
+  assert.match(m, /:aria-expanded="aberto === col.title"/)
+  assert.match(m, /:aria-controls=/)
+  assert.match(m, /@click="reabrir">Preferências de cookies/)
+  assert.match(m, /id="ancora-cookies"/)
+  assert.match(m, /EMPRESA.cnpj/)
+  const colunas = ler('app/components/nu/NuFooter.vue')
+  const variacao = /isAuthenticated\.value \? (\[.*?\]) : (\[.*?\])/
+  const [, logada, publica] = colunas.match(variacao) ?? []
+  assert.ok(logada && publica)
+  assert.match(logada, /label: 'Início', to: '\/'/)
+  assert.match(logada, /label: 'Carteira', to: '\/carteira'/)
+  for (const ramo of [publica, logada]) {
+    const mapa = colunas.replace(variacao, ramo)
+    const destinos = [...mapa.matchAll(/to: '([^']+)'/g)].map(x => x[1])
+    assert.equal(destinos.length, ramo === publica ? 25 : 26)
+    assert.equal(new Set(destinos).size, destinos.length)
+  }
 })

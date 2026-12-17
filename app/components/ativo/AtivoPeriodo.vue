@@ -8,7 +8,7 @@ import type { AcaoRange } from '~/types/acao'
 
 // `opcoes` deixa só os períodos que a série cobre (a curva da /carteira começa
 // quando a pessoa conectou; 05/11/2026); sem ela, os quatro
-const props = withDefaults(defineProps<{ modelValue: AcaoRange; disabled?: boolean; tom?: 'claro' | 'escuro'; opcoes?: AcaoRange[] | null }>(), { disabled: false, tom: 'claro', opcoes: null })
+const props = withDefaults(defineProps<{ modelValue: AcaoRange; porExtenso?: boolean; disabled?: boolean; tom?: 'claro' | 'escuro'; opcoes?: AcaoRange[] | null }>(), { disabled: false, tom: 'claro', opcoes: null })
 const emit = defineEmits<{ 'update:modelValue': [AcaoRange] }>()
 const TODAS: { v: AcaoRange; r: string; nome: string }[] = [
   { v: '1mo', r: '1M', nome: '1 mês' },
@@ -26,7 +26,7 @@ const ABAS = computed(() => (props.opcoes ? TODAS.filter((a) => props.opcoes!.in
     <button
       v-for="a in ABAS" :key="a.v" type="button" role="radio" class="ape__b" :class="{ 'ape__b--on': modelValue === a.v }"
       :aria-checked="modelValue === a.v" :aria-label="a.nome" :disabled="disabled" @click="emit('update:modelValue', a.v)"
-    >{{ a.r }}</button>
+    >{{ porExtenso ? a.nome : a.r }}</button>
   </div>
 </template>
 

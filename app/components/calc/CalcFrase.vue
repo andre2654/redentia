@@ -14,4 +14,5 @@
 @media (max-width: 640px) {
   .cfr { line-height: 1.7; }
 }
+.cfr { font-size: clamp(21px, 2.35vw, 32px); line-height: 1.65; }
 </style>

@@ -87,8 +87,7 @@ test('na semente servida, as famílias podadas não voltam e as exceções ficam
   assert.equal(locs.filter((p) => p.startsWith('/setores/')).length, 0)
   const tickers = locs.filter((p) => /^\/quanto-rende\/[A-Z]/.test(p)).sort()
   assert.deepEqual(tickers, ['/quanto-rende/GARE11', '/quanto-rende/GRND3'])
-  // A semente versionada é de 03/11 e ainda não tem o hub /setores.
-  for (const p of ['/glossario', '/quanto-rende/1-mil']) assert.ok(locs.includes(p), p)
+  for (const p of ['/glossario', '/setores', '/quanto-rende/1-mil']) assert.ok(locs.includes(p), p)
   assert.ok(locs.some((p) => p.startsWith('/quanto-rende/tesouro/')))
   assert.ok(locs.some((p) => p.startsWith('/setor/')))
   const indice = entradasDosArquivos(ORIGEM, servidos).map((e) => e.loc)

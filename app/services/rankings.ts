@@ -85,7 +85,7 @@ export async function fetchTesouroRanking(): Promise<TesouroRankingRow[]> {
         slug: t.slug,
         name: t.name,
         indexer: t.indexer,
-        rate: t.rate,
+        rate: tesouroRateFmt(t),
         rateNumeric: t.rate_numeric,
         maturity: t.maturity_date,
         priceBuy: t.price_buy,

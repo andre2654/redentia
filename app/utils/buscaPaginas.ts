@@ -48,9 +48,12 @@ const CALCULADORAS: Omit<PaginaDaBusca, 'id' | 'grupo'>[] = [
   { titulo: 'Quanto investir', sub: 'O aporte mensal para chegar a uma meta', href: '/calculadora/quanto-investir', icone: 'juros', kw: 'meta aporte milhao' },
   { titulo: 'Planejamento patrimonial', sub: 'Quanto tempo e quanto investir até a meta', href: '/calculadora/planejamento', icone: 'juros', kw: 'meta patrimonio' },
   { titulo: 'Imposto de renda', sub: 'O imposto sobre ações e FIIs', href: '/calculadora/imposto-renda', icone: 'imposto', kw: 'ir darf' },
+  { titulo: 'Simulador de renda fixa', sub: 'CDB, LCI, Tesouro Selic e poupança lado a lado', href: '/calculadora/renda-fixa', icone: 'juros', kw: 'renda fixa simulador comparador comparar cdb lci lca tesouro selic poupanca rendimento investimentos qual rende mais' },
   { titulo: 'CDB, LCI e LCA', sub: 'Quanto rende a renda fixa do banco, líquido', href: '/calculadora/cdb', icone: 'juros', kw: 'renda fixa cdi rendimento poupanca isento' },
   { titulo: 'CDI', sub: 'Quanto rende um % do CDI com aporte mensal', href: '/calculadora/cdi', icone: 'juros', kw: 'cdi rendimento aporte mensal renda fixa 100% do cdi selic' },
   { titulo: 'Selic', sub: 'Quanto rende o Tesouro Selic com aporte mensal', href: '/calculadora/selic', icone: 'juros', kw: 'selic tesouro selic rendimento aporte mensal custodia poupanca' },
+  { titulo: 'Poupança', sub: 'Quanto rende a poupança com depósito mensal', href: '/calculadora/poupanca', icone: 'juros', kw: 'poupanca rendimento da poupanca simulador caderneta deposito mensal tr aniversario' },
+  { titulo: 'IPCA', sub: 'Corrigir um valor pela inflação', href: '/calculadora/ipca', icone: 'juros', kw: 'ipca inflacao correcao monetaria corrigir valor poder de compra indice' },
   { titulo: 'IR de dividendos e JCP', sub: 'O imposto sobre proventos', href: '/calculadora/ir-dividendos-jcp', icone: 'imposto', kw: 'imposto juros sobre capital proprio' },
 ]
 
@@ -85,7 +88,8 @@ export function indiceDePaginas(): PaginaDaBusca[] {
     vistos.add(href)
     saida.push({ ...p, href, id: `pagina:${href}`, grupo })
   }
-  for (const c of CALCULADORAS) por('calculadora', c)
+  for (const c of CALCULADORAS) por('calculadora', { ...c, kw: 'calculadora ' + (c.kw ?? '') })
+  por('pagina', { titulo: 'Calculadoras', sub: 'Todas as calculadoras de investimentos', href: '/calculadoras', icone: 'calc' })
   for (const g of NAV_DO_TOPO) {
     for (const c of g.children ?? []) {
       if (c.to.startsWith('/calculadora')) continue
@@ -132,10 +136,11 @@ export function forcaDoCasamento(q: string, p: Pick<PaginaDaBusca, 'titulo' | 'k
 
 /** As páginas que casam com o texto, as do título antes, na ordem do índice. */
 export function paginasQueCasam(q: string, indice: readonly PaginaDaBusca[], logado = false): PaginaDaBusca[] {
+  const consulta = q.trim().replace(/^calculadora\s+de\s+/i, 'calculadora ')
   const casadas: { p: PaginaDaBusca; f: number; i: number }[] = []
   indice.forEach((p, i) => {
     if (p.soLogado && !logado) return
-    const f = forcaDoCasamento(q, p)
+    const f = forcaDoCasamento(consulta, p)
     if (f >= 0) casadas.push({ p, f, i })
   })
   return casadas.sort((a, b) => a.f - b.f || a.i - b.i).map((x) => x.p)

@@ -4,10 +4,10 @@ const copy: RankingCopy = {
   answerFirst: '',
   educationalSections: [
     {
-      h2: 'O que é Receita Líquida?',
+      h2: 'O que entra na receita?',
       paragraphs: [
-        'Receita líquida (ou receita operacional líquida) é o total que a empresa faturou no período, descontados impostos sobre vendas (ICMS, PIS, Cofins) e devoluções. É a primeira linha do DRE (Demonstração de Resultados) e o ponto de partida pra calcular qualquer margem ou indicador operacional.',
-        'No ranking usamos receita TTM (trailing twelve months), ou seja, dos últimos 12 meses fechados. Isso evita distorção de sazonalidade (varejo concentrado no quarto trimestre, agronegócio na safra) e dá uma visão atualizada do tamanho operacional da empresa.',
+        'A lista compara o valor das vendas em 12 meses. Custos e despesas entram no cálculo do lucro.',
+        'Por exemplo, duas empresas podem ter vendido R$ 100 milhões cada uma e terminar o período com lucros diferentes.',
       ],
     },
     {

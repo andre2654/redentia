@@ -226,279 +226,261 @@ usePageSeo({
          desde 23/09 (o bloco CANIBALIZAÇÃO acima conta por quê), por isso este
          h1 segue com o nome da calculadora, sem virar pergunta como os outros.
          "Calculadora de dividendos" é o termo da /calculadora/acoes. -->
-    <CalcTopo desc="Escolha a conta e mude os números na frase. Em reais ou em percentual, de qualquer ação ou FII." :trilha="trilha">
-      Calculadora de dividend yield de ações e FIIs
-    </CalcTopo>
-
     <!-- ============ Calculadora na frase ============ -->
     <CalcDividendYieldSection section-id="dy" />
 
-    <!-- eyebrow antigo + chips + atualizado (saíram do hero, texto preservado) -->
-    <CalcMetaStrip
-      label="Calculadora · Dividend Yield"
-      :chips="['100% gratuito', 'Renda mensal em reais', 'Ações e FIIs', 'DY on cost + projeção']"
-      :updated="lastUpdatedText"
-    />
+    <CalcGuia titulo="Guia de dividend yield" :temas="['Cenários', 'Simulação', 'Entender o DY', 'IR e FIIs', 'Ferramentas', 'Como usar']" :atualizado="lastUpdatedText">
+      <template #tema0>
+        <CalcBand v-revelar tone="cream" title="Cenários populares de dividend yield">
+          <template #dek>
+            <p>Veja na hora o DY dos ativos mais buscados e os cenários on cost mais comuns. Basta clicar e a calculadora carrega já preenchida.</p>
+          </template>
+          <div class="dy__scenarios">
+            <NuxtLink v-for="s in popularScenarios" :key="s.label" :to="s.to" class="dy__scenario">
+              <span class="dy__scenario-label">{{ s.label }}</span>
+              <span class="dy__scenario-sub">{{ s.sub }}</span>
+            </NuxtLink>
+          </div>
+        </CalcBand>
 
-    <!-- a seção de CTA logo depois da conta e das tags (dono, 21/10/2026) -->
-    <CalcFaixaCta
-      compacta
-      titulo="Veja como essa conta se adapta à sua vida."
-      texto="Com a conta grátis da Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade."
-      :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=dividend-yield' }"
-      :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
-    />
+        <!-- ============ Quanto investir para receber R$ X por mês (08/12/2026):
+             a conta inversa à vista, depois da conta e dos cenários e antes das
+             sanfonas de texto longo. O porquê está no bloco metaRenda do script. ============ -->
+        <CalcBand id="quanto-investir-renda" v-revelar tone="white" title="Quanto investir para receber R$ 1.000 por mês de dividendos">
+          <template #dek>
+            <p>Divida a renda que você quer por ano pelo dividend yield (DY) que espera. Para receber R$ 1.000 por mês com DY de 8% ao ano, você precisa de R$ 12.000 ÷ 0,08 = <strong>R$ 150.000</strong> investidos. Quanto menor o DY, maior o patrimônio para a mesma renda.</p>
+          </template>
+          <div class="dy__band-body">
+            <div class="dy__prose">
+              <p><strong>Patrimônio = (Renda mensal × 12) ÷ DY anual</strong>, com o DY em decimal (8% = 0,08). A tabela faz a conta para quatro rendas e quatro DYs.</p>
+            </div>
+            <div class="dy__meta-tabela">
+              <CalcTableCard alinhar-numeros
+                :columns="['Renda por mês', 'DY de 6%', 'DY de 8%', 'DY de 10%', 'DY de 12%']"
+                :rows="metaRendaRows"
+                note="Patrimônio necessário, em reais, antes de imposto. Conta: renda mensal × 12 ÷ DY."
+              />
+            </div>
+            <div class="dy__prose dy__prose--mt">
+              <p>O que a conta não diz:</p>
+              <ul class="dy__list">
+                <li><strong>DY passado não garante o futuro.</strong> Ele mostra o que um ativo pagou nos últimos 12 meses; os próximos 12 podem pagar mais, menos ou nada.</li>
+                <li><strong>Dividendo oscila e pode ser cortado.</strong> A empresa decide quanto distribui conforme o lucro de cada ano, e um corte reduz a renda sem aviso.</li>
+                <li><strong>A conta é bruta.</strong> O JCP chega com 17,5% de IR retido na fonte: se a renda viesse toda em JCP, R$ 1.000 líquidos por mês a 8% pediriam R$ 181.818, e não R$ 150.000. Dividendo de ações tem 10% retido sobre o total do mês quando a mesma empresa paga mais de R$ 50 mil por mês à mesma pessoa.</li>
+                <li><strong>A média mensal não é o depósito do mês.</strong> A conta divide a renda do ano por 12; ações costumam pagar algumas vezes por ano.</li>
+              </ul>
+              <p>No modo <strong>Quanto preciso</strong> da calculadora, você põe a renda, o DY, quanto já tem investido e quanto guarda por mês, e a conta mostra o patrimônio que falta e em quanto tempo você chega lá, com os dividendos reinvestidos.</p>
+              <p>Para a conta de viver de renda com a inflação, o INSS e a idade de parar, use a <NuxtLink to="/calculadora/aposentadoria">calculadora de viver de renda e aposentadoria</NuxtLink>.</p>
+            </div>
+            <div class="dy__meta-acao">
+              <NuBotaoSeta :to="metaRendaLink" variante="contorno" tamanho="m">Fazer a conta com os seus números</NuBotaoSeta>
+            </div>
+          </div>
+        </CalcBand>
 
-    <!-- ============ Cenários populares (deep-links, texto verbatim) ============ -->
-    <CalcBand v-revelar tone="cream" title="Cenários populares de dividend yield">
-      <template #dek>
-        <p>Veja na hora o DY dos ativos mais buscados e os cenários on cost mais comuns. Basta clicar e a calculadora carrega já preenchida.</p>
+        <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
       </template>
-      <div class="dy__scenarios">
-        <NuxtLink v-for="s in popularScenarios" :key="s.label" :to="s.to" class="dy__scenario">
-          <span class="dy__scenario-label">{{ s.label }}</span>
-          <span class="dy__scenario-sub">{{ s.sub }}</span>
-        </NuxtLink>
-      </div>
-    </CalcBand>
+      <template #tema1>
+        <CalcSplit v-revelar tone="white">
+          <template #title>Simulador de dividend yield grátis e online</template>
+          <div class="dy__prose">
+            <!-- 1º parágrafo = lead de SEO que saiu do hero compacto (verbatim) -->
+            <p>Dividend Yield (DY) é o percentual de dividendos pagos em relação ao preço da ação: <strong>DY = (Dividendos Anuais ÷ Preço) × 100</strong>. Exemplo: ITUB4 a R$ 28,00 com R$ 1,80 anual tem DY de 6,4%. O número mostra quanto foi pago sobre o preço de hoje, não se o pagamento vai se repetir. Esta calculadora mostra DY atual, projetado e on cost (no seu preço de compra).</p>
+            <p>Use a calculadora acima para simular o DY de qualquer ação ou FII da B3 em segundos. Serve para ver, lado a lado, quanto cada ativo pagou em relação ao preço.</p>
+          </div>
+        </CalcSplit>
 
-    <!-- ============ Quanto investir para receber R$ X por mês (08/12/2026):
-         a conta inversa à vista, depois da conta e dos cenários e antes das
-         sanfonas de texto longo. O porquê está no bloco metaRenda do script. ============ -->
-    <CalcBand id="quanto-investir-renda" v-revelar tone="white" title="Quanto investir para receber R$ 1.000 por mês de dividendos">
-      <template #dek>
-        <p>Divida a renda que você quer por ano pelo dividend yield (DY) que espera. Para receber R$ 1.000 por mês com DY de 8% ao ano, você precisa de R$ 12.000 ÷ 0,08 = <strong>R$ 150.000</strong> investidos. Quanto menor o DY, maior o patrimônio para a mesma renda.</p>
+        <!-- ============ Modos de renda: a conta em reais (SEO do cluster
+             "calculadora de dividendos mensais" / "quanto preciso pra viver de
+             dividendos") ============ -->
+        <CalcSplit v-revelar tone="cream">
+          <template #title>Quanto você recebe de dividendos por mês</template>
+          <template #dek>
+            <p>O dividend yield responde em percentual, mas a pergunta de quem investe pra renda é em reais: quanto cai na conta todo mês. Os modos <strong>Renda mensal</strong> e <strong>Quanto preciso</strong> da calculadora fazem as duas pontas dessa conta.</p>
+          </template>
+          <div class="dy__formula-block">
+            <CalcFormulaCard
+              tone="white"
+              :terms="[
+                { sym: 'Patrimônio', desc: 'total investido em ações e FIIs pagadores' },
+                { sym: 'DY médio', desc: 'dividend yield ponderado da carteira, ao ano' },
+              ]"
+            >Renda mensal = (Patrimônio × DY) ÷ 12</CalcFormulaCard>
+            <div class="dy__formula-example">
+              <p><strong>Exemplo ilustrativo:</strong> R$ 100.000 numa carteira com DY médio de 8% ao ano</p>
+              <p class="dy__formula-accent">Renda = (100.000 × 0,08) ÷ 12 = R$ 666,67 por mês</p>
+            </div>
+          </div>
+          <div class="dy__prose dy__prose--mt">
+            <p>A conta inversa é a que responde "quanto preciso pra viver de dividendos": divida a renda anual que você quer pelo DY médio esperado. Pra R$ 5.000 por mês (R$ 60.000 por ano) a 8% de DY, o patrimônio necessário é de R$ 750.000. A 6%, sobe pra R$ 1 milhão. A 10%, cai pra R$ 600.000. O yield que você assume muda a meta em centenas de milhares de reais, e é por isso que ele é um slider e não um número fixo.</p>
+          </div>
+        </CalcSplit>
+
+        <CalcSplit v-revelar tone="white" title-tag="h3" size="sm">
+          <template #title>Dividendos reinvestidos: como a projeção é feita</template>
+          <div class="dy__prose">
+            <p>Quando você reinveste os dividendos, cada pagamento compra mais cotas, que passam a pagar dividendos também. A projeção da calculadora aplica a taxa mensal equivalente ao DY anual, <strong>(1 + DY)<sup>1/12</sup> − 1</strong>, sobre o patrimônio acumulado mais os aportes do período.</p>
+            <p>Uma escolha deliberada: a projeção considera <strong>apenas o reinvestimento dos dividendos</strong>. A valorização da cota não entra na conta. Projetar valorização transformaria a simulação em promessa de rendimento, e o preço de uma ação não é previsível. O número deixa o preço de fora de propósito: no mundo real, a cota pode subir ou cair, e o dividendo pode ser cortado, e a conta não antecipa nenhum dos dois.</p>
+            <p>Duas coisas que a calculadora não desconta e você deve considerar: JCP tem 17,5% de imposto retido na fonte desde 2026 (dividendos de ações são isentos pra pessoa física até R$ 50 mil por mês da mesma empresa, e rendimentos de FII seguem isentos nas condições da lei), e o DY médio de uma carteira real oscila ano a ano conforme o payout das empresas.</p>
+          </div>
+        </CalcSplit>
       </template>
-      <div class="dy__band-body">
-        <div class="dy__prose">
-          <p><strong>Patrimônio = (Renda mensal × 12) ÷ DY anual</strong>, com o DY em decimal (8% = 0,08). A tabela faz a conta para quatro rendas e quatro DYs.</p>
-        </div>
-        <div class="dy__meta-tabela">
-          <CalcTableCard alinhar-numeros
-            :columns="['Renda por mês', 'DY de 6%', 'DY de 8%', 'DY de 10%', 'DY de 12%']"
-            :rows="metaRendaRows"
-            note="Patrimônio necessário, em reais, antes de imposto. Conta: renda mensal × 12 ÷ DY."
-          />
-        </div>
-        <div class="dy__prose dy__prose--mt">
-          <p>O que a conta não diz:</p>
-          <ul class="dy__list">
-            <li><strong>DY passado não garante o futuro.</strong> Ele mostra o que um ativo pagou nos últimos 12 meses; os próximos 12 podem pagar mais, menos ou nada.</li>
-            <li><strong>Dividendo oscila e pode ser cortado.</strong> A empresa decide quanto distribui conforme o lucro de cada ano, e um corte reduz a renda sem aviso.</li>
-            <li><strong>A conta é bruta.</strong> O JCP chega com 17,5% de IR retido na fonte: se a renda viesse toda em JCP, R$ 1.000 líquidos por mês a 8% pediriam R$ 181.818, e não R$ 150.000. Dividendo de ações tem 10% retido sobre o total do mês quando a mesma empresa paga mais de R$ 50 mil por mês à mesma pessoa.</li>
-            <li><strong>A média mensal não é o depósito do mês.</strong> A conta divide a renda do ano por 12; ações costumam pagar algumas vezes por ano.</li>
-          </ul>
-          <p>No modo <strong>Quanto preciso</strong> da calculadora, você põe a renda, o DY, quanto já tem investido e quanto guarda por mês, e a conta mostra o patrimônio que falta e em quanto tempo você chega lá, com os dividendos reinvestidos.</p>
-          <p>Para a conta de viver de renda com a inflação, o INSS e a idade de parar, use a <NuxtLink to="/calculadora/aposentadoria">calculadora de viver de renda e aposentadoria</NuxtLink>.</p>
-        </div>
-        <div class="dy__meta-acao">
-          <NuBotaoSeta :to="metaRendaLink" variante="contorno" tamanho="m">Fazer a conta com os seus números</NuBotaoSeta>
-        </div>
-      </div>
-    </CalcBand>
+      <template #tema2>
+        <CalcSplit v-revelar tone="cream">
+          <template #title>O que é Dividend Yield?</template>
+          <div class="dy__prose">
+            <p>Dividend Yield (DY) é um indicador que mostra quanto uma empresa paga em dividendos em relação ao preço da ação. É expresso em porcentagem anual e é fundamental para quem investe buscando renda passiva.</p>
+          </div>
+          <div class="dy__formula-block">
+            <CalcFormulaCard tone="white">Dividend Yield = (Dividendos Anuais ÷ Preço da Ação) × 100</CalcFormulaCard>
+            <div class="dy__formula-example">
+              <p><strong>Exemplo:</strong> Ação custa R$ 25 e paga R$ 1,50/ano em dividendos</p>
+              <p class="dy__formula-accent">DY = (1,50 ÷ 25) × 100 = 6% ao ano</p>
+            </div>
+          </div>
+        </CalcSplit>
 
-    <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
-    <CalcSplit v-revelar tone="white">
-      <template #title>Simulador de dividend yield grátis e online</template>
-      <div class="dy__prose">
-        <!-- 1º parágrafo = lead de SEO que saiu do hero compacto (verbatim) -->
-        <p>Dividend Yield (DY) é o percentual de dividendos pagos em relação ao preço da ação: <strong>DY = (Dividendos Anuais ÷ Preço) × 100</strong>. Exemplo: ITUB4 a R$ 28,00 com R$ 1,80 anual tem DY de 6,4%. O número mostra quanto foi pago sobre o preço de hoje, não se o pagamento vai se repetir. Esta calculadora mostra DY atual, projetado e on cost (no seu preço de compra).</p>
-        <p>Use a calculadora acima para simular o DY de qualquer ação ou FII da B3 em segundos. Serve para ver, lado a lado, quanto cada ativo pagou em relação ao preço.</p>
-      </div>
-    </CalcSplit>
+        <CalcSplit v-revelar tone="white" title-tag="h3" size="sm">
+          <template #title>DY On Cost, O Verdadeiro Retorno</template>
+          <div class="dy__prose">
+            <p>DY on cost é o dividend yield calculado sobre o seu preço de compra, não o preço atual. Se você comprou uma ação por R$ 20 e ela vale R$ 30 hoje, mas continua pagando R$ 1,50 de dividendo, seu DY on cost é 7,5% (1,50÷20), não 5% (1,50÷30).</p>
+            <p>O preço de compra fica fixo, então o DY on cost sobe quando o dividendo sobe e cai quando o dividendo cai. Ele não mede o retorno total, porque deixa de fora a variação do preço, e um DY on cost alto não diz nada sobre o que o ativo vai pagar daqui para frente.</p>
+          </div>
+        </CalcSplit>
 
-    <!-- ============ Modos de renda: a conta em reais (SEO do cluster
-         "calculadora de dividendos mensais" / "quanto preciso pra viver de
-         dividendos") ============ -->
-    <CalcSplit v-revelar tone="cream">
-      <template #title>Quanto você recebe de dividendos por mês</template>
-      <template #dek>
-        <p>O dividend yield responde em percentual, mas a pergunta de quem investe pra renda é em reais: quanto cai na conta todo mês. Os modos <strong>Renda mensal</strong> e <strong>Quanto preciso</strong> da calculadora fazem as duas pontas dessa conta.</p>
+        <CalcBand v-revelar tone="cream" title="Média de DY por Tipo de Ativo">
+          <div class="dy__band-body">
+            <CalcTableCard alinhar-numeros
+              :columns="['Tipo de Ativo', 'DY Típico', 'Observações']"
+              :rows="dyTableRows"
+              :accent-col="1"
+            />
+          </div>
+        </CalcBand>
       </template>
-      <div class="dy__formula-block">
-        <CalcFormulaCard
-          tone="white"
-          :terms="[
-            { sym: 'Patrimônio', desc: 'total investido em ações e FIIs pagadores' },
-            { sym: 'DY médio', desc: 'dividend yield ponderado da carteira, ao ano' },
-          ]"
-        >Renda mensal = (Patrimônio × DY) ÷ 12</CalcFormulaCard>
-        <div class="dy__formula-example">
-          <p><strong>Exemplo ilustrativo:</strong> R$ 100.000 numa carteira com DY médio de 8% ao ano</p>
-          <p class="dy__formula-accent">Renda = (100.000 × 0,08) ÷ 12 = R$ 666,67 por mês</p>
-        </div>
-      </div>
-      <div class="dy__prose dy__prose--mt">
-        <p>A conta inversa é a que responde "quanto preciso pra viver de dividendos": divida a renda anual que você quer pelo DY médio esperado. Pra R$ 5.000 por mês (R$ 60.000 por ano) a 8% de DY, o patrimônio necessário é de R$ 750.000. A 6%, sobe pra R$ 1 milhão. A 10%, cai pra R$ 600.000. O yield que você assume muda a meta em centenas de milhares de reais, e é por isso que ele é um slider e não um número fixo.</p>
-      </div>
-    </CalcSplit>
+      <template #tema3>
+        <CalcSplit v-revelar tone="white">
+          <template #title>Tributação de Dividendos no Brasil (Lei e Mudanças 2026)</template>
+          <template #dek>
+            <p>Até 2025, dividendos pagos por empresas a pessoa física eram isentos de Imposto de Renda, sem limite. Desde 1º de janeiro de 2026 vale a Lei 15.270/2025: a isenção continua até R$ 50.000 por mês pagos pela mesma empresa, e acima disso há retenção de 10% na fonte. O JCP passou de 15% para 17,5%. Veja como a regra ficou para ações, JCP e FIIs.</p>
+          </template>
+          <template #left>
+            <h3 class="dy__sub">Como funciona em 2026</h3>
+          </template>
+          <div class="dy__tile">
+            <ul class="dy__list">
+              <!-- conteúdo local confiável (strong) — eslint-disable-next-line vue/no-v-html -->
+              <li v-for="(item, i) in taxTodayItems" :key="i" v-html="item" />
+            </ul>
+          </div>
+        </CalcSplit>
 
-    <CalcSplit v-revelar tone="white" title-tag="h3" size="sm">
-      <template #title>Dividendos reinvestidos: como a projeção é feita</template>
-      <div class="dy__prose">
-        <p>Quando você reinveste os dividendos, cada pagamento compra mais cotas, que passam a pagar dividendos também. A projeção da calculadora aplica a taxa mensal equivalente ao DY anual, <strong>(1 + DY)<sup>1/12</sup> − 1</strong>, sobre o patrimônio acumulado mais os aportes do período.</p>
-        <p>Uma escolha deliberada: a projeção considera <strong>apenas o reinvestimento dos dividendos</strong>. A valorização da cota não entra na conta. Projetar valorização transformaria a simulação em promessa de rendimento, e o preço de uma ação não é previsível. O número deixa o preço de fora de propósito: no mundo real, a cota pode subir ou cair, e o dividendo pode ser cortado, e a conta não antecipa nenhum dos dois.</p>
-        <p>Duas coisas que a calculadora não desconta e você deve considerar: JCP tem 17,5% de imposto retido na fonte desde 2026 (dividendos de ações são isentos pra pessoa física até R$ 50 mil por mês da mesma empresa, e rendimentos de FII seguem isentos nas condições da lei), e o DY médio de uma carteira real oscila ano a ano conforme o payout das empresas.</p>
-      </div>
-    </CalcSplit>
+        <CalcSplit v-revelar tone="cream" title-tag="h3" size="sm">
+          <template #title>O que mudou em 2026 (Lei 15.270/2025)</template>
+          <template #dek>
+            <p>O Projeto de Lei 1.087/2025 virou a Lei 15.270/2025, em vigor desde 1º de janeiro de 2026. Dividendos pagos a pessoa física acima de R$ 50.000 por mês pela mesma empresa têm 10% retidos na fonte. Quem recebe de R$ 5.000 a R$ 10.000 por mês em dividendos fica longe do limite, que é contado empresa por empresa.</p>
+          </template>
+          <div class="dy__tile">
+            <h4 class="dy__h4 dy__h4--accent">O que a lei diz</h4>
+            <ul class="dy__list">
+              <li v-for="(item, i) in plChangesItems" :key="i">{{ item }}</li>
+            </ul>
+          </div>
+          <div class="dy__prose dy__prose--mt">
+            <p>Na prática: some o que cada empresa paga a você por mês e compare com R$ 50.000. Abaixo disso, nada muda no dividendo. O JCP tem 17,5% retidos em qualquer valor. A compensação do imposto retido e a tributação mínima são apuradas na declaração anual: quem está perto dos limites precisa de conta individual, com contador.</p>
+          </div>
+        </CalcSplit>
 
-    <CalcSplit v-revelar tone="cream">
-      <template #title>O que é Dividend Yield?</template>
-      <div class="dy__prose">
-        <p>Dividend Yield (DY) é um indicador que mostra quanto uma empresa paga em dividendos em relação ao preço da ação. É expresso em porcentagem anual e é fundamental para quem investe buscando renda passiva.</p>
-      </div>
-      <div class="dy__formula-block">
-        <CalcFormulaCard tone="white">Dividend Yield = (Dividendos Anuais ÷ Preço da Ação) × 100</CalcFormulaCard>
-        <div class="dy__formula-example">
-          <p><strong>Exemplo:</strong> Ação custa R$ 25 e paga R$ 1,50/ano em dividendos</p>
-          <p class="dy__formula-accent">DY = (1,50 ÷ 25) × 100 = 6% ao ano</p>
-        </div>
-      </div>
-    </CalcSplit>
+        <CalcSplit v-revelar tone="white" title-tag="h3" size="sm">
+          <template #title>FIIs com Dividendos Mensais</template>
+          <template #dek>
+            <p>FIIs (Fundos de Investimento Imobiliário) costumam pagar rendimentos todo mês, isentos de IR para a pessoa física nas condições da lei. Por lei, distribuem 95% ou mais do lucro do fundo, geralmente todo mês (até o dia 25). Existem dois grandes blocos com perfis distintos.</p>
+          </template>
+          <div class="dy__tile">
+            <ul class="dy__list">
+              <!-- conteúdo local confiável (strong) — eslint-disable-next-line vue/no-v-html -->
+              <li v-for="(item, i) in fiiItems" :key="i" v-html="item" />
+            </ul>
+            <p class="dy__card-p dy__card-p--mt">
+              Os dois tipos reagem a coisas diferentes. No tijolo, o rendimento depende de aluguel e vacância, e a cota acompanha o ciclo imobiliário. No papel, depende dos juros e da inflação dos títulos da carteira e do risco de crédito de quem os emitiu. O rendimento de um mês não garante o do mês seguinte.
+            </p>
+          </div>
+        </CalcSplit>
 
-    <CalcSplit v-revelar tone="white" title-tag="h3" size="sm">
-      <template #title>DY On Cost, O Verdadeiro Retorno</template>
-      <div class="dy__prose">
-        <p>DY on cost é o dividend yield calculado sobre o seu preço de compra, não o preço atual. Se você comprou uma ação por R$ 20 e ela vale R$ 30 hoje, mas continua pagando R$ 1,50 de dividendo, seu DY on cost é 7,5% (1,50÷20), não 5% (1,50÷30).</p>
-        <p>O preço de compra fica fixo, então o DY on cost sobe quando o dividendo sobe e cai quando o dividendo cai. Ele não mede o retorno total, porque deixa de fora a variação do preço, e um DY on cost alto não diz nada sobre o que o ativo vai pagar daqui para frente.</p>
-      </div>
-    </CalcSplit>
-
-    <CalcBand v-revelar tone="cream" title="Média de DY por Tipo de Ativo">
-      <div class="dy__band-body">
-        <CalcTableCard alinhar-numeros
-          :columns="['Tipo de Ativo', 'DY Típico', 'Observações']"
-          :rows="dyTableRows"
-          :accent-col="1"
-        />
-      </div>
-    </CalcBand>
-
-    <CalcSplit v-revelar tone="white">
-      <template #title>Tributação de Dividendos no Brasil (Lei e Mudanças 2026)</template>
-      <template #dek>
-        <p>Até 2025, dividendos pagos por empresas a pessoa física eram isentos de Imposto de Renda, sem limite. Desde 1º de janeiro de 2026 vale a Lei 15.270/2025: a isenção continua até R$ 50.000 por mês pagos pela mesma empresa, e acima disso há retenção de 10% na fonte. O JCP passou de 15% para 17,5%. Veja como a regra ficou para ações, JCP e FIIs.</p>
+        <!-- ============ Como usar (anatomia EXATA do design: banda creme + card branco de steps) ============ -->
       </template>
-      <template #left>
-        <h3 class="dy__sub">Como funciona em 2026</h3>
-      </template>
-      <div class="dy__tile">
-        <ul class="dy__list">
-          <!-- conteúdo local confiável (strong) — eslint-disable-next-line vue/no-v-html -->
-          <li v-for="(item, i) in taxTodayItems" :key="i" v-html="item" />
-        </ul>
-      </div>
-    </CalcSplit>
+      <template #tema4>
+        <CalcBand v-revelar tone="white" title="Termos usados neste cálculo">
+          <template #dek>
+            <p>O que cada conceito da calculadora significa, explicado em uma página só.</p>
+          </template>
+          <div class="dy__band-body">
+            <CalcGlossaryLinks :slugs="['dividend-yield', 'proventos', 'payout', 'jscp', 'fii', 'fundos-tijolo', 'fundos-papel', 'come-cotas']" />
+          </div>
+        </CalcBand>
 
-    <CalcSplit v-revelar tone="cream" title-tag="h3" size="sm">
-      <template #title>O que mudou em 2026 (Lei 15.270/2025)</template>
-      <template #dek>
-        <p>O Projeto de Lei 1.087/2025 virou a Lei 15.270/2025, em vigor desde 1º de janeiro de 2026. Dividendos pagos a pessoa física acima de R$ 50.000 por mês pela mesma empresa têm 10% retidos na fonte. Quem recebe de R$ 5.000 a R$ 10.000 por mês em dividendos fica longe do limite, que é contado empresa por empresa.</p>
-      </template>
-      <div class="dy__tile">
-        <h4 class="dy__h4 dy__h4--accent">O que a lei diz</h4>
-        <ul class="dy__list">
-          <li v-for="(item, i) in plChangesItems" :key="i">{{ item }}</li>
-        </ul>
-      </div>
-      <div class="dy__prose dy__prose--mt">
-        <p>Na prática: some o que cada empresa paga a você por mês e compare com R$ 50.000. Abaixo disso, nada muda no dividendo. O JCP tem 17,5% retidos em qualquer valor. A compensação do imposto retido e a tributação mínima são apuradas na declaração anual: quem está perto dos limites precisa de conta individual, com contador.</p>
-      </div>
-    </CalcSplit>
+            <CalcBand v-revelar tone="cream" title="Rankings Relacionados">
+          <template #dek>
+            <p>Listas atualizadas diariamente com os ativos da B3 ordenados por indicador.</p>
+          </template>
+          <div class="dy__grid-cards">
+            <NuxtLink v-for="r in relatedRankings" :key="r.to" :to="r.to" class="dy__card-link">
+              <h3 class="dy__card-link-title">{{ r.title }}</h3>
+              <p class="dy__card-p">{{ r.sub }}</p>
+            </NuxtLink>
+          </div>
+        </CalcBand>
 
-    <CalcSplit v-revelar tone="white" title-tag="h3" size="sm">
-      <template #title>FIIs com Dividendos Mensais</template>
-      <template #dek>
-        <p>FIIs (Fundos de Investimento Imobiliário) costumam pagar rendimentos todo mês, isentos de IR para a pessoa física nas condições da lei. Por lei, distribuem 95% ou mais do lucro do fundo, geralmente todo mês (até o dia 25). Existem dois grandes blocos com perfis distintos.</p>
-      </template>
-      <div class="dy__tile">
-        <ul class="dy__list">
-          <!-- conteúdo local confiável (strong) — eslint-disable-next-line vue/no-v-html -->
-          <li v-for="(item, i) in fiiItems" :key="i" v-html="item" />
-        </ul>
-        <p class="dy__card-p dy__card-p--mt">
-          Os dois tipos reagem a coisas diferentes. No tijolo, o rendimento depende de aluguel e vacância, e a cota acompanha o ciclo imobiliário. No papel, depende dos juros e da inflação dos títulos da carteira e do risco de crédito de quem os emitiu. O rendimento de um mês não garante o do mês seguinte.
-        </p>
-      </div>
-    </CalcSplit>
+        <CalcBand v-revelar tone="white" title="Outras Ferramentas">
+          <div class="dy__grid-cards">
+            <!-- A dona de "calculadora/simulador de dividendos" (bloco DONO DO
+                 CLUSTER em pages/calculadora/acoes.vue), com a âncora dela. -->
+            <NuxtLink to="/calculadora/acoes" class="dy__card-link">
+              <h3 class="dy__card-link-title">Simulador de Dividendos</h3>
+              <p class="dy__card-p">Quanto uma ação teria rendido com dividendos reinvestidos</p>
+            </NuxtLink>
+            <NuxtLink to="/calculadora/planejamento" class="dy__card-link">
+              <h3 class="dy__card-link-title">Planejamento Patrimonial</h3>
+              <p class="dy__card-p">Tempo até a meta com aporte mensal</p>
+            </NuxtLink>
+            <NuxtLink to="/calculadora/preco-teto" class="dy__card-link">
+              <h3 class="dy__card-link-title">Preço Teto</h3>
+              <p class="dy__card-p">Veja se a ação está barata</p>
+            </NuxtLink>
+          </div>
 
-    <!-- ============ Como usar (anatomia EXATA do design: banda creme + card branco de steps) ============ -->
-    <CalcBand v-revelar tone="cream" title="Como Usar a Calculadora de Dividend Yield">
-      <div class="dy__band-body"><CalcSteps :steps="howToSteps" /></div>
-    </CalcBand>
+          <aside class="dy__eeat">
+            <p class="dy__eeat-title">Metodologia revisada pela equipe de análise da Aportou</p>
+            <p class="dy__eeat-p">
+              Cálculos baseados nas fórmulas clássicas de avaliação por dividendos (DY = Dividendos ÷ Preço, DY on cost = Dividendos ÷ Preço de Compra) e referenciam a metodologia de Décio Bazin e Luiz Barsi para análise de pagadoras de dividendos no mercado brasileiro. Os tickers exibidos vêm da B3 em tempo real via API oficial.
+            </p>
+            <p class="dy__eeat-small">
+              Fontes: <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow" class="dy__link">B3 (Brasil, Bolsa, Balcão)</a>,
+              <a href="https://www.cvm.gov.br" target="_blank" rel="noopener nofollow" class="dy__link">CVM</a>,
+              <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow" class="dy__link">Banco Central do Brasil</a>.
+            </p>
+          </aside>
+        </CalcBand>
+      </template>
+      <template #tema5>
+        <CalcBand v-revelar tone="cream" title="Como Usar a Calculadora de Dividend Yield">
+          <div class="dy__band-body"><CalcSteps :steps="howToSteps" /></div>
+        </CalcBand>
+      </template>
+    </CalcGuia>
 
     <!-- ============ FAQ (anatomia EXATA do design: banda creme, cards brancos, pill IA) ============ -->
-    <CalcSplit v-revelar tone="cream" wide>
-      <template #title>Perguntas Frequentes sobre Dividend Yield</template>
-      <template #left>
-        <CalcPerguntarIa />
-      </template>
-      <NuFaqAccordion :items="faqItems" surface="white" />
-    </CalcSplit>
+    <CalcDuvidas :total="faqItems.length">
+      <NuFaqAccordion :items="faqItems" :default-open="-1" />
+    </CalcDuvidas>
 
     <!-- ============ Termos do glossário (link interno — ver o cabeçalho de
          CalcGlossaryLinks.vue pro número que motivou) ============ -->
-    <CalcBand v-revelar tone="white" title="Termos usados neste cálculo">
-      <template #dek>
-        <p>O que cada conceito da calculadora significa, explicado em uma página só.</p>
-      </template>
-      <div class="dy__band-body">
-        <CalcGlossaryLinks :slugs="['dividend-yield', 'proventos', 'payout', 'jscp', 'fii', 'fundos-tijolo', 'fundos-papel', 'come-cotas']" />
-      </div>
-    </CalcBand>
 
-    <!-- ============ Rankings + outras ferramentas + E-E-A-T + CTA ============ -->
-    <CalcBand v-revelar tone="cream" title="Rankings Relacionados">
-      <template #dek>
-        <p>Listas atualizadas diariamente com os ativos da B3 ordenados por indicador.</p>
-      </template>
-      <div class="dy__grid-cards">
-        <NuxtLink v-for="r in relatedRankings" :key="r.to" :to="r.to" class="dy__card-link">
-          <h3 class="dy__card-link-title">{{ r.title }}</h3>
-          <p class="dy__card-p">{{ r.sub }}</p>
-        </NuxtLink>
-      </div>
-    </CalcBand>
-
-    <CalcBand v-revelar tone="white" title="Outras Ferramentas">
-      <div class="dy__grid-cards">
-        <!-- A dona de "calculadora/simulador de dividendos" (bloco DONO DO
-             CLUSTER em pages/calculadora/acoes.vue), com a âncora dela. -->
-        <NuxtLink to="/calculadora/acoes" class="dy__card-link">
-          <h3 class="dy__card-link-title">Simulador de Dividendos</h3>
-          <p class="dy__card-p">Quanto uma ação teria rendido com dividendos reinvestidos</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/planejamento" class="dy__card-link">
-          <h3 class="dy__card-link-title">Planejamento Patrimonial</h3>
-          <p class="dy__card-p">Tempo até a meta com aporte mensal</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/preco-teto" class="dy__card-link">
-          <h3 class="dy__card-link-title">Preço Teto</h3>
-          <p class="dy__card-p">Veja se a ação está barata</p>
-        </NuxtLink>
-      </div>
-
-      <aside class="dy__eeat">
-        <p class="dy__eeat-title">Metodologia revisada pela equipe de análise da Aportou</p>
-        <p class="dy__eeat-p">
-          Cálculos baseados nas fórmulas clássicas de avaliação por dividendos (DY = Dividendos ÷ Preço, DY on cost = Dividendos ÷ Preço de Compra) e referenciam a metodologia de Décio Bazin e Luiz Barsi para análise de pagadoras de dividendos no mercado brasileiro. Os tickers exibidos vêm da B3 em tempo real via API oficial.
-        </p>
-        <p class="dy__eeat-small">
-          Fontes: <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow" class="dy__link">B3 (Brasil, Bolsa, Balcão)</a>,
-          <a href="https://www.cvm.gov.br" target="_blank" rel="noopener nofollow" class="dy__link">CVM</a>,
-          <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow" class="dy__link">Banco Central do Brasil</a>.
-        </p>
-      </aside>
-    </CalcBand>
-
-    <NuVejaTambem :links="veja" />
-
-    <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
+    <NuVejaTambem :links="[...veja, { href: '/ranking/maiores-dividend-yield', label: 'Ver ranking de dividendos' }]" />
     <CalcFaixaCta
-      titulo="Compare o dividend yield da B3"
-      texto="Compare dividend yield de todas as ações e FIIs da B3 em tempo real."
-      :primario="{ label: 'Ver ranking de dividendos', to: '/ranking/maiores-dividend-yield' }"
-      :secundario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=dividend-yield' }"
+      titulo="Guarde esta simulação"
+      :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=dividend-yield' }"
     />
   </div>
 </template>

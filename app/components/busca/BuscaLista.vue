@@ -1,13 +1,4 @@
 <script setup lang="ts">
-// A lista da /busca (redesenho de 02/11/2026): grupos de linhas numa coluna
-// só, na ordem em que se lê e em que as setas andam, e por último a linha
-// "Perguntar à Redentia". A marcação é um índice só para a lista inteira
-// (grupos + pergunta), dono na página: o campo segura o foco e as setas
-// mexem aqui (padrão combobox, aria-activedescendant).
-// Robustez (11/11/2026): o que muda ao digitar se vê. O grupo que aparece e
-// a linha que chega entram com um fade curto (--nu-dur-media); a que fica,
-// fica parada (a chave é o id do resultado). O trecho digitado acende no nome
-// (BuscaLinha, pelo `termo`). O esqueleto tem a altura da linha de verdade.
 import type { BuscaGrupo, BuscaItem } from '~/composables/useBuscaIndex'
 
 const props = defineProps<{
@@ -24,7 +15,8 @@ const props = defineProps<{
   termo?: string
 }>()
 const emit = defineEmits<{
-  (e: 'escolher', item: BuscaItem): void
+  (e: 'escolher', item: BuscaItem, event: MouseEvent): void
+  (e: 'mais', grupo: BuscaGrupo): void
   (e: 'perguntar'): void
   (e: 'marcar', i: number): void
   (e: 'limpar'): void
@@ -35,13 +27,22 @@ const inicios = computed(() => {
   let n = 0
   return props.grupos.map((g) => { const i = n; n += g.itens.length; return i })
 })
+// Só compartilha a data se for verdadeira para cada cotação visível.
+const datas = computed(() => props.grupos.map(g => {
+  if (g.id === props.limpavel || !g.titulo || g.itens.length < 2) return null
+  const data = g.itens[0]?.data
+  return data && g.itens.every(it => it.tipo === 'ativo' && it.valor && it.data === data) ? data : null
+}))
 const total = computed(() => props.grupos.reduce((n, g) => n + g.itens.length, 0))
 </script>
 
 <template>
   <div id="busca-lista" class="bli" role="listbox" aria-label="Resultados da busca">
     <div v-if="props.carregando" class="bli__grupo" aria-hidden="true">
-      <div class="bli__cab"><NuSkeleton variant="line" width="88px" height="12px" radius="chip" /></div>
+      <div class="bli__cab">
+        <span v-if="carregando === 1" class="bli__rotulo">Ativos</span>
+        <NuSkeleton v-else variant="line" width="120px" height="23px" radius="chip" />
+      </div>
       <div v-for="i in props.carregando" :key="i" class="bli__sk">
         <NuSkeleton variant="block" width="40px" height="40px" radius="chip" />
         <span class="bli__sk-id">
@@ -60,9 +61,10 @@ const total = computed(() => props.grupos.reduce((n, g) => n + g.itens.length, 0
       :aria-labelledby="g.titulo ? `busca-g-${g.id}` : undefined"
     >
       <div v-if="g.titulo" class="bli__cab">
-        <span :id="`busca-g-${g.id}`" class="bli__rotulo">{{ g.titulo }}</span>
+        <h2 :id="`busca-g-${g.id}`" class="bli__rotulo">{{ g.titulo }} <small v-if="g.total && g.total > 1">{{ g.total }}</small></h2>
+        <span v-if="datas[gi]" class="bli__data">Cotações de {{ datas[gi] }}</span>
         <button
-          v-if="props.limpavel === g.id" type="button" class="bli__limpar"
+          v-if="props.limpavel === g.id" type="button" class="bli__limpar" aria-label="Limpar buscas recentes"
           @click="emit('limpar')"
         >Limpar</button>
       </div>
@@ -74,11 +76,16 @@ const total = computed(() => props.grupos.reduce((n, g) => n + g.itens.length, 0
             :posicao="inicios[gi]! + i"
             :ativo="props.ativo === inicios[gi]! + i"
             :termo="props.termo"
-            @escolher="emit('escolher', it)"
+            :data-agrupada="!!datas[gi]"
+            @escolher="emit('escolher', it, $event)"
             @marcar="emit('marcar', inicios[gi]! + i)"
           />
         </li>
       </ul>
+      <button v-if="g.total && g.total > g.itens.length" type="button" class="bli__mais" @click="emit('mais', g)">
+        Ver mais <span>{{ g.itens.length }} de {{ g.total }}</span>
+        <svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg>
+      </button>
     </div>
 
     <div v-if="props.pergunta" class="bli__grupo bli__grupo--pergunta">
@@ -90,76 +97,43 @@ const total = computed(() => props.grupos.reduce((n, g) => n + g.itens.length, 0
         role="option"
         :aria-selected="props.ativo === total"
         @click="emit('perguntar')"
-        @mousemove="props.ativo !== total && emit('marcar', total)"
+        @focus="emit('marcar', total)"
       >
         <span class="bli__balao" aria-hidden="true"><MarcaCorte :largura="22" /></span>
         <span class="bli__perg-id">
-          <span class="bli__perg-titulo">Perguntar à IA: <q class="bli__perg-q">{{ props.pergunta.texto }}</q></span>
-          <span class="bli__perg-sub">{{ props.pergunta.logado ? 'A resposta abre ao lado, no chat.' : 'Entre na sua conta para perguntar.' }}</span>
+          <span class="bli__perg-titulo">Perguntar à Aportou</span>
+          <span class="bli__perg-sub"><template v-if="!props.pergunta.logado">Entre para perguntar </template>“{{ props.pergunta.texto }}”</span>
         </span>
+        <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6" /></svg>
       </button>
     </div>
   </div>
 </template>
 
 <style scoped>
-.bli { display: flex; flex-direction: column; gap: 32px; }
-/* o grupo que aparece e a linha que chega: um fade curto (o que fica, fica parado) */
-.bli__grupo, .bli__linhas > li { animation: nu-surgir var(--nu-dur-media) var(--nu-ease-cor) both; }
-.bli__cab {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  min-height: 24px; margin-bottom: 4px;
-}
-.bli__rotulo {
-  color: var(--nu-ink); font-size: 13px; font-weight: var(--nu-w-medio);
-  letter-spacing: var(--nu-ls-caixa); text-transform: uppercase;
-}
-.bli__limpar {
-  /* o alvo chega a 44px sem mexer na linha do cabeçalho */
-  background: none; border: none; padding: 12px 0 12px 12px; margin: -12px 0;
-  color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); cursor: pointer; -webkit-tap-highlight-color: transparent;
-  text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; text-decoration-color: var(--nu-line);
-  transition: color var(--nu-dur-media) var(--nu-ease-cor), text-decoration-color var(--nu-dur-media) var(--nu-ease-cor);
-}
-.bli__limpar:hover { color: var(--nu-blue-text); text-decoration-color: currentColor; }
-.bli__limpar:active { opacity: .72; }
-.bli__limpar:focus-visible { border-radius: 6px; }
-
+.bli__grupo + .bli__grupo { margin-top: 26px; }
+.bli__data { font-size: 12px; color: var(--nu-hn-cinza); font-variant-numeric: tabular-nums; }
+.bli__cab { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: space-between; align-items: center; min-height: 44px; margin-bottom: 4px; }
+.bli__rotulo { margin: 0; font: var(--busca-titulo); letter-spacing: -.03em; }
+.bli__rotulo small { font: 500 14px var(--nu-font); color: var(--nu-hn-cinza); vertical-align: middle; margin-left: 4px; letter-spacing: 0; }
 .bli__linhas { list-style: none; margin: 0; padding: 0; }
-.bli__linhas > li + li { border-top: 1px solid var(--nu-line-2); }
-
-/* skeleton espelha a linha: tile 40, ticker + nome, preço + variação (a mesma altura) */
-.bli__sk { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 0; }
-.bli__sk + .bli__sk { border-top: 1px solid var(--nu-line-2); }
-.bli__sk-id { flex: 1; display: flex; flex-direction: column; gap: 7px; }
-.bli__sk-num { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
-
-/* a pergunta: última linha, separada da lista por um fio */
-.bli__grupo--pergunta { border-top: 1px solid var(--nu-line-2); padding-top: 8px; margin-top: -12px; }
-.bli__perguntar {
-  display: flex; align-items: center; gap: 14px; width: calc(100% + 24px);
-  min-height: 68px; padding: 10px 12px; margin: 0 -12px;
-  background: none; border: none; border-radius: var(--nu-r-tile); text-align: left; cursor: pointer;
-  color: var(--nu-ink); font: inherit; -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--nu-dur-rapida) var(--nu-ease-cor);
+.bli__linhas li + li { border-top: 1px solid var(--nu-hn-fio); }
+.bli button { background: none; color: var(--nu-blue-text); border: none; padding: 0; font: 500 14px var(--nu-font); cursor: pointer; min-height: 44px; scroll-margin-top: var(--busca-recuo); }
+.bli__mais { display: flex; gap: 8px; align-items: center; margin: 5px auto; }
+.bli__mais span { color: var(--nu-hn-cinza); font-size: 13px; }
+.bli__limpar:hover, .bli__mais:hover { text-decoration: underline; }
+.bli .bli__grupo--pergunta { margin-top: 18px; }
+.bli .bli__perguntar {
+  display: flex; width: 100%; align-items: center; gap: 13px; padding: 13px 16px; border-radius: 15px;
+  text-align: left; background: var(--nu-hn-painel); color: var(--nu-hn-tinta); transition: background .15s;
 }
-.bli__perguntar--ativo { background: var(--nu-cream-2); }
-.bli__perguntar:active { background: var(--nu-line-2); }
-.bli__perguntar:focus-visible { outline-offset: 0; }
-.bli__balao {
-  flex: none; width: 40px; height: 40px; border-radius: 12px;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--nu-blue-bg);
-}
-.bli__perg-id { flex: 1; min-width: 0; }
-.bli__perg-titulo {
-  display: block; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); line-height: 1.3;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.bli__perg-q { color: var(--nu-ink); quotes: '“' '”'; }
-.bli__perg-sub { display: block; margin-top: 4px; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); }
-@media (prefers-reduced-motion: reduce) {
-  .bli__grupo, .bli__linhas > li { animation: none; }
-  .bli__limpar, .bli__perguntar { transition: none; }
-}
+.bli__perg-id { display: grid; min-width: 0; flex: 1; gap: 3px; }
+.bli__perg-titulo { font-size: 15.5px; font-weight: 600; }
+.bli__perg-sub { font-size: 14px; font-weight: 400; color: var(--nu-hn-cinza); overflow-wrap: anywhere; }
+.bli__balao { display: grid; place-items: center; flex: none; width: 32px; }
+.bli .bli__perguntar:hover, .bli .bli__perguntar--ativo { background: #e8ecf8; color: var(--nu-blue-text); }
+.bli__sk { display: flex; gap: 13px; align-items: center; height: 68px; }
+.bli__sk-id, .bli__sk-num { display: grid; gap: 6px; min-width: 0; overflow: hidden; }
+.bli__sk-num { margin-left: auto; justify-items: end; }
+@media (prefers-reduced-motion: reduce) { .bli .bli__perguntar { transition: none; } }
 </style>

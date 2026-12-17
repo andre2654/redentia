@@ -49,6 +49,7 @@ const tituloId = useId()
 useModalA11y(cardRef, aberto)
 
 let espera: ReturnType<typeof setTimeout> | undefined
+let interacao: AbortController | undefined
 let vez = 0 // muda a cada troca de cena e ao fechar: a conversa que estava tocando percebe e para
 let proximoId = 0
 const calmo = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -168,10 +169,28 @@ onMounted(() => {
     recadoNoAr: recadoEsperando(),
     outroDialogo: false, // conferido na hora de abrir: outro diálogo pode chegar nesse meio-tempo
   })
-  if (pode) espera = setTimeout(() => abrir(forcado), 1400)
+  if (!pode) return
+  // Não tire o foco de quem já começou a explorar a carteira.
+  const origem = route.fullPath
+  if (!forcado) {
+    interacao = new AbortController()
+    const cancelar = () => {
+      clearTimeout(espera)
+      interacao?.abort()
+    }
+    for (const tipo of ['pointerdown', 'keydown', 'wheel']) {
+      window.addEventListener(tipo, cancelar, { capture: true, passive: true, signal: interacao.signal })
+    }
+  }
+  espera = setTimeout(() => {
+    interacao?.abort()
+    if (!forcado && (route.fullPath !== origem || document.hidden || document.querySelector('.agr--lendo, .cmo__abertura a[href*="wa.me"], .inicio__capa a[href*="wa.me"]'))) return
+    abrir(forcado)
+  }, 1400)
 })
 
 onBeforeUnmount(() => {
+  interacao?.abort()
   clearTimeout(espera)
   vez++
   if (import.meta.server) return
@@ -355,7 +374,7 @@ onBeforeUnmount(() => {
 .ncv__topo small { display: block; margin-top: 2px; min-height: 14px; color: var(--ncv-zap-cinza); font-size: 11.5px; }
 .ncv__fio {
   flex: 1; overflow: hidden; padding: 10px 9px 12px; display: flex; flex-direction: column; justify-content: flex-end; gap: 5px;
-  background: var(--ncv-zap-fundo) radial-gradient(rgba(17, 24, 39, 0.035) 1px, transparent 1.4px) 0 0 / 14px 14px;
+  background: var(--nu-fundo-conversa);
 }
 .ncv__dia { align-self: center; margin-bottom: 4px; padding: 3px 9px; border-radius: 8px; background: rgba(255, 255, 255, 0.92); color: #54656F; font-size: 11px; box-shadow: 0 1px .5px rgba(11, 20, 26, 0.1); }
 .ncv__msg {

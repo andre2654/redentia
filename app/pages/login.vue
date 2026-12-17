@@ -1,13 +1,5 @@
 <script setup lang="ts">
-// /login — porta de entrada do miolo logado (PR6). Em 11/11/2026 a tela vestiu
-// a Aportou (LoginMinimo segue o quadro Login.dc.html: formulário no creme e o
-// painel cobalto da marca); o fluxo abaixo não mudou. Desde 04/11/2026 a tela é
-// a "Minimal" (LoginMinimo), escolhida pelo dono entre sete direções pensadas
-// no celular: branco, um título enorme e leve, um campo, um botão, e a Apple e
-// o Google em linhas finas. Entrar e Criar conta, celular e e-mail, na MESMA
-// rota, sem navegação. Esta página guarda toda a lógica; LoginMinimo recebe
-// `porta` (estado + ações) e desenha.
-//
+// /login e /login?modo=cadastro compartilham o fluxo de código.
 // O design coleta só o identificador (estilo Nubank); o fluxo real é
 // passwordless por PIN — celular → POST /auth/magic-pin/* (WhatsApp,
 // primário) e e-mail → POST /auth/magic-link/* (PIN por e-mail). O verify
@@ -31,6 +23,7 @@ import type {
   SocialLoginResponse,
 } from '~/types/auth'
 import type { AppleCredencial } from '~/composables/useAppleAuth'
+import { emailValido, VERSAO_ACEITE_WHATSAPP } from '~/utils/assinatura'
 import type { PortaLogin } from '~/types/loginPorta'
 import { cabecalhosAtribuicaoDaSessao, dispararEventoAuth } from '~/utils/atribuicao'
 
@@ -48,32 +41,38 @@ definePageMeta({
 })
 
 const route = useRoute()
+const redirectTarget = sanitizeRedirect(route.query.redirect)
+const confirmarWhatsApp = redirectTarget === '/verificar-whatsapp'
+const checkoutWhatsApp = redirectTarget === '/checkout-whatsapp'
+const mode = ref<'login' | 'cadastro'>(!confirmarWhatsApp && route.query.modo === 'cadastro' ? 'cadastro' : 'login')
+const isCad = computed(() => mode.value === 'cadastro')
+const titulo = computed(() => isCad.value ? 'Criar conta grátis' : 'Entrar')
+const router = useRouter()
 const { publicFetch, authFetch } = useApi()
 const { setSession, user } = useAuthState()
-
-const redirectTarget = sanitizeRedirect(route.query.redirect)
 
 // Tela de auth não rankeia: noindex, mas FOLLOW — os links internos (logo →
 // '/') continuam passando sinal. Title exato do produto, sem o sufixo
 // da marca do titleTemplate global (ficaria "Entrar na Aportou · Aportou").
 usePageSeo({
-  title: `Entrar na ${MARCA.nome}`,
+  title: () => `${titulo.value} na ${MARCA.nome}`,
   description: `Entre ou crie a sua conta na ${MARCA.nome} com o celular (código por WhatsApp), o e-mail, a Apple ou o Google.`,
   path: '/login',
   robots: 'noindex, follow',
 })
-useHead({ titleTemplate: null })
+
 
 // ————— estado (espelho do state do design + etapa PIN) —————
+useHead({ titleTemplate: null })
 const prefillEmail = typeof route.query.email === 'string' ? route.query.email.trim() : ''
-const mode = ref<'login' | 'cadastro'>('login')
-const method = ref<'phone' | 'email'>(prefillEmail ? 'email' : 'phone')
+const method = ref<'phone' | 'email'>(prefillEmail || confirmarWhatsApp ? 'email' : 'phone')
 const phone = ref('')
 const email = ref(prefillEmail)
 const step = ref<'identifier' | 'pin'>('identifier')
 
 const sending = ref(false)
 const verifying = ref(false)
+const resending = ref(false)
 const identifierError = ref<string | null>(null)
 const pinError = ref<string | null>(null)
 const googleError = ref<string | null>(null)
@@ -81,44 +80,41 @@ const googleSubmitting = ref(false)
 const whatsappDown = ref(false)
 
 // ————— copy dinâmica (verbatim do renderVals do design) —————
-const isCad = computed(() => mode.value === 'cadastro')
 const isPhone = computed(() => method.value === 'phone')
 // veio do /assinar (o botão da assinatura, deslogado): é o passo 1 de 3 do
 // passo a passo da assinatura, e a página diz isso (31/10/2026)
 const vemDaAssinatura = redirectTarget.startsWith('/assinar')
-const ready = computed(() =>
-  isPhone.value ? phone.value.replace(/\D/g, '').length >= 10 : /.+@.+\..+/.test(email.value),
-)
-const mainCta = computed(() => {
-  if (sending.value) return 'Enviando…'
-  if (!ready.value) return 'Continuar'
-  return isCad.value ? 'Criar conta' : 'Entrar'
-})
+const ready = computed(() => isPhone.value
+  ? /^\d{10,11}$/.test(phone.value.replace(/\D/g, ''))
+  : emailValido(email.value))
+const mainCta = computed(() => sending.value ? 'Enviando…' : 'Receber código')
 const altLabel = computed(() => (isCad.value ? 'Já tem conta?' : 'Ainda não tem conta?'))
 const altCta = computed(() => (isCad.value ? 'Entrar' : 'Criar conta grátis'))
-const fieldHelp = computed(() =>
-  isPhone.value
-    ? 'Seu celular serve só para receber o código, pelo WhatsApp.'
-    : 'Seu e-mail serve só para receber o código.',
-)
-const whatsappNotice = 'O envio por WhatsApp está temporariamente indisponível. Entre com seu e-mail.'
+const whatsappNotice = 'WhatsApp indisponível. Receba o código por e-mail.'
 
 function toggleMode() {
+  if (confirmarWhatsApp) return
+  if (sending.value || googleSubmitting.value) return
   mode.value = isCad.value ? 'login' : 'cadastro'
+  identifierError.value = googleError.value = null
+  void router.replace({ query: { ...route.query, modo: isCad.value ? 'cadastro' : undefined, 'entrar-modo': undefined } })
 }
 function toggleMethod() {
+  if (confirmarWhatsApp) return
+  if (sending.value || googleSubmitting.value || whatsappDown.value) return
   method.value = isPhone.value ? 'email' : 'phone'
-  identifierError.value = null
+  identifierError.value = googleError.value = null
 }
 
 // ————— fallback automático de canal (WhatsApp fora → e-mail) —————
 onMounted(async () => {
+  if (confirmarWhatsApp) return
   try {
     const s = await publicFetch<AuthChannelsStatus>('/auth/channels/status')
     if (!s.whatsapp?.available) {
       whatsappDown.value = true
-      // só troca sozinho se o user ainda não começou a digitar o celular
-      if (method.value === 'phone' && !phone.value) method.value = 'email'
+      // Não troque o canal de um código já solicitado.
+      if (step.value === 'identifier' && !sending.value) method.value = 'email'
     }
   } catch {
     // status indisponível → assume canais ok (o submit ainda trata erro real)
@@ -145,7 +141,11 @@ function apiMessage(e: unknown, fallback: string): string {
 
 // ————— etapa 1: identificador → request do PIN —————
 async function submitIdentifier() {
-  if (!ready.value || sending.value) return
+  if (sending.value || googleSubmitting.value || step.value !== 'identifier') return
+  if (!ready.value) {
+    identifierError.value = isPhone.value ? 'Informe o celular com DDD.' : 'Informe um e-mail válido.'
+    return
+  }
   identifierError.value = null
   if (isPhone.value && whatsappDown.value) {
     identifierError.value = whatsappNotice
@@ -181,12 +181,13 @@ async function submitIdentifier() {
     )
   } finally {
     sending.value = false
+    if (whatsappDown.value && step.value === 'identifier') method.value = 'email'
   }
 }
 
 // ————— etapa 2: PIN → verify → sessão —————
 async function verifyPin(pin: string) {
-  if (verifying.value) return
+  if (verifying.value || resending.value || step.value !== 'pin') return
   verifying.value = true
   pinError.value = null
   try {
@@ -194,7 +195,7 @@ async function verifyPin(pin: string) {
       // ⚠️ magic-pin devolve o token em `token` (não access_token)
       const r = await publicFetch<MagicPinVerifyResponse>('/auth/magic-pin/verify', {
         method: 'POST',
-        body: { phone: phone.value, pin },
+        body: { phone: phone.value, pin, whatsapp_origin: 'login', whatsapp_consent_version: VERSAO_ACEITE_WHATSAPP },
         headers: cabecalhosAtribuicaoDaSessao(),
       })
       dispararEventoAuth('magic_pin', r.is_new_user === true)
@@ -247,7 +248,8 @@ onBeforeUnmount(() => {
 })
 
 async function resendPin() {
-  if (resendIn.value > 0) return
+  if (resendIn.value > 0 || resending.value || verifying.value || step.value !== 'pin') return
+  resending.value = true
   pinError.value = null
   try {
     if (isPhone.value) {
@@ -264,10 +266,14 @@ async function resendPin() {
     startCooldown(30)
   } catch (e) {
     pinError.value = apiMessage(e, 'Não foi possível reenviar o código. Tente novamente.')
+  } finally {
+    resending.value = false
   }
 }
 
 function backToIdentifier() {
+  if (verifying.value || resending.value) return
+  if (whatsappDown.value) method.value = 'email'
   step.value = 'identifier'
   pinError.value = null
   verifying.value = false
@@ -277,7 +283,7 @@ function backToIdentifier() {
 const socialEntrando = ref<'google' | 'apple'>('google')
 
 async function onGoogleCredential(idToken: string) {
-  if (googleSubmitting.value) return
+  if (googleSubmitting.value || sending.value || step.value !== 'identifier') return
   socialEntrando.value = 'google'
   googleSubmitting.value = true
   googleError.value = null
@@ -299,7 +305,7 @@ async function onGoogleCredential(idToken: string) {
 // Apple: o mesmo caminho do Google (POST /auth/apple), com o nonce cru e o
 // nome que a Apple só manda na primeira autorização
 async function onAppleCredential(cred: AppleCredencial) {
-  if (googleSubmitting.value) return
+  if (googleSubmitting.value || sending.value || step.value !== 'identifier') return
   socialEntrando.value = 'apple'
   googleSubmitting.value = true
   googleError.value = null
@@ -319,9 +325,9 @@ async function onAppleCredential(cred: AppleCredencial) {
 
 // ————— o que a tela (LoginMinimo) recebe: o estado e as ações desta página —————
 const porta: PortaLogin = reactive({
-  mode, method, phone, email, step, sending, verifying, identifierError, pinError, googleError,
+  mode, method, phone, email, step, sending, verifying, resending, identifierError, pinError, googleError,
   googleSubmitting, whatsappDown, socialEntrando, resendIn,
-  isCad, isPhone, ready, vemDaAssinatura, mainCta, altLabel, altCta, fieldHelp, whatsappNotice,
+  isCad, isPhone, titulo, confirmarWhatsApp, checkoutWhatsApp, vemDaAssinatura, mainCta, altLabel, altCta, whatsappNotice,
   submitIdentifier, verifyPin, resendPin, backToIdentifier, toggleMode, toggleMethod, onGoogleCredential, onAppleCredential,
 })
 
@@ -348,6 +354,7 @@ if (import.meta.dev) {
   if (forcar === 'enviando') sending.value = true
   if (forcar === 'whatsapp') {
     whatsappDown.value = true
+    method.value = 'email'
     phone.value = ''
   }
   if (forcar === 'social') googleSubmitting.value = true

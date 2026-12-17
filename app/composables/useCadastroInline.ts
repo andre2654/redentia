@@ -1,3 +1,4 @@
+import { VERSAO_ACEITE_WHATSAPP } from '~/utils/assinatura'
 import type { MagicLinkVerifyResponse, MagicPinVerifyResponse, MeResponse, SocialLoginResponse } from '~/types/auth'
 import type { AppleCredencial } from '~/composables/useAppleAuth'
 import type { CadastroFeito } from '~/composables/useCadastroFolha'
@@ -27,6 +28,7 @@ export function useCadastroInline() {
   const contato = ref('')
   const enviando = ref(false)
   const erro = ref<string | null>(null)
+  const reenviando = ref(false)
   const reenviarEm = ref(0)
   const whatsappFora = ref(false)
   let relogio: ReturnType<typeof setInterval> | null = null
@@ -35,10 +37,8 @@ export function useCadastroInline() {
   async function conferirCanais() {
     try {
       const s = await publicFetch<{ whatsapp?: { available?: boolean } }>('/auth/channels/status')
-      if (!s.whatsapp?.available) {
-        whatsappFora.value = true
-        canal.value = 'email'
-      }
+      whatsappFora.value = !s.whatsapp?.available
+      if (whatsappFora.value && !enviando.value && etapa.value === 'contato') canal.value = 'email'
     }
     catch { /* sem status: o envio trata o erro de verdade */ }
   }
@@ -108,7 +108,8 @@ export function useCadastroInline() {
   }
 
   async function reenviar(voltar: string) {
-    if (reenviarEm.value > 0 || enviando.value) return
+    if (reenviarEm.value > 0 || enviando.value || etapa.value !== 'codigo') return
+    enviando.value = reenviando.value = true
     erro.value = null
     try {
       await publicFetch(canal.value === 'whatsapp' ? '/auth/magic-pin/resend' : '/auth/magic-link/resend', { method: 'POST', body: corpo(contato.value, voltar) })
@@ -116,6 +117,8 @@ export function useCadastroInline() {
     }
     catch (e) {
       erro.value = mensagem(e, 'Não foi possível reenviar o código. Tente novamente.')
+    } finally {
+      enviando.value = reenviando.value = false
     }
   }
 
@@ -134,7 +137,7 @@ export function useCadastroInline() {
         // o magic-pin devolve o token em `token` (não access_token)
         const r = await publicFetch<MagicPinVerifyResponse>('/auth/magic-pin/verify', {
           method: 'POST',
-          body: { phone: contato.value, pin },
+          body: { phone: contato.value, pin, whatsapp_origin: 'cadastro', whatsapp_consent_version: VERSAO_ACEITE_WHATSAPP },
           headers: cabecalhosAtribuicaoDaSessao(),
         })
         dispararEventoAuth('magic_pin', r.is_new_user === true)
@@ -207,6 +210,7 @@ export function useCadastroInline() {
 
   function trocarContato() {
     erro.value = null
+    if (whatsappFora.value) canal.value = 'email'
     etapa.value = 'contato'
   }
 
@@ -214,5 +218,5 @@ export function useCadastroInline() {
     if (relogio) clearInterval(relogio)
   })
 
-  return { canal, etapa, contato, enviando, erro, reenviarEm, whatsappFora, conferirCanais, pedirCodigo, reenviar, confirmar, entrarSocial, trocarContato }
+  return { canal, etapa, contato, enviando, reenviando, erro, reenviarEm, whatsappFora, conferirCanais, pedirCodigo, reenviar, confirmar, entrarSocial, trocarContato }
 }

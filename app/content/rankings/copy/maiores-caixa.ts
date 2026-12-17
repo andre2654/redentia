@@ -4,10 +4,10 @@ const copy: RankingCopy = {
   answerFirst: '',
   educationalSections: [
     {
-      h2: 'O que mostra esse ranking?',
+      h2: 'Quanto fica depois das dívidas?',
       paragraphs: [
-        'Lista as 50 empresas com maior posição de caixa e equivalentes (caixa, aplicações de curto prazo, títulos liquidez imediata). É uma fotografia da saúde financeira de curto prazo: empresas com muito caixa têm flexibilidade pra investir, fazer aquisições, distribuir dividendos extraordinários ou simplesmente atravessar crises sem problema.',
-        'Bancos dominam o ranking por natureza do negócio (depósitos viram caixa). Petrobras e Vale aparecem em ciclos de commodity alto (caixa acumulado em ciclo). Empresas como Itaúsa, B3 e Ambev costumam estar no topo por modelo capital-light que gera caixa em excesso constantemente.',
+        'A coluna mostra o caixa e os equivalentes de caixa. Uma empresa com R$ 30 milhões em caixa e R$ 50 milhões em dívida aparece com R$ 30 milhões.',
+        'Nesse exemplo, a dívida supera o caixa em R$ 20 milhões.',
       ],
     },
     {

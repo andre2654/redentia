@@ -58,6 +58,12 @@ export function useChatPainel() {
     aberto.value = true
   }
 
+  // Um atalho abre um rascunho com a seleção atual. Mantém os anexos manuais.
+  function sobre(selecao: ContextoDoChat, pergunta: string) {
+    anexar(selecao)
+    preencher(pergunta)
+  }
+
   function fechar() {
     aberto.value = false
   }
@@ -69,7 +75,10 @@ export function useChatPainel() {
   }
 
   function anexar(c: ContextoDoChat) {
-    if (!contextos.value.some((x) => x.id === c.id)) contextos.value = [...contextos.value, c]
+    if (c.id.startsWith('leitura:')) {
+      contextos.value = [c, ...contextos.value.filter(x => !x.id.startsWith('leitura:'))]
+    }
+    else if (!contextos.value.some(x => x.id === c.id)) contextos.value = [...contextos.value, c]
   }
 
   function remover(id: string) {
@@ -113,5 +122,5 @@ export function useChatPainel() {
     useCadastroFolha().abrir({ gesto: 'pergunta', pergunta: texto }, () => true, volta, () => abrir(texto, junto))
   }
 
-  return { aberto, pendente, contextos, conversasPedidas, rascunho, abrir, preencher, abrirConversas, perguntar, pedirConta, fechar, anexar, remover, consumirPendente }
+  return { aberto, pendente, contextos, conversasPedidas, rascunho, abrir, preencher, sobre, abrirConversas, perguntar, pedirConta, fechar, anexar, remover, consumirPendente }
 }

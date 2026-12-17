@@ -87,6 +87,15 @@ if (sessaoMorta.value) {
 const carteira = await useCarteira({ immediate: assinatura.assinante.value })
 buscarCarteira = () => carteira.execute()
 const payload = computed(() => carteira.data.value)
+const carregando = carteira.pending
+const falhou = carteira.error
+watch(payload, (atual) => {
+  if (atual?.unauthenticated) {
+    clearSession()
+    void navigateTo('/login?redirect=%2Fcarteira', { replace: true })
+  }
+  else if (atual?.semAssinatura) assinatura.recusado(null)
+})
 
 // token expirado/revogado no meio do caminho: limpa e volta pro login
 // (o Set-Cookie de limpeza sai na própria resposta SSR).
@@ -103,6 +112,7 @@ const mostraCarteira = computed(() =>
   assinatura.assinante.value && !!payload.value && !payload.value.semAssinatura && !payload.value.unauthenticated)
 const esperando = computed(() => fase.value === 'confirmando' || fase.value === 'demorando')
 // assinou e ainda não tem banco: a faixa de boas-vindas aponta o Open Finance
+const lendoBanco = useState('carteira:lendo-banco', () => false)
 const semCarteira = computed(() => !!payload.value && !(payload.value.groups?.length && payload.value.hero?.patrimonio))
 
 function tentarDeNovo() {
@@ -124,13 +134,22 @@ usePageSeo({
       v-if="fase !== 'nenhuma'"
       :fase="fase"
       :ent="assinatura.ent.value"
-      :sem-carteira="semCarteira"
+      :sem-carteira="semCarteira && !lendoBanco"
       @fechar="fase = 'nenhuma'"
       @tentar="tentarDeNovo"
     />
     <template v-if="!esperando">
+      <div v-if="assinatura.assinante.value && (falhou || !payload)" class="carteira-espera">
+        <CarteiraConvite>
+          <h1 role="status">{{ carregando ? 'Buscando sua carteira…' : 'Não conseguimos carregar sua carteira.' }}</h1>
+          <template v-if="!carregando">
+            <p>Confira sua conexão com a internet e tente de novo.</p>
+            <NuBotaoSeta variante="creme" @click="carteira.refresh()">Tentar de novo</NuBotaoSeta>
+          </template>
+        </CarteiraConvite>
+      </div>
       <CarteiraContent
-        v-if="mostraCarteira && payload"
+        v-else-if="mostraCarteira && payload"
         :payload="payload"
         @connected="carteira.refresh()"
       />
@@ -138,3 +157,8 @@ usePageSeo({
     </template>
   </div>
 </template>
+
+<style scoped>
+.carteira-espera { padding: clamp(16px,3vw,36px) max(5vw, (100% - 1240px)/2); }
+.carteira-espera :deep(.nbs) { margin-top: 24px; }
+</style>

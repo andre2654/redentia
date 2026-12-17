@@ -36,6 +36,9 @@ export const NAV_DO_TOPO: NavItem[] = [
       { label: 'CDB, LCI e LCA', to: '/calculadora/cdb', desc: 'Quanto rende a renda fixa do banco, já com IR e IOF.', vig: 'calc-juros' },
       { label: 'CDI', to: '/calculadora/cdi', desc: 'Quanto rende um % do CDI com aporte mensal.', vig: 'calc-juros' },
       { label: 'Selic', to: '/calculadora/selic', desc: 'Quanto rende o Tesouro Selic com aporte mensal.', vig: 'calc-juros' },
+      { label: 'IPCA', to: '/calculadora/ipca', desc: 'Quanto vale hoje um valor de antes, corrigido pela inflação.', vig: 'calc-juros' },
+      { label: 'Poupança', to: '/calculadora/poupanca', desc: 'Quanto rende a poupança hoje, com depósito mensal.', vig: 'calc-juros' },
+      { label: 'Simulador de renda fixa', to: '/calculadora/renda-fixa', desc: 'CDB, LCI, Tesouro Selic e poupança lado a lado.', vig: 'calc-juros' },
       { label: 'Simulador de ações', to: '/calculadora/acoes', desc: 'Dividendos e o histórico de uma ação da B3.', vig: 'calc-acoes' },
       { label: 'Aportou MCP', to: '/mcp', desc: 'Os dados e a leitura da Aportou dentro do seu Claude ou ChatGPT.', vig: 'mcp' },
       // os rankings com demanda medida no Search Console (ver NuHeader)
@@ -67,6 +70,20 @@ export function navDoTopo(logado: boolean): NavItem[] {
   return NAV_DO_TOPO
     .filter((i) => !i.authOnly || logado)
     .map((i) => (i.children ? { ...i, children: i.children.filter((c) => !c.authOnly || logado) } : i))
+}
+
+/** Mantém juntos os rankings de ativos. O Ranking de IAs pertence a Informações. */
+export function colunasDoPainel(filhos: NavChild[]) {
+  const rankings = filhos.filter(c => c.vig.startsWith('rank-'))
+  if (!rankings.length) return [{ titulo: '', itens: filhos }]
+  return [
+    { titulo: 'Ferramentas', itens: filhos.filter(c => !c.vig.startsWith('rank-')) },
+    { titulo: 'Rankings', itens: rankings },
+  ]
+}
+
+export function larguraDoPainel(filhos: NavChild[]) {
+  return colunasDoPainel(filhos).length > 1 ? 900 : 700
 }
 
 /** O item está ativo nesta rota? '/' só na raiz; o resto também nas filhas. */

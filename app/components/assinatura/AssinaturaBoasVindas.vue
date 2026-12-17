@@ -49,16 +49,19 @@ const chip = computed(() => {
     <span class="abv__brilho abv__brilho--1" aria-hidden="true" />
     <span class="abv__brilho abv__brilho--2" aria-hidden="true" />
     <div class="abv__miolo">
-      <span class="abv__chip">
-        <span class="abv__check" aria-hidden="true">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+      <div class="abv__estado">
+        <span class="abv__chip">
+          <span class="abv__check" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          </span>
+          {{ fase === 'pronta' ? chip : 'Cartão recebido' }}
         </span>
-        {{ fase === 'pronta' ? chip : 'Cartão recebido' }}
-      </span>
 
+        <ChatFigurinha breve :key="fase" :chave="fase === 'pronta' ? 'comemorando' : 'pensando'" :tamanho="76" aria-hidden="true" />
+      </div>
       <template v-if="fase === 'pronta'">
         <h1 class="abv__titulo">Agora, conecte {{ banco ? bancoComArtigo(banco) : 'o seu banco' }}.</h1>
-        <p class="abv__linha">É o que faz a sua carteira aparecer. Só leitura, pelo Open Finance.</p>
+        <p class="abv__linha">Open Finance · Só leitura</p>
       </template>
       <template v-else-if="fase === 'confirmando'">
         <h1 class="abv__titulo abv__titulo--brilho">Estamos abrindo a sua carteira.</h1>
@@ -90,17 +93,19 @@ const chip = computed(() => {
 .abv {
   position: relative; overflow: hidden;
   padding: clamp(40px, 5vw, 56px) max(clamp(20px, 5.5vw, 80px), calc((100% - 1240px) / 2)) clamp(64px, 8vw, 96px);
-  background: var(--nu-grad-cobalto); color: var(--nu-white);
+  background: var(--nu-hn-ceu-manha); background-size: 100% 165%; color: var(--nu-white);
   animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both;
 }
 .abv--pronta { padding-bottom: 150px; }
-.abv__brilho { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, var(--nu-chat-luz-2), transparent); opacity: .8; }
+.abv__brilho { display: none; position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, var(--nu-chat-luz-2), transparent); opacity: .8; }
 .abv__brilho--1 { right: -140px; top: -240px; width: 700px; height: 520px; }
 .abv__brilho--2 { left: -200px; bottom: -260px; width: 600px; height: 440px; opacity: .6; }
 .abv__miolo { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
-.abv__chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px 0 6px; border-radius: var(--nu-r-pill); background: var(--nu-white-14); box-shadow: inset 0 0 0 1px var(--nu-white-20); font-size: 15px; font-weight: var(--nu-w-medio); }
+.abv__estado { display: flex; align-items: center; gap: 12px; width: 100%; }
+.abv__estado :deep(.cfg) { margin-block: -14px; }
+.abv__chip { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; overflow-wrap: anywhere; padding: 0 14px 0 6px; border-radius: var(--nu-r-pill); background: var(--nu-white-14); box-shadow: inset 0 0 0 1px var(--nu-white-20); font-size: 15px; font-weight: var(--nu-w-medio); }
 .abv__check { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--nu-white); color: var(--nu-blue-deep); }
-.abv__titulo { margin: 0; font-size: clamp(40px, 5vw, 64px); font-weight: var(--nu-w-display); letter-spacing: -0.04em; line-height: 1.02; text-wrap: balance; animation: abv-entra 800ms var(--nu-ease-saida) backwards; }
+.abv__titulo { margin: 0; font-family: var(--nu-hn-serifa); font-size: clamp(40px, 5vw, 64px); font-weight: 300; letter-spacing: -.025em; line-height: 1.02; text-wrap: balance; animation: abv-entra 800ms var(--nu-ease-saida) backwards; }
 .abv__titulo--brilho {
   background: linear-gradient(100deg, var(--nu-white) 0%, var(--nu-white) 38%, var(--nu-blue-pale) 50%, var(--nu-white) 62%, var(--nu-white) 100%);
   background-size: 250% 100%;
@@ -135,7 +140,9 @@ const chip = computed(() => {
 .abf__ok:active { transform: scale(.98); }
 
 @media (max-width: 640px) {
-  .abv { padding-top: 28px; }
+  .abv { padding-top: 24px; }
+  .abv__estado :deep(.cfg) { width: 60px; height: 60px; margin-block: -8px; }
+  .abv__estado { justify-content: space-between; }
   .abv--pronta { padding-bottom: 96px; }
   .abv__brilho--2 { display: none; }
   .abv__titulo { font-size: 38px; }

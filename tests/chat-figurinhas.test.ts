@@ -21,3 +21,11 @@ test('toda figurinha tem a descrição para o leitor de tela', () => {
   const vue = readFileSync(new URL('../app/components/chat/ChatFigurinha.vue', import.meta.url), 'utf8')
   for (const k of FIGURINHAS) assert.match(vue, new RegExp(`\\n  ${k}: 'Figurinha: `), k)
 })
+
+test('a Aportou inclui a versão animada e a estática para movimento reduzido', () => {
+  for (const nome of FIGURINHAS) {
+    const arquivo = (tipo: string) => readFileSync(new URL(`../public/figurinhas/${nome}.${tipo}`, import.meta.url))
+    assert.ok(arquivo('webp').includes('ANIM'), nome)
+    assert.equal(arquivo('png').toString('ascii', 1, 4), 'PNG', nome)
+  }
+})

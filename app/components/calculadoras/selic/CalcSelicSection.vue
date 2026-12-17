@@ -6,12 +6,10 @@
 // /api/quanto-rende/taxas (SGS do Banco Central, a mesma rota de
 // /calculadora/cdi). Sem a série, o campo abre com um número de exemplo, dito
 // como exemplo.
-// Visual de antes (13/12/2026): a conta mora no cartão CalcConta, com a frase
-// (CalcFrase, CalcFraseCampo e CalcFraseOpcao), o CalcNumero e as premissas no
-// CalcPremissas, como a calculadora de juros compostos. A conta, os textos e os
-// links são os do PR que criou a página.
+import ComposicaoResgate from '../cdi/ComposicaoResgate.vue'
+import EvolucaoResgates from '../cdi/EvolucaoResgates.vue'
 import type { TaxasQuantoRendeValor } from '~/utils/quanto-rende-valor'
-import { numeroBrRf, pctRf, reaisRf } from '~/utils/rendaFixa'
+import { numeroBrRf, reaisDoLinkRf, reaisRf } from '~/utils/rendaFixa'
 import { mesesPorExtensoCdi, simularCdi } from '~/utils/cdi'
 import { MESES_MAX_SELIC, evolucaoSelic, poupancaComAportes, simularSelic } from '~/utils/selic'
 
@@ -29,7 +27,7 @@ const { data: taxas } = await useAsyncData(
 const nf = (n: number, casas = 2) => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: casas }).format(n)
 const dataBr = (iso: string | null | undefined) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '')
-  return m ? `${m[3]}/${m[2]}/${m[1]}` : ''
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : 'data indisponível'
 }
 
 const selicDoBc = computed(() => taxas.value?.selicAnual ?? null)
@@ -50,11 +48,19 @@ function txt(v: unknown): string {
   const raw = Array.isArray(v) ? v[0] : v
   return typeof raw === 'string' ? raw.trim() : ''
 }
+const link = computed(() => linkSimulacao('/calculadora/selic', {
+  valor: inicialTxt.value, aporte: mensalTxt.value, prazo: prazoTxt.value, unidade: unidade.value, adicional: adicionalTxt.value, selic: selicTxt.value, custodia: custodiaSel.value,
+}))
 function lerQuery() {
   const q = route.query
-  const inicial = numeroBrRf(txt(q.valor), true)
+  const adicionalLink = numeroSimulacao(q.adicional, -100)
+  if (adicionalLink != null) adicionalTxt.value = nf(adicionalLink, 4)
+  const selicLink = numeroSimulacao(q.selic)
+  if (selicLink != null) selicTxt.value = nf(selicLink)
+  if (q.custodia === 'com' || q.custodia === 'sem') custodiaSel.value = q.custodia
+  const inicial = reaisDoLinkRf(txt(q.valor))
   if (Number.isFinite(inicial) && inicial >= 0) inicialTxt.value = nf(inicial)
-  const mensal = numeroBrRf(txt(q.aporte), true)
+  const mensal = reaisDoLinkRf(txt(q.aporte))
   if (Number.isFinite(mensal) && mensal >= 0) mensalTxt.value = nf(mensal)
   const prazo = numeroBrRf(txt(q.prazo))
   if (Number.isFinite(prazo) && prazo > 0) prazoTxt.value = nf(prazo)
@@ -88,7 +94,10 @@ const entrada = computed(() => ({
   adicional: adicional.value,
   custodia: custodiaSel.value === 'com',
 }))
-const conta = computed(() => simularSelic(entrada.value))
+const conta = computed(() => {
+  const resultado = simularSelic(entrada.value)
+  return resultado && Number.isFinite(resultado.liquido) ? resultado : null
+})
 const evolucao = computed(() => evolucaoSelic(entrada.value))
 
 // para comparar: a poupança e um CDB a 100% do CDI, com o mesmo dinheiro
@@ -104,17 +113,6 @@ const cdb100 = computed(() => {
 })
 
 const prazoEscrito = computed(() => mesesPorExtensoCdi(meses.value))
-const aplicadoEscrito = computed(() => {
-  const partes: string[] = []
-  if (entrada.value.inicial > 0) partes.push(reaisRf(entrada.value.inicial))
-  if (entrada.value.mensal > 0) partes.push(`${reaisRf(entrada.value.mensal)} por mês`)
-  return partes.join(' mais ')
-})
-const taxaEscrita = computed(() => {
-  const a = adicional.value
-  if (!Number.isFinite(a) || a === 0) return 'Selic'
-  return `Selic ${a > 0 ? 'mais' : 'menos'} ${nf(Math.abs(a), 4)}% ao ano`
-})
 
 const opcoesUnidade = [
   { valor: 'meses' as const, rotulo: 'Meses' },
@@ -131,11 +129,14 @@ const numeroDoAzul = computed(() => {
   if (!c) return null
   const custodia = c.custodia > 0 ? `, mais ${reaisRf(c.custodia)} de taxa de custódia` : ''
   return {
-    legenda: `${aplicadoEscrito.value} no Tesouro Selic por ${prazoEscrito.value}, líquido:`,
+    legenda: selicDoBc.value == null && selicAnual.value === SELIC_EXEMPLO
+      ? 'Resgate líquido · Taxa de exemplo' : 'Resgate líquido estimado',
     valor: reaisRf(c.liquido),
-    selo: `${reaisRf(c.investido)} investidos, ${c.rendimentoLiquido >= 0 ? '+' : '−'}${reaisRf(Math.abs(c.rendimentoLiquido))} de rendimento líquido`,
-    tom: 'ok' as const,
-    explica: `A ${taxaEscrita.value} dá ${pctRf(c.taxaAnual, true)} ao ano, ou ${pctRf(c.taxaMensal, true)} ao mês. ${reaisRf(c.ir + c.iof)} de imposto, alíquota média de ${pctRf(c.aliquotaMediaIr, false, 1)} sobre o rendimento${custodia}.`,
+    comparar: [
+      { nome: 'Rendimento líquido', valor: reaisRf(c.rendimentoLiquido) },
+      { nome: 'Imposto e custódia', valor: reaisRf(c.ir + c.iof + c.custodia) },
+    ],
+    detalhe: `Desconto de ${reaisRf(c.ir + c.iof)} de imposto${custodia}.`,
   }
 })
 
@@ -154,6 +155,15 @@ const linhasEvolucao = computed(() => evolucao.value.map((l) => [
   reaisRf(l.descontos),
   reaisRf(l.liquido),
 ]))
+
+const referencia = computed(() => {
+  const taxa = selicAnual.value
+  const bc = selicDoBc.value
+  const origem = bc != null && nf(taxa) === nf(bc)
+    ? 'BCB · ' + dataBr(taxas.value?.selicData)
+    : bc == null && taxa === SELIC_EXEMPLO ? 'Exemplo' : 'Ajuste manual'
+  return `Selic de ${nf(taxa)}% ao ano · ${origem}`
+})
 
 const fonteSelic = computed(() => {
   const t = taxas.value
@@ -174,7 +184,10 @@ function campoNum(r: Ref<string>, moeda = false, casas = 2) {
 const inicialNum = campoNum(inicialTxt, true)
 const mensalNum = campoNum(mensalTxt, true)
 const prazoNum = campoNum(prazoTxt)
-const OPCOES_UNIDADE = opcoesUnidade.map((o) => ({ value: o.valor, label: o.rotulo.toLowerCase() }))
+const unidades = computed(() => opcoesUnidade.map(o => ({
+  value: o.valor,
+  label: prazoNum.value === 1 ? o.rotulo.toLowerCase().replace(/^(anos|dias)$/, s => s.slice(0, -1)).replace('meses', 'mês') : o.rotulo.toLowerCase(),
+})))
 const inicialAtalhos = [0, 1000, 10000, 50000].map((v) => ({ label: reaisRf(v).replace(',00', ''), value: v }))
 const mensalAtalhos = [0, 200, 500, 1000].map((v) => ({ label: reaisRf(v).replace(',00', ''), value: v }))
 const prazoAtalhos = computed(() => (unidade.value === 'meses'
@@ -188,58 +201,91 @@ function restaurarSelic() {
   selicTxt.value = nf(selicDoBc.value ?? SELIC_EXEMPLO)
   custodiaSel.value = 'com'
 }
+
+const aplicadoEscrito = computed(() => {
+  const partes: string[] = []
+  if (entrada.value.inicial > 0) partes.push(reaisRf(entrada.value.inicial))
+  if (entrada.value.mensal > 0) partes.push(`${reaisRf(entrada.value.mensal)} por mês`)
+  return partes.join(' mais ')
+})
+
+// guardar, compartilhar e reabrir (o vocabulário do link: ?valor=&aporte=&prazo=&unidade=&adicional=)
+const CAMINHO = '/calculadora/selic'
+const simParams = computed<Record<string, number>>(() => ({
+  valor: entrada.value.inicial,
+  aporte: entrada.value.mensal,
+  prazo: numeroBrRf(prazoTxt.value),
+  adicional: Number.isFinite(adicional.value) ? adicional.value : 0,
+}))
+const simTextos = computed<Record<string, string>>(() => ({ unidade: unidade.value }))
+const simLabel = computed(() => `${aplicadoEscrito.value} no Tesouro Selic por ${prazoEscrito.value}`.slice(0, 120))
+const simResult = computed<Record<string, number> | undefined>(() => (conta.value ? { total: Math.round(conta.value.liquido * 100) / 100 } : undefined))
+const folhaConta = computed(() => {
+  const c = conta.value
+  if (!c) return undefined
+  return {
+    gesto: 'conta' as const,
+    rotulo: `Tesouro Selic por ${prazoEscrito.value}`,
+    valor: reaisRf(c.liquido),
+    selo: `${c.rendimentoLiquido >= 0 ? '+' : '−'}${reaisRf(Math.abs(c.rendimentoLiquido))} de rendimento líquido`,
+    serie: [entrada.value.inicial, ...evolucao.value.map((l) => l.liquido)],
+    rotulos: ['hoje', prazoEscrito.value] as [string, string],
+    pergunta: '“Tesouro Selic ou CDB a 100% do CDI: qual rende mais?”',
+  }
+})
+function aplicar(p: Record<string, number>) {
+  if (Number.isFinite(p.valor)) inicialTxt.value = nf(p.valor!)
+  if (Number.isFinite(p.aporte)) mensalTxt.value = nf(p.aporte!)
+  if (Number.isFinite(p.prazo)) prazoTxt.value = nf(p.prazo!)
+  if (Number.isFinite(p.adicional)) adicionalTxt.value = nf(p.adicional!, 4)
+}
+function aplicarTextos(t: Record<string, string>) {
+  if (t.unidade === 'meses' || t.unidade === 'anos') unidade.value = t.unidade
+}
 </script>
 
 <template>
-  <CalcConta :section-id="sectionId ?? 'selic'">
-    <template #title>Calculadora da Selic</template>
+  <CalcConta conversa="selic" :detalhes="conta ? 'Ver resgates' : undefined" :section-id="sectionId ?? 'selic'">
+    <template #title><span class="nu-sr">Simulador do </span>Tesouro Selic</template>
+    <template v-if="conta" #topo>
+      <CalcCompartilhar :link="link" titulo="Simulação de Tesouro Selic na Aportou" />
+      <CalcSimSaves
+        variant="save" calculator="selic" :caminho="CAMINHO"
+        :params="simParams" :textos="simTextos" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
+    </template>
+    <template #acoes>
+      <CalcSimSaves variant="history" calculator="selic" :format-value="reaisRf" @apply="aplicar" @apply-textos="aplicarTextos" />
+    </template>
     <template #frase>
       <CalcFrase>
-        Começo com <CalcFraseCampo
+        Invisto <CalcFraseCampo
           v-model="inicialNum" rotulo="Valor inicial" :min="0" :max="1000000" :passo="500" livre
           :texto="reaisRf(inicialNum)" prefixo="R$" :atalhos="inicialAtalhos"
-        />, guardo <CalcFraseCampo
+        /> e mais <CalcFraseCampo
           v-model="mensalNum" rotulo="Aporte mensal" :min="0" :max="20000" :passo="50" livre
           :texto="reaisRf(mensalNum)" prefixo="R$" :atalhos="mensalAtalhos"
-        /> por mês por <CalcFraseCampo
+        /> por mês durante <CalcFraseCampo
           v-model="prazoNum" rotulo="Prazo" :min="1" :max="unidade === 'anos' ? MESES_MAX_SELIC / 12 : MESES_MAX_SELIC" :passo="1" livre
           :texto="nf(prazoNum)" :atalhos="prazoAtalhos"
-        /> <CalcFraseOpcao v-model="unidade" rotulo="Unidade do prazo" :opcoes="OPCOES_UNIDADE" /> no Tesouro Selic, a Selic mais <CalcFraseCampo
+        /> <CalcFraseOpcao v-model="unidade" rotulo="Unidade do prazo" :opcoes="unidades" /> à taxa Selic mais <CalcFraseCampo
           v-model="adicionalNum" rotulo="Taxa acima da Selic (% ao ano)" :min="0" :max="1" :passo="0.01" :casas="4" livre
           :texto="`${nf(adicionalNum, 4)}%`" sufixo="% ao ano" :atalhos="adicionalAtalhos"
         /> ao ano.
       </CalcFrase>
-      <p class="sel__porque">O aporte entra no fim de cada mês; deixe 0 para só o valor inicial. A taxa acima da Selic é a que aparece na compra do título, como 0,08; deixe 0 para só a Selic.</p>
     </template>
 
     <template #resultado>
-      <CalcNumero v-if="numeroDoAzul" v-bind="numeroDoAzul" />
-      <p v-else class="sel__vazio" role="alert">Informe um valor inicial ou um aporte mensal e um prazo de 1 a {{ MESES_MAX_SELIC / 12 }} anos para ver o líquido.</p>
+      <CalcNumero v-if="numeroDoAzul" :legenda="numeroDoAzul.legenda" :valor="numeroDoAzul.valor" :comparar="numeroDoAzul.comparar" :explica="referencia" />
+      <p v-else class="sel__vazio" role="alert">Informe um valor inicial ou um aporte mensal e um prazo de 1 mês a {{ MESES_MAX_SELIC / 12 }} anos para ver o líquido.</p>
     </template>
 
     <template #grafico>
-      <div class="sel__quadro">
-        <h3 class="sel__quadro-titulo">A conta do Tesouro Selic</h3>
-        <table v-if="conta" class="sel__tabela">
-          <caption class="sel__oculto">Taxa, valor investido, imposto, custódia e líquido</caption>
-          <tbody>
-            <tr><th scope="row">Taxa ao ano</th><td>{{ pctRf(conta.taxaAnual, true) }}</td></tr>
-            <tr><th scope="row">Taxa ao mês</th><td>{{ pctRf(conta.taxaMensal, true, 3) }}</td></tr>
-            <tr><th scope="row">Total investido</th><td>{{ reaisRf(conta.investido) }}</td></tr>
-            <tr><th scope="row">Valor bruto</th><td>{{ reaisRf(conta.bruto) }}</td></tr>
-            <tr v-if="conta.iof > 0"><th scope="row">IOF dos aportes com menos de 30 dias</th><td>− {{ reaisRf(conta.iof) }}</td></tr>
-            <tr><th scope="row">IR</th><td>− {{ reaisRf(conta.ir) }}</td></tr>
-            <tr><th scope="row">Taxa de custódia</th><td>{{ conta.custodia > 0 ? `− ${reaisRf(conta.custodia)}` : 'Isenta' }}</td></tr>
-            <tr class="sel__total"><th scope="row">Valor líquido</th><td>{{ reaisRf(conta.liquido) }}</td></tr>
-            <tr><th scope="row">Rendimento líquido</th><td>{{ reaisRf(conta.rendimentoLiquido) }}</td></tr>
-          </tbody>
-        </table>
-        <p v-else class="sel__nota">Sem conta ainda: confira os valores e o prazo.</p>
-      </div>
+      <EvolucaoResgates v-if="conta" :inicial="entrada.inicial" :linhas="evolucao" />
     </template>
 
-    <template #premissas>
-      <CalcPremissas nome="O indicador da conta" :resumo="resumoSelic" abrir="Mudar a Selic e a custódia" fechar="Pronto" @restaurar="restaurarSelic">
+    <template #premissas="{ controles }">
+      <CalcPremissas v-bind="controles" nome="O indicador da conta" :resumo="resumoSelic" abrir="Selic e custódia" fechar="Pronto" @restaurar="restaurarSelic">
         <div class="cpr-item">
           <CalcSliderField v-model="selicNum" label="Selic (% ao ano)" :min="0" :max="30" :step="0.05" :value-text="`${nf(selicNum)}%`" />
           <p class="sel__porque">{{ fonteSelic }}</p>
@@ -253,13 +299,18 @@ function restaurarSelic() {
     </template>
 
     <template #depois>
+      <ComposicaoResgate v-if="conta && numeroDoAzul" :conta="conta" :sem-custodia="custodiaSel === 'sem'">
+        <p class="sel__porque">{{ numeroDoAzul.detalhe }}</p>
+      </ComposicaoResgate>
+      <p class="sel__porque">O aporte entra no fim de cada mês. Use zero para simular só o valor inicial. Na taxa adicional, use o percentual indicado na compra do título ou zero para considerar só a Selic.</p>
       <p v-if="conta && (poupanca != null || cdb100)" class="sel__equivale">
         Com o mesmo dinheiro e o mesmo prazo,
         <template v-if="poupanca != null">a poupança chegaria a <strong>{{ reaisRf(poupanca) }}</strong></template><template v-if="poupanca != null && cdb100"> e </template>
         <template v-if="cdb100">um CDB a 100% do CDI, a <strong>{{ reaisRf(cdb100.liquido) }}</strong> líquidos</template>.
       </p>
+      <p v-if="conta && (poupanca == null || !cdb100)" class="sel__nota">Comparação indisponível para {{ poupanca == null && !cdb100 ? 'poupança e CDB' : !cdb100 ? 'CDB' : 'poupança' }}.</p>
       <div v-if="linhasEvolucao.length" class="sel__evolucao">
-        <h3 class="sel__quadro-titulo">Quanto você teria se resgatasse antes</h3>
+        <h3 class="sel__quadro-titulo">Resgates até {{ prazoEscrito }}</h3>
         <p class="sel__porque">O resgate em cada {{ meses <= 24 ? 'mês' : 'ano' }}, com o IR de cada aplicação pela idade dela naquele dia e a custódia até ali.</p>
         <div class="sel__evolucao-tabela">
           <CalcTableCard alinhar-numeros cards-mobile :columns="colunasEvolucao" :rows="linhasEvolucao" :accent-col="4" />
@@ -277,17 +328,11 @@ function restaurarSelic() {
 
 <style scoped>
 .sel__porque { margin: 10px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.5; }
-.sel__vazio { margin: 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.5; }
+.sel__vazio { margin: 0; color: #dbe5ff; font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.5; }
 
-/* a conta: rótulo à esquerda, número à direita, como as linhas do CalcPremissas */
 .sel__quadro-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: -0.01em; }
-.sel__tabela { width: 100%; margin-top: 10px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.sel__tabela :is(th, td) { padding: 10px 0; border-top: 1px solid var(--nu-line); color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); text-align: left; }
-.sel__tabela td { text-align: right; color: var(--nu-ink); font-weight: var(--nu-w-medio); white-space: nowrap; padding-left: 12px; }
-.sel__total :is(th, td) { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
-.sel__oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.sel__equivale { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); line-height: 1.5; }
+.sel__equivale { margin: 16px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); line-height: 1.5; }
 .sel__equivale strong { font-weight: var(--nu-w-forte); }
 .sel__evolucao { margin-top: 24px; }
 .sel__evolucao-tabela { margin-top: 14px; }

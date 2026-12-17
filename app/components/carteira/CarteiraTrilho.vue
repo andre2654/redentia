@@ -1,154 +1,87 @@
 <script setup lang="ts">
-// O trilho da carteira (24/11/2026): o que a pessoa quer ver sem procurar.
-// Quanto tem, quanto ganhou, o dia, os proventos e quem mais mexeu, sempre no
-// mesmo lugar, no Início e na /carteira. A régua é a calma do canvas: rótulo
-// cinza em peso de texto, número em peso médio, fio fino, uma família de cor.
-// Os R$ seguem o olho da tela (useValoresVisiveis); o % nunca se esconde.
-import type { CarteiraAllocationVM } from '~/types/carteira'
-import type { NuDir } from '~/types/market'
-import type { LinhaDoResultado, ResultadoDaCarteira } from '~/utils/resultadoDaCarteira'
-import { reaisComSinal } from '~/utils/resultadoDaCarteira'
+import type { ResultadoDaCarteira } from '~/utils/resultadoDaCarteira'
+import { direcao } from '~/utils/resultadoDaCarteira'
+import { brl0, brl2 } from '~/utils/carteiraVisao'
 import { pctComSinal } from '~/utils/diaDaCarteira'
 
-const props = defineProps<{
-  /** 'R$ 644.967,39' */
-  patrimonio: string
-  alocacao?: CarteiraAllocationVM[] | null
-  resultado?: ResultadoDaCarteira | null
-  /** '+R$ 412,30' e '+0,62%' */
-  diaValor?: string | null
-  diaPct?: string | null
-  diaDir?: NuDir
-  /** proventos recebidos em 12 meses, em R$ */
-  proventos?: number | null
-}>()
-
-const { visiveis, alternar } = useValoresVisiveis()
-const OCULTO = 'R$ ••••'
-const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
-const reais = (v: string | null | undefined) => (v == null ? null : visiveis.value ? v : OCULTO)
-/** o R$ do dia sem os centavos: no trilho todo número fora o patrimônio é redondo ('+R$ 1.978,92' vira '+R$ 1.979') */
-const semCentavos = (v: string | null | undefined) => {
-  if (v == null) return null
-  const m = v.match(/^([+−-]?)R\$\s?([\d.]+),(\d{2})$/)
-  if (!m) return v
-  const n = Math.round(Number(m[2]!.replace(/\./g, '') + '.' + m[3]))
-  return `${m[1]}R$ ${nf0.format(n)}`
-}
-
+const props = defineProps<{ resultado?: ResultadoDaCarteira | null }>()
+const { mask } = useHiddenValues()
 const ganho = computed(() => {
   const r = props.resultado
-  if (!r || r.ganho == null || r.ganhoPct == null) return null
+  if (r?.ganho == null || r.ganhoPct == null || !r.custo) return null
+  // Compare só posições com custo conhecido. O trecho colorido é a diferença entre os valores.
+  const hoje = r.custo + r.ganho
+  const max = Math.max(hoje, r.custo)
+  const sentido = direcao(r.ganho)
+  const sinal = sentido === 'flat' ? '' : sentido === 'up' ? '+' : '−'
+  const moeda = Math.abs(r.ganho) < 1 ? brl2 : brl0
   return {
-    valor: visiveis.value ? reaisComSinal(r.ganho) : OCULTO,
+    sentido,
+    valor: mask(sinal + moeda(Math.abs(r.ganho))),
     pct: pctComSinal(r.ganhoPct),
-    // com preço médio só em parte dos ativos, o rótulo diz de quantos
-    rotulo: r.comCusto < r.linhas.length ? `Quanto ganhei, em ${r.comCusto} de ${r.linhas.length} ativos` : 'Quanto ganhei',
+    parcial: r.comCusto < r.linhas.length ? r.comCusto + ' de ' + r.linhas.length + ' ativos' : '',
+    compra: mask(brl2(r.custo)),
+    hoje: mask(brl2(hoje)),
+    diferenca: sentido === 'flat' ? 0 : Math.abs(r.ganho) / max * 100,
   }
 })
-const provento = computed(() => (props.proventos != null && props.proventos > 0 ? (visiveis.value ? `R$ ${nf0.format(props.proventos)}` : OCULTO) : null))
-const fatias = computed(() => (props.alocacao ?? []).filter((a) => a.pctNum > 0))
-const rotuloAlocacao = computed(() => fatias.value.map((a) => `${a.name} ${a.pct}`).join(', '))
-const mexeu = computed(() => {
-  const r = props.resultado
-  return r && (r.sobem.length || r.caem.length) ? { sobem: r.sobem, caem: r.caem } : null
-})
-const nomeDe = (l: LinhaDoResultado) => (l.ticker.length > 8 ? l.nome : l.ticker)
-const hrefDe = (l: LinhaDoResultado) => (l.classe === 'TREASURY' || l.classe === 'FIXED_INCOME' ? null : `/asset/${l.ticker}`)
-const Link = resolveComponent('NuxtLink')
 </script>
 
 <template>
-  <div class="ctr" data-clarity-mask="true">
-    <div class="ctr__grupo">
-      <div class="ctr__topo">
-        <NuxtLink to="/carteira" class="ctr__rotulo">Patrimônio <span aria-hidden="true">›</span></NuxtLink>
-        <!-- o olho da tela: vale para o trilho, as frases e o gráfico -->
-        <button type="button" class="ctr__olho" :aria-pressed="visiveis" :aria-label="visiveis ? 'Esconder os valores' : 'Mostrar os valores'" :title="visiveis ? 'Esconder os valores' : 'Mostrar os valores'" @click="alternar">
-          <svg v-if="visiveis" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.500 9.500 6.500-3.500 6.500-9.500 6.500S2.500 12 2.500 12Z" /><circle cx="12" cy="12" r="2.8" /></svg>
-          <svg v-else width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16" /><path d="M9.900 5.800A9.700 9.700 0 0 1 12 5.500c6 0 9.500 6.500 9.500 6.500a17 17 0 0 1-2.700 3.500M6.300 7.400A16.600 16.600 0 0 0 2.500 12s3.500 6.500 9.500 6.500a9.300 9.300 0 0 0 4.200-1" /><path d="M10 10.100a2.800 2.800 0 0 0 3.900 3.900" /></svg>
-        </button>
+  <figure v-if="ganho" class="ctr" :class="'ctr--' + ganho.sentido" data-clarity-mask="true">
+    <figcaption>
+      <p class="ctr__rotulo">Desde a compra<span v-if="ganho.parcial"> · {{ ganho.parcial }}</span></p>
+      <div class="ctr__saldo">
+        <strong>{{ ganho.valor }}</strong>
+        <span class="ctr__pct">
+          <svg v-if="ganho.sentido !== 'flat'" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+          {{ ganho.pct }}
+        </span>
       </div>
-      <p class="ctr__total">{{ reais(patrimonio) }}</p>
-      <div v-if="fatias.length" class="ctr__barra" role="img" :aria-label="rotuloAlocacao">
-        <span v-for="a in fatias" :key="a.name" :style="{ flexGrow: a.pctNum, background: a.color }" :title="`${a.name} ${a.pct}`" />
-      </div>
-    </div>
-
-    <div class="ctr__grupo">
-      <NuxtLink to="/carteira#onde" class="ctr__rotulo">Resultado <span aria-hidden="true">›</span></NuxtLink>
-      <dl class="ctr__fatos">
-        <div v-if="ganho" class="ctr__fato">
-          <dd>{{ ganho.valor }}</dd><dt>{{ ganho.rotulo }}</dt>
-        </div>
-        <div v-if="ganho" class="ctr__fato">
-          <dd>{{ ganho.pct }}</dd><dt>Sobre o que pôs</dt>
-        </div>
-        <div v-if="diaValor || diaPct" class="ctr__fato">
-          <dd>{{ reais(semCentavos(diaValor)) ?? diaPct }}</dd><dt>Hoje<template v-if="diaValor && diaPct">, <b :class="`ctr__dir--${diaDir ?? 'flat'}`">{{ diaPct }}</b></template></dt>
-        </div>
-        <div v-if="provento" class="ctr__fato">
-          <dd>{{ provento }}</dd><dt>Proventos, 12 meses</dt>
-        </div>
+      <p class="ctr__nota">Só o que você ainda tem, sem vendas nem proventos.</p>
+    </figcaption>
+    <div class="ctr__grafico">
+      <dl>
+        <div><dt>Na compra</dt><dd>{{ ganho.compra }}</dd></div>
+        <div><dt>Hoje</dt><dd>{{ ganho.hoje }}</dd></div>
       </dl>
-    </div>
-
-    <div v-if="mexeu" class="ctr__grupo">
-      <NuxtLink to="/carteira#onde" class="ctr__rotulo">Quem mexeu hoje <span aria-hidden="true">›</span></NuxtLink>
-      <div class="ctr__mexeu">
-        <ul v-for="(lista, i) in [mexeu.sobem, mexeu.caem]" :key="i" class="ctr__lista">
-          <li v-for="l in lista" :key="l.ticker">
-            <component :is="hrefDe(l) ? Link : 'span'" :to="hrefDe(l) ?? undefined" class="ctr__papel">
-              <span class="ctr__tk">{{ nomeDe(l) }}</span>
-              <span v-if="l.diaPct != null" :class="i === 0 ? 'ctr__dir--up' : 'ctr__dir--down'">{{ pctComSinal(l.diaPct) }}</span>
-            </component>
-          </li>
-        </ul>
+      <div class="ctr__faixa" aria-hidden="true">
+        <span :style="{ width: ganho.diferenca + '%' }" />
       </div>
     </div>
-
-    <!-- as contas (só na /carteira, que sabe das conexões): de quando é cada uma e o "Adicionar conta" -->
-    <slot name="contas" />
-  </div>
+  </figure>
+  <p v-else class="ctr__nota">Falta o preço de compra para calcular a variação.</p>
 </template>
 
 <style scoped>
-.ctr { display: flex; flex-direction: column; gap: 34px; color: var(--nu-ink); font-variant-numeric: tabular-nums; }
-.ctr__grupo { display: flex; flex-direction: column; min-width: 0; }
-.ctr__rotulo { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 28px; color: var(--nu-gray); font-size: 15px; font-weight: 400; text-decoration: none; transition: color var(--nu-dur-rapida, .15s) var(--nu-ease-saida, ease); }
-.ctr__rotulo:hover { color: var(--nu-ink); }
-.ctr__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.ctr__olho { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -8px -12px -8px 0; border: 0; border-radius: 50%; background: transparent; color: var(--nu-gray); cursor: pointer; transition: color var(--nu-dur-rapida, .15s) var(--nu-ease-saida, ease), background var(--nu-dur-rapida, .15s) var(--nu-ease-saida, ease); }
-.ctr__olho:hover { background: var(--nu-band); color: var(--nu-ink); }
-.ctr__olho:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 1px; }
-.ctr__rotulo span { color: var(--nu-gray); opacity: .7; }
-.ctr__total { margin: 0; font-size: 30px; line-height: 1.25; font-weight: var(--nu-w-display); letter-spacing: -0.025em; white-space: nowrap; }
-.ctr__barra { display: flex; gap: 3px; height: 5px; margin-top: 14px; }
-.ctr__barra span { flex: 0 0 0; min-width: 3px; border-radius: 3px; }
-.ctr__fatos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; margin: 12px 0 0; }
-.ctr__fato { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.ctr__fato dd { margin: 0; font-size: 18.5px; font-weight: var(--nu-w-display); letter-spacing: -0.015em; white-space: nowrap; }
-.ctr__fato dt { order: 2; color: var(--nu-gray); font-size: 13.5px; font-weight: 400; line-height: 1.35; }
-.ctr__fato dt b { font-weight: 400; }
-.ctr__mexeu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin-top: 8px; }
-.ctr__lista { margin: 0; padding: 0; list-style: none; }
-.ctr__papel { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 30px; color: inherit; font-size: 14.5px; text-decoration: none; }
-/* o % nunca encolhe; quem cede é o nome, e um ticker de seis letras cabe inteiro na coluna */
-.ctr__papel > span:last-child { flex: none; }
-a.ctr__papel:hover .ctr__tk { text-decoration: underline; text-underline-offset: 3px; }
-.ctr__tk { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ctr__dir--up { color: var(--nu-green-text); }
-.ctr__dir--down { color: var(--nu-red-text); }
-.ctr__dir--flat { color: var(--nu-gray); }
-/* o trilho no topo da página (a moldura estreita: celular, tablet, ou o painel do chat aberto ao lado):
-   em vez de uma coluna comprida, o patrimônio e quem mexeu lado a lado, e os números numa linha embaixo */
-@container moldura (max-width: 1040px) {
-  .ctr { gap: 24px; }
+.ctr {
+  --tom: var(--nu-blue); --texto: var(--nu-blue-text); --fundo: var(--nu-blue-bg);
+  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); gap: clamp(26px, 5cqi, 68px);
+  align-items: center; margin: 0; padding: var(--espaco); border-radius: 14px; background: var(--nu-hn-painel);
 }
-@container moldura (min-width: 620px) and (max-width: 1040px) {
-  .ctr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px clamp(28px, 6cqi, 64px); align-items: start; }
-  .ctr__grupo:nth-child(2) { grid-column: 1 / -1; order: 3; }
-  .ctr__fatos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .ctr > :deep(.cct) { grid-column: 1 / -1; order: 4; }
+.ctr--down { --tom: var(--nu-red); --texto: var(--nu-red-text); --fundo: var(--nu-red-bg); }
+.ctr--flat { --tom: var(--nu-hn-cinza); --texto: var(--nu-hn-tinta); --fundo: var(--nu-hn-papel); }
+.ctr__rotulo, .ctr__nota, .ctr__grafico { margin: 0; font: 400 15px/1.4 var(--nu-font); color: var(--nu-hn-cinza); }
+.ctr__saldo { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; margin-block: 10px 14px; }
+.ctr__saldo strong { font: 300 clamp(38px,5.2cqi,60px)/1 var(--nu-hn-serifa); letter-spacing: -.04em; overflow-wrap: anywhere; }
+.ctr__pct { display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 8px; color: var(--texto); background: var(--fundo); font: 550 15px/1.3 var(--nu-font); }
+.ctr--down .ctr__pct svg { transform: scaleY(-1); }
+.ctr__grafico { container: comparacao / inline-size; }
+.ctr__grafico dl { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.ctr__grafico dl div:last-child { margin-left: auto; text-align: right; }
+.ctr__grafico dd { margin: 3px 0 0; font-weight: 550; color: var(--nu-hn-tinta); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ctr__faixa { height: 22px; border-radius: 3px; overflow: hidden; background: var(--nu-hn-cinza); mask-image: repeating-linear-gradient(to left, black 0 5px, transparent 5px 8px); }
+.ctr__faixa span { display: block; height: 100%; margin-left: auto; background: var(--tom); }
+@container comparacao (max-width: 310px) {
+  .ctr__grafico dl { font-size: 14px; }
 }
+@container secao (max-width: 720px) {
+  .ctr { grid-template-columns: minmax(0,1fr); gap: 22px; }
+  .ctr__nota { font-size: 14px; }
+  .ctr__faixa { height: 18px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ctr__faixa { animation: alcance .55s var(--nu-ease-saida) both; }
+}
+@keyframes alcance { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 </style>

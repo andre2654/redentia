@@ -45,4 +45,6 @@ onMounted(() => { montado.value = true })
   opacity: 0; cursor: pointer; font-size: 16px; appearance: none;
 }
 .cfo__seletor:focus-visible { outline: none; }
+.cfo__valor { display: inline-flex; align-items: center; gap: .28em; }
+.cfo__valor::after { content: ''; width: .32em; height: .32em; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: translateY(-.1em) rotate(45deg); margin-inline: .06em; }
 </style>

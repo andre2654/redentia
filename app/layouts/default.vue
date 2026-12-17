@@ -8,18 +8,25 @@ const railSections = useState<RailState | null>('nu:section-rail', () => null)
 // pela sessão: o layout é desenhado antes da página, e um aviso vindo dela chegava tarde (a faixa saía no HTML do
 // servidor e sumia na hidratação). Na /carteira antiga a faixa das seções (railSections) continua valendo.
 const route = useRoute()
-const { isAuthenticated } = useAuthState()
-const semFaixa = computed(() => route.path === '/carteira' || (route.path === '/' && isAuthenticated.value))
+// O atalho do cabeçalho acompanha o exemplo da calculadora aberta.
+provide('conversaDaCalculadora', shallowRef<(() => Promise<void>) | null>(null))
+// 14/12: a home nova do visitante também dispensa a faixa (a primeira dobra é a promessa e o produto, e a página
+// deixa de buscar o mercado na carga); o Início inteiro fica sem ela, com ou sem sessão.
+const semFaixa = computed(() => route.path === '/carteira' || route.path === '/')
+// Nas ferramentas a primeira resposta é a conta. Reserve a régua para cotações.
+const mostrarMercado = computed(() => /^\/(asset|noticias|graficos|setor|setores)(?:\/|$)/.test(route.path))
+const publica = computed(() => !/^\/(assinar|conta|carteira|login|avisos|conectar|dev|simulacao)(?:\/|$)/.test(route.path))
 </script>
 
 <template>
-  <div class="nu-shell">
+  <div class="nu-shell" :class="{ 'nu-publica': publica, 'nu-sem-regua': !mostrarMercado && !railSections }">
     <NuHeader />
     <!-- Aviso de cookies no fluxo, abaixo do header: não cobre a marca
          nem o hero do ativo. -->
     <ConsentBanner />
+    <AvisoWhatsApp />
     <NuSectionRail v-if="railSections" />
-    <NuMarketTicker v-else-if="!semFaixa" />
+    <NuMarketTicker v-else-if="!semFaixa && mostrarMercado" />
     <!-- A faixa do recado do André (26/10/2026, pedido do dono): abre a
          janela NuRecado e some sozinha na data do recado. -->
     <NuRecadoFaixa />
@@ -71,4 +78,24 @@ const semFaixa = computed(() => route.path === '/carteira' || (route.path === '/
    container e mata o position:sticky do ticker; clip corta igual sem isso. */
 .nu-shell { min-height: 100vh; background: var(--nu-page); overflow-x: clip; display: flex; flex-direction: column; }
 main { flex: 1; }
+
+.nu-sem-regua { --nut-h: 0px; }
+/* Tipografia editorial nas aberturas. O miolo numérico continua em Figtree. */
+.nu-publica > main :deep(h1:not(.hab__titulo, .hmt__h1, .tbo__h1, .bno__titulo)) {
+  font-family: var(--nu-hn-serifa); font-weight: 300; letter-spacing: -.025em; line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.nu-publica > main :deep(:is(.nsh__title, .cbd__title, .csp__title, .mfe__h2, .rkh__spot-title, .rkh__group-title)) {
+  font-family: var(--nu-hn-serifa); font-weight: 300; line-height: 1.06; letter-spacing: -.02em; overflow-wrap: anywhere;
+}
+.nu-publica > main :deep(:is(.tgr__topo, .ggr__topo, .lgh)) { padding-block: clamp(24px, 3.6vw, 54px) 22px; }
+.nu-publica > main :deep(:is(.tgr__titulo, .ggr__titulo, .bc__titulo, .lgh__title, .rks__h1)) {
+  margin-top: 14px; font-size: clamp(38px, 4.8vw, 66px); max-width: 24ch;
+}
+.nu-publica > main :deep(:is(.tgr__dek, .ggr__dek, .lgh__dek)) { margin-top: 10px; font-size: clamp(16px, 1.4vw, 19px); font-weight: 400; }
+.nu-publica > main :deep(.mfe__painel) {
+  background: var(--nu-hn-noite); border-radius: var(--nu-r-card-lg); padding: clamp(26px, 4vw, 54px) clamp(20px, 4vw, 54px);
+}
+.nu-publica > main :deep(.mfe__p) { color: var(--nu-hn-claro-86); font-size: clamp(16px, 1.4vw, 19px); font-weight: 400; }
+
 </style>

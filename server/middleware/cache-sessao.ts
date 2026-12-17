@@ -65,6 +65,8 @@ const EXATAS: Record<string, string> = {
   '/metodologia': DIA,
   // /jcp: texto estável e a lista de avisos, que muda com a base da B3.
   '/jcp': HORA,
+  // O estudo do imposto sobre dividendos: texto e tabela fixos, do arquivo de conteúdo.
+  '/estudos/imposto-sobre-dividendos-2026': HORA,
 }
 
 /** Rotas '/x/**' (tudo DEBAIXO de /x/). */

@@ -105,47 +105,40 @@ const blocos = computed(() => [
       : 'Nenhum FII deste recorte trouxe volume financeiro com data de pregão.',
   },
 ])
+
+const route = useRoute()
+const opcoes = [{ valor: 'dy', rotulo: 'Renda' }, { valor: 'volume', rotulo: 'Volume' }]
+const ativo = computed(() => blocos.value[route.query.por === 'volume' ? 1 : 0]!)
+const link = computed(() => FIIS_RANK_PATH + (ativo.value.id === 'volume' ? '?por=volume' : ''))
 </script>
 
 <template>
-  <div class="rkf">
-    <NuPageHero eyebrow="Rankings" :subtitle="FIIS_RANK_SUBTITLE">
-      <template #title>{{ FIIS_RANK_H1 }}</template>
-      <div class="rkf__atalhos">
-        <NuLinkSeta to="/fiis">O que é um fundo imobiliário</NuLinkSeta>
-        <NuLinkSeta to="/ranking/maiores-dividend-yield?type=fiis">Ranking de dividend yield</NuLinkSeta>
-        <NuLinkSeta to="/rankings">Todos os rankings</NuLinkSeta>
-      </div>
-    </NuPageHero>
-
-    <CalcBand v-for="(bloco, i) in blocos" :key="bloco.id" :tone="i % 2 === 0 ? 'white' : 'cream'" :title="bloco.recorte.rotulo">
-      <template #dek>
-        <p>{{ bloco.criterio }}</p>
+  <div>
+    <CalcTopo rankings>{{ FIIS_RANK_H1 }}</CalcTopo>
+    <RankPainel :titulo="FIIS_RANK_H1" :link="link" assunto="fiis" :filtro="ativo.id" :itens="podioRecorte(ativo.recorte.itens)"
+      :rotulo="ativo.id === 'volume' ? 'Volume financeiro' : 'DY em 12 meses'" :data="ativo.recorte.itens[0]?.dataIso"
+      :nota="ativo.id === 'volume' ? 'Entre os fundos do ranking de dividend yield.' : undefined"
+      :destino="ativo.recorte.itens.length ? link + '#lista' : undefined" acao="Ver lista">
+      <template #filtro>
+        <RankFiltro rotulo="Ordenar fundos por" :model-value="ativo.id" :opcoes="opcoes"
+          @update:model-value="$router.replace({ query: { ...route.query, por: $event === 'volume' ? 'volume' : undefined } })" />
       </template>
-      <p v-if="bloco.recorte.fonte" class="rkf__fonte">{{ bloco.recorte.fonte }} Não é recomendação.</p>
-      <p v-if="bloco.recorte.total > bloco.recorte.itens.length" class="rkf__fonte">
-        {{ bloco.recorte.itens.length }} de {{ bloco.recorte.total }} que passam no critério.
-      </p>
-      <RecorteLista v-if="bloco.recorte.itens.length" :itens="bloco.recorte.itens" />
-      <p v-else class="rkf__vazio">{{ bloco.vazio }}</p>
-    </CalcBand>
-
-    <CalcBand tone="white" title="Perguntas frequentes.">
-      <div class="rkf__faq">
-        <NuFaqAccordion :items="FIIS_RANK_FAQ" />
+      <template #criterios>
+        <p>{{ FIIS_RANK_SUBTITLE }}</p>
+        <p>{{ ativo.criterio }}</p>
+        <p>{{ ativo.recorte.fonte }}</p>
+      </template>
+      <template #vazio><p>{{ ativo.vazio }}</p></template>
+    </RankPainel>
+    <RankLista v-if="ativo.recorte.itens.length" :key="ativo.id" v-slot="{ posicoes }" :itens="ativo.recorte.itens" :titulo="ativo.id === 'dy' ? 'Fundos por rendimento' : 'Fundos por volume'">
+      <div v-for="bloco in blocos" v-show="ativo.id === bloco.id" :key="bloco.id">
+        <RecorteLista v-if="bloco.recorte.itens.length" :itens="bloco.recorte.itens" :posicoes="posicoes" :rotulo="bloco.recorte.rotulo" />
       </div>
-    </CalcBand>
+    </RankLista>
+    <CalcDuvidas :total="FIIS_RANK_FAQ.length">
+      <NuFaqAccordion :items="[...FIIS_RANK_FAQ]" :default-open="-1" />
+    </CalcDuvidas>
+    <NuVejaTambem :links="[{ href: '/fiis', label: 'Guia de FIIs' }, { href: '/ranking/maiores-dividend-yield?type=fiis', label: 'Dividend yield de FIIs' }, { href: '/rankings', label: 'Todos os rankings' }]" />
+    <MercadoFecho integrado :primary="{ label: 'Criar conta grátis', gesto: 'resumo', comConta: '/assinar?quiz=1&de=ranking' }" />
   </div>
 </template>
-
-<style scoped>
-.rkf { background: var(--nu-page); overflow-wrap: break-word; }
-.rkf__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; max-width: 720px; }
-.rkf__atalhos :deep(.nls) { margin: 0; }
-.rkf__fonte, .rkf__vazio {
-  max-width: 72ch; margin: clamp(24px, 3vw, 32px) auto 0; color: var(--nu-gray-3);
-  font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55;
-}
-.rkf__fonte + .rkf__fonte { margin-top: 8px; }
-.rkf__faq { max-width: 760px; margin: clamp(8px, 2vw, 16px) auto 0; }
-</style>

@@ -1,7 +1,7 @@
 /**
- * Copy do /ranking/maiores-altas-mes — portada VERBATIM da página dedicada
+ * Copy do /ranking/maiores-altas-mes — adaptada da página dedicada
  * da Redentia antiga (Frontend/app/pages/ranking/maiores-altas-mes.vue),
- * na MESMA ordem de tags. Única alteração permitida: " — " → vírgula.
+ * A abertura usa um exemplo curto da métrica na Aportou.
  * Links re-mapeados: /ranking (hub) → /rankings · demais mantidos.
  * NOTA de flattening (limites do modelo RankingCopy):
  * h3 usa a variante { h3 }; tabela de setores, cards comparativos, listas
@@ -18,11 +18,10 @@ const copy: RankingCopy = {
 
   educationalSections: [
     {
-      h2: 'Como o ranking é calculado?',
+      h2: 'Como a alta é calculada?',
       paragraphs: [
-        'Comparamos o preço de fechamento atual com o preço de fechamento de aproximadamente 30 dias corridos atrás (respeitando dias úteis da B3). A variação percentual é então ordenada do maior para o menor ganho.',
-        { h3: 'Por que acompanhar?' },
-        'Rankings de altas ajudam a identificar momentum, setores aquecidos e ativos em tendência. Combinado com análise fundamentalista, serve como filtro inicial para novas teses de investimento ou monitoramento de posições existentes.',
+        'Se um ativo passou de R$ 20 para R$ 25 em 30 dias, a alta foi de 25%. A conta usa o preço inicial como base.',
+        'Quem comprou a R$ 24 teve uma alta de 4,2% até os mesmos R$ 25. A data de entrada muda o resultado.',
       ],
     },
     {

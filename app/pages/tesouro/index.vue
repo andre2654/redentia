@@ -81,9 +81,9 @@ usePageSeo({
     <!-- ============ Hero (h1 + lead + filtro por indexador) ============ -->
     <NuPageHero
       eyebrow="Renda fixa"
-      subtitle="As taxas e os preços de todos os títulos do Tesouro Direto hoje: Tesouro Selic, Prefixado, IPCA+ e Renda+, atualizados diariamente com os dados do Tesouro Nacional. Clique em um título para ver o histórico completo."
+      subtitle="Compare taxas e preços. Selecione um título para ver o histórico."
     >
-      <template #title>Taxas do Tesouro Direto<br>hoje.</template>
+      <template #title>Tesouro Direto hoje</template>
     </NuPageHero>
 
     <!-- ============ Toolbar + tabela ============ -->

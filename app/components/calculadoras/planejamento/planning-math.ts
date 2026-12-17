@@ -24,6 +24,7 @@ export interface PlanningChartPoint {
 
 export interface PlanningRecommendedAsset {
   ticker: string
+  semProventos?: boolean
   category: string
   cagr: number
   monthlyRate: number
@@ -154,6 +155,7 @@ async function calculateSingleStockReturn(
     const anosCobertos = (Date.parse(sim.fim) - Date.parse(sim.inicio)) / (365.25 * 24 * 3600 * 1000)
     return {
       ticker,
+      semProventos: divRaw == null,
       totalInvested: sim.totalInvested,
       finalValue: sim.finalValue,
       totalDividends: sim.totalDividends,
@@ -196,6 +198,7 @@ async function simulateAssetPerformance(
 
     return {
       ticker,
+      semProventos: result.semProventos,
       category: options.categoryLabel,
       cagr,
       monthlyRate,

@@ -43,6 +43,7 @@ export function useSimulations(calculator: string) {
   // componente, um estado só (salvou lá em cima, a faixa reage na hora).
   const items = useState<SimulationVM[]>(`nu:sims-${calculator}`, () => [])
   const hydrated = useState<boolean>(`nu:sims-hyd-${calculator}`, () => false)
+  const falhaLista = useState<boolean>(`nu:sims-falha-lista-${calculator}`, () => false)
   const loading = ref(false)
   const busy = useState<boolean>(`nu:sims-busy-${calculator}`, () => false)
   const error = useState<string>(`nu:sims-err-${calculator}`, () => '')
@@ -53,6 +54,7 @@ export function useSimulations(calculator: string) {
     if (!isAuthenticated.value || hydrated.value) return
     hydrated.value = true
     loading.value = true
+    falhaLista.value = false
     error.value = ''
     try {
       const res = await authFetch<SimListResponse>(
@@ -63,7 +65,7 @@ export function useSimulations(calculator: string) {
       items.value = res?.simulations ?? []
     } catch {
       hydrated.value = false // deixa tentar de novo na próxima montagem
-      error.value = 'Não conseguimos carregar suas simulações agora.'
+      falhaLista.value = true
     } finally {
       loading.value = false
     }
@@ -128,5 +130,5 @@ export function useSimulations(calculator: string) {
     return save({ label: pending.label, params: pending.params, result: pending.result })
   }
 
-  return { items, loading, busy, error, lastSavedId, hydrate, save, remove, stashPending, savePending }
+  return { items, loading, busy, falhaLista, error, lastSavedId, hydrate, save, remove, stashPending, savePending }
 }

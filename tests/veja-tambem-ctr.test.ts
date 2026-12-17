@@ -90,12 +90,17 @@ const COM_TRILHA_E_BLOCO: Array<[string, string, string?]> = [
   ['app/pages/dividendos/[ticker].vue', 'dividendos'],
 ]
 
-test('cada rota do ctr-top20 tem o bloco, a trilha visível e o BreadcrumbList, sem trocar title', () => {
+test('cada rota do ctr-top20 tem o bloco, a navegação e o BreadcrumbList, sem trocar title', () => {
   for (const [arquivo, pagina, title] of COM_TRILHA_E_BLOCO) {
     const vue = ler(arquivo)
     assert.match(vue, new RegExp(`pagina: '${pagina}'`), arquivo)
     assert.match(vue, /breadcrumbs:\s*trilha\b/, arquivo)
-    assert.match(vue, /NuTrilha|:trilha="trilha"|#trilha/, arquivo)
+    if (arquivo.includes('/calculadora/') || arquivo.includes('/calc/')) {
+      assert.match(vue, /<CalcTopo>/, arquivo)
+      assert.doesNotMatch(vue, /<NuTrilha/, arquivo)
+    } else {
+      assert.match(vue, /NuTrilha|:trilha="trilha"|#trilha/, arquivo)
+    }
     assert.match(vue, /NuVejaTambem/, arquivo)
     if (title) assert.match(vue, new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), arquivo)
   }

@@ -466,4 +466,91 @@
   --nu-mapa-alta: #007353;         /* alta de 5% ou mais */
   --nu-mapa-queda-claro: #EDAB9E;  /* a ponta clara do braço da queda (força 0) */
   --nu-mapa-queda: #AA2209;        /* queda de 5% ou mais */
+  /* ——— A home nova do visitante (14/12/2026) ———
+     Valores do canvas "Aportou · Home e carteira, direção nova": papel claro,
+     tinta quase preta, serifa leve, o céu como palco do produto e a noite azul
+     dos 2.000 cenários. Home, conversa e quiz da assinatura. */
+  --nu-hn-papel: #F7F5F1;
+  --nu-hn-painel: #EFECE6;          /* cartão da grade sobre o papel */
+  --nu-hn-painel-2: #E9E5DC;        /* o mesmo cartão sob o ponteiro */
+  --nu-hn-creme: #FAF9F6;           /* a metade "uma carteira só" do cartão dos bancos */
+  --nu-hn-tinta: #0E0D0B;
+  --nu-hn-tinta-azul: #1B2C6B;      /* botão de tinta sob o ponteiro; texto do mapa */
+  --nu-hn-cinza: #615F5B;
+  --nu-hn-cinza-2: #4B4945;
+  --nu-hn-fio: rgba(14, 13, 11, .1);
+  --nu-hn-fio-2: rgba(14, 13, 11, .18);
+  --nu-hn-branco: #FFFFFF;
+  --nu-hn-azul: #2563EB;
+  --nu-hn-emblema: linear-gradient(160deg, #4A82F8, #1D4ED8);
+  --nu-hn-sol: #FFD2A8;
+  --nu-hn-claro-86: rgba(255, 255, 255, .86);
+  --nu-hn-claro-70: rgba(255, 255, 255, .7);
+  --nu-hn-claro-45: rgba(255, 255, 255, .45);
+  --nu-hn-claro-16: rgba(255, 255, 255, .16);
+  --nu-hn-claro-08: rgba(255, 255, 255, .08);
+  --nu-hn-noite: radial-gradient(120% 95% at 0% 100%, #17329A 0%, #0C1640 40%, #0C0B0A 100%);
+  --nu-hn-ceu-manha:
+    radial-gradient(ellipse 30% 7% at 50% 62%, rgba(255, 240, 214, .95), rgba(255, 214, 170, .45) 45%, rgba(255, 214, 170, 0) 75%),
+    radial-gradient(ellipse 5% 20% at 50% 80%, rgba(255, 226, 190, .5), rgba(255, 226, 190, 0) 70%),
+    linear-gradient(180deg, #081347 0%, #1535A0 24%, #4468D6 43%, #A3B0E8 55%, #F1C7A4 61%, #E5B39A 62.2%, #6076CC 63.4%, #2A3F9F 73%, #0E1A58 100%);
+  --nu-hn-ceu-tarde:
+    radial-gradient(ellipse 34% 8% at 50% 60%, rgba(255, 232, 190, .95), rgba(255, 170, 120, .5) 45%, rgba(255, 170, 120, 0) 75%),
+    radial-gradient(ellipse 5% 18% at 50% 76%, rgba(255, 200, 150, .5), rgba(255, 200, 150, 0) 70%),
+    linear-gradient(180deg, #150C38 0%, #3C2268 22%, #8B467C 40%, #E07A62 53%, #FFC38A 59.4%, #D9785A 60.6%, #6B3566 62%, #3A1F52 72%, #140B30 100%);
+  --nu-hn-sombra-janela: 0 0 0 1px rgba(255, 255, 255, .25), 0 50px 90px -30px rgba(6, 10, 44, .7);
+  --nu-hn-sombra-peca: 0 0 0 1px rgba(14, 13, 11, .05), 0 30px 50px -34px rgba(12, 21, 36, .45);
+  --nu-hn-sombra-aviso: 0 0 0 1px rgba(14, 13, 11, .06), 0 30px 60px -24px rgba(6, 10, 44, .6);
+  --nu-hn-sombra-botao: 0 12px 26px -14px rgba(12, 21, 36, .55);
+  /* os cinco feixes do leque, do caminho mais baixo ao mais alto */
+  --nu-hn-leque-1: #4F74E8;
+  --nu-hn-leque-2: #7C98F0;
+  --nu-hn-leque-3: #C3CCF4;
+  --nu-hn-leque-4: #F3D3BD;
+  --nu-hn-leque-5: #FFD2A8;
+  --nu-hn-mapa-1: #B9C8F5;
+  --nu-hn-mapa-2: #D3DCF8;
+  --nu-hn-mapa-3: #E1E7FA;
+  --nu-hn-mapa-caixa: #E6E3DA;
+  --nu-hn-mensagem: #D9FDD3;
+  --nu-fundo-conversa: #EFEAE2 url('/img/conversa-aportou.svg') repeat 0 0 / 238px 176px;
+  --nu-hn-zap: #1FAA59;
+  --nu-hn-serifa: 'Newsreader', 'Newsreader Reserva', Georgia, 'Times New Roman', serif;
+  --nu-hn-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
 }
+
+
+/* Aportou pública. O mesmo papel da home em menus, avisos e conteúdo.
+   As cores de estado, de dados e das superfícies escuras são preservadas. */
+.nu-publica {
+  --nu-page: var(--nu-hn-papel);
+  --nu-card: var(--nu-hn-creme);
+  --nu-band: var(--nu-hn-painel);
+  --nu-cream: var(--nu-hn-painel);
+  --nu-cream-2: var(--nu-hn-painel-2);
+  --nu-cream-hover: var(--nu-hn-painel-2);
+  --nu-cream-4: var(--nu-hn-painel-2);
+  --nu-line: var(--nu-hn-fio-2);
+  --nu-line-2: var(--nu-hn-fio);
+  --nu-r-card: 18px;
+  --nu-r-card-lg: 22px;
+  --nu-r-panel: 14px;
+  --nu-r-tile: 12px;
+  --nu-shadow-branco: var(--nu-hn-sombra-peca);
+}
+
+/* Os textos completos das ferramentas ficam acessíveis sem alongar o resultado. */
+.nu-faixa-conta { margin: 0 var(--nu-coluna) 20px; }
+.nu-cenario { margin: 18px var(--nu-coluna); }
+.nu-leitura > summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  margin-inline: var(--nu-coluna); padding: 18px 0; border-bottom: 1px solid var(--nu-hn-fio-2);
+  cursor: pointer; color: var(--nu-hn-tinta); font: 500 clamp(16px, 1.4vw, 19px)/1.32 var(--nu-font);
+}
+.nu-leitura > summary::-webkit-details-marker { display: none; }
+.nu-leitura > summary::after { content: '+'; font-size: 22px; }
+.nu-leitura[open] > summary::after { content: '−'; }
+.nu-leitura > summary:hover { color: var(--nu-blue-text); }
+.nu-leitura > summary:focus-visible { outline: 2px solid var(--nu-blue); outline-offset: 3px; }
+.nu-leitura + .nu-leitura:last-of-type { margin-bottom: 32px; }
+@media (max-width: 600px) { .nu-faixa-conta { margin-inline: 12px; } }

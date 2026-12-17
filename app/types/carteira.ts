@@ -13,6 +13,7 @@
 import type { ResultadoDaCarteira } from '~/utils/resultadoDaCarteira'
 import type { NuDir } from '~/types/market'
 import type { HomeChartVM } from '~/types/home'
+import type { ImpactoDoPregao } from '~/utils/impactosDoPregao'
 import type { ResumoDoDia } from '~/utils/diaDaCarteira'
 
 /* ————— shapes da API ————— */
@@ -124,6 +125,10 @@ export interface CarteiraGroupVM {
  * pregão (utils/carteira-agora.ts). Campo null = o pedaço da frase não afirma.
  */
 export interface CarteiraAgoraVM {
+  parcial?: boolean
+  /** Hora do resumo. O pregão vem de priceDate e o banco de atualizadaEm. */
+  referencia?: string | null
+  peloCusto?: string[]
   /** price_dates.today do /portfolio/today ('2026-10-30') */
   priceDate: string | null
   carteiraPct: number | null
@@ -233,45 +238,18 @@ export interface CarteiraHeatmapVM {
   note: string // 'jul/2026 é parcial · células vazias são meses futuros'
 }
 
-/**
- * Resumo da carteira pra home `/` logada (refinamento 2026-07-13): alimenta a
- * banda azul "Sua carteira" (patrimônio + variação + atalhos) E o mini-
- * dashboard "Sua carteira hoje" no card do hero. Estados: 'patrimonio'
- * (conectado) | 'connect' (sem Open Finance → convite compacto); token morto
- * → `unauthenticated` (quem consome limpa a sessão). Cada campo do mini-
- * dashboard é null quando o dado real faltou → o mini-card correspondente
- * SOME (diretriz nº1, nunca número inventado). Os números vêm dos MESMOS
- * builders da /carteira (buildRaioX/buildMovements/income) — cada campo só
- * existe quando a seção-destino também renderiza, então as âncoras nunca
- * apontam pro vazio.
- */
+/** O Início recebe apenas o pregão. A Carteira carrega o histórico e as posições. */
 export interface CarteiraResumoVM {
   unauthenticated?: boolean
   state: 'patrimonio' | 'connect'
-  patrimonio: string | null // 'R$ 84.712,44' (mascarável)
-  hojeTxt: string | null // '+R$ 761,20 (0,91%) hoje' — null se /today degradou
-  hojeDir: NuDir
-  /** proventos 12M ('R$ 4.980', mascarável) — null = /income indisponível ou zero */
-  proventos12m: string | null
-  /** o score determinístico (mesma régua da /carteira) — null = score indisponível */
-  score: { val: number; band: string; tone: 'green' | 'amber' } | null
-  /** nº de movimentações na janela de 12m do /portfolio/trades — null = sem eventos */
-  movCount: number | null
-  movLabel: string | null // 'últimos 12 meses' (janela honesta do fetch)
-  /** pontos de atenção do score (0 = estado positivo) — null = score indisponível */
-  atencao: number | null
-  /** o dia da carteira para o topo da home (utils/diaDaCarteira.ts) — null sem carteira */
-  dia?: ResumoDoDia | null
-  /** o ganho em R$ e quem subiu ou caiu no dia (utils/resultadoDaCarteira.ts, 24/11/2026) */
-  resultado?: ResultadoDaCarteira | null
-  /** proventos recebidos em 12 meses, em R$ */
-  proventos12mValor?: number | null
-  /** o topo escuro da /carteira no Início (24/11/2026): o mesmo `agora`, a curva e a fileira de lá; null sem carteira */
-  topo?: { agora: CarteiraAgoraVM | null; chart: HomeChartVM | null; stats: CarteiraHeroVM['stats']; /** a barra de classes do trilho (24/11) */ alocacao?: CarteiraAllocationVM[] } | null
+  dia?: ResumoDoDia
+  impactos?: ImpactoDoPregao[]
+  parcial?: boolean
 }
 
 /** Payload único do useAsyncData da /carteira. */
 export interface CarteiraPayload {
+  bancos?: CarteiraAllocationVM[]
   /** token morto → a página limpa a sessão e redireciona pro /login */
   unauthenticated?: boolean
   /** o servidor respondeu 402/403 assinatura_necessaria → a página vira o paywall */
@@ -286,6 +264,7 @@ export interface CarteiraPayload {
   /** o score determinístico (buildRaioX), para as Ideias do topo; null sem carteira */
   raiox: CarteiraScoreVM | null
   income: CarteiraIncomeVM | null
+  historicoParcial?: boolean
   movements: CarteiraMovementsVM | null
   heatmap: CarteiraHeatmapVM | null
   /** a seção "No mundo" (05/11/2026); ausente no payload vazio */

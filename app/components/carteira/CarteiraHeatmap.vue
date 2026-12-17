@@ -26,7 +26,7 @@ function cellStyle(c: { alpha: number; neg: boolean; inkWhite: boolean } | null)
   <section v-contexto-chat="{ id: 'carteira:pnl', tipo: 'grafico', rotulo: 'P&L mês a mês' }" v-revelar="{ alvo: 'filhos' }" class="chm">
     <div class="chm__head">
       <div>
-        <h2 class="chm__title">P&amp;L mês a mês.</h2>
+        <h2 class="chm__title">Resultado mês a mês</h2>
         <div class="chm__sub">{{ heatmap.sub }}</div>
       </div>
       <div class="chm__legend">
@@ -50,7 +50,7 @@ function cellStyle(c: { alpha: number; neg: boolean; inkWhite: boolean } | null)
         </div>
         <div v-for="y in heatmap.years" :key="y.y" v-contexto-chat="{ id: `carteira:pnl:${y.y}`, tipo: 'grafico', rotulo: `P&L ${y.y}`, texto: `P&L da carteira em ${y.y}, mês a mês: ${y.cells.map((c) => c?.txt ?? '—').join(' · ')}. Ano: ${y.ano}` }" class="chm__grid chm__grid--row">
           <span class="chm__year">{{ y.y }}</span>
-          <span v-for="(c, i) in y.cells" :key="i" class="chm__cell" :style="cellStyle(c)">{{ c?.txt ?? '' }}</span>
+          <span v-for="(c, i) in y.cells" :key="i" class="chm__cell" :class="{ 'chm__cell--vazia': !c }" :style="cellStyle(c)"><small>{{ MESES[i] }}</small>{{ c?.txt ?? '—' }}</span>
           <span class="chm__cell chm__cell--ano" :class="y.anoNeg ? 'chm__cell--ano-neg' : 'chm__cell--ano-pos'">{{ y.ano }}</span>
         </div>
       </div>
@@ -98,4 +98,25 @@ function cellStyle(c: { alpha: number; neg: boolean; inkWhite: boolean } | null)
 .chm__cell--ano-pos { background: var(--nu-hm-green); }
 .chm__cell--ano-neg { background: var(--nu-red); }
 .chm__note { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); margin-top: 22px; }
+.chm__cell small { display: none; }
+@container leitura (max-width: 1000px) {
+  .chm__matrix { min-width: 0; }
+  .chm__grid:first-child, .chm__cell--vazia { display: none; }
+  .chm__grid--row { grid-template-columns: repeat(6,minmax(0,1fr)); margin: 0; }
+  .chm__grid--row + .chm__grid--row { margin-top: 16px; }
+  .chm__year { grid-area: 1 / 1 / 2 / 4; font-size: 16px; }
+  .chm__cell--ano { grid-area: 1 / 4 / 2 / 7; justify-self: end; padding-inline: 10px; height: 30px; }
+  .chm__cell:not(.chm__cell--ano) { flex-direction: column; font-size: 14px; height: 50px; }
+  .chm__cell small { display: block; font-size: 12px; }
+  .chm__legend { display: none; }
+}
+@container leitura (max-width: 465px) {
+  .chm__grid--row { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .chm__year { grid-column: 1 / 3; }
+  .chm__cell--ano { grid-column: 3 / 5; }
+}
+@container leitura (max-width: 314px) {
+  .chm__grid--row { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .chm__cell--ano { grid-column: 3 / 4; }
+}
 </style>

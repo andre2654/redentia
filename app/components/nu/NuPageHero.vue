@@ -25,24 +25,18 @@ defineProps<{ eyebrow: string; subtitle?: string; size?: 'lg' }>()
 <style scoped>
 .nph {
   background: var(--nu-page);
-  padding: clamp(48px, 6.5vw, 88px) var(--nu-coluna) clamp(36px, 4.5vw, 56px);
-  animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both;
+  padding: clamp(24px, 3.6vw, 54px) var(--nu-coluna) clamp(20px, 2.8vw, 36px);
+  animation: nu-fade var(--nu-dur-media) var(--nu-ease-saida) both;
 }
-.nph__trilha { margin: 0 0 4px; }
+.nph__trilha { margin: 0 0 6px; }
 .nph__title {
-  margin: 18px 0 0; color: var(--nu-ink); font-size: clamp(40px, 5.5vw, 76px);
-  font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 0.98;
+  margin: 14px 0 0; color: var(--nu-hn-tinta); text-wrap: balance;
+  font: 300 clamp(38px, 5vw, 68px)/1.04 var(--nu-hn-serifa); letter-spacing: -.025em;
 }
 .nph__sub {
-  color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto);
-  line-height: 1.45; margin-top: 20px; max-width: 620px; text-wrap: pretty;
+  color: var(--nu-hn-cinza-2); font-size: clamp(16px, 1.4vw, 19px); font-weight: 400;
+  line-height: 1.45; margin-top: 12px; max-width: 64ch; text-wrap: pretty;
 }
-.nph__actions { margin-top: 32px; }
-
-/* variante lg (o hub /guias): o H1 de página da marca */
-.nph--lg { padding: clamp(56px, 8vw, 100px) var(--nu-coluna) clamp(40px, 5vw, 60px); }
-.nph--lg .nph__title { font-size: var(--nu-fs-hero); }
-.nph--lg .nph__sub { margin-top: 24px; max-width: 560px; }
-.nph--lg .nph__actions { margin-top: 38px; }
+.nph__actions { margin-top: 20px; }
 @media (prefers-reduced-motion: reduce) { .nph { animation: none; } }
 </style>

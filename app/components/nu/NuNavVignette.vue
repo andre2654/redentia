@@ -23,7 +23,7 @@ defineProps<{ name: string }>()
   </div>
 
   <!-- Calculadoras: a curva de juros compostos, sem números -->
-  <div v-else-if="name === 'calculadoras'" class="nuv nuv--calc">
+  <div v-else-if="name === 'calculadoras' || name === 'calc-juros'" class="nuv nuv--calc">
     <div class="nuv__card">
       <div class="nuv__chiprow">
         <span class="nuv__chip">aportes</span>
@@ -41,11 +41,11 @@ defineProps<{ name: string }>()
 
   <!-- Simulação: o fan chart — a mediana com o cone de cenários em volta e o
        choque marcado. Abstrato: nenhum eixo numerado, nenhum valor. -->
-  <div v-else-if="name === 'simulacao'" class="nuv nuv--sim">
+  <div v-else-if="name === 'simulacao' || name === 'calc-acoes'" class="nuv nuv--sim">
     <div class="nuv__card">
       <div class="nuv__chiprow">
-        <span class="nuv__chip nuv__chip--blue">cenário</span>
-        <span class="nuv__chip">poder de compra de hoje</span>
+        <span class="nuv__chip nuv__chip--blue">{{ name === 'calc-acoes' ? 'ação' : 'cenário' }}</span>
+        <span class="nuv__chip">{{ name === 'calc-acoes' ? 'histórico' : 'poder de compra de hoje' }}</span>
       </div>
       <svg class="nuv__fan" viewBox="0 0 320 150" fill="none" aria-hidden="true">
         <!-- cone externo (a cauda) e interno (o miolo provável) -->
@@ -74,7 +74,7 @@ defineProps<{ name: string }>()
   </div>
 
   <!-- Dividend yields: pódio onde cada linha paga — pílula verde no fim -->
-  <div v-else-if="name === 'rank-yield'" class="nuv nuv--rank">
+  <div v-else-if="['rank-yield', 'rank-dividendos', 'rank-fiis'].includes(name)" class="nuv nuv--rank">
     <div class="nuv__card nuv__card--pad">
       <div v-for="n in 3" :key="n" class="nuv__rankrow">
         <span class="nuv__rankpos" :class="{ 'nuv__rankpos--top': n === 1 }">{{ n }}º</span>
@@ -88,7 +88,7 @@ defineProps<{ name: string }>()
   </div>
 
   <!-- Graham: preço justo vs preço de tela, com a margem de segurança no vão -->
-  <div v-else-if="name === 'rank-graham'" class="nuv nuv--graham">
+  <div v-else-if="['rank-graham', 'calc-teto', 'rank-baratas'].includes(name)" class="nuv nuv--graham">
     <div class="nuv__card nuv__card--pad">
       <div class="nuv__gbar-group">
         <span class="nuv__chip nuv__chip--blue">preço justo</span>
@@ -124,7 +124,7 @@ defineProps<{ name: string }>()
   </div>
 
   <!-- Todos os rankings: a galeria de cortes -->
-  <div v-else-if="name === 'rank-todos'" class="nuv nuv--rtodos">
+  <div v-else-if="['rank-todos', 'rank-small', 'fiis'].includes(name)" class="nuv nuv--rtodos">
     <div class="nuv__rgrid">
       <div v-for="g in 4" :key="g" class="nuv__card nuv__minirank" :class="{ 'nuv__minirank--hot': g === 1 }">
         <span v-for="r in 3" :key="r" class="nuv__minirow">

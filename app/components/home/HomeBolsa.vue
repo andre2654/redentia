@@ -41,7 +41,6 @@
 // de exibição; a seção respira no ritmo do sistema, na coluna de 1.240.
 import { textosDaBolsa } from '~/utils/bolsaDoDia'
 import { agoraEmSP, estadoDoPregao, horaDoFechamento, quandoFoi } from '~/utils/pregao'
-import { rodapeSemAssinatura } from '~/utils/newsletter-lugares'
 import { marcarTermos } from '~/utils/termosDoDia'
 
 // o briefing registra o onMounted dele: vem antes de qualquer await
@@ -165,7 +164,7 @@ function fechar() {
 // "Receber por e-mail": a newsletter do rodapé (O mercado da semana, toda
 // sexta), só quando ela está ligada e aparece nesta página (decisão do dono,
 // 31/10/2026: o convite do visitante é só por e-mail).
-const receber = useRuntimeConfig().public.newsletterLigada === true && !rodapeSemAssinatura('/')
+const receber = useRuntimeConfig().public.newsletterLigada === true
 function irParaNewsletter(e: MouseEvent) {
   const alvo = document.getElementById('newsletter')
   if (!alvo) return

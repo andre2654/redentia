@@ -40,6 +40,7 @@ export type RankingColumnKey =
   | 'grahamPrice'
   | 'bazinPrice'
   | 'upsidePct'
+  | 'profitYears'
   | 'buyHoldScore'
   | 'revenueGrowth5y'
   | 'netIncomeGrowth5y'
@@ -159,7 +160,7 @@ export interface RankingCopy {
 /**
  * Linha do envelope {data:[…]} dos GET /rankings/* (RankingResource do
  * Laravel — Resource único ~35 campos, subset por ranking). Campos numéricos
- * podem vir null (change_percent null → 0 no display).
+ * podem vir null. has_change distingue o zero legado de uma variação nula.
  */
 export interface RankingRowApi {
   ticker?: string
@@ -169,6 +170,8 @@ export interface RankingRowApi {
   type?: string | null
   market_price?: number | string | null
   close?: number | string | null
+  consecutive_profit_years?: number | null
+  has_change?: boolean
   change_percent?: number | string | null
   market_cap?: number | string | null
   dividend_yield?: number | string | null

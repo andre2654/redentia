@@ -61,6 +61,7 @@ export interface MagicLinkVerifyResponse extends TokenGrant {
 /** GET /auth/me (auth:sanctum) — UserResource (campos que o front usa). */
 export interface MeResponse {
   user: {
+    whatsapp_aviso?: { versao: string; texto: string }
     id: number
     name: string | null
     email: string | null

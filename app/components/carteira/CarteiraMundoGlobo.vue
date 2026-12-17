@@ -1,13 +1,7 @@
 <script setup lang="ts">
-// Variação 1 do "No mundo" (05/11/2026): o globo de pontos. Entra girando
-// devagar até o Brasil, os arcos saem do Brasil para onde o dinheiro está exposto e um
-// brilho corre neles três vezes; depois para. Hover na lista (ou perto de uma
-// chegada) acende aquele lugar e vira o globo até ele; arrastar gira.
-//
-// Custo: o requestAnimationFrame só roda enquanto há movimento; pausa com a
-// seção fora da tela ou a aba oculta. Reduzir movimento: o quadro final, sem
-// giro nem brilho. Sem JS fica a esfera em CSS, e a lista ao lado diz tudo:
-// o globo só embeleza.
+// O filtro e a janela de regiões compartilham a mesma projeção e a mesma
+// seleção. A versão pequena dispensa arcos, pulsos e a rotação de entrada.
+// O relógio para fora da área visível e respeita a preferência de movimento.
 import type { FatiaMundo } from '~/utils/exposicaoNoMundo'
 import {
   ancoraNoCanvas,
@@ -21,7 +15,7 @@ import {
 
 type FatiaCor = FatiaMundo & { cor: string }
 
-const props = defineProps<{ fatias: FatiaCor[]; ativo: string | null }>()
+const props = defineProps<{ fatias: FatiaCor[]; ativo: string | null; mini?: boolean }>()
 const emit = defineEmits<{ (e: 'ativo', chave: string | null): void }>()
 
 const BRASIL: [number, number] = [-51, -12]
@@ -45,8 +39,13 @@ const dica = ref<{ x: number; y: number; nome: string; pct: string } | null>(nul
 // dinheiro em 15 países, e 19 arcos viravam um novelo. Os pequenos seguem
 // acesos no globo, só sem arco.
 const ARCOS_NO_MAXIMO = 6
-const destinos = computed(() => props.fatias.filter((f) => f.ancora && f.chave !== 'BR').slice(0, ARCOS_NO_MAXIMO))
-const alvo = computed<VistaGlobo>(() => vistaEntre(BRASIL, destinos.value[0]?.ancora ?? null))
+const destinos = computed(() => props.mini ? [] : props.fatias.filter((f) => f.ancora && f.chave !== 'BR').slice(0, ARCOS_NO_MAXIMO))
+const alvo = computed<VistaGlobo>(() => {
+  const lugar = props.fatias.find(f => f.chave === props.ativo)
+  if (lugar?.ancora && lugar.chave !== 'BR') return vistaEntre(lugar.ancora, null)
+  if (props.mini || !destinos.value.length || lugar) return { lon0: -45, lat0: 6 }
+  return vistaEntre(BRASIL, destinos.value[0]?.ancora ?? null)
+})
 
 let cena: CenaPreparada | null = null
 function montarCena() {
@@ -55,12 +54,10 @@ function montarCena() {
       .filter((f) => f.paises.length || f.todos)
       .map((f) => ({ chave: f.chave, cor: ler(f.cor), paises: f.paises, todos: f.todos, forte: f.tipo === 'pais' })),
     arcos: destinos.value.map((f) => ({ chave: f.chave, cor: ler(f.cor), de: BRASIL, para: f.ancora! })),
-    origem: BRASIL,
-    origemCor: ler(props.fatias.find((f) => f.chave === 'BR')?.cor ?? COR_BRASIL),
-    // a esfera clara com a sombra azulada da marca; os pontos sem fatia, no carvão
+    origem: destinos.value.length ? BRASIL : null,
+    origemCor: ler(COR_BRASIL),
     tema: {
-      luz: ler('var(--nu-white)'), meio: ler('var(--nu-blue-on-blue)'), sombra: ler('var(--nu-blue-on-blue-2)'),
-      contorno: ler('var(--nu-white)'), neutro: ler('var(--nu-ink)'), halo: ler('var(--nu-blue)'),
+      papel: ler('var(--nu-hn-papel)'), neutro: ler('var(--nu-ink)'), realce: ler(COR_BRASIL),
     },
     ativo: props.ativo,
   })
@@ -69,7 +66,7 @@ function montarCena() {
 /* ————— o relógio: só anda enquanto há o que mover ————— */
 
 const quadro: QuadroGlobo = { lon0: 0, lat0: 0, arcos: 0, pulsos: [] }
-interface Anim { t0: number; dur: number; passo: (k: number) => void; fim?: () => void }
+interface Anim { t0: number; dur: number; passo: (k: number) => void; giro?: boolean }
 let anims: Anim[] = []
 let raf = 0
 let visivel = false
@@ -79,7 +76,6 @@ let calmo = false
 let comecou = false
 let arrastando = false
 
-const easeOut = (k: number) => 1 - Math.pow(1 - k, 3)
 const easeInOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2)
 
 function desenhar() {
@@ -87,7 +83,7 @@ function desenhar() {
   if (!c || !cena || !lado.value) return
   const ctx = c.getContext('2d')
   if (!ctx) return
-  const dpr = Math.min(2, window.devicePixelRatio || 1)
+  const dpr = props.mini ? 3 : 2
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   desenharGlobo(ctx, lado.value, cena, quadro)
 }
@@ -97,8 +93,7 @@ function tick(agora: number) {
   anims = anims.filter((a) => {
     const k = Math.min(1, Math.max(0, (agora - a.t0) / a.dur))
     a.passo(k)
-    if (k >= 1) { a.fim?.(); return false }
-    return true
+    return k < 1
   })
   desenhar()
   if (anims.length && podeAndar()) raf = requestAnimationFrame(tick)
@@ -119,19 +114,19 @@ function retomar() {
   }
   acordar()
 }
-function animar(dur: number, passo: (k: number) => void, atraso = 0, fim?: () => void) {
-  anims.push({ t0: performance.now() + atraso, dur, passo: (k) => { if (k > 0 || atraso === 0) passo(k) }, fim })
+function animar(dur: number, passo: (k: number) => void, atraso = 0) {
+  anims.push({ t0: performance.now() + atraso, dur, passo })
   acordar()
 }
 
 function girarPara(v: VistaGlobo, dur: number) {
   if (calmo) { quadro.lon0 = v.lon0; quadro.lat0 = v.lat0; desenhar(); return }
-  anims = anims.filter((a) => !(a as Anim & { giro?: boolean }).giro)
+  anims = anims.filter((a) => !a.giro)
   const de = { lon0: quadro.lon0, lat0: quadro.lat0 }
   // o caminho curto em longitude
-  let dl = ((v.lon0 - de.lon0 + 540) % 360) - 180
-  if (Math.abs(dl) < 0.01) dl = 0
-  const a: Anim & { giro?: boolean } = {
+  const dl = ((v.lon0 - de.lon0 + 540) % 360) - 180
+  if (Math.abs(dl) < 0.01 && Math.abs(v.lat0 - de.lat0) < 0.01) return
+  const a: Anim = {
     t0: performance.now(), dur, giro: true,
     passo: (k) => { const e = easeInOut(k); quadro.lon0 = de.lon0 + dl * e; quadro.lat0 = de.lat0 + (v.lat0 - de.lat0) * e },
   }
@@ -139,38 +134,21 @@ function girarPara(v: VistaGlobo, dur: number) {
   acordar()
 }
 
-function pulsar(vezes: number, so: number | null = null) {
-  if (calmo || !cena?.arcos.length) return
-  const n = cena.arcos.length
-  quadro.pulsos = Array.from({ length: n }, () => null)
-  for (let v = 0; v < vezes; v++) {
-    for (let i = 0; i < n; i++) {
-      if (so != null && i !== so) continue
-      animar(1700, (k) => { quadro.pulsos[i] = k < 1 ? easeInOut(k) : null }, v * 2300 + (so != null ? 0 : i * 260))
-    }
-  }
+function pulsar(i: number) {
+  if (calmo) return
+  animar(900, k => { quadro.pulsos[i] = k < 1 ? easeInOut(k) : null })
 }
 
-/** A entrada: gira ~110° até o Brasil, os arcos desenham, o brilho passa três vezes. */
 function entrar() {
   if (comecou || !cena) return
   comecou = true
-  const v = alvo.value
-  if (calmo) {
-    Object.assign(quadro, v, { arcos: 1 })
+  if (calmo || props.mini) {
+    Object.assign(quadro, alvo.value, { arcos: 1 })
     desenhar()
     return
   }
-  quadro.lon0 = v.lon0 + 110
-  quadro.lat0 = v.lat0 - 10
-  quadro.arcos = 0
-  const de = { lon0: quadro.lon0, lat0: quadro.lat0 }
-  animar(2800, (k) => {
-    const e = easeOut(k)
-    quadro.lon0 = de.lon0 + (v.lon0 - de.lon0) * e
-    quadro.lat0 = de.lat0 + (v.lat0 - de.lat0) * e
-  })
-  animar(1300, (k) => { quadro.arcos = easeInOut(k) }, 1500, () => pulsar(3))
+  girarPara(alvo.value, 760)
+  if (cena.arcos.length) animar(800, k => { quadro.arcos = easeInOut(k) }, 280)
 }
 
 /* ————— tamanho, visibilidade e aba ————— */
@@ -182,7 +160,7 @@ function medir() {
   const s = Math.round(el.clientWidth)
   if (!s || s === lado.value) return
   lado.value = s
-  const dpr = Math.min(2, window.devicePixelRatio || 1)
+  const dpr = props.mini ? 3 : 2
   c.width = s * dpr
   c.height = s * dpr
   desenhar()
@@ -199,8 +177,7 @@ const aoMudarAba = () => {
 onMounted(() => {
   calmo = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
   montarCena()
-  // antes de entrar na tela, o quadro já fica no lugar de partida
-  Object.assign(quadro, alvo.value, { arcos: calmo ? 1 : 0, lon0: alvo.value.lon0 + (calmo ? 0 : 110), lat0: alvo.value.lat0 - (calmo ? 0 : 10) })
+  Object.assign(quadro, alvo.value, { arcos: calmo ? 1 : 0, lon0: alvo.value.lon0 + (calmo || props.mini ? 0 : 24) })
   medir()
   ro = new ResizeObserver(medir)
   if (caixa.value) ro.observe(caixa.value)
@@ -222,11 +199,10 @@ watch(() => props.fatias, () => { montarCena(); desenhar() })
 watch(() => props.ativo, (chave) => {
   if (!cena) return
   cena.cena.ativo = chave
-  const f = chave ? props.fatias.find((x) => x.chave === chave) : null
-  if (f?.ancora && comecou && !arrastando) {
-    girarPara(vistaEntre(BRASIL, f.chave === 'BR' ? null : f.ancora), 900)
-    const i = cena.arcos.findIndex((a) => a.chave === chave)
-    if (i >= 0 && quadro.arcos >= 1) pulsar(1, i)
+  if (comecou && !arrastando) {
+    girarPara(alvo.value, props.mini ? 340 : 560)
+    const i = cena.arcos.findIndex(a => a.chave === chave)
+    if (i >= 0 && quadro.arcos >= 1) pulsar(i)
   }
   desenhar()
 })
@@ -268,7 +244,7 @@ function aoApertar(e: PointerEvent) {
   const el = tela.value
   if (!el || e.button !== 0) return
   arrastando = true
-  anims = anims.filter((a) => !(a as Anim & { giro?: boolean }).giro)
+  anims = anims.filter((a) => !a.giro)
   const r = el.getBoundingClientRect()
   ultimo = { x: e.clientX - r.left, y: e.clientY - r.top }
   el.setPointerCapture(e.pointerId)
@@ -300,17 +276,12 @@ function aoSair() {
 
 <style scoped>
 .cmg { position: relative; width: 100%; aspect-ratio: 1 / 1; }
-/* a esfera em CSS: o que fica sem JS (e embaixo do canvas, antes do 1º quadro) */
-.cmg__esfera {
-  position: absolute; inset: 10%; border-radius: 50%;
-  background: radial-gradient(circle at 30% 26%, var(--nu-white) 0%, var(--nu-blue-on-blue) 48%, var(--nu-blue-on-blue-2) 100%);
-  box-shadow: 0 0 0 1px var(--nu-ink-04), 0 40px 80px -40px color-mix(in srgb, var(--nu-ink) 35%, transparent), 0 0 90px 10px var(--nu-blue-tint);
-}
+.cmg__esfera { position: absolute; inset: 10%; border-radius: 50%; background: var(--nu-hn-painel); }
 .cmg__tela { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
 .cmg__tela:active { cursor: grabbing; }
 .cmg__dica {
   position: absolute; transform: translate(-50%, calc(-100% - 14px)); pointer-events: none; white-space: nowrap;
-  background: var(--nu-navy); color: var(--nu-cream-text); border-radius: var(--nu-r-pill);
+  background: var(--nu-hn-tinta); color: var(--nu-hn-papel); border-radius: 8px;
   padding: 7px 12px; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums;
   box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--nu-ink) 50%, transparent);
   animation: cmg-dica var(--nu-dur-media) var(--nu-ease-saida) both;

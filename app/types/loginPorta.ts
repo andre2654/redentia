@@ -13,6 +13,7 @@ export interface PortaLogin {
   step: 'identifier' | 'pin'
   sending: boolean
   verifying: boolean
+  resending: boolean
   identifierError: string | null
   pinError: string | null
   googleError: string | null
@@ -23,12 +24,13 @@ export interface PortaLogin {
   // derivados (a copy de sempre)
   isCad: boolean
   isPhone: boolean
-  ready: boolean
+  titulo: string
+  confirmarWhatsApp: boolean
+  checkoutWhatsApp: boolean
   vemDaAssinatura: boolean
   mainCta: string
   altLabel: string
   altCta: string
-  fieldHelp: string
   whatsappNotice: string
   // ações
   submitIdentifier: () => Promise<void>

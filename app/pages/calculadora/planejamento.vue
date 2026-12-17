@@ -161,281 +161,267 @@ usePageSeo({
   <div>
     <!-- ============ Topo e conta na primeira tela (dono, 21/10/2026: "inspirado na Apple") ============ -->
     <!-- "calculadora de planejamento" fica no <title>, no JSON-LD e na faixa "Como Usar…" -->
-    <CalcTopo desc="Diga a sua meta e quanto guarda por mês. A carteira sai dos dados reais da B3.">
-      Quanto tempo falta para a sua liberdade financeira?
-    </CalcTopo>
-
     <!-- ============ Calculadora na frase (matemática antiga) ============ -->
     <PlanejamentoCalcSection section-id="planejamento" />
 
-    <!-- eyebrow antigo + chips + atualizado (saíram do hero, texto preservado) -->
-    <CalcMetaStrip
-      label="Calculadora · Planejamento Patrimonial"
-      :chips="['100% gratuito', 'Cálculo instantâneo', 'Carteira sugerida com pesos', 'Dados históricos reais B3']"
-      :updated="lastUpdatedText"
-    />
-
-    <!-- a seção de CTA logo depois da conta e das tags (dono, 21/10/2026) -->
-    <CalcFaixaCta
-      compacta
-      titulo="Veja como essa conta se adapta à sua vida."
-      texto="Com a conta grátis da Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade."
-      :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=planejamento' }"
-      :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
-    />
-
-    <!-- ============ Cenários populares (deep-links, texto verbatim) ============ -->
-    <CalcBand v-revelar tone="cream" title="Cenários populares de planejamento">
-      <template #dek>
-        <p>Veja na hora o tempo até a meta dos cenários mais buscados, basta clicar e a simulação carrega já preenchida.</p>
-      </template>
-      <div class="pl__scenarios">
-        <NuxtLink v-for="s in popularScenarios" :key="s.label" :to="s.to" class="pl__scenario">
-          <span class="pl__scenario-label">{{ s.label }}</span>
-          <span class="pl__scenario-sub">{{ s.sub }}</span>
-        </NuxtLink>
-      </div>
-    </CalcBand>
-
-    <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
-    <CalcSplit v-revelar tone="white">
-      <template #title>Simulador de Planejamento Patrimonial grátis e online</template>
-      <template #left>
-        <h2 class="pl__sub">O que é Planejamento Patrimonial?</h2>
-      </template>
-      <div class="pl__prose">
-        <!-- 1º parágrafo = lead de SEO que saiu do hero compacto (verbatim) -->
-        <p>Esta calculadora estima em quanto tempo você chega à sua meta usando <strong>dados históricos reais</strong> da B3. Você define meta, aporte mensal e estratégia (rentabilidade ou segurança), e a conta usa o rendimento médio de uma cesta fixa de exemplo nos últimos 5 anos para projetar o patrimônio mês a mês. A cesta aparece com os pesos, para você ver de onde vem a taxa.</p>
-        <p>Planejamento patrimonial é o processo de definir metas financeiras claras e criar uma estratégia concreta para alcançá-las. Não basta apenas "investir": ajuda saber quanto guardar por mês e por quanto tempo para chegar a um número.</p>
-        <p>A calculadora usa preços e dividendos reais da B3 em vez de uma taxa inventada, e projeta quando a meta seria atingida se o rendimento dos últimos 5 anos se repetisse. É uma estimativa, não uma promessa.</p>
-      </div>
-    </CalcSplit>
-
-    <CalcBand v-revelar tone="cream" title-tag="h3" title="Por que Fazer um Planejamento Patrimonial?">
-      <div class="pl__tiles">
-        <div v-for="c in whyCards" :key="c.title" class="pl__tile">
-          <h4 class="pl__h4 pl__h4--accent">{{ c.title }}</h4>
-          <p class="pl__card-p">{{ c.body }}</p>
-        </div>
-      </div>
-    </CalcBand>
-
-    <CalcSplit v-revelar tone="white">
-      <template #title>Reserva de Emergência: Pré-requisito do Planejamento</template>
-      <div class="pl__prose">
-        <p>Antes de qualquer estratégia patrimonial, monte uma reserva de emergência. Quanto: 6 a 12 meses do seu custo de vida (autônomo ou renda variável: 12 meses; CLT estável: 6 meses). Onde costuma ficar: aplicações de renda fixa com liquidez diária, como títulos pós-fixados do Tesouro, CDBs com resgate diário (cobertos pelo FGC até R$ 250 mil por instituição) ou contas remuneradas.</p>
-        <p>Por que: pra não precisar vender investimentos de longo prazo no pior momento (queda de bolsa, mercado em pânico). Exemplo prático: se você gasta R$ 4 mil/mês, sua reserva é R$ 24-48 mil. Se gasta R$ 8 mil/mês, fica entre R$ 48-96 mil. Sem essa proteção, qualquer evento inesperado (saúde, demissão, conserto grande) vira motivo pra cristalizar prejuízo.</p>
-      </div>
-    </CalcSplit>
-
-    <!-- ============ Como usar (anatomia EXATA do design: banda creme + card branco de steps) ============ -->
-    <CalcBand v-revelar tone="cream" title="Como Usar a Calculadora de Planejamento">
-      <div class="pl__band-body"><CalcSteps :steps="howToSteps" /></div>
-    </CalcBand>
-
-    <!-- ============ Asset allocation (split: título gigante + prosa e tiles à direita) ============ -->
-    <CalcSplit v-revelar tone="white">
-      <template #title>Asset Allocation: Alocação de Ativos por Perfil</template>
-      <div class="pl__prose">
-        <p>Asset allocation é a distribuição percentual da carteira entre classes de ativos: ações, FIIs, renda fixa, ouro, internacional. A decisão estratégica de "quanto em cada classe" pesa mais que qual ativo individual escolher dentro da classe.</p>
-        <p>Por que importa: o estudo clássico de Brinson, Hood e Beebower (1986) mostra que cerca de 90% da variação de retorno de longo prazo de uma carteira vem da alocação entre classes, NÃO da escolha de ativos individuais. Ou seja, decidir 60% renda variável + 40% renda fixa importa mais que escolher entre ITUB4 ou BBDC4 dentro da fatia de ações.</p>
-      </div>
-      <div class="pl__tiles pl__tiles--split">
-        <div v-for="c in allocationCards" :key="c.title" class="pl__tile">
-          <h4 class="pl__h4 pl__h4--accent">{{ c.title }}</h4>
-          <p class="pl__card-p">{{ c.body }}</p>
-        </div>
-      </div>
-    </CalcSplit>
-
-    <!-- ============ Estratégias (banda creme, cards brancos com título h3) ============ -->
-    <CalcBand v-revelar tone="cream" title="Estratégias de Planejamento">
-      <div class="pl__ex-grid">
-        <div>
-          <h3 class="pl__ex-title">Maior Rentabilidade</h3>
-          <div class="pl__ex-card">
-            <h4 class="pl__h4 pl__h4--positive">
-              O que a conta usa: uma cesta só de ações, que oscila mais
-            </h4>
-            <p class="pl__card-p">
-              Nesta estratégia, a conta usa uma cesta só de ações, de três setores diferentes, com pesos iguais. A taxa sai do rendimento delas nos últimos 5 anos, com dividendos reinvestidos. Ações oscilam mais, e o rendimento passado não se repete por obrigação.
-            </p>
-            <p class="pl__card-p pl__card-p--strong">Características:</p>
-            <ul class="pl__list pl__list--plain">
-              <li>• 100% em ações, de três setores</li>
-              <li>• Pesos iguais entre os ativos</li>
-              <li>• Dividendos reinvestidos na conta</li>
-              <li>• Taxa: média dos últimos 5 anos da cesta</li>
-              <li>• Sem renda fixa na cesta</li>
-            </ul>
+    <CalcGuia titulo="Guia de planejamento" :temas="['Cenários', 'Reserva', 'Estratégias', 'Metas', 'Ferramentas', 'Na prática']" :atualizado="lastUpdatedText">
+      <template #tema0>
+        <CalcBand v-revelar tone="cream" title="Cenários populares de planejamento">
+          <template #dek>
+            <p>Veja na hora o tempo até a meta dos cenários mais buscados, basta clicar e a simulação carrega já preenchida.</p>
+          </template>
+          <div class="pl__scenarios">
+            <NuxtLink v-for="s in popularScenarios" :key="s.label" :to="s.to" class="pl__scenario">
+              <span class="pl__scenario-label">{{ s.label }}</span>
+              <span class="pl__scenario-sub">{{ s.sub }}</span>
+            </NuxtLink>
           </div>
-        </div>
-        <div>
-          <h3 class="pl__ex-title">Maior Segurança</h3>
-          <div class="pl__ex-card">
-            <h4 class="pl__h4 pl__h4--accent">
-              O que a conta usa: uma cesta mista, que oscila menos
-            </h4>
-            <p class="pl__card-p">
-              Nesta estratégia, a conta mistura ações, FIIs e uma parte de renda fixa, com pesos iguais. A mistura tende a oscilar menos que uma cesta só de ações, mas também tem risco.
-            </p>
-            <p class="pl__card-p pl__card-p--strong">Características:</p>
-            <ul class="pl__list pl__list--plain">
-              <li>• Duas ações, de energia e de banco</li>
-              <li>• Dois FIIs</li>
-              <li>• Uma parte em renda fixa, a 10% ao ano</li>
-              <li>• Pesos iguais entre as cinco partes</li>
-              <li>• Taxa: média dos últimos 5 anos da cesta</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </CalcBand>
+        </CalcBand>
 
-    <!-- ============ Exemplos de metas (banda branca, cards creme com título h3) ============ -->
-    <CalcBand v-revelar tone="white" title="Exemplos de Metas e Resultados">
-      <div class="pl__ex-grid">
-        <div>
-          <h3 class="pl__ex-title">Exemplo 1: Aposentadoria Antecipada</h3>
-          <div class="pl__ex-card">
-            <h4 class="pl__h4">João, 30 anos - Meta: R$ 1 milhão</h4>
-            <ul class="pl__list">
-              <li>Aporte mensal: R$ 2.000</li>
-              <li>Estratégia: Maior rentabilidade</li>
-              <li>Horizonte: 20 anos</li>
-            </ul>
-            <div class="pl__result-box">
-              <p class="pl__result-main">Resultado: Alcança meta em aproximadamente 18 anos</p>
-              <p class="pl__result-sub">Total investido: R$ 432.000 | Ganho projetado: R$ 568.000</p>
-              <p class="pl__result-sub">Exemplo ilustrativo: o prazo muda com o rendimento da cesta na data da simulação.</p>
+        <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
+      </template>
+      <template #tema1>
+        <CalcSplit v-revelar tone="white">
+          <template #title>Simulador de Planejamento Patrimonial grátis e online</template>
+          <template #left>
+            <h2 class="pl__sub">O que é Planejamento Patrimonial?</h2>
+          </template>
+          <div class="pl__prose">
+            <!-- 1º parágrafo = lead de SEO que saiu do hero compacto (verbatim) -->
+            <p>Esta calculadora estima em quanto tempo você chega à sua meta usando <strong>dados históricos reais</strong> da B3. Você define meta, aporte mensal e estratégia (rentabilidade ou segurança), e a conta usa o rendimento médio de uma cesta fixa de exemplo nos últimos 5 anos para projetar o patrimônio mês a mês. A cesta aparece com os pesos, para você ver de onde vem a taxa.</p>
+            <p>Planejamento patrimonial é o processo de definir metas financeiras claras e criar uma estratégia concreta para alcançá-las. Não basta apenas "investir": ajuda saber quanto guardar por mês e por quanto tempo para chegar a um número.</p>
+            <p>A calculadora usa preços e dividendos reais da B3 em vez de uma taxa inventada, e projeta quando a meta seria atingida se o rendimento dos últimos 5 anos se repetisse. É uma estimativa, não uma promessa.</p>
+          </div>
+        </CalcSplit>
+
+        <CalcBand v-revelar tone="cream" title-tag="h3" title="Por que Fazer um Planejamento Patrimonial?">
+          <div class="pl__tiles">
+            <div v-for="c in whyCards" :key="c.title" class="pl__tile">
+              <h4 class="pl__h4 pl__h4--accent">{{ c.title }}</h4>
+              <p class="pl__card-p">{{ c.body }}</p>
             </div>
           </div>
-        </div>
-        <div>
-          <h3 class="pl__ex-title">Exemplo 2: Entrada de Imóvel</h3>
-          <div class="pl__ex-card">
-            <h4 class="pl__h4">Maria, 25 anos - Meta: R$ 150.000</h4>
-            <ul class="pl__list">
-              <li>Aporte mensal: R$ 1.500</li>
-              <li>Estratégia: Maior rentabilidade</li>
-              <li>Horizonte: 7 anos</li>
-            </ul>
-            <div class="pl__result-box">
-              <p class="pl__result-main">Resultado: Alcança meta em aproximadamente 6,5 anos</p>
-              <p class="pl__result-sub">Total investido: R$ 117.000 | Ganho projetado: R$ 33.000</p>
-              <p class="pl__result-sub">Exemplo ilustrativo: o prazo muda com o rendimento da cesta na data da simulação.</p>
+        </CalcBand>
+
+        <CalcSplit v-revelar tone="white">
+          <template #title>Reserva de Emergência: Pré-requisito do Planejamento</template>
+          <div class="pl__prose">
+            <p>Antes de qualquer estratégia patrimonial, monte uma reserva de emergência. Quanto: 6 a 12 meses do seu custo de vida (autônomo ou renda variável: 12 meses; CLT estável: 6 meses). Onde costuma ficar: aplicações de renda fixa com liquidez diária, como títulos pós-fixados do Tesouro, CDBs com resgate diário (cobertos pelo FGC até R$ 250 mil por instituição) ou contas remuneradas.</p>
+            <p>Por que: pra não precisar vender investimentos de longo prazo no pior momento (queda de bolsa, mercado em pânico). Exemplo prático: se você gasta R$ 4 mil/mês, sua reserva é R$ 24-48 mil. Se gasta R$ 8 mil/mês, fica entre R$ 48-96 mil. Sem essa proteção, qualquer evento inesperado (saúde, demissão, conserto grande) vira motivo pra cristalizar prejuízo.</p>
+          </div>
+        </CalcSplit>
+
+        <!-- ============ Como usar (anatomia EXATA do design: banda creme + card branco de steps) ============ -->
+      </template>
+      <template #tema2>
+        <CalcBand v-revelar tone="cream" title="Como Usar a Calculadora de Planejamento">
+          <div class="pl__band-body"><CalcSteps :steps="howToSteps" /></div>
+        </CalcBand>
+
+        <!-- ============ Asset allocation (split: título gigante + prosa e tiles à direita) ============ -->
+        <CalcSplit v-revelar tone="white">
+          <template #title>Asset Allocation: Alocação de Ativos por Perfil</template>
+          <div class="pl__prose">
+            <p>Asset allocation é a distribuição percentual da carteira entre classes de ativos: ações, FIIs, renda fixa, ouro, internacional. A decisão estratégica de "quanto em cada classe" pesa mais que qual ativo individual escolher dentro da classe.</p>
+            <p>Por que importa: o estudo clássico de Brinson, Hood e Beebower (1986) mostra que cerca de 90% da variação de retorno de longo prazo de uma carteira vem da alocação entre classes, NÃO da escolha de ativos individuais. Ou seja, decidir 60% renda variável + 40% renda fixa importa mais que escolher entre ITUB4 ou BBDC4 dentro da fatia de ações.</p>
+          </div>
+          <div class="pl__tiles pl__tiles--split">
+            <div v-for="c in allocationCards" :key="c.title" class="pl__tile">
+              <h4 class="pl__h4 pl__h4--accent">{{ c.title }}</h4>
+              <p class="pl__card-p">{{ c.body }}</p>
             </div>
           </div>
-        </div>
-        <div>
-          <h3 class="pl__ex-title">Exemplo 3: Renda Passiva para Aposentadoria</h3>
-          <div class="pl__ex-card">
-            <h4 class="pl__h4">Carlos, 45 anos - Meta: R$ 800.000</h4>
-            <ul class="pl__list">
-              <li>Aporte mensal: R$ 3.000</li>
-              <li>Estratégia: Maior segurança</li>
-              <li>Horizonte: 15 anos (aposentar aos 60)</li>
-            </ul>
-            <div class="pl__result-box">
-              <p class="pl__result-main">Resultado: Alcança meta em aproximadamente 14 anos</p>
-              <p class="pl__result-sub">Total investido: R$ 540.000 | Ganho projetado: R$ 260.000</p>
-              <p class="pl__result-sub">Exemplo ilustrativo: o prazo muda com o rendimento da cesta na data da simulação.</p>
-              <p class="pl__result-sub">A 10% ao ano, R$ 800 mil renderiam cerca de R$ 6.667 por mês, se a taxa se mantivesse</p>
+        </CalcSplit>
+
+        <!-- ============ Estratégias (banda creme, cards brancos com título h3) ============ -->
+        <CalcBand v-revelar tone="cream" title="Estratégias de Planejamento">
+          <div class="pl__ex-grid">
+            <div>
+              <h3 class="pl__ex-title">Maior Rentabilidade</h3>
+              <div class="pl__ex-card">
+                <h4 class="pl__h4 pl__h4--positive">
+                  O que a conta usa: uma cesta só de ações, que oscila mais
+                </h4>
+                <p class="pl__card-p">
+                  Nesta estratégia, a conta usa uma cesta só de ações, de três setores diferentes, com pesos iguais. A taxa sai do rendimento delas nos últimos 5 anos, com dividendos reinvestidos. Ações oscilam mais, e o rendimento passado não se repete por obrigação.
+                </p>
+                <p class="pl__card-p pl__card-p--strong">Características:</p>
+                <ul class="pl__list pl__list--plain">
+                  <li>• 100% em ações, de três setores</li>
+                  <li>• Pesos iguais entre os ativos</li>
+                  <li>• Dividendos reinvestidos na conta</li>
+                  <li>• Taxa: média dos últimos 5 anos da cesta</li>
+                  <li>• Sem renda fixa na cesta</li>
+                </ul>
+              </div>
+            </div>
+            <div>
+              <h3 class="pl__ex-title">Maior Segurança</h3>
+              <div class="pl__ex-card">
+                <h4 class="pl__h4 pl__h4--accent">
+                  O que a conta usa: uma cesta mista, que oscila menos
+                </h4>
+                <p class="pl__card-p">
+                  Nesta estratégia, a conta mistura ações, FIIs e uma parte de renda fixa, com pesos iguais. A mistura tende a oscilar menos que uma cesta só de ações, mas também tem risco.
+                </p>
+                <p class="pl__card-p pl__card-p--strong">Características:</p>
+                <ul class="pl__list pl__list--plain">
+                  <li>• Duas ações, de energia e de banco</li>
+                  <li>• Dois FIIs</li>
+                  <li>• Uma parte em renda fixa, a 10% ao ano</li>
+                  <li>• Pesos iguais entre as cinco partes</li>
+                  <li>• Taxa: média dos últimos 5 anos da cesta</li>
+                </ul>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
-    </CalcBand>
+        </CalcBand>
 
-    <!-- ============ Como interpretar (banda creme centrada + tiles brancos) ============ -->
-    <CalcBand v-revelar tone="cream" title="Como Interpretar a Carteira da Simulação">
-      <template #dek>
-        <p>A carteira da simulação é a cesta de exemplo que a conta usa, com o peso de cada ativo. Não é uma recomendação de compra. Veja o que cada informação significa:</p>
+        <!-- ============ Exemplos de metas (banda branca, cards creme com título h3) ============ -->
       </template>
-      <div class="pl__tiles">
-        <div v-for="c in interpretCards" :key="c.title" class="pl__tile">
-          <h4 class="pl__h4 pl__h4--accent">{{ c.title }}</h4>
-          <p class="pl__card-p">{{ c.body }}</p>
-        </div>
-      </div>
-    </CalcBand>
+      <template #tema3>
+        <CalcBand v-revelar tone="white" title="Exemplos de Metas e Resultados">
+          <div class="pl__ex-grid">
+            <div>
+              <h3 class="pl__ex-title">Exemplo 1: Aposentadoria Antecipada</h3>
+              <div class="pl__ex-card">
+                <h4 class="pl__h4">João, 30 anos - Meta: R$ 1 milhão</h4>
+                <ul class="pl__list">
+                  <li>Aporte mensal: R$ 2.000</li>
+                  <li>Estratégia: Maior rentabilidade</li>
+                  <li>Horizonte: 20 anos</li>
+                </ul>
+                <div class="pl__result-box">
+                  <p class="pl__result-main">Resultado: Alcança meta em aproximadamente 18 anos</p>
+                  <p class="pl__result-sub">Total investido: R$ 432.000 | Ganho projetado: R$ 568.000</p>
+                  <p class="pl__result-sub">Exemplo ilustrativo: o prazo muda com o rendimento da cesta na data da simulação.</p>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="pl__ex-title">Exemplo 2: Entrada de Imóvel</h3>
+              <div class="pl__ex-card">
+                <h4 class="pl__h4">Maria, 25 anos - Meta: R$ 150.000</h4>
+                <ul class="pl__list">
+                  <li>Aporte mensal: R$ 1.500</li>
+                  <li>Estratégia: Maior rentabilidade</li>
+                  <li>Horizonte: 7 anos</li>
+                </ul>
+                <div class="pl__result-box">
+                  <p class="pl__result-main">Resultado: Alcança meta em aproximadamente 6,5 anos</p>
+                  <p class="pl__result-sub">Total investido: R$ 117.000 | Ganho projetado: R$ 33.000</p>
+                  <p class="pl__result-sub">Exemplo ilustrativo: o prazo muda com o rendimento da cesta na data da simulação.</p>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="pl__ex-title">Exemplo 3: Renda Passiva para Aposentadoria</h3>
+              <div class="pl__ex-card">
+                <h4 class="pl__h4">Carlos, 45 anos - Meta: R$ 800.000</h4>
+                <ul class="pl__list">
+                  <li>Aporte mensal: R$ 3.000</li>
+                  <li>Estratégia: Maior segurança</li>
+                  <li>Horizonte: 15 anos (aposentar aos 60)</li>
+                </ul>
+                <div class="pl__result-box">
+                  <p class="pl__result-main">Resultado: Alcança meta em aproximadamente 14 anos</p>
+                  <p class="pl__result-sub">Total investido: R$ 540.000 | Ganho projetado: R$ 260.000</p>
+                  <p class="pl__result-sub">Exemplo ilustrativo: o prazo muda com o rendimento da cesta na data da simulação.</p>
+                  <p class="pl__result-sub">A 10% ao ano, R$ 800 mil renderiam cerca de R$ 6.667 por mês, se a taxa se mantivesse</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CalcBand>
 
-    <!-- ============ Patrimonial vs sucessório (split: prosa + tiles à direita) ============ -->
-    <CalcSplit v-revelar tone="white">
-      <template #title>Planejamento Patrimonial vs Planejamento Sucessório</template>
-      <div class="pl__prose">
-        <p>Os dois conceitos são complementares mas têm focos distintos. Planejamento patrimonial foca em ACUMULAR e GERIR riqueza durante a vida ativa do investidor, escolha de ativos, asset allocation, otimização tributária. Planejamento sucessório foca em TRANSMITIR esse patrimônio aos herdeiros com mínimo de impostos e mínimo de conflito, é uma camada que entra em cena quando o patrimônio começa a ficar relevante.</p>
-        <p>Quando faz sentido planejar a sucessão: patrimônio acima de R$ 500 mil, múltiplos herdeiros, atividade empresarial em andamento, ou casamento em comunhão de bens com complexidades familiares.</p>
-      </div>
-      <div class="pl__tiles pl__tiles--split">
-        <div v-for="c in sucessorioCards" :key="c.title" class="pl__tile">
-          <h4 class="pl__h4 pl__h4--accent">{{ c.title }}</h4>
-          <p class="pl__card-p">{{ c.body }}</p>
-        </div>
-      </div>
-    </CalcSplit>
+        <!-- ============ Como interpretar (banda creme centrada + tiles brancos) ============ -->
+        <CalcBand v-revelar tone="cream" title="Como Interpretar a Carteira da Simulação">
+          <template #dek>
+            <p>A carteira da simulação é a cesta de exemplo que a conta usa, com o peso de cada ativo. Não é uma recomendação de compra. Veja o que cada informação significa:</p>
+          </template>
+          <div class="pl__tiles">
+            <div v-for="c in interpretCards" :key="c.title" class="pl__tile">
+              <h4 class="pl__h4 pl__h4--accent">{{ c.title }}</h4>
+              <p class="pl__card-p">{{ c.body }}</p>
+            </div>
+          </div>
+        </CalcBand>
 
-    <!-- ============ FAQ (anatomia EXATA do design: banda creme, cards brancos, pill IA) ============ -->
-    <CalcSplit v-revelar tone="cream" wide>
-      <template #title>Perguntas Frequentes</template>
-      <template #left>
-        <CalcPerguntarIa />
+        <!-- ============ Patrimonial vs sucessório (split: prosa + tiles à direita) ============ -->
+        <CalcSplit v-revelar tone="white">
+          <template #title>Planejamento Patrimonial vs Planejamento Sucessório</template>
+          <div class="pl__prose">
+            <p>Os dois conceitos são complementares mas têm focos distintos. Planejamento patrimonial foca em ACUMULAR e GERIR riqueza durante a vida ativa do investidor, escolha de ativos, asset allocation, otimização tributária. Planejamento sucessório foca em TRANSMITIR esse patrimônio aos herdeiros com mínimo de impostos e mínimo de conflito, é uma camada que entra em cena quando o patrimônio começa a ficar relevante.</p>
+            <p>Quando faz sentido planejar a sucessão: patrimônio acima de R$ 500 mil, múltiplos herdeiros, atividade empresarial em andamento, ou casamento em comunhão de bens com complexidades familiares.</p>
+          </div>
+          <div class="pl__tiles pl__tiles--split">
+            <div v-for="c in sucessorioCards" :key="c.title" class="pl__tile">
+              <h4 class="pl__h4 pl__h4--accent">{{ c.title }}</h4>
+              <p class="pl__card-p">{{ c.body }}</p>
+            </div>
+          </div>
+        </CalcSplit>
       </template>
-      <NuFaqAccordion :items="faqItems" surface="white" />
-    </CalcSplit>
+      <template #tema4>
+        <CalcBand v-revelar tone="white" title="Rankings Relacionados">
+          <template #dek>
+            <p>Listas atualizadas diariamente com os ativos da B3 ordenados por indicador.</p>
+          </template>
+          <div class="pl__grid-cards">
+            <NuxtLink v-for="r in relatedRankings" :key="r.to" :to="r.to" class="pl__card-link">
+              <h3 class="pl__card-link-title">{{ r.title }}</h3>
+              <p class="pl__card-p">{{ r.sub }}</p>
+            </NuxtLink>
+          </div>
+        </CalcBand>
+
+        <CalcBand v-revelar tone="cream" title="Outras Ferramentas">
+          <div class="pl__grid-cards">
+            <NuxtLink to="/calculadora/juros-compostos" class="pl__card-link">
+              <h3 class="pl__card-link-title">Calculadora de Juros Compostos</h3>
+              <p class="pl__card-p">Simule investimentos com taxas fixas</p>
+            </NuxtLink>
+            <NuxtLink to="/calculadora/acoes" class="pl__card-link">
+              <h3 class="pl__card-link-title">Simulador de Ações</h3>
+              <p class="pl__card-p">Analise histórico real de ativos da B3</p>
+            </NuxtLink>
+          </div>
+        </CalcBand>
+
+          </template>
+      <template #tema5>
+        <CalcBand v-revelar tone="white" title="Dicas para Executar Seu Planejamento">
+          <div class="pl__tiles">
+            <div v-for="c in tipCards" :key="c.title" class="pl__tile">
+              <h4 class="pl__h4 pl__h4--accent">{{ c.title }}</h4>
+              <p class="pl__card-p">{{ c.body }}</p>
+            </div>
+          </div>
+        </CalcBand>
+
+        <CalcBand v-revelar tone="cream" title="Erros Comuns a Evitar">
+          <div class="pl__tiles">
+            <div v-for="c in errorCards" :key="c.title" class="pl__tile">
+              <h4 class="pl__h4 pl__h4--negative">{{ c.title }}</h4>
+              <p class="pl__card-p">{{ c.body }}</p>
+            </div>
+          </div>
+        </CalcBand>
+      </template>
+    </CalcGuia>
+
+    <CalcDuvidas :total="faqItems.length">
+      <NuFaqAccordion :items="faqItems" :default-open="-1" />
+    </CalcDuvidas>
 
     <!-- ============ Dicas (banda branca, tiles creme) ============ -->
-    <CalcBand v-revelar tone="white" title="Dicas para Executar Seu Planejamento">
-      <div class="pl__tiles">
-        <div v-for="c in tipCards" :key="c.title" class="pl__tile">
-          <h4 class="pl__h4 pl__h4--accent">{{ c.title }}</h4>
-          <p class="pl__card-p">{{ c.body }}</p>
-        </div>
-      </div>
-    </CalcBand>
 
     <!-- ============ Erros comuns (banda creme, tiles brancos com h4 negativo) ============ -->
-    <CalcBand v-revelar tone="cream" title="Erros Comuns a Evitar">
-      <div class="pl__tiles">
-        <div v-for="c in errorCards" :key="c.title" class="pl__tile">
-          <h4 class="pl__h4 pl__h4--negative">{{ c.title }}</h4>
-          <p class="pl__card-p">{{ c.body }}</p>
-        </div>
-      </div>
-    </CalcBand>
 
-    <!-- ============ Rankings + outras ferramentas + CTA ============ -->
-    <CalcBand v-revelar tone="white" title="Rankings Relacionados">
-      <template #dek>
-        <p>Listas atualizadas diariamente com os ativos da B3 ordenados por indicador.</p>
-      </template>
-      <div class="pl__grid-cards">
-        <NuxtLink v-for="r in relatedRankings" :key="r.to" :to="r.to" class="pl__card-link">
-          <h3 class="pl__card-link-title">{{ r.title }}</h3>
-          <p class="pl__card-p">{{ r.sub }}</p>
-        </NuxtLink>
-      </div>
-    </CalcBand>
-
-    <CalcBand v-revelar tone="cream" title="Outras Ferramentas">
-      <div class="pl__grid-cards">
-        <NuxtLink to="/calculadora/juros-compostos" class="pl__card-link">
-          <h3 class="pl__card-link-title">Calculadora de Juros Compostos</h3>
-          <p class="pl__card-p">Simule investimentos com taxas fixas</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/acoes" class="pl__card-link">
-          <h3 class="pl__card-link-title">Simulador de Ações</h3>
-          <p class="pl__card-p">Analise histórico real de ativos da B3</p>
-        </NuxtLink>
-      </div>
-    </CalcBand>
-
-    <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
+    <NuVejaTambem :links="[{ href: '/guias', label: 'Ver mais guias' }]" />
     <CalcFaixaCta
-      titulo="Acompanhe seu progresso na Aportou"
-      texto="Crie sua conta e monitore sua carteira real, receba alertas personalizados e análises com IA."
+      titulo="Guarde esta simulação"
       :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=planejamento' }"
-      :secundario="{ label: 'Ver mais guias', to: '/guias' }"
     />
   </div>
 </template>

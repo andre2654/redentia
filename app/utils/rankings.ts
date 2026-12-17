@@ -6,11 +6,12 @@
  * Regras de dado (PLANO-RANKINGS.md + comportamento verificado na antiga):
  *  - dy/roe/net_margin/growth_5y vêm como FRAÇÃO (0.0834 = 8,34%) → ×100;
  *  - change_percent e upside_pct já vêm em pontos percentuais;
- *  - change_percent null → 0;
- *  - nomes crus da B3 → colapsar espaços múltiplos;
- *  - redentia_score é 0-10 comprimido → display PERCENTIL /100 (×10, mesma
+ *  - change_percent ausente → travessão, zero medido → 0,0%;
+ *  - nomes crus da B3 → usar o mesmo nome da página de ativo;
+ *  - redentia_score é 0-10 comprimido → nota exibida /100 (×10, mesma
  *    régua do /asset, decisão PR2).
  */
+import { nomeDaEmpresa } from './nomeB3.ts'
 import type { RankingAssetType, RankingColumnKey, RankingMeta, RankingRowApi, RankingTypeFilter } from '~/types/rankings'
 
 const nfBrl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -18,14 +19,16 @@ const nf1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFr
 const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
 
 function num(v: number | string | null | undefined): number | null {
-  if (v == null || v === '') return null
+  if (v == null || (typeof v === 'string' && !v.trim())) return null
   const n = Number(v)
   return Number.isFinite(n) ? n : null
 }
 
-/** 'PETROLEO  BRASILEIRO   S.A.' → 'PETROLEO BRASILEIRO S.A.' (nome cru da B3). */
+/** Mesmo nome da página do ativo. O código ao lado preserva a classe da ação. */
 export function rankingName(row: RankingRowApi): string {
-  return String(row.name ?? '').replace(/\s+/g, ' ').trim()
+  const nome = (row.name ?? '').trim()
+  if (!nome || nome !== nome.toUpperCase() || row.type === 'REIT') return nome.replace(/\s+/g, ' ')
+  return nomeDaEmpresa(nome) || nome
 }
 
 export function rankingTicker(row: RankingRowApi): string {
@@ -60,6 +63,7 @@ export function fmtCompactMoney(v: number | string | null | undefined, currency:
 /** '+12,3%' / '-4,5%'. 1 casa é decisão da tabela Nu (densidade); a tabela
  *  da antiga usava 2 casas ('33,83%') e '+' em todo positivo. */
 function fmtPct1Signed(n: number): string {
+  if (Math.abs(n) < 0.05) return '0,0%'
   return `${n > 0 ? '+' : ''}${nf1.format(n)}%`
 }
 
@@ -80,7 +84,7 @@ export const RANKING_COLUMNS: Record<RankingColumnKey, RankingColumnDef> = {
     format: (r) => fmtCompactBrl(r.market_cap),
   },
   dy: {
-    label: 'DY 12m',
+    label: 'DY em 12 meses',
     raw: (r) => (num(r.dividend_yield) == null ? null : num(r.dividend_yield)! * 100),
     format(r) {
       const v = this.raw(r)
@@ -96,10 +100,11 @@ export const RANKING_COLUMNS: Record<RankingColumnKey, RankingColumnDef> = {
     },
   },
   change: {
-    label: 'Hoje', // sobrescrito por meta.changeLabel ('30d', '12m')
-    raw: (r) => num(r.change_percent) ?? 0, // null → 0 (regra do plano)
+    label: 'No pregão', // sobrescrito por meta.changeLabel ('30d', '12m')
+    raw: (r) => r.has_change === false ? null : num(r.change_percent),
     format(r) {
-      return fmtPct1Signed(this.raw(r) ?? 0)
+      const v = this.raw(r)
+      return v == null ? '—' : fmtPct1Signed(v)
     },
     signed: true,
   },
@@ -151,7 +156,7 @@ export const RANKING_COLUMNS: Record<RankingColumnKey, RankingColumnDef> = {
     },
   },
   upsidePct: {
-    label: 'Upside',
+    label: 'Diferença',
     raw: (r) => num(r.upside_pct),
     format(r) {
       const v = this.raw(r)
@@ -159,16 +164,24 @@ export const RANKING_COLUMNS: Record<RankingColumnKey, RankingColumnDef> = {
     },
     signed: true,
   },
+  profitYears: {
+    label: 'Anos com lucro',
+    raw: r => num(r.consecutive_profit_years),
+    format(r) {
+      const v = this.raw(r)
+      return v == null ? '—' : nf0.format(v)
+    },
+  },
   buyHoldScore: {
-    label: 'Score B&H',
+    label: 'Nota de 0 a 10',
     raw: (r) => num(r.buy_hold_score),
     format(r) {
       const v = this.raw(r)
-      return v == null ? '—' : nf1.format(v)
+      return v == null ? '—' : `${nf0.format(v)}/10`
     },
   },
   revenueGrowth5y: {
-    label: 'CAGR receita 5a',
+    label: 'Receita ao ano',
     raw: (r) => (num(r.revenue_growth_5y) == null ? null : num(r.revenue_growth_5y)! * 100),
     format(r) {
       const v = this.raw(r)
@@ -177,7 +190,7 @@ export const RANKING_COLUMNS: Record<RankingColumnKey, RankingColumnDef> = {
     signed: true,
   },
   netIncomeGrowth5y: {
-    label: 'CAGR lucro 5a',
+    label: 'Lucro ao ano',
     raw: (r) => (num(r.net_income_growth_5y) == null ? null : num(r.net_income_growth_5y)! * 100),
     format(r) {
       const v = this.raw(r)
@@ -234,7 +247,7 @@ export function rankingColumnsFor(meta: RankingMeta, type: RankingTypeFilter): R
 
 /** Linha com cotação (market_price ?? close). */
 function rankingRowPriced(row: RankingRowApi): boolean {
-  return num(row.market_price) != null || num(row.close) != null
+  return (num(row.market_price) ?? num(row.close) ?? 0) > 0
 }
 
 /**
@@ -247,42 +260,20 @@ export function rankingRowComplete(row: RankingRowApi, columns: RankingColumnKey
   return columns.every((key) => RANKING_COLUMNS[key].raw(row) != null)
 }
 
-/** Abaixo disso, exigir a métrica principal deixaria a página quase vazia. */
-const MIN_RANKED_ROWS = 10
-
 export interface RankingTable {
   rows: RankingRowApi[]
   /** colunas exibidas: as da tab, menos as vazias na maioria das linhas (a métrica principal fica) */
   columns: RankingColumnKey[]
 }
 
-/**
- * Linhas e colunas que o ranking publica. A ORDEM É SEMPRE A DA API: aqui só
- * se filtra, nunca se reordena.
- *
- *  1. Entra a linha com cotação e com a métrica principal do ranking. Coluna
- *     SECUNDÁRIA vazia não tira ninguém: exigir todas as colunas sumia com o
- *     1º da API quando ele era FII sem valor de mercado (RCFA11, -58,6%, no
- *     maiores-baixas-mes, que passava a abrir com AGXY3) e com 21 linhas em 5
- *     rankings (PINE14, BRBI3/BRBI4, TRXF11, ROXO34...).
- *  2. Se nem 10 linhas trazem a métrica principal, a tabela não encolhe até
- *     sumir: entram as linhas com cotação, com "—" onde falta. É o caso do
- *     maiores-lucros com a API de antes do Backend #56, que não manda lucro em
- *     linha nenhuma (produção mostra "—" hoje). Ranking vazio no HTML é pior.
- *  3. Coluna vazia em mais da metade das linhas exibidas sai da tabela (tab
- *     de FIIs sem valor de mercado, 12 meses sem DY na API de hoje); a da
- *     métrica principal fica.
- */
+/** Nunca complete o pódio com linhas sem a métrica. Preserve a ordem da API. */
 export function rankingTable(
   rows: RankingRowApi[],
   columns: RankingColumnKey[],
   primary: RankingColumnKey,
   limit: number,
 ): RankingTable {
-  const priced = rows.filter(rankingRowPriced)
-  const ranked = priced.filter((r) => rankingRowComplete(r, [primary]))
-  const floor = Math.max(1, Math.min(MIN_RANKED_ROWS, priced.length))
-  const shown = (ranked.length >= floor ? ranked : priced).slice(0, limit)
+  const shown = rows.filter(r => rankingTicker(r) && rankingRowComplete(r, [primary])).slice(0, limit)
   return {
     rows: shown,
     columns: columns.filter((c) => c === primary
@@ -310,20 +301,53 @@ export function rankingDataDate(rows: RankingRowApi[]): string | null {
  * 15 rankings que compõem o Redentia Score. Usado pelos chips do breakdown
  * expansível da RankTable (15 links internos por linha).
  */
-export const SCORE_BREAKDOWN_MAP: Record<string, { title: string; url: string }> = {
+export const SCORE_BREAKDOWN_MAP: Record<string, { title: string; url?: string }> = {
   'market-cap': { title: 'Maior Valor de Mercado', url: '/ranking/maiores-valor-mercado' },
   'dividend-yield': { title: 'Maior Dividend Yield', url: '/ranking/maiores-dividend-yield' },
   'graham-discount': { title: 'Mais Barata (Graham)', url: '/ranking/mais-baratas-graham' },
   'bazin-discount': { title: 'Mais Barata (Bazin)', url: '/ranking/mais-baratas-bazin' },
   'net-margin': { title: 'Maior Margem Líquida', url: '/ranking/maiores-margem-liquida' },
   'buy-and-hold': { title: 'Buy and Hold', url: '/ranking/buy-and-hold' },
-  'revenue': { title: 'Maior Receita', url: '/ranking/maiores-receitas' },
-  'net-income': { title: 'Maior Lucro', url: '/ranking/maiores-lucros' },
+  'revenue': { title: 'Valor de mercado · 0 < P/S < 5' },
+  'net-income': { title: 'Valor de mercado · margem > 5%' },
   'roe': { title: 'Maior ROE', url: '/ranking/maiores-roe' },
   'low-pe': { title: 'Menor P/L', url: '/ranking/menores-pl' },
   'cash': { title: 'Maior Caixa', url: '/ranking/maiores-caixa' },
-  'revenue-growth': { title: 'Crescimento de Receita 5y', url: '/ranking/crescimento-receita-5-anos' },
-  'net-income-growth': { title: 'Crescimento de Lucro 5y', url: '/ranking/crescimento-lucro-5-anos' },
+  'revenue-growth': { title: 'Crescimento da receita em 5 anos', url: '/ranking/crescimento-receita-5-anos' },
+  'net-income-growth': { title: 'Crescimento do lucro em 5 anos', url: '/ranking/crescimento-lucro-5-anos' },
   'upside': { title: 'Maior Upside', url: '/ranking/maior-potencial-upside' },
   'never-loss': { title: 'Nunca Teve Prejuízo', url: '/ranking/nunca-tiveram-prejuizo' },
+}
+
+/** Mesmo termo no catálogo, nos papéis e nos títulos, com ou sem acentos. */
+export function termoRanking(texto: string): string {
+  return texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+}
+export function correspondeRanking(texto: string, termo?: string) {
+  if (!termo) return true
+  const alvo = termoRanking(texto)
+  return termo.split(' ').every(parte => alvo.includes(parte))
+}
+export const indicesTesouro = [
+  { valor: 'prefixado', rotulo: 'Prefixado' },
+  { valor: 'ipca', rotulo: 'IPCA+' },
+  { valor: 'selic', rotulo: 'Selic' },
+] as const
+
+export function porIndexador<T extends { indexer: string }>(titulos: T[], indice: string) {
+  return titulos.filter(t => termoRanking(t.indexer).split(' ').includes(indice))
+}
+
+export type ItemDeBusca = { ticker?: string; stock?: string; nome?: string; name?: string | null; indexer?: string }
+
+/** Os índices são sempre os da lista original, inclusive ao fixar o primeiro colocado. */
+export function posicoesRanking(itens: readonly ItemDeBusca[], busca: string) {
+  const termo = termoRanking(busca)
+  if (!termo) return undefined
+  const posicoes = new Set<number>()
+  itens.forEach((item, i) => {
+    const texto = [item.ticker ?? item.stock, item.nome ?? item.name, item.indexer, item.name && !item.indexer ? rankingName(item) : undefined].join(' ')
+    if (correspondeRanking(texto, termo) || (item.ticker && termo.replaceAll(' ', '') === item.ticker.toLowerCase())) posicoes.add(i)
+  })
+  return posicoes
 }

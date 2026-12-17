@@ -62,7 +62,7 @@ function gestosCriarConta(src: string): Array<{ gesto: string; comConta: string 
   for (const m of plano.matchAll(/label:\s*'Criar conta grátis'\s*,\s*gesto:\s*'([a-z]+)'(?:\s*,\s*comConta:\s*'([^']+)')?/g)) {
     found.push({ gesto: m[1]!, comConta: m[2] ?? null })
   }
-  for (const m of plano.matchAll(/<NuBotaoSeta\b(?:(?!\bto=)[^>])*@click="([^"]+)"[^>]*>\s*Criar conta grátis\s*</g)) {
+  for (const m of plano.matchAll(/<(?:NuBotaoSeta|button)\b(?:(?!\bto=)[^>])*@click="([^"]+)"[^>]*>\s*Criar conta grátis\s*</g)) {
     found.push({ gesto: m[1]!, comConta: /'(\/assinar\?quiz=1&de=[^']+)'/.exec(m[1]!)?.[1] ?? null })
   }
   return found
@@ -85,7 +85,7 @@ const QUIZ_PERMITIDO = new Map([
   ['topo-mobile', ['app/components/nu/NuHeader.vue']],
   ['menu', ['app/components/nu/topo/NuTopoMenu.vue']],
   // o fecho da preço teto (10/12/2026) chama "Testar a minha carteira" (os 2.000 cenários),
-  // ainda no quiz com de=preco-teto: o teste abaixo confere esse link.
+  // com o destino apropriado a cada perfil em AssinaturaCenarios.
   ['briefing', ['app/components/nu/NuBriefingModal.vue']],
 ])
 
@@ -208,9 +208,9 @@ test('as ferramentas abrem a folha de conta com o gesto do assunto', () => {
     }
     if (GESTO[rel]) for (const g of gestos) assert.equal(g.gesto, GESTO[rel], rel)
   }
-  // as duas faixas da calculadora: a compacta e a do fim guardam a conta da tela
-  assert.equal(gestosCriarConta(ler('app/pages/calculadora/imposto-renda.vue')).length, 2)
-  assert.equal(gestosCriarConta(ler('app/pages/calculadora/dividend-yield.vue')).length, 2)
+  // Uma única chamada para guardar a conta. A outra faixa demonstra o WhatsApp.
+  assert.equal(gestosCriarConta(ler('app/pages/calculadora/imposto-renda.vue')).length, 1)
+  assert.equal(gestosCriarConta(ler('app/pages/calculadora/dividend-yield.vue')).length, 1)
   assert.equal(gestosCriarConta(ler('app/pages/calculadora/quanto-investir/[scenario].vue')).length, 1)
   assert.match(ler('app/pages/calculadoras.vue'), /gestos\.pedir\('geral', '\/assinar\?quiz=1&de=calculadoras'\)/)
   // o muro da tese abre a folha com o gesto da tese
@@ -240,7 +240,7 @@ test('Entrar, Seguir e Criar alerta continuam no /login, e o topo e a preço tet
   assert.match(menu, /to="\/login" class="ntn__cta"[^>]*>Entrar<\/NuxtLink>/)
   assert.match(ler('app/components/home/HomeChamada.vue'), /to="\/assinar\?quiz=1&de=home"/)
   assert.match(ler('app/components/nu/topo/NuTopoMenu.vue'), /\/assinar\?quiz=1&de=menu/)
-  assert.match(ler('app/pages/calculadora/preco-teto/index.vue'), /to="\/assinar\?quiz=1&de=preco-teto"[^>]*>Testar a minha carteira</)
+  assert.match(ler('app/pages/calculadora/preco-teto/index.vue'), /<AssinaturaCenarios\s+de="preco-teto-cenarios"/)
   assert.match(ler('app/components/tese/TeseAtivos.vue'), /:to="loginTo"[^>]*>Já tenho conta/)
   assert.match(ler('app/components/nu/NuBriefingModal.vue'), /:to="loginTo"[^>]*>Já tenho conta/)
   const fecho = ler('app/components/tese/TeseFecho.vue')

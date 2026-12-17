@@ -2,21 +2,18 @@
 // A conta de /calculadora/cdb: CDB, LCI/LCA e poupança para um valor e um
 // prazo. A matemática está em utils/rendaFixa.ts (testada em
 // tests/renda-fixa.test.ts); aqui só os campos, o número e as tabelas.
-// Visual de antes (13/12/2026): a conta mora no cartão CalcConta, com a frase
-// (CalcFrase, CalcFraseCampo e CalcFraseOpcao), o CalcNumero e as premissas no
-// CalcPremissas, como a calculadora de juros compostos. A conta, os textos e os
-// links são os do #246, #255, #256 e #258.
 // CDI, meta da Selic e TR vêm de /api/quanto-rende/taxas (SGS do Banco
 // Central, a mesma rota do /quanto-rende e do Tesouro Reserva). Sem a série,
 // os campos abrem com um número de exemplo, dito como exemplo. O IPCA não tem
 // série no site: é sempre informado, com um exemplo.
+import ComposicaoResgate from '../cdi/ComposicaoResgate.vue'
 import type { TaxasQuantoRendeValor } from '~/utils/quanto-rende-valor'
 import {
   equivalenciaRf,
-  irRegressivoRf,
   numeroBrRf,
   pctRf,
   prazoEmDiasRf,
+  reaisDoLinkRf,
   reaisRf,
   simularPoupancaRf,
   simularRendaFixa,
@@ -41,7 +38,7 @@ const { data: taxas } = await useAsyncData(
 const nf = (n: number, casas = 2) => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: casas }).format(n)
 const dataBr = (iso: string | null | undefined) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '')
-  return m ? `${m[3]}/${m[2]}/${m[1]}` : ''
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : 'data indisponível'
 }
 
 const cdiDoBc = computed(() => taxas.value?.cdiAnual ?? null)
@@ -65,10 +62,21 @@ function txt(v: unknown): string {
   return typeof raw === 'string' ? raw.trim() : ''
 }
 let lendoQuery = false
+const link = computed(() => linkSimulacao('/calculadora/cdb', {
+  valor: valorTxt.value, prazo: prazoTxt.value, unidade: unidade.value, titulo: titulo.value, tipo: indexador.value, taxa: taxaTxt.value, cdi: cdiTxt.value, ipca: ipcaTxt.value, selic: selicTxt.value, tr: trTxt.value,
+}))
 function lerQuery() {
   const q = route.query
+  const cdiLink = numeroSimulacao(q.cdi)
+  if (cdiLink != null) cdiTxt.value = nf(cdiLink)
+  const ipcaLink = numeroSimulacao(q.ipca)
+  if (ipcaLink != null) ipcaTxt.value = nf(ipcaLink)
+  const selicLink = numeroSimulacao(q.selic)
+  if (selicLink != null) selicTxt.value = nf(selicLink)
+  const trLink = numeroSimulacao(q.tr)
+  if (trLink != null) trTxt.value = nf(trLink, 4)
   lendoQuery = true
-  const valor = numeroBrRf(txt(q.valor), true)
+  const valor = reaisDoLinkRf(txt(q.valor))
   if (Number.isFinite(valor) && valor > 0) valorTxt.value = nf(valor)
   const prazo = numeroBrRf(txt(q.prazo))
   if (Number.isFinite(prazo) && prazo > 0) prazoTxt.value = nf(prazo)
@@ -103,7 +111,10 @@ const tr = computed(() => numeroBrRf(trTxt.value))
 const entrada = computed(() => ({
   valor: valor.value, dias: dias.value, titulo: titulo.value, indexador: indexador.value, taxa: taxa.value, premissas: premissas.value,
 }))
-const conta = computed(() => simularRendaFixa(entrada.value))
+const conta = computed(() => {
+  const resultado = simularRendaFixa(entrada.value)
+  return resultado && Number.isFinite(resultado.liquido) ? resultado : null
+})
 const outro = computed<TituloRf>(() => (titulo.value === 'cdb' ? 'lci' : 'cdb'))
 const equivalente = computed(() => (conta.value ? equivalenciaRf(entrada.value, outro.value) : null))
 const contaOutroMesmaTaxa = computed(() => simularRendaFixa({ ...entrada.value, titulo: outro.value }))
@@ -116,12 +127,12 @@ function taxaEscrita(t: number): string {
   if (indexador.value === 'pre') return `${nf(t)}% ao ano`
   return `IPCA + ${nf(t)}% ao ano`
 }
-const prazoEscrito = computed(() => {
+const prazoCurto = computed(() => {
   const n = numeroBrRf(prazoTxt.value)
   const rot = unidade.value === 'dias' ? (n === 1 ? 'dia' : 'dias') : unidade.value === 'meses' ? (n === 1 ? 'mês' : 'meses') : (n === 1 ? 'ano' : 'anos')
-  const base = `${nf(n)} ${rot}`
-  return unidade.value === 'dias' ? base : `${base} (${nf(dias.value, 0)} dias corridos)`
+  return `${nf(n)} ${rot}`
 })
+const prazoEscrito = computed(() => (unidade.value === 'dias' ? prazoCurto.value : `${prazoCurto.value} (${nf(dias.value, 0)} dias corridos)`))
 
 const opcoesUnidade = [
   { valor: 'dias' as const, rotulo: 'Dias' },
@@ -132,27 +143,24 @@ const opcoesTitulo = [
   { valor: 'cdb' as const, rotulo: 'CDB' },
   { valor: 'lci' as const, rotulo: 'LCI ou LCA' },
 ]
-const opcoesIndexador = [
-  { valor: 'cdi' as const, rotulo: '% do CDI' },
-  { valor: 'pre' as const, rotulo: 'Prefixado' },
-  { valor: 'ipca' as const, rotulo: 'IPCA +' },
-]
 
 /* ——— o número do azul ——— */
 const numeroDoAzul = computed(() => {
   const c = conta.value
   if (!c) return null
-  const eq = equivalente.value
-  const eqTexto = eq == null ? '' : ` ${titulo.value === 'cdb' ? 'Uma LCI ou LCA' : 'Um CDB'} precisaria de ${taxaEscrita(eq)} para dar o mesmo líquido.`
   const imposto = c.titulo === 'cdb'
     ? `IR de ${pctRf(c.aliquotaIr, false, 1).replace(',0%', '%')} sobre o rendimento${c.iof > 0 ? ', depois do IOF' : ''}.`
     : 'Sem IR para pessoa física.'
   return {
-    legenda: `${reaisRf(c.valor)} em ${NOME[c.titulo]} a ${taxaEscrita(taxa.value)} por ${prazoEscrito.value}, líquido:`,
+    legenda: (indexador.value === 'cdi' && cdiDoBc.value == null && numeroBrRf(cdiTxt.value) === EXEMPLO.cdi)
+      || (indexador.value === 'ipca' && numeroBrRf(ipcaTxt.value) === EXEMPLO.ipca)
+      ? 'Resgate líquido · Taxa de exemplo' : 'Resgate líquido estimado',
     valor: reaisRf(c.liquido),
-    selo: `${c.rendimentoLiquido >= 0 ? '+' : '−'}${reaisRf(Math.abs(c.rendimentoLiquido))} líquidos, ${pctRf(c.rentabilidadeLiquidaPeriodo)} no período`,
-    tom: 'ok' as const,
-    explica: `${imposto}${eqTexto}`,
+    comparar: [
+      { nome: 'Ganho líquido', valor: reaisRf(c.rendimentoLiquido) },
+      { nome: 'Imposto', valor: reaisRf(c.ir + c.iof) },
+    ],
+    detalhe: imposto,
   }
 })
 
@@ -177,6 +185,33 @@ const linhasComparacao = computed(() => {
   ]
   if (p) linhas.push([`Poupança a ${pctRf(p.taxaMensal, true, 4)} ao mês`, 'Isenta', reaisRf(p.liquido), pctRf(p.rentabilidadeLiquidaAno)])
   return linhas
+})
+
+const referencia = computed(() => {
+  const { cdiAnual, ipcaAnual } = premissas.value
+  if (indexador.value === 'pre') return 'Taxa fixa até o resgate'
+  if (indexador.value === 'ipca') return `IPCA de ${nf(ipcaAnual)}% ao ano · ${ipcaAnual === EXEMPLO.ipca ? 'Exemplo' : 'Ajuste manual'}`
+  const origem = cdiDoBc.value != null && nf(cdiAnual) === nf(cdiDoBc.value)
+    ? 'BCB · ' + dataBr(taxas.value?.cdiData)
+    : cdiDoBc.value == null && cdiAnual === EXEMPLO.cdi ? 'Exemplo' : 'Ajuste manual'
+  return `CDI de ${nf(cdiAnual)}% ao ano · ${origem}`
+})
+
+const rendimentos = computed(() => {
+  const c = conta.value
+  const o = contaOutroMesmaTaxa.value
+  if (!c || !o) return []
+  const linhas = [c, o].map(r => ({ nome: NOME[r.titulo], ganho: r.rendimentoLiquido }))
+  if (poupanca.value && Number.isFinite(poupanca.value.rendimentoLiquido)) {
+    linhas.push({ nome: 'Poupança', ganho: poupanca.value.rendimentoLiquido })
+  }
+  const max = Math.max(0, ...linhas.map(l => l.ganho))
+  return linhas.map(({ nome, ganho }, i) => ({
+    rotulo: nome,
+    valor: reaisRf(ganho),
+    tom: i === 0 ? 'preco' as const : undefined,
+    largura: max > 0 ? `${Math.max(0, ganho) / max * 100}%` : '0%',
+  }))
 })
 
 const fonteCdi = computed(() => {
@@ -218,7 +253,10 @@ const OPCOES_INDEXADOR = [
   { value: 'pre' as const, label: '% ao ano, prefixado' },
   { value: 'ipca' as const, label: '% ao ano mais o IPCA' },
 ]
-const OPCOES_UNIDADE = opcoesUnidade.map((o) => ({ value: o.valor, label: o.rotulo.toLowerCase() }))
+const unidades = computed(() => opcoesUnidade.map(o => ({
+  value: o.valor,
+  label: prazoNum.value === 1 ? o.rotulo.toLowerCase().replace(/^(anos|dias)$/, s => s.slice(0, -1)).replace('meses', 'mês') : o.rotulo.toLowerCase(),
+})))
 const valorAtalhos = [1000, 10000, 50000, 100000].map((v) => ({ label: reaisRf(v).replace(',00', ''), value: v }))
 const taxaAtalhos = computed(() => (indexador.value === 'cdi'
   ? [90, 100, 110, 120].map((v) => ({ label: `${v}%`, value: v }))
@@ -238,11 +276,52 @@ function restaurarIndicadores() {
   ipcaTxt.value = nf(EXEMPLO.ipca)
   trTxt.value = nf(trDoBc.value ?? 0, 4)
 }
+
+// guardar, compartilhar e reabrir (o vocabulário do link: ?valor=&prazo=&unidade=&titulo=&tipo=&taxa=)
+const CAMINHO = '/calculadora/cdb'
+const simParams = computed<Record<string, number>>(() => ({ valor: valor.value, prazo: numeroBrRf(prazoTxt.value), taxa: taxa.value }))
+const simTextos = computed<Record<string, string>>(() => ({ unidade: unidade.value, titulo: titulo.value, tipo: indexador.value }))
+const simLabel = computed(() => `${reaisRf(valor.value)} em ${NOME[titulo.value]} a ${taxaEscrita(taxa.value)} por ${prazoCurto.value}`.slice(0, 120))
+const simResult = computed<Record<string, number> | undefined>(() => (conta.value ? { total: Math.round(conta.value.liquido * 100) / 100 } : undefined))
+const folhaConta = computed(() => {
+  const c = conta.value
+  if (!c) return undefined
+  return {
+    gesto: 'conta' as const,
+    rotulo: `${reaisRf(c.valor)} em ${NOME[c.titulo]} por ${prazoCurto.value}`,
+    valor: reaisRf(c.liquido),
+    selo: `${c.rendimentoLiquido >= 0 ? '+' : '−'}${reaisRf(Math.abs(c.rendimentoLiquido))} líquidos`,
+    pergunta: '“CDB a 110% do CDI ou LCI a 90%: qual rende mais?”',
+  }
+})
+function aplicar(p: Record<string, number>) {
+  if (Number.isFinite(p.valor)) valorTxt.value = nf(p.valor!)
+  if (Number.isFinite(p.prazo)) prazoTxt.value = nf(p.prazo!)
+  if (Number.isFinite(p.taxa)) taxaTxt.value = nf(p.taxa!)
+}
+/** Vem depois do `aplicar`: trocar o tipo não pode trocar a taxa que acabou de voltar. */
+function aplicarTextos(t: Record<string, string>) {
+  lendoQuery = true
+  if (t.unidade === 'dias' || t.unidade === 'meses' || t.unidade === 'anos') unidade.value = t.unidade
+  if (t.titulo === 'cdb' || t.titulo === 'lci') titulo.value = t.titulo
+  if (t.tipo === 'cdi' || t.tipo === 'pre' || t.tipo === 'ipca') indexador.value = t.tipo
+  lendoQuery = false
+}
 </script>
 
 <template>
-  <CalcConta :section-id="sectionId ?? 'cdb'">
-    <template #title>Calculadora de CDB, LCI e LCA</template>
+  <CalcConta conversa="cdb" :detalhes="conta ? 'Ver cálculo' : undefined" :section-id="sectionId ?? 'cdb'">
+    <template #title><span class="nu-sr">Calculadora de </span>CDB, LCI e LCA</template>
+    <template v-if="conta" #topo>
+      <CalcCompartilhar :link="link" titulo="Simulação de CDB, LCI e LCA na Aportou" />
+      <CalcSimSaves
+        variant="save" calculator="cdb" :caminho="CAMINHO"
+        :params="simParams" :textos="simTextos" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
+    </template>
+    <template #acoes>
+      <CalcSimSaves variant="history" calculator="cdb" :format-value="reaisRf" @apply="aplicar" @apply-textos="aplicarTextos" />
+    </template>
     <template #frase>
       <CalcFrase>
         Aplico <CalcFraseCampo
@@ -254,42 +333,27 @@ function restaurarIndicadores() {
         /> <CalcFraseOpcao v-model="indexador" rotulo="Rentabilidade" :opcoes="OPCOES_INDEXADOR" /> por <CalcFraseCampo
           v-model="prazoNum" rotulo="Prazo" :min="1" :max="prazoMax" :passo="1" livre
           :texto="nf(prazoNum)" :atalhos="prazoAtalhos"
-        /> <CalcFraseOpcao v-model="unidade" rotulo="Unidade do prazo" :opcoes="OPCOES_UNIDADE" />.
+        /> <CalcFraseOpcao v-model="unidade" rotulo="Unidade do prazo" :opcoes="unidades" />.
       </CalcFrase>
-      <p class="cdb__porque">
-        {{ nf(dias, 0) }} dias corridos.
-        <template v-if="indexador === 'cdi'">100 é o CDI inteiro. 110 é 110% do CDI.</template>
-        <template v-else-if="indexador === 'pre'">A taxa fechada na aplicação, ao ano.</template>
-        <template v-else>A taxa fixa que o título paga acima da inflação.</template>
-      </p>
     </template>
 
     <template #resultado>
-      <CalcNumero v-if="numeroDoAzul" v-bind="numeroDoAzul" />
+      <CalcNumero v-if="numeroDoAzul" :legenda="numeroDoAzul.legenda" :valor="numeroDoAzul.valor" :comparar="numeroDoAzul.comparar" :explica="referencia" />
       <p v-else class="cdb__vazio" role="alert">Informe um valor, um prazo de pelo menos 1 dia e uma taxa para ver o líquido.</p>
     </template>
 
     <template #grafico>
-      <div class="cdb__quadro">
-        <h3 class="cdb__quadro-titulo">A conta do {{ NOME[titulo] }}</h3>
-        <table v-if="conta" class="cdb__tabela">
-          <caption class="cdb__oculto">Valor bruto, imposto e líquido</caption>
-          <tbody>
-            <tr><th scope="row">Taxa do título ao ano</th><td>{{ pctRf(conta.taxaAnual, true) }}</td></tr>
-            <tr><th scope="row">Valor bruto</th><td>{{ reaisRf(conta.bruto) }}</td></tr>
-            <tr v-if="conta.iof > 0"><th scope="row">IOF ({{ nf(conta.aliquotaIof * 100, 0) }}% do rendimento)</th><td>− {{ reaisRf(conta.iof) }}</td></tr>
-            <tr><th scope="row">IR<template v-if="titulo === 'cdb'"> ({{ pctRf(conta.aliquotaIr, false, 1).replace(',0%', '%') }})</template></th><td>{{ titulo === 'cdb' ? `− ${reaisRf(conta.ir)}` : 'Isenta' }}</td></tr>
-            <tr class="cdb__total"><th scope="row">Valor líquido</th><td>{{ reaisRf(conta.liquido) }}</td></tr>
-            <tr><th scope="row">Rentabilidade líquida no período</th><td>{{ pctRf(conta.rentabilidadeLiquidaPeriodo) }}</td></tr>
-            <tr><th scope="row">Rentabilidade líquida ao ano</th><td>{{ pctRf(conta.rentabilidadeLiquidaAno) }}</td></tr>
-          </tbody>
-        </table>
-        <p v-else class="cdb__nota">Sem conta ainda: confira o valor, o prazo e a taxa.</p>
+      <div v-if="rendimentos.length">
+        <p class="cdb__legenda">Rendimento líquido em {{ nf(dias, 0) }} {{ dias === 1 ? 'dia' : 'dias' }}</p>
+        <CalcBarras :itens="rendimentos" />
+        <p v-if="dias < 90" class="cdb__fonte">Confira o prazo mínimo da oferta de LCI ou LCA.</p>
+        <p v-if="!poupanca" class="cdb__fonte">Poupança indisponível para comparação.</p>
+        <p v-else class="cdb__fonte">CDB e LCI ou LCA à mesma taxa. Poupança com {{ selicDoBc == null && selic === EXEMPLO.selic ? 'Selic de exemplo' : 'Selic de ' + nf(selic) + '% ao ano' }} e TR de {{ nf(tr, 4) }}% ao mês.</p>
       </div>
     </template>
 
-    <template #premissas>
-      <CalcPremissas nome="Os indicadores da conta" :resumo="resumoIndicadores" abrir="Mudar os indicadores" fechar="Pronto" @restaurar="restaurarIndicadores">
+    <template #premissas="{ controles }">
+      <CalcPremissas v-bind="controles" nome="Os indicadores da conta" :resumo="resumoIndicadores" abrir="Ajustar taxas" fechar="Pronto" @restaurar="restaurarIndicadores">
         <div class="cpr-item">
           <CalcSliderField v-model="cdiNum" label="CDI (% ao ano)" :min="0" :max="30" :step="0.05" :value-text="`${nf(cdiNum)}%`" />
           <p class="cdb__porque cdb__porque--mt">{{ fonteCdi }}</p>
@@ -310,12 +374,20 @@ function restaurarIndicadores() {
     </template>
 
     <template #depois>
+      <ComposicaoResgate v-if="conta && numeroDoAzul" :conta="conta" :isento="titulo === 'lci'">
+        <p class="cdb__porque">{{ numeroDoAzul.detalhe }}</p>
+      </ComposicaoResgate>
+      <p class="cdb__porque">
+        {{ nf(dias, 0) }} dias corridos.
+        <template v-if="indexador === 'cdi'">100 é o CDI inteiro. 110 é 110% do CDI.</template>
+        <template v-else-if="indexador === 'pre'">A taxa fechada na aplicação, ao ano.</template>
+        <template v-else>A taxa fixa que o título paga acima da inflação.</template>
+      </p>
       <p v-if="conta && equivalente != null" class="cdb__equivale">
         <template v-if="titulo === 'lci'">Esta LCI ou LCA de {{ taxaEscrita(taxa) }} equivale a um CDB de <strong>{{ taxaEscrita(equivalente) }}</strong> neste prazo.</template>
         <template v-else>Este CDB de {{ taxaEscrita(taxa) }} equivale a uma LCI ou LCA de <strong>{{ taxaEscrita(equivalente) }}</strong> neste prazo.</template>
         Acima disso, o {{ titulo === 'lci' ? 'CDB' : 'título isento' }} entrega mais líquido; abaixo, menos.
       </p>
-      <p v-if="titulo === 'lci' && dias < 90" class="cdb__nota">LCI e LCA têm prazo mínimo definido em regulação. Confira se o prazo informado existe na oferta.</p>
       <div v-if="linhasComparacao.length" class="cdb__comparacao">
         <h3 class="cdb__quadro-titulo">CDB, LCI ou LCA e poupança no mesmo prazo</h3>
         <p class="cdb__porque cdb__porque--mt">{{ reaisRf(valor) }} por {{ prazoEscrito }}. CDB e LCI ou LCA com a mesma taxa, para ver o peso do imposto.</p>
@@ -333,19 +405,15 @@ function restaurarIndicadores() {
 </template>
 
 <style scoped>
+.cdb__legenda { margin: 0 0 18px; color: #f4f6ff; font-size: 16px; font-weight: 550; }
+.cdb__fonte { margin: 14px 0 0; color: #c6d7ff; font-size: 13px; line-height: 1.45; }
 .cdb__porque { margin: 10px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.5; }
 .cdb__porque--mt { margin-top: 10px; }
-.cdb__vazio { margin: 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.5; }
+.cdb__vazio { margin: 0; color: #dbe5ff; font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.5; }
 
-/* a conta do título: rótulo à esquerda, número à direita, como as linhas do CalcPremissas */
 .cdb__quadro-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: -0.01em; }
-.cdb__tabela { width: 100%; margin-top: 10px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.cdb__tabela :is(th, td) { padding: 10px 0; border-top: 1px solid var(--nu-line); color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); text-align: left; }
-.cdb__tabela td { text-align: right; color: var(--nu-ink); font-weight: var(--nu-w-medio); white-space: nowrap; padding-left: 12px; }
-.cdb__total :is(th, td) { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
-.cdb__oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.cdb__equivale { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); line-height: 1.5; }
+.cdb__equivale { margin: 16px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); line-height: 1.5; }
 .cdb__equivale strong { font-weight: var(--nu-w-forte); }
 .cdb__comparacao { margin-top: 24px; }
 .cdb__comparacao-tabela { margin-top: 14px; }

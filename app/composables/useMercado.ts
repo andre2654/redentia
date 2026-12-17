@@ -183,15 +183,19 @@ export function useNuBriefing() {
 export const MERCADO_FAQS: NuFaqItem[] = [
   {
     q: 'Quanto custa a Aportou?',
-    a: 'O mercado do dia, as calculadoras, os rankings e os guias são grátis e não pedem conta. A carteira conectada pelo Open Finance, os 2.000 cenários e a IA fazem parte da assinatura: R$ 19,99 por mês. Os 3 primeiros dias são grátis; o cartão é pedido no começo e a primeira cobrança vem no fim do teste.',
+    a: 'Calculadoras, rankings e guias são grátis. A carteira conectada, os cenários e a IA custam R$ 19,99 por mês. Na primeira assinatura, informe o cartão e teste por 3 dias grátis. Cancele antes do fim do teste para evitar a cobrança.',
+  },
+  {
+    q: 'O que posso perguntar no WhatsApp?',
+    a: 'Por exemplo, “Por que minha carteira caiu hoje?” ou “Quanto falta receber este mês?”. Os exemplos do site são fictícios. Para usar seus dados, assine, conecte o banco e escreva pelo número cadastrado.',
   },
   {
     q: 'Como funcionam os 2.000 cenários?',
-    a: 'A Aportou pega a sua carteira de verdade e sorteia 2.000 caminhos possíveis para os próximos cinco anos, a partir de trechos reais do histórico do mercado, com juros, dólar e petróleo andando juntos. O resultado vem em dinheiro de hoje: o caminho pessimista, o do meio e o otimista. É uma simulação, não uma promessa de rendimento.',
+    a: 'A Aportou usa o histórico do mercado para simular cinco anos da sua carteira. Você vê os valores em reais de hoje, do cenário pessimista ao otimista. A simulação não prevê o rendimento.',
   },
   {
     q: 'Preciso conectar meu banco?',
-    a: 'Para a Aportou vigiar a carteira, sim. A conexão é pelo Open Finance, regulado pelo Banco Central, e funciona com mais de 110 bancos e corretoras. É só leitura: a Aportou vê os investimentos e o saldo, nunca move o seu dinheiro e nunca vê a sua senha do banco.',
+    a: 'Para ver seus investimentos, sim. Você autoriza a leitura pelo Open Finance no app do banco. A Aportou não recebe sua senha nem movimenta seu dinheiro.',
   },
   {
     q: 'Tem app para iPhone, Mac e Apple Watch?',
@@ -203,6 +207,6 @@ export const MERCADO_FAQS: NuFaqItem[] = [
   },
   {
     q: 'Meus dados ficam seguros?',
-    a: 'Sim. A Aportou só lê, pelo Open Finance regulado pelo Banco Central: não movimenta dinheiro e não vê a senha do seu banco. Os dados trafegam criptografados e nunca são vendidos. Você revoga a conexão e exclui a conta e todos os dados quando quiser.',
+    a: 'Os dados trafegam criptografados e nunca são vendidos. Você pode revogar a conexão ou excluir sua conta quando quiser.',
   },
 ]

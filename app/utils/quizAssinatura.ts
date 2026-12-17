@@ -8,11 +8,11 @@
  *     resultado e o primeiro banco a conectar depois do cartão.
  *  2. `ver`: o que a pessoa quer ver primeiro (um só, avança sozinha).
  *     Decide qual retrato abre o resultado.
- *  3. `chamar`: quando a Aportou deve chamar (um só, avança sozinha). Vira o
+ *  3. `chamar`: como prefere acompanhar (um só, avança sozinha). Vira o
  *     aviso de exemplo do resultado.
  *
  * Depois vêm a conta (só para quem chega sem ela), o resultado (o retrato e
- * a oferta: o PREÇO SÓ APARECE AQUI) e os dados do titular.
+ * a oferta: plano e condições) e os dados do titular.
  *
  * Regras da casa:
  *  - nada de suitability: o quiz não recomenda investimento nenhum;
@@ -67,7 +67,7 @@ export const PERGUNTAS: Pergunta[] = [
   {
     id: 'bancos',
     titulo: 'Onde estão os seus investimentos?',
-    sub: 'Marque todos. A Aportou junta numa tela só.',
+    sub: 'Selecione um ou mais bancos.',
     multipla: true,
     forma: 'bancos',
     opcoes: [
@@ -78,22 +78,22 @@ export const PERGUNTAS: Pergunta[] = [
   {
     id: 'ver',
     titulo: 'O que você quer ver primeiro?',
-    sub: 'O resultado começa por aqui.',
+    sub: 'Veja um exemplo no WhatsApp.',
     opcoes: [
-      { id: 'proventos', t: 'Quanto a carteira me paga', d: 'Os proventos de cada mês e os próximos', icone: 'moeda' },
+      { id: 'proventos', t: 'Meus proventos', d: 'Recebidos e previstos', icone: 'moeda' },
       { id: 'indo', t: 'Se estou indo bem', d: 'A carteira e a bolsa, lado a lado', icone: 'linhas' },
-      { id: 'risco', t: 'O risco de uma queda forte', d: '2.000 cenários dos próximos 5 anos', icone: 'leque' },
-      { id: 'somado', t: 'Tudo somado num lugar só', d: 'Todos os bancos, uma carteira', icone: 'pecas' },
+      { id: 'risco', t: 'Risco de queda', d: '2.000 cenários dos próximos 5 anos', icone: 'leque' },
+      { id: 'somado', t: 'Saldo total', d: 'Todos os bancos, uma carteira', icone: 'pecas' },
     ],
   },
   {
     id: 'chamar',
-    titulo: 'Quando a Aportou deve te chamar?',
-    sub: 'O resultado mostra como o aviso chega.',
+    titulo: 'Como quer acompanhar?',
     opcoes: [
-      { id: 'atencao', t: 'Só quando algo pede atenção', d: 'Um aviso, com o porquê', icone: 'sino' },
-      { id: 'diario', t: 'Um resumo em todo dia útil', d: 'Às 7h30, antes do pregão', icone: 'sol' },
-      // o resumo semanal saiu (07/12/2026, pedido do dono): o quiz só oferece o que a Aportou já entrega
+      { id: 'whatsapp', t: 'Conversar no WhatsApp', d: 'Perguntas sobre a carteira', icone: 'conversa' },
+      { id: 'atencao', t: 'Avisos no WhatsApp', d: 'Quando cair um provento', icone: 'sino' },
+      { id: 'diario', t: 'Resumo por e-mail', d: 'Nos dias úteis, às 7h30', icone: 'sol' },
+      // A escolha personaliza a prévia. Ela não habilita envios.
     ],
   },
 ]
@@ -104,7 +104,7 @@ export type Respostas = Partial<Record<IdPergunta, string[]>>
 
 /** Onde o quiz deixa os bancos marcados, para a carteira vazia começar por eles. */
 const CHAVE_BANCOS = 'nu:quiz-bancos'
-/** Onde fica o "quando chamar" escolhido. */
+/** Onde fica a preferência de canal escolhido. */
 const CHAVE_CHAMAR = 'nu:quiz-chamar'
 
 /** Guarda só os bancos conhecidos (sem "outro"), na ordem em que foram marcados; storage bloqueado não quebra o quiz. */
@@ -131,10 +131,10 @@ export function primeiroBancoDoQuiz(): string | null {
   return bancosDoQuiz()[0] ?? null
 }
 
-const CHAMADAS = ['atencao', 'diario'] as const
+const CHAMADAS = ['whatsapp', 'atencao', 'diario'] as const
 export type Chamada = (typeof CHAMADAS)[number]
 
-/** Guarda a resposta do "Quando a Aportou deve te chamar?". */
+/** Guarda a resposta do "Como quer acompanhar?". */
 export function guardarChamarDoQuiz(chamar: readonly string[] | undefined): void {
   const v = chamar?.[0]
   if (!v || !(CHAMADAS as readonly string[]).includes(v)) return
@@ -217,8 +217,7 @@ export const PASSOS: Passo[] = [
  * Os passos do quiz. Quem chega sem conta ganha o passo da conta ANTES do
  * resultado (10/12/2026). De 07/12 a 10/12 a conta ficou depois do resultado,
  * atrás do botão do teste: 12 pessoas viram o resultado e nenhuma criou a
- * conta; com a conta antes (30/11 a 06/12), 10 de 22 criaram. O preço segue
- * só no resultado.
+ * conta; com a conta antes (30/11 a 06/12), 10 de 22 criaram. A conta mostra as condições antes do envio do e-mail.
  */
 export function passosDoQuiz(semConta: boolean): Passo[] {
   if (!semConta) return PASSOS
@@ -270,7 +269,7 @@ export function tituloDoRetrato(retrato: Retrato): string {
   return {
     proventos: 'Os proventos, de todos os bancos.',
     indo: 'A sua carteira e a bolsa, lado a lado.',
-    risco: 'Uma queda forte, antes de ela vir.',
+    risco: 'Sua carteira em 2.000 cenários.',
     somado: 'Tudo o que você tem, numa conta só.',
   }[retrato]
 }
@@ -295,21 +294,20 @@ export interface AvisoDeExemplo {
 /** O aviso de exemplo do retrato: o jeito de chamar que a pessoa escolheu (carteira fictícia). */
 export function avisoDoResultado(r: Respostas): AvisoDeExemplo {
   const c = r.chamar?.[0]
-  if (c === 'diario') {
-    return { rotulo: 'Aportou · resumo do dia', quando: '7h30', texto: 'Ontem a sua carteira subiu 0,4%; a bolsa, 0,3%. Hoje não há provento para cair.' }
+  if (c === 'whatsapp') {
+    return { rotulo: 'Aportou · WhatsApp', quando: 'agora', texto: 'Pergunte sobre sua carteira no WhatsApp.' }
   }
-  // o exemplo segue uma regra que o motor de avisos tem de verdade (07/12/2026): a
-  // sobreposição (Backend, Avisos\Detectores\Sobreposicao, LIMITE 0,10) avisa quando uma
-  // empresa passa de 10% da carteira somando o papel direto e o que vem dentro dos ETFs.
-  // A "linha de 15% de um papel só" de antes não existe no motor.
-  return { rotulo: 'Aportou · aviso', quando: 'agora', texto: 'O BOVA11 e a sua VALE3 somam 12% da carteira na Vale. Passou da linha de 10%.' }
+  if (c === 'diario') {
+    return { rotulo: 'Aportou · e-mail', quando: '7h30', texto: 'A bolsa fechou em alta de 0,3% ontem. Veja os destaques e a agenda do dia.' }
+  }
+  return { rotulo: 'Aportou · WhatsApp', quando: '19h30', texto: 'Caíram R$ 150,62 de GARE11 na sua conta. Ainda estão previstos R$ 761,45 este mês.' }
 }
 
 /* ——— quem veio pelos cenários; a conta diz o que vem depois (11/12/2026) ——— */
 
 /** Quem chegou pelo convite dos 2.000 cenários ou pela preço teto (origens "inicio-cenarios", "preco-teto…"). */
 export function veioPelosCenarios(origem: string): boolean {
-  return /cenarios|preco-teto/.test(origem || '')
+  return origem === 'home' || /cenarios|preco-teto/.test(origem || '')
 }
 
 /**
@@ -317,19 +315,19 @@ export function veioPelosCenarios(origem: string): boolean {
  * minha carteira em 2.000 cenários" acha os cenários no topo da pergunta 2,
  * marcados como o caminho de onde veio. Nada é escolhido por ela.
  */
-export function opcoesNaOrdem(p: Pergunta, origem: string): Opcao[] {
-  if (p.id !== 'ver' || !veioPelosCenarios(origem)) return p.opcoes
-  const risco = p.opcoes.find((o) => o.id === 'risco')
-  return risco ? [risco, ...p.opcoes.filter((o) => o.id !== 'risco')] : p.opcoes
+export function opcoesNaOrdem(p: Pergunta, origem: string, assunto?: Retrato): Opcao[] {
+  if (p.id !== 'ver' || (!assunto && !veioPelosCenarios(origem))) return p.opcoes
+  const destaque = p.opcoes.find(o => o.id === (assunto ?? 'risco'))
+  return destaque ? [destaque, ...p.opcoes.filter(o => o !== destaque)] : p.opcoes
 }
 
 /** O título da conta antes do resultado: diz o que a pessoa vai ver, não "o resultado". */
 export function tituloDaConta(r: Respostas): string {
   return {
-    risco: 'Crie a conta para ver os 2.000 cenários.',
-    proventos: 'Crie a conta para ver quanto a carteira paga.',
-    indo: 'Crie a conta para ver se está indo bem.',
-    somado: 'Crie a conta para ver tudo somado.',
+    risco: 'Veja os 2.000 cenários',
+    proventos: 'Veja os proventos',
+    indo: 'Compare o retorno',
+    somado: 'Veja o saldo total',
   }[retratoDoResultado(r)]
 }
 

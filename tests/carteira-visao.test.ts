@@ -6,7 +6,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { CENARIOS, relatorioMock, visaoMock } from '../app/dev/carteiraVisaoMock.ts'
-import { brlMil, cobertura, confereComOTopo, ehRendaFixa, fraseDosAtivos, grupoDaPosicao, gruposDeAvisos, nomeCurto, pctTxt, quandoAtualizou, rotuloDaPosicao, semQuebraNoReal, textoDosRetidos, tituloDosAvisos, avisosLiberados } from '../app/utils/carteiraVisao.ts'
+import { brlMil, cobertura, distribuicaoPorClasse, confereComOTopo, ehRendaFixa, fraseDosAtivos, grupoDaPosicao, gruposDeAvisos, nomeCurto, pctTxt, quandoAtualizou, rotuloDaPosicao, semQuebraNoReal, textoDosRetidos, tituloDosAvisos, avisosLiberados } from '../app/utils/carteiraVisao.ts'
 import { mesesEmOrdem } from '../app/utils/impostoVisao.ts'
 import { mediana } from '../app/utils/relatorioCarteira.ts'
 import type { MesImposto } from '../app/types/carteiraVisao.ts'
@@ -248,4 +248,17 @@ test('o aviso retido diz o que espera: o preço, a conexão ou os dois', () => {
   assert.equal(textoDosRetidos(2, { precos: 1, conexao: 1 }), 'Mais 2 avisos a caminho: faltam a conexão atualizar e o preço do último pregão chegar.')
   // resposta antiga, sem o motivo: vale a conexão, e sem a data não sobra "Com dado de ,"
   assert.equal(textoDosRetidos(1), 'Mais 1 aviso a caminho: espera a conexão atualizar.')
+})
+
+test('a distribuição consolida Tesouro e ETF de juros sem alterar a ordem da carteira', () => {
+  const posicoes = [
+    { ticker: 'ETF11', nome: 'ETF', classe: 'ETF', fator: 'selic', valor: 15 },
+    { ticker: 'A3', nome: 'Ação', classe: 'STOCK', fator: 'bolsa', valor: 40 },
+    { ticker: 'T', nome: 'Tesouro', classe: 'TREASURY', fator: 'juros', valor: 45 },
+  ]
+  const grupos = distribuicaoPorClasse({ posicoes, patrimonio: 100 })
+  assert.deepEqual(grupos.map(g => [g.nome, g.pct, g.valor]), [['Renda fixa', 60, 60], ['Ações', 40, 40]])
+  assert.deepEqual(grupos[0]!.itens.map(p => p.ticker), ['T', 'ETF11'])
+  assert.equal(posicoes[0]!.ticker, 'ETF11')
+  assert.deepEqual(distribuicaoPorClasse({ posicoes: [], patrimonio: 0 }), [])
 })

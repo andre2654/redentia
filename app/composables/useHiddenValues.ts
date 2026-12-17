@@ -11,7 +11,21 @@
  */
 const KEY = 'nu:hidden-values'
 
+// Dentro de /carteira o único olho é o do patrimônio, válido nesta aba.
+// Fora dela continua valendo a preferência do aparelho.
+const olhoDaCarteira = Symbol('olho-da-carteira')
+
+export function usarOlhoDaCarteira() {
+  provide(olhoDaCarteira, useValoresVisiveis())
+}
+
 export function useHiddenValues() {
+  const olho = inject<ReturnType<typeof useValoresVisiveis> | null>(olhoDaCarteira, null)
+  if (olho) {
+    const hidden = computed(() => !olho.visiveis.value)
+    const mask = (value: string, dots = 4) => hidden.value ? `R$ ${'•'.repeat(dots)}` : value
+    return { hidden, toggle: olho.alternar, mask }
+  }
   const hidden = useState('nu:hidden-values', () => false)
 
   if (import.meta.client) {

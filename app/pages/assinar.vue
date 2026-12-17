@@ -21,6 +21,7 @@
 // sair daqui sem ver a oferta piscar. A rota é private/no-store (nuxt.config).
 import { cancelouNoCheckout, DIAS_GRATIS, PRECO_MENSAL } from '~/utils/assinatura'
 import { linkDoWhatsapp } from '~/utils/converse'
+import { lembrarAssunto, perguntasSalvas } from '~/utils/jornadaAportou'
 import { INSTITUICOES } from '~/content/instituicoes'
 
 const route = useRoute()
@@ -29,6 +30,10 @@ const { clearSession, isAuthenticated } = useAuthState()
 const assinatura = useAssinatura()
 const { abrindo, abrindoPortal, erro, erroPortal, primeiraAssinatura } = assinatura
 const quiz = useQuizAssinatura()
+const podeRetomar = ref(false)
+function conferirRetomada() { podeRetomar.value = !!perguntasSalvas() }
+onMounted(conferirRetomada)
+watch(quiz.aberto, conferirRetomada)
 
 // estado e hooks ANTES do 1º await (hook depois do await some em silêncio)
 const continuar = route.query.continuar === '1'
@@ -37,6 +42,8 @@ function abrirQuizPelaUrl(): boolean {
   if (route.query.quiz !== '1') return false
   const de = typeof route.query.de === 'string' ? route.query.de.slice(0, 24) : 'link'
   const query = { ...route.query }
+  if (de === 'whatsapp') lembrarAssunto(query.assunto)
+  delete query.assunto
   delete query.quiz
   delete query.de
   void router.replace({ query })
@@ -94,7 +101,7 @@ function clicar() {
 
 // os 2.000 cenários entram na oferta (11/12/2026): quem chega pelo "Testar a minha carteira em
 // 2.000 cenários" lê aqui a mesma promessa. O preço e o teste não mudam.
-const O_QUE_VEM = ['Sua carteira inteira, de todos os bancos', 'Testada em 2.000 cenários futuros', 'IA que responde sobre a sua carteira']
+const O_QUE_VEM = ['Sua carteira inteira, de todos os bancos', 'Testada em 2.000 cenários futuros', 'Perguntas e avisos de proventos no WhatsApp']
 const VITRINE = ['nubank', 'itau', 'bradesco', 'bb', 'santander', 'inter']
 const bancos = VITRINE.map((s) => INSTITUICOES.find((i) => i.slug === s)).filter((i): i is (typeof INSTITUICOES)[number] => !!i)
 const NOMES_CURTOS: Record<string, string> = { bb: 'BB' }
@@ -121,7 +128,7 @@ usePageSeo({
         </h1>
         <p class="asn__dek">
           <template v-if="pendente">Atualize o cartão e a sua carteira, os cenários e a IA voltam na hora.</template>
-          <template v-else>Todos os seus bancos numa tela, testados em 2.000 cenários. A Aportou avisa quando algo pede atenção.</template>
+          <template v-else>Veja seus bancos juntos, simule 2.000 cenários e pergunte no WhatsApp quanto vai receber este mês.</template>
         </p>
       </div>
     </section>
@@ -142,6 +149,7 @@ usePageSeo({
       <ul class="asn__vem">
         <li v-for="v in O_QUE_VEM" :key="v">{{ v }}</li>
       </ul>
+      <button v-if="podeRetomar && !pendente" type="button" class="asn__retomar" @click="quiz.abrir('retomar')">Continuar de onde parei</button>
       <NuBotaoSeta largo :loading="ocupado" @click="clicar">{{ rotulo }}</NuBotaoSeta>
       <p v-if="erroVisivel" class="asn__erro" role="alert">{{ erroVisivel }}</p>
       <p class="asn__letra">
@@ -199,6 +207,7 @@ usePageSeo({
 </template>
 
 <style scoped>
+.asn__retomar { min-height: 44px; text-decoration: underline; color: var(--nu-ink); cursor: pointer; font: inherit; background: transparent; border: 0; }
 .asn { background: var(--nu-page); color: var(--nu-ink); font-variant-numeric: tabular-nums; }
 
 /* o céu cobalto com os dois brilhos; o cartão da oferta sobe 118px por cima dele */

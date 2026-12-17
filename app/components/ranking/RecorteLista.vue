@@ -1,75 +1,59 @@
 <script setup lang="ts">
-// Lista de um recorte (FIIs ou small caps). Cada linha leva a dividendos,
-// quanto rende e o ativo. O número e a data já vêm formatados do recorte.
 import type { LinhaPublicada } from '~/utils/rankingsRecorte'
 
-defineProps<{
-  itens: LinhaPublicada[]
-}>()
+const props = defineProps<{ itens: Pick<LinhaPublicada, 'ticker' | 'nome' | 'numeros'>[]; rotulo: string; posicoes?: Set<number> }>()
+const linhas = computed(() => props.itens.map((item, i) => ({ item, i })).filter(({ i }) => !props.posicoes || props.posicoes.has(i)))
 </script>
 
 <template>
-  <ol v-if="itens.length" class="rcl">
-    <li v-for="item in itens" :key="item.ticker" class="rcl__item">
-      <div class="rcl__quem">
-        <NuxtLink :to="`/asset/${item.ticker}`" class="rcl__nome">
-          <NuAssetLogo :ticker="item.ticker" :letter="item.ticker.charAt(0)" tile-bg="var(--nu-cream-2)" tile-fg="var(--nu-ink)" :size="36" :radius="10" />
-          <span>
-            <span class="rcl__ticker">{{ item.ticker }}</span>
-            <span class="rcl__empresa">{{ item.nome }}</span>
-          </span>
-        </NuxtLink>
-      </div>
-      <dl class="rcl__nums">
-        <div v-for="n in item.numeros" :key="n.rotulo">
-          <dt>{{ n.rotulo }}</dt>
-          <dd>{{ n.valor }}</dd>
-        </div>
-      </dl>
-      <nav class="rcl__ir" :aria-label="`Páginas de ${item.ticker}`">
-        <NuxtLink :to="`/dividendos/${item.ticker}`">Dividendos</NuxtLink>
-        <NuxtLink :to="`/quanto-rende/${item.ticker}`">Quanto rende</NuxtLink>
-        <NuxtLink :to="`/asset/${item.ticker}`">Ativo</NuxtLink>
-      </nav>
+  <ol v-if="linhas.length" class="rcl" :aria-label="rotulo">
+    <li v-for="{ item, i } in linhas" :key="item.ticker" :value="i + 1">
+      <NuxtLink :to="`/asset/${item.ticker}`" class="rcl__nome">
+        <span>{{ i + 1 }}º</span>
+        <NuAssetLogo decorativo :ticker="item.ticker" :letter="item.ticker.charAt(0)" tile-bg="var(--nu-cream-2)" tile-fg="var(--nu-ink)" :size="30" :radius="8" />
+        <strong>{{ item.ticker }}<small>{{ item.nome }}</small></strong>
+      </NuxtLink>
+      <details>
+        <summary :aria-label="`${item.ticker}, ${item.numeros[0]?.rotulo} ${item.numeros[0]?.valor}. Mais dados`">
+          {{ item.numeros[0]?.valor }}
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 6 5 5 5-5" /></svg>
+        </summary>
+        <dl>
+          <div v-for="n in item.numeros" :key="n.rotulo">
+            <dt>{{ n.rotulo }}</dt>
+            <dd>{{ n.valor }}</dd>
+          </div>
+        </dl>
+        <nav :aria-label="`Páginas de ${item.ticker}`">
+          <slot name="links" :item="item">
+            <NuxtLink :to="`/dividendos/${item.ticker}`">Dividendos</NuxtLink>
+            <NuxtLink :to="`/quanto-rende/${item.ticker}`">Quanto rende</NuxtLink>
+          </slot>
+        </nav>
+      </details>
     </li>
   </ol>
+  <p v-else role="status">Nenhum ativo encontrado nesta lista.</p>
 </template>
 
 <style scoped>
-.rcl {
-  list-style: none; margin: 20px auto 0; padding: 0; max-width: 980px;
-  display: flex; flex-direction: column; gap: 12px;
-}
-.rcl__item {
-  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr); gap: 12px 20px;
-  align-items: center; min-width: 0; background: var(--nu-card); border-radius: var(--nu-r-panel);
-  padding: 16px 18px; box-shadow: var(--nu-shadow-quente);
-}
-.rcl__quem, .rcl__nums div { min-width: 0; }
-.rcl__nome {
-  display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--nu-ink); text-decoration: none;
-}
-.rcl__nome > span { display: flex; flex-direction: column; min-width: 0; }
-.rcl__ticker { color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-forte); letter-spacing: 0.04em; }
-.rcl__empresa {
-  color: var(--nu-gray-3); font-size: 13.5px; font-weight: var(--nu-w-texto); line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-.rcl__nome:hover .rcl__ticker { color: var(--nu-blue-text); }
-.rcl__nome:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; border-radius: 8px; }
-.rcl__nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; margin: 0; }
-.rcl__nums dt { color: var(--nu-gray); font-size: 12px; font-weight: var(--nu-w-texto); line-height: 1.3; }
-.rcl__nums dd {
-  margin: 2px 0 0; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio);
-  font-variant-numeric: tabular-nums; line-height: 1.3; overflow-wrap: anywhere;
-}
-.rcl__ir { display: flex; flex-wrap: wrap; gap: 8px 16px; grid-column: 1 / -1; }
-.rcl__ir a {
-  color: var(--nu-blue-text); font-size: 14px; font-weight: var(--nu-w-medio); text-decoration: underline;
-  text-underline-offset: 3px; line-height: 1.4;
-}
-.rcl__ir a:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-@media (max-width: 900px) {
-  .rcl__item { grid-template-columns: minmax(0, 1fr); }
+.rcl { list-style:none; padding:0; margin:0; background:var(--nu-white); border-radius:18px; box-shadow:var(--nu-shadow-branco); }
+.rcl li { position:relative; padding:0 clamp(10px,2vw,24px); font-variant-numeric:tabular-nums; }
+.rcl li + li { border-top:1px solid var(--nu-hn-fio); }
+.rcl__nome { position:absolute; inset:0 48% auto clamp(10px,2vw,24px); display:flex; gap:10px; align-items:center; height:64px; color:var(--nu-ink); text-decoration:none; }
+.rcl__nome span,.rcl small,dt { font-weight:450; font-size:14px; color:var(--nu-hn-cinza-2); }
+.rcl__nome span { min-width:24px; }
+strong { min-width:0; font-weight:600; }
+small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+summary { cursor:pointer; margin-left:52%; min-height:64px; display:flex; align-items:center; justify-content:flex-end; gap:16px; font-weight:600; }
+summary::-webkit-details-marker { display:none; }
+svg,nav :deep(a),.rcl__nome:hover { color:var(--nu-blue-text); }
+details[open] svg { transform:rotate(180deg); }
+dl,nav { display:flex; flex-wrap:wrap; gap:12px 24px; font-size:15px; margin:8px 0; }
+dd { margin:4px 0 0; }
+nav :deep(a) { display:flex; align-items:center; min-height:44px; }
+@media(max-width:480px) {
+  .rcl__nome,summary { gap:6px; font-size:14px; }
+  .rcl__nome span,.rcl small { font-size:12px; }
 }
 </style>

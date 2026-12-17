@@ -5,7 +5,7 @@
  * provider) em vez de repetir o objeto.
  *
  * X (x.com/andrevisaraiva) e Threads (@andrevsaraiva) são as contas do
- * fundador: o rodapé monta esses links em NuAcompanheAndre, com UTM. O
+ * fundador. O
  * sameAs do Person usa a URL canônica do perfil, sem parâmetro de campanha.
  * O repositório não tem perfil da empresa no X nem no Threads.
  *

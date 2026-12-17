@@ -7,8 +7,7 @@
  * Um olho só para todos os R$ da tela: o R$ do dia dividido pelo % do dia dá o
  * patrimônio, então um valor à mostra entrega os outros.
  *
- * O useHiddenValues é outro olho, o dos detalhes da /carteira (revelado por
- * padrão, guardado no aparelho); os dois não se misturam.
+ * A /carteira fornece este mesmo estado aos detalhes via usarOlhoDaCarteira.
  */
 const CHAVE = 'redentia:valores-visiveis'
 

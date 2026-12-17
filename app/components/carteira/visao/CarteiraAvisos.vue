@@ -35,7 +35,7 @@
 // nome, os números, a barra do relatório com o ganho num azul mais claro e o
 // +N. É a resposta, de relance, ao "pequenas mudanças que melhorariam todos os
 // índices" do dono. Nota não é R$: não passa pelo olho. O "Ver o relatório"
-// só troca o hash, e o VisaoRelatorio abre sozinho.
+// leva à nota no topo da carteira.
 //
 // Embaixo da faixa (08/11, o "só 1 número?" do dono quando só uma nota subia):
 // uma linha com os indicadores do relatório que mudam ("Sharpe −0,05 → −0,01 ·
@@ -56,7 +56,7 @@ import FraseDestaque from './FraseDestaque.vue'
 const props = defineProps<{ avisos: AvisosVisao; ativos: number; dadosDe: string | null; semBotao?: boolean; botaoOculto?: boolean; mock?: boolean }>()
 
 const { hidden } = useHiddenValues()
-const semValor = (t: string) => (hidden.value ? t.replace(/R\$\s?[\d.,]+( mil)?/g, 'R$ ••••') : t)
+const semValor = (t: string) => (hidden.value ? t.replace(/R\$\s?[\d.,]+(?:\s+(?:milhões|milhão|mil|bilhões|bilhão|bi))?/gi, 'R$ ••••') : t)
 /** o texto na tela: sem o R$ com o olho fechado, e sem quebrar 'R$ 6.645' em duas linhas */
 const naTela = (t: string) => semQuebraNoReal(semValor(t))
 
@@ -92,7 +92,7 @@ const idTitulo = useId()
 /* O modal no jeito "uma coisa por vez" (10/11, o dono: "pense como a Nubank
    deixaria esse modal"). Com um aviso só, ele é a manchete e abre inteiro. Com
    vários, cada um é uma linha e só um fica aberto: o que a pessoa tocou no
-   topo, ou o primeiro. A conta (a prova) aparece direto quando é curta (até 6
+   topo, ou o primeiro. Fora da carteira a conta aparece direto quando é curta (até 6
    linhas, um comprovante); a longa fica a um toque.
    Depois (10/11, o dono: "dá para tirar esses textos? para deixar menos
    complexidade"): a confiança, a fonte e a ressalva saem da frente e moram
@@ -105,9 +105,11 @@ const expandido = ref<string | null>(null)
 const estaAberto = (a: Aviso) => unico.value || expandido.value === a.id
 function alternar(id: string) { expandido.value = expandido.value === id ? null : id }
 const ROTULO: Record<Aviso['gravidade'], string> = { alta: 'Pede atenção', media: 'Vale olhar', info: 'Bom saber', bom: 'Boa notícia' }
+const route = useRoute()
+const naCarteira = computed(() => route.path === '/carteira')
 const CONTA_CURTA = 6
 const comoAberto = ref<Set<string>>(new Set())
-const provaVisivel = (a: Aviso) => a.prova.length <= CONTA_CURTA || comoAberto.value.has(a.id)
+const provaVisivel = (a: Aviso) => (!naCarteira.value && a.prova.length <= CONTA_CURTA) || comoAberto.value.has(a.id)
 /** o aviso retido aparece como algo a caminho, com o esqueleto e o que ele espera (textoDosRetidos) */
 const retidosTxt = computed(() => textoDosRetidos(props.avisos.retidos, props.avisos.retidosPor, props.dadosDe))
 function abrir(id?: string | null) {
@@ -213,14 +215,7 @@ function ficarAqui(t: TopicoCarteira) {
 /* ————— as ações ————— */
 const painel = useChatPainel()
 const lente = useState<string>('carteira:lente', () => 'ativos')
-const route = useRoute()
-// O aviso que vai junto da pergunta (Perguntar e Simular, 07/11/2026). O chip
-// do campo é a parte que aparece na tela: segue o olho. O texto, só o modelo
-// lê, e vai com os números: sem eles, "Simule trocar R$ 10 mil…" com o olho
-// fechado chegava como "R$ ••••" e a simulação saía às cegas. O texto do site
-// não leva ticker no movimento (o motor manda só a classe), e o id do aviso,
-// que leva, não vai. As notas e os indicadores da ideia (08/11) vão como a
-// pessoa os vê na faixa e na linha.
+// A pergunta leva a fonte e as ressalvas do aviso, respeitando a visibilidade dos valores.
 const MOTOR_CALCULOU = 'Os números abaixo foram calculados pelo motor de avisos da Aportou sobre a carteira desta pessoa (notas do relatório, imposto, cenários de 5 anos). '
   + 'Use-os como estão: não recalcule imposto, notas nem cenários. Se faltar um número, diga que ele não está disponível. Explique sem recomendar compra ou venda.'
 function contextoDe(a: Aviso) {
@@ -243,10 +238,13 @@ function agir(a: Aviso, acao: AcaoAviso) {
   if (acao.tipo === 'ver') {
     if (acao.alvo.startsWith('lente:')) {
       lente.value = acao.alvo.slice(6)
-      nextTick(() => document.getElementById('onde')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+      nextTick(() => document.getElementById('ativos')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
     } else if (acao.alvo.startsWith('#')) {
       // com a query de agora: o hash sozinho tirava o ?cenario= do dev (e qualquer outra) da página.
-      // O VisaoRelatorio abre sozinho com o hash dele (#relatorio, #movimentacoes…)
+      if (acao.alvo === '#relatorio' && route.hash === acao.alvo) {
+        nextTick(() => document.getElementById('relatorio')?.focus())
+        return
+      }
       void navigateTo({ query: route.query, hash: acao.alvo })
       nextTick(() => document.getElementById(acao.alvo.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
     } else if (/^https?:\/\//i.test(acao.alvo)) {
@@ -255,8 +253,11 @@ function agir(a: Aviso, acao: AcaoAviso) {
     } else void navigateTo(acao.alvo)
     return
   }
-  painel.anexar(contextoDe(a))
-  painel.preencher(semValor(acao.alvo))
+  const trecho = contextoDe(a)
+  painel.sobre({
+    ...trecho, id: 'leitura:aviso', rota: '/carteira',
+    texto: semValor(trecho.texto) + '\nConfiança: ' + CONFIANCA[a.confianca],
+  }, semValor(acao.alvo))
 }
 </script>
 
@@ -272,7 +273,7 @@ function agir(a: Aviso, acao: AcaoAviso) {
   </TopoBotao>
 
   <Teleport to="body">
-    <div v-if="aberto" class="cav" @click="fechar">
+    <div v-if="aberto" class="cav" :class="{ 'cav--carteira': naCarteira }" @click="fechar">
       <div ref="cardRef" class="cav__card" role="dialog" aria-modal="true" :aria-labelledby="idTitulo" tabindex="-1" data-clarity-mask="true" @click.stop>
         <span class="cav__alca" aria-hidden="true" />
         <div class="cav__cab">
@@ -282,7 +283,7 @@ function agir(a: Aviso, acao: AcaoAviso) {
           </button>
         </div>
         <!-- com um aviso só, a manchete é ele (lá embaixo); com vários ou nenhum, o resumo -->
-        <h2 v-if="!unico" :id="idTitulo" class="cav__h2">{{ titulo }}</h2>
+        <h2 v-if="!unico" :id="idTitulo" class="cav__h2">{{ naCarteira && todos.length > 1 ? todos.length + ' avisos' : titulo }}</h2>
 
         <ul v-if="todos.length" class="cav__lista" :class="{ 'cav__lista--unico': unico }">
           <li v-for="a in todos" :id="`cav-${a.id}`" :key="a.id" class="cav__item" :class="[`cav__item--${a.gravidade}`, { 'cav__item--aberto': estaAberto(a) }]">
@@ -295,7 +296,8 @@ function agir(a: Aviso, acao: AcaoAviso) {
             <button v-else type="button" class="cav__linha" :aria-expanded="estaAberto(a)" @click="alternar(a.id)">
               <span class="cav__t"><FraseDestaque :texto="naTela(a.titulo)" /></span>
               <span v-if="a.emJogo" class="cav__v">{{ semValor(a.emJogo) }}</span>
-              <NuMais :tamanho="28" :aberto="estaAberto(a)" class="cav__seta" />
+              <i v-if="naCarteira" class="cav__chevron" aria-hidden="true" />
+              <NuMais v-else :tamanho="28" :aberto="estaAberto(a)" class="cav__seta" />
             </button>
 
             <div v-if="estaAberto(a)" class="cav__det">
@@ -337,31 +339,35 @@ function agir(a: Aviso, acao: AcaoAviso) {
                     </div>
                   </div>
 
-              <!-- a conta, como um comprovante: curta, aparece; longa, fica a um toque -->
-              <div v-if="provaVisivel(a)" class="cav__prova">
-                      <dl>
-                        <div v-for="p in a.prova" :key="p.rotulo" class="cav__prova-l" :class="{ 'cav__prova-l--frase': provaLonga(p.valor) }"><dt>{{ p.rotulo }}</dt><dd>{{ semValor(p.valor) }}</dd></div>
-                        <!-- os indicadores que não couberam na linha do placar -->
-                        <div v-for="i in indicadoresDe(a).slice(naLinha(a))" :key="i.chave" class="cav__prova-l">
-                          <dt>{{ i.nome }}</dt>
-                          <dd><span role="img" :aria-label="i.aria">{{ i.antes }} <span class="cav__ind-d" :class="i.melhora ? 'cav__ind-d--melhora' : 'cav__ind-d--piora'">→ {{ i.depois }}</span></span></dd>
-                        </div>
-                      </dl>
-              </div>
               <!-- com um dado faltando, a ressalva fica à vista: é ela que diz que a conta não fechou -->
-              <p v-if="a.ressalva && a.confianca === 'incompleto'" class="cav__ressalva">{{ a.ressalva }}</p>
-              <!-- "Como calculei": o "+" da base (NuMais) que gira; a confiança e a fonte abrem com a altura animada e ficam no HTML -->
-              <button type="button" class="cav__como" :aria-expanded="comoAberto.has(a.id)" :aria-controls="`cav-como-${a.id}`" @click="alternarProva(a.id)">
-                Como calculei
-                <NuMais :tamanho="28" :aberto="comoAberto.has(a.id)" />
-              </button>
-              <NuDobra :id="`cav-como-${a.id}`" :aberta="comoAberto.has(a.id)">
-                <div class="cav__notas-conta">
-                  <p class="cav__conf" :class="`cav__conf--${a.confianca}`">{{ CONFIANCA[a.confianca] }}</p>
-                  <p v-if="a.ressalva && a.confianca !== 'incompleto'">{{ a.ressalva }}</p>
-                  <p>Fonte: {{ a.fonte }}</p>
-                </div>
-              </NuDobra>
+              <p v-if="a.ressalva && a.confianca === 'incompleto'" class="cav__ressalva">{{ naTela(a.ressalva) }}</p>
+              <!-- Na carteira a memória de cálculo abre junto com as fontes. -->
+              <div class="cav__conta">
+                <NuDobra :id="`cav-prova-${a.id}`" :aberta="provaVisivel(a)">
+                  <div v-if="a.prova.length || indicadoresDe(a).length > naLinha(a)" class="cav__prova">
+                    <dl>
+                      <div v-for="p in a.prova" :key="p.rotulo" class="cav__prova-l" :class="{ 'cav__prova-l--frase': provaLonga(p.valor) }"><dt>{{ p.rotulo }}</dt><dd>{{ semValor(p.valor) }}</dd></div>
+                      <!-- os indicadores que não couberam na linha do placar -->
+                      <div v-for="i in indicadoresDe(a).slice(naLinha(a))" :key="i.chave" class="cav__prova-l">
+                        <dt>{{ i.nome }}</dt>
+                        <dd><span role="img" :aria-label="i.aria">{{ i.antes }} <span class="cav__ind-d" :class="i.melhora ? 'cav__ind-d--melhora' : 'cav__ind-d--piora'">→ {{ i.depois }}</span></span></dd>
+                      </div>
+                    </dl>
+                  </div>
+                </NuDobra>
+                <button type="button" class="cav__como" :aria-expanded="comoAberto.has(a.id)" :aria-controls="`cav-prova-${a.id} cav-como-${a.id}`" @click="alternarProva(a.id)">
+                  Como calculei
+                  <i v-if="naCarteira" class="cav__chevron" aria-hidden="true" />
+                  <NuMais v-else :tamanho="28" :aberto="comoAberto.has(a.id)" />
+                </button>
+                <NuDobra :id="`cav-como-${a.id}`" :aberta="comoAberto.has(a.id)">
+                  <div class="cav__notas-conta">
+                    <p class="cav__conf" :class="`cav__conf--${a.confianca}`">{{ CONFIANCA[a.confianca] }}</p>
+                    <p v-if="a.ressalva && a.confianca !== 'incompleto'">{{ naTela(a.ressalva) }}</p>
+                    <p>Fonte: {{ naTela(a.fonte) }}</p>
+                  </div>
+                </NuDobra>
+              </div>
 
               <!-- uma ação principal (o botão da base, NuBotaoSeta); as outras são links com seta; o "Já sei" é discreto -->
               <div class="cav__acoes">
@@ -469,7 +475,7 @@ function agir(a: Aviso, acao: AcaoAviso) {
 }
 .cav__card {
   position: relative; isolation: isolate; width: min(720px, 92vw); max-height: 86vh; overflow: auto; box-sizing: border-box; overscroll-behavior: contain;
-  background: var(--nu-page); border-radius: var(--nu-r-card-lg); padding: 32px 40px; box-shadow: var(--nu-shadow-float);
+  background: var(--nu-hn-papel); border-radius: 18px; padding: 28px 32px; box-shadow: var(--nu-shadow-float);
   animation: nu-subir var(--nu-dur-lenta) var(--nu-ease-saida) backwards;
 }
 .cav__card:focus { outline: none; }
@@ -479,8 +485,8 @@ function agir(a: Aviso, acao: AcaoAviso) {
 .cav__fechar { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--nu-cream-2); color: var(--nu-ink); cursor: pointer; transition: background var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-media) var(--nu-ease-saida); }
 .cav__fechar:hover { background: var(--nu-line-2); }
 .cav__fechar:active { transform: scale(.94); }
-.cav__h2 { margin: 18px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-h3); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-titulo); line-height: 1.05; text-wrap: balance; font-variant-numeric: tabular-nums; }
-.cav__h2--aviso { margin-top: 12px; font-size: var(--nu-fs-h2-sm); letter-spacing: var(--nu-ls-display); line-height: 1.04; }
+.cav__h2 { margin: 16px 0 0; color: var(--nu-hn-tinta); font: 300 clamp(30px,4vw,42px)/1.09 var(--nu-hn-serifa); letter-spacing: -.035em; text-wrap: balance; }
+.cav__h2--aviso { margin-top: 12px; }
 .cav__espera { padding: 18px 0 4px; border-top: 1px solid var(--nu-line); }
 .cav__lista--unico + .cav__espera { margin-top: 22px; }
 .cav__espera-esq { display: grid; gap: 8px; }
@@ -668,4 +674,24 @@ function agir(a: Aviso, acao: AcaoAviso) {
   .cav__dobra[open] > :not(summary) { animation: none; }
   .cav__op { transition: none; }
 }
+.cav--carteira .cav__card { padding-top: 0; scroll-padding-top: 60px; }
+.cav--carteira .cav__alca { display: none; }
+.cav--carteira .cav__cab { position: sticky; top: 0; z-index: 2; background: var(--nu-hn-papel); padding-block: 8px; }
+.cav--carteira .cav__fechar { background: var(--nu-hn-painel); }
+.cav--carteira .cav__h2 { margin-top: 8px; font: 300 clamp(28px,5vw,40px)/1.08 var(--nu-hn-serifa); letter-spacing: -.035em; }
+.cav--carteira .cav__tipo { text-transform: none; letter-spacing: 0; font: 500 14px/1.4 var(--nu-font); flex-wrap: wrap; }
+.cav--carteira .cav__t { font-size: 19px; font-weight: 500; letter-spacing: -.02em; }
+.cav--carteira .cav__x { margin: 10px 0 0; color: var(--nu-hn-cinza); font: 400 16px/1.45 var(--nu-font); }
+.cav--carteira .cav__conta { display: flex; flex-direction: column; align-items: stretch; }
+.cav--carteira .cav__como { order: -1; align-self: flex-start; color: var(--nu-blue-text); font-size: 15px; }
+.cav__chevron { display: inline-block; flex: none; width: 9px; height: 9px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin: 0 5px 4px; }
+.cav__linha .cav__chevron { margin-left: auto; align-self: center; }
+[aria-expanded="true"] > .cav__chevron { transform: translateY(3px) rotate(225deg); }
+@media (prefers-reduced-motion: no-preference) { .cav__chevron { transition: transform .24s var(--nu-ease-saida); } }
+.cav--carteira .cav__prova { border: none; margin: 4px 0 8px; padding: 8px 14px; background: var(--nu-hn-painel); border-radius: 14px; }
+.cav--carteira .cav__prova-l { padding: 8px 0; gap: 8px; border: 0; font-size: 15px; flex-wrap: wrap; }
+.cav--carteira .cav__acao--1 { border-radius: 8px; background: var(--nu-hn-tinta); }
+.cav--carteira .cav__acao--1:hover { background: var(--nu-blue-text); }
+.cav--carteira .cav__op { min-height: 44px; }
+.cav--carteira .cav__op[aria-pressed="true"] { background: var(--nu-hn-tinta); color: white; }
 </style>

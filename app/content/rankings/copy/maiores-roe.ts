@@ -4,10 +4,10 @@ const copy: RankingCopy = {
   answerFirst: '',
   educationalSections: [
     {
-      h2: 'O que é ROE (Return on Equity)?',
+      h2: 'O que o ROE mede?',
       paragraphs: [
-        'ROE é o retorno sobre o patrimônio líquido, calculado dividindo o lucro líquido pelo patrimônio líquido. Mostra quanto a empresa gera de lucro pra cada real que os acionistas colocaram (capital próprio + lucros retidos). Um ROE de 20 por cento significa que pra cada R$ 100 de patrimônio, a empresa gerou R$ 20 de lucro no ano.',
-        'É o indicador favorito de Warren Buffett pra identificar negócios de alta qualidade. Empresas com ROE consistente acima de 15 por cento por muitos anos seguidos costumam ter vantagem competitiva durável (marca forte, custo baixo, switching cost alto, efeito de rede).',
+        'O ROE compara o lucro da empresa com o patrimônio líquido. Um ROE de 15% equivale a R$ 15 de lucro para cada R$ 100 de patrimônio.',
+        'O retorno de quem comprou a ação depende também do preço pago e dos proventos recebidos.',
       ],
     },
     {

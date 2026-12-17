@@ -56,70 +56,48 @@ usePageSeo({
   ],
   structuredData: itemList,
 })
+
+const route = useRoute()
+const opcoes = [{ valor: 'mensais', rotulo: '10 meses ou mais' }, { valor: 'alta', rotulo: '6 a 9 meses' }]
+const grupo = computed(() => route.query.faixa === 'alta' ? 'alta' : 'mensais')
+const lista = computed(() => pacote.value[grupo.value])
+const link = computed(() => ACOES_DIV_MENSAIS_PATH + (grupo.value === 'alta' ? '?faixa=alta' : ''))
 </script>
 
 <template>
-  <div class="adm">
-    <NuPageHero eyebrow="Dividendos" :subtitle="ACOES_DIV_MENSAIS_SUBTITLE">
-      <template #title>{{ ACOES_DIV_MENSAIS_H1 }}</template>
-      <div class="adm__atalhos">
-        <NuLinkSeta to="/acoes-que-pagam-dividendos">Todas as ações do ranking de DY</NuLinkSeta>
-        <NuLinkSeta to="/dividendos/agenda">Agenda de dividendos</NuLinkSeta>
-        <NuLinkSeta to="/calculadora/ir-dividendos-jcp">IR sobre dividendos e JCP</NuLinkSeta>
-        <NuLinkSeta to="/guias/acoes-fiis-dividendos-todo-mes">Guia de dividendos todo mês</NuLinkSeta>
-      </div>
-    </NuPageHero>
-
-    <CalcBand tone="white" title="Pagamento em 10 meses ou mais">
-      <template #dek>
+  <div>
+    <CalcTopo rankings>{{ ACOES_DIV_MENSAIS_H1 }}</CalcTopo>
+    <RankPainel :titulo="ACOES_DIV_MENSAIS_H1" :link="link" assunto="acoes-que-pagam-dividendos-mensais"
+      :itens="podioDividendos(lista, true)" rotulo="Meses com pagamento em 365 dias"
+      :destino="lista.length ? link + '#lista' : undefined" acao="Ver lista"
+      :nota="pacote.incompleto ? 'A lista pode estar incompleta.' : 'O período pode incluir partes de 13 meses.'">
+      <template #filtro>
+        <RankFiltro rotulo="Meses com pagamento" :opcoes="opcoes" :model-value="grupo"
+          @update:model-value="$router.replace({ query: { ...route.query, faixa: $event === 'alta' ? 'alta' : undefined } })" />
+      </template>
+      <template #criterios>
+        <p>{{ ACOES_DIV_MENSAIS_SUBTITLE }}</p>
         <p>{{ ACOES_DIV_MENSAIS_CRITERIO }}</p>
-      </template>
-      <p v-if="pacote.fonte" class="adm__fonte">{{ pacote.fonte }}</p>
-      <p v-if="pacote.incompleto" class="adm__fonte">Parte da leitura não respondeu. A lista pode estar incompleta.</p>
-      <p v-if="pacote.ok" class="adm__fonte">{{ pacote.mensais.length }} {{ pacote.mensais.length === 1 ? 'ação' : 'ações' }} nesta seção, na janela até {{ ate }}.</p>
-      <AcoesDividendosLista v-if="pacote.mensais.length" :itens="pacote.mensais" />
-      <p v-else class="adm__vazio">Nenhuma ação da B3 teve pagamento de renda em 10 meses ou mais nesta janela.</p>
-    </CalcBand>
-
-    <CalcBand tone="cream" title="Alta frequência: 6 a 9 meses">
-      <template #dek>
         <p>{{ ACOES_DIV_ALTA_CRITERIO }}</p>
+        <p>{{ pacote.fonte }}</p>
       </template>
-      <p v-if="pacote.ok" class="adm__fonte">{{ pacote.alta.length }} {{ pacote.alta.length === 1 ? 'ação' : 'ações' }} nesta seção. Não é a lista de 10 meses ou mais.</p>
-      <AcoesDividendosLista v-if="pacote.alta.length" :itens="pacote.alta" />
-      <p v-else class="adm__vazio">Nenhuma ação ficou entre 6 e 9 meses nesta janela.</p>
-    </CalcBand>
-
-    <CalcBand tone="white" title="Calendário complementar">
-      <p class="adm__prosa">
-        Poucas ações concentram pagamento em quase todos os meses. A agenda mostra o que está anunciado em cada mês, com data e valor. O guia descreve a leitura de uma escada de recebimentos ao longo do ano. Os dois são informativos. Não indicam compra ou venda, e dividendos passados não garantem pagamentos futuros.
-      </p>
-      <div class="adm__atalhos adm__atalhos--banda">
-        <NuLinkSeta to="/dividendos/agenda">Abrir a agenda</NuLinkSeta>
-        <NuLinkSeta to="/guias/acoes-fiis-dividendos-todo-mes">Ler o guia</NuLinkSeta>
-        <NuLinkSeta to="/calculadora/ir-dividendos-jcp">Calcular o IR</NuLinkSeta>
-        <NuLinkSeta to="/ranking/maiores-dividend-yield">Ver o ranking de yield</NuLinkSeta>
+      <template #vazio><p>{{ pacote.ok ? 'Nenhum pagamento nesta faixa.' : 'Histórico indisponível no momento.' }}</p></template>
+    </RankPainel>
+    <RankLista v-if="lista.length" :key="grupo" v-slot="{ posicoes }" :itens="lista" :titulo="'Pagamentos até ' + ate">
+      <div v-for="opcao in opcoes" v-show="grupo === opcao.valor" :key="opcao.valor">
+        <AcoesDividendosLista mensal :itens="opcao.valor === 'alta' ? pacote.alta : pacote.mensais" :posicoes="posicoes" />
       </div>
-    </CalcBand>
-
-    <CalcBand tone="cream" title="Perguntas frequentes">
-      <div class="adm__faq">
-        <NuFaqAccordion :items="ACOES_DIV_MENSAIS_FAQ" />
-      </div>
-    </CalcBand>
+    </RankLista>
+    <CalcDuvidas :total="ACOES_DIV_MENSAIS_FAQ.length">
+      <NuFaqAccordion :items="ACOES_DIV_MENSAIS_FAQ" :default-open="-1" />
+    </CalcDuvidas>
+    <NuVejaTambem :links="[
+      { href: '/acoes-que-pagam-dividendos', label: 'Ações por dividend yield' },
+      { href: '/dividendos/agenda', label: 'Agenda de dividendos' },
+      { href: '/calculadora/ir-dividendos-jcp', label: 'IR sobre dividendos e JCP' },
+      { href: '/ranking/maiores-dividend-yield', label: 'Ranking de dividend yield' },
+      { href: '/guias/acoes-fiis-dividendos-todo-mes', label: 'Guia de dividendos todo mês' },
+    ]" />
+    <MercadoFecho integrado :primary="{ label: 'Criar conta grátis', gesto: 'resumo', comConta: '/assinar?quiz=1&de=ranking' }" />
   </div>
 </template>
-
-<style scoped>
-.adm { background: var(--nu-page); overflow-wrap: break-word; }
-.adm__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; max-width: 720px; }
-.adm__atalhos--banda { max-width: 760px; margin: 20px auto 0; }
-.adm__atalhos :deep(.nls) { margin: 0; }
-.adm__fonte, .adm__vazio, .adm__prosa {
-  max-width: 72ch; margin: clamp(24px, 3vw, 32px) auto 0; color: var(--nu-gray-3);
-  font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55;
-}
-.adm__prosa { font-size: var(--nu-fs-md); }
-.adm__fonte + .adm__fonte { margin-top: 8px; }
-.adm__faq { max-width: 760px; margin: clamp(8px, 2vw, 16px) auto 0; }
-</style>

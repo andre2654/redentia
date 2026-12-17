@@ -1,8 +1,10 @@
-# As peças, uma a uma
+# Guia técnico dos protótipos
 
-Onde está cada peça em `assets/home/index.html`, como funciona, o que ajustar e o que já deu
-errado. O arquivo é um só: estilo no começo, marcação no meio, script no fim. Ache as peças pelos
-comentários citados abaixo (procure o texto, não o número da linha, que muda).
+Consulte apenas a peça que pretende reutilizar. As medidas, a conversa lateral e o comportamento de rolagem descritos aqui pertencem aos HTML de demonstração. Para o site Nuxt, siga a [revisão B2C](revisao-b2c.md) e os componentes em uso.
+
+As seções 1 a 14 descrevem `assets/home/index.html`. As demais cobrem `assets/calculadora/` e `assets/carteira/`. Para ver uma referência, rode `node servir.mjs 3498` na pasta correspondente. Procure no HTML pelos comentários indicados. A marcação, o estilo e o script são reaproveitáveis em conjunto.
+
+Nos protótipos, reúna a interface sob `.ad`. A base usa papel `#f7f5f1`, painel `#efece6`, tinta `#0e0d0b` e azul `#2563eb`. Use Newsreader 300 nos títulos, Figtree no corpo e controles, JetBrains Mono nas legendas técnicas curtas. Botões pretos ou brancos com cantos discretos. Identifique dados de exemplo. Mantenha as chamadas promocionais do protótipo livres de menções a pagamento, preservando o conteúdo de busca original.
 
 ## Sumário
 
@@ -47,10 +49,7 @@ viewBox="404 -12 74 60"
 M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z
 ```
 
-Formas aprovadas: `.ad-emb--azul` (ladrilho azul com a bandeira branca, avatar da Aportou; tamanho
-por `--t`), `.ad-rio` (seção 6), `.ad-faixas` (seção 8), o logo grande (seção 13). O ladrilho
-branco e o de vidro (`.ad-emb`, `.ad-emb--vidro`) continuam no estilo, mas foram recusados como
-destaque: não use em cima de título.
+A bandeira branca sobre azul identifica o avatar da Aportou (`.ad-emb--azul`, tamanho por `--t`). Outras aplicações incluem `.ad-rio` (seção 6), `.ad-faixas` (seção 8) e o logo grande (seção 13).
 
 ## 3. O céu
 
@@ -75,7 +74,7 @@ As órbitas são duas elipses finas inclinadas (`.ad-orbita`, `.ad-orbita--2`); 
 logo de banco de 26px em cinza com o nome ao lado, e o script calcula a posição na elipse a cada
 quadro. No celular a segunda órbita some e a primeira passa a 150vw.
 
-Não ponha emblema acima do título: foi pedido para tirar.
+Mantenha o sol livre de texto e controles. Confira também em telas baixas.
 
 ## 5. A frase que acende
 
@@ -100,9 +99,6 @@ Comentário "4. as quatro peças". `<section class="ad-peca ad-borda" data-peca>
 Ao chegar, a seção recebe `--v: 1` e a peça sobe (comentário "cada peça toca ao chegar"). O
 atributo `data-peca` é o que faz a tela virar uma parada da rolagem em passos.
 
-O cartão da carteira (`.ad-cartao` com `.ad-mapa`) é hoje a peça mais simples das quatro; se for
-mexer em alguma, comece por ela.
-
 ## 8. A bandeira de faixas
 
 Comentário "a bandeira de faixas atrás dos painéis claros". Um `<canvas class="ad-faixas">` como
@@ -118,7 +114,7 @@ primeiro filho do `.ad-painel`.
 
 Para ajustar: `forca` (opacidade), `passo` e `barra` (densidade), os dois `Math.sin` (força e
 velocidade do tremular). A bandeira é maior que o painel de propósito: cortada pelas bordas, lê-se
-como onda. A versão anterior, de frases correndo em esteira, foi recusada.
+como onda.
 
 ## 9. O celular de conversa
 
@@ -183,9 +179,7 @@ Comentário "a rolagem em passos". Só no computador (a partir de 861px) e sem m
 - `filme()` toca sozinho o começo da cena ao chegar (`QUADROS`), para a explosão não esperar a
   pessoa rolar. Dali em diante é um gesto por tempo.
 
-O encaixe nativo do CSS foi tentado e largado: com rodadas curtas da roda ele volta para a tela
-anterior. Fora da faixa das paradas (antes de `.ad-clareza`, depois de `.ad-comece`) a rolagem é a
-normal do navegador.
+Fora da faixa das paradas (antes de `.ad-clareza`, depois de `.ad-comece`) a rolagem é a normal do navegador.
 
 ## 12. Comece, calculadoras, perguntas
 
@@ -194,13 +188,11 @@ normal do navegador.
 - "6. o que não pede conta": lista de fios, cada linha um link com seta.
 - "7. perguntas": sanfona com `<details>`; funciona sem script.
 
-São as seções calmas. Não precisam de espetáculo, mas seguem a tipografia e as margens das outras.
-
 ## 13. O fecho
 
 Comentário "8. o fecho: a mesma água, agora no fim da tarde". 100svh, o céu com `data-hora="1"`,
 título, uma frase, um botão e o logo grande (`.ad-fecho-logo`) de ponta a ponta no pé, branco, com
-a bandeira em `#ffd2a8`. Não há rodapé depois dele.
+a bandeira em `#ffd2a8`. O protótipo termina aqui. O site mantém o rodapé.
 
 ## 14. Pegadinhas gerais
 
@@ -210,10 +202,7 @@ a bandeira em `#ffd2a8`. Não há rodapé depois dele.
 - **Variável de rolagem.** O script só grava números (`--p`, `--v`); quem anima é o CSS com
   `calc()`. Mantém a página legível sem script.
 - **Desenho em tela.** Limite a densidade de pixels a 2 e refaça as medidas no `resize`.
-- **Fotografar.** Use `scripts/validar.mjs` desta skill: ele fotografa cada seção em seis
-  tamanhos e mede o que dá para medir.
-- **Sobras.** O estilo ainda tem regras de versões antigas (`.ad-aviso`, `.ad-fala`, `.ad-resp`,
-  `.ad-doismil`); não as use como modelo.
+- **Capturas do protótipo.** Na pasta da skill, `node scripts/validar.mjs <url> <pasta>` gera fotos e `relatorio.html`. O script usa `playwright-core` e aceita `PLAYWRIGHT_DE` para apontar a pasta de ferramentas. Interprete os achados no contexto do protótipo.
 
 ## 15. A serra e a serrinha
 
@@ -233,10 +222,8 @@ quando o ponteiro passa. No celular encolhe para 72 a 84 px.
 
 ## 16. A calculadora
 
-`assets/calculadora/index.html`. O topo é `.ad-pt` com o quadro do céu; procure o comentário "o topo
-no céu, calmo". As regras estão em blocos sucessivos no fim do estilo, na ordem em que a página foi
-afinada, e os últimos vencem: "revisão cena a cena", "responsividade", "celular deitado". Ao partir
-dela, junte esses blocos em vez de empilhar mais um.
+`assets/calculadora/index.html`. O topo é `.ad-pt` com o quadro do céu. Procure o comentário "o topo
+no céu, calmo". A serra acompanha o histórico da ação e o fio marca o teto. Ao trocar de ativo, confira os dois e o preço em destaque.
 
 - A pílula de vidro (`.ad-pt-vidro`) só tem a pergunta e a escolha da ação.
 - Os campos estão em `<details class="ad-pt-meus">`, no cartão dos métodos.
@@ -271,13 +258,9 @@ botões `.ct-corr-c` com `data-par`, `--t` para o tamanho e `--o` para a opacida
 - A doca (`#ct-doca`) e o véu (`#ct-veu`) só existem abaixo de 1100 px; `body.ct-aberta` abre a
   conversa por cima.
 
-Pegadinhas daqui: as respostas são prontas e os números são de exemplo, coerentes entre si (bancos
-e classes somam o patrimônio; os doze meses somam o total de proventos); ao trocar um, troque os
-que dependem dele. A frase de calma do topo convive com um aviso de concentração na conversa: no
-site, decida com o dono qual das duas vale enquanto o aviso durar.
+Os números e as respostas da demonstração são ilustrativos. Mantenha coerência entre as partes e o total. Quando houver uma pendência, confira se o resumo e a conversa expressam a mesma situação.
 
 **A marca de foco** (`.ct-aqui.ad-rio`). A bandeira-rio da landing, sem caixa, inserida pelo script no começo
 de cada `h2` de seção (e do título do futuro). Fica com largura zero e invisível; quando a seção
 recebe `.ct-foco`, abre para `.66em` de altura (uma letra do título) e entra crescendo.
-Pegadinha: a etiqueta antiga tinha `font-size: 10px`; como o ladrilho é medido em `em`, herdá-la
-encolhia a marca a um pontinho. Fixe `font-size: inherit` nela.
+Use `font-size: inherit` na marca para manter a proporção com o título.

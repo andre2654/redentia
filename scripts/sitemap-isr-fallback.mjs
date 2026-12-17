@@ -15,7 +15,7 @@ import { createJiti } from 'jiti'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const FUNCOES = join(ROOT, '.vercel/output/functions')
 // a origem canônica do build (a mesma do nuxt.config); a semente traz a de quando foi gravada
-const ORIGEM = (process.env.NUXT_PUBLIC_SITE_URL || 'https://www.redentia.com.br').replace(/\/+$/, '')
+const ORIGEM = (process.env.NUXT_PUBLIC_SITE_URL || 'https://aportou.com.br').replace(/\/+$/, '')
 const comOrigemDoSite = (xml) => xml.replace(/<loc>https:\/\/(?:www\.)?(?:redentia|aportou)\.com\.br(?=\/)/g, `<loc>${ORIGEM}`)
 
 function acharConfigs(dir, alvos, achados = []) {

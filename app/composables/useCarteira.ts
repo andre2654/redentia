@@ -1,10 +1,7 @@
 /**
  * Dados da carteira (PR8) — página /carteira (o miolo vive no
  * CarteiraContent). Contrato de UX: designs/Redentia Carteira Nu.dc.html.
- * A home `/` (Mercado auth-aware) consome o RESUMO via useCarteiraResumo
- * (fim do arquivo) — mesmos fetchers/mesmos builders, payload da banda
- * "Sua carteira" + mini-dashboard do hero (proventos/score/movimentações/
- * pontos de atenção).
+ * O Início logado usa apenas o resumo do pregão (useCarteiraResumo).
  *
  * SSR-FIRST: fetch no servidor via useAsyncData com o Bearer
  * do cookie `nu:token` — a 1ª resposta já sai com o patrimônio real.
@@ -58,6 +55,8 @@ import type {
   PortfolioTodayApi,
 } from '~/types/home'
 import type { ScoreRowApi, SeriesPoint } from '~/types/acao'
+import { impactosDoPregao } from '~/utils/impactosDoPregao'
+import { distribuicaoBancos } from '~/utils/distribuicaoBancos'
 import type { NuDir } from '~/types/market'
 
 /* ————— helpers ————— */
@@ -148,7 +147,7 @@ function buildHero(rows: PosRow[], today: PortfolioTodayApi | null, income: Inco
 
   const n = rows.length
   const updated = relTime(today?.as_of ?? null)
-  const metaLine = `${n} ${n === 1 ? 'ativo' : 'ativos'}${updated ? ` · atualizado ${updated}` : ''}`
+  const metaLine = `${n} ${n === 1 ? 'ativo' : 'ativos'}${updated ? ` · consultado ${updated}` : ''}`
 
   const stats: CarteiraHeroVM['stats'] = []
   const cost = rows.reduce((s, r) => s + (r.cost ?? 0), 0)
@@ -328,6 +327,11 @@ function diaDoGrupo(list: PosRow[], diaPor: Map<string, { amt: number; now: numb
  * e o papel que caiu 5% ou mais. A frase é montada no componente, com o
  * relógio do pregão (utils/carteira-agora.ts). Sem carteira → null.
  */
+function cotacoesParciais(today: PortfolioTodayApi | null) {
+  return !!(today?.flags?.some(f => /^(pending_today_|pending_d1_|valued_at_cost_|treasury_day_change_unavailable)/i.test(f))
+    || today?.positions?.some(p => cotacaoPendente(p.ticker, today.flags, p.flags)))
+}
+
 function buildAgora(
   rows: PosRow[],
   today: PortfolioTodayApi | null,
@@ -373,6 +377,12 @@ function buildAgora(
   const n = rows.length
   return {
     priceDate,
+    parcial: cotacoesParciais(today),
+    referencia: today?.as_of ?? null,
+    peloCusto: (today?.positions ?? []).filter(p => {
+      const sinal = 'valued_at_cost_' + p.ticker
+      return p.flags?.includes(sinal) || today?.flags?.includes(sinal)
+    }).map(p => p.ticker.toUpperCase()),
     carteiraPct,
     bolsaPct,
     diaValor,
@@ -851,9 +861,11 @@ async function loadCarteira(base: string, token: string): Promise<CarteiraPayloa
     // gate do plano único (31/10/2026): "precisa assinar" não é sessão morta
     if (erroDeAssinatura(portfolioR.reason)) return { ...emptyPayload(false), semAssinatura: true }
     if (status === 401 || status === 403) return emptyPayload(true)
+    throw new Error('Carteira indisponível')
   }
 
   const portfolio = ok(portfolioR)?.positions ?? null
+  if (!Array.isArray(portfolio)) throw new Error('Carteira incompleta')
   const today = ok(todayR)
   const curve = ok(curveR)?.data ?? null
   const income = ok(incomeR)
@@ -871,8 +883,9 @@ async function loadCarteira(base: string, token: string): Promise<CarteiraPayloa
 
   return {
     hero: buildHero(rows, today, income, totalValue),
+    bancos: distribuicaoBancos(rows),
     resultado: montarResultado(portfolio, today),
-    proventos12mValor: income?.summary?.totalAll && income.summary.totalAll > 0 ? income.summary.totalAll : null,
+    proventos12mValor: income?.summary?.totalAll ?? null,
     agora: buildAgora(rows, today, ibov12m.length ? ibov12m : null, totalValue, income),
     allocation: buildAllocation(rows),
     chart: buildEquityChartVM(curve, ibov12m.length ? ibov12m : null, cdiRate, totalValue),
@@ -880,6 +893,7 @@ async function loadCarteira(base: string, token: string): Promise<CarteiraPayloa
     groups,
     raiox: buildRaioX(rows, income, scoreRows, curve, ibov12m.length ? ibov12m : null),
     income: buildIncome(income, upcoming, rows),
+    historicoParcial: !Array.isArray(trades),
     movements: buildMovements(trades),
     heatmap: buildHeatmap(curve),
     // a seção "No mundo" (05/11/2026): ticker, classe, valor cru e nome de cada
@@ -900,7 +914,7 @@ export async function useCarteira(opts: { immediate?: boolean } = {}) {
   const serverBase = (config.backendDirectBase as string) || 'https://redentia-api.saraivada.com/api'
   const clientBase = '/api/backend'
 
-  const { data, pending, refresh } = await useAsyncData<CarteiraPayload>(
+  const { data, pending, error, refresh } = await useAsyncData<CarteiraPayload>(
     'carteira',
     () => {
       const t = token.value
@@ -912,121 +926,40 @@ export async function useCarteira(opts: { immediate?: boolean } = {}) {
     { immediate: opts.immediate ?? true },
   )
 
-  return { data, pending, refresh, execute: refresh }
+  return { data, pending, error, refresh, execute: refresh }
 }
 
-/* ————— resumo da home `/` (banda "Sua carteira" + mini-dashboard do hero) ————— */
-
-const RESUMO_CONNECT: CarteiraResumoVM = {
-  state: 'connect', patrimonio: null, hojeTxt: null, hojeDir: 'up',
-  proventos12m: null, score: null, movCount: null, movLabel: null, atencao: null,
-}
-
-/**
- * Payload da home Mercado logada (refinamento 2026-07-13): patrimônio +
- * variação do dia (banda azul) + os 4 KPIs do mini-dashboard do hero
- * (proventos 12M, score do Raio-X, movimentações, pontos de atenção).
- * REUSA os builders da página /carteira (buildRaioX/buildMovements + os
- * mesmos fetchers) — zero regra duplicada, MESMOS números nas duas telas.
- * Estados honestos:
- *  - state 'patrimonio'  conectado com valor → resumo cheio; cada KPI só sai
- *                        quando o dado real existe (campo null → mini-card some)
- *  - state 'connect'     sem Open Finance → convite compacto (hero e banda)
- *  - unauthenticated     token morto (401/403) → quem consome limpa a sessão
- *  - fetch do /portfolio falhou (não-auth) → `null` → banda some e o hero
- *    mantém a animação (nada inventado)
- */
+// A curva, o extrato e a nota ficam na Carteira. O Início precisa do dia e dos proventos.
 async function loadCarteiraResumo(base: string, token: string): Promise<CarteiraResumoVM | null> {
   const headers = { Accept: 'application/json', Authorization: `Bearer ${token}` }
 
-  const [portfolioR, todayR, incomeR, tradesR, curveR, ibovR, scoreR] = await Promise.allSettled([
+  const [portfolioR, todayR, incomeR] = await Promise.allSettled([
     homeFetchPortfolio(base, headers),
     homeFetchToday(base, headers),
     homeFetchIncome(base, headers),
-    carteiraFetchTrades(base, headers, '12m'),
-    homeFetchEquityCurve(base, headers),
-    acaoFetchIbovPrices(base, '12mo'),
-    acaoFetchScoreRanking(base),
   ])
 
   if (portfolioR.status === 'rejected') {
     const e = portfolioR.reason as { statusCode?: number; response?: { status?: number } }
     const status = e?.statusCode ?? e?.response?.status
     if (erroDeAssinatura(portfolioR.reason)) return null // sem assinatura → a banda some, a sessão fica
-    if (status === 401 || status === 403) return { ...RESUMO_CONNECT, unauthenticated: true }
+    if (status === 401 || status === 403) return { state: 'connect', unauthenticated: true }
     return null // dado indisponível (não-auth) → seção some
   }
 
   const portfolio = ok(portfolioR)?.positions ?? null
+  if (!Array.isArray(portfolio)) return null
   const today = ok(todayR)
   const rows = toRows(portfolio)
   const totalValue = portfolioTotalValue(portfolio, today)
 
-  if (totalValue <= 0) return { ...RESUMO_CONNECT }
-
-  // badge do dia: MESMA regra do buildHero (só com /today válido; nunca inventado)
-  let hojeTxt: string | null = null
-  let hojeDir: NuDir = 'up'
-  // o total do dia vem null quando nenhuma posição tem o preço de hoje (api
-  // fix/dia-pendente): sem número, a linha some em vez de "+R$ 0,00 hoje"
-  if (today?.totals && today.totals.value_d1 > 0 && today.totals.day_change_amount != null && today.totals.day_change_pct != null) {
-    const amt = today.totals.day_change_amount
-    const pctDay = today.totals.day_change_pct
-    hojeDir = dirOf(amt)
-    hojeTxt = `${amt >= 0 ? '+' : '−'}R$ ${nf2.format(Math.abs(amt))} (${nf2.format(Math.abs(pctDay))}%) hoje`
-  }
-
-  const income = ok(incomeR)
-  const ibov12m: SeriesPoint[] = (ok(ibovR)?.data ?? [])
-    .filter((p) => p.market_price != null)
-    .map((p) => ({ t: p.price_at, v: p.market_price as number }))
-
-  // o score: MESMA função da /carteira → score/band/attention idênticos lá e cá.
-  // raiox null (sem carteira, já excluído acima) não acontece aqui; ainda assim
-  // os campos degradam pra null (mini-cards somem, atalho de atenção some).
-  const raiox = buildRaioX(
-    rows,
-    income,
-    ok(scoreR)?.data ?? null,
-    ok(curveR)?.data ?? null,
-    ibov12m.length ? ibov12m : null,
-  )
-
-  // Movimentações: allEvents do MESMO builder do extrato (janela 12m do fetch)
-  const movements = buildMovements(ok(tradesR)?.data ?? null)
-
-  // Proventos: só com valor real >0 — quando sai, a seção #renda-passiva da
-  // /carteira também existe (mesma condição do buildIncome), âncora garantida
-  const totalAll = income?.summary?.totalAll ?? 0
+  if (totalValue <= 0) return { state: 'connect' }
 
   return {
     state: 'patrimonio',
-    patrimonio: `R$ ${nf2.format(totalValue)}`,
-    hojeTxt,
-    hojeDir,
-    proventos12m: totalAll > 0 ? `R$ ${nf0.format(totalAll)}` : null,
-    score: raiox ? { val: raiox.score, band: raiox.band, tone: raiox.score < 65 ? 'amber' : 'green' } : null,
-    movCount: movements ? movements.allEvents.length : null,
-    movLabel: movements ? 'últimos 12 meses' : null,
-    atencao: raiox ? raiox.attention : null,
-    // o topo da home (31/10/2026): o dia contra a bolsa no MESMO dia de preço,
-    // quem pesou, a renda fixa e o provento do dia
-    dia: montarResumoDoDia({
-      today,
-      posicoes: rows,
-      total: totalValue,
-      ibov: ibov12m.length ? ibov12m : null,
-      income,
-    }),
-    resultado: montarResultado(portfolio, today),
-    proventos12mValor: totalAll > 0 ? totalAll : null,
-    // o topo escuro da /carteira, com os MESMOS builders de lá (sem o CDI do período: a home não busca o macro)
-    topo: {
-      agora: buildAgora(rows, today, ibov12m.length ? ibov12m : null, totalValue, income),
-      chart: buildEquityChartVM(ok(curveR)?.data ?? null, ibov12m.length ? ibov12m : null, null, totalValue),
-      stats: buildHero(rows, today, income, totalValue).stats,
-      alocacao: buildAllocation(rows),
-    },
+    dia: montarResumoDoDia({ today, posicoes: rows, total: totalValue, ibov: null, income: ok(incomeR) }),
+    impactos: impactosDoPregao(today),
+    parcial: cotacoesParciais(today),
   }
 }
 

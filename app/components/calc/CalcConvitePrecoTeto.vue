@@ -59,7 +59,7 @@ const {
   pedirCodigo,
   confirmarCodigo,
   ligarResumo,
-} = useAlertaPrecoTeto(() => papel.value ?? '', () => (temAlvo.value ? (props.alvo as number) : null))
+} = inject<ReturnType<typeof useAlertaPrecoTeto> | null>('alertaPaginaTeto', null) ?? useAlertaPrecoTeto(() => papel.value ?? '', () => (temAlvo.value ? (props.alvo as number) : null))
 
 const wl = useWatchlist()
 const { isAuthenticated } = useAuthState()

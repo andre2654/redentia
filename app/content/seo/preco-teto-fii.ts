@@ -8,7 +8,7 @@ import type { NuFaqItem } from '~/types/market'
 
 export const PRECO_TETO_FII_PATH = '/calculadora/preco-teto/fii'
 export const PRECO_TETO_FII_TITLE = 'Preço-teto de FII: calculadora de Bazin'
-export const PRECO_TETO_FII_H1 = 'Preço-teto de FII: a conta dos rendimentos.'
+export const PRECO_TETO_FII_H1 = 'Preço-teto de FII'
 export const PRECO_TETO_FII_DESCRIPTION = 'Calcule o preço-teto de um FII: rendimentos de 12 meses por cota divididos pelo yield que você escolhe. O 6% é exemplo. Não é recomendação.'
 export const PRECO_TETO_FII_ATUALIZADO = '2026-11-29'
 

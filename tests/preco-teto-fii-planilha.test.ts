@@ -43,10 +43,15 @@ test('title, description e canonical cabem no SERP e não levam noindex', () => 
     const pagina = ler(item.pagina)
     assert.match(pagina, new RegExp(`path: ${item.constante}_PATH`))
     assert.match(pagina, /breadcrumbs: trilha/)
-    assert.match(pagina, /NuPageHero/)
+    if (item.pagina.includes('/calculadora/')) {
+      assert.match(pagina, /<CalcTopo>{{ PRECO_TETO_FII_H1 }}<\/CalcTopo>/)
+      assert.doesNotMatch(pagina, /<NuTrilha/)
+    } else {
+      assert.match(pagina, /NuPageHero/)
+      assert.match(pagina, /NuTrilha/)
+    }
     assert.match(pagina, /<template #title>/)
     assert.match(pagina, /NuFaqAccordion/)
-    assert.match(pagina, /NuTrilha/)
     assert.match(pagina, /NuVejaTambem/)
     assert.doesNotMatch(pagina, /<h1[\s>]/)
     assert.doesNotMatch(pagina, /noindex/)

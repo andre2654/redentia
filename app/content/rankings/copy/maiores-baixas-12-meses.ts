@@ -4,10 +4,10 @@ const copy: RankingCopy = {
   answerFirst: '',
   educationalSections: [
     {
-      h2: 'O que mostra esse ranking?',
+      h2: 'Como a queda é calculada?',
       paragraphs: [
-        'Lista as 50 ações com maior queda nos últimos 12 meses na B3. Pode ser visto de duas formas: como lista de empresas em problemas (evitar) ou como pool de oportunidades de turnaround (potencial value). A leitura correta depende de análise individual de cada caso.',
-        'Quedas de 50 por cento ou mais em 12 meses geralmente indicam mudança estrutural: perda de market share, problema regulatório, escândalo de governança, virada de ciclo setorial. Algumas dessas vão se recuperar, outras vão continuar caindo. A diferença está na qualidade dos fundamentos remanescentes.',
+        'Se um ativo passou de R$ 25 para R$ 20 em 12 meses, a queda foi de 20%. A conta usa o preço inicial como base.',
+        'Para voltar de R$ 20 a R$ 25, seria necessária uma alta de 25%. O valor de partida mudou.',
       ],
     },
     {

@@ -15,15 +15,17 @@ import {
   ACOES_BARATAS_PATH,
   ACOES_BARATAS_TITLE,
 } from '~/content/seo/acoes-baratas'
+import type { RankingRowApi, RankingColumnKey } from '~/types/rankings'
 import { topoDaLista } from '~/utils/topoDaLista'
 
+type Topo = { rows: RankingRowApi[]; columns: RankingColumnKey[] } | null
 const grahamMeta = RANKINGS['mais-baratas-graham']!
 const bazinMeta = RANKINGS['mais-baratas-bazin']!
 // Bindings de topo: ref dentro de objeto comum não desempacota no template.
 const { rows: grahamRows, columns: grahamColumns } = useRanking(grahamMeta)
 const { rows: bazinRows, columns: bazinColumns } = useRanking(bazinMeta)
-const topoGraham = computed(() => topoDaLista(grahamRows.value, grahamColumns.value))
-const topoBazin = computed(() => topoDaLista(bazinRows.value, bazinColumns.value))
+const topoGraham = computed<Topo>(() => topoDaLista(grahamRows.value, grahamColumns.value))
+const topoBazin = computed<Topo>(() => topoDaLista(bazinRows.value, bazinColumns.value))
 
 usePageSeo({
   title: ACOES_BARATAS_TITLE,
@@ -35,113 +37,40 @@ usePageSeo({
     { name: 'Ações baratas', path: ACOES_BARATAS_PATH },
   ],
 })
+
+const route = useRoute()
+const opcoes = [{ valor: 'graham', rotulo: 'Graham' }, { valor: 'bazin', rotulo: 'Bazin' }]
+const bazin = computed(() => route.query.metodo === 'bazin')
+const topo = computed(() => bazin.value ? topoBazin.value : topoGraham.value)
+const link = computed(() => ACOES_BARATAS_PATH + (bazin.value ? '?metodo=bazin' : ''))
 </script>
 
 <template>
   <div>
-    <NuPageHero eyebrow="Rankings" :subtitle="ACOES_BARATAS_INTRO">
-      <template #title>{{ ACOES_BARATAS_H1 }}</template>
-    </NuPageHero>
-
-    <section class="abh">
-      <p class="abh__nota" role="note">{{ ACOES_BARATAS_NOTA }}</p>
-
-      <h2 class="abh__h2">As listas</h2>
-      <ul class="abh__links">
-        <li v-for="link in ACOES_BARATAS_LINKS" :key="link.to">
-          <NuxtLink :to="link.to" class="abh__link nu-cartao nu-cartao--vivo">
-            <span class="abh__link-title">{{ link.title }}</span>
-            <span class="abh__link-sub">{{ link.sub }}</span>
-          </NuxtLink>
-        </li>
-      </ul>
-
-      <div v-if="topoGraham" class="abh__lista">
-        <h2 class="abh__h2">Topo da lista de Graham</h2>
-        <p class="abh__dek">As cinco primeiras linhas da lista de Graham, com os números que a API já devolve. A lista inteira está na página do ranking.</p>
-        <RankTable :rows="topoGraham.rows" :columns="topoGraham.columns" :primary="grahamMeta.primaryMetric" />
-        <p class="abh__mais"><NuxtLink to="/ranking/mais-baratas-graham">Ver a lista de Graham</NuxtLink></p>
+    <CalcTopo rankings>{{ ACOES_BARATAS_H1 }}</CalcTopo>
+    <RankPainel :titulo="ACOES_BARATAS_H1" :link="link" :assunto="bazin ? 'mais-baratas-bazin' : 'acoes-baratas'"
+      :itens="podioRanking(topo?.rows ?? [], 'upsidePct')" metrica="upsidePct" rotulo="Diferença sobre a cotação" :data="topo?.rows[0]?.price_date"
+      :nota="ACOES_BARATAS_NOTA" :destino="topo ? link + '#lista' : undefined" acao="Comparar ações">
+      <template #filtro>
+        <RankFiltro rotulo="Escolher fórmula" :opcoes="opcoes" :model-value="bazin ? 'bazin' : 'graham'"
+          @update:model-value="$router.replace({ query: { ...route.query, metodo: $event === 'bazin' ? 'bazin' : undefined } })" />
+      </template>
+      <template #criterios><p>{{ ACOES_BARATAS_INTRO }}</p></template>
+    </RankPainel>
+    <RankLista v-if="topo" :key="link" v-slot="{ posicoes }" :itens="topo.rows" :titulo="bazin ? 'Método Bazin' : 'Fórmula de Graham'">
+      <div v-show="!bazin">
+        <RankTable v-if="topoGraham" compacta :posicoes="posicoes" :rows="topoGraham.rows" :columns="topoGraham.columns" :primary="grahamMeta.primaryMetric" />
+        <p class="rks__seguir"><NuLinkSeta to="/ranking/mais-baratas-graham">Ver a lista de Graham</NuLinkSeta></p>
       </div>
-
-      <div v-if="topoBazin" class="abh__lista">
-        <h2 class="abh__h2">Topo da lista de Bazin</h2>
-        <p class="abh__dek">As cinco primeiras linhas da lista de Bazin, com os números que a API já devolve. A lista inteira está na página do ranking.</p>
-        <RankTable :rows="topoBazin.rows" :columns="topoBazin.columns" :primary="bazinMeta.primaryMetric" />
-        <p class="abh__mais"><NuxtLink to="/ranking/mais-baratas-bazin">Ver a lista de Bazin</NuxtLink></p>
+      <div v-show="bazin">
+        <RankTable v-if="topoBazin" compacta :posicoes="posicoes" :rows="topoBazin.rows" :columns="topoBazin.columns" :primary="bazinMeta.primaryMetric" />
+        <p class="rks__seguir"><NuLinkSeta to="/ranking/mais-baratas-bazin">Ver a lista de Bazin</NuLinkSeta></p>
       </div>
-    </section>
-
-    <section class="abh abh--faq">
-      <h2 class="abh__h2">Perguntas frequentes</h2>
-      <NuFaqAccordion :items="[...ACOES_BARATAS_FAQ]" />
-    </section>
+    </RankLista>
+    <CalcDuvidas :total="ACOES_BARATAS_FAQ.length">
+      <NuFaqAccordion :items="[...ACOES_BARATAS_FAQ]" :default-open="-1" />
+    </CalcDuvidas>
+    <NuVejaTambem :links="ACOES_BARATAS_LINKS.filter(l => l.to !== '/ranking/mais-baratas-' + (bazin ? 'bazin' : 'graham')).map(l => ({ href: l.to, label: l.title }))" />
+    <MercadoFecho integrado :primary="{ label: 'Criar conta grátis', gesto: 'resumo', comConta: '/assinar?quiz=1&de=ranking' }" />
   </div>
 </template>
-
-<style scoped>
-.abh {
-  background: var(--nu-page);
-  padding: 0 var(--nu-coluna) clamp(48px, 6vw, 80px);
-}
-.abh--faq { padding-top: clamp(8px, 2vw, 24px); }
-.abh__nota {
-  margin: 0 0 28px;
-  max-width: 68ch;
-  color: var(--nu-ink);
-  font-size: var(--nu-fs-md);
-  font-weight: var(--nu-w-medio);
-  line-height: 1.5;
-}
-.abh__h2 {
-  margin: 0;
-  color: var(--nu-ink);
-  font-size: var(--nu-fs-h3);
-  font-weight: var(--nu-w-display);
-  letter-spacing: -0.025em;
-  line-height: 1.05;
-}
-.abh__dek {
-  margin: 12px 0 20px;
-  max-width: 68ch;
-  color: var(--nu-gray);
-  font-size: var(--nu-fs-md);
-  line-height: 1.5;
-}
-.abh__links {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
-  gap: 16px;
-  margin: 16px 0 40px;
-  padding: 0;
-  list-style: none;
-}
-.abh__link {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 24px;
-  color: inherit;
-  text-decoration: none;
-}
-.abh__link-title {
-  color: var(--nu-ink);
-  font-size: clamp(18px, 1.5vw, 22px);
-  font-weight: var(--nu-w-forte);
-  letter-spacing: var(--nu-ls-titulo);
-  line-height: 1.2;
-}
-.abh__link-sub {
-  color: var(--nu-gray-3);
-  font-size: 14.5px;
-  font-weight: var(--nu-w-texto);
-  line-height: 1.5;
-}
-.abh__lista { margin-top: 8px; }
-.abh__lista + .abh__lista { margin-top: 40px; }
-.abh__mais { margin: 16px 0 0; }
-.abh__mais a {
-  color: var(--nu-blue-text);
-  font-size: var(--nu-fs-md);
-  font-weight: var(--nu-w-medio);
-}
-</style>

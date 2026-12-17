@@ -45,15 +45,15 @@ watch(
   () => route.query,
   () => {
     if (import.meta.client) {
-      nextTick(() => document.getElementById('aporte')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+      nextTick(() => document.getElementById('aporte')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' }))
     }
   },
   { deep: true },
 )
 
 // Data de atualização dinâmica (sinal de frescor — portado da página antiga).
-const CONTENT_VERSION = '2026-12-08'
-const lastUpdated = new Date(CONTENT_VERSION)
+const CONTENT_VERSION = '2026-12-17'
+const lastUpdated = new Date(CONTENT_VERSION + 'T12:00:00Z')
 const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
 const lastUpdatedISO = lastUpdated.toISOString().slice(0, 10)
 
@@ -64,7 +64,7 @@ const lastUpdatedISO = lastUpdated.toISOString().slice(0, 10)
 // apontavam todos pra query string da própria URL.
 const popularScenarios = [
   { label: 'Quanto investir pra juntar R$ 1 milhão', sub: 'Aporte por horizonte', to: '/calculadora/quanto-investir/juntar-1-milhao' },
-  { label: 'Quanto investir pra ter R$ 100 mil em 5 anos', sub: 'Meta de curto prazo', to: '/calculadora/quanto-investir/juntar-100-mil' },
+  { label: 'Juntar R$ 100 mil em 5 anos', sub: 'Meta de curto prazo', to: '/calculadora/quanto-investir/juntar-100-mil' },
   { label: 'Quanto investir pra dar entrada em imóvel', sub: 'R$ 80 mil em 4 anos', to: '/calculadora/quanto-investir/entrada-imovel' },
   { label: 'Quanto investir pra aposentar com R$ 2 milhões', sub: 'Acumulação por prazo', to: '/calculadora/quanto-investir/aposentadoria-2-milhoes' },
   { label: 'R$ 500 mil em 10 anos', sub: 'Cenário clássico', to: '/calculadora/quanto-investir?goal=500000&years=10&rate=10' },
@@ -181,9 +181,9 @@ const trilha = [
 const veja = linksVejaTambem({ pagina: 'quanto-investir' })
 
 usePageSeo({
-  title: 'Quanto investir por mês para sua meta',
+  title: 'Quanto investir por mês para atingir sua meta?',
   description:
-    'Calcule o aporte mensal para juntar R$ 100 mil, R$ 500 mil ou R$ 1 milhão. Com taxa, prazo e patrimônio. Grátis.',
+    'Quanto investir por mês para juntar R$ 100 mil em 5 anos? Calcule o aporte para a sua meta com o valor que já tem, o prazo e a taxa de rendimento.',
   path: '/calculadora/quanto-investir',
   breadcrumbs: trilha,
   structuredData: [
@@ -224,264 +224,244 @@ usePageSeo({
 
 <template>
   <div>
-    <!-- ============ Topo e conta na primeira tela (dono, 21/10/2026: "inspirado na Apple") ============ -->
-    <!-- "calculadora de aporte mensal" fica no <title>, no JSON-LD e na faixa "Como Usar…" -->
-    <CalcTopo desc="Responda quatro coisas e veja quanto guardar por mês." :trilha="trilha">
-      Quanto investir por mês para chegar à sua meta?
-    </CalcTopo>
-
     <!-- ============ Calculadora na frase ============ -->
     <QuantoInvestirCalc :seed="seed" section-id="aporte" />
 
-    <!-- eyebrow antigo + chips + atualizado (saíram do hero, texto preservado) -->
-    <CalcMetaStrip
-      label="Calculadora · Quanto Investir por Mês"
-      :chips="['100% gratuito', 'Cálculo instantâneo', 'Cálculo reverso por meta', 'Link compartilhável']"
-      :updated="lastUpdatedText"
-    />
+    <CalcGuia titulo="Guia de aportes" :temas="['Cenários', 'Aporte', 'Reserva', 'Tabelas', 'Ajustar a meta', 'Ferramentas', 'Na prática']" :atualizado="lastUpdatedText">
+      <template #tema0>
+        <CalcBand v-revelar tone="cream" title="Cenários populares de meta financeira">
+          <template #dek>
+            <p>Escolha uma meta para ver o aporte mensal. Você pode ajustar o valor e o prazo na simulação.</p>
+          </template>
+          <div class="qi__scenarios">
+            <NuxtLink v-for="s in popularScenarios" :key="s.label + s.sub" :to="s.to" class="qi__scenario">
+              <span class="qi__scenario-label">{{ s.label }}</span>
+              <span class="qi__scenario-sub">{{ s.sub }}</span>
+            </NuxtLink>
+          </div>
+        </CalcBand>
 
-    <!-- a seção de CTA logo depois da conta e das tags (dono, 21/10/2026) -->
-    <CalcFaixaCta
-      compacta
-      titulo="Veja como essa conta se adapta à sua vida."
-      texto="Com a conta grátis da Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade."
-      :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=quanto-investir' }"
-      :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
-    />
-
-    <!-- ============ Cenários populares (deep-links, texto verbatim) ============ -->
-    <CalcBand v-revelar tone="cream" title="Cenários populares de meta financeira">
-      <template #dek>
-        <p>Veja na hora o aporte mensal necessário para cada meta, basta clicar e a simulação carrega já preenchida.</p>
+        <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
       </template>
-      <div class="qi__scenarios">
-        <NuxtLink v-for="s in popularScenarios" :key="s.label + s.sub" :to="s.to" class="qi__scenario">
-          <span class="qi__scenario-label">{{ s.label }}</span>
-          <span class="qi__scenario-sub">{{ s.sub }}</span>
-        </NuxtLink>
-      </div>
-    </CalcBand>
+      <template #tema1>
+        <CalcSplit v-revelar tone="white">
+          <template #title>Simulador de Aporte Mensal grátis e online</template>
+          <div class="qi__prose">
+            <!-- 1º parágrafo = lead de SEO que saiu do hero compacto (verbatim) -->
+            <p>Esta calculadora descobre quanto você precisa investir por mês para atingir uma meta financeira específica. Usa a fórmula do <strong>valor presente</strong> de uma série de pagamentos, considerando taxa de juros e prazo. Exemplo: pra juntar R$ 500.000 em 10 anos a 10% ao ano, aporta cerca de R$ 2.412 por mês, totalizando R$ 289.440 investidos e R$ 210.560 em juros.</p>
+          </div>
+        </CalcSplit>
 
-    <!-- ============ Conteúdo educacional (texto verbatim, bandas do design) ============ -->
-    <CalcSplit v-revelar tone="white">
-      <template #title>Simulador de Aporte Mensal grátis e online</template>
-      <div class="qi__prose">
-        <!-- 1º parágrafo = lead de SEO que saiu do hero compacto (verbatim) -->
-        <p>Esta calculadora descobre quanto você precisa investir por mês para atingir uma meta financeira específica. Usa a fórmula do <strong>valor presente</strong> de uma série de pagamentos, considerando taxa de juros e prazo. Exemplo: pra juntar R$ 500.000 em 10 anos a 10% ao ano, aporta cerca de R$ 2.412 por mês, totalizando R$ 289.440 investidos e R$ 210.560 em juros.</p>
-      </div>
-    </CalcSplit>
+        <CalcSplit v-revelar tone="cream">
+          <template #title>Como Calcular Quanto Investir por Mês</template>
+          <div class="qi__prose">
+            <p>A maioria das calculadoras te pergunta "quanto você vai investir" e mostra "quanto vai ter". Esta faz o caminho inverso: você define sua meta (R$ 500 mil, R$ 1 milhão, entrada de imóvel) e o prazo, e a calculadora descobre exatamente quanto precisa aportar todo mês para chegar lá.</p>
+            <p>O cálculo usa a fórmula de anuidade dos juros compostos invertida, considerando seu patrimônio atual, a taxa de retorno esperada e, opcionalmente, o ajuste dos aportes pela inflação para preservar o poder de compra ao longo do tempo.</p>
+          </div>
+        </CalcSplit>
 
-    <CalcSplit v-revelar tone="cream">
-      <template #title>Como Calcular Quanto Investir por Mês</template>
-      <div class="qi__prose">
-        <p>A maioria das calculadoras te pergunta "quanto você vai investir" e mostra "quanto vai ter". Esta faz o caminho inverso: você define sua meta (R$ 500 mil, R$ 1 milhão, entrada de imóvel) e o prazo, e a calculadora descobre exatamente quanto precisa aportar todo mês para chegar lá.</p>
-        <p>O cálculo usa a fórmula de anuidade dos juros compostos invertida, considerando seu patrimônio atual, a taxa de retorno esperada e, opcionalmente, o ajuste dos aportes pela inflação para preservar o poder de compra ao longo do tempo.</p>
-      </div>
-    </CalcSplit>
+        <CalcBand v-revelar tone="white" title-tag="h3" title="Por que Calcular Quanto Investir Faz Diferença">
+          <div class="qi__tiles">
+            <div v-for="c in whyCards" :key="c.title" class="qi__tile">
+              <h4 class="qi__h4 qi__h4--accent">{{ c.title }}</h4>
+              <p class="qi__card-p">{{ c.body }}</p>
+            </div>
+          </div>
+        </CalcBand>
 
-    <CalcBand v-revelar tone="white" title-tag="h3" title="Por que Calcular Quanto Investir Faz Diferença">
-      <div class="qi__tiles">
-        <div v-for="c in whyCards" :key="c.title" class="qi__tile">
-          <h4 class="qi__h4 qi__h4--accent">{{ c.title }}</h4>
-          <p class="qi__card-p">{{ c.body }}</p>
-        </div>
-      </div>
-    </CalcBand>
-
-    <CalcSplit v-revelar tone="cream">
-      <template #title>Educação Financeira Aplicada</template>
-      <div class="qi__prose">
-        <p>Educação financeira é o ponto de partida do planejamento financeiro pessoal. Antes de saber quanto investir, é preciso entender 3 coisas: orçamento (regra 50/30/20 ou método dos 4 envelopes), reserva de emergência (6-12 meses de despesas em renda fixa líquida) e perfil de risco (conservador, moderado, arrojado). Sem esses três alicerces, qualquer aporte vira aposta. Com eles, o aporte vira plano e a meta vira rotina.</p>
-      </div>
-    </CalcSplit>
-
-    <CalcSplit v-revelar tone="white">
-      <template #title>Reserva de Emergência: Antes de Tudo</template>
-      <template #dek>
-        <p>Antes de aportar em metas de longo prazo, monte a reserva de emergência. Ela é o colchão financeiro que protege seu plano de imprevistos (desemprego, problema de saúde, conserto urgente) e impede que você venda investimentos de longo prazo em momentos ruins, cristalizando perdas.</p>
+        <CalcSplit v-revelar tone="cream">
+          <template #title>Educação Financeira Aplicada</template>
+          <div class="qi__prose">
+            <p>Educação financeira é o ponto de partida do planejamento financeiro pessoal. Antes de saber quanto investir, é preciso entender 3 coisas: orçamento (regra 50/30/20 ou método dos 4 envelopes), reserva de emergência (6-12 meses de despesas em renda fixa líquida) e perfil de risco (conservador, moderado, arrojado). Sem esses três alicerces, qualquer aporte vira aposta. Com eles, o aporte vira plano e a meta vira rotina.</p>
+          </div>
+        </CalcSplit>
       </template>
-      <ul class="qi__reserve">
-        <li v-for="it in reserveItems" :key="it.strong"><strong>{{ it.strong }}</strong>{{ it.text }}</li>
-      </ul>
-    </CalcSplit>
+      <template #tema2>
+        <CalcSplit v-revelar tone="white">
+          <template #title>Reserva de Emergência: Antes de Tudo</template>
+          <template #dek>
+            <p>Antes de aportar em metas de longo prazo, monte a reserva de emergência. Ela é o colchão financeiro que protege seu plano de imprevistos (desemprego, problema de saúde, conserto urgente) e impede que você venda investimentos de longo prazo em momentos ruins, cristalizando perdas.</p>
+          </template>
+          <ul class="qi__reserve">
+            <li v-for="it in reserveItems" :key="it.strong"><strong>{{ it.strong }}</strong>{{ it.text }}</li>
+          </ul>
+        </CalcSplit>
 
-    <CalcBand v-revelar tone="cream" title="Onde Investir o Aporte Mensal">
-      <template #dek>
-        <p>Calcular o aporte é metade do trabalho. A outra metade é decidir onde alocar o dinheiro todo mês, e essa decisão depende do seu perfil de risco e do horizonte da meta. Veja o que cada perfil costuma significar:</p>
+        <CalcBand v-revelar tone="cream" title="Onde Investir o Aporte Mensal">
+          <template #dek>
+            <p>Calcular o aporte é metade do trabalho. A outra metade é decidir onde alocar o dinheiro todo mês, e essa decisão depende do seu perfil de risco e do horizonte da meta. Veja o que cada perfil costuma significar:</p>
+          </template>
+          <div class="qi__tiles">
+            <div v-for="c in profileCards" :key="c.title" class="qi__tile">
+              <h4 class="qi__h4 qi__h4--accent">{{ c.title }}</h4>
+              <p class="qi__card-p">{{ c.body }}</p>
+              <p class="qi__card-note">{{ c.note }}</p>
+            </div>
+          </div>
+        </CalcBand>
+
+        <CalcBand v-revelar tone="white" title="Comparar CDB e Tesouro Direto">
+          <template #dek>
+            <p>As duas alternativas mais usadas pra renda fixa no Brasil são Tesouro Direto (títulos do governo) e CDB (Certificado de Depósito Bancário emitido por bancos). Veja as diferenças que importam pra sua decisão:</p>
+          </template>
+          <div class="qi__band-body">
+            <CalcTableCard alinhar-numeros
+              tone="cream"
+              :columns="['Critério', 'Tesouro Direto', 'CDB']"
+              :rows="cdbTesouroRows"
+              note="Na prática, a diferença está no emissor e na garantia: o Tesouro tem o risco do governo federal, e o CDB tem o risco do banco, com o FGC cobrindo até R$ 250 mil por instituição. CDBs pagam percentuais do CDI que variam de banco para banco e de prazo para prazo. LCI e LCA são isentas de IR para a pessoa física, o que muda a comparação."
+            />
+          </div>
+        </CalcBand>
       </template>
-      <div class="qi__tiles">
-        <div v-for="c in profileCards" :key="c.title" class="qi__tile">
-          <h4 class="qi__h4 qi__h4--accent">{{ c.title }}</h4>
-          <p class="qi__card-p">{{ c.body }}</p>
-          <p class="qi__card-note">{{ c.note }}</p>
-        </div>
-      </div>
-    </CalcBand>
+      <template #tema3>
+        <CalcSplit v-revelar tone="cream">
+          <template #title>Fórmula do Aporte Mensal Necessário</template>
+          <template #dek>
+            <p>A matemática por trás do cálculo é a fórmula de anuidade dos juros compostos invertida para isolar o aporte (PMT):</p>
+          </template>
+          <CalcFormulaCard
+            tone="white"
+            :terms="[
+              { sym: 'PMT', desc: 'Aporte mensal necessário' },
+              { sym: 'FV', desc: 'Valor futuro (sua meta)' },
+              { sym: 'PV', desc: 'Valor presente (patrimônio atual)' },
+              { sym: 'i', desc: 'Taxa mensal de retorno (taxa anual ÷ 12)' },
+              { sym: 'n', desc: 'Número de meses (anos × 12)' },
+            ]"
+          >PMT = (FV − PV × (1 + i)ⁿ) ÷ [((1 + i)ⁿ − 1) ÷ i]</CalcFormulaCard>
+        </CalcSplit>
 
-    <CalcBand v-revelar tone="white" title="Comparar CDB e Tesouro Direto">
-      <template #dek>
-        <p>As duas alternativas mais usadas pra renda fixa no Brasil são Tesouro Direto (títulos do governo) e CDB (Certificado de Depósito Bancário emitido por bancos). Veja as diferenças que importam pra sua decisão:</p>
+        <CalcBand v-revelar tone="white" title="Tabela de Aporte Mensal por Meta e Prazo (Taxa 10% a.a.)">
+          <template #dek>
+            <p>A referência rápida para metas comuns, com 10% ao ano de retorno como premissa da conta (não é uma taxa garantida):</p>
+          </template>
+          <div class="qi__band-body">
+            <CalcTableCard alinhar-numeros
+              tone="cream"
+              :columns="['Meta', '5 anos', '10 anos', '15 anos', '20 anos']"
+              :rows="goalTermRows"
+              :accent-col="1"
+              note="Note como dobrar o prazo reduz o aporte em mais de 50%. Esticar de 10 para 20 anos para a meta de R$ 500 mil reduz o aporte de R$ 2.412 para R$ 661, uma economia de quase R$ 1.800/mês."
+            />
+          </div>
+        </CalcBand>
+
+        <CalcBand v-revelar tone="cream" title="Quanto Investir para Cada Tipo de Meta">
+          <div class="qi__meta-grid">
+            <div class="qi__meta-card">
+              <h3 class="qi__meta-title">Reserva de Emergência</h3>
+              <p class="qi__meta-p">Meta: 3 a 12 meses de despesas. Para alguém com R$ 5 mil de gasto mensal, a reserva ideal é R$ 30 mil a R$ 60 mil. Por ser dinheiro de curto prazo, o horizonte é de 1 a 2 anos, e o aporte sai mais alto (R$ 800 a R$ 1.500/mês nessa faixa). Como é dinheiro de emergência, costuma ficar em renda fixa com liquidez diária.</p>
+            </div>
+            <div class="qi__meta-card">
+              <h3 class="qi__meta-title">Entrada de Imóvel</h3>
+              <p class="qi__meta-p">Meta típica: R$ 80 mil a R$ 200 mil em 3 a 5 anos. A 10% a.a., R$ 100 mil em 3 anos exigem cerca de R$ 2.400/mês. Em 5 anos, cai para R$ 1.288/mês. Se você não tem pressa, esticar o prazo em 2 anos quase dobra o tempo até a chave, mas reduz drasticamente o sacrifício mensal.</p>
+            </div>
+            <div class="qi__meta-card">
+              <h3 class="qi__meta-title">Independência Financeira</h3>
+              <p class="qi__meta-p">Meta: 25× a despesa anual (regra dos 4%). Para uma pessoa que gasta R$ 8 mil/mês (R$ 96 mil/ano), o número mágico é R$ 2,4 milhões. Em 25 anos com 10% a.a., isso exige R$ 1.819/mês de aporte. Em 30 anos, cai para R$ 1.063/mês. Cada década adicionada divide o esforço quase pela metade.</p>
+            </div>
+            <div class="qi__meta-card">
+              <h3 class="qi__meta-title">Aposentadoria com R$ 800 mil</h3>
+              <p class="qi__meta-p">Meta clássica de classe média brasileira: aposentar com R$ 800 mil para complementar INSS. Em 25 anos, demanda R$ 606/mês a 10% a.a. Em 20 anos, R$ 1.058/mês. Use a <NuxtLink to="/calculadora/aposentadoria" class="qi__link qi__link--accent">calculadora de aposentadoria</NuxtLink> pra incluir INSS, expectativa de vida e regra dos 4% com mais detalhe.</p>
+            </div>
+          </div>
+        </CalcBand>
       </template>
-      <div class="qi__band-body">
-        <CalcTableCard alinhar-numeros
-          tone="cream"
-          :columns="['Critério', 'Tesouro Direto', 'CDB']"
-          :rows="cdbTesouroRows"
-          note="Na prática, a diferença está no emissor e na garantia: o Tesouro tem o risco do governo federal, e o CDB tem o risco do banco, com o FGC cobrindo até R$ 250 mil por instituição. CDBs pagam percentuais do CDI que variam de banco para banco e de prazo para prazo. LCI e LCA são isentas de IR para a pessoa física, o que muda a comparação."
-        />
-      </div>
-    </CalcBand>
+      <template #tema4>
+        <CalcBand v-revelar tone="white" title="Quanto da Renda Devo Investir?">
+          <div class="qi__band-body">
+            <CalcTableCard alinhar-numeros
+              tone="cream"
+              :columns="['Perfil', '% da renda', 'Renda R$ 5 mil', 'Patrimônio em 20 anos']"
+              :rows="incomeRows"
+              :accent-col="3"
+            />
+          </div>
+        </CalcBand>
 
-    <CalcSplit v-revelar tone="cream">
-      <template #title>Fórmula do Aporte Mensal Necessário</template>
-      <template #dek>
-        <p>A matemática por trás do cálculo é a fórmula de anuidade dos juros compostos invertida para isolar o aporte (PMT):</p>
+        <!-- ============ Como usar (anatomia EXATA do design: banda creme + card branco de steps) ============ -->
+        <CalcBand v-revelar tone="cream" title="Como Usar a Calculadora de Aporte Mensal">
+          <div class="qi__band-body"><CalcSteps :steps="howToSteps" /></div>
+        </CalcBand>
+
+        <!-- ============ Quanto investir por idade (texto verbatim) ============ -->
+        <CalcBand v-revelar tone="white" title="Quanto Investir por Idade">
+          <template #dek>
+            <p>O aporte ideal varia ao longo da vida. Quanto antes começar, menor o esforço mensal exigido pra alcançar metas relevantes. Veja a referência por faixa etária:</p>
+          </template>
+          <div class="qi__band-body">
+            <CalcTableCard alinhar-numeros
+              tone="cream"
+              :columns="['Idade', 'Aporte Sugerido', '% da Renda', 'Meta Realista']"
+              :rows="ageRows"
+              :accent-col="1"
+              note="O princípio é simples: quem começa cedo precisa investir menos por mês porque os juros compostos trabalham por mais tempo. Dos 20 aos 35 anos o foco é construir hábito e reserva. Dos 35 aos 55 é a década de maior acúmulo, quando renda profissional costuma estar no pico. Acima dos 56, o prazo até usar o dinheiro fica mais curto, e uma queda da bolsa tem menos tempo para se recuperar."
+            />
+          </div>
+        </CalcBand>
       </template>
-      <CalcFormulaCard
-        tone="white"
-        :terms="[
-          { sym: 'PMT', desc: 'Aporte mensal necessário' },
-          { sym: 'FV', desc: 'Valor futuro (sua meta)' },
-          { sym: 'PV', desc: 'Valor presente (patrimônio atual)' },
-          { sym: 'i', desc: 'Taxa mensal de retorno (taxa anual ÷ 12)' },
-          { sym: 'n', desc: 'Número de meses (anos × 12)' },
-        ]"
-      >PMT = (FV − PV × (1 + i)ⁿ) ÷ [((1 + i)ⁿ − 1) ÷ i]</CalcFormulaCard>
-    </CalcSplit>
+      <template #tema5>
+        <CalcBand v-revelar tone="cream" title="Rankings Relacionados">
+          <template #dek>
+            <p>Listas atualizadas diariamente com os ativos da B3 ordenados por indicador.</p>
+          </template>
+          <div class="qi__grid-cards">
+            <NuxtLink v-for="r in relatedRankings" :key="r.to" :to="r.to" class="qi__card-link">
+              <h3 class="qi__card-link-title">{{ r.title }}</h3>
+              <p class="qi__card-p">{{ r.sub }}</p>
+            </NuxtLink>
+          </div>
+        </CalcBand>
 
-    <CalcBand v-revelar tone="white" title="Tabela de Aporte Mensal por Meta e Prazo (Taxa 10% a.a.)">
-      <template #dek>
-        <p>A referência rápida para metas comuns, com 10% ao ano de retorno como premissa da conta (não é uma taxa garantida):</p>
+        <CalcBand v-revelar tone="cream" title="Outras Calculadoras">
+          <div class="qi__grid-cards">
+            <NuxtLink to="/calculadora/juros-compostos" class="qi__card-link">
+              <h3 class="qi__card-link-title">Juros Compostos</h3>
+              <p class="qi__card-p">Simule quanto vai ter no futuro</p>
+            </NuxtLink>
+            <NuxtLink to="/calculadora/aposentadoria" class="qi__card-link">
+              <h3 class="qi__card-link-title">Aposentadoria</h3>
+              <p class="qi__card-p">Planeje sua aposentadoria com regra dos 4%</p>
+            </NuxtLink>
+          </div>
+
+          <aside class="qi__eeat">
+            <p class="qi__eeat-title">Metodologia revisada pela equipe de análise da Aportou</p>
+            <p class="qi__eeat-p">
+              Cálculos baseados na fórmula de anuidade dos juros compostos invertida (PMT = (FV − PV(1+i)ⁿ) ÷ [((1+i)ⁿ − 1)÷i]) e em médias históricas do mercado brasileiro (CDI, Ibovespa, IPCA). Resultados assumem aportes mensais constantes e capitalização mensal dos rendimentos.
+            </p>
+            <p class="qi__eeat-small">
+              Fontes: <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow" class="qi__link">Banco Central do Brasil</a>,
+              <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow" class="qi__link">B3 (Brasil, Bolsa, Balcão)</a>,
+              <a href="https://www.ibge.gov.br" target="_blank" rel="noopener nofollow" class="qi__link">IBGE</a>.
+            </p>
+          </aside>
+        </CalcBand>
       </template>
-      <div class="qi__band-body">
-        <CalcTableCard alinhar-numeros
-          tone="cream"
-          :columns="['Meta', '5 anos', '10 anos', '15 anos', '20 anos']"
-          :rows="goalTermRows"
-          :accent-col="1"
-          note="Note como dobrar o prazo reduz o aporte em mais de 50%. Esticar de 10 para 20 anos para a meta de R$ 500 mil reduz o aporte de R$ 2.412 para R$ 661, uma economia de quase R$ 1.800/mês."
-        />
-      </div>
-    </CalcBand>
-
-    <CalcBand v-revelar tone="cream" title="Quanto Investir para Cada Tipo de Meta">
-      <div class="qi__meta-grid">
-        <div class="qi__meta-card">
-          <h3 class="qi__meta-title">Reserva de Emergência</h3>
-          <p class="qi__meta-p">Meta: 3 a 12 meses de despesas. Para alguém com R$ 5 mil de gasto mensal, a reserva ideal é R$ 30 mil a R$ 60 mil. Por ser dinheiro de curto prazo, o horizonte é de 1 a 2 anos, e o aporte sai mais alto (R$ 800 a R$ 1.500/mês nessa faixa). Como é dinheiro de emergência, costuma ficar em renda fixa com liquidez diária.</p>
-        </div>
-        <div class="qi__meta-card">
-          <h3 class="qi__meta-title">Entrada de Imóvel</h3>
-          <p class="qi__meta-p">Meta típica: R$ 80 mil a R$ 200 mil em 3 a 5 anos. A 10% a.a., R$ 100 mil em 3 anos exigem cerca de R$ 2.400/mês. Em 5 anos, cai para R$ 1.288/mês. Se você não tem pressa, esticar o prazo em 2 anos quase dobra o tempo até a chave, mas reduz drasticamente o sacrifício mensal.</p>
-        </div>
-        <div class="qi__meta-card">
-          <h3 class="qi__meta-title">Independência Financeira</h3>
-          <p class="qi__meta-p">Meta: 25× a despesa anual (regra dos 4%). Para uma pessoa que gasta R$ 8 mil/mês (R$ 96 mil/ano), o número mágico é R$ 2,4 milhões. Em 25 anos com 10% a.a., isso exige R$ 1.819/mês de aporte. Em 30 anos, cai para R$ 1.063/mês. Cada década adicionada divide o esforço quase pela metade.</p>
-        </div>
-        <div class="qi__meta-card">
-          <h3 class="qi__meta-title">Aposentadoria com R$ 800 mil</h3>
-          <p class="qi__meta-p">Meta clássica de classe média brasileira: aposentar com R$ 800 mil para complementar INSS. Em 25 anos, demanda R$ 606/mês a 10% a.a. Em 20 anos, R$ 1.058/mês. Use a <NuxtLink to="/calculadora/aposentadoria" class="qi__link qi__link--accent">calculadora de aposentadoria</NuxtLink> pra incluir INSS, expectativa de vida e regra dos 4% com mais detalhe.</p>
-        </div>
-      </div>
-    </CalcBand>
-
-    <CalcBand v-revelar tone="white" title="Quanto da Renda Devo Investir?">
-      <div class="qi__band-body">
-        <CalcTableCard alinhar-numeros
-          tone="cream"
-          :columns="['Perfil', '% da renda', 'Renda R$ 5 mil', 'Patrimônio em 20 anos']"
-          :rows="incomeRows"
-          :accent-col="3"
-        />
-      </div>
-    </CalcBand>
-
-    <!-- ============ Como usar (anatomia EXATA do design: banda creme + card branco de steps) ============ -->
-    <CalcBand v-revelar tone="cream" title="Como Usar a Calculadora de Aporte Mensal">
-      <div class="qi__band-body"><CalcSteps :steps="howToSteps" /></div>
-    </CalcBand>
-
-    <!-- ============ Quanto investir por idade (texto verbatim) ============ -->
-    <CalcBand v-revelar tone="white" title="Quanto Investir por Idade">
-      <template #dek>
-        <p>O aporte ideal varia ao longo da vida. Quanto antes começar, menor o esforço mensal exigido pra alcançar metas relevantes. Veja a referência por faixa etária:</p>
+      <template #tema6>
+        <CalcBand v-revelar tone="white" title="Dicas para Cumprir o Aporte Mensal Calculado">
+          <div class="qi__tiles">
+            <div v-for="c in tipCards" :key="c.title" class="qi__tile">
+              <h4 class="qi__h4 qi__h4--accent">{{ c.title }}</h4>
+              <p class="qi__card-p">{{ c.body }}</p>
+            </div>
+          </div>
+        </CalcBand>
       </template>
-      <div class="qi__band-body">
-        <CalcTableCard alinhar-numeros
-          tone="cream"
-          :columns="['Idade', 'Aporte Sugerido', '% da Renda', 'Meta Realista']"
-          :rows="ageRows"
-          :accent-col="1"
-          note="O princípio é simples: quem começa cedo precisa investir menos por mês porque os juros compostos trabalham por mais tempo. Dos 20 aos 35 anos o foco é construir hábito e reserva. Dos 35 aos 55 é a década de maior acúmulo, quando renda profissional costuma estar no pico. Acima dos 56, o prazo até usar o dinheiro fica mais curto, e uma queda da bolsa tem menos tempo para se recuperar."
-        />
-      </div>
-    </CalcBand>
+    </CalcGuia>
 
-    <!-- ============ FAQ (anatomia EXATA do design: banda creme, cards brancos, pill IA) ============ -->
-    <CalcSplit v-revelar tone="cream" wide>
-      <template #title>Perguntas Frequentes sobre Aporte Mensal</template>
-      <template #left>
-        <CalcPerguntarIa />
-      </template>
-      <NuFaqAccordion :items="faqItems" surface="white" />
-    </CalcSplit>
+    <CalcDuvidas :total="faqItems.length">
+      <NuFaqAccordion :items="faqItems" :default-open="-1" />
+    </CalcDuvidas>
 
     <!-- ============ Dicas (texto verbatim) ============ -->
-    <CalcBand v-revelar tone="white" title="Dicas para Cumprir o Aporte Mensal Calculado">
-      <div class="qi__tiles">
-        <div v-for="c in tipCards" :key="c.title" class="qi__tile">
-          <h4 class="qi__h4 qi__h4--accent">{{ c.title }}</h4>
-          <p class="qi__card-p">{{ c.body }}</p>
-        </div>
-      </div>
-    </CalcBand>
 
-    <!-- ============ Rankings + outras calculadoras + E-E-A-T + CTA ============ -->
-    <CalcBand v-revelar tone="cream" title="Rankings Relacionados">
-      <template #dek>
-        <p>Listas atualizadas diariamente com os ativos da B3 ordenados por indicador.</p>
-      </template>
-      <div class="qi__grid-cards">
-        <NuxtLink v-for="r in relatedRankings" :key="r.to" :to="r.to" class="qi__card-link">
-          <h3 class="qi__card-link-title">{{ r.title }}</h3>
-          <p class="qi__card-p">{{ r.sub }}</p>
-        </NuxtLink>
-      </div>
-    </CalcBand>
 
-    <CalcBand v-revelar tone="cream" title="Outras Calculadoras">
-      <div class="qi__grid-cards">
-        <NuxtLink to="/calculadora/juros-compostos" class="qi__card-link">
-          <h3 class="qi__card-link-title">Juros Compostos</h3>
-          <p class="qi__card-p">Simule quanto vai ter no futuro</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/aposentadoria" class="qi__card-link">
-          <h3 class="qi__card-link-title">Aposentadoria</h3>
-          <p class="qi__card-p">Planeje sua aposentadoria com regra dos 4%</p>
-        </NuxtLink>
-      </div>
-
-      <aside class="qi__eeat">
-        <p class="qi__eeat-title">Metodologia revisada pela equipe de análise da Aportou</p>
-        <p class="qi__eeat-p">
-          Cálculos baseados na fórmula de anuidade dos juros compostos invertida (PMT = (FV − PV(1+i)ⁿ) ÷ [((1+i)ⁿ − 1)÷i]) e em médias históricas do mercado brasileiro (CDI, Ibovespa, IPCA). Resultados assumem aportes mensais constantes e capitalização mensal dos rendimentos.
-        </p>
-        <p class="qi__eeat-small">
-          Fontes: <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow" class="qi__link">Banco Central do Brasil</a>,
-          <a href="https://www.b3.com.br" target="_blank" rel="noopener nofollow" class="qi__link">B3 (Brasil, Bolsa, Balcão)</a>,
-          <a href="https://www.ibge.gov.br" target="_blank" rel="noopener nofollow" class="qi__link">IBGE</a>.
-        </p>
-      </aside>
-    </CalcBand>
-
-    <NuVejaTambem :links="veja" />
-
-    <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
+    <NuVejaTambem :links="[...veja, { href: '/calculadoras', label: 'Ver mais calculadoras' }]" />
     <CalcFaixaCta
-      titulo="Acompanhe suas metas na Aportou"
-      texto="Monitore o progresso das suas metas financeiras com gráficos e análises em tempo real."
+      titulo="Guarde esta simulação"
       :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=quanto-investir' }"
-      :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
     />
   </div>
 </template>

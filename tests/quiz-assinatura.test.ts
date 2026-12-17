@@ -38,8 +38,8 @@ test('três perguntas: bancos (vários), ver e chamar (um só)', () => {
   assert.equal(ver!.titulo, 'O que você quer ver primeiro?')
   assert.deepEqual(ver!.opcoes.map((o) => o.id), ['proventos', 'indo', 'risco', 'somado'])
   assert.ok(!ver!.multipla)
-  assert.equal(chamar!.titulo, 'Quando a Aportou deve te chamar?')
-  assert.deepEqual(chamar!.opcoes.map((o) => o.id), ['atencao', 'diario'])
+  assert.equal(chamar!.titulo, 'Como quer acompanhar?')
+  assert.deepEqual(chamar!.opcoes.map((o) => o.id), ['whatsapp', 'atencao', 'diario'])
   assert.ok(!chamar!.multipla)
 })
 
@@ -73,11 +73,11 @@ test('o retrato sai do "O que você quer ver primeiro?"', () => {
 })
 
 test('o aviso de exemplo é o jeito de chamar escolhido', () => {
-  assert.match(avisoDoResultado({ chamar: ['atencao'] }).texto, /somam 12% da carteira na Vale\. Passou da linha de 10%/)
+  assert.match(avisoDoResultado({ chamar: ['atencao'] }).texto, /150,62 de GARE11/)
   assert.equal(avisoDoResultado({ chamar: ['diario'] }).quando, '7h30')
   // resposta antiga guardada no navegador ('semanal', que saiu) cai no padrão, sem quebrar
   assert.equal(avisoDoResultado({ chamar: ['semanal'] }).quando, avisoDoResultado({}).quando)
-  assert.equal(avisoDoResultado({}).rotulo, 'Aportou · aviso')
+  assert.equal(avisoDoResultado({}).rotulo, 'Aportou · WhatsApp')
 })
 
 test('os bancos: a linha do resultado, o artigo e o botão', () => {

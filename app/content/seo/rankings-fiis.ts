@@ -7,7 +7,7 @@ import type { NuFaqItem } from '../../types/market.ts'
 
 export const FIIS_RANK_PATH = '/rankings/fiis'
 export const FIIS_RANK_TITLE = 'Rankings de FIIs: DY 12m e volume'
-export const FIIS_RANK_H1 = 'Rankings de FIIs.'
+export const FIIS_RANK_H1 = 'Rankings de FIIs'
 export const FIIS_RANK_DESCRIPTION =
   'Rankings só de fundos imobiliários, por dividend yield de 12 meses e pelo volume do pregão. Cada número sai do dado, com data e fonte. Não é recomendação.'
 export const FIIS_RANK_SUBTITLE =

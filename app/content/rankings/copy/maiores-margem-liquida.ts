@@ -5,10 +5,10 @@ const copy: RankingCopy = {
     'Margem líquida é o percentual da receita que vira lucro depois de impostos, despesas e custos: margem líquida = (lucro líquido ÷ receita) × 100. Empresas com margem acima de 20% tendem a ter modelos eficientes, poder de precificação e vantagem competitiva (bancos, transmissoras de energia, B3). Margem entre 5% e 15% é o padrão da maioria dos setores; abaixo de 5% indica baixa eficiência. Este ranking lista as 50 ações com maior margem líquida da B3 nos últimos 12 meses.',
   educationalSections: [
     {
-      h2: 'O que é Margem Líquida?',
+      h2: 'Como ler a margem líquida?',
       paragraphs: [
-        'Margem líquida é o percentual da receita total da empresa que sobra como lucro líquido depois de todos os custos, despesas e impostos. A fórmula é simples: lucro líquido dividido pela receita total, multiplicado por 100. Uma margem de 20 por cento significa que pra cada R$ 100 vendidos, a empresa fica com R$ 20 de lucro.',
-        'É um dos indicadores mais importantes pra avaliar a saúde operacional de uma empresa. Margem alta indica poder de precificação, eficiência operacional ou modelo de negócio com baixos custos variáveis (software, financeiro, royalties). Margem baixa pode indicar setor competitivo, custos altos ou estrutura ineficiente.',
+        'Uma margem líquida de 12% significa R$ 12 de lucro para cada R$ 100 de receita.',
+        'Por isso, uma empresa menor pode liderar em margem enquanto uma concorrente maior lucra mais em reais.',
       ],
     },
     {

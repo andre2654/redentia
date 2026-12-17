@@ -43,6 +43,8 @@ export interface PaginaImpostoRenda {
   classe: ClasseIr
   classeRotulo: string
   seo: { title: string; description: string }
+  /** CNPJ do cadastro, mascarado, para o alto da página. null quando o cadastro não traz. */
+  cnpj: string | null
   aviso: string
   secoes: SecaoIr[]
   proventos: ProventosIrAno
@@ -117,7 +119,16 @@ export function cnpjDoCadastro(bruto: unknown): string | null {
   return `${digitos.slice(0, 2)}.${digitos.slice(2, 5)}.${digitos.slice(5, 8)}/${digitos.slice(8, 12)}-${digitos.slice(12)}`
 }
 
-export function tituloImpostoRenda(ticker: string): string {
+/**
+ * Com o CNPJ no cadastro, o title diz isso: as buscas que chegam à página
+ * pedem o CNPJ ("cnpj petr4 para imposto de renda", Search Console de
+ * 14/12/2026). Sem o CNPJ, a página não promete o que não mostra.
+ */
+export function tituloImpostoRenda(ticker: string, temCnpj = false): string {
+  if (temCnpj) {
+    const comCnpj = `${ticker.trim().toUpperCase()} no Imposto de Renda: CNPJ e como declarar`
+    if (comCnpj.length <= TETO_TITULO_PAGINA) return comCnpj
+  }
   const titulo = `Como declarar ${ticker.trim().toUpperCase()} no Imposto de Renda`
   if (titulo.length > TETO_TITULO_PAGINA) {
     return `Como declarar ${ticker.trim().toUpperCase()} no IR`
@@ -125,8 +136,17 @@ export function tituloImpostoRenda(ticker: string): string {
   return titulo
 }
 
-export function descricaoImpostoRenda(ticker: string, classe: ClasseIr): string {
+export function descricaoImpostoRenda(ticker: string, classe: ClasseIr, temCnpj = false): string {
   const papel = ticker.trim().toUpperCase()
+  if (temCnpj) {
+    const comCnpj: Record<ClasseIr, string> = {
+      acao: `CNPJ de ${papel} para o IR e como declarar: ação em Bens e Direitos, dividendos, JCP e ganho de capital. Conteúdo educativo, não é consultoria tributária.`,
+      fii: `CNPJ de ${papel} para o IR e como declarar: FII em Bens e Direitos, rendimento isento e ganho na venda. Conteúdo educativo, não é consultoria tributária.`,
+      bdr: `CNPJ de ${papel} para o IR e como declarar: BDR em Bens e Direitos, dividendo do exterior e ganho. Conteúdo educativo, não é consultoria tributária.`,
+      etf: `CNPJ de ${papel} para o IR e como declarar: ETF em Bens e Direitos e ganho, sem a isenção das ações. Conteúdo educativo, não é consultoria tributária.`,
+    }
+    if (comCnpj[classe].length <= TETO_DESCRICAO) return comCnpj[classe]
+  }
   const corpo: Record<ClasseIr, string> = {
     acao: `Como declarar ${papel} no IR: ação em Bens e Direitos, dividendos, JCP e ganho de capital com DARF. Conteúdo educativo, não é consultoria tributária.`,
     fii: `Como declarar ${papel} no IR: FII em Bens e Direitos, rendimento isento nas condições da lei e o ganho. Conteúdo educativo, não é consultoria tributária.`,
@@ -441,9 +461,10 @@ export function montarPaginaImpostoRenda(e: EntradaImpostoRenda): PaginaImpostoR
     classe,
     classeRotulo: ROTULO[classe],
     seo: {
-      title: tituloImpostoRenda(e.ticker),
-      description: descricaoImpostoRenda(e.ticker, classe),
+      title: tituloImpostoRenda(e.ticker, !!e.cnpj),
+      description: descricaoImpostoRenda(e.ticker, classe, !!e.cnpj),
     },
+    cnpj: e.cnpj,
     aviso: AVISO,
     secoes,
     proventos,

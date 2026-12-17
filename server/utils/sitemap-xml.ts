@@ -63,9 +63,16 @@ export function tipoDoSitemap(param: string | undefined): string | null {
 export function grupoEstaCompleto(
   tipo: string,
   quantidade: number,
-  sinais: { quantoRende?: boolean; dividendos?: boolean },
+  sinais: { quantoRende?: boolean; dividendos?: boolean; sections?: SiteSection[] },
 ): boolean {
   if (quantidade <= 0) return false
+  // Ex.: só a B3 já produz centenas de URLs, mesmo quando a fonte de
+  // criptoativos falhou. Não deixar essa resposta apagar o restante do grupo.
+  const sections = sinais.sections
+  if (sections && SITEMAP_GRUPOS[tipo]?.some((id) => {
+    const section = sections.find((s) => s.id === id)
+    return !section?.pages.length || section.incompleta
+  })) return false
   if (tipo === 'quanto-rende' && sinais.quantoRende === false) return false
   if (tipo === 'dividendos' && sinais.dividendos === false) return false
   return true

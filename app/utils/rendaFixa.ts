@@ -250,3 +250,13 @@ export function numeroBrRf(texto: string, milhar = false): number {
   else if (milhar) s = s.replace(/\./g, '')
   return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : Number.NaN
 }
+
+/**
+ * O valor em reais que vem na query. Aceita o formato brasileiro ("10.000",
+ * "10.000,50") e o número cru do link de uma conta guardada ("10000.5"): um
+ * ponto seguido de um ou dois algarismos no fim é centavo, nunca milhar.
+ */
+export function reaisDoLinkRf(texto: string): number {
+  const s = String(texto ?? '').trim()
+  return /^\d+\.\d{1,2}$/.test(s) ? Number(s) : numeroBrRf(s, true)
+}

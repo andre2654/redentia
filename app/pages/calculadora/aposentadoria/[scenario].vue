@@ -39,7 +39,7 @@ const baseBadges: ScenarioBadge[] = [
 
 const scenarios: Record<string, ScenarioConfig> = {
   'aposentar-com-5000-mes': {
-    h1: 'Quanto Preciso Investir Pra Aposentar Com R$ 5.000 por Mês?',
+    h1: 'Quanto preciso para receber R$ 5 mil por mês?',
     title: 'Quanto Preciso Pra Aposentar Com R$ 5.000/mês?',
     metaDescription: 'Para R$ 5.000/mês na aposentadoria você precisa de R$ 1,5 milhão pela regra dos 4%. Aporte de R$ 1.500/mês começando aos 30. Calcule.',
     // revisão de SEO (10/12/2026): a primeira frase traz o número e a premissa, e
@@ -97,7 +97,7 @@ const scenarios: Record<string, ScenarioConfig> = {
   },
 
   'aposentar-com-10000-mes': {
-    h1: 'Como Aposentar Com R$ 10.000 por Mês?',
+    h1: 'Como me aposentar com R$ 10 mil por mês?',
     title: 'Como Aposentar Com R$ 10.000 por Mês?',
     metaDescription: 'Para R$ 10.000/mês na aposentadoria você precisa de R$ 3 milhões pela regra dos 4%. Aporte de R$ 3.000/mês em 35 anos. Calcule grátis.',
     answerFirst:
@@ -148,7 +148,7 @@ const scenarios: Record<string, ScenarioConfig> = {
   },
 
   'regra-dos-4-por-cento': {
-    h1: 'Regra dos 4%: Quanto Você Precisa Pra Se Aposentar?',
+    h1: 'Quanto preciso pela regra dos 4%?',
     title: 'Regra dos 4%: Quanto Acumular Pra Aposentadoria?',
     metaDescription: 'Pela regra dos 4% (Safe Withdrawal Rate), você precisa acumular 25x sua despesa anual. Para R$ 8.000/mês, R$ 2,4 milhões. Calcule.',
     answerFirst:
@@ -199,7 +199,7 @@ const scenarios: Record<string, ScenarioConfig> = {
   },
 
   'aposentadoria-fire-aos-45': {
-    h1: 'FIRE no Brasil: Como Aposentar Aos 45 Anos',
+    h1: 'Como me aposentar aos 45 anos?',
     title: 'FIRE no Brasil: Como Aposentar Aos 45?',
     metaDescription: 'Aposentar aos 45 anos exige poupar 50-70% da renda por 20 anos. Aporte de R$ 4.500/mês a 12% acumula R$ 4 milhões. Simule grátis.',
     answerFirst:
@@ -278,6 +278,7 @@ const seed = {
   wealth: scenario.inputs.wealth,
   monthly: scenario.inputs.monthly,
   rate: scenario.inputs.rate,
+  withdrawal: slug === 'regra-dos-4-por-cento' ? 4 : undefined,
 }
 
 // Data de atualização dinâmica (sinal de frescor pro Google — portado).
@@ -317,91 +318,68 @@ useHead({ link: [{ rel: 'prev', href: '/calculadora/aposentadoria' }] })
 
 <template>
   <div>
-    <!-- ============ Hero do cenário (texto verbatim, visual Nu) ============ -->
-    <section class="aps__hero">
-      <div class="aps__status">
-        <span class="aps__live"><span class="aps__live-dot" /> Simulador ao vivo</span>
-        <span aria-hidden>·</span>
-        <span>Atualizado {{ lastUpdatedText }}</span>
-        <span aria-hidden>·</span>
-        <NuxtLink to="/calculadora/aposentadoria" class="aps__back">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-          Calculadora de Aposentadoria
-        </NuxtLink>
-      </div>
-      <p class="aps__eyebrow nu-eyebrow"><MarcaCorte /><span>Cenário · Aposentadoria</span></p>
-      <h1 class="aps__h1">{{ scenario.h1 }}</h1>
-      <p class="aps__lead">{{ scenario.answerFirst }}</p>
-      <ul class="aps__chips">
-        <li v-for="badge in scenario.badges" :key="badge.label">
-          <span class="aps__chip-dot" :style="badge.color ? { background: badge.color } : undefined" />
-          {{ badge.label }}
-        </li>
-      </ul>
-    </section>
-
     <!-- ============ Calculadora pré-preenchida (design) ============ -->
     <CalcRetirementSection :seed="seed" section-id="aposentadoria">
-      <template #title>Aposentadoria.</template>
+      <template #title>{{ scenario.h1 }}</template>
     </CalcRetirementSection>
 
-    <!-- ============ Outros cenários populares (cross-link, grid de cards-link) ============ -->
-    <CalcBand v-revelar tone="cream" title="Outros cenários populares">
-      <template #dek>
-        <p>Compare planos de aposentadoria diferentes, basta clicar e a calculadora carrega já preenchida.</p>
+    <CalcGuia titulo="Guia de aposentadoria" :temas="['Sobre este cenário', 'Outros cenários', 'Como calcular']" :atualizado="lastUpdatedText">
+      <template #tema0>
+        <h2 class="cgu__titulo">Sobre o cenário inicial</h2>
+        <p class="cgu__resumo">{{ scenario.answerFirst }}</p>
       </template>
-      <div class="aps__grid-cards">
-        <NuxtLink
-          v-for="rel in relatedScenarios"
-          :key="rel.slug"
-          :to="`/calculadora/aposentadoria/${rel.slug}`"
-          class="aps__rel-card"
+      <template #tema1>
+        <CalcBand v-revelar tone="cream" title="Outros cenários populares">
+          <template #dek>
+            <p>Compare planos de aposentadoria diferentes, basta clicar e a calculadora carrega já preenchida.</p>
+          </template>
+          <div class="aps__grid-cards">
+            <NuxtLink
+              v-for="rel in relatedScenarios"
+              :key="rel.slug"
+              :to="`/calculadora/aposentadoria/${rel.slug}`"
+              class="aps__rel-card"
+            >
+              <span class="aps__rel-title">{{ rel.h1 }}</span>
+              <span class="aps__rel-sub">{{ rel.preview }}</span>
+            </NuxtLink>
+          </div>
+        </CalcBand>
+      </template>
+      <template #tema2>
+        <CalcSplit v-revelar tone="white">
+          <template #title>{{ scenario.eduH2 }}</template>
+          <template v-if="firstEduBlock">
+            <h3 class="aps__sub">{{ firstEduBlock.h3 }}</h3>
+            <div class="aps__prose">
+              <p v-for="(p, i) in firstEduBlock.paragraphs" :key="i">{{ p }}</p>
+            </div>
+          </template>
+        </CalcSplit>
+
+        <CalcSplit v-revelar
+          v-for="(block, i) in restEduBlocks"
+          :key="block.h3"
+          :tone="i % 2 === 0 ? 'white' : 'cream'"
+          title-tag="h3"
+          size="sm"
         >
-          <span class="aps__rel-title">{{ rel.h1 }}</span>
-          <span class="aps__rel-sub">{{ rel.preview }}</span>
-        </NuxtLink>
-      </div>
-    </CalcBand>
-
-    <!-- ============ Conteúdo educacional do cenário (verbatim, bandas split alternando) ============ -->
-    <CalcSplit v-revelar tone="white">
-      <template #title>{{ scenario.eduH2 }}</template>
-      <template v-if="firstEduBlock">
-        <h3 class="aps__sub">{{ firstEduBlock.h3 }}</h3>
-        <div class="aps__prose">
-          <p v-for="(p, i) in firstEduBlock.paragraphs" :key="i">{{ p }}</p>
-        </div>
+          <template #title>{{ block.h3 }}</template>
+          <div class="aps__prose">
+            <p v-for="(p, j) in block.paragraphs" :key="j">{{ p }}</p>
+          </div>
+        </CalcSplit>
       </template>
-    </CalcSplit>
+    </CalcGuia>
 
-    <CalcSplit v-revelar
-      v-for="(block, i) in restEduBlocks"
-      :key="block.h3"
-      :tone="i % 2 === 0 ? 'white' : 'cream'"
-      title-tag="h3"
-      size="sm"
-    >
-      <template #title>{{ block.h3 }}</template>
-      <div class="aps__prose">
-        <p v-for="(p, j) in block.paragraphs" :key="j">{{ p }}</p>
-      </div>
-    </CalcSplit>
+    <CalcDuvidas :total="scenario.faq.length" :key="slug">
+      <NuFaqAccordion :items="scenario.faq" :default-open="-1" />
+    </CalcDuvidas>
 
-    <!-- ============ FAQ (anatomia EXATA do design: banda creme, cards brancos, pill IA) ============ -->
-    <CalcSplit v-revelar tone="cream" wide>
-      <template #title>Perguntas frequentes sobre este cenário</template>
-      <template #left>
-        <CalcPerguntarIa />
-      </template>
-      <NuFaqAccordion :key="slug" :items="scenario.faq" surface="white" />
-    </CalcSplit>
-
-    <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
+    <NuVejaTambem :links="[{ href: '/calculadora/aposentadoria', label: 'Voltar para a calculadora' }]" />
     <CalcFaixaCta
-      titulo="Acompanhe seu plano de aposentadoria"
-      texto="Cadastre-se na Aportou e monitore o progresso rumo à independência financeira em tempo real."
+      titulo="Guarde esta simulação"
       :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=aposentadoria-cenario' }"
-      :secundario="{ label: 'Voltar para a calculadora', to: '/calculadora/aposentadoria' }"
     />
   </div>
 </template>

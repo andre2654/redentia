@@ -28,13 +28,14 @@
 // nu-fade nos tempos dos tokens, em cascata de 60ms; o "pensando" é sereno: a
 // pílula carvão com o anel no ritmo de repouso e a luz baixa (quem acelera é o
 // anel do campo).
-import { acaoDoPedido, esquecerPerguntaDoGate, lerPerguntaDoGate, MAX_CONTEXTOS, pedidoDaQuery, podeRetomarPerguntaAqui, querySemPedido, sugestoesDaRota, tickerDaRota } from '~/utils/chat-painel'
+import { acaoDoPedido, esquecerPerguntaDoGate, lerPerguntaDoGate, MAX_CONTEXTOS, pedidoDaQuery, podeRetomarPerguntaAqui, querySemPedido, rotaDeConversa, sugestoesDaRota, tickerDaRota } from '~/utils/chat-painel'
 import { CHAVE_POS_LOGIN, type ContextoDoChat } from '~/composables/useChatPainel'
 import type { NuChatMsg } from '~/composables/useNuChat'
 import { temFormaParaDesenhar } from '~/types/chat-pecas'
 
 
 const route = useRoute()
+const rotaChat = computed(() => rotaDeConversa(route.path, route.query.ticker))
 const router = useRouter()
 const painel = useChatPainel()
 const chat = useNuChat()
@@ -52,7 +53,30 @@ const composer = ref<{ focar: () => void } | null>(null)
 const apontador = ref(false)
 let focoAntes: HTMLElement | null = null
 
-const sugestoes = computed(() => sugestoesDaRota(route.path).slice(0, 3))
+const naCarteira = computed(() => isAuthenticated.value && assinatura.assinante.value && ['/', '/carteira'].includes(route.path))
+const noInicio = computed(() => naCarteira.value && route.path === '/')
+const { assunto } = useAssuntoCarteira()
+const carteira = computed(() => route.path === '/carteira' && !!assunto.value)
+const selecao = computed(() => contextos.value.find(c => c.id.startsWith('leitura:')))
+const titulo = computed(() => {
+  const c = selecao.value
+  if (c?.id === 'leitura:aviso') return 'Sobre o aviso'
+  if (c?.id === 'leitura:impacto') return 'Impacto na carteira'
+  if (c?.tipo === 'posicao') return 'Sobre ' + c.rotulo
+  if (c?.tipo === 'grafico') return 'Sobre o gráfico'
+  if (carteira.value) return assunto.value?.titulo
+  return noInicio.value ? 'Sobre o seu dia' : naCarteira.value ? 'Sobre a sua carteira' : 'Pergunte qualquer coisa.'
+})
+const sugestoes = computed(() => selecao.value?.id === 'leitura:aviso'
+  ? ['O que eu preciso conferir?', 'Que informações ainda faltam?']
+  : selecao.value?.tipo === 'posicao'
+  ? ['Qual é o peso desse investimento na minha carteira?', 'O que explica essa variação?']
+  : noInicio.value
+  ? ['O que mais pesou no último pregão?', 'Como foi o dia em relação ao Ibovespa?', 'Recebi proventos hoje?']
+  : carteira.value && assunto.value ? assunto.value.perguntas
+  : naCarteira.value
+  ? ['Como foi meu último mês?', 'Em que estou mais concentrado?', 'Quais proventos ainda vou receber?']
+  : sugestoesDaRota(rotaChat.value).slice(0, 3))
 const vazio = computed(() => messages.value.length === 0 && !streaming.value && !loadingSessionId.value)
 // a resposta só de reação (sem texto, sem peça) não desenha balão: a reação aparece na bolha da pessoa
 const visiveis = computed(() => messages.value.filter((m) => m.role === 'user' || m.content !== '' || m.error || temFormaParaDesenhar(m)))
@@ -75,7 +99,7 @@ const dica = computed(() => (contextos.value.length >= MAX_CONTEXTOS
    do que a página do ativo já carregou (o payload `acao:TICKER` do useAcao):
    nenhuma chamada nova; sem ele, fica só o ticker. */
 const nuxtApp = useNuxtApp()
-const tickerDaPagina = computed(() => tickerDaRota(route.path))
+const tickerDaPagina = computed(() => tickerDaRota(rotaChat.value))
 const nomeDoAtivo = computed(() => {
   const t = tickerDaPagina.value
   if (!t) return ''
@@ -92,6 +116,7 @@ const convite = computed(() => {
 const estado = computed(() => (pensandoVazio.value ? 'Pensando' : pensandoMeio.value ? 'Buscando os dados' : ''))
 /** a folha de tela cheia do celular não tem canto: a aba da faixa também não */
 const folha = ref(false)
+const janelaChat = useJanelaVisivel(computed(() => aberto.value && folha.value))
 
 /* ——— enviar ———
    Quem não entrou vê a folha de cadastro com a pergunta (o herói da pergunta
@@ -114,7 +139,7 @@ async function enviar(pergunta: string, junto: ContextoDoChat[]): Promise<boolea
   if (!q || streaming.value) return false
   if (!isAuthenticated.value) { painel.pedirConta(q, junto); return false }
   historico.value = false
-  const ok = await chat.send(q, { contextos: junto, rota: route.path })
+  const ok = await chat.send(q, { contextos: junto, rota: rotaChat.value })
   // não saiu (gate da assinatura): a pergunta e os chips voltam ao campo
   if (!ok) {
     if (!texto.value) texto.value = q
@@ -125,7 +150,7 @@ async function enviar(pergunta: string, junto: ContextoDoChat[]): Promise<boolea
 
 function enviarDoCampo() {
   const q = texto.value.trim()
-  if (!q) return
+  if (!q || streaming.value) return
   const junto = [...contextos.value]
   texto.value = ''
   contextos.value = []
@@ -159,11 +184,14 @@ watch([aberto, () => painel.pendente.value], ([a, p]) => {
 
 // o texto que alguém pediu para pôr no campo sem enviar (preencher): a
 // pessoa lê e manda ela mesma
+let ultimaSugestao = ''
 watch([aberto, () => painel.rascunho.value], ([a, r]) => {
   if (!import.meta.client || !a || !r) return
   painel.rascunho.value = null
-  texto.value = r
-  nextTick(() => composer.value?.focar())
+  if (!texto.value.trim() || texto.value === ultimaSugestao) texto.value = r
+  else if (!selecao.value && !texto.value.endsWith(r)) texto.value += '\n' + r
+  ultimaSugestao = selecao.value && texto.value === r ? r : ''
+  if (!celular()) nextTick(() => composer.value?.focar())
 }, { immediate: true })
 
 // a pergunta que esbarrou na assinatura (o quiz abriu no lugar): quando a pessoa
@@ -259,6 +287,12 @@ watch(aberto, async (a) => {
     if (!celular()) composer.value?.focar()
     if (messages.value.length) rolarAoFim(false)
   } else {
+    // A sugestão automática pertence à seleção. Um rascunho editado continua disponível.
+    if (selecao.value && (!texto.value.trim() || texto.value === ultimaSugestao)) {
+      painel.remover(selecao.value.id)
+      texto.value = ''
+    }
+    ultimaSugestao = ''
     html.style.removeProperty('overflow')
     historico.value = false
     // o foco volta para onde estava (a barra some com o painel aberto, então
@@ -310,10 +344,10 @@ onBeforeUnmount(() => {
 <template>
   <Transition name="cpn">
     <aside
-      v-if="aberto" class="cpn" :class="{ 'cpn--atras': !!assinatura.gate.value }"
+      v-if="aberto" class="cpn" :style="janelaChat" :class="{ 'cpn--carteira': naCarteira || carteira, 'cpn--documento': carteira, 'cpn--atras': !!assinatura.gate.value }"
       aria-label="Conversa com a IA da Aportou"
     >
-      <NuFaixaMarca rotulo="IA da Aportou" :altura="52" :raio="folha ? 0 : 32" como="h2" class="cpn__topo">
+      <NuFaixaMarca :rotulo="carteira ? 'Aportou' : 'IA da Aportou'" :altura="52" :raio="folha ? 0 : 32" como="h2" class="cpn__topo">
         <template #acoes>
           <button
             v-if="isAuthenticated" type="button" class="cpn__icone" :class="{ 'cpn__icone--on': historico }"
@@ -334,7 +368,7 @@ onBeforeUnmount(() => {
           <span class="cpn__sobre-rotulo">Falando sobre</span>
           <span class="cpn__sobre-ativo"><span class="cpn__sobre-ticker">{{ tickerDaPagina }}</span><span v-if="nomeDoAtivo" class="cpn__sobre-nome">{{ nomeDoAtivo }}</span></span>
         </p>
-        <p v-else class="cpn__sobre"><span class="cpn__sobre-rotulo">Investir fica mais claro.</span></p>
+        <p v-else-if="!carteira" class="cpn__sobre"><span class="cpn__sobre-rotulo">Investir fica mais claro.</span></p>
       </NuFaixaMarca>
 
       <div ref="corpo" class="cpn__corpo">
@@ -346,10 +380,11 @@ onBeforeUnmount(() => {
 
         <template v-else>
           <div v-if="vazio" class="cpn__vazio">
-            <MarcaCorte :largura="64" class="cpn__vazio-corte" />
-            <h2 class="cpn__vazio-titulo">Pergunte qualquer coisa.</h2>
-            <p class="cpn__vazio-sub">Sobre um ativo, a sua carteira ou o mercado de hoje.</p>
-            <div class="cpn__sugs">
+            <MarcaCorte v-if="!carteira && !selecao" :largura="64" class="cpn__vazio-corte" />
+            <h2 class="cpn__vazio-titulo">{{ titulo }}</h2>
+            <p v-if="selecao && selecao.tipo !== 'posicao'" class="cpn__vazio-sub">{{ selecao.rotulo }}</p>
+            <p v-else-if="!naCarteira && !carteira && !selecao" class="cpn__vazio-sub">Sobre um ativo, a sua carteira ou o mercado de hoje.</p>
+            <div v-if="!texto.trim()" class="cpn__sugs">
               <button v-for="(s, k) in sugestoes" :key="s" type="button" class="cpn__sug" :style="{ '--k': k }" @click="onFollowup(s)">{{ s }}</button>
             </div>
           </div>
@@ -501,6 +536,7 @@ onBeforeUnmount(() => {
 @media (max-width: 759px) {
   .cpn { inset: 0; width: 100%; border-radius: 0; box-shadow: none; }
   .cpn__topo { padding-top: env(safe-area-inset-top); }
+  .cpn__dica { display: none; }
   .cpn__sobre { padding-left: 22px; }
   .cpn__corpo { padding: 12px 14px 12px; }
   .cpn__pe { padding-left: 12px; padding-right: 12px; }
@@ -512,6 +548,32 @@ onBeforeUnmount(() => {
   .cpn-enter-active, .cpn-leave-active { transition: opacity var(--nu-dur-rapida) var(--nu-ease-cor); }
   .cpn-enter-from, .cpn-leave-to { transform: none; }
 }
+.cpn--carteira .cpn__vazio-titulo { overflow-wrap: anywhere; text-wrap: balance; font: 300 38px/1.05 var(--nu-hn-serifa); letter-spacing: -.04em; }
+.cpn--carteira .cpn__vazio-corte { width: 36px; }
+.cpn--carteira .cpn__sugs { gap: 0; }
+.cpn--carteira .cpn__sug { background: none; color: var(--nu-hn-tinta); width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-radius: 0; border-bottom: 1px solid var(--nu-hn-fio-2); padding: 14px 0; }
+.cpn--carteira .cpn__sug::after { content: '→'; }
+.cpn--carteira .cpn__sug:hover { color: var(--nu-blue-text); }
+/* A conversa mantém a cor do papel e uma única assinatura no topo. */
+.cpn--documento { background: var(--nu-hn-papel); box-shadow: 0 8px 40px #05071212,0 0 0 1px var(--nu-hn-fio); }
+@media (min-width: 760px) { .cpn--documento { border-radius: 14px; } }
+.cpn--documento .cpn__topo { padding: max(6px,env(safe-area-inset-top)) 4px 6px; background: var(--nu-hn-papel); color: var(--nu-hn-tinta); }
+.cpn--documento :deep(.nfm__aba) { background: none; padding: 0 0 0 16px; }
+.cpn--documento :deep(.nfm__rotulo) { text-transform: none; letter-spacing: -.025em; color: inherit; font: 550 18px/1 var(--nu-font); }
+.cpn--documento :deep(:is(.nfm__curva,.nfm__pe,.chi__titulo svg)) { display: none; }
+.cpn--documento .cpn__icone { color: var(--nu-hn-tinta); }
+.cpn--documento .cpn__icone:focus-visible { outline-color: var(--nu-blue); }
+.cpn--documento .cpn__icone:hover, .cpn--documento .cpn__icone--on { background: var(--nu-hn-painel-2); box-shadow: none; }
+.cpn--documento .cpn__sug { border: none; font: 400 16px/1.35 var(--nu-font); padding-block: 12px; text-align: left; min-height: 44px; }
+.cpn--documento .cpn__sug::after { color: var(--nu-blue-text); }
+.cpn--documento .cpn__vazio { padding: clamp(12px,6vh,56px) 4px 10px; }
+.cpn--documento :deep(.chi__titulo), .cpn--documento .cpn__vazio-titulo { margin-top: 0; font: 300 36px/1.1 var(--nu-hn-serifa); text-transform: none; letter-spacing: -.035em; }
+.cpn--documento :deep(.chi__item) { border-radius: 9px; }
+.cpn--documento :deep(.cms__balao:not(.cms__balao--erro)) { background: none; padding: 4px 0; box-shadow: none; }
+.cpn--documento :deep(.cms__bolha) { background: var(--nu-hn-painel-2); color: var(--nu-hn-tinta); border-radius: 14px 14px 4px 14px; }
+.cpn--documento :deep(.cco) { --cpi-fio: 1.5px; }
+.cpn--documento :deep(.cpi__brilho) { display: none; }
+.cpn--documento .cpn__dica { color: var(--nu-hn-cinza); font: 400 14px/1.4 var(--nu-font); }
 </style>
 
 <style>

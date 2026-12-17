@@ -1,23 +1,10 @@
 <script setup lang="ts">
-// Topo da /busca (redesenho de 02/11/2026): título curto, o campo grande e os
-// tipos logo embaixo, tudo na faixa creme, como o hero do /rankings (título +
-// pills). Antes eram duas faixas, um chat e quatro sugestões de pergunta
-// antes de qualquer resultado; agora o campo é a primeira coisa que se usa.
-// O campo é um combobox: o foco fica nele e as setas andam na lista
-// (aria-activedescendant aponta a linha marcada).
-// Robustez (11/11/2026): o topo entra em cascata (eyebrow, título, campo,
-// tipos; 60ms cada) em --nu-dur-entrada --nu-ease-saida; o campo escurece a
-// borda sob o ponteiro e acende o anel cobalto no foco; o "limpar" afunda ao
-// apertar. Toda transição por token.
-import { BUSCA_TIPOS } from '~/composables/useBuscaIndex'
-import type { BuscaType } from '~/composables/useBuscaIndex'
+import { BUSCA_TIPOS, type BuscaType } from '~/composables/useBuscaIndex'
 
 const props = defineProps<{
   modelValue: string
   tipo: BuscaType
-  /** id da linha marcada na lista, para o leitor de tela */
   ativoId: string | null
-  /** a lista abaixo tem linhas */
   comLista: boolean
 }>()
 const emit = defineEmits<{
@@ -26,137 +13,140 @@ const emit = defineEmits<{
   (e: 'tecla', ev: KeyboardEvent): void
 }>()
 
-const tipos = BUSCA_TIPOS.map((t) => ({ valor: t.key, rotulo: t.label }))
-const input = ref<HTMLInputElement | null>(null)
-const caixa = ref<HTMLElement | null>(null)
-
-// No celular, com o teclado aberto, sobra meia tela: na primeira letra o
-// campo sobe para baixo do header e da faixa do mercado, e os resultados
-// aparecem embaixo dele em vez de atrás do teclado. Uma vez por foco.
-let subiu = false
-function aoDigitar(e: Event) {
-  emit('update:modelValue', (e.target as HTMLInputElement).value)
-  if (subiu || !caixa.value || !window.matchMedia('(max-width: 760px)').matches) return
-  subiu = true
-  const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  caixa.value.scrollIntoView({ block: 'start', behavior: reduzido ? 'auto' : 'smooth' })
+const input = ref<HTMLInputElement>()
+const trilho = ref<HTMLElement>()
+const painel = ref<HTMLElement>()
+const nomes: Record<BuscaType, string> = {
+  todos: 'Ativo, calculadora ou guia', acoes: 'Empresa ou código da ação',
+  fiis: 'Nome ou código do fundo', bdrs: 'Empresa ou código do BDR',
+  etfs: 'Nome ou código do ETF', eua: 'Ação ou ETF dos EUA',
+  cripto: 'Nome ou sigla da moeda', tesouro: 'Título, índice ou ano',
 }
-function soltou() { subiu = false }
 
 function limpar() {
   emit('update:modelValue', '')
-  input.value?.focus()
+  input.value?.focus({ preventScroll: true })
 }
 
-defineExpose({ focus: () => input.value?.focus() })
+// Mantém o filtro escolhido à vista sem deslocar a página ou abrir o teclado.
+function revelarTipo() {
+  const faixa = trilho.value
+  const item = faixa?.querySelector<HTMLElement>('input:checked')?.parentElement
+  if (!faixa || !item) return
+  const inicio = item.offsetLeft - 20
+  const fim = item.offsetLeft + item.offsetWidth + 22
+  if (inicio < faixa.scrollLeft) faixa.scrollLeft = Math.max(0, inicio)
+  else if (fim > faixa.scrollLeft + faixa.clientWidth) faixa.scrollLeft = fim - faixa.clientWidth
+}
+watch(() => props.tipo, revelarTipo, { flush: 'post' })
+onMounted(() => {
+  revelarTipo()
+  window.addEventListener('resize', revelarTipo)
+})
+onBeforeUnmount(() => window.removeEventListener('resize', revelarTipo))
+
+function aoDigitar(e: Event) {
+  emit('update:modelValue', (e.target as HTMLInputElement).value)
+  if (!painel.value || !matchMedia('(max-width: 760px)').matches) return
+  // Aproveita o espaço do título quando o teclado ocupa a metade da tela.
+  const delta = painel.value.getBoundingClientRect().top - parseFloat(getComputedStyle(painel.value).top)
+  if (delta > 1) window.scrollBy({ top: delta, behavior: 'instant' })
+}
+defineExpose({ focus: () => input.value?.focus({ preventScroll: true }) })
 </script>
 
 <template>
-  <section class="bc">
-    <NuEyebrow como="p">Ativos, teses e guias</NuEyebrow>
-    <h1 class="bc__titulo">Busca.</h1>
-
-    <div ref="caixa" class="bc__campo">
-      <svg class="bc__lupa" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.2-3.2" /></svg>
-      <input
-        ref="input"
-        type="search"
-        class="bc__input"
-        :value="props.modelValue"
-        placeholder="Ticker, empresa, tese ou guia"
-        aria-label="Buscar ativo, tese ou guia"
-        role="combobox"
-        aria-autocomplete="list"
-        aria-controls="busca-lista"
-        :aria-expanded="props.comLista"
-        :aria-activedescendant="props.ativoId ?? undefined"
-        autocomplete="off"
-        autocapitalize="off"
-        autocorrect="off"
-        spellcheck="false"
-        enterkeyhint="go"
-        @input="aoDigitar"
-        @blur="soltou"
-        @keydown="emit('tecla', $event)"
-      >
-      <button
-        v-if="props.modelValue" type="button" class="bc__limpar" aria-label="Limpar a busca"
-        @click="limpar"
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-      </button>
-      <kbd v-else class="bc__kbd" data-nu-hide aria-hidden="true">/</kbd>
+  <section ref="painel" class="bc" aria-label="Busca">
+    <div class="bc__topo">
+      <h1>Busca</h1>
+      <div class="bc__dicas" aria-hidden="true">
+        <span><kbd>↑</kbd><kbd>↓</kbd> Navegar</span>
+        <span><kbd>Enter</kbd> Abrir</span>
+        <span><kbd>Esc</kbd> Limpar</span>
+      </div>
     </div>
-
-    <!-- os tipos: o trilho da base (creme, a escolhida na pílula carvão que desliza) -->
-    <div class="bc__tipos">
-      <NuTrilho :opcoes="tipos" :model-value="props.tipo" rotulo="Tipo de ativo" @update:model-value="emit('update:tipo', $event)" />
+    <div class="bc__campo" @click.self="input?.focus()">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.2" /><path d="m16 16 5 5" /></svg>
+      <input
+        ref="input" type="search" class="bc__input" :value="modelValue"
+        :placeholder="nomes[tipo]" aria-label="Buscar ativos, calculadoras, teses e guias"
+        role="combobox" aria-autocomplete="list" aria-controls="busca-lista"
+        :aria-expanded="comLista" :aria-activedescendant="ativoId ?? undefined"
+        autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"
+        @input="aoDigitar" @keydown="emit('tecla', $event)"
+      >
+      <button v-if="modelValue" type="button" class="bc__limpar" aria-label="Limpar a busca" @mousedown.prevent @click="limpar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+      <kbd v-else class="bc__atalho" aria-hidden="true">/</kbd>
+    </div>
+    <div ref="trilho" class="bc__tipos" role="radiogroup" aria-label="Tipo de ativo">
+      <label v-for="t in BUSCA_TIPOS" :key="t.key">
+        <input type="radio" name="busca-tipo" :checked="tipo === t.key" :value="t.key" @change="emit('update:tipo', t.key)">
+        <span>{{ t.label }}</span>
+      </label>
     </div>
   </section>
 </template>
 
 <style scoped>
-/* Aportou (11/11/2026): o herói é creme, o título em 800, o campo é o da marca
-   (borda 1,5px, foco cobalto de 3px) e os tipos moram no trilho de 44px. */
 .bc {
-  background: var(--nu-page);
-  padding: clamp(40px, 5vw, 80px) var(--nu-coluna) clamp(24px, 3vw, 40px);
+  --titulo: 64px;
+  --margem: max(16px, calc(var(--nu-coluna) - 8px));
+  position: sticky; top: calc(var(--nuh-h, 72px) - var(--titulo)); z-index: 5;
+  margin: 0 8px; padding: 14px var(--margem) 13px; border-radius: 16px;
+  background: radial-gradient(ellipse 74% 145% at 94% -12%, #365aca, #1c327c 35%, transparent 82%),
+    radial-gradient(ellipse 72% 115% at 55% 0%, #192658, transparent 94%), #080c1b;
+  color: #fafaff;
 }
-/* a entrada: em cascata, 60ms por peça */
-.bc > * { animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both; }
-.bc > :nth-child(2) { animation-delay: 60ms; }
-.bc > :nth-child(3) { animation-delay: 120ms; }
-.bc > :nth-child(4) { animation-delay: 180ms; }
-.bc__titulo {
-  margin: 20px 0 0; color: var(--nu-ink);
-  font-size: var(--nu-fs-hero); font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: .98;
-}
-
+.bc__topo, .bc__dicas, .bc__campo, .bc__tipos, .bc__tipos label, .bc__tipos span { display: flex; align-items: center; }
+.bc__topo { justify-content: space-between; height: var(--titulo); padding-bottom: 6px; }
+.bc h1 { margin: 0; color: inherit; font: 300 clamp(32px, 3.25vw, 46px)/1.04 var(--nu-hn-serifa); letter-spacing: -.035em; }
+.bc__dicas { gap: 18px; color: #e3e9ff; font-size: 13px; }
+.bc kbd { display: inline-grid; place-content: center; height: 23px; min-width: 23px; padding: 0 5px; border-radius: 6px; border: 1px solid #ffffff40; margin-right: 2px; font: 500 13px var(--nu-font); }
+.bc__campo > svg, .bc__atalho { pointer-events: none; }
 .bc__campo {
-  display: flex; align-items: center; gap: 12px;
-  max-width: 880px; height: 64px; margin-top: clamp(24px, 2.8vw, 32px); padding: 0 10px 0 24px;
-  background: var(--nu-white); border: 1.5px solid var(--nu-borda-campo); border-radius: var(--nu-r-pill);
-  box-shadow: var(--nu-shadow-branco); cursor: text;
-  transition: border-color var(--nu-dur-media) var(--nu-ease-cor), box-shadow var(--nu-dur-media) var(--nu-ease-cor);
-  /* header sticky (--nuh-h) + faixa "Mercado agora" + respiro */
-  scroll-margin-top: calc(var(--nuh-h, 76px) + 64px);
+  cursor: text; gap: 12px; height: 57px; border-radius: 15px; padding: 0 12px 0 19px;
+  background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff45; transition: background .16s, box-shadow .16s;
 }
-.bc__campo:hover { border-color: color-mix(in srgb, var(--nu-ink) 45%, var(--nu-borda-campo)); }
-.bc__campo:focus-within { border-color: var(--nu-blue); outline: 3px solid var(--nu-blue); outline-offset: 1px; }
-.bc__lupa { flex: none; color: var(--nu-ink); }
+.bc__campo:focus-within { background: #ffffff1c; box-shadow: inset 0 0 0 1.5px #ccdaff, 0 0 0 4px #7da3ff25; }
 .bc__input {
-  flex: 1; min-width: 0; height: 100%; background: transparent; border: none; outline: none;
-  color: var(--nu-ink); font-size: clamp(17px, 1.5vw, 19px); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto);
-  -webkit-appearance: none; appearance: none;
+  flex: 1; width: 0; min-width: 0; height: 100%; appearance: none; border: none; outline: none !important;
+  background: none; padding: 0; color: white; font: 500 19px/1.25 var(--nu-font); letter-spacing: -.012em;
 }
-.bc__input:focus-visible { outline: none; }
+.bc__input::placeholder { color: #dbe1f4; opacity: 1; font-weight: 400; }
 .bc__input::-webkit-search-cancel-button { display: none; }
-.bc__input::placeholder { color: var(--nu-gray); font-weight: var(--nu-w-texto); }
-.bc__limpar {
-  flex: none; width: 44px; height: 44px; border-radius: 50%; border: none; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--nu-cream-2); color: var(--nu-ink); -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
-  animation: nu-surgir var(--nu-dur-media) var(--nu-ease-cor) both;
+.bc__limpar { display: grid; place-items: center; color: white; padding: 0; width: 44px; height: 44px; margin-right: -6px; border: none; border-radius: 50%; background: transparent; cursor: pointer; }
+.bc__limpar svg { background: #ffffff20; padding: 6px; box-sizing: content-box; border-radius: inherit; transition: background .15s, transform .15s; }
+.bc__limpar:active svg { transform: scale(.9); }
+.bc__limpar:focus-visible { outline: 2px solid white; }
+.bc__tipos {
+  position: relative; gap: 4px; margin: 10px calc(-1 * var(--margem)) 0; padding: 0 var(--margem);
+  overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
 }
-.bc__limpar:hover { background: var(--nu-line-2); }
-.bc__limpar:active { transform: scale(.92); }
-.bc__kbd {
-  flex: none; margin-right: 12px; padding: 3px 9px;
-  border: 1px solid var(--nu-line); border-radius: var(--nu-r-tag);
-  color: var(--nu-gray); font: inherit; font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio);
+.bc__tipos::-webkit-scrollbar { display: none; }
+.bc__tipos label { cursor: pointer; flex: none; position: relative; min-height: 44px; }
+.bc__tipos input { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; opacity: 0; margin: 0; }
+.bc__tipos span {
+  border-radius: 30px; padding: 0 17px; height: 36px; font: 500 15px/1 var(--nu-font); white-space: nowrap;
+  color: #eef1ff; background: #ffffff0e; transition: background .14s, color .14s;
 }
-
-/* os tipos: o trilho (NuTrilho); no celular ele rola de lado por dentro */
-.bc__tipos { margin-top: 18px; max-width: 880px; }
-
+.bc__tipos input:focus-visible + span { outline: 2px solid white; outline-offset: 2px; }
+@media (hover: hover) {
+  .bc__tipos label:hover span, .bc__limpar:hover svg { background: #ffffff26; }
+  .bc__campo:hover:not(:focus-within) { background: #ffffff1b; }
+}
+.bc__tipos input:checked + span { background: #f6f7ff; color: #101932; font-weight: 600; }
 @media (max-width: 760px) {
-  .bc__campo { height: 56px; padding-left: 18px; }
-  .bc__tipos { margin-top: 16px; }
+  .bc { --titulo: 44px; --margem: 16px; margin: 0 5px; padding-block: 10px 7px; border-radius: 14px; }
+  .bc__topo { padding-bottom: 3px; }
+  .bc__dicas, .bc__atalho { display: none !important; }
+  .bc__campo { gap: 9px; height: 49px; padding-inline: 13px 8px; border-radius: 12px; }
+  .bc__campo > svg { width: 20px; }
+  .bc__input { font-size: 16px; }
+  .bc__tipos { margin-top: 6px; mask-image: linear-gradient(to right, transparent, black 14px, black calc(100% - 16px), transparent); }
+  .bc__tipos span { font-size: 14px; height: 34px; padding-inline: 15px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .bc > *, .bc__limpar { animation: none; }
-  .bc__campo, .bc__limpar { transition: none; }
-  .bc__limpar:active { transform: none; }
-}
+@media (pointer: coarse) { .bc__dicas, .bc__atalho { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .bc * { transition: none; } }
 </style>

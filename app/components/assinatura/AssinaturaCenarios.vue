@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { linkDoWhatsapp } from '~/utils/converse'
 import { medirNaVercel } from '~/utils/funilVercel'
 // O convite dos 2.000 cenários (10/12/2026, pedido do dono: "acho forte a parte
 // dos cenários, que testamos em 2k de cenários, mas mostramos pouco e usamos
@@ -23,6 +24,8 @@ import { medirNaVercel } from '~/utils/funilVercel'
 const props = withDefaults(defineProps<{
   /** origem da medição e do ?de= do quiz, até 24 caracteres */
   de: string
+  /** Mesmo fecho da home, sem o cartão ilustrado. */
+  fecho?: boolean
   titulo?: string
   texto?: string
 }>(), {
@@ -35,9 +38,10 @@ const { isAuthenticated } = useAuthState()
 const assinatura = useAssinatura()
 const quiz = useQuizAssinatura()
 
+const whatsapp = linkDoWhatsapp(undefined, 'Como está minha carteira hoje?')
 const PONTOS = [
   '2.000 futuros para os próximos 5 anos',
-  'O pessimista, o do meio e o otimista, em reais',
+  'Pergunte sobre sua carteira no WhatsApp',
   'Só leitura, pelo Open Finance',
 ]
 
@@ -76,7 +80,13 @@ onBeforeUnmount(() => olho?.disconnect())
 </script>
 
 <template>
-  <section ref="raiz" class="acn" aria-labelledby="acn-titulo">
+  <div v-if="fecho" ref="raiz">
+    <NuFecho titulo="Sua carteira em 2.000 cenários">
+      <NuxtLink v-if="destino" :to="destino" @click="tocar">{{ rotulo }} <HomeNovaSeta /></NuxtLink>
+      <button v-else type="button" aria-haspopup="dialog" @click="tocar">{{ rotulo }} <HomeNovaSeta /></button>
+    </NuFecho>
+  </div>
+  <section v-else ref="raiz" class="acn" aria-labelledby="acn-titulo">
     <div class="acn__texto">
       <NuEyebrow como="p">Os 2.000 cenários</NuEyebrow>
       <h2 id="acn-titulo" class="acn__titulo">{{ titulo }}</h2>
@@ -88,6 +98,8 @@ onBeforeUnmount(() => olho?.disconnect())
         </li>
       </ul>
       <NuBotaoSeta :to="destino" tamanho="m" class="acn__botao" :aria-haspopup="destino ? undefined : 'dialog'" @click="tocar">{{ rotulo }}</NuBotaoSeta>
+      <a v-if="assinatura.ent.value?.whatsapp_conversa && whatsapp && perfil === 'assinante' && de !== 'inicio-cenarios'" :href="whatsapp" target="_blank" rel="noopener noreferrer" class="acn__whatsapp"
+        @click="medirNaVercel('whatsapp_abrir', { origem: de })">Perguntar no WhatsApp ↗</a>
     </div>
 
     <div class="acn__tela" aria-hidden="true">
@@ -117,6 +129,8 @@ onBeforeUnmount(() => olho?.disconnect())
 .acn__pontos svg { flex: none; padding: 3px; box-sizing: content-box; border-radius: 50%; background: var(--nu-ink); color: var(--nu-white); }
 .acn__texto > .acn__botao { margin-top: 28px; }
 
+.acn__whatsapp { display: inline-flex; min-height: 44px; align-items: center; margin-top: 6px; color: var(--nu-ink); text-underline-offset: 4px; }
+.acn__whatsapp:hover { color: var(--nu-blue); }
 .acn__tela {
   position: relative; display: flex; flex-direction: column; justify-content: space-between;
   min-height: 340px; padding: 16px 0 12px; overflow: hidden;

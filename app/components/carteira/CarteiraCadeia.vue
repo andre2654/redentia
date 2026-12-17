@@ -109,7 +109,7 @@ const contexto = computed(() => ({
           <NuSkeleton width="min(380px, 64%)" height="clamp(30px, 3.4vw, 44px)" radius="input" />
         </div>
       </template>
-      <p class="cca__nota">Quem compra de quem entre as empresas da sua carteira e as listadas em volta, pelo que elas informam à CVM, à SEC e em comunicados. Valores como cada empresa informou.</p>
+      <p class="cca__nota">Relações comerciais divulgadas pelas empresas em comunicados e documentos da CVM e da SEC.</p>
     </div>
 
     <div v-contexto-chat="contexto" class="cca__corpo">

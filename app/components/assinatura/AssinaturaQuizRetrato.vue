@@ -1,29 +1,30 @@
 <script setup lang="ts">
 // O retrato do resultado do quiz (Q1QuizResultado, 07/12/2026): um cartão
-// PARADO com o selo "Ilustração" e uma carteira fictícia, um por resposta do
+// sem interação, com o selo "Ilustração" e uma carteira fictícia, um por resposta do
 // "O que você quer ver primeiro?" (proventos, indo bem, risco, tudo somado).
 // Decisão do dono: é um retrato, não uma tela. Nada aqui é clicável, nada
 // rola, nada abre: sem botão, sem link, sem hover. Os números são de exemplo
 // e o selo diz isso antes de qualquer número.
 // Ao lado (no celular, embaixo) vem o aviso de exemplo, no jeito de chamar
 // que a pessoa escolheu (avisoDoResultado).
+import { PROVENTOS_EXEMPLO } from '~/content/home/exemplo'
+import { ABAIXO_EQUILIBRADA, RESUMO_EQUILIBRADA } from '~/content/home/resumo'
 import type { AvisoDeExemplo, Retrato } from '~/utils/quizAssinatura'
 import { nomeCurtoDoBanco } from '~/utils/quizAssinatura'
 
 const props = withDefaults(defineProps<{
   retrato: Retrato
   aviso: AvisoDeExemplo
+  conversa?: boolean
   /** os bancos marcados no quiz (slugs): o retrato "tudo somado" divide a carteira entre eles */
   bancos?: string[]
 }>(), { bancos: () => [] })
 
-// proventos: as barras de 12 meses do esboço (altura em px de 116) e o que vem a receber
-const MESES = ['dez', 'jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov']
-const BARRAS = [96, 7, 7, 12, 22, 10, 17, 15, 44, 8, 15, 13]
+const { meses: MESES, barras: BARRAS } = PROVENTOS_EXEMPLO
 const A_RECEBER = [
   { nome: 'Taesa', ticker: 'TAEE11', data: '29/12', valor: 'R$ 348,00', letra: 'T', fundo: 'var(--nu-tile-blue-bg)', tinta: 'var(--nu-blue-deep)' },
   { nome: 'Maxi Renda', ticker: 'MXRF11', data: '15/12', valor: 'R$ 225,00', letra: 'M', fundo: 'var(--nu-tile-mxrf-bg)', tinta: 'var(--nu-tile-mxrf-fg)' },
-  { nome: 'CSHG Logística', ticker: 'HGLG11', data: '15/12', valor: 'R$ 132,00', letra: 'H', fundo: 'var(--nu-tile-green-bg)', tinta: 'var(--nu-green-2)' },
+  { nome: 'CSHG Logística', ticker: 'HGLG11', data: '15/12', valor: 'R$ 188,45', letra: 'H', fundo: 'var(--nu-tile-green-bg)', tinta: 'var(--nu-green-2)' },
 ]
 
 // indo bem: a carteira e a bolsa, 12 meses (pontos de 0 a 100 no eixo do desenho)
@@ -60,16 +61,19 @@ const CLASSES = [
 ]
 const VALORES_POR_BANCO = ['R$ 98.210,40', 'R$ 41.870,12', 'R$ 23.400,00']
 const porBanco = computed(() => {
-  const slugs = props.bancos.length ? props.bancos.slice(0, 3) : ['xp', 'itau', 'nubank']
+  const slugs = props.bancos.length ? props.bancos : ['xp', 'itau', 'nubank']
   // um banco só: o patrimônio inteiro nele
   if (slugs.length === 1) return [{ nome: nomeCurtoDoBanco(slugs[0]!), valor: 'R$ 163.480,52' }]
   if (slugs.length === 2) return [{ nome: nomeCurtoDoBanco(slugs[0]!), valor: 'R$ 121.610,40' }, { nome: nomeCurtoDoBanco(slugs[1]!), valor: 'R$ 41.870,12' }]
-  return slugs.map((s, i) => ({ nome: nomeCurtoDoBanco(s), valor: VALORES_POR_BANCO[i]! }))
+  return slugs.slice(0, 3).map((s, i) => ({
+    nome: i === 2 && slugs.length > 3 ? `Outros ${slugs.length - 2} bancos` : nomeCurtoDoBanco(s),
+    valor: VALORES_POR_BANCO[i]!,
+  }))
 })
-const quantosBancos = computed(() => porBanco.value.length)
+const quantosBancos = computed(() => props.bancos.length || porBanco.value.length)
 
 const rotuloDaFigura = computed(() => ({
-  proventos: 'Ilustração com uma carteira fictícia: R$ 20.061,88 de proventos em 12 meses e R$ 856,06 a receber.',
+  proventos: `Carteira fictícia. ${PROVENTOS_EXEMPLO.total} de janeiro a novembro e R$ 761,45 a receber em dezembro.`,
   indo: 'Ilustração com uma carteira fictícia: +14,2% em 12 meses, contra +9,8% da bolsa.',
   risco: 'Ilustração com uma carteira fictícia: os 2.000 cenários dos próximos 5 anos.',
   somado: 'Ilustração com uma carteira fictícia: R$ 163.480,52 somados de todos os bancos.',
@@ -80,21 +84,21 @@ const rotuloDaFigura = computed(() => ({
   <figure class="aqr" :aria-label="rotuloDaFigura">
     <div class="aqr__selo">
       <span class="aqr__ilustracao">Ilustração</span>
-      <span class="aqr__ficticia">Carteira fictícia, números de exemplo.</span>
+      <span class="aqr__ficticia">Carteira fictícia</span>
     </div>
 
     <!-- proventos -->
     <template v-if="retrato === 'proventos'">
       <div class="aqr__numero">
         <span class="aqr__numero-col">
-          <span class="aqr__rotulo">Proventos em 12 meses</span>
-          <span class="aqr__grande">R$ 20.061,88</span>
+          <span class="aqr__rotulo">Proventos de janeiro a novembro</span>
+          <span class="aqr__grande">{{ PROVENTOS_EXEMPLO.total }}</span>
         </span>
-        <span class="aqr__rotulo aqr__rotulo--pe">Média de R$ 1.671,82 por mês.</span>
+        <span class="aqr__rotulo aqr__rotulo--pe">Dezembro · R$ 150,62 recebidos</span>
       </div>
       <div class="aqr__barras" aria-hidden="true">
         <span v-for="(h, i) in BARRAS" :key="i" class="aqr__barra-col">
-          <span class="aqr__barra" :class="{ 'aqr__barra--agora': i === BARRAS.length - 1 }" :style="{ height: `${h}px` }" />
+          <span class="aqr__barra" :class="{ 'aqr__barra--agora': i === BARRAS.length - 1 }" :style="{ height: `${h}px`, animationDelay: `${180 + i * 36}ms` }" />
           <span class="aqr__mes">{{ MESES[i] }}</span>
         </span>
       </div>
@@ -126,9 +130,9 @@ const rotuloDaFigura = computed(() => ({
       <div class="aqr__numero">
         <span class="aqr__numero-col">
           <span class="aqr__rotulo">Em 5 anos, no cenário do meio</span>
-          <span class="aqr__grande">R$ 248.300</span>
+          <span class="aqr__grande">{{ RESUMO_EQUILIBRADA[1] }}</span>
         </span>
-        <span class="aqr__rotulo aqr__rotulo--pe">Pessimista R$ 171.900 · otimista R$ 352.600.</span>
+        <span class="aqr__rotulo aqr__rotulo--pe">Pessimista {{ RESUMO_EQUILIBRADA[2] }} · otimista {{ RESUMO_EQUILIBRADA[0] }}.</span>
       </div>
       <div class="aqr__grafico" aria-hidden="true">
         <svg viewBox="0 0 600 120" preserveAspectRatio="none" class="aqr__svg">
@@ -166,7 +170,7 @@ const rotuloDaFigura = computed(() => ({
     <div class="aqr__baixo">
       <div class="aqr__lista-col">
         <template v-if="retrato === 'proventos'">
-          <div class="aqr__lista-topo"><span>A receber</span><span>R$ 856,06</span></div>
+          <div class="aqr__lista-topo"><span>A receber em dezembro</span><span>R$ 761,45</span></div>
           <ul class="aqr__lista">
             <li v-for="p in A_RECEBER" :key="p.ticker" class="aqr__item">
               <NuAssetLogo class="aqr__logo" :ticker="p.ticker" :letter="p.letra" :tile-bg="p.fundo" :tile-fg="p.tinta" :size="32" :radius="9" />
@@ -185,15 +189,15 @@ const rotuloDaFigura = computed(() => ({
           </ul>
         </template>
         <template v-else-if="retrato === 'risco'">
-          <div class="aqr__lista-topo"><span>Se a bolsa cair 20%</span></div>
+          <div class="aqr__lista-topo"><span>Poder de compra em 5 anos</span></div>
           <ul class="aqr__lista">
             <li class="aqr__item">
-              <span class="aqr__item-txt"><span class="aqr__item-t">A carteira perde perto de</span><span class="aqr__item-d">o quanto ela se mexe com a bolsa</span></span>
-              <span class="aqr__item-v aqr__item-v--queda">−R$ 21.400</span>
+              <span class="aqr__item-txt"><span class="aqr__item-t">Saldo inicial</span><span class="aqr__item-d">sem novos aportes</span></span>
+              <span class="aqr__item-v">R$ 163.480,52</span>
             </li>
             <li class="aqr__item">
-              <span class="aqr__item-txt"><span class="aqr__item-t">Em porcentagem</span><span class="aqr__item-d">menos que a bolsa, por causa da renda fixa</span></span>
-              <span class="aqr__item-v aqr__item-v--queda">−13,1%</span>
+              <span class="aqr__item-txt"><span class="aqr__item-t">Abaixo do saldo inicial</span><span class="aqr__item-d">em reais de hoje</span></span>
+              <span class="aqr__item-v aqr__item-v--queda">{{ ABAIXO_EQUILIBRADA }} de 2.000</span>
             </li>
           </ul>
         </template>
@@ -209,8 +213,8 @@ const rotuloDaFigura = computed(() => ({
       </div>
 
       <div class="aqr__aviso-col">
-        <span class="aqr__aviso-rotulo">O aviso que você escolheu chega assim:</span>
-        <div class="aqr__aviso">
+        <ConversaAportou v-if="conversa" :assunto="retrato" compacta />
+        <div v-else class="aqr__aviso">
           <MarcaIcone class="aqr__aviso-icone" :tamanho="36" />
           <span class="aqr__aviso-txt">
             <span class="aqr__aviso-topo"><strong>{{ aviso.rotulo }}</strong><span>{{ aviso.quando }}</span></span>
@@ -278,7 +282,6 @@ const rotuloDaFigura = computed(() => ({
 .aqr__item-v--queda { color: var(--nu-red-text); }
 
 .aqr__aviso-col { width: 300px; flex: none; display: flex; flex-direction: column; gap: 10px; }
-.aqr__aviso-rotulo { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
 .aqr__aviso { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 18px; background: var(--nu-card); box-shadow: inset 0 0 0 1px var(--nu-line-2); }
 .aqr__aviso-icone { flex: none; }
 .aqr__aviso-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -286,7 +289,7 @@ const rotuloDaFigura = computed(() => ({
 .aqr__aviso-topo strong { color: var(--nu-ink); font-weight: var(--nu-w-medio); }
 .aqr__aviso-msg { font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.4; }
 
-@media (max-width: 900px) {
+@media (max-width: 1150px) {
   .aqr__baixo { flex-direction: column; gap: 16px; }
   .aqr__aviso-col { width: auto; }
 }
@@ -301,5 +304,13 @@ const rotuloDaFigura = computed(() => ({
   .aqr__mes { font-size: 10px; }
   .aqr__lista-topo { font-size: var(--nu-fs-md); }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .aqr__svg, .aqr__pilha { animation: aqr-revelar .72s .2s var(--nu-ease-saida) backwards; }
+  .aqr__item { animation: aqr-item .36s .2s var(--nu-ease-saida) backwards; }
+  .aqr__item:nth-child(2) { animation-delay: .28s; }
+  .aqr__item:nth-child(n+3) { animation-delay: .36s; }
+}
+@keyframes aqr-revelar { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes aqr-item { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .aqr__barra { animation: none; } }
 </style>

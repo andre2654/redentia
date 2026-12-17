@@ -94,15 +94,12 @@ async function deixar(t: string) {
 <template>
   <section v-show="visivel" id="seguindo" class="sgf" :class="{ 'sgf--so-gancho': !cards.length }">
     <template v-if="cards.length">
-      <NuSectionHeading eyebrow="Você segue">Seus ativos.
-        <template #dek>A cotação do último pregão de cada ativo que você segue.</template>
-      </NuSectionHeading>
-
+      <h2>Ativos que você segue</h2>
       <ul class="sgf__row">
         <li v-for="c in cards" :key="c.ticker" class="sgf__card">
           <NuxtLink :to="`/asset/${c.ticker}`" class="sgf__link">
             <span class="sgf__top">
-              <NuAssetLogo :ticker="c.ticker" :letter="c.ticker.charAt(0)" tile-bg="var(--nu-tile-blue-bg)" tile-fg="var(--nu-blue-deep)" :size="40" :radius="12" />
+              <NuAssetLogo :ticker="c.ticker" :letter="c.ticker.charAt(0)" tile-bg="var(--nu-hn-painel-2)" tile-fg="var(--nu-hn-tinta)" :size="32" :radius="16" />
               <span class="sgf__id">
                 <span class="sgf__ticker">{{ c.ticker }}</span>
                 <span v-if="c.name" class="sgf__name">{{ c.name }}</span>
@@ -134,55 +131,25 @@ async function deixar(t: string) {
 </template>
 
 <style scoped>
-/* a faixa quente: a coluna de 1.240 px e o ritmo de seção do sistema; chega com a entrada do sistema */
-.sgf {
-  background: var(--nu-band);
-  padding: clamp(72px, 8vw, 128px) var(--nu-coluna);
-  animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both;
-}
-/* só o gancho (ninguém seguido ainda): banda mais baixa, o card é o conteúdo */
-.sgf--so-gancho { padding-top: clamp(40px, 4.5vw, 56px); padding-bottom: clamp(40px, 4.5vw, 56px); }
-
-/* a faixa rola, a página não (regra 10) */
-.sgf__row {
-  list-style: none; margin: clamp(32px, 3.5vw, 48px) -8px 0; padding: 8px 8px 12px;
-  display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity;
-}
-/* o cartão branco sobre a faixa: a sombra de cartão branco; clicável (sobe 2 px, afunda ao apertar) */
-.sgf__card {
-  position: relative; flex: 0 0 auto; width: min(236px, 72vw);
-  background: var(--nu-white); border-radius: var(--nu-r-panel); box-shadow: var(--nu-shadow-branco);
-  scroll-snap-align: start; transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-  animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) backwards;
-}
-.sgf__card:nth-child(2) { animation-delay: 60ms; }
-.sgf__card:nth-child(3) { animation-delay: 120ms; }
-.sgf__card:nth-child(4) { animation-delay: 180ms; }
-.sgf__card:nth-child(n + 5) { animation-delay: 240ms; }
-.sgf__card:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-.sgf__card:has(.sgf__link:active) { transform: scale(.995); transition-duration: var(--nu-dur-rapida); }
-.sgf__link { display: flex; flex-direction: column; gap: 16px; padding: 20px 20px 20px; min-height: 100%; -webkit-tap-highlight-color: transparent; }
-.sgf__top { display: flex; align-items: center; gap: 12px; padding-right: 36px; min-width: 0; }
-.sgf__id { display: flex; flex-direction: column; min-width: 0; }
-.sgf__ticker { color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-texto); font-variant-numeric: tabular-nums; }
-.sgf__name { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sgf__price {
-  color: var(--nu-ink); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo);
-  font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-.sgf__sk { display: block; }
-.sgf__meta { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
-/* a variação do dia: o NuSelo */
-.sgf__chg { font-size: 14px; }
-.sgf__date { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
-
-.sgf__unstar {
-  position: absolute; top: 10px; right: 8px; width: 44px; height: 44px;
-  display: inline-flex; align-items: center; justify-content: center;
-  border: none; border-radius: 50%; cursor: pointer;
-  background: transparent; color: var(--nu-blue);
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
-  -webkit-tap-highlight-color: transparent;
+ .sgf { margin: clamp(32px,4vw,60px) var(--nu-coluna); color: var(--nu-hn-tinta); container: seguidos / inline-size; }
+h2 { margin: 0 0 16px; font: 300 clamp(32px,4cqi,50px)/1.06 var(--nu-hn-serifa); letter-spacing: -.035em; }
+.sgf__row { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,430px),1fr)); column-gap: 5%; margin: 0; padding: 0; list-style: none; }
+.sgf__card { display: flex; align-items: center; border-top: 1px solid var(--nu-hn-fio-2); gap: 6px; min-width: 0; }
+.sgf__link { flex: 1; display: grid; align-items: center; grid-template-columns: minmax(0,1fr) auto; gap: 3px 12px; padding: 14px 0; min-width: 0; text-decoration: none; color: inherit; }
+.sgf__top { display: flex; gap: 10px; align-items: center; grid-row: 1/3; min-width: 0; }
+.sgf__id { display: grid; min-width: 0; }
+.sgf__ticker, .sgf__price { font: 500 16px var(--nu-font); font-variant-numeric: tabular-nums; }
+.sgf__link:hover { color: var(--nu-blue-text); }
+.sgf__name, .sgf__date { color: var(--nu-hn-cinza); font-size: 13px; }
+.sgf__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sgf__price, .sgf__sk { justify-self: end; }
+.sgf__meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 4px 8px; }
+.sgf__chg { font-size: 13px; }
+.sgf__unstar { flex: none; display: grid; place-items: center; border: 0; background: transparent; width: 44px; height: 44px; border-radius: 50%; color: var(--nu-hn-azul); cursor: pointer; }
+@container seguidos (max-width: 410px) {
+  .sgf__meta { flex-direction: column; align-items: end; }
+  .sgf__date { font-size: 12px; }
+  .sgf__link { gap: 3px; }
 }
 .sgf__unstar:active { transform: scale(.92); }
 .sgf__unstar:hover { background: var(--nu-blue-bg); }

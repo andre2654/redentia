@@ -50,7 +50,8 @@ function comoAssinanteNoDev(e: EntitlementsApi | null): EntitlementsApi | null {
 let entitlementsEmVoo: Promise<EntitlementsApi | null> | null = null
 
 export function useAssinatura() {
-  const { token, isAuthenticated } = useAuthState()
+  const { token, isAuthenticated, clearSession } = useAuthState()
+  const rota = useRoute()
 
   const estado = {
     ent: useState<EntitlementsApi | null>('assinatura:ent', () => null),
@@ -84,7 +85,16 @@ export function useAssinatura() {
       ;(window as any).gtag?.('event', evento, params)
       medirNaVercel(evento, params)
     },
-    navegar: (caminho) => navigateTo(caminho),
+    navegar: async (caminho) => {
+      // Depois de consumir o link, uma nova sessão precisa rever o plano.
+      // Não abra automaticamente o checkout de outra conta.
+      if (rota.path === '/checkout-whatsapp' && caminho.startsWith('/login?')) {
+        clearSession()
+        await nextTick()
+        return navigateTo('/login?redirect=/assinar', { replace: true })
+      }
+      return navigateTo(caminho)
+    },
     esperar: (ms) => new Promise((r) => setTimeout(r, ms)),
   })
 

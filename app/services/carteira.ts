@@ -35,7 +35,7 @@ export function carteiraFetchUpcomingDividends(base: string, days = 180) {
 /** GET /pluggy/connect-token — token fresco (TTL ~30min) pro widget. */
 export function pluggyFetchConnectToken(base: string, headers: AuthHeaders, itemId?: string) {
   const qs = itemId ? `?item_id=${encodeURIComponent(itemId)}` : ''
-  return $fetch<{ accessToken: string; provider?: string }>(`${base}/pluggy/connect-token${qs}`, { headers })
+  return $fetch<{ accessToken: string; provider?: string }>(`${base}/pluggy/connect-token${qs}`, { headers, timeout: 15000, retry: 0 })
 }
 
 /** A tentativa que falhou no banco nos últimos minutos (o backend guarda o item/error do agregador). */
@@ -52,7 +52,7 @@ export interface FalhaDeConexaoApi {
 
 /** GET /pluggy/falha-recente — `falha: null` quando não houve falha recente ou uma conexão nasceu depois. */
 export function pluggyFetchFalhaRecente(base: string, headers: AuthHeaders) {
-  return $fetch<{ falha: FalhaDeConexaoApi | null }>(`${base}/pluggy/falha-recente`, { headers })
+  return $fetch<{ falha: FalhaDeConexaoApi | null }>(`${base}/pluggy/falha-recente`, { headers, timeout: 8000, retry: 0 })
 }
 
 /** POST /pluggy/falha-recente/contato — "me chamem no WhatsApp para resolver"; `celular` só para quem não tem um na conta. */

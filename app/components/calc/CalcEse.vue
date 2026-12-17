@@ -30,7 +30,10 @@ defineProps<{
 }
 .cese__rotulo { margin-right: 4px; color: var(--nu-ink); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
 /* o selo neutro: a situação em cinza, o resultado em carvão (tabular) */
-.cese__capsula { --nsl-tinta: var(--nu-gray-3); gap: 6px; font-weight: var(--nu-w-texto); }
+.cese .cese__capsula {
+  max-width: 100%; min-height: 28px; height: auto; padding-block: 6px; white-space: normal;
+  flex-wrap: wrap; overflow-wrap: anywhere; line-height: 1.35;
+  --nsl-tinta: var(--nu-gray-3); gap: 6px; font-weight: var(--nu-w-texto); }
 .cese__capsula b { color: var(--nu-ink); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
 .cese__aviso { margin: 16px 0 0; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); text-align: center; }
 @media (max-width: 640px) {

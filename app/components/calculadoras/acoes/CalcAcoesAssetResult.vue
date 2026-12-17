@@ -14,6 +14,7 @@ import type { StockSimulation } from './stock-math'
 const props = defineProps<{
   result: StockSimulation & { name?: string }
   reinvest: boolean
+  semProventos?: boolean
   /** com um ativo só, o cartão da conta já mostra o valor e a curva: aqui ficam a composição e os proventos (21/10/2026) */
   resumido?: boolean
   /** em cima do creme da seção, o cartão fica branco */
@@ -52,9 +53,11 @@ const avgPerPayment = computed(() =>
 
 <template>
   <div class="car" :class="{ 'car--branco': branco }">
-    <h3 class="car__title">Resultado, {{ result.ticker }}</h3>
+    <h3 class="car__title"><CalcAtivoIcone :ticker="result.ticker" />{{ result.ticker }}</h3>
     <p v-if="result.name" class="car__name">{{ result.name }}</p>
 
+    <p class="car__name">{{ result.inicio.split('-').reverse().join('/') }} a {{ result.fim.split('-').reverse().join('/') }}</p>
+    <p v-if="semProventos" class="car__name">Proventos indisponíveis. O saldo considera apenas os preços.</p>
     <template v-if="!resumido">
     <p class="car__eyebrow">Valor final</p>
     <div class="car__value">{{ cur.format(result.finalValue) }}</div>
@@ -70,7 +73,7 @@ const avgPerPayment = computed(() =>
       </div>
       <div class="car__kpi">
         <span class="car__kpi-label">Total de proventos</span>
-        <span class="car__kpi-value car__pos">{{ cur.format(result.totalDividends) }}</span>
+        <span class="car__kpi-value car__pos">{{ semProventos ? "Indisponível" : cur.format(result.totalDividends) }}</span>
       </div>
     </div>
     </template>
@@ -94,8 +97,8 @@ const avgPerPayment = computed(() =>
       <CalcAreaChart :values="chartValues" :x-labels="xLabels" :format-y="brl" />
     </div>
 
-    <div v-if="reinvest && result.dividendsHistory.length > 0" class="car__sub">
-      <h4 class="car__sub-title">Histórico de Proventos</h4>
+    <div v-if="result.dividendsHistory.length > 0" class="car__sub">
+      <h4 class="car__sub-title">Proventos {{ reinvest ? 'reinvestidos' : 'sacados' }}</h4>
       <div class="car__kpis">
         <div class="car__kpi">
           <span class="car__kpi-label">Total de pagamentos</span>
@@ -103,14 +106,14 @@ const avgPerPayment = computed(() =>
         </div>
         <div class="car__kpi">
           <span class="car__kpi-label">Total recebido</span>
-          <span class="car__kpi-value car__pos">{{ cur.format(result.totalDividends) }}</span>
+          <span class="car__kpi-value car__pos">{{ semProventos ? "Indisponível" : cur.format(result.totalDividends) }}</span>
         </div>
         <div class="car__kpi">
           <span class="car__kpi-label">Média por pagamento</span>
           <span class="car__kpi-value">{{ cur.format(avgPerPayment) }}</span>
         </div>
       </div>
-      <div class="car__table-wrap">
+      <div class="car__table-wrap" tabindex="0" role="region" :aria-label="'Pagamentos de ' + result.ticker">
         <table class="car__table">
           <thead>
             <tr>
@@ -123,7 +126,7 @@ const avgPerPayment = computed(() =>
           </thead>
           <tbody>
             <tr v-for="(dividend, index) in result.dividendsHistory" :key="`${result.ticker}-${index}`">
-              <td>{{ new Date(dividend.payment_date).toLocaleDateString('pt-BR') }}</td>
+              <td>{{ dividend.payment_date.split('-').reverse().join('/') }}</td>
               <td class="car__num car__muted">{{ rateFmt.format(dividend.rate) }}</td>
               <td class="car__num car__muted">{{ duasCasas.format(dividend.sharesAtTime || 0) }}</td>
               <td class="car__num car__pos">{{ cur.format(dividend.totalReceived || 0) }}</td>
@@ -140,13 +143,14 @@ const avgPerPayment = computed(() =>
 
 <style scoped>
 .car {
+  container-type: inline-size; min-width: 0;
   background: var(--nu-band);
   border-radius: var(--nu-r-card);
-  padding: clamp(24px, 3vw, 32px);
+  padding: clamp(14px, 3vw, 32px);
 }
 /* o cartão branco sobre o creme da página (Aportou, 11/11/2026) */
 .car--branco { background: var(--nu-white); box-shadow: var(--nu-shadow-branco); }
-.car__title { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); }
+.car__title { display: flex; gap: 10px; align-items: center; margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); }
 .car__name { margin: 4px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
 .car__eyebrow { margin: 24px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
 .car__value {
@@ -194,4 +198,19 @@ const avgPerPayment = computed(() =>
 /* números alinhados pela direita, em coluna */
 .car__table .car__num { text-align: right; }
 .car__muted { color: var(--nu-gray-2); }
+@container (max-width: 690px) {
+  .car__table { min-width: 0; display: block; }
+  .car__table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .car__table tbody { display: block; }
+  .car__table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; padding: 12px 0; border-bottom: 1px solid var(--nu-line-2); }
+  .car__table td { padding: 0; font-size: 14px; border: none; white-space: normal; overflow-wrap: anywhere; }
+  .car__table td:nth-child(5) { grid-area: 1 / 2; text-align: right; }
+  .car__table td:nth-child(2) { grid-area: 2 / 1; text-align: left; }
+  .car__table td:nth-child(2)::after { content: ' por unidade'; }
+  .car__table td:nth-child(3) { grid-area: 3 / 1; text-align: left; }
+  .car__table td:nth-child(3)::after { content: ' unidades'; }
+  .car__table td:nth-child(4) { grid-area: 2 / 2 / 4 / 3; font-weight: 600; color: var(--nu-ink); }
+  .car__kpis { grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr)); gap: 10px; }
+  .car__kpi-value, .car__value { overflow-wrap: anywhere; }
+}
 </style>

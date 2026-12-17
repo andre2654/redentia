@@ -4,10 +4,10 @@ const copy: RankingCopy = {
   answerFirst: '',
   educationalSections: [
     {
-      h2: 'O que é o Upside Teórico?',
+      h2: 'De onde vem o percentual?',
       paragraphs: [
-        'Upside é a diferença percentual entre o preço atual de uma ação e o preço justo calculado por uma metodologia (Graham, Bazin, DCF, múltiplos). Um upside de 50 por cento significa que a ação precisaria subir 50 por cento pra atingir o preço considerado justo pelos modelos.',
-        'É a tradução numérica do conceito de "margem de segurança" cunhado por Benjamin Graham. Quanto maior o upside, maior o desconto e maior o potencial de retorno se a ação convergir pro preço justo. É uma forma estruturada de comparar oportunidades em diferentes setores e tamanhos.',
+        'Imagine que Graham indique R$ 24 e Bazin, R$ 26. A média é R$ 25. Com a ação a R$ 20, a diferença é de 25% sobre a cotação.',
+        'É uma comparação entre valores calculados e o preço de mercado. A fórmula não prevê quanto a ação vai render.',
       ],
     },
     {

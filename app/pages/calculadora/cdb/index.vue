@@ -20,7 +20,7 @@ import {
   type EntradaRf,
 } from '~/utils/rendaFixa'
 
-const CONTENT_VERSION = '2026-12-10'
+const CONTENT_VERSION = '2026-12-17'
 const lastUpdated = new Date(`${CONTENT_VERSION}T12:00:00Z`)
 const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
@@ -136,158 +136,149 @@ usePageSeo({
 
 <template>
   <div>
-    <!-- ============ Topo e conta na primeira tela, no padrão das outras calculadoras ============ -->
-    <CalcTopo desc="Informe o valor, o prazo e a taxa. A conta desconta o IR e o IOF e compara com a poupança." :trilha="trilha">
-      Quanto rende o seu CDB, LCI ou LCA?
-    </CalcTopo>
-
     <!-- ============ Calculadora na frase ============ -->
     <CalcCdbSection section-id="cdb" />
 
-    <CalcMetaStrip
-      label="Calculadora · CDB, LCI e LCA"
-      :chips="['100% gratuito', 'IR e IOF na conta', 'Taxas do Banco Central', 'Link compartilhável']"
-      :updated="lastUpdatedText"
-    />
-
-    <CalcSplit v-revelar tone="cream">
-      <template #title>Quanto rende um CDB</template>
-      <div class="cdbp__prosa">
-        <p>
-          Um CDB rende a taxa contratada sobre o valor aplicado, e o IR leva uma parte do rendimento no resgate.
-          Com um CDI de exemplo de {{ fmt(CDI_EXEMPLO, 0) }}% ao ano, R$ 10.000 a 100% do CDI por 1 ano chegam a {{ reaisRf(contaExemplo.bruto) }} brutos e <strong>{{ reaisRf(contaExemplo.liquido) }} líquidos</strong>, depois de {{ reaisRf(contaExemplo.ir) }} de IR (17,5%).
-          Numa LCI ou LCA com a mesma taxa não há IR, e o líquido é o bruto.
-        </p>
-      </div>
-    </CalcSplit>
-
-    <CalcBand v-revelar tone="white" title="Tabela do imposto de renda do CDB por prazo">
-      <template #dek>
-        <p>A alíquota cai com o tempo e incide só sobre o rendimento (Lei 11.033/2004). O prazo conta em dias corridos, da aplicação ao resgate.</p>
+    <CalcGuia titulo="Guia de CDB, LCI e LCA" :temas="['Rendimento', 'IR e IOF', 'Aplicações', 'Leitura complementar']" :atualizado="lastUpdatedText">
+      <template #tema0>
+        <CalcSplit v-revelar tone="cream">
+          <template #title>Quanto rende um CDB</template>
+          <div class="cdbp__prosa">
+            <p>
+              Um CDB rende a taxa contratada sobre o valor aplicado, e o IR leva uma parte do rendimento no resgate.
+              Com um CDI de exemplo de {{ fmt(CDI_EXEMPLO, 0) }}% ao ano, R$ 10.000 a 100% do CDI por 1 ano chegam a {{ reaisRf(contaExemplo.bruto) }} brutos e <strong>{{ reaisRf(contaExemplo.liquido) }} líquidos</strong>, depois de {{ reaisRf(contaExemplo.ir) }} de IR (17,5%).
+              Numa LCI ou LCA com a mesma taxa não há IR, e o líquido é o bruto.
+            </p>
+          </div>
+        </CalcSplit>
       </template>
-      <div class="cdbp__corpo">
-        <CalcTableCard alinhar-numeros tone="cream"
-          :columns="['Prazo da aplicação', 'Alíquota do IR', `Exemplo: R$ 10.000 a 100% do CDI de ${fmt(CDI_EXEMPLO, 0)}%`]"
-          :rows="linhasIr"
-          note="LCI e LCA: isentas de IR para pessoa física. Poupança: isenta para pessoa física."
-        />
-      </div>
-    </CalcBand>
+      <template #tema1>
+        <CalcBand v-revelar tone="white" title="Tabela do imposto de renda do CDB por prazo">
+          <template #dek>
+            <p>A alíquota cai com o tempo e incide só sobre o rendimento (Lei 11.033/2004). O prazo conta em dias corridos, da aplicação ao resgate.</p>
+          </template>
+          <div class="cdbp__corpo">
+            <CalcTableCard alinhar-numeros tone="cream"
+              :columns="['Prazo da aplicação', 'Alíquota do IR', `Exemplo: R$ 10.000 a 100% do CDI de ${fmt(CDI_EXEMPLO, 0)}%`]"
+              :rows="linhasIr"
+              note="LCI e LCA: isentas de IR para pessoa física. Poupança: isenta para pessoa física."
+            />
+          </div>
+        </CalcBand>
 
-    <CalcSplit v-revelar tone="cream" title-tag="h3" size="sm">
-      <template #title>IOF nos primeiros 30 dias</template>
-      <div class="cdbp__prosa">
-        <p>No resgate antes de 30 dias, o IOF leva uma parte do rendimento pela tabela do anexo do Decreto 6.306/2007. O IR incide sobre o que sobra (Lei 8.981/1995, art. 65, § 1º). No 30º dia o IOF é zero.</p>
-        <ul class="cdbp__iof">
-          <li v-for="(bloco, i) in linhasIof" :key="i">{{ bloco.join(' · ') }}</li>
-        </ul>
-      </div>
-    </CalcSplit>
-
-    <CalcBand v-revelar tone="white" title="CDB ou LCI: como comparar">
-      <template #dek>
-        <p>Compare o líquido, no prazo em que você vai ficar. A conta da equivalência mostra a taxa que o outro título precisa para empatar.</p>
+        <CalcSplit v-revelar tone="cream" title-tag="h3" size="sm">
+          <template #title>IOF nos primeiros 30 dias</template>
+          <div class="cdbp__prosa">
+            <p>No resgate antes de 30 dias, o IOF leva uma parte do rendimento pela tabela do anexo do Decreto 6.306/2007. O IR incide sobre o que sobra (Lei 8.981/1995, art. 65, § 1º). No 30º dia o IOF é zero.</p>
+            <ul class="cdbp__iof">
+              <li v-for="(bloco, i) in linhasIof" :key="i">{{ bloco.join(' · ') }}</li>
+            </ul>
+          </div>
+        </CalcSplit>
       </template>
-      <div class="cdbp__corpo">
-        <CalcFormulaCard
-          :terms="[
-            { sym: 'Taxa do CDB', desc: 'a taxa que o CDB precisa para dar o mesmo líquido' },
-            { sym: 'Taxa da LCI', desc: 'a taxa da LCI ou LCA, isenta de IR' },
-            { sym: 'Alíquota do IR', desc: '22,5%, 20%, 17,5% ou 15%, pelo prazo' },
-          ]"
-        >Taxa do CDB = Taxa da LCI ÷ (1 − Alíquota do IR)</CalcFormulaCard>
-        <div class="cdbp__prosa cdbp__prosa--mt">
-          <p>
-            Em 1 ano, o IR do CDB é de 17,5%, e o divisor é 0,825. Uma LCI que rende 8,25% no período empata com um CDB que rende 10% (8,25 ÷ 0,825).
-            Em % do CDI a regra é uma aproximação, porque o percentual incide sobre o CDI de cada dia útil: com um CDI de exemplo de {{ fmt(CDI_EXEMPLO, 0) }}%, um CDB de 100% do CDI em 365 dias empata com uma LCI de {{ fmt(lciDoExemplo) }}% do CDI.
-            A tabela abaixo faz a conta exata para quatro taxas de LCI e quatro prazos.
-          </p>
-        </div>
-        <div class="cdbp__tabela">
-          <CalcTableCard alinhar-numeros tone="cream"
-            :columns="['LCI ou LCA a', '180 dias', '360 dias', '720 dias', '1.080 dias']"
-            :rows="linhasEquivalencia"
-            :note="`O CDB equivalente, em % do CDI, com um CDI de exemplo de ${fmt(CDI_EXEMPLO, 0)}% ao ano.`"
-          />
-        </div>
-      </div>
-    </CalcBand>
+      <template #tema2>
+        <CalcBand v-revelar tone="white" title="CDB ou LCI: como comparar">
+          <template #dek>
+            <p>Compare o líquido, no prazo em que você vai ficar. A conta da equivalência mostra a taxa que o outro título precisa para empatar.</p>
+          </template>
+          <div class="cdbp__corpo">
+            <CalcFormulaCard
+              :terms="[
+                { sym: 'Taxa do CDB', desc: 'a taxa que o CDB precisa para dar o mesmo líquido' },
+                { sym: 'Taxa da LCI', desc: 'a taxa da LCI ou LCA, isenta de IR' },
+                { sym: 'Alíquota do IR', desc: '22,5%, 20%, 17,5% ou 15%, pelo prazo' },
+              ]"
+            >Taxa do CDB = Taxa da LCI ÷ (1 − Alíquota do IR)</CalcFormulaCard>
+            <div class="cdbp__prosa cdbp__prosa--mt">
+              <p>
+                Em 1 ano, o IR do CDB é de 17,5%, e o divisor é 0,825. Uma LCI que rende 8,25% no período empata com um CDB que rende 10% (8,25 ÷ 0,825).
+                Em % do CDI a regra é uma aproximação, porque o percentual incide sobre o CDI de cada dia útil: com um CDI de exemplo de {{ fmt(CDI_EXEMPLO, 0) }}%, um CDB de 100% do CDI em 365 dias empata com uma LCI de {{ fmt(lciDoExemplo) }}% do CDI.
+                A tabela abaixo faz a conta exata para quatro taxas de LCI e quatro prazos.
+              </p>
+            </div>
+            <div class="cdbp__tabela">
+              <CalcTableCard alinhar-numeros tone="cream"
+                :columns="['LCI ou LCA a', '180 dias', '360 dias', '720 dias', '1.080 dias']"
+                :rows="linhasEquivalencia"
+                :note="`O CDB equivalente, em % do CDI, com um CDI de exemplo de ${fmt(CDI_EXEMPLO, 0)}% ao ano.`"
+              />
+            </div>
+          </div>
+        </CalcBand>
 
-    <CalcBand v-revelar tone="cream" title="Quanto rende R$ 1.000, R$ 10.000 e R$ 100.000 em CDB">
-      <template #dek>
-        <p>Valor líquido de IR num CDB de 100% do CDI, com um CDI de exemplo de {{ fmt(CDI_EXEMPLO, 0) }}% ao ano. Para o CDI de hoje e a sua taxa, use a calculadora.</p>
+        <CalcBand v-revelar tone="cream" title="Quanto rende R$ 1.000, R$ 10.000 e R$ 100.000 em CDB">
+          <template #dek>
+            <p>Valor líquido de IR num CDB de 100% do CDI, com um CDI de exemplo de {{ fmt(CDI_EXEMPLO, 0) }}% ao ano. Para o CDI de hoje e a sua taxa, use a calculadora.</p>
+          </template>
+          <div class="cdbp__corpo">
+            <CalcTableCard alinhar-numeros
+              :columns="['Valor aplicado', ...prazosRende.map((p) => p.rotulo)]"
+              :rows="linhasRende"
+              note="6 meses = 183 dias (IR de 20%), 1 ano = 365 dias (17,5%), 2 anos = 730 dias (15%). Simulação, não promessa de rendimento."
+            />
+          </div>
+        </CalcBand>
+
+        <CalcBand v-revelar tone="white" title="CDB, LCI, LCA e poupança">
+          <template #dek>
+            <p>As diferenças que mudam a conta: imposto, liquidez e garantia. Rendimento é taxa, prazo e emissor de cada oferta.</p>
+          </template>
+          <div class="cdbp__corpo">
+            <CalcTableCard alinhar-numeros tone="cream"
+              cards-mobile
+              :columns="['O que muda', 'CDB', 'LCI e LCA', 'Poupança']"
+              :rows="linhasDiferencas"
+            />
+            <div class="cdbp__prosa cdbp__prosa--mt">
+              <p>
+                O limite do FGC vale por conglomerado, não por título: três CDBs do mesmo banco não triplicam a garantia.
+                O que passa do limite num mesmo emissor deixa de ter a proteção.
+                O guia de <NuxtLink to="/guias/cdb-lci-lca">CDB, LCI e LCA</NuxtLink> explica o FGC, a liquidez e o roteiro para comparar duas ofertas.
+                Para a renda fixa pública, veja os títulos do <NuxtLink to="/tesouro">Tesouro Direto</NuxtLink>.
+              </p>
+            </div>
+          </div>
+        </CalcBand>
       </template>
-      <div class="cdbp__corpo">
-        <CalcTableCard alinhar-numeros
-          :columns="['Valor aplicado', ...prazosRende.map((p) => p.rotulo)]"
-          :rows="linhasRende"
-          note="6 meses = 183 dias (IR de 20%), 1 ano = 365 dias (17,5%), 2 anos = 730 dias (15%). Simulação, não promessa de rendimento."
-        />
-      </div>
-    </CalcBand>
-
-    <CalcBand v-revelar tone="white" title="CDB, LCI, LCA e poupança">
-      <template #dek>
-        <p>As diferenças que mudam a conta: imposto, liquidez e garantia. Rendimento é taxa, prazo e emissor de cada oferta.</p>
+      <template #tema3>
+        <CalcBand v-revelar tone="white" title="Continue a leitura">
+          <div class="cdbp__links">
+            <NuxtLink to="/guias/cdb-lci-lca" class="cdbp__link">
+              <h3 class="cdbp__link-titulo">Guia de CDB, LCI e LCA</h3>
+              <p class="cdbp__link-p">Pós, pré e IPCA +, o FGC, a liquidez e como comparar duas ofertas.</p>
+            </NuxtLink>
+            <NuxtLink to="/tesouro" class="cdbp__link">
+              <h3 class="cdbp__link-titulo">Tesouro Direto</h3>
+              <p class="cdbp__link-p">Os títulos públicos e as taxas de hoje, por indexador e vencimento.</p>
+            </NuxtLink>
+            <NuxtLink to="/calculadora/juros-compostos" class="cdbp__link">
+              <h3 class="cdbp__link-titulo">Calculadora de juros compostos</h3>
+              <p class="cdbp__link-p">Quanto um valor vira com aportes mensais ao longo dos anos.</p>
+            </NuxtLink>
+            <NuxtLink to="/calculadora/cdi" class="cdbp__link">
+              <h3 class="cdbp__link-titulo">Calculadora de CDI</h3>
+              <p class="cdbp__link-p">Quanto rende o seu dinheiro no CDI com aporte todo mês, já com o IR.</p>
+            </NuxtLink>
+          </div>
+          <aside class="cdbp__fontes">
+            <p class="cdbp__fontes-titulo">De onde vem a conta</p>
+            <p class="cdbp__fontes-p">IR: <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033compilado.htm" target="_blank" rel="noopener nofollow">Lei 11.033/2004</a>, art. 1º. IOF: <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener nofollow">Decreto 6.306/2007</a>, anexo. Base do IR sem o IOF e poupança isenta: <a href="https://www.planalto.gov.br/ccivil_03/leis/l8981.htm" target="_blank" rel="noopener nofollow">Lei 8.981/1995</a>, arts. 65 e 68. Poupança: <a href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12703.htm" target="_blank" rel="noopener nofollow">Lei 12.703/2012</a>.</p>
+            <p class="cdbp__fontes-p">CDI, Selic meta e TR: SGS do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a> (séries 4389, 432 e 195). Prazo em dias corridos sobre 365; o % do CDI sobre o CDI por dia útil, base 252. Simulação educativa, não recomendação.</p>
+          </aside>
+        </CalcBand>
       </template>
-      <div class="cdbp__corpo">
-        <CalcTableCard alinhar-numeros tone="cream"
-          cards-mobile
-          :columns="['O que muda', 'CDB', 'LCI e LCA', 'Poupança']"
-          :rows="linhasDiferencas"
-        />
-        <div class="cdbp__prosa cdbp__prosa--mt">
-          <p>
-            O limite do FGC vale por conglomerado, não por título: três CDBs do mesmo banco não triplicam a garantia.
-            O que passa do limite num mesmo emissor deixa de ter a proteção.
-            O guia de <NuxtLink to="/guias/cdb-lci-lca">CDB, LCI e LCA</NuxtLink> explica o FGC, a liquidez e o roteiro para comparar duas ofertas.
-            Para a renda fixa pública, veja os títulos do <NuxtLink to="/tesouro">Tesouro Direto</NuxtLink>.
-          </p>
-        </div>
-      </div>
-    </CalcBand>
+    </CalcGuia>
 
-    <!-- o NuFaqAccordion emite o único FAQPage da página -->
-    <CalcSplit v-revelar tone="cream" wide>
-      <template #title>Perguntas sobre CDB, LCI e LCA</template>
-      <template #left>
-        <CalcPerguntarIa />
-      </template>
-      <NuFaqAccordion :items="faqItems" surface="white" />
-    </CalcSplit>
+    <CalcDuvidas :total="faqItems.length">
+      <NuFaqAccordion :items="faqItems" :default-open="-1" />
+    </CalcDuvidas>
 
+    <NuVejaTambem :links="[{ href: '/calculadoras', label: 'Ver mais calculadoras' }]" />
     <CalcFaixaCta
-      titulo="Quer ver os seus investimentos num lugar só?"
-      texto="Com a conta grátis da Aportou, você guarda as suas contas e acompanha a carteira com os seus números de verdade."
-      :primario="{ label: 'Criar conta grátis', gesto: 'geral', comConta: '/assinar?quiz=1&de=cdb' }"
-      :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
+      titulo="Explore uma carteira de exemplo"
+      :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=cdb' }"
     />
 
-    <CalcBand v-revelar tone="white" title="Continue a leitura">
-      <div class="cdbp__links">
-        <NuxtLink to="/guias/cdb-lci-lca" class="cdbp__link">
-          <h3 class="cdbp__link-titulo">Guia de CDB, LCI e LCA</h3>
-          <p class="cdbp__link-p">Pós, pré e IPCA +, o FGC, a liquidez e como comparar duas ofertas.</p>
-        </NuxtLink>
-        <NuxtLink to="/tesouro" class="cdbp__link">
-          <h3 class="cdbp__link-titulo">Tesouro Direto</h3>
-          <p class="cdbp__link-p">Os títulos públicos e as taxas de hoje, por indexador e vencimento.</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/juros-compostos" class="cdbp__link">
-          <h3 class="cdbp__link-titulo">Calculadora de juros compostos</h3>
-          <p class="cdbp__link-p">Quanto um valor vira com aportes mensais ao longo dos anos.</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/cdi" class="cdbp__link">
-          <h3 class="cdbp__link-titulo">Calculadora de CDI</h3>
-          <p class="cdbp__link-p">Quanto rende o seu dinheiro no CDI com aporte todo mês, já com o IR.</p>
-        </NuxtLink>
-      </div>
-      <aside class="cdbp__fontes">
-        <p class="cdbp__fontes-titulo">De onde vem a conta</p>
-        <p class="cdbp__fontes-p">IR: <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033compilado.htm" target="_blank" rel="noopener nofollow">Lei 11.033/2004</a>, art. 1º. IOF: <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener nofollow">Decreto 6.306/2007</a>, anexo. Base do IR sem o IOF e poupança isenta: <a href="https://www.planalto.gov.br/ccivil_03/leis/l8981.htm" target="_blank" rel="noopener nofollow">Lei 8.981/1995</a>, arts. 65 e 68. Poupança: <a href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12703.htm" target="_blank" rel="noopener nofollow">Lei 12.703/2012</a>.</p>
-        <p class="cdbp__fontes-p">CDI, Selic meta e TR: SGS do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a> (séries 4389, 432 e 195). Prazo em dias corridos sobre 365; o % do CDI sobre o CDI por dia útil, base 252. Simulação educativa, não recomendação.</p>
-      </aside>
-    </CalcBand>
   </div>
 </template>
 

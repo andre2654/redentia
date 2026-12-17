@@ -28,7 +28,7 @@ export interface ConexaoLida {
 
 export type EstadoDaLeitura =
   | { fase: 'nenhuma'; banco: null }
-  | { fase: 'lendo' | 'erro'; banco: string | null }
+  | { fase: 'lendo' | 'erro' | 'incompleta'; banco: string | null }
   | { fase: 'pronta'; banco: string | null; comInvestimentos: boolean }
 
 const PRONTO = ['UPDATED', 'OUTDATED']
@@ -46,7 +46,10 @@ export function estadoDaLeitura(conexoes: readonly ConexaoLida[] | null | undefi
   const banco = ultima.institution_name?.trim() || null
   if (ERRO.includes(ultima.status)) return { fase: 'erro', banco }
   if (PRONTO.includes(ultima.status) && ultima.last_synced_at) {
-    return { fase: 'pronta', banco, comInvestimentos: (ultima.positions_count ?? 0) > 0 }
+    const n = ultima.positions_count
+    if (n == null || !Number.isInteger(n) || n < 0 || (ultima.status === 'OUTDATED' && n === 0)
+      || !Number.isFinite(Date.parse(ultima.last_synced_at))) return { fase: 'incompleta', banco }
+    return { fase: 'pronta', banco, comInvestimentos: n > 0 }
   }
   return { fase: 'lendo', banco }
 }
