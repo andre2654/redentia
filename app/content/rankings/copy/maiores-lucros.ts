@@ -4,10 +4,10 @@ const copy: RankingCopy = {
   answerFirst: '',
   educationalSections: [
     {
-      h2: 'O que é Lucro Líquido?',
+      h2: 'Quanto sobrou das vendas?',
       paragraphs: [
-        'Lucro líquido é o resultado final do exercício depois de todas as despesas operacionais, financeiras, impostos e participações de minoritários. É o último número do DRE e a base pra calcular dividendos, lucro por ação (LPA) e ROE.',
-        'No ranking usamos lucro líquido TTM (últimos 12 meses) pra suavizar sazonalidade e itens não recorrentes. Isso dá uma visão mais limpa da capacidade operacional da empresa de gerar valor pros acionistas.',
+        'O lucro líquido é o resultado depois de custos, despesas e impostos. A lista compara valores em reais nos últimos 12 meses.',
+        'Se duas empresas lucraram R$ 10 milhões, o lucro é igual mesmo que uma delas tenha vendido o dobro. A margem mostra essa diferença.',
       ],
     },
     {

@@ -4,10 +4,10 @@ const copy: RankingCopy = {
   answerFirst: '',
   educationalSections: [
     {
-      h2: 'O que esse ranking mostra?',
+      h2: 'O que conta como menção?',
       paragraphs: [
-        'Lista os 50 tickers (ações e FIIs) com maior número de menções em notícias do mercado financeiro brasileiro nos últimos 30 dias. Cada matéria que cita o ticker (release de balanço, fato relevante, análise de casa de research, comentário de mercado) entra na contagem. É o termômetro mais direto de atenção do investidor e da imprensa.',
-        'Empresas no topo costumam estar passando por algo relevante: divulgação de resultado, fusão ou aquisição, mudança de gestão, mudança regulatória que afeta o setor, ou simplesmente forte oscilação de preço que chama atenção da mídia. Acompanhar esse ranking ajuda a captar narrativas de mercado em tempo real.',
+        'A lista conta as citações de cada código nas notícias dos últimos 30 dias. Uma notícia sobre resultados e outra sobre uma queda podem citar a mesma empresa.',
+        'O total mede a atenção recebida. Ele não distingue boas notícias de más notícias.',
       ],
     },
     {

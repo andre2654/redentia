@@ -10,6 +10,7 @@ interface ScenarioFaq { q: string; a: string; link?: { texto: string; to: string
 interface ScenarioBadge { label: string; color?: string }
 interface ScenarioBlock { h3: string; paragraphs: string[] }
 interface ScenarioConfig {
+  trilha: string
   h1: string
   title: string
   metaDescription: string
@@ -41,11 +42,12 @@ const baseBadges: ScenarioBadge[] = [
 // ao ano é um exemplo, dito assim no texto.
 const scenarios: Record<string, ScenarioConfig> = {
   '500-reais-por-mes': {
-    h1: 'Quanto Rende R$ 500 por Mês em Juros Compostos?',
+    trilha: 'R$ 500/mês',
+    h1: 'Quanto rendem R$ 500 por mês?',
     title: 'Quanto Rende R$ 500 por Mês em 20 Anos?',
     metaDescription: 'R$ 500 por mês a 10,5% ao ano viram R$ 380.976 em 20 anos e R$ 1,14 milhão em 30 anos. Veja a tabela ano a ano e simule com a sua taxa.',
     answerFirst:
-      'R$ 500 por mês a 10,5% ao ano viram R$ 380.976 em 20 anos: R$ 120.000 investidos e R$ 260.976 de juros. Em 30 anos, R$ 1.136.577. A taxa é um exemplo; troque pela sua na conta abaixo.',
+      'R$ 500 por mês a 10,5% ao ano viram R$ 380.976 em 20 anos: R$ 120.000 investidos e R$ 260.976 de juros. Em 30 anos, R$ 1.136.577. A taxa é um exemplo; troque pela sua na calculadora acima.',
     preview: 'R$ 500/mês a 10,5% ao ano viram R$ 380.976 em 20 anos.',
     badges: baseBadges,
     inputs: { initial: 0, monthly: 500, rate: 10.5, years: 20 },
@@ -77,11 +79,12 @@ const scenarios: Record<string, ScenarioConfig> = {
   },
 
   '1000-reais-por-mes': {
-    h1: 'Quanto Rende R$ 1.000 por Mês em Juros Compostos?',
+    trilha: 'R$ 1 mil/mês',
+    h1: 'Quanto rendem R$ 1.000 por mês?',
     title: 'Quanto Rende R$ 1.000 por Mês em 20 Anos?',
     metaDescription: 'R$ 1.000 por mês a 10,5% ao ano viram R$ 761.953 em 20 anos e R$ 2,27 milhões em 30 anos. Veja a tabela ano a ano e simule com a sua taxa.',
     answerFirst:
-      'R$ 1.000 por mês a 10,5% ao ano viram R$ 761.953 em 20 anos: R$ 240.000 investidos e R$ 521.953 de juros. Em 30 anos, R$ 2.273.154. A taxa é um exemplo; troque pela sua na conta abaixo.',
+      'R$ 1.000 por mês a 10,5% ao ano viram R$ 761.953 em 20 anos: R$ 240.000 investidos e R$ 521.953 de juros. Em 30 anos, R$ 2.273.154. A taxa é um exemplo; troque pela sua na calculadora acima.',
     preview: 'R$ 1.000/mês a 10,5% ao ano viram R$ 761.953 em 20 anos.',
     badges: baseBadges,
     inputs: { initial: 0, monthly: 1000, rate: 10.5, years: 20 },
@@ -113,11 +116,12 @@ const scenarios: Record<string, ScenarioConfig> = {
   },
 
   'aposentar-com-1-milhao': {
-    h1: 'Como Juntar R$ 1 Milhão Investindo por Mês',
+    trilha: 'R$ 1 milhão',
+    h1: 'Como juntar R$ 1 milhão?',
     title: 'Como Juntar R$ 1 Milhão Investindo Mensalmente',
     metaDescription: 'Para juntar R$ 1 milhão em 20 anos a 10,5% ao ano, são R$ 1.313 por mês. Em 30 anos, R$ 440 por mês. Veja o aporte de cada prazo e simule.',
     answerFirst:
-      'Para juntar R$ 1 milhão em 20 anos a 10,5% ao ano, você precisa de R$ 1.313 por mês. Em 30 anos, R$ 440 por mês; em 10 anos, R$ 4.875. A taxa é um exemplo; ajuste a taxa e o prazo na conta abaixo.',
+      'Para juntar R$ 1 milhão em 20 anos a 10,5% ao ano, você precisa de R$ 1.313 por mês. Em 30 anos, R$ 440 por mês; em 10 anos, R$ 4.875. A taxa é um exemplo; ajuste a taxa e o prazo na calculadora acima.',
     preview: 'R$ 1 milhão em 20 anos pede R$ 1.313/mês a 10,5% ao ano.',
     badges: baseBadges,
     inputs: { initial: 0, monthly: 1313, rate: 10.5, years: 20 },
@@ -149,11 +153,12 @@ const scenarios: Record<string, ScenarioConfig> = {
   },
 
   '100-mil-em-5-anos': {
-    h1: 'Como Juntar R$ 100 Mil em 5 Anos?',
+    trilha: 'R$ 100 mil',
+    h1: 'Como juntar R$ 100 mil em 5 anos?',
     title: 'Como Juntar R$ 100 Mil em 5 Anos Investindo',
     metaDescription: 'Para juntar R$ 100 mil em 5 anos a 10,5% ao ano, são R$ 1.291 por mês: R$ 77.460 investidos e R$ 22.580 de juros. Simule com a sua taxa.',
     answerFirst:
-      'Para juntar R$ 100 mil em 5 anos a 10,5% ao ano, você precisa de R$ 1.291 por mês: R$ 77.460 investidos e R$ 22.580 de juros. A taxa é um exemplo; ajuste a taxa e o prazo na conta abaixo.',
+      'Para juntar R$ 100 mil em 5 anos a 10,5% ao ano, você precisa de R$ 1.291 por mês: R$ 77.460 investidos e R$ 22.580 de juros. A taxa é um exemplo; ajuste a taxa e o prazo na calculadora acima.',
     preview: 'R$ 100 mil em 5 anos pede R$ 1.291/mês a 10,5% ao ano.',
     badges: baseBadges,
     inputs: { initial: 0, monthly: 1291, rate: 10.5, years: 5 },
@@ -185,11 +190,12 @@ const scenarios: Record<string, ScenarioConfig> = {
   },
 
   'dobrar-dinheiro-regra-72': {
-    h1: 'Em Quantos Anos Meu Dinheiro Dobra? (Regra de 72)',
+    trilha: 'Regra dos 72',
+    h1: 'Em quanto tempo meu dinheiro dobra?',
     title: 'Regra de 72: Em Quantos Anos Meu Dinheiro Dobra?',
     metaDescription: 'Pela regra do 72, divida 72 pela taxa anual: a 10% ao ano, o dinheiro dobra em cerca de 7,2 anos (7,27 na conta exata). Simule com a sua taxa.',
     answerFirst:
-      'A 10% ao ano, o dinheiro dobra em cerca de 7,2 anos: é 72 dividido pela taxa, a regra do 72. A conta exata dá 7,27 anos. A 6% ao ano, 12 anos; a 12%, 6. A conta abaixo mostra R$ 10.000 sem aporte a 10% ao ano por 8 anos: R$ 21.436.',
+      'A 10% ao ano, o dinheiro dobra em cerca de 7,2 anos: é 72 dividido pela taxa, a regra do 72. A conta exata dá 7,27 anos. A 6% ao ano, 12 anos; a 12%, 6. A calculadora acima mostra R$ 10.000 sem aporte a 10% ao ano por 8 anos: R$ 21.436.',
     preview: 'A 10% ao ano, o dinheiro dobra em cerca de 7,2 anos.',
     badges: baseBadges,
     inputs: { initial: 10000, monthly: 0, rate: 10, years: 8 },
@@ -258,7 +264,7 @@ const trilha = [
   { name: 'Home', path: '/' },
   { name: 'Calculadoras', path: '/calculadoras' },
   { name: 'Juros Compostos', path: '/calculadora/juros-compostos' },
-  { name: scenario.h1, path: route.path },
+  { name: scenario.trilha, path: route.path },
 ]
 const veja = linksVejaTambem({ pagina: 'juros' })
 
@@ -288,84 +294,58 @@ useHead({ link: [{ rel: 'prev', href: '/calculadora/juros-compostos' }] })
 
 <template>
   <div>
-    <!-- ============ Hero do cenário (texto verbatim, visual Nu) ============ -->
-    <section class="jcs__hero">
-      <NuTrilha :crumbs="trilha" class="jcs__trilha" />
-      <div class="jcs__status">
-        <span class="jcs__live"><span class="jcs__live-dot" /> Simulador ao vivo</span>
-        <span aria-hidden>·</span>
-        <span>Atualizado {{ lastUpdatedText }}</span>
-        <span aria-hidden>·</span>
-        <NuxtLink to="/calculadora/juros-compostos" class="jcs__back">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-          Calculadora de Juros Compostos
-        </NuxtLink>
-      </div>
-      <p class="jcs__eyebrow nu-eyebrow"><MarcaCorte /><span>Cenário · Juros Compostos</span></p>
-      <h1 class="jcs__h1">{{ scenario.h1 }}</h1>
-      <p class="jcs__lead">{{ scenario.answerFirst }}</p>
-      <ul class="jcs__chips">
-        <li v-for="badge in scenario.badges" :key="badge.label">
-          <span class="jcs__chip-dot" :style="badge.color ? { background: badge.color } : undefined" />
-          {{ badge.label }}
-        </li>
-      </ul>
-    </section>
-
     <!-- ============ Calculadora pré-preenchida (design) ============ -->
     <CalcCompoundSection :conta="conta" section-id="juros">
-      <template #title>Juros compostos.</template>
+      <template #title>{{ scenario.h1 }}</template>
     </CalcCompoundSection>
 
-    <!-- ============ A tabela do cenário, ano a ano (10/12/2026, #246: no HTML do servidor) ============ -->
-    <CalcJurosTabela :conta="conta" tone="white" />
-
-    <!-- ============ Outros cenários populares (banda centrada do design) ============ -->
-    <CalcBand v-revelar tone="cream" title="Outros cenários populares">
-      <template #dek>
-        <p>Compare diferentes simulações lado a lado, basta clicar e a calculadora carrega já preenchida com os valores do cenário.</p>
+    <CalcGuia titulo="Guia de juros compostos" :temas="['Sobre este cenário', 'Evolução do saldo', 'Outros cenários', 'Como calcular']" :atualizado="lastUpdatedText">
+      <template #tema0>
+        <h2 class="cgu__titulo">Sobre o cenário inicial</h2>
+        <p class="cgu__resumo">{{ scenario.answerFirst }}</p>
       </template>
-      <div class="jcs__scenarios">
-        <NuxtLink
-          v-for="rel in relatedScenarios"
-          :key="rel.slug"
-          :to="`/calculadora/juros-compostos/${rel.slug}`"
-          class="jcs__scenario"
-        >
-          <span class="jcs__scenario-label">{{ rel.h1 }}</span>
-          <span class="jcs__scenario-sub">{{ rel.preview }}</span>
-        </NuxtLink>
-      </div>
-    </CalcBand>
-
-    <!-- ============ Conteúdo educacional (split: título gigante + prosa, texto verbatim) ============ -->
-    <CalcSplit v-revelar tone="white">
-      <template #title>{{ scenario.eduH2 }}</template>
-      <div class="jcs__prose">
-        <div v-for="block in scenario.eduBlocks" :key="block.h3">
-          <h3 class="jcs__sub">{{ block.h3 }}</h3>
-          <p v-for="(p, i) in block.paragraphs" :key="i">{{ p }}</p>
-        </div>
-      </div>
-    </CalcSplit>
-
-    <!-- ============ FAQ (anatomia EXATA do design: banda creme, cards brancos, pill IA) ============ -->
-    <CalcSplit v-revelar tone="cream" wide>
-      <template #title>Perguntas frequentes sobre este cenário</template>
-      <template #left>
-        <CalcPerguntarIa />
+      <template #tema1>
+        <CalcJurosTabela :conta="conta" tone="white" />
       </template>
-      <NuFaqAccordion :key="slug" :items="scenario.faq" surface="white" />
-    </CalcSplit>
+      <template #tema2>
+        <CalcBand v-revelar tone="cream" title="Outros cenários populares">
+          <template #dek>
+            <p>Escolha um cenário para abrir a calculadora com os valores preenchidos.</p>
+          </template>
+          <div class="jcs__scenarios">
+            <NuxtLink
+              v-for="rel in relatedScenarios"
+              :key="rel.slug"
+              :to="`/calculadora/juros-compostos/${rel.slug}`"
+              class="jcs__scenario"
+            >
+              <span class="jcs__scenario-label">{{ rel.h1 }}</span>
+              <span class="jcs__scenario-sub">{{ rel.preview }}</span>
+            </NuxtLink>
+          </div>
+        </CalcBand>
+      </template>
+      <template #tema3>
+        <CalcSplit v-revelar tone="white">
+          <template #title>{{ scenario.eduH2 }}</template>
+          <div class="jcs__prose">
+            <div v-for="block in scenario.eduBlocks" :key="block.h3">
+              <h3 class="jcs__sub">{{ block.h3 }}</h3>
+              <p v-for="(p, i) in block.paragraphs" :key="i">{{ p }}</p>
+            </div>
+          </div>
+        </CalcSplit>
+      </template>
+    </CalcGuia>
 
-    <NuVejaTambem :links="veja" />
+    <CalcDuvidas :total="scenario.faq.length" :key="slug">
+      <NuFaqAccordion :items="scenario.faq" :default-open="-1" />
+    </CalcDuvidas>
 
-    <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
+    <NuVejaTambem :links="[...veja, { href: '/calculadora/juros-compostos', label: 'Voltar para a calculadora' }]" />
     <CalcFaixaCta
-      titulo="Quer mais controle sobre seus investimentos?"
-      texto="Cadastre-se na Aportou e acompanhe sua carteira com análises em tempo real e IA."
+      titulo="Guarde esta simulação"
       :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=juros-cenario' }"
-      :secundario="{ label: 'Voltar para a calculadora', to: '/calculadora/juros-compostos' }"
     />
   </div>
 </template>

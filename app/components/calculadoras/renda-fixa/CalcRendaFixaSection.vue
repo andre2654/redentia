@@ -188,7 +188,10 @@ const lciNum = campoNum(lciTxt)
 const cdiNum = campoNum(cdiTxt)
 const selicNum = campoNum(selicTxt)
 const poupNum = campoNum(poupTxt, false, 4)
-const OPCOES_UNIDADE = [{ value: 'meses' as const, label: 'meses' }, { value: 'anos' as const, label: 'anos' }]
+const opcoesPrazo = computed(() => [
+  { value: 'meses' as const, label: prazoNum.value === 1 ? 'mês' : 'meses' },
+  { value: 'anos' as const, label: prazoNum.value === 1 ? 'ano' : 'anos' },
+])
 const inicialAtalhos = [0, 1000, 10000, 50000].map((v) => ({ label: reaisRf(v).replace(',00', ''), value: v }))
 const mensalAtalhos = [0, 200, 500, 1000].map((v) => ({ label: reaisRf(v).replace(',00', ''), value: v }))
 const prazoAtalhos = computed(() => (unidade.value === 'meses'
@@ -243,7 +246,14 @@ function aplicarTextos(t: Record<string, string>) {
 <template>
   <CalcConta :section-id="sectionId ?? 'renda-fixa'">
     <template #title>Simulador de renda fixa</template>
-    <template #topo>
+    <template v-if="linhas" #topo>
+      <CalcCompartilhar :link="link" titulo="A minha comparação de renda fixa, na Aportou" />
+      <CalcSimSaves
+        variant="save" calculator="renda-fixa" :caminho="CAMINHO"
+        :params="simParams" :textos="simTextos" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
+    </template>
+    <template #acoes>
       <CalcSimSaves variant="history" calculator="renda-fixa" :format-value="reaisRf" @apply="aplicar" @apply-textos="aplicarTextos" />
     </template>
     <template #frase>
@@ -257,7 +267,7 @@ function aplicarTextos(t: Record<string, string>) {
         /> por mês por <CalcFraseCampo
           v-model="prazoNum" rotulo="Prazo" :min="1" :max="unidade === 'anos' ? MESES_MAX_COMPARAR / 12 : MESES_MAX_COMPARAR" :passo="1" livre
           :texto="nf(prazoNum)" :atalhos="prazoAtalhos"
-        /> <CalcFraseOpcao v-model="unidade" rotulo="Unidade do prazo" :opcoes="OPCOES_UNIDADE" /> e comparo um CDB a <CalcFraseCampo
+        /> <CalcFraseOpcao v-model="unidade" rotulo="Unidade do prazo" :opcoes="opcoesPrazo" /> e comparo um CDB a <CalcFraseCampo
           v-model="cdbNum" rotulo="CDB (% do CDI)" :min="50" :max="150" :passo="1" livre
           :texto="`${nf(cdbNum)}%`" sufixo="% do CDI" :atalhos="cdbAtalhos"
         /> do CDI com uma LCI ou LCA a <CalcFraseCampo
@@ -265,7 +275,7 @@ function aplicarTextos(t: Record<string, string>) {
           :texto="`${nf(lciNum)}%`" sufixo="% do CDI" :atalhos="lciAtalhos"
         /> do CDI, o Tesouro Selic e a poupança.
       </CalcFrase>
-      <p class="crf__porque">O aporte entra no fim de cada mês; deixe 0 para só o valor inicial. Troque os percentuais pelos das ofertas que você tem em mãos.</p>
+      <p class="crf__porque crf__ajuda">O aporte entra no fim de cada mês; deixe 0 para só o valor inicial. Troque os percentuais pelos das ofertas que você tem em mãos.</p>
     </template>
 
     <template #resultado>
@@ -273,14 +283,6 @@ function aplicarTextos(t: Record<string, string>) {
       <p v-else class="crf__vazio" role="alert">Informe um valor inicial ou um aporte mensal, um prazo de 1 mês a {{ MESES_MAX_COMPARAR / 12 }} anos e os percentuais do CDI para ver a comparação.</p>
     </template>
 
-    <template v-if="linhas" #acoes>
-      <CalcSimSaves
-        variant="save" calculator="renda-fixa" :caminho="CAMINHO"
-        :params="simParams" :textos="simTextos" :label="simLabel" :result="simResult" :folha="folhaConta"
-      >
-        <CalcCompartilhar :link="link" titulo="A minha comparação de renda fixa, na Aportou" />
-      </CalcSimSaves>
-    </template>
 
     <template #grafico>
       <div class="crf__quadro">
@@ -343,4 +345,11 @@ function aplicarTextos(t: Record<string, string>) {
 .crf__inflacao { margin: 14px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.55; }
 .crf__inflacao a { color: var(--nu-blue-text); font-weight: var(--nu-w-medio); text-decoration: underline; text-underline-offset: 3px; }
 .crf__nota { margin: 14px 0 0; color: var(--nu-gray-2); font-size: 13.5px; font-weight: var(--nu-w-texto); line-height: 1.55; }
+.crf__quadro, .crf__ajuda, .crf__vazio {
+  --nu-ink: #fff;
+  --nu-gray: #dae3ff;
+  --nu-gray-2: #d1ddff;
+  --nu-gray-3: #e3ebff;
+  --nu-line: rgb(255 255 255 / 20%);
+}
 </style>

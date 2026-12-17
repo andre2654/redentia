@@ -24,5 +24,16 @@ const tabs = computed(() => [
 </script>
 
 <template>
-  <NuTrilho :opcoes="tabs" :model-value="modelValue" :ocupado="ocupado" rotulo="Filtrar tipo de ativo" @update:model-value="emit('update:modelValue', $event)" />
+  <div class="rtt">
+    <NuTrilho :opcoes="tabs" :model-value="modelValue" :ocupado="ocupado" rotulo="Filtrar tipo de ativo" @update:model-value="emit('update:modelValue', $event)" />
+    <RankFiltro :opcoes="tabs" :model-value="modelValue" :ocupado="ocupado" rotulo="Filtrar tipo de ativo" @update:model-value="emit('update:modelValue', $event)" />
+  </div>
 </template>
+
+<style scoped>
+.rtt :deep(select) { display:none; }
+@media(max-width:620px) {
+  .rtt :deep(.ntr) { display:none; }
+  .rtt :deep(select) { display:block; }
+}
+</style>

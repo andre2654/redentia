@@ -46,6 +46,7 @@ export interface EntitlementsApi {
   precisa_email?: boolean
   /** sem celular na conta: 422 celular_necessario (02/11/2026) */
   precisa_celular?: boolean
+  whatsapp_conversa?: boolean
   can?: Record<string, boolean>
   limits?: Record<string, number>
 }

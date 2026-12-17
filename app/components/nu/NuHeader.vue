@@ -33,6 +33,11 @@ import type { NavItem } from '~/utils/topo'
 const topo = useTopo({ normal: 72, encolhido: 60, celular: { normal: 52, encolhido: 46 } })
 const { itens, mercado } = useMercadoDoTopo()
 const nav = computed(() => topo.nav.value)
+const route = useRoute()
+const pessoal = computed(() => topo.isAuthenticated.value && ['/', '/carteira'].includes(route.path))
+const principais = computed(() => pessoal.value
+  ? nav.value.filter(item => item.to === '/' || item.to === '/carteira')
+  : nav.value)
 
 // ROBUSTEZ (11/11/2026, docs/aportou/robustez.md): no site de investidor a nav
 // vai a 15px/500 (a Legora), o item ativo ganha um traço cobalto de 2px a uma
@@ -69,7 +74,7 @@ function sincronizarRealce() {
 function itemEntra(item: NavItem, ev: MouseEvent) {
   realceSobre = ev.currentTarget as HTMLElement
   sincronizarRealce()
-  if (item.panel || item.children) topo.navEntra(item, ev)
+  if (!pessoal.value && (item.panel || item.children)) topo.navEntra(item, ev)
 }
 function itemSai(item: NavItem) {
   if (item.panel) topo.navSai()
@@ -85,7 +90,7 @@ const estiloRealce = computed(() => ({ width: `${realce.value.w}px`, transform: 
 <template>
   <div
     class="nuh-wrap nuh-wrap--ap"
-    :class="{ 'nuh-wrap--shrunk': topo.shrunk.value }"
+    :class="{ 'nuh-wrap--shrunk': topo.shrunk.value, 'nuh-wrap--pessoal': pessoal }"
   >
     <div class="nuh">
       <NuTopoMarca class="nuh__marca" />
@@ -96,7 +101,7 @@ const estiloRealce = computed(() => ({ width: `${realce.value.w}px`, transform: 
           class="nuh__realce" :class="{ 'nuh__realce--on': realceVisivel, 'nuh__realce--quieto': realceQuieto }"
           :style="estiloRealce" aria-hidden="true"
         />
-        <template v-for="item in nav" :key="item.label">
+        <template v-for="item in principais" :key="item.label">
           <NuxtLink
             v-if="item.to" :to="item.to" class="nuh__item" :data-nav="item.label"
             :class="{ 'nuh__item--ativo': topo.ativo(item.to), 'nuh__item--aberto': topo.painel.value?.tipo === 'nav' && topo.painel.value.item === item.label }"
@@ -121,6 +126,7 @@ const estiloRealce = computed(() => ({ width: `${realce.value.w}px`, transform: 
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.2-3.2" /></svg>
           <span class="nuh__busca-texto">Buscar ativo ou tese</span>
         </NuxtLink>
+        <NuWhatsApp @abrir="topo.fecharPainel()" />
         <template v-if="topo.isAuthenticated.value">
           <button
             type="button" class="nuh__avatar" aria-label="Conta" aria-haspopup="menu" :aria-expanded="topo.painel.value?.tipo === 'conta'"
@@ -132,7 +138,8 @@ const estiloRealce = computed(() => ({ width: `${realce.value.w}px`, transform: 
           <NuBotaoSeta to="/assinar?quiz=1&de=topo" variante="carvao" tamanho="p" class="nuh__chamada">Criar conta grátis</NuBotaoSeta>
           <NuxtLink to="/assinar?quiz=1&de=topo-mobile" class="nuh__pill">Criar conta grátis</NuxtLink>
         </template>
-        <button type="button" class="nuh__burger" aria-label="Abrir menu" :aria-expanded="topo.menuAberto.value" @click="topo.abrirMenu(true)">
+        <button type="button" class="nuh__burger" aria-label="Abrir menu" aria-haspopup="dialog" :aria-expanded="topo.menuAberto.value" @click="topo.abrirMenu(true)">
+          <span v-if="pessoal">Menu</span>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M4 9h16M4 15h16" /></svg>
         </button>
       </div>
@@ -310,14 +317,17 @@ const estiloRealce = computed(() => ({ width: `${realce.value.w}px`, transform: 
 }
 .nuh-wrap--ap .nuh__entrar:hover { background: var(--nu-band); color: var(--nu-ink); }
 .nuh-wrap--ap .nuh__chamada { margin-left: 2px; }
+:global(body:has(.hn)) .nuh-wrap--ap { --nu-page: var(--nu-hn-papel); --nu-ink: var(--nu-hn-tinta); }
 /* a pílula do celular: carvão como a chamada, sem a bola da seta, para caber
    entre a busca e o hambúrguer sem crescer a barra de 52px */
 .nuh-wrap--ap .nuh__pill {
-  align-items: center; justify-content: center; flex: none; height: 32px; margin-inline: 2px; padding: 0 12px;
+  align-items: center; justify-content: center; position: relative; flex: none; height: 32px; margin-inline: 2px; padding: 0 12px;
   border-radius: var(--nu-r-pill); background: var(--nu-ink); color: var(--nu-white);
   font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); letter-spacing: -0.02em; line-height: 1; white-space: nowrap;
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
+/* Alvo de toque de 44px sem aumentar a altura visual do cabeçalho. */
+.nuh-wrap--ap .nuh__pill::before { content: ""; position: absolute; inset: -6px 0; }
 .nuh-wrap--ap .nuh__pill:hover { background: var(--nu-ink-hover); color: var(--nu-white); }
 .nuh-wrap--ap .nuh__avatar { width: 40px; height: 40px; margin-left: 2px; }
 .nuh-wrap--ap .nuh__avatar span {
@@ -351,7 +361,49 @@ const estiloRealce = computed(() => ({ width: `${realce.value.w}px`, transform: 
   .nuh-wrap--ap .nuh__avatar { width: 44px; height: 44px; margin-left: 0; }
   .nuh-wrap--ap .nuh__avatar span { width: 30px; height: 30px; }
 }
+@container topo (max-width: 365px) {
+  .nuh-wrap--ap .nuh { gap: 0; padding-inline: 8px 4px; }
+  .nuh-wrap--ap .nuh__marca :deep(svg) { height: 20px; }
+  .nuh-wrap--ap .nuh__pill { padding-inline: 8px; font-size: 13px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .nuh__realce, .nuh-wrap--ap .nuh__marca :deep(svg) { transition: none; }
+}
+
+.nuh-wrap--ap { background: var(--nu-hn-papel); border-bottom-color: var(--nu-hn-fio); }
+.nuh-wrap--ap .nuh__chamada, .nuh-wrap--ap .nuh__pill { border-radius: 7px; background: var(--nu-hn-tinta); }
+.nuh-wrap--ap .nuh__chamada:hover, .nuh-wrap--ap .nuh__pill:hover { background: var(--nu-hn-tinta-azul); }
+.nuh-wrap--ap .nuh__busca { border-radius: 8px; }
+.nuh-wrap--ap .nuh__realce { border-radius: 8px; }
+@container topo (max-width: 1280px) {
+  .nuh-wrap--ap .nuh__busca { width: 44px; padding: 0; justify-content: center; background: transparent; }
+  .nuh-wrap--ap .nuh__busca-texto { display: none; }
+}
+@container topo (min-width: 961px) and (max-width: 1060px) {
+  .nuh-wrap--ap .nuh__item { padding-inline: 8px; font-size: 14px; }
+  .nuh-wrap--ap .nuh__marca { margin-right: 12px; }
+}
+@container topo (max-width: 420px) {
+  .nuh-wrap--ap .nuh { padding-inline: 10px 4px; }
+  .nuh-wrap--ap .nuh__marca :deep(svg) { height: 21px; }
+  .nuh-wrap--ap .nuh__pill { font-size: 13px; padding-inline: 8px; }
+}
+@container topo (max-width: 355px) {
+  .nuh-wrap--ap .nuh { padding-inline: 6px 2px; }
+  .nuh-wrap--ap .nuh__marca :deep(svg) { height: 18px; }
+  .nuh-wrap--ap .nuh__pill { font-size: 12px; padding-inline: 6px; }
+}
+
+/* A área pessoal tem dois destinos frequentes. O menu mantém a lista completa. */
+.nuh-wrap--pessoal .nuh__busca { height: 44px; width: 44px; padding: 0; background: transparent; justify-content: center; }
+.nuh-wrap--pessoal .nuh__busca svg { width: 20px; height: 20px; color: var(--nu-ink); }
+.nuh-wrap--pessoal .nuh__busca-texto { display: none; }
+.nuh-wrap--pessoal .nuh__burger { display: flex; border-radius: 8px; }
+@container topo (min-width: 641px) {
+  .nuh-wrap--pessoal .nuh__nav { display: flex; }
+  .nuh-wrap--pessoal .nuh__burger { width: auto; padding-inline: 12px; gap: 6px; font: 500 15px var(--nu-font); }
+}
+@container topo (width <= 640px) {
+  .nuh-wrap--pessoal :is(.nuh__avatar,.nuh__burger span) { display: none; }
 }
 </style>

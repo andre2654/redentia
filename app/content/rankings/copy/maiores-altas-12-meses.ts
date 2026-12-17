@@ -4,10 +4,10 @@ const copy: RankingCopy = {
   answerFirst: '',
   educationalSections: [
     {
-      h2: 'O que mostra esse ranking?',
+      h2: 'Como a alta é calculada?',
       paragraphs: [
-        'Lista as 50 ações e FIIs com maior valorização nos últimos 12 meses. É um ranking de performance simples mas poderoso, mostra quem ganhou momentum ao longo do ano. Ações no topo costumam refletir crescimento de lucro, melhora setorial, mudança regulatória favorável ou simplesmente entrada de fluxo institucional concentrada.',
-        'Diferente do ranking mensal, o de 12 meses suaviza ruído de curto prazo. Uma ação que subiu 200 por cento em 30 dias pode ter sido pump especulativo. Uma ação que subiu 200 por cento em 12 meses tem mais chance de refletir mudança estrutural na empresa ou no setor.',
+        'Se um ativo passou de R$ 20 para R$ 25 em 12 meses, a alta foi de 25%. A conta usa o preço inicial como base.',
+        'Quem comprou a R$ 24 teve uma alta de 4,2% até os mesmos R$ 25. A data de entrada muda o resultado.',
       ],
     },
     {

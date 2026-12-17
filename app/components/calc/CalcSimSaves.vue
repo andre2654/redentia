@@ -1,26 +1,5 @@
 <script setup lang="ts">
-// "Minhas simulações" — salvar/reabrir simulação de calculadora, em DUAS
-// peças com um estado só (useSimulations compartilha por calculadora):
-//
-//   variant="save"     → botão no PÉ do card de controles (embaixo dos
-//                        sliders — a direção do dono, 24/08: a ação mora
-//                        onde a pessoa mexe). Deslogado é a ponte de
-//                        conversão: estaciona a simulação, /login com
-//                        redirect de volta pro deep-link dela e salva
-//                        sozinho na volta.
-//   variant="history"  → botão discreto ao lado do TÍTULO da seção que abre
-//                        um modal com o histórico: clicar numa simulação
-//                        aplica nos sliders e fecha; × apaga. Só aparece
-//                        logado e com itens.
-//
-// O modal segue o padrão da casa (Teleport + useModalA11y + Esc/scrim/X) —
-// este é dismissível, ao contrário do onboarding.
-//
-// Robustez (11/11/2026): o botão responde na hora e não muda de largura. Os
-// três rótulos ("Salvar esta conta", "Salvando…", "Conta salva") moram na
-// mesma célula e trocam com fade; o botão tem a largura do maior (no HTML do
-// servidor só o primeiro existe). O marcador se preenche ao salvar. O modal
-// entra com o véu da base (--nu-veu) e o cartão subindo, e sai pelo inverso.
+// A estrela no canto da conta e o histórico junto às ações compartilham a mesma lista.
 import type { CadastroContexto } from '~/composables/useCadastroFolha'
 import type { SimulationVM } from '~/composables/useSimulations'
 
@@ -55,17 +34,19 @@ const route = useRoute()
 const sims = useSimulations(props.calculator)
 const folha = useCadastroFolha()
 
-const savedNow = ref(false)
-// os rótulos que trocam só existem depois de montar (o HTML do servidor tem o primeiro)
-const montado = ref(false)
-const estadoDoBotao = computed(() => (sims.busy.value ? 'salvando' : savedNow.value ? 'salva' : 'salvar'))
+// Compare a simulação atual, inclusive os tickers. Reabrir, editar ou excluir
+// pelo histórico também precisa atualizar a estrela.
+const salva = computed(() => {
+  if (!isAuthenticated.value || props.variant !== 'save') return false
+  const params = { ...props.params, ...props.textos }
+  const chaves = Object.keys(params)
+  return sims.items.value.some(item => Object.keys(item.params).length === chaves.length
+    && chaves.every(k => item.params[k] === params[k]))
+})
+const rotulo = computed(() => salva.value ? 'Simulação salva' : sims.busy.value ? 'Salvando…' : 'Salvar simulação')
 onMounted(async () => {
-  montado.value = true
   if (!isAuthenticated.value) return
-  if (props.variant === 'save') {
-    const savedPending = await sims.savePending()
-    if (savedPending) savedNow.value = true
-  }
+  if (props.variant === 'save') await sims.savePending()
   await sims.hydrate()
 })
 watch(isAuthenticated, (v) => {
@@ -90,27 +71,18 @@ function deepLink(): string {
  * (Google, celular) achá-la salva na volta. A folha só sobe no clique: a que
  * subia sozinha depois de mexer na conta saiu em 07/12/2026 (C1NaPagina).
  */
-/** visitante com a conta montada: no lugar do botão, o convite na página */
-const convidaNaPagina = computed(() => !isAuthenticated.value && !!props.folha && !!props.params && !!props.label)
 function simAtual() {
   if (!props.params || !props.label) return null
   return { label: props.label, params: { ...props.params, ...props.textos }, result: props.result }
 }
 async function guardarDepoisDaConta() {
-  const ok = await sims.savePending()
-  if (ok) savedNow.value = true
-  return ok
-}
-function estacionar() {
-  const sim = simAtual()
-  if (sim) sims.stashPending(sim)
+  return sims.savePending()
 }
 async function pedir() {
   const sim = simAtual()
-  if (!sim) return
+  if (!sim || sims.busy.value || salva.value) return
   if (isAuthenticated.value) {
-    const ok = await sims.save(sim)
-    if (ok) savedNow.value = true
+    await sims.save(sim)
     return
   }
   sims.stashPending(sim)
@@ -128,9 +100,6 @@ if (props.variant === 'save') {
   onBeforeUnmount(() => soltar?.())
 }
 defineExpose({ pedir })
-// mexeu na conta depois de salvar: o botão volta a oferecer o salvar
-watch(() => JSON.stringify([props.params ?? {}, props.textos ?? {}]), () => { savedNow.value = false })
-
 /* ——— modal do histórico ——— */
 const open = ref(false)
 const cardRef = ref<HTMLElement | null>(null)
@@ -177,45 +146,32 @@ function dateTxt(s: SimulationVM): string {
 </script>
 
 <template>
-  <!-- ——— "Salvar esta conta", à vista ao lado do resultado (o slot põe o Compartilhar ao lado) ——— -->
-  <div v-if="variant === 'save'" class="csv">
-    <!-- sem conta: o convite mora aqui, logo abaixo do resultado (C1NaPagina); nada sobe sozinho -->
-    <CadastroNaPagina
-      v-if="convidaNaPagina && props.folha"
-      class="csv__convite" botao="Guardar esta conta" :rotulo="`Guardar a conta: ${label}`"
-      :contexto="props.folha" :antes="estacionar" :acao="guardarDepoisDaConta" :voltar="deepLink()"
-      :lugar="`calc-${calculator}`" pronto="Pronto. A conta está guardada no Histórico desta calculadora."
-    />
-    <div class="csv__botoes">
-      <button v-if="!convidaNaPagina"
-        type="button" class="csv__btn" :class="[`csv__btn--${estadoDoBotao}`, { 'csv__btn--saved': savedNow }]"
-        :disabled="sims.busy.value" :aria-busy="sims.busy.value || undefined" @click="pedir()"
-      >
-        <svg class="csv__marca" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
-        <span class="csv__rotulos">
-          <span class="csv__rotulo" :class="{ 'csv__rotulo--on': estadoDoBotao === 'salvar' }" :aria-hidden="estadoDoBotao !== 'salvar' || undefined">Salvar esta conta</span>
-          <template v-if="montado">
-            <span class="csv__rotulo" :class="{ 'csv__rotulo--on': estadoDoBotao === 'salvando' }" :aria-hidden="estadoDoBotao !== 'salvando' || undefined">Salvando…</span>
-            <span class="csv__rotulo" :class="{ 'csv__rotulo--on': estadoDoBotao === 'salva' }" :aria-hidden="estadoDoBotao !== 'salva' || undefined">Conta salva</span>
-          </template>
-        </span>
-      </button>
-      <slot />
-    </div>
-    <p v-if="!isAuthenticated && !convidaNaPagina" class="csv__hint">Grátis. Fica salva para você reabrir quando quiser.</p>
-    <p v-if="sims.error.value" class="csv__error">{{ sims.error.value }}</p>
+  <div v-if="variant === 'save' && props.params && props.label" class="csv">
+    <button type="button" class="csv__btn" :class="{ 'csv__btn--saved': salva }"
+      :title="rotulo" :aria-label="rotulo" :aria-busy="sims.busy.value || undefined"
+      :aria-disabled="salva || sims.busy.value || undefined" @click="pedir()">
+      <svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+        <path d="m12 2.5 2.96 6 6.62.96-4.79 4.67 1.13 6.59L12 17.61l-5.92 3.11 1.13-6.59-4.79-4.67L9.04 8.5Z" />
+      </svg>
+    </button>
+    <span class="nu-sr" role="status">{{ rotulo }}</span>
   </div>
 
-  <!-- ——— botão "Histórico" ao lado do título + modal ——— -->
-  <template v-else>
+  <!-- Reabrir ou excluir uma simulação salva. -->
+  <template v-else-if="variant === 'history'">
     <button
       v-if="isAuthenticated && sims.items.value.length"
       type="button" class="csh-btn" @click="open = true"
     >
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
-      Histórico
+      Salvas
       <span class="csh-btn__count">{{ sims.items.value.length }}</span>
     </button>
+
+    <button v-if="isAuthenticated && sims.falhaLista.value" type="button" class="csh-btn" @click="sims.hydrate()">
+      Recarregar histórico
+    </button>
+    <p v-if="sims.error.value && !open" role="alert" class="csv__error">{{ sims.error.value }}</p>
 
     <Teleport to="body">
       <Transition name="cshm">
@@ -262,51 +218,21 @@ function dateTxt(s: SimulationVM): string {
 </template>
 
 <style scoped>
-/* ——— save (ao lado do resultado) ——— */
-.csv { display: flex; flex-direction: column; gap: 8px; }
-.csv__botoes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-/* o botão do cartão: 48px (o "m" do NuBotaoSeta), a largura do maior rótulo */
 .csv__btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 48px;
-  padding: 0 22px 0 20px; border: 0; border-radius: var(--nu-r-pill);
-  background: var(--nu-blue); color: var(--nu-white); white-space: nowrap;
-  font-size: 15.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto); cursor: pointer; font-family: inherit;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--nu-hn-fio-2); border-radius: 50%; cursor: pointer;
+  color: var(--nu-ink); background: var(--nu-white); fill: transparent;
+  transition: fill var(--nu-dur-media), color var(--nu-dur-media), background-color var(--nu-dur-media);
 }
-.csv__btn:hover { background: var(--nu-blue-hover); }
-.csv__btn:active { transform: scale(.98); }
-.csv__btn:disabled { cursor: default; }
-.csv__btn--salvando { background: color-mix(in srgb, var(--nu-blue) 82%, var(--nu-white)); }
-.csv__btn--saved, .csv__btn--saved:hover { background: var(--nu-blue-bg); color: var(--nu-blue-text); }
+.csv__btn:hover, .csv__btn--saved { background: var(--nu-blue-bg); color: var(--nu-blue-text); }
+.csv__btn--saved { fill: currentColor; cursor: default; }
+.csv__btn[aria-busy=true] { opacity: .55; cursor: progress; }
 .csv__btn:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
-/* o marcador se preenche quando a conta fica salva, com um assentar curto */
-.csv__marca { flex: none; }
-.csv__marca path { fill: transparent; transition: fill var(--nu-dur-media) var(--nu-ease-cor); }
-.csv__btn--saved .csv__marca { animation: csv-assenta var(--nu-dur-lenta) var(--nu-ease-saida) both; }
-.csv__btn--saved .csv__marca path { fill: currentColor; }
-@keyframes csv-assenta { from { transform: scale(.82); } }
-/* os rótulos na mesma célula: a largura é a do maior e a troca é um fade */
-.csv__rotulos { display: inline-grid; }
-/* quem sai some rápido; quem entra vem logo depois (sem as duas palavras uma sobre a outra) */
-.csv__rotulo {
-  grid-area: 1 / 1; text-align: center; opacity: 0; visibility: hidden; transform: translateY(-3px);
-  transition: opacity var(--nu-dur-rapida) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-cor), visibility 0s linear var(--nu-dur-rapida);
+.csv__error { order: 2; flex: 1 0 100%; margin: 0; color: #ffd7ce; font-size: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .csv__btn--saved svg { animation: csv-assenta .3s ease-out; }
+  @keyframes csv-assenta { 45% { transform: scale(1.17); } }
 }
-.csv__rotulo--on {
-  opacity: 1; visibility: visible; transform: none;
-  transition: opacity var(--nu-dur-media) var(--nu-ease-saida) var(--nu-dur-rapida), transform var(--nu-dur-media) var(--nu-ease-saida) var(--nu-dur-rapida), visibility 0s;
-}
-.csv__hint { margin: 0; padding-left: 4px; color: var(--nu-gray); font-size: 13.5px; font-weight: var(--nu-w-texto); }
-.csv__error { margin: 0; color: var(--nu-red-text); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); }
-/* no celular o salvar vive numa barra fina grudada no pé da tela: uma linha só */
-@media (max-width: 900px) {
-  .csv__botoes { flex-wrap: nowrap; }
-  .csv__btn { flex: 1 1 auto; }
-  .csv__hint { display: none; }
-}
-
-/* ——— botão histórico (ao lado do título da seção) ——— */
 .csh-btn {
   display: inline-flex; align-items: center; gap: 7px;
   min-height: 44px; padding: 0 16px; border: 1px solid var(--nu-line); border-radius: var(--nu-r-pill);

@@ -1,0 +1,685 @@
+{
+ "fonte": "aportou.com.br, HTML do servidor, 11/12/2026",
+ "head": {
+  "title": "Aportou: sua carteira testada em 2.000 cenários, com IA",
+  "description": "A IA da Aportou junta a carteira de qualquer banco, testa em 2.000 cenários e vigia todo dia. Mercado, calculadoras e guias grátis.",
+  "canonical": "https://aportou.com.br/",
+  "og_title": "Aportou: sua carteira testada em 2.000 cenários, com IA",
+  "og_description": "A IA da Aportou junta a carteira de qualquer banco, testa em 2.000 cenários e vigia todo dia. Mercado, calculadoras e guias grátis.",
+  "og_image": "https://aportou.com.br/og-aportou.png",
+  "og_type": "website",
+  "og_url": "https://aportou.com.br/",
+  "twitter_card": "summary_large_image"
+ },
+ "ld": [
+  "{\"@context\":\"https://schema.org\",\"@type\":\"Organization\",\"@id\":\"https://aportou.com.br/#organization\",\"name\":\"Aportou\",\"slogan\":\"Investir fica mais claro.\",\"parentOrganization\":{\"@type\":\"Organization\",\"name\":\"Redentia\",\"url\":\"https://www.redentia.com.br\"},\"legalName\":\"AVSJOBS LTDA\",\"taxID\":\"54.565.008/0001-24\",\"url\":\"https://aportou.com.br\",\"logo\":\"https://aportou.com.br/icone-aportou.svg\",\"description\":\"A Aportou explica ações, FIIs e a sua carteira em português claro, com uma IA do seu lado. Não é corretora. O mercado do dia, as calculadoras, os rankings e os guias são grátis e não pedem conta. A carteira conectada pelo Open Finance, os 2.000 cenários e a IA fazem parte da assinatura: R$ 19,99 por mês. Os 3 primeiros dias são grátis; o cartão é pedido no começo e a primeira cobrança vem no fim do teste.\",\"sameAs\":[\"https://www.instagram.com/aportou.app/\",\"https://apps.apple.com/app/id6823992050\"],\"founder\":{\"@type\":\"Person\",\"@id\":\"https://aportou.com.br/#andre-saraiva\",\"name\":\"André Saraiva\",\"sameAs\":[\"https://x.com/andrevisaraiva\",\"https://www.threads.com/@andrevsaraiva\"]},\"contactPoint\":{\"@type\":\"ContactPoint\",\"contactType\":\"customer support\",\"email\":\"relacionamento@redentia.com.br\",\"url\":\"https://aportou.com.br/institucional/contact\"}}",
+  "{\"@context\":\"https://schema.org\",\"@type\":\"WebSite\",\"@id\":\"https://aportou.com.br/#website\",\"name\":\"Aportou\",\"url\":\"https://aportou.com.br/\",\"inLanguage\":\"pt-BR\",\"publisher\":{\"@id\":\"https://aportou.com.br/#organization\"},\"potentialAction\":{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https://aportou.com.br/busca?q={search_term_string}\"},\"query-input\":\"required name=search_term_string\"}}",
+  "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Início\",\"item\":\"https://aportou.com.br/\"}]}",
+  "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Quanto custa a Aportou?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"O mercado do dia, as calculadoras, os rankings e os guias são grátis e não pedem conta. A carteira conectada pelo Open Finance, os 2.000 cenários e a IA fazem parte da assinatura: R$ 19,99 por mês. Os 3 primeiros dias são grátis; o cartão é pedido no começo e a primeira cobrança vem no fim do teste.\"}},{\"@type\":\"Question\",\"name\":\"Como funcionam os 2.000 cenários?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"A Aportou pega a sua carteira de verdade e sorteia 2.000 caminhos possíveis para os próximos cinco anos, a partir de trechos reais do histórico do mercado, com juros, dólar e petróleo andando juntos. O resultado vem em dinheiro de hoje: o caminho pessimista, o do meio e o otimista. É uma simulação, não uma promessa de rendimento.\"}},{\"@type\":\"Question\",\"name\":\"Preciso conectar meu banco?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Para a Aportou vigiar a carteira, sim. A conexão é pelo Open Finance, regulado pelo Banco Central, e funciona com mais de 110 bancos e corretoras. É só leitura: a Aportou vê os investimentos e o saldo, nunca move o seu dinheiro e nunca vê a sua senha do banco.\"}},{\"@type\":\"Question\",\"name\":\"Tem app para iPhone, Mac e Apple Watch?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"O do iPhone já está na App Store. O do Mac e o do Apple Watch estão a caminho. No site e no app, é a mesma conta e a mesma assinatura.\"}},{\"@type\":\"Question\",\"name\":\"A Aportou recomenda compra e venda?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"A Aportou organiza dados e mostra o consenso do mercado. As sugestões da IA são educacionais e não substituem a recomendação de um assessor credenciado.\"}},{\"@type\":\"Question\",\"name\":\"Meus dados ficam seguros?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sim. A Aportou só lê, pelo Open Finance regulado pelo Banco Central: não movimenta dinheiro e não vê a senha do seu banco. Os dados trafegam criptografados e nunca são vendidos. Você revoga a conexão e exclui a conta e todos os dados quando quiser.\"}}]}"
+ ],
+ "titulos": [
+  "H2 Quanto pagar por uma ação?",
+  "H2 Quem paga esta semana",
+  "H2 Quem mais paga proventos",
+  "H2 A sua carteira é boa? A gente testa em 2.000 cenários.",
+  "H1 Simulamos a sua carteira em 2.000 cenários para ver se ela é boa.",
+  "H3 Carteira inteira",
+  "H3 Open Finance",
+  "H3 IA que responde",
+  "H2 Ferramentas para estudar antes de investir",
+  "H3 Preço teto das ações mais buscadas",
+  "H2 Perguntas sobre a Aportou",
+  "H3 Quanto custa a Aportou?",
+  "H3 Como funcionam os 2.000 cenários?",
+  "H3 Preciso conectar meu banco?",
+  "H3 Tem app para iPhone, Mac e Apple Watch?",
+  "H3 A Aportou recomenda compra e venda?",
+  "H3 Meus dados ficam seguros?",
+  "H2 Você não precisa acompanhar tudo.",
+  "H3 Junta os seus bancos.",
+  "H3 Testa 2.000 futuros.",
+  "H3 Chama só quando importa.",
+  "H2 O que a Aportou não é.",
+  "H3 Seus dados",
+  "H2 Bolsa estável.",
+  "H3 O mercado",
+  "H2 Os rankings.",
+  "H3 Maiores dividend yields",
+  "H3 Aportou Score",
+  "H3 Maiores empresas da bolsa",
+  "H2 De graça, sem conta."
+ ],
+ "azul": {
+  "chamada": "Hoje a bolsa subiu",
+  "pontos": "Ibovespa em 166.006 pontos.",
+  "apoio": "Quanto pagar por uma ação?",
+  "calc": {
+   "href": "/calculadora/preco-teto",
+   "txt": "Calcular o preço teto"
+  },
+  "sugestoes": [
+   "Qual o preço teto da Vale?",
+   "Quais ações pagam mais proventos?",
+   "Quanto rende R$ 1.000 por mês?"
+  ],
+  "zap": "https://wa.me/5511940804337?text=oi",
+  "conviteTitulo": "Veja sua carteira",
+  "conviteTexto": "Junte os seus bancos. A Aportou avisa quando algo pede atenção.",
+  "criar": {
+   "href": "/assinar?quiz=1&de=topo",
+   "txt": "Criar conta grátis"
+  },
+  "fantasmas": [
+   {
+    "href": "/login",
+    "txt": "Entrar"
+   },
+   {
+    "href": "https://wa.me/5511940804337?text=oi",
+    "txt": "WhatsApp"
+   }
+  ],
+  "mcp": {
+   "href": "/mcp",
+   "txt": "No seu ChatGPT ou ClaudeConecte a Aportou à sua IA"
+  },
+  "mcpTitulo": "No seu ChatGPT ou Claude",
+  "mcpTxt": "Conecte a Aportou à sua IA",
+  "entrar": {
+   "href": "/login",
+   "txt": "Entrar"
+  }
+ },
+ "calc": {
+  "rotulo": "Calculadoras",
+  "ver": {
+   "href": "/calculadoras",
+   "txt": "Ver as 9"
+  },
+  "h2": "Quanto pagar por uma ação?",
+  "ativo": {
+   "href": "/calculadora/preco-teto/PETR4",
+   "cod": "PETR4",
+   "nome": "Petrobras",
+   "preco": "R$ 39,84"
+  },
+  "tetoRotulo": "Preço teto",
+  "teto": "R$ 79,27",
+  "selo": "Hoje está 49,7% abaixo",
+  "abrir": {
+   "href": "/calculadora/preco-teto",
+   "txt": "Abrir a calculadora"
+  }
+ },
+ "prov": {
+  "rotulo": "Proventos",
+  "ver": {
+   "href": "/dividendos/agenda",
+   "txt": "Ver a agenda"
+  },
+  "h2": "Quem paga esta semana",
+  "conta": "19pagamentos, de 11 a 11/12",
+  "contaN": "19",
+  "contaTxt": "pagamentos, de 11 a 11/12",
+  "linhas": [
+   {
+    "href": "/dividendos/EQTL3",
+    "data": "11/12",
+    "cod": "EQTL3",
+    "nome": "Equatorial",
+    "valor": "R$ 0,1333"
+   },
+   {
+    "href": "/dividendos/ALMI11",
+    "data": "11/12",
+    "cod": "ALMI11",
+    "nome": "Torre Alci",
+    "valor": "R$ 8,3312"
+   },
+   {
+    "href": "/dividendos/HABT11",
+    "data": "11/12",
+    "cod": "HABT11",
+    "nome": "Habit Iici",
+    "valor": "R$ 0,95"
+   }
+  ]
+ },
+ "rank": {
+  "rotulo": "Rankings",
+  "ver": {
+   "href": "/rankings",
+   "txt": "Ver os 22"
+  },
+  "h2": {
+   "href": "/ranking/maiores-dividend-yield",
+   "txt": "Quem mais paga proventos"
+  },
+  "sub": "em 12 meses",
+  "linhas": [
+   {
+    "href": "/asset/RIAA3",
+    "pos": "1º",
+    "cod": "RIAA3",
+    "nome": "Riachuelo",
+    "valor": "49,4%"
+   },
+   {
+    "href": "/asset/LOGG3",
+    "pos": "2º",
+    "cod": "LOGG3",
+    "nome": "LOG Commercial Properties",
+    "valor": "40,3%"
+   },
+   {
+    "href": "/asset/GRND3",
+    "pos": "3º",
+    "cod": "GRND3",
+    "nome": "Grendene",
+    "valor": "37,9%"
+   }
+  ]
+ },
+ "c2k": {
+  "rotulo": "Os 2.000 cenários",
+  "h2": "A sua carteira é boa? A gente testa em 2.000 cenários.",
+  "dek": "A Aportou junta os seus bancos e simula a carteira nos próximos cinco anos, em 2.000 futuros possíveis. Você vê o caminho pessimista, o do meio e o otimista, em reais de hoje, e para de investir no escuro.",
+  "pontos": [
+   "2.000 futuros para os próximos 5 anos",
+   "O pessimista, o do meio e o otimista, em reais",
+   "Só leitura, pelo Open Finance"
+  ],
+  "bt": {
+   "href": "/assinar?quiz=1&de=inicio-cenarios",
+   "txt": "Testar a minha carteira"
+  },
+  "telaRotulo": "Daqui a 5 anos",
+  "telaPe": "2.000 cenários possíveis · ilustração do método"
+ },
+ "sobre": {
+  "rotulo": "O que é a Aportou",
+  "h1": "Simulamos a sua carteira em 2.000 cenários para ver se ela é boa.",
+  "apoio": "Aportou: a sua carteira de todos os bancos, vigiada todo dia",
+  "dek": "A Aportou junta as suas contas pelo Open Finance, acompanha a carteira e avisa quando algo pede atenção. O mercado do dia, as calculadoras, os rankings e a agenda de proventos são grátis e não pedem conta.",
+  "naoE": "Não é corretora nem consultoria. Não diz compre nem venda: mostra o dado e explica.",
+  "pontos": [
+   {
+    "h3": "Carteira inteira",
+    "p": "Cada papel de cada banco, numa tela só, sem planilha."
+   },
+   {
+    "h3": "Open Finance",
+    "p": "Só leitura, regulado pelo Banco Central. A Aportou nunca move o seu dinheiro."
+   },
+   {
+    "h3": "IA que responde",
+    "p": "Sobre o mercado e os seus números, aqui ou no WhatsApp."
+   }
+  ]
+ },
+ "ferr": {
+  "rotulo": "Grátis, sem conta",
+  "h2": "Ferramentas para estudar antes de investir",
+  "grupos": [
+   {
+    "titulo": {
+     "href": "/calculadora/preco-teto",
+     "txt": "Preço teto"
+    },
+    "links": [
+     {
+      "href": "/calculadora/preco-teto",
+      "txt": "Calculadora de preço teto"
+     },
+     {
+      "href": "/calculadora/preco-teto/bazin",
+      "txt": "Método de Bazin"
+     },
+     {
+      "href": "/calculadora/preco-teto/graham",
+      "txt": "Método de Graham"
+     },
+     {
+      "href": "/calculadora/preco-teto/fii",
+      "txt": "Preço teto de FIIs"
+     }
+    ]
+   },
+   {
+    "titulo": {
+     "href": "/calculadoras",
+     "txt": "Calculadoras"
+    },
+    "links": [
+     {
+      "href": "/calculadora/juros-compostos",
+      "txt": "Juros compostos"
+     },
+     {
+      "href": "/calculadora/acoes",
+      "txt": "Simulador de ações e dividendos"
+     },
+     {
+      "href": "/calculadora/dividend-yield",
+      "txt": "Dividend yield"
+     },
+     {
+      "href": "/calculadora/imposto-renda",
+      "txt": "Imposto de renda"
+     }
+    ]
+   },
+   {
+    "titulo": {
+     "href": "/dividendos/agenda",
+     "txt": "Dividendos"
+    },
+    "links": [
+     {
+      "href": "/dividendos/agenda/dezembro-2026",
+      "txt": "Agenda de dezembro"
+     },
+     {
+      "href": "/acoes-que-pagam-dividendos",
+      "txt": "Ações que pagam dividendos"
+     },
+     {
+      "href": "/fiis",
+      "txt": "Fundos imobiliários"
+     },
+     {
+      "href": "/guias/data-com-e-data-ex",
+      "txt": "Data com e data ex"
+     }
+    ]
+   },
+   {
+    "titulo": {
+     "href": "/rankings",
+     "txt": "Rankings"
+    },
+    "links": [
+     {
+      "href": "/ranking/maiores-dividend-yield",
+      "txt": "Maiores dividend yields"
+     },
+     {
+      "href": "/ranking/mais-baratas-graham",
+      "txt": "Lista de Graham"
+     },
+     {
+      "href": "/rankings/small-caps",
+      "txt": "Small caps"
+     },
+     {
+      "href": "/rankings/fiis",
+      "txt": "Rankings de FIIs"
+     }
+    ]
+   },
+   {
+    "titulo": {
+     "href": "/guias",
+     "txt": "Guias"
+    },
+    "links": [
+     {
+      "href": "/guias/como-analisar-uma-acao",
+      "txt": "Como analisar uma ação"
+     },
+     {
+      "href": "/guias/como-investir-em-etf",
+      "txt": "Como investir em ETF"
+     },
+     {
+      "href": "/guias/imposto-sobre-dividendos",
+      "txt": "Imposto sobre dividendos"
+     },
+     {
+      "href": "/guias",
+      "txt": "Todos os guias"
+     }
+    ]
+   }
+  ],
+  "h3": "Preço teto das ações mais buscadas",
+  "chips": [
+   {
+    "href": "/calculadora/preco-teto/PETR4",
+    "cod": "PETR4",
+    "nome": "Petrobras"
+   },
+   {
+    "href": "/calculadora/preco-teto/VALE3",
+    "cod": "VALE3",
+    "nome": "Vale"
+   },
+   {
+    "href": "/calculadora/preco-teto/ITUB4",
+    "cod": "ITUB4",
+    "nome": "Itaú"
+   },
+   {
+    "href": "/calculadora/preco-teto/BBDC4",
+    "cod": "BBDC4",
+    "nome": "Bradesco"
+   },
+   {
+    "href": "/calculadora/preco-teto/WEGE3",
+    "cod": "WEGE3",
+    "nome": "WEG"
+   },
+   {
+    "href": "/calculadora/preco-teto/TAEE11",
+    "cod": "TAEE11",
+    "nome": "Taesa"
+   }
+  ]
+ },
+ "faq": {
+  "rotulo": "Perguntas",
+  "h2": "Perguntas sobre a Aportou",
+  "dek": "Preço, segurança dos dados e o que a Aportou faz e não faz.",
+  "itens": [
+   {
+    "h3": "Quanto custa a Aportou?",
+    "p": "O mercado do dia, as calculadoras, os rankings e os guias são grátis e não pedem conta. A carteira conectada pelo Open Finance, os 2.000 cenários e a IA fazem parte da assinatura: R$ 19,99 por mês. Os 3 primeiros dias são grátis; o cartão é pedido no começo e a primeira cobrança vem no fim do teste."
+   },
+   {
+    "h3": "Como funcionam os 2.000 cenários?",
+    "p": "A Aportou pega a sua carteira de verdade e sorteia 2.000 caminhos possíveis para os próximos cinco anos, a partir de trechos reais do histórico do mercado, com juros, dólar e petróleo andando juntos. O resultado vem em dinheiro de hoje: o caminho pessimista, o do meio e o otimista. É uma simulação, não uma promessa de rendimento."
+   },
+   {
+    "h3": "Preciso conectar meu banco?",
+    "p": "Para a Aportou vigiar a carteira, sim. A conexão é pelo Open Finance, regulado pelo Banco Central, e funciona com mais de 110 bancos e corretoras. É só leitura: a Aportou vê os investimentos e o saldo, nunca move o seu dinheiro e nunca vê a sua senha do banco."
+   },
+   {
+    "h3": "Tem app para iPhone, Mac e Apple Watch?",
+    "p": "O do iPhone já está na App Store. O do Mac e o do Apple Watch estão a caminho. No site e no app, é a mesma conta e a mesma assinatura."
+   },
+   {
+    "h3": "A Aportou recomenda compra e venda?",
+    "p": "A Aportou organiza dados e mostra o consenso do mercado. As sugestões da IA são educacionais e não substituem a recomendação de um assessor credenciado."
+   },
+   {
+    "h3": "Meus dados ficam seguros?",
+    "p": "Sim. A Aportou só lê, pelo Open Finance regulado pelo Banco Central: não movimenta dinheiro e não vê a senha do seu banco. Os dados trafegam criptografados e nunca são vendidos. Você revoga a conexão e exclui a conta e todos os dados quando quiser."
+   }
+  ]
+ },
+ "mais": {
+  "resumo": "Mais sobre a Aportou e o mercado de hoje",
+  "dek": "Você conecta o banco uma vez. A IA testa a carteira nos próximos cinco anos, vigia todo dia e só chama quando algo pede você."
+ },
+ "como": {
+  "rotulo": "Como funciona",
+  "h2": "Você não precisa acompanhar tudo.",
+  "dek": "A Aportou acompanha por você. Ela faz três coisas, e faz todo dia.",
+  "cartoes": [
+   {
+    "h3": "Junta os seus bancos.",
+    "p": "Você conecta uma vez pelo Open Finance e a carteira inteira chega sozinha. Só leitura: a Aportou nunca move o seu dinheiro nem vê a sua senha.",
+    "bancos": [
+     "Nubank",
+     "Itaú",
+     "Inter",
+     "Bradesco",
+     "Santander",
+     "bancos e corretoras"
+    ],
+    "telaRotulo": null,
+    "telaPe": null,
+    "estados": []
+   },
+   {
+    "h3": "Testa 2.000 futuros.",
+    "p": "A IA simula a sua carteira nos próximos cinco anos, em dinheiro de hoje, e mostra o caminho pessimista, o do meio e o otimista. Aí você sabe se ela é boa.",
+    "bancos": [],
+    "telaRotulo": "Daqui a 5 anos",
+    "telaPe": "2.000 cenários possíveis",
+    "estados": []
+   },
+   {
+    "h3": "Chama só quando importa.",
+    "p": "Abra e saiba numa frase se está tudo normal. Quando um ativo passa do alerta que você escolheu, ela avisa na hora. No resto do tempo, silêncio.",
+    "bancos": [],
+    "telaRotulo": null,
+    "telaPe": null,
+    "estados": [
+     {
+      "selo": "Bolsa aberta",
+      "frase": "Tudo normal.",
+      "sub": "Estamos analisando tudo para você."
+     },
+     {
+      "selo": "Algo pede você",
+      "frase": "Um ativo passou do seu alerta.",
+      "sub": null
+     }
+    ]
+   }
+  ]
+ },
+ "naoE": {
+  "rotulo": "Sem letra miúda",
+  "h2": "O que a Aportou não é.",
+  "itens": [
+   {
+    "forte": "Não é corretora.",
+    "txt": "Seu dinheiro continua onde está. A Aportou só lê a sua carteira."
+   },
+   {
+    "forte": "Não é guru.",
+    "txt": "Não vende curso nem sala de sinais, e não promete ganho."
+   },
+   {
+    "forte": "Não diz “compre” nem “venda”.",
+    "txt": "Mostra o dado, explica o que ele significa, e a decisão é sua."
+   }
+  ],
+  "h3": "Seus dados",
+  "checks": [
+   "Conexão por <strong>Open Finance</strong>, o sistema regulado pelo Banco Central.",
+   "Acesso <strong>somente leitura</strong>: a Aportou não move o seu dinheiro nem vê a senha do banco.",
+   "Seus dados <strong>não são vendidos</strong>.",
+   "Você <strong>desconecta o banco</strong> quando quiser."
+  ]
+ },
+ "bolsa": {
+  "aoVivo": "Ao vivo · 13h41",
+  "h2": "Bolsa estável.",
+  "sub": "O Ibovespa, o índice das maiores empresas da bolsa, sobe 0,27% até agora. Das 76 empresas dele, 57 sobem e 18 caem.",
+  "deixa": "Parece confuso? A Aportou deixa mais simples.",
+  "deixaForte": "Parece confuso?",
+  "bt": "Deixar simples",
+  "h3": "O mercado",
+  "indices": [
+   {
+    "nome": "Ibovespa",
+    "var": "+0,02%"
+   },
+   {
+    "nome": "IFIX",
+    "var": "−0,27%"
+   },
+   {
+    "nome": "Dólar",
+    "var": "−0,01%"
+   },
+   {
+    "nome": "Bitcoin",
+    "var": "+0,18%"
+   }
+  ],
+  "nota": "desde as 10h"
+ },
+ "rankings": {
+  "rotulo": "A B3 em fila",
+  "h2": "Os rankings.",
+  "dek": "Quem mais sobe e cai no pregão, em tempo real, e os rankings da bolsa inteira.",
+  "aoVivo": "Ao vivo",
+  "atualizado": "atualizado às 13h41 · B3 com 15 min de atraso",
+  "mais": {
+   "href": "/rankings",
+   "txt": "Ver todos os rankings"
+  },
+  "cartoes": [
+   {
+    "h3": "Maiores dividend yields",
+    "sub": "Quanto pagaram em proventos, em 12 meses",
+    "linhas": [
+     {
+      "pos": "1",
+      "href": "/asset/RIAA3",
+      "nome": "Riachuelo",
+      "cod": "RIAA3",
+      "valor": "49,4%"
+     },
+     {
+      "pos": "2",
+      "href": "/asset/LOGG3",
+      "nome": "LOG Commercial Properties",
+      "cod": "LOGG3",
+      "valor": "40,3%"
+     },
+     {
+      "pos": "3",
+      "href": "/asset/GRND3",
+      "nome": "Grendene",
+      "cod": "GRND3",
+      "valor": "37,9%"
+     }
+    ],
+    "ver": {
+     "href": "/ranking/maiores-dividend-yield",
+     "txt": "Ver todos"
+    }
+   },
+   {
+    "h3": "Aportou Score",
+    "sub": "A nota de 0 a 100 da Aportou para cada empresa",
+    "linhas": [
+     {
+      "pos": "1",
+      "href": "/asset/PETR4",
+      "nome": "Petrobras",
+      "cod": "PETR4",
+      "valor": "50/100"
+     },
+     {
+      "pos": "2",
+      "href": "/asset/RIAA3",
+      "nome": "Riachuelo",
+      "cod": "RIAA3",
+      "valor": "35/100"
+     },
+     {
+      "pos": "3",
+      "href": "/asset/ABEV3",
+      "nome": "Ambev",
+      "cod": "ABEV3",
+      "valor": "32/100"
+     }
+    ],
+    "ver": {
+     "href": "/ranking/redentia-score",
+     "txt": "Ver todos"
+    }
+   },
+   {
+    "h3": "Maiores empresas da bolsa",
+    "sub": "Pelo valor de mercado, só ações",
+    "linhas": [
+     {
+      "pos": "1",
+      "href": "/asset/PETR3",
+      "nome": "Petrobras",
+      "cod": "PETR3",
+      "valor": "R$ 565,2 bi"
+     },
+     {
+      "pos": "2",
+      "href": "/asset/ITUB4",
+      "nome": "Itaú Unibanco",
+      "cod": "ITUB4",
+      "valor": "R$ 452,1 bi"
+     },
+     {
+      "pos": "3",
+      "href": "/asset/ABEV3",
+      "nome": "Ambev",
+      "cod": "ABEV3",
+      "valor": "R$ 246,3 bi"
+     }
+    ],
+    "ver": {
+     "href": "/ranking/maiores-valor-mercado?type=acoes",
+     "txt": "Ver todos"
+    }
+   }
+  ],
+  "total": "22 rankings da bolsa, de dividendos a preço justo, atualizados todo dia."
+ },
+ "ferramentas": {
+  "rotulo": "Ferramentas abertas",
+  "h2": "De graça, sem conta.",
+  "dek": "As ferramentas abertas da Aportou, para estudar antes de investir.",
+  "cartoes": [
+   {
+    "href": "/calculadora/preco-teto",
+    "titulo": "Preço teto",
+    "texto": "Quanto pagar por uma ação, por cinco métodos."
+   },
+   {
+    "href": "/calculadoras",
+    "titulo": "Calculadoras",
+    "texto": "Juros compostos, dividendos, aposentadoria e IR."
+   },
+   {
+    "href": "/rankings",
+    "titulo": "Rankings",
+    "texto": "A B3 em fila: dividendos, preço, lucro e momento."
+   },
+   {
+    "href": "/tesouro",
+    "titulo": "Tesouro Direto",
+    "texto": "Todos os títulos, com a taxa de hoje."
+   },
+   {
+    "href": "/teses",
+    "titulo": "Teses",
+    "texto": "As ideias de investimento que a IA revisa todo dia."
+   },
+   {
+    "href": "/noticias",
+    "titulo": "Notícias",
+    "texto": "O que mexe com o mercado, com a leitura da IA."
+   },
+   {
+    "href": "/guias",
+    "titulo": "Guias",
+    "texto": "Do primeiro investimento ao imposto de renda."
+   },
+   {
+    "href": "/glossario",
+    "titulo": "Glossário",
+    "texto": "O mercado sem jargão."
+   }
+  ],
+  "extras": [
+   {
+    "href": "/calculadora/juros-compostos",
+    "txt": "Juros compostos"
+   },
+   {
+    "href": "/calculadora/acoes",
+    "txt": "Simulador de ações"
+   },
+   {
+    "href": "/ranking/mais-baratas-graham",
+    "txt": "Lista de Graham"
+   }
+  ]
+ },
+ "pe": "Preços do pregão de sexta, 11/12/2026. A Aportou não é corretora e não recomenda compra ou venda."
+}

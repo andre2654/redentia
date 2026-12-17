@@ -10,6 +10,7 @@
  * em `meta.attachments`: é com esse nome que a conversa reaberta redesenha os
  * chips. Por isso o `name` é o rótulo do chip.
  */
+import { B3_TICKER_RE } from './tickerClass.ts'
 import type { ContextoDoChat } from '../composables/useChatPainel'
 
 /** O chat-service aceita até 5 anexos por turno (AttachmentSchema.max(5)). */
@@ -19,8 +20,21 @@ export const MAX_TEXTO_CONTEXTO = 1200
 
 const TICKER_RE = /^[A-Z0-9]{3,8}$/
 
+// Para o chat interessa apenas o código, nunca os parâmetros da simulação.
+export function rotaDeConversa(path: string, ticker: unknown): string {
+  if (path !== '/calculadora/preco-teto') return path
+  const codigo = String((Array.isArray(ticker) ? ticker[0] : ticker) || 'ITUB4').trim().toUpperCase()
+  return B3_TICKER_RE.test(codigo) ? path + '/' + codigo : path
+}
+
+function ativoDoTeto(path: string) {
+  const codigo = /^\/calculadora\/preco-teto\/([^/?#]+)$/i.exec(path)?.[1]?.toUpperCase()
+  return codigo && B3_TICKER_RE.test(codigo) ? codigo : null
+}
+
 /** O ticker de uma rota /asset/X ou /dividendos/X (maiúsculo), ou null. */
 export function tickerDaRota(path: string): string | null {
+  if (path.startsWith('/calculadora/preco-teto/')) return ativoDoTeto(path)
   const m = path.match(/^\/(?:asset|dividendos|quanto-rende)\/([^/?#]+)/i)
   if (!m) return null
   const t = decodeURIComponent(m[1]!).toUpperCase()
@@ -61,6 +75,12 @@ function rotaQuantoRendeValor(path: string): boolean {
  * verdade, nunca "compre/venda": o "vale a pena" vira o que pesar antes.
  */
 export function sugestoesDaRota(path: string): string[] {
+  const papel = ativoDoTeto(path)
+  if (papel) return [
+    'Como interpretar o preço teto de ' + papel + '?',
+    'Por que Graham e Bazin podem dar valores diferentes?',
+    'Como os dividendos de ' + papel + ' afetam o cálculo?',
+  ]
   if (rotaQuantoRendeValor(path)) return [...SUGESTOES_RENDA_FIXA]
   const t = tickerDaRota(path)
   if (t && path.toLowerCase().startsWith('/dividendos/')) {
@@ -69,6 +89,7 @@ export function sugestoesDaRota(path: string): string[] {
   if (t) {
     return [`Por que a ${t} mexeu hoje?`, `Quanto a ${t} paga de proventos?`, `O que pesar antes de investir na ${t}?`]
   }
+  if (path === '/simulacao') return ['Como interpretar os cenários?', 'Como a Selic afeta uma carteira?', 'O que é uma projeção em valores de hoje?']
   if (path === '/carteira' || path.startsWith('/carteira/')) {
     return ['Como foi a minha carteira hoje?', 'O que mais pesa na minha carteira?', 'Quanto recebo de proventos por mês?']
   }

@@ -25,6 +25,8 @@ import type { CarteiraPayload, CarteiraAgoraVM } from '~/types/carteira'
 
 import CarteiraVisao from '~/components/carteira/visao/CarteiraVisao.vue'
 
+usarOlhoDaCarteira()
+
 const props = defineProps<{ payload: CarteiraPayload }>()
 const emit = defineEmits<{ (e: 'connected'): void }>()
 
@@ -89,6 +91,7 @@ onMounted(() => {
   <CarteiraVisao v-if="conectada && visaoNova" :payload="payload" :visao="mockDoDev ? null : visao" @connected="conectou" />
   <div v-else-if="conectada">
     <CarteiraAgora id="hoje" :agora="agora" :chart="payload.chart" :stats="payload.hero.stats" :achados="achados" @connected="conectou" />
+    <CarteiraPerguntaInicial :atualizacao="agora.atualizado" />
     <CarteiraFuturo id="futuro" />
     <CarteiraPosicoes
       v-if="payload.groups.length && payload.hero.patrimonio"

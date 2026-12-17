@@ -1,23 +1,12 @@
 <script setup lang="ts">
-// "Quem mexeu hoje" (24/11/2026, o canvas do meio-termo): os três ativos que
-// mais subiram e os três que mais caíram no dia, em barras que saem de um eixo
-// no meio, e a frase que diz de onde veio o dia em reais. Embaixo, o par de
-// ações que anda junto (a correlação da lente Riscos), quando há.
-import type { CarteiraVisao } from '~/types/carteiraVisao'
 import type { LinhaDoResultado, ResultadoDaCarteira } from '~/utils/resultadoDaCarteira'
 import { reaisComSinal } from '~/utils/resultadoDaCarteira'
 import { pctComSinal } from '~/utils/diaDaCarteira'
-import { pctTxt } from '~/utils/carteiraVisao'
 import DocSecao from '~/components/carteira/doc/DocSecao.vue'
 import DocPainel from '~/components/carteira/doc/DocPainel.vue'
-import DocAtencao from '~/components/carteira/doc/DocAtencao.vue'
 
-const props = defineProps<{ resultado: ResultadoDaCarteira; visao: CarteiraVisao }>()
-defineEmits<{ (e: 'riscos'): void }>()
+const props = defineProps<{ resultado: ResultadoDaCarteira }>()
 const { mask } = useHiddenValues()
-const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
-const reais = (v: number) => mask(`R$ ${nf0.format(Math.abs(v))}`)
-
 const linhas = computed(() => [...props.resultado.sobem, ...props.resultado.caem])
 const maior = computed(() => Math.max(...linhas.value.map((l) => Math.abs(l.diaPct ?? 0)), 0.01))
 const larg = (l: LinhaDoResultado) => `${Math.max(4, (Math.abs(l.diaPct ?? 0) / maior.value) * 100)}%`
@@ -25,37 +14,13 @@ const nomeDe = (l: LinhaDoResultado) => (l.ticker.length > 8 ? l.nome : l.ticker
 const hrefDe = (l: LinhaDoResultado) => (l.classe === 'TREASURY' || l.classe === 'FIXED_INCOME' ? null : `/asset/${l.ticker}`)
 const Link = resolveComponent('NuxtLink')
 
-const lista = (ls: LinhaDoResultado[]) => (ls.length === 1 ? nomeDe(ls[0]!) : `${nomeDe(ls[0]!)} e ${nomeDe(ls[1]!)}`)
-const frase = computed(() => {
-  const r = props.resultado
-  const dia = r.linhas.reduce((s, l) => s + (l.diaValor ?? 0), 0)
-  const cai = r.caem.slice(0, 2), sobe = r.sobem.slice(0, 2)
-  const soma = (ls: LinhaDoResultado[]) => ls.reduce((s, l) => s + (l.diaValor ?? 0), 0)
-  const partes: string[] = []
-  if (cai.length) partes.push(`${lista(cai)} ${cai.length === 1 ? 'tirou' : 'tiraram'} ${reais(soma(cai))}`)
-  if (sobe.length) partes.push(`${lista(sobe)} ${cai.length ? (sobe.length === 1 ? 'devolveu' : 'devolveram') : (sobe.length === 1 ? 'trouxe' : 'trouxeram')} ${reais(soma(sobe))}`)
-  return `No seu caso, o dia soma ${mask(reaisComSinal(dia))}. ${partes.join(', e ')}.`
-})
-
-/** o par que anda junto, com quanto os dois pesam na carteira */
-const par = computed(() => {
-  // o primeiro da lista: o backend já manda os pares na ordem que importa (o mais colado costuma ser dois títulos do Tesouro, que não é notícia)
-  const j = props.visao.juntos[0]
-  if (!j) return null
-  const valor = props.visao.posicoes.filter((p) => [j.a, j.b].includes(p.ticker) || [j.a, j.b].includes(p.nome)).reduce((s, p) => s + p.valor, 0)
-  const peso = props.visao.patrimonio > 0 ? (valor / props.visao.patrimonio) * 100 : 0
-  return {
-    titulo: `${j.a} e ${j.b} andam juntas`,
-    // o peso só entra quando as duas estão na carteira com algum tamanho
-    texto: `Correlação de ${j.correlacao.toFixed(2).replace('.', ',')}: quando uma cai, a outra costuma cair.${peso >= 1 ? ` Juntas, são ${pctTxt(peso)} da carteira.` : ''}`,
-  }
-})
+const saldo = computed(() => props.resultado.linhas.reduce((s,l) => s + (l.diaValor ?? 0), 0))
 </script>
 
 <template>
   <DocSecao titulo="Quem mexeu hoje" id-titulo="vmx-t">
-    <template #frase>{{ frase }}</template>
-    <DocPainel :rotulo="linhas.length > 3 ? 'Os que mais subiram e os que mais caíram' : 'Os que mais mexeram'">
+
+    <DocPainel rotulo="Investimento">
       <template #colunas><span class="vmx__c vmx__c--pct">Hoje</span><span class="vmx__c vmx__c--rs">Em reais</span></template>
       <ul class="vmx__lista">
         <li v-for="l in linhas" :key="l.ticker" class="vmx__linha">
@@ -72,11 +37,13 @@ const par = computed(() => {
         </li>
       </ul>
     </DocPainel>
-    <DocAtencao v-if="par" :titulo="par.titulo" :texto="par.texto" @abrir="$emit('riscos')" />
+    <p class="vmx__par">Resultado do dia <b>{{ mask(reaisComSinal(saldo)) }}</b></p>
   </DocSecao>
 </template>
 
 <style scoped>
+.vmx__par { display: flex; align-items: center; justify-content: space-between; font-size: 16px; line-height: 1.45; margin: 0; color: var(--nu-hn-cinza); }
+.vmx__par b { font: 300 clamp(26px,5cqi,34px)/1 var(--nu-hn-serifa); letter-spacing: -.035em; color: var(--nu-hn-tinta); }
 .vmx__c { text-align: right; }
 .vmx__c--pct { width: 84px; }
 .vmx__c--rs { width: 96px; }
@@ -97,12 +64,22 @@ a.vmx__nome:hover .vmx__n { text-decoration: underline; text-underline-offset: 3
 .vmx__pct--sobe { color: var(--nu-green-text); }
 .vmx__pct--cai { color: var(--nu-red-text); }
 .vmx__rs { color: var(--nu-gray); font-size: 14px; text-align: right; }
-/* a seção estreita (celular, ou o painel do chat aberto): o eixo sai, ficam o nome e os dois números */
+/* O eixo passa para baixo dos valores nas menores larguras. */
 @container secao (max-width: 620px) {
-  .vmx__linha { grid-template-columns: minmax(0, 1fr) 76px 84px; }
-  .vmx__eixo { display: none; }
+  .vmx__linha { grid-template-columns: minmax(0, 1fr) minmax(54px,24%) 76px 84px; min-height: 54px; }
+  .vmx__lado { height: 16px; }
   .vmx__c--pct { width: 76px; }
   .vmx__c--rs { width: 84px; }
   .vmx__tk { display: none; }
+  .vmx__n { white-space: normal; font-size: 15px; }
+}
+@container secao (max-width: 360px) {
+  .vmx__c--pct { width: 58px; }
+  .vmx__c--rs { width: 68px; }
+  .vmx__linha { grid-template-columns: minmax(0,1fr) 58px 68px; padding-block: 7px; }
+  .vmx__eixo { grid-area: 2 / 1 / 3 / 4; }
+  .vmx__lado { height: 12px; }
+  .vmx__b { height: 4px; }
+  .vmx__pct, .vmx__rs { font-size: 13px; }
 }
 </style>

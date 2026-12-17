@@ -21,7 +21,7 @@ export interface CamadaGlobo {
   cor: string
   /** ISO numérico dos países que acendem */
   paises: string[]
-  /** a região é o mundo todo: acende o halo, não os pontos */
+  /** a região é o mundo todo: acende a borda, não os pontos */
   todos: boolean
   /** país (true) pinta por cima de região (false) */
   forte: boolean
@@ -46,16 +46,11 @@ export interface VistaGlobo {
  * '#rrggbb' ou 'rgb(r, g, b)'. Nenhuma cor mora neste arquivo.
  */
 export interface TemaDoGlobo {
-  /** a esfera, do ponto de luz à sombra */
-  luz: string
-  meio: string
-  sombra: string
-  /** o contorno dos pontos de chegada e de partida */
-  contorno: string
+  /** Cor do papel nos oceanos e no contorno dos marcadores */
+  papel: string
   /** os pontos da terra sem fatia nenhuma */
   neutro: string
-  /** a atmosfera, quando não há fatia "mundo todo" */
-  halo: string
+  realce: string
 }
 
 export interface CenaGlobo {
@@ -99,7 +94,7 @@ export interface CenaPreparada {
   todos: number
   /** do tema, já em números */
   neutro: [number, number, number]
-  halo: [number, number, number]
+  realce: [number, number, number]
 }
 
 let trig: { sinLat: Float32Array; cosLat: Float32Array; lonRad: Float32Array } | null = null
@@ -111,8 +106,8 @@ function amostrarArco(de: [number, number], para: [number, number], n = 72) {
   const dot = Math.max(-1, Math.min(1, a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!))
   const w = Math.acos(dot)
   const s = Math.sin(w) || 1
-  // arco longo sobe mais (até 32% do raio), arco curto quase rente
-  const alto = Math.min(0.32, 0.06 + w * 0.16)
+  // Os arcos ficam no espaço entre o mapa e a régua de exposição.
+  const alto = Math.min(0.07, 0.018 + w * 0.065)
   const lat = new Float32Array(n + 1)
   const lon = new Float32Array(n + 1)
   const h = new Float32Array(n + 1)
@@ -165,7 +160,7 @@ export function prepararCena(cena: CenaGlobo): CenaPreparada {
     cores: cena.camadas.map((c) => rgb(c.cor)),
     todos: cena.camadas.findIndex((c) => c.todos),
     neutro: rgb(cena.tema.neutro),
-    halo: rgb(cena.tema.halo),
+    realce: rgb(cena.tema.realce),
   }
 }
 
@@ -214,27 +209,36 @@ export function desenharGlobo(ctx: CanvasRenderingContext2D, s: number, p: CenaP
   const { cena } = p
   ctx.clearRect(0, 0, s, s)
 
-  // a atmosfera: um halo azul em volta (raio ≤ meio lado: o canvas não corta) (na cor da região "mundo todo", se houver)
-  const corHalo = p.todos >= 0 ? p.cores[p.todos]! : p.halo
-  const haloForte = p.todos >= 0 && (!cena.ativo || cena.ativo === cena.camadas[p.todos]!.chave)
-  const halo = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.24)
-  halo.addColorStop(0, rgba(corHalo, haloForte ? 0.34 : 0.16))
-  halo.addColorStop(0.45, rgba(corHalo, haloForte ? 0.12 : 0.06))
-  halo.addColorStop(1, rgba(corHalo, 0))
-  ctx.fillStyle = halo
-  ctx.beginPath()
-  ctx.arc(cx, cy, R * 1.24, 0, Math.PI * 2)
-  ctx.fill()
-
-  // a esfera, com a luz do alto à esquerda
-  const esfera = ctx.createRadialGradient(cx - R * 0.4, cy - R * 0.45, R * 0.05, cx, cy, R * 1.05)
-  esfera.addColorStop(0, cena.tema.luz)
-  esfera.addColorStop(0.5, cena.tema.meio)
-  esfera.addColorStop(1, cena.tema.sombra)
-  ctx.fillStyle = esfera
+  // A miniatura do filtro precisa ser legível a 40 px. No detalhe, a grade
+  // acompanha a rotação da terra e o mapa ganha mais linhas de referência.
+  const mini = s < 100
+  const mundo = p.todos >= 0 && (!cena.ativo || cena.ativo === cena.camadas[p.todos]!.chave)
+  ctx.save()
   ctx.beginPath()
   ctx.arc(cx, cy, R, 0, Math.PI * 2)
+  ctx.fillStyle = cena.tema.papel
   ctx.fill()
+  ctx.clip()
+  ctx.strokeStyle = rgba(p.neutro, mini ? 0.36 : 0.19)
+  ctx.lineWidth = mini ? 0.65 : 0.75
+  ctx.beginPath()
+  function linha(meridiano: boolean, graus: number) {
+    let anterior = false
+    const limite = meridiano ? 90 : 180
+    for (let i = -limite; i <= limite; i += 3) {
+      const pt = projetar(q, meridiano ? graus : i, meridiano ? i : graus)
+      if (pt.visivel) {
+        const x = cx + R * pt.x
+        const y = cy - R * pt.y
+        if (anterior) ctx.lineTo(x, y)
+        else ctx.moveTo(x, y)
+      }
+      anterior = pt.visivel
+    }
+  }
+  for (let lon = -180; lon < 180; lon += mini ? 60 : 30) linha(true, lon)
+  for (let lat = -60; lat <= 60; lat += mini ? 60 : 30) linha(false, lat)
+  ctx.stroke()
 
   // os pontos, agrupados por cor e faixa de opacidade (poucas trocas de estilo)
   const l0 = q.lon0 * RAD
@@ -244,7 +248,7 @@ export function desenharGlobo(ctx: CanvasRenderingContext2D, s: number, p: CenaP
   const FAIXAS = 6
   const nCam = p.cores.length
   const grupos: number[][] = Array.from({ length: (nCam + 1) * FAIXAS }, () => [])
-  const d = Math.max(1.05, R * 0.0078)
+  const d = mini ? R * 0.018 : R * 0.0102
   const n = p.sinLat.length
   for (let i = 0; i < n; i++) {
     const dl = p.lonRad[i]! - l0
@@ -260,7 +264,7 @@ export function desenharGlobo(ctx: CanvasRenderingContext2D, s: number, p: CenaP
   }
   for (let c = -1; c < nCam; c++) {
     const cam = c >= 0 ? cena.camadas[c]! : null
-    // "mundo todo" acende o halo, os pontos ficam neutros
+    // "mundo todo" acende a borda, os pontos ficam neutros
     const neutro = !cam || cam.todos
     const apagado = !!cam && !!cena.ativo && cena.ativo !== cam.chave
     for (let f = 0; f < FAIXAS; f++) {
@@ -269,9 +273,9 @@ export function desenharGlobo(ctx: CanvasRenderingContext2D, s: number, p: CenaP
       const k = (f + 0.5) / FAIXAS
       let a: number
       let r = d * (0.55 + 0.45 * k)
-      if (neutro) a = 0.1 + 0.2 * k
-      else if (cam!.forte) { a = (0.5 + 0.5 * k) * (apagado ? 0.32 : 1); r *= 1.28 }
-      else a = (0.3 + 0.32 * k) * (apagado ? 0.4 : 1)
+      if (neutro) a = mini ? 0.44 : 0.32 + 0.24 * k
+      else if (cam!.forte) { a = apagado ? 0.3 : 1; r *= 1.18 }
+      else a = (0.56 + 0.32 * k) * (apagado ? 0.35 : 1)
       ctx.fillStyle = rgba(neutro ? p.neutro : p.cores[c]!, a)
       ctx.beginPath()
       for (let j = 0; j < g.length; j += 2) {
@@ -282,14 +286,14 @@ export function desenharGlobo(ctx: CanvasRenderingContext2D, s: number, p: CenaP
     }
   }
 
-  // a borda escurece um tico: dá volume sem sombra preta
-  const borda = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R)
-  borda.addColorStop(0, 'rgba(12,21,36,0)')
-  borda.addColorStop(1, 'rgba(12,21,36,0.07)')
-  ctx.fillStyle = borda
+  ctx.restore()
   ctx.beginPath()
   ctx.arc(cx, cy, R, 0, Math.PI * 2)
-  ctx.fill()
+  ctx.strokeStyle = mundo ? cena.tema.realce : rgba(p.neutro, mini ? 0.9 : 0.66)
+  ctx.lineWidth = mundo ? 1.8 : 1
+  ctx.stroke()
+  // Na miniatura, as áreas coloridas já identificam a exposição.
+  if (mini) return
 
   // os arcos saindo do Brasil
   const tela = (lat: number, lon: number, h: number) => {
@@ -311,9 +315,7 @@ export function desenharGlobo(ctx: CanvasRenderingContext2D, s: number, p: CenaP
     if (ate < 1) return
     ctx.save()
     ctx.strokeStyle = rgba(arco.cor, apagado ? 0.22 : 0.9)
-    ctx.lineWidth = apagado ? 1.2 : 1.8
-    ctx.shadowColor = rgba(arco.cor, apagado ? 0 : 0.6)
-    ctx.shadowBlur = apagado ? 0 : 8
+    ctx.lineWidth = apagado ? 0.75 : 1.2
     ctx.beginPath()
     let caneta = false
     for (let i = 0; i <= ate; i++) {
@@ -334,10 +336,8 @@ export function desenharGlobo(ctx: CanvasRenderingContext2D, s: number, p: CenaP
         const b = tela(arco.lat[i]!, arco.lon[i]!, arco.h[i]!)
         if (!a.visivel || !b.visivel) continue
         const k = 1 - (cabeca - i) / cauda
-        ctx.strokeStyle = `rgba(255,255,255,${(0.95 * k).toFixed(3)})`
-        ctx.lineWidth = 1.2 + 2.2 * k
-        ctx.shadowColor = rgba(arco.cor, 0.9)
-        ctx.shadowBlur = 14 * k
+        ctx.strokeStyle = rgba(p.realce, k)
+        ctx.lineWidth = 1.2 + 1.1 * k
         ctx.beginPath()
         ctx.moveTo(a.x, a.y)
         ctx.lineTo(b.x, b.y)
@@ -351,10 +351,10 @@ export function desenharGlobo(ctx: CanvasRenderingContext2D, s: number, p: CenaP
       const fim = tela(arco.lat[total]!, arco.lon[total]!, 0)
       if (fim.visivel) {
         ctx.fillStyle = rgba(arco.cor, apagado ? 0.35 : 1)
-        ctx.strokeStyle = cena.tema.contorno
+        ctx.strokeStyle = cena.tema.papel
         ctx.lineWidth = 1.6
         ctx.beginPath()
-        ctx.arc(fim.x, fim.y, apagado ? 2.6 : 3.6, 0, Math.PI * 2)
+        ctx.arc(fim.x, fim.y, apagado ? 2 : 3, 0, Math.PI * 2)
         ctx.fill()
         ctx.stroke()
       }
@@ -367,19 +367,11 @@ export function desenharGlobo(ctx: CanvasRenderingContext2D, s: number, p: CenaP
     if (o.visivel) {
       const ox = cx + R * o.x
       const oy = cy - R * o.y
-      const c = rgb(cena.origemCor)
-      const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, 16)
-      g.addColorStop(0, rgba(c, 0.35))
-      g.addColorStop(1, rgba(c, 0))
-      ctx.fillStyle = g
-      ctx.beginPath()
-      ctx.arc(ox, oy, 16, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.fillStyle = rgba(c, 1)
-      ctx.strokeStyle = cena.tema.contorno
+      ctx.fillStyle = cena.origemCor
+      ctx.strokeStyle = cena.tema.papel
       ctx.lineWidth = 2
       ctx.beginPath()
-      ctx.arc(ox, oy, 4.4, 0, Math.PI * 2)
+      ctx.arc(ox, oy, 3.7, 0, Math.PI * 2)
       ctx.fill()
       ctx.stroke()
     }

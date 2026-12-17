@@ -1,30 +1,17 @@
 <script setup lang="ts">
-// Captura no resultado da preço teto (21/10/2026). A página traz ~40 cliques
-// por dia, e quase todo mundo calcula e vai embora. Aqui a pessoa pode voltar:
-//  - o alerta "avise quando cruzar o preço teto" pede conta e sai no e-mail das
-//    19h dos ativos seguidos, no pregão em que o fechamento cruzar o alvo
-//    (useAlertaPrecoTeto, Backend: WatchlistDigestComposer);
-//  - a newsletter da semana ("O mercado da semana", toda sexta) pede o e-mail
-//    e um código, que cria a conta de quem não tem (useNewsletter). O envio é
-//    do newsletter:enviar do Backend, que o dono dispara.
-//    NUXT_PUBLIC_NEWSLETTER_LIGADA=false esconde o formulário.
-// Título, H1, URL e os rótulos do resultado não mudam: o dono liberou mexer
-// na página só para isto. O HTML cacheado na borda é o mesmo para todo mundo;
-// sessão, alerta criado e inscrição só existem depois do mount.
-// Robustez (11/11/2026), só o acabamento: os botões respondem ao apertar, o
-// campo ganha o anel de 3px no foco e a cor muda nas curvas dos tokens. Texto,
-// tamanho e ordem iguais.
+// O alerta depende do resultado. A newsletter permanece no rodapé.
 const props = defineProps<{
   ticker: string
   /** o preço teto médio do resultado; null some com o alerta */
   alvo: number | null
 }>()
 
+const emit = defineEmits<{ ativo: [valor: boolean] }>()
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 const papel = computed(() => props.ticker.trim().toUpperCase())
 const alvoFmt = computed(() => (props.alvo != null && props.alvo > 0 ? brl.format(props.alvo) : null))
 
-const { pending, criar, criado, confirmacao, erro, etapa, emailPendente, enviando, erroEntrega, pedirCodigo, confirmarCodigo, ligarResumo } = useAlertaPrecoTeto(papel, () => props.alvo)
+const { pending, criar, criado, confirmacao, erro, etapa, emailPendente, enviando, erroEntrega, pedirCodigo, confirmarCodigo, ligarResumo } = inject<ReturnType<typeof useAlertaPrecoTeto> | null>('alertaPaginaTeto', null) ?? useAlertaPrecoTeto(papel, () => props.alvo)
 const emailAlerta = ref('')
 const codigo = ref('')
 const entrega = computed(() => criado.value?.entrega ?? null)
@@ -34,22 +21,13 @@ const entrega = computed(() => criado.value?.entrega ?? null)
 const confirmado = computed(() => !!criado.value && criado.value.ticker === papel.value)
 const alvoMudou = computed(() => confirmado.value && props.alvo != null && Math.abs(criado.value!.alvo - props.alvo) >= 0.005)
 
-const newsletterLigada = useRuntimeConfig().public.newsletterLigada === true
-const { isAuthenticated } = useAuthState()
-const nl = useNewsletter('bloco')
-const { pronto: nlPronto, emailDaConta, assinante, etapa: nlEtapa, emailPendente: nlEmail, enviando: nlEnviando, inscricaoEmCurso: nlEmCurso, erro: nlErro, confirmacao: nlConfirmacao, legal: nlLegal } = nl
-const nlJaAssina = computed(() => assinante.value && nlPronto.value && !nlEnviando.value && !nlEmCurso.value && nlEtapa.value === 'email' && !nlErro.value)
-const emailNews = ref('')
-const codigoNews = ref('')
-/** isca para robô: gente não vê nem preenche */
-const isca = ref('')
+watch([confirmado, alvoMudou], () => emit('ativo', confirmado.value && !alvoMudou.value), { immediate: true })
 </script>
 
 <template>
   <div class="cct">
-    <div v-if="alvoFmt" class="cct__bloco">
-      <p class="cct__titulo">Avise quando {{ papel }} cruzar {{ alvoFmt }}</p>
-      <p class="cct__texto">Um e-mail no fim do pregão em que a cotação cruzar o preço teto que você calculou. Grátis, com a sua conta.</p>
+    <div v-if="alvoFmt || confirmado || erro" class="cct__bloco">
+      <p v-if="!confirmado && alvoFmt" class="cct__texto">Alerta grátis por e-mail no fechamento do pregão em que {{ papel }} cruzar {{ alvoFmt }}.</p>
       <p v-if="confirmado" :class="entrega === 'email' ? 'cct__ok' : 'cct__nota'" role="status">{{ confirmacao }}</p>
 
       <!-- Sem e-mail confirmado (entrou pelo celular): confirma um aqui. -->
@@ -69,45 +47,12 @@ const isca = ref('')
       </button>
       <p v-if="erroEntrega" class="cct__erro" role="alert">{{ erroEntrega }}</p>
 
-      <button v-if="!confirmado || alvoMudou" type="button" class="cct__btn" :disabled="pending" @click="criar()">
-        {{ pending ? 'Criando o alerta…' : alvoMudou ? `Trocar o alerta para ${alvoFmt}` : 'Criar alerta' }}
+      <button v-if="alvoFmt && (!confirmado || alvoMudou)" type="button" class="cct__btn" :disabled="pending" @click="criar()">
+        {{ pending ? 'Criando o alerta…' : alvoMudou ? `Trocar o alerta para ${alvoFmt}` : 'Criar alerta para ' + alvoFmt }}
       </button>
       <p v-if="erro" class="cct__erro" role="alert">{{ erro }}</p>
     </div>
-
-    <div v-if="newsletterLigada" class="cct__bloco">
-      <p class="cct__titulo">O mercado da semana no seu e-mail</p>
-      <p class="cct__texto">Toda sexta, o resumo da semana na bolsa. Dá para sair em um clique.</p>
-
-      <p v-if="nlEtapa === 'ok'" class="cct__ok" role="status">{{ nlConfirmacao }}</p>
-      <p v-else-if="nlJaAssina" class="cct__ok" role="status">Você já recebe O mercado da semana{{ emailDaConta ? ` em ${emailDaConta}` : '' }}, toda sexta.</p>
-      <template v-else-if="isAuthenticated && !nlPronto" />
-
-      <!-- Logado com e-mail confirmado: um clique. -->
-      <template v-else-if="isAuthenticated && emailDaConta && nlEtapa === 'email'">
-        <button type="button" class="cct__btn" :disabled="nlEnviando" @click="nl.assinarComConta()">
-          {{ nlEnviando ? 'Assinando…' : `Assinar com ${emailDaConta}` }}
-        </button>
-        <p class="cct__legal">{{ nlLegal }} <NuxtLink to="/institucional/privacy">Privacidade</NuxtLink>.</p>
-      </template>
-
-      <!-- E-mail → código. Para quem não tem conta, o código cria a conta. -->
-      <form v-else-if="nlEtapa === 'email'" @submit.prevent="nl.pedirCodigo(emailNews, isca)">
-        <div class="cct__linha">
-          <input v-model="emailNews" type="email" required autocomplete="email" inputmode="email" placeholder="seu@email.com" aria-label="Seu e-mail" class="cct__input">
-          <button type="submit" class="cct__btn cct__btn--linha" :disabled="nlEnviando">{{ nlEnviando ? 'Enviando…' : 'Assinar' }}</button>
-        </div>
-        <input v-model="isca" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" class="cct__isca">
-        <p class="cct__legal">{{ nlLegal }} <NuxtLink to="/institucional/privacy">Privacidade</NuxtLink>.</p>
-      </form>
-      <form v-else class="cct__linha" @submit.prevent="nl.confirmarCodigo(codigoNews)">
-        <p class="cct__texto cct__texto--cheio">Mandamos um código para {{ nlEmail }}. Ele vale 10 minutos.</p>
-        <input v-model="codigoNews" type="text" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Código de 6 dígitos" aria-label="Código" class="cct__input">
-        <button type="submit" class="cct__btn cct__btn--linha" :disabled="nlEnviando">{{ nlEnviando ? 'Confirmando…' : 'Confirmar' }}</button>
-        <button type="button" class="cct__trocar" @click="nl.trocarEmail()">Trocar o e-mail</button>
-      </form>
-      <p v-if="nlErro" class="cct__erro" role="alert">{{ nlErro }}</p>
-    </div>
+    <p v-else role="status">Consultando o alerta…</p>
   </div>
 </template>
 
@@ -115,13 +60,13 @@ const isca = ref('')
 .cct { display: grid; gap: 12px; margin-top: 20px; min-width: 0; }
 .cct__bloco {
   position: relative; min-width: 0;
-  background: var(--nu-cream); border-radius: 18px; padding: 18px 22px;
+  padding: 0;
 }
 .cct__titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: -.1px; overflow-wrap: break-word; }
 .cct__texto { margin: 6px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55; overflow-wrap: break-word; }
 .cct__btn {
-  margin-top: 14px; max-width: 100%; background: var(--nu-blue); color: var(--nu-white); border: none;
-  border-radius: var(--nu-r-pill); padding: 11px 20px; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-forte);
+  margin-top: 8px; max-width: 100%; background: var(--nu-hn-tinta); color: var(--nu-white); border: none;
+  border-radius: 8px; padding: 12px 20px; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-forte);
   white-space: normal; overflow-wrap: break-word; text-align: center;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
@@ -152,11 +97,5 @@ const isca = ref('')
   .cct__linha { flex-direction: column; align-items: stretch; }
   .cct__input { flex-basis: auto; width: 100%; }
   .cct__btn--linha { width: 100%; }
-}
-.cct__isca { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.cct__trocar {
-  flex: 1 1 100%; justify-self: start; margin: 0; padding: 0; background: none; border: none;
-  color: var(--nu-gray-2); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); text-align: left;
-  text-decoration: underline; cursor: pointer;
 }
 </style>

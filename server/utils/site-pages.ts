@@ -136,6 +136,8 @@ export interface SiteSection {
   title: string
   description?: string
   pages: SitePage[]
+  /** Pode ser exibida, mas não deve substituir uma cópia completa do sitemap. */
+  incompleta?: boolean
 }
 
 const CORE_PAGES: SitePage[] = [
@@ -151,7 +153,7 @@ const CORE_PAGES: SitePage[] = [
   // toda URL do sitemap resolve 200. Cards href-only (ex.: Análise PETR4 →
   // /asset/PETR4) não têm doc e já entram pela seção de ativos.
   ...guideDocPages(),
-  { path: '/calculadoras', title: 'Hub de calculadoras', description: 'Todas as calculadoras financeiras gratuitas da Aportou.' },
+  { path: '/calculadoras', title: 'Hub de calculadoras', description: 'Todas as calculadoras financeiras gratuitas da Aportou.', lastmod: '2026-12-17' },
   { path: '/mcp', title: 'Aportou MCP', description: 'Servidor MCP da Aportou: conecte sua carteira da B3, teses e dados de mercado ao Claude, ChatGPT e Cursor.' },
   // A página do plano único (31/10/2026): R$ 19,99 por mês, 3 dias grátis.
   { path: '/assinar', title: 'Assinatura Aportou', description: 'Sua carteira de qualquer banco pelo Open Finance, testada em 2.000 cenários, com a IA que responde com os seus números.', lastmod: '2026-10-31' },
@@ -188,21 +190,21 @@ const INSTITUCIONAL_PAGES: SitePage[] = [
 ]
 
 const CALCULADORA_PAGES: SitePage[] = [
-  { path: '/calculadora/juros-compostos', title: 'Calculadora de Juros Compostos', description: 'Simulador com aportes mensais. Fórmula M = C×(1+i)^n aplicada com gráfico e tabela.', lastmod: '2026-05-01' },
-  { path: '/calculadora/preco-teto', title: 'Calculadora de Preço Teto', description: 'Graham, Bazin, P/L Setorial e VPA aplicados na hora a qualquer ação da B3.', lastmod: '2026-10-26' },
+  { path: '/calculadora/juros-compostos', title: 'Calculadora de Juros Compostos', description: 'Simulador com aportes mensais. Fórmula M = C×(1+i)^n aplicada com gráfico e tabela.', lastmod: '2026-12-17' },
+  { path: '/calculadora/preco-teto', title: 'Calculadora de Preço Teto', description: 'Graham, Bazin, P/L Setorial e VPA aplicados na hora a qualquer ação da B3.', lastmod: '2026-12-17' },
   { path: PRECO_TETO_FII_PATH, title: PRECO_TETO_FII_TITLE, description: PRECO_TETO_FII_DESCRIPTION, lastmod: '2026-11-29' },
   { path: PLANILHA_PRECO_TETO_PATH, title: PLANILHA_PRECO_TETO_TITLE, description: PLANILHA_PRECO_TETO_DESCRIPTION, lastmod: '2026-11-29' },
   { path: '/calculadora/dividend-yield', title: 'Calculadora de Dividend Yield', description: 'DY atual, projetado e on cost. Fórmula DY = (Dividendos Anuais / Preço) × 100.', lastmod: '2026-10-20' },
   { path: '/calculadora/imposto-renda', title: 'Calculadora de IR sobre Ações', description: '15% swing trade, 20% day trade, isenção de até R$ 20 mil/mês (DARF 6015 nos dois casos).', lastmod: '2026-10-15' },
-  { path: '/calculadora/ir-dividendos-jcp', title: 'Calculadora de IR sobre dividendos e JCP', description: 'Líquido de dividendos (10% sobre o total acima de R$ 50 mil no mês) e de JCP (17,5% desde 1º de janeiro de 2026).', lastmod: '2026-11-24' },
-  { path: '/calculadora/cdb', title: 'Calculadora de CDB, LCI e LCA', description: 'Rendimento líquido de CDB, LCI e LCA com IR regressivo e IOF, a equivalência entre LCI e CDB e a poupança no mesmo prazo.', lastmod: '2026-12-10' },
-  { path: '/calculadora/cdi', title: 'Calculadora de CDI', description: 'Quanto rende um percentual do CDI com valor inicial e aporte mensal, com o IR e o IOF de cada aplicação e a evolução no tempo.', lastmod: '2026-12-10' },
-  { path: '/calculadora/selic', title: 'Calculadora da Selic', description: 'Quanto rende o Tesouro Selic com valor inicial e aporte mensal, com o IR e o IOF de cada aplicação, a taxa de custódia e a comparação com a poupança.', lastmod: '2026-12-10' },
-  { path: '/calculadora/poupanca', title: 'Calculadora da poupança', description: 'Quanto rende a poupança com valor inicial e depósito mensal, com o rendimento do dia do Banco Central, sem imposto de renda, e a comparação com CDB, Tesouro Selic e inflação.', lastmod: '2026-12-15' },
-  { path: '/calculadora/renda-fixa', title: 'Simulador de renda fixa', description: 'Compara o mesmo dinheiro em CDB, LCI ou LCA, Tesouro Selic e poupança, com aporte mensal, o imposto de cada um e o percentual do CDI que faz a LCI empatar com o CDB.', lastmod: '2026-12-15' },
-  { path: '/calculadora/ipca', title: 'Calculadora do IPCA', description: 'Corrige um valor pela inflação do IPCA entre dois meses, de julho de 1994 até o último mês publicado, com o índice de correção, a média ao ano e a correção ano a ano.', lastmod: '2026-12-14' },
+  { path: '/calculadora/ir-dividendos-jcp', title: 'Calculadora de IR sobre dividendos e JCP', description: 'Líquido de dividendos (10% sobre o total acima de R$ 50 mil no mês) e de JCP (17,5% desde 1º de janeiro de 2026).', lastmod: '2026-12-17' },
+  { path: '/calculadora/cdb', title: 'Calculadora de CDB, LCI e LCA', description: 'Rendimento líquido de CDB, LCI e LCA com IR regressivo e IOF, a equivalência entre LCI e CDB e a poupança no mesmo prazo.', lastmod: '2026-12-17' },
+  { path: '/calculadora/cdi', title: 'Calculadora de CDI', description: 'Quanto rende um percentual do CDI com valor inicial e aporte mensal, com o IR e o IOF de cada aplicação e a evolução no tempo.', lastmod: '2026-12-17' },
+  { path: '/calculadora/selic', title: 'Calculadora da Selic', description: 'Quanto rende o Tesouro Selic com valor inicial e aporte mensal, com o IR e o IOF de cada aplicação, a taxa de custódia e a comparação com a poupança.', lastmod: '2026-12-17' },
+  { path: '/calculadora/poupanca', title: 'Calculadora da poupança', description: 'Quanto rende a poupança com valor inicial e depósito mensal, com o rendimento do dia do Banco Central, sem imposto de renda, e a comparação com CDB, Tesouro Selic e inflação.', lastmod: '2026-12-17' },
+  { path: '/calculadora/renda-fixa', title: 'Simulador de renda fixa', description: 'Compara o mesmo dinheiro em CDB, LCI ou LCA, Tesouro Selic e poupança, com aporte mensal, o imposto de cada um e o percentual do CDI que faz a LCI empatar com o CDB.', lastmod: '2026-12-17' },
+  { path: '/calculadora/ipca', title: 'Calculadora do IPCA', description: 'Corrige um valor pela inflação do IPCA entre dois meses, de julho de 1994 até o último mês publicado, com o índice de correção, a média ao ano e a correção ano a ano.', lastmod: '2026-12-17' },
   { path: '/calculadora/aposentadoria', title: 'Calculadora de Aposentadoria', description: 'Regra dos 4% aplicada com inflação, INSS e expectativa de vida (FIRE).', lastmod: '2026-05-01' },
-  { path: '/calculadora/quanto-investir', title: 'Calculadora: Quanto Investir por Mês', description: 'Quanto aportar pra atingir uma meta financeira em prazo definido.', lastmod: '2026-05-01' },
+  { path: '/calculadora/quanto-investir', title: 'Calculadora: Quanto Investir por Mês', description: 'Quanto aportar pra atingir uma meta financeira em prazo definido.', lastmod: '2026-12-17' },
   { path: '/calculadora/planejamento', title: 'Planejamento Patrimonial', description: 'Carteira recomendada da B3 baseada em dados históricos reais.', lastmod: '2026-05-01' },
   { path: '/calculadora/acoes', title: 'Simulador de Ações e Dividendos', description: 'Backtest com PETR4, ITUB4, VALE3 e dividendos reinvestidos.', lastmod: '2026-10-20' },
 ]
@@ -1048,6 +1050,9 @@ export async function getSiteSections(): Promise<SiteSection[]> {
       title: 'Dividendos por ativo',
       description: 'Agenda de dividendos por mês e histórico de proventos por ticker em /dividendos/{TICKER}.',
       pages: dividendosComAgenda,
+      incompleta: !agendaFontes?.recentes.ok || !agendaFontes?.futuros.ok
+        || !agendaFontes.recentes.itens.length || !agendaFontes.futuros.itens.length
+        || !dividendos.length || !universo.size,
     })
   }
 
@@ -1076,6 +1081,8 @@ export async function getSiteSections(): Promise<SiteSection[]> {
       title: 'Quanto rende',
       description: 'Proventos de 12 meses aplicados a um valor em /quanto-rende/{TICKER}, a taxa de hoje de cada título em /quanto-rende/tesouro/{slug}, e a simulação por valor em reais.',
       pages: quantoRende,
+      incompleta: !quantoRendePacote.completo || !quantoRendeTickers.length
+        || !quantoRendeTesouro.length || !universo.size,
     })
   }
 

@@ -9,12 +9,11 @@
  *
  * Entra na tabela a linha com cotação e com a métrica principal, na ordem da
  * API; coluna secundária vazia não tira ninguém (rankingTable). Se nem a
- * métrica principal vier (maiores-lucros com a API de antes do Backend #56),
- * entram as linhas com cotação e "—" onde falta. Nunca SSR vazio.
+ * métrica principal vier, o estado vazio toma o lugar do pódio.
  * "Todos" manda à API o universo declarado em meta.types (lista de tipos).
  *
  * Caso especial tesouro-direto (endpoint sentinel 'tesouro'): deriva de
- * GET /tesouro ordenando rate_numeric — sem tabs, shape próprio
+ * GET /tesouro ordenando rate_numeric por indexador, shape próprio
  * (tesouroRows).
  */
 import type {
@@ -66,7 +65,8 @@ export function useRanking(meta: RankingMeta) {
   )
 
   const rows = computed(() => data.value?.rows ?? [])
-  const tesouroRows = computed(() => data.value?.tesouroRows ?? [])
+  const indice = computed(() => indicesTesouro.find(o => o.valor === route.query.indice)?.valor ?? 'prefixado')
+  const tesouroRows = computed(() => porIndexador(data.value?.tesouroRows ?? [], indice.value))
   const count = computed(() => (isTesouro ? tesouroRows.value.length : rows.value.length))
   /** backend fora (fetch falhou) — copy 'tente de novo' faz sentido. */
   const unavailable = computed(() => !pending.value && count.value === 0 && !!error.value)
@@ -81,6 +81,7 @@ export function useRanking(meta: RankingMeta) {
   return {
     rows,
     tesouroRows,
+    indice,
     count,
     pending,
     error,

@@ -33,9 +33,11 @@ export function useQuizAssinatura() {
 
   function evento(nome: string, params: Record<string, unknown> = {}, respostas?: Respostas) {
     if (import.meta.server) return
-    ;(window as any).gtag?.('event', nome, { origem: origem.value, ...params })
+    // O nome do resultado contém as escolhas do quiz e fica só na API própria.
+    const externos = nome === 'quiz_resultado' || nome === 'quiz_oferta' || nome === 'quiz_dados_enviados' ? {} : params
+    ;(window as any).gtag?.('event', nome, { origem: origem.value, ...externos })
     // a Vercel conta toda visita, sem cookie: o funil fica visível sem o aceite (utils/funilVercel)
-    medirNaVercel(nome, { origem: origem.value, ...params })
+    medirNaVercel(nome, { origem: origem.value, ...externos })
     if (!sessao.value) sessao.value = novaSessaoDoQuiz()
     // o registro nunca atrapalha o quiz: rede fora ou backend antigo, segue sem ele
     $fetch('/api/backend/quiz/eventos', {

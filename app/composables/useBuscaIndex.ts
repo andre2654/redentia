@@ -1,31 +1,10 @@
-/**
- * Índice client-side da /busca. Redesenho de 02/11/2026: a página é só busca
- * (o chat foi para o painel, useChatPainel), e este composable entrega listas
- * prontas de BuscaItem, uma linha por destino, para a lista navegável por
- * teclado.
- *
- *  - Ativos: GET /tickers-full (~1.600 ativos) baixado 1x no client ao montar
- *    a página (quem abre a busca vai digitar; o primeiro caractere já acha);
- *    vive em useState para sobreviver a navegação.
- *  - Cripto (GET /crypto?limit=100) e Tesouro (GET /tesouro) entram no mesmo
- *    universo de casamento, baixados junto.
- *  - Teses: GET das teses reais (seed das capas reais até chegar); guias: o
- *    registry de content/guias.
- *  - Ordem: faixa de casamento (ticker exato, prefixo, nome...) e, na mesma
- *    faixa, quem vale mais na bolsa (utils/buscaRanking.ts).
- *  - Filtro de tipo (pills, ?tipo=): sem texto vira a lista navegável do tipo
- *    (B3 por market_cap, cripto top 20, Tesouro por vencimento; "Ver mais"
- *    revela +30); com texto restringe os resultados àquele tipo.
- *  - Campo vazio e sem tipo: as maiores empresas da B3 pelo valor de mercado
- *    do próprio índice. Nada de "em alta" inventado.
- *  - Fonte fora: estado 'erro' com frase honesta; enquanto carrega, 'carregando'
- *    (skeleton) e nunca "sem resultados" para um ticker que existe.
- */
+/** Índice local da Busca. Cada fonte tem estado próprio e pode ser recarregada
+ * sem desmontar os resultados das outras. Os preços nunca vão para o histórico. */
 import type { NuDir } from '~/types/market'
 import type { Casado } from '~/utils/buscaRanking'
 import type { BuscaRecente } from '~/utils/buscaRecentes'
 import { FEATURED_GUIDE, GUIDES, guideCardTo } from '~/content/guias/index'
-import { indiceDePaginas, paginasQueCasam } from '~/utils/buscaPaginas'
+import { classeDoTicker, indiceDePaginas, paginasQueCasam, prefixosParecidos, type IconeDaBusca } from '~/utils/buscaPaginas'
 
 /* ————— tipos de ativo (pills do dono) ————— */
 
@@ -76,6 +55,10 @@ export interface BuscaItem {
   /** variação do dia, abaixo do valor (só ativo) */
   pct?: string | null
   dir?: NuDir
+  data?: string | null
+  classe?: string
+  pendente?: boolean
+  icone?: IconeDaBusca
   /** capa da tese */
   imagem?: string | null
 }
@@ -84,6 +67,7 @@ export interface BuscaGrupo {
   id: string
   titulo: string
   itens: BuscaItem[]
+  total?: number
 }
 
 /**
@@ -121,6 +105,8 @@ interface RawAsset {
   cap: number | null
   /** 'BRL' | 'USD' (EUA) — o símbolo do preço sai daqui */
   currency: string
+  date: string | null
+  aliases: string[]
 }
 
 interface RawCrypto {
@@ -138,6 +124,7 @@ interface RawTesouro {
   rate: string
   indexer: string
   maturity: string | null
+  date: string | null
 }
 
 const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
@@ -169,17 +156,25 @@ function subDoAtivo(nome: string, tipo: string, ticker: string): string {
   return partes.join(' · ')
 }
 
-function ativoItem(a: RawAsset): BuscaItem {
+function dataDaCotacao(data: unknown) {
+  if (typeof data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data)) return null
+  return data.split('-').reverse().join('/')
+}
+
+function ativoItem(a: RawAsset, anterior?: string): BuscaItem {
   return {
     id: `ativo:${a.ticker}`,
     tipo: 'ativo',
     titulo: a.ticker,
-    sub: subDoAtivo(nomeDoAtivo(a), rotuloDoTipo(a.type), a.ticker),
+    sub: [anterior && `Antes ${anterior}`, subDoAtivo(nomeDoAtivo(a),
+      a.type === 'STOCK' ? classeDoTicker(a.ticker, a.type).split(',')[0]! : rotuloDoTipo(a.type), a.ticker)].filter(Boolean).join(' · '),
+    classe: a.type,
+    data: a.date,
     href: `/asset/${a.ticker}`,
     ticker: a.ticker,
     valor: a.price != null ? `${a.currency === 'USD' ? 'US$' : 'R$'} ${nf2.format(a.price)}` : null,
-    pct: a.chg != null ? pctFmt(a.chg) : null,
-    dir: dirOf(a.chg ?? 0),
+    pct: a.price != null && a.chg != null ? pctFmt(a.chg) : null,
+    dir: a.chg ? dirOf(a.chg) : undefined,
   }
 }
 
@@ -189,7 +184,8 @@ function cryptoPrice(v: number): string {
     const mil = v / 1000
     return `R$ ${(mil >= 100 ? nf0 : nf1).format(mil)} mil`
   }
-  return `R$ ${nf2.format(v)}`
+  if (v > 0 && v < 0.01) return '< R$ 0,01'
+  return 'R$ ' + nf2.format(v)
 }
 
 function cryptoItem(c: RawCrypto): BuscaItem {
@@ -201,8 +197,9 @@ function cryptoItem(c: RawCrypto): BuscaItem {
     href: `/asset/${c.symbol}`,
     ticker: c.symbol,
     valor: c.price != null ? cryptoPrice(c.price) : null,
-    pct: c.chg != null ? pctFmt(c.chg) : null,
-    dir: dirOf(c.chg ?? 0),
+    classe: 'CRYPTO',
+    pct: c.price != null && c.chg != null ? pctFmt(c.chg) : null,
+    dir: c.chg ? dirOf(c.chg) : undefined,
   }
 }
 
@@ -216,9 +213,10 @@ function tesouroItem(t: RawTesouro): BuscaItem {
     tipo: 'tesouro',
     titulo: t.name,
     sub: vence,
+    data: t.date,
     href: `/tesouro/${t.slug}`,
     // 'IPCA + 7,84%' vira 'IPCA+ 7,84%', o jeito do nome do título (e cabe no celular)
-    valor: tesouroRateFmt({ rate: t.rate, rate_numeric: parseTesouroRate(t.rate), indexer: t.indexer }).replace(/\s\+\s/, '+ ') || null,
+    valor: t.rate ? tesouroRateFmt({ rate: t.rate, rate_numeric: parseTesouroRate(t.rate), indexer: t.indexer }).replace(/\s\+\s/, '+ ') : null,
   }
 }
 
@@ -229,7 +227,7 @@ function teseItem(t: RawThesis): BuscaItem {
 const INDICE_DE_PAGINAS = indiceDePaginas()
 
 function paginaItem(p: ReturnType<typeof indiceDePaginas>[number]): BuscaItem {
-  return { id: p.id, tipo: 'pagina', titulo: p.titulo, sub: p.sub, href: p.href }
+  return { id: p.id, tipo: 'pagina', titulo: p.titulo, sub: p.sub, href: p.href, icone: p.icone }
 }
 
 function guiaItem(g: RawGuide): BuscaItem {
@@ -261,7 +259,7 @@ interface RawGuide {
   href: string
 }
 
-// Slugs/capas REAIS (public/teses/*) enquanto a lista real não chega; só
+// Slugs/capas REAIS (public/teses/*) se a lista real falhar; só
 // entram no casamento de texto, nunca como vitrine.
 const THESES_SEED: RawThesis[] = [
   {
@@ -325,8 +323,8 @@ export function useBuscaIndex() {
   const tesouro = useState<RawTesouro[]>('nu:busca:tesouro', () => [])
   const tesouroStatus = useState<LoadStatus>('nu:busca:tesouro-status', () => 'idle')
 
-  const theses = useState<RawThesis[]>('nu:busca:theses', () => THESES_SEED)
-  const thesesStarted = useState<boolean>('nu:busca:theses-started', () => false)
+  const theses = useState<RawThesis[]>('nu:busca:theses', () => [])
+  const thesesStatus = useState<LoadStatus>('nu:busca:theses-status', () => 'idle')
 
   // paginação do browse ("Ver mais"), volta ao topo quando a pill muda
   const browseLimit = useState<number>('nu:busca:browse-limit', () => BROWSE_PAGE)
@@ -337,16 +335,18 @@ export function useBuscaIndex() {
     assetsStatus.value = 'loading'
     try {
       const res = await $fetch<{ data?: any[] } | any[]>('/api/backend/tickers-full', {
-        headers: { Accept: 'application/json' },
+        headers: { Accept: 'application/json' }, timeout: 12000, retry: 0,
       })
       const list = Array.isArray(res) ? res : (res?.data ?? [])
       const next: RawAsset[] = []
       for (const a of list) {
-        if (!a?.ticker || !a?.name || a.alias_of) continue
+        if (!a?.ticker || a.alias_of) continue
         next.push({
           ticker: String(a.ticker).toUpperCase(),
-          name: String(a.name),
-          price: typeof a.market_price === 'number' ? a.market_price : null,
+          name: String(a.name || a.ticker),
+          date: dataDaCotacao(a.price_date),
+          aliases: Array.isArray(a.aliases) ? a.aliases.filter((x: any) => x?.event_type === 'rename' && typeof x.old_symbol === 'string').map((x: any) => x.old_symbol.toUpperCase()) : [],
+          price: Number.isFinite(a.market_price) && a.market_price > 0 ? a.market_price : null,
           chg: typeof a.change_percent === 'number' ? a.change_percent : null,
           type: String(a.type ?? '').toUpperCase(),
           cap: typeof a.market_cap === 'number' && a.market_cap > 0 ? a.market_cap : null,
@@ -366,9 +366,10 @@ export function useBuscaIndex() {
     cryptoStatus.value = 'loading'
     try {
       const res = await $fetch<{ data?: any[] }>('/api/backend/crypto?limit=100', {
-        headers: { Accept: 'application/json' },
+        headers: { Accept: 'application/json' }, timeout: 12000, retry: 0,
       })
-      const list = res?.data ?? []
+      if (!Array.isArray(res?.data)) throw new Error('Cripto indisponível')
+      const list = res.data
       const next: RawCrypto[] = []
       for (const c of list) {
         if (!c?.symbol || !c?.name) continue
@@ -376,7 +377,7 @@ export function useBuscaIndex() {
           symbol: String(c.symbol).toUpperCase(),
           name: String(c.name),
           slug: String(c.slug ?? c.symbol).toLowerCase(),
-          price: typeof c.price_brl === 'number' ? c.price_brl : null,
+          price: Number.isFinite(c.price_brl) && c.price_brl > 0 ? c.price_brl : null,
           // o backend hoje manda change_24h_pct (change_24h ficou null)
           chg: typeof c.change_24h_pct === 'number' ? c.change_24h_pct
             : typeof c.change_24h === 'number' ? c.change_24h : null,
@@ -396,7 +397,8 @@ export function useBuscaIndex() {
     tesouroStatus.value = 'loading'
     try {
       const resp = await tesouroFetchList('/api/backend', null)
-      const next: RawTesouro[] = (resp?.data ?? [])
+      if (!Array.isArray(resp?.data)) throw new Error('Tesouro indisponível')
+      const next: RawTesouro[] = resp.data
         .filter((t) => !!t?.slug && !!t?.name)
         .map((t) => ({
           slug: t.slug,
@@ -404,6 +406,7 @@ export function useBuscaIndex() {
           rate: t.rate ?? '',
           indexer: t.indexer ?? '',
           maturity: t.maturity_date ?? null,
+          date: dataDaCotacao(t.price_date),
         }))
       if (next.length) tesouro.value = next
       tesouroStatus.value = 'ready'
@@ -414,25 +417,28 @@ export function useBuscaIndex() {
 
   /** As teses reais (título, convicção, capa) para o casamento de texto. */
   async function ensureTheses() {
-    if (thesesStarted.value || import.meta.server) return
-    thesesStarted.value = true
+    if (thesesStatus.value !== 'idle' || import.meta.server) return
+    thesesStatus.value = 'loading'
     try {
       const r = await marketFetchTheses()
-      const cards = r?.data ?? []
-      if (cards.length >= 2) {
-        theses.value = cards.map((c) => ({
-          slug: c.id,
-          title: c.title,
-          meta: [
-            c.conviction != null ? `Convicção ${c.conviction}` : (c.sector ?? 'Tese da Aportou'),
-            c.returnLabel ? `${c.returnLabel} desde o lançamento` : '',
-          ].filter(Boolean).join(' · '),
-          image: teseCover(c.image),
-          href: `/tese/${c.id}`,
-          kw: normBusca(`${c.title} ${c.sector ?? ''} ${(c.tickers ?? []).join(' ')} ${c.description ?? ''}`),
-        }))
-      }
-    } catch { /* fica o seed: só casa texto, não vira vitrine */ }
+      if (!Array.isArray(r?.data)) throw new Error('Teses indisponíveis')
+      const cards = r.data.filter(c => c?.id && c.title)
+      thesesStatus.value = 'ready'
+      theses.value = cards.map((c) => ({
+        slug: c.id,
+        title: c.title,
+        meta: [
+          c.conviction != null ? `Convicção ${c.conviction}` : (c.sector ?? 'Tese da Aportou'),
+          c.returnLabel ? `${c.returnLabel} desde o lançamento` : '',
+        ].filter(Boolean).join(' · '),
+        image: teseCover(c.image),
+        href: `/tese/${c.id}`,
+        kw: normBusca(`${c.title} ${c.sector ?? ''} ${(c.tickers ?? []).join(' ')} ${c.description ?? ''}`),
+      }))
+    } catch {
+      theses.value = THESES_SEED
+      thesesStatus.value = 'error'
+    }
   }
 
   /** Todo o universo de casamento (chamado ao montar a página). */
@@ -460,10 +466,46 @@ export function useBuscaIndex() {
 
   const pendente = (s: LoadStatus) => s === 'idle' || s === 'loading'
 
+  function fontes(type: BuscaType, comTexto: boolean) {
+    const todas = type === 'todos' && comTexto
+    const fontes = [
+      { nome: 'a bolsa', mostrar: type === 'todos' || !!TYPE_BACKEND[type], status: assetsStatus },
+      { nome: 'as criptomoedas', mostrar: todas || type === 'cripto', status: cryptoStatus },
+      { nome: 'o Tesouro Direto', mostrar: todas || type === 'tesouro', status: tesouroStatus },
+      { nome: 'as teses', mostrar: todas, status: thesesStatus },
+    ].filter(f => f.mostrar)
+    return {
+      carregando: fontes.some(f => pendente(f.status.value)),
+      bolsaPendente: (type === 'todos' || !!TYPE_BACKEND[type]) && pendente(assetsStatus.value),
+      falhas: fontes.filter(f => f.status.value === 'error').map(f => f.nome),
+    }
+  }
+
+  function tentarNovamente() {
+    for (const status of [assetsStatus, cryptoStatus, tesouroStatus, thesesStatus]) {
+      if (status.value === 'error') status.value = 'idle'
+    }
+    ensureUniverse()
+  }
+
+  function parecidos(q: string, type: BuscaType) {
+    if (!/^[a-z]{2,12}\d{0,3}$/i.test(q) || type === 'tesouro') return []
+    const tipos = TYPE_BACKEND[type]
+    const codigos = [
+      ...assets.value.filter(a => type === 'todos' || tipos?.includes(a.type)).map(a => a.ticker),
+      ...(['todos', 'cripto'].includes(type) ? crypto.value.map(c => c.symbol) : []),
+    ]
+    for (const prefixo of prefixosParecidos(q)) {
+      const achados = codigos.filter(c => c.startsWith(prefixo.toUpperCase()))
+      if (achados.length) return achados.slice(0, 3)
+    }
+    return []
+  }
+
   /* ————— busca por texto (com filtro de tipo opcional) ————— */
 
-  function search(q: string, type: BuscaType = 'todos'): BuscaResultadoVM {
-    const ql = normBusca(q.trim())
+  function search(q: string, type: BuscaType = 'todos', limites: Record<string, number> = {}): BuscaResultadoVM {
+    const ql = normBusca(q.trim()).replace(/\s+/g, ' ').replace(/^\$?([a-z][a-z0-9]{3})\s*(\d{1,2})(?:\.sa)?$/, '$1$2')
     if (!ql) return { estado: 'vazio', grupos: [], total: 0 }
 
     const backendType = TYPE_BACKEND[type] ?? null
@@ -472,14 +514,20 @@ export function useBuscaIndex() {
     const wantTesouro = type === 'todos' || type === 'tesouro'
     const cap = type === 'todos' ? 8 : 20
 
-    const b3: Casado<RawAsset>[] = []
+    const b3: (Casado<RawAsset> & { anterior?: string })[] = []
     if (wantB3) {
       for (const a of assets.value) {
         if (backendType && !backendType.includes(a.type)) continue
-        const limpo = faixaDoCasamento(ql, a.ticker, nomeDoAtivo(a))
+        const nome = nomeDoAtivo(a)
+        const limpo = faixaDoCasamento(ql, a.ticker, nome)
         const cru = faixaDoCasamento(ql, a.ticker, a.name)
         const faixa = limpo < 0 ? cru : cru < 0 ? limpo : Math.min(limpo, cru)
-        if (faixa >= 0) b3.push({ item: a, faixa, ticker: a.ticker, cap: a.cap })
+        const anterior = a.aliases.find(c => c.toLowerCase() === ql)
+        if (faixa < 0 && !anterior) continue
+        // “Itaú” casa com a palavra inteira em Itaú Unibanco antes do prefixo em Itaúsa.
+        const palavra = faixa === 2 && normBusca(nome).split(/[\s.,/&-]+/)[0] === ql
+        const ordem = anterior ? 0.5 : palavra ? 1.5 : faixa
+        b3.push({ item: a, faixa: ordem, ticker: a.ticker, cap: a.cap, anterior })
       }
       b3.sort(compararCasados)
     }
@@ -493,53 +541,49 @@ export function useBuscaIndex() {
     }
     // B3 e cripto na mesma lista de ativos: a faixa manda; no empate, a B3
     // vem antes (sort estável sobre [B3..., cripto...]).
+    const simbolos = new Set(b3.map(x => x.ticker))
     const ativos = [
-      ...b3.map((x) => ({ faixa: x.faixa, item: ativoItem(x.item) })),
-      ...cr.map((x) => ({ faixa: x.faixa, item: cryptoItem(x.item) })),
-    ].sort((a, b) => a.faixa - b.faixa).slice(0, cap).map((x) => x.item)
+      ...b3.map(x => ({ faixa: x.faixa, linha: () => ativoItem(x.item, x.anterior) })),
+      ...cr.filter(x => !simbolos.has(x.ticker)).map(x => ({ faixa: x.faixa, linha: () => cryptoItem(x.item) })),
+    ].sort((a, b) => a.faixa - b.faixa)
 
     const titulos = wantTesouro
-      ? tesouro.value
-        .filter((t) => normBusca(t.name).includes(ql) || t.slug.includes(ql) || normBusca(t.indexer).includes(ql))
-        .slice(0, cap)
-        .map(tesouroItem)
+      ? tesouro.value.filter(t => normBusca(t.name).includes(ql) || t.slug.includes(ql) || normBusca(t.indexer).includes(ql))
       : []
-
-    // teses e guias não são tipo de ativo: só entram no "Todos"
-    const teses = type === 'todos'
-      ? theses.value.filter((t) => normBusca(t.title).includes(ql) || t.kw.includes(ql)).slice(0, 4).map(teseItem)
-      : []
-    const guias = type === 'todos'
-      ? GUIAS.filter((g) => normBusca(g.title).includes(ql) || normBusca(g.tag).includes(ql)).slice(0, 4).map(guiaItem)
-      : []
-
-    // calculadoras e páginas do site pelo nome ("cdb", "juros", "selic"): só
-    // casam quando a palavra começa um título ou palavra-chave, então ticker
-    // ("petr") não traz página nenhuma
-    const paginas = type === 'todos'
-      ? paginasQueCasam(q, INDICE_DE_PAGINAS, logado.value).slice(0, 3).map(paginaItem)
-      : []
-
-    const grupos: BuscaGrupo[] = [
-      { id: 'paginas', titulo: 'Calculadoras e páginas', itens: paginas },
-      { id: 'ativos', titulo: type === 'cripto' ? 'Cripto' : 'Ativos', itens: ativos },
-      { id: 'tesouro', titulo: 'Tesouro Direto', itens: titulos },
-      { id: 'teses', titulo: 'Teses', itens: teses },
-      { id: 'guias', titulo: 'Guias', itens: guias },
-    ].filter((g) => g.itens.length)
-    const total = grupos.reduce((n, g) => n + g.itens.length, 0)
-
-    // "Sem resultados" só quando a fonte do tipo REALMENTE respondeu: enquanto
-    // o /tickers-full (~1 MB) baixa, afirmar vazio pra um ticker que existe é
-    // mentira; e se a fonte caiu, é indisponibilidade, não vazio.
-    const fonte: LoadStatus = type === 'cripto' ? cryptoStatus.value
-      : type === 'tesouro' ? tesouroStatus.value
-        : assetsStatus.value
-    const semDado = type === 'cripto' ? !crypto.value.length
-      : type === 'tesouro' ? !tesouro.value.length
-        : !assets.value.length
-    let estado: BuscaEstado = 'pronto'
-    if (!total) estado = semDado && pendente(fonte) ? 'carregando' : semDado && fonte === 'error' ? 'erro' : 'vazio'
+    const teses = type === 'todos' ? theses.value.filter(t => t.kw.includes(ql)) : []
+    const guias = type === 'todos' ? GUIAS.filter(g => normBusca(g.title).includes(ql) || normBusca(g.tag).includes(ql)) : []
+    const paginas = type === 'todos' ? paginasQueCasam(q, INDICE_DE_PAGINAS, logado.value) : []
+    const prioridade = (titulo: string) => {
+      const t = normBusca(titulo)
+      return t === ql ? 0 : t.startsWith(ql) ? 1 : 2
+    }
+    paginas.sort((a, b) => prioridade(a.titulo) - prioridade(b.titulo))
+    const grupos: BuscaGrupo[] = []
+    function incluir<T>(id: string, titulo: string, lista: T[], limite: number, linha: (t: T) => BuscaItem) {
+      if (!lista.length) return
+      grupos.push({ id, titulo, total: lista.length, itens: lista.slice(0, limites[id] ?? limite).map(linha) })
+    }
+    incluir('ativos', type === 'cripto' ? 'Cripto' : 'Ativos', ativos, cap, x => x.linha())
+    incluir('tesouro', 'Tesouro Direto', titulos, cap, tesouroItem)
+    if (paginas.length) {
+      grupos.push({
+        id: 'paginas', titulo: 'Calculadoras e páginas',
+        total: paginas.length, itens: paginas.slice(0, limites['paginas'] ?? 4).map(paginaItem),
+      })
+    }
+    incluir('teses', 'Teses', teses, 4, teseItem)
+    incluir('guias', 'Guias', guias, 4, guiaItem)
+    // “Juros” deve abrir Juros compostos antes de um fundo com juros no nome.
+    // Um código exato sempre vem primeiro.
+    const primeira = paginas[0]
+    const melhorAtivo = ativos[0]?.faixa ?? Infinity
+    if (primeira && melhorAtivo > 0 && (prioridade(primeira.titulo) === 0
+      || (ql.length >= 3 && prioridade(primeira.titulo) === 1 && melhorAtivo > 2 && !titulos.length))) {
+      grupos.sort((a, b) => Number(b.id === 'paginas') - Number(a.id === 'paginas'))
+    }
+    const total = grupos.reduce((n, g) => n + (g.total ?? 0), 0)
+    const { carregando, falhas } = fontes(type, true)
+    const estado: BuscaEstado = total ? 'pronto' : carregando ? 'carregando' : falhas.length ? 'erro' : 'vazio'
     return { estado, grupos, total }
   }
 
@@ -549,11 +593,13 @@ export function useBuscaIndex() {
     const acoes = assets.value
       .filter((a) => a.type === 'STOCK' && a.cap != null)
       .sort((a, b) => (b.cap ?? 0) - (a.cap ?? 0))
-    const itens = umaLinhaPorEmpresa(acoes, quantas).map(ativoItem)
+    const porValor = acoes.length > 0
+    const base = porValor ? acoes : [...assets.value].sort((a, b) => a.ticker.localeCompare(b.ticker))
+    const itens = (porValor ? umaLinhaPorEmpresa(base, quantas) : base.slice(0, quantas)).map(a => ativoItem(a))
     const estado: BuscaEstado = itens.length ? 'pronto'
       : pendente(assetsStatus.value) ? 'carregando'
         : assetsStatus.value === 'error' ? 'erro' : 'vazio'
-    return { estado, grupos: itens.length ? [{ id: 'maiores', titulo: 'Maiores empresas da B3', itens }] : [], total: itens.length }
+    return { estado, grupos: itens.length ? [{ id: 'maiores', titulo: porValor ? 'Maiores empresas da B3' : 'Ativos da bolsa', itens }] : [], total: itens.length }
   }
 
   /**
@@ -567,6 +613,21 @@ export function useBuscaIndex() {
       if (a) return ativoItem(a)
       const c = crypto.value.find((x) => x.symbol === r.ticker)
       if (c) return cryptoItem(c)
+      return { ...r, pendente: pendente(assetsStatus.value) || pendente(cryptoStatus.value) }
+    }
+    if (r.tipo === 'tesouro') {
+      const titulo = tesouro.value.find(t => r.href === '/tesouro/' + t.slug)
+      if (titulo) return tesouroItem(titulo)
+      return { ...r, pendente: pendente(tesouroStatus.value) }
+    }
+    if (r.tipo === 'pagina') {
+      const pagina = INDICE_DE_PAGINAS.find(p => p.href === r.href)
+      if (pagina) return paginaItem(pagina)
+    }
+    if (r.tipo === 'tese') {
+      const tese = theses.value.find(t => t.href === r.href)
+      if (tese) return teseItem(tese)
+      return { ...r, sub: 'Tese da Aportou' }
     }
     return { id: r.id, tipo: r.tipo, titulo: r.titulo, sub: r.sub, href: r.href, ...(r.ticker ? { ticker: r.ticker } : {}) }
   }
@@ -579,12 +640,12 @@ export function useBuscaIndex() {
       n ? 'pronto' : pendente(status) ? 'carregando' : status === 'error' ? 'erro' : 'vazio'
 
     if (type === 'cripto') {
-      const top = [...crypto.value].sort((a, b) => (b.cap ?? 0) - (a.cap ?? 0)).slice(0, 20)
+      const top = [...crypto.value].sort((a, b) => (b.cap ?? 0) - (a.cap ?? 0))
       return {
         titulo: 'Principais criptomoedas',
         total: top.length,
-        itens: top.map(cryptoItem),
-        hasMore: false,
+        itens: top.slice(0, limit).map(cryptoItem),
+        hasMore: top.length > limit,
         maisHref: null,
         maisRotulo: null,
         estado: estadoDe(cryptoStatus.value, top.length),
@@ -626,7 +687,7 @@ export function useBuscaIndex() {
     return {
       titulo,
       total: list.length,
-      itens: shown.map(ativoItem),
+      itens: shown.map(a => ativoItem(a)),
       hasMore: list.length > shown.length,
       maisHref: etfs ? '/guias/como-investir-em-etf'
         : eua ? '/guias/como-investir-em-bdr'
@@ -638,6 +699,9 @@ export function useBuscaIndex() {
 
   return {
     search,
+    fontes,
+    tentarNovamente,
+    parecidos,
     maiores,
     aoVivo,
     browse,

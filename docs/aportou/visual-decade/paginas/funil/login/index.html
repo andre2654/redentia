@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar na Aportou</title>
+<meta name="description" content="Entre ou crie a sua conta na Aportou com o celular (código por WhatsApp), o e-mail, a Apple ou o Google.">
+<meta name="robots" content="noindex, follow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comum/aportou.css">
+<link rel="stylesheet" href="../comum/funil.css">
+<style>
+/* ——— /login: a porta. Uma coluna de papel com Google, Apple e e-mail; ao lado, o que espera do outro
+   lado: o celular da conversa, tocando uma conversa de exemplo. Sem senha: o código chega no e-mail. ——— */
+.lg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); min-height: 100svh; }
+.lg-form-lado { display: flex; flex-direction: column; padding: clamp(20px, 3vw, 36px) clamp(20px, 5vw, 72px) 24px; }
+.lg-topo { display: flex; align-items: center; }
+.lg-topo a { display: flex; color: var(--tinta); padding: 10px 0; }
+.lg-topo svg { height: 21px; width: auto; transition: filter .3s; }
+.lg-topo a:hover svg { filter: drop-shadow(0 4px 10px rgba(37,99,235,.3)); }
+.lg-coluna { width: min(400px, 100%); margin: auto; padding-block: clamp(28px, 6vh, 64px); }
+.lg-coluna > * { animation: fn-entra .7s cubic-bezier(.2,.8,.2,1) both; }
+.lg-coluna > :nth-child(2) { animation-delay: .06s; } .lg-coluna > :nth-child(3) { animation-delay: .12s; } .lg-coluna > :nth-child(4) { animation-delay: .18s; } .lg-coluna > :nth-child(5) { animation-delay: .24s; }
+.ad .lg h1 { font-size: clamp(40px, 4.2vw, 60px); text-wrap: balance; }
+.lg h1:focus { outline: none; }
+.ad .lg-lead { margin-top: 14px; color: var(--cinza); font-size: 17px; line-height: 1.45; }
+.lg-lead b { color: var(--tinta); font-weight: 500; overflow-wrap: anywhere; }
+.lg-bloco { margin-top: 34px; }
+.lg-form { margin-top: 0; }
+.lg-form .ad-bt { margin-top: 14px; }
+.lg-caixa { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--fio); font-size: 15px; color: var(--cinza); }
+.lg-codigo .fn-codigo { margin: 0; max-width: none; }
+.ad .lg-nota { min-height: 22px; margin-top: 14px; color: var(--cinza); font-size: 14px; }
+.lg-links { display: flex; gap: 24px; margin-top: 26px; font-size: 14.5px; color: var(--cinza); }
+.lg-pe { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--cinza); font-size: 13.5px; }
+.lg-pe a { transition: color .25s; } .lg-pe a:hover { color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; }
+.lg-pronto .ad-rio { width: 64px; margin: 0 0 26px; }
+
+/* a conversa: o que espera do outro lado da porta. Papel e o celular da home, com a conversa de exemplo
+   que toca sozinha; a bandeira de faixas tremula atrás, como nas peças da home. Sem céu. */
+.lg-lado { padding: 8px 8px 8px 0; position: sticky; top: 0; height: 100svh; }
+.lg-painel { position: relative; height: 100%; border-radius: 14px; overflow: hidden; background: var(--painel); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; padding: clamp(26px, 5vh, 56px) 24px clamp(18px, 3vh, 28px); }
+.lg-painel .ad-faixas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ad .lg-frase { position: relative; font-size: clamp(30px, 2.8vw, 44px); text-align: center; max-width: 16ch; text-wrap: balance; }
+.lg-palco { position: relative; display: grid; place-items: center; width: 100%; min-height: 0; padding-block: clamp(18px, 3.5vh, 36px); }
+.lg-palco .ad-fone { height: min(100%, 600px); width: min(380px, 100%); }
+.lg-seguro { position: relative; display: flex; align-items: center; gap: 8px; color: var(--cinza); font-size: 13.5px; text-align: center; }
+.lg-seguro .ad-mono { color: var(--claro); margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--fio); }
+.ad .lg-zap-nao-usado { background: #1faa59; color: #fff; box-shadow: 0 12px 26px -12px rgba(31,170,89,.8); }
+.ad-fone { position: relative; width: min(420px, calc(100% - 32px)); height: min(calc(100% - 44px), 680px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: #fff; border-radius: 38px; overflow: hidden; box-shadow: 0 0 0 1px rgba(14,13,11,.07), 0 0 0 9px rgba(255,255,255,.55), 0 60px 110px -50px rgba(14,13,11,.5), 0 30px 50px -34px rgba(14,13,11,.3); transform: translateY(calc((1 - var(--v, 0)) * 40px)) scale(calc(.96 + var(--v, 0) * .04)); opacity: var(--v, 0); transition: transform 1.1s cubic-bezier(.2,.8,.2,1), opacity .8s; }
+.ad-fone-topo { display: flex; align-items: center; gap: 12px; padding: 18px 20px 16px; }
+.ad-fone-topo b { display: block; font-weight: 500; font-size: 17px; letter-spacing: -0.01em; }
+.ad-fone-topo small { display: block; font-size: 13px; color: var(--cinza); }
+.ad-fone-zap { margin-left: auto; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #e7f6ec; color: #1f8a4a; }
+.ad-fone-corpo { display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 16px 16px 14px; background: #f1efeb; overflow: hidden; }
+.ad .ad-msg { max-width: 86%; padding: 12px 14px; border-radius: 20px; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.38; display: none; }
+.ad .ad-msg.ad-on { display: block; animation: ad-msg-entra .55s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes ad-msg-entra { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+.ad-msg--ela { align-self: flex-start; background: #fff; border-bottom-left-radius: 6px; box-shadow: 0 1px 0 rgba(14,13,11,.04); }
+.ad-msg--ela small { display: block; margin-bottom: 3px; font-size: 12px; color: var(--claro); }
+.ad .ad-msg--eu { align-self: flex-end; background: var(--tinta); color: #fff; border-bottom-right-radius: 6px; }
+.ad .ad-msg--dia { align-self: center; max-width: 100%; padding: 5px 12px; border-radius: 999px; background: rgba(14,13,11,.06); color: var(--cinza); font-size: 12.5px; }
+.ad-msg-barra { position: relative; height: 8px; margin-top: 12px; border-radius: 999px; background: #eceae5; }
+.ad-msg-barra i { position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 999px; background: var(--azul); animation: ad-barra-enche 1.1s cubic-bezier(.2,.8,.2,1) .35s both; }
+@keyframes ad-barra-enche { from { width: 0; } }
+.ad-msg-barra u { position: absolute; left: var(--x); top: -4px; width: 2px; height: 16px; margin-left: -1px; border-radius: 2px; background: var(--tinta); }
+.ad-msg-leg { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--cinza); }
+.ad-digita { align-self: flex-start; display: flex; gap: 5px; padding: 14px 16px; border-radius: 20px 20px 20px 6px; background: #fff; }
+.ad-digita i { width: 7px; height: 7px; border-radius: 50%; background: #c9c6bf; animation: ad-pula 1s ease-in-out infinite; }
+.ad-digita i:nth-child(2) { animation-delay: .15s; } .ad-digita i:nth-child(3) { animation-delay: .3s; }
+@keyframes ad-pula { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+.ad-fone-pe { display: flex; align-items: center; gap: 10px; padding: 12px 14px 16px; }
+.ad-fone-campo { flex: 1; min-height: 46px; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; background: #f1efeb; color: var(--claro); font-size: 15px; white-space: nowrap; overflow: hidden; }
+.ad-fone-campo.ad-escrevendo { color: var(--tinta); }
+.ad-fone-campo.ad-escrevendo::after { content: ''; width: 2px; height: 18px; margin-left: 2px; background: var(--azul); animation: ad-pisca 1s steps(2) infinite; }
+@keyframes ad-pisca { 50% { opacity: 0; } }
+.ad-fone-envia { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #1faa59; color: #fff; box-shadow: 0 10px 20px -10px rgba(31,170,89,.9); }
+.lg-palco .ad-fone { --v: 1; }
+
+@media (max-width: 900px) {
+  .lg { grid-template-columns: 1fr; }
+  /* no celular, uma faixa de papel em cima com o celular subindo de dentro dela: o cabeçalho e a primeira fala */
+  .lg-lado { order: -1; position: relative; height: 256px; padding: 8px 8px 0; }
+  .lg-painel { display: block; padding: 0; }
+  .ad .lg-frase, .lg-seguro { display: none; }
+  .lg-palco { position: absolute; inset: 22px 0 auto; padding: 0; }
+  .lg-palco .ad-fone { height: 330px; width: min(340px, calc(100% - 48px)); }
+  .lg-palco .ad-fone-corpo { justify-content: flex-start; }
+  .lg-palco .ad-msg--dia, .lg-palco .ad-msg--eu, .lg-palco .ad-msg--ela ~ .ad-msg--ela, .lg-palco .ad-fone-pe { display: none !important; }
+  .lg-palco .ad-fone-topo { padding: 12px 16px; } .lg-palco .ad-fone-topo small { display: none; } .lg-palco .ad-fone-corpo { padding-top: 12px; }
+  .lg-palco .ad .ad-msg, .lg-palco .ad-msg { font-size: 15px; }
+  .lg-form-lado { padding-top: 8px; }
+  .lg-topo { display: none; }
+  .lg-coluna { margin-top: 0; padding-top: 30px; }
+  .ad .lg-codigo + .lg-links { flex-wrap: wrap; }
+}
+@media (max-width: 900px) and (max-height: 500px) and (orientation: landscape) {
+  /* deitado: volta às duas colunas, o celular ao lado mostra o cabeçalho e a primeira fala */
+  .lg { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); }
+  .lg-lado { order: 0; position: sticky; top: 0; height: 100svh; padding: 8px 8px 8px 0; }
+  .lg-palco { inset: 16px 0 auto; }
+  .lg-palco .ad-fone { height: calc(100svh - 48px); width: min(320px, calc(100% - 32px)); }
+}
+@media (max-width: 760px) { .lg-pe { row-gap: 28px; } .lg-pe a { padding: 12px 4px; margin: -12px -4px; } }
+@media (max-width: 480px) { .lg-caixa { flex-direction: column; align-items: flex-start; gap: 10px; } .lg-links .fn-link, .lg-caixa .fn-link { min-height: 40px; } }
+@media (prefers-reduced-motion: reduce) { .lg-coluna > * { animation: none; } .ad .ad-msg.ad-on, .ad-msg-barra i { animation: none; } .ad-digita i { animation: none; } }
+</style>
+</head>
+<body class="ad">
+<div class="lg">
+  <main class="lg-form-lado">
+    <header class="lg-topo"><a href="../assinar/" aria-label="Aportou, página inicial"><svg viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path fill="#2563eb" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></a></header>
+    <div class="lg-coluna" id="lg-coluna" aria-live="polite"></div>
+    <footer class="lg-pe"><span>Uma empresa Redentia</span><a href="#">Privacidade</a><a href="#">Termos de uso</a><a href="#">Ajuda</a></footer>
+  </main>
+  <aside class="lg-lado" aria-label="Conversa de exemplo da Aportou">
+    <div class="lg-painel">
+      <canvas class="ad-faixas" aria-hidden="true"></canvas>
+      <p class="ad-serifa lg-frase">Do outro lado, a sua carteira e a conversa</p>
+      <div class="lg-palco">
+        <div class="ad-fone" data-fone>
+      <header class="ad-fone-topo"><span class="ad-emb ad-emb--azul" style="--t: 40px"><svg viewBox="404 -12 74 60" aria-hidden="true"><path d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></span><div><b>Aportou</b><small>avisa quando algo pede atenção</small></div><span class="ad-fone-zap"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.2 15.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 0 1 12 3.8Zm-3 3.9c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.300s.9 2.600 1.100 2.800c.1.2 1.900 3 4.700 4.100 2.300.9 2.800.7 3.300.7.500-.1 1.600-.7 1.800-1.300.2-.600.2-1.200.2-1.300-.1-.1-.3-.2-.6-.3l-1.900-.9c-.3-.1-.5-.2-.6.100l-.900 1.100c-.2.2-.3.2-.6.100-.3-.2-1.200-.4-2.200-1.400-.8-.7-1.400-1.600-1.500-1.900-.2-.3 0-.4.100-.6l.400-.5.300-.5v-.5l-.9-2.100c-.2-.5-.4-.5-.6-.5H9Z"/></svg></span></header>
+      <div class="ad-fone-corpo">
+        <p class="ad-msg ad-msg--dia" data-m="dia">Segunda, terça e quarta: nada pediu atenção</p>
+        <p class="ad-msg ad-msg--dia" data-m="dia">Quinta, 9h12</p>
+        <div class="ad-msg ad-msg--ela" data-m="ela"><small>Aportou</small>O BOVA11 e a sua VALE3 somam <b>12% da carteira</b> na Vale. Passou da linha de 10%.
+          <div class="ad-msg-barra"><i style="--w: 100%"></i><u style="--x: 83.3%"></u></div><div class="ad-msg-leg"><span>Vale na carteira: 12%</span><span>linha: 10%</span></div></div>
+        <p class="ad-msg ad-msg--eu" data-m="eu">Por quê?</p>
+        <div class="ad-msg ad-msg--ela" data-m="ela"><small>Aportou</small>O BOVA11 também tem Vale dentro. Somando com a VALE3 que você comprou direto, um emissor só passa de 10% da carteira.</div>
+      </div>
+      <footer class="ad-fone-pe"><span class="ad-fone-campo" data-campo>Escreva uma mensagem</span><span class="ad-fone-envia"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></footer>
+    </div>
+      </div>
+      <p class="lg-seguro"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Sem senha: um código de 6 números<span class="ad-mono">Conversa de exemplo</span></p>
+    </div>
+  </aside>
+</div>
+<script src="../comum/aportou.js"></script>
+<script src="../comum/funil.js"></script>
+<script>
+// /login: entrar e criar conta no mesmo fluxo (o verify cria a conta se ela não existe). Google, Apple ou
+// e-mail com o código de 6 números. De exemplo: qualquer código entra, 000000 mostra o erro.
+(() => {
+  const { $, $$ } = window.Aportou, F = window.Funil, q = new URLSearchParams(location.search);
+  const redirect = (q.get('redirect') || '').startsWith('/') ? q.get('redirect') : '/carteira';
+  const vemDaAssinatura = redirect.startsWith('/assinar');
+  const st = { modo: q.get('modo') === 'criar' ? 'criar' : 'entrar', etapa: 'contato', email: (q.get('email') || '').trim() };
+  const col = $('#lg-coluna'); let relogio = null;
+
+  // a conversa de exemplo: copiada da home (tocarFone). Quem escreve, digita; a Aportou pensa e responde.
+  const reduz = window.Aportou.reduz, pausa = (ms) => new Promise((r) => setTimeout(r, reduz ? 0 : ms));
+  (async function tocarFone(fone) {
+    const corpo = $('.ad-fone-corpo', fone), campo = $('[data-campo]', fone), dica = campo.textContent;
+    await pausa(900);
+    for (const m of $$('.ad-msg', fone)) {
+      const tipo = m.dataset.m;
+      if (tipo === 'eu' && !reduz) { const txt = m.textContent; campo.classList.add('ad-escrevendo'); campo.textContent = '';
+        for (let i = 1; i <= txt.length; i++) { campo.textContent = txt.slice(0, i); await pausa(34); }
+        await pausa(260); campo.classList.remove('ad-escrevendo'); campo.textContent = dica; }
+      else if (tipo === 'ela' && !reduz) { const pts = document.createElement('div'); pts.className = 'ad-digita'; pts.innerHTML = '<i></i><i></i><i></i>'; corpo.insertBefore(pts, m); await pausa(950); pts.remove(); }
+      m.classList.add('ad-on'); await pausa(tipo === 'dia' ? 380 : tipo === 'ela' ? 1300 : 420);
+    }
+  })($('[data-fone]'));
+
+  const TEXTO = {
+    titulo: () => vemDaAssinatura ? 'Primeiro, a sua conta' : st.modo === 'criar' ? 'Comece pela sua conta' : 'Bom te ver de volta',
+    lead: () => vemDaAssinatura ? 'Entre ou crie a sua conta com um código. Sem senha.' : st.modo === 'criar' ? 'Crie a sua conta com um código. Sem senha para lembrar.' : 'Entre para ver a sua carteira e continuar de onde parou.',
+  };
+  function desenhar() {
+    clearInterval(relogio);
+    if (st.etapa === 'contato') {
+      col.innerHTML = `<h1 class="ad-serifa" tabindex="-1">${TEXTO.titulo()}</h1><p class="lg-lead">${TEXTO.lead()}</p>
+        <div class="lg-bloco"><div class="fn-social"><button type="button" data-social="google">${F.GOOGLE}Continuar com o Google</button><button type="button" data-social="apple">${F.APPLE}Continuar com a Apple</button></div>
+        <p class="fn-ou">ou com o e-mail</p>
+        <form class="lg-form" id="lg-form" novalidate><div class="fn-campo"><label for="lg-email">E-mail</label><input id="lg-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="voce@email.com" value="${F.esc(st.email)}" aria-describedby="lg-ajuda"><span class="fn-porque" id="lg-ajuda">Seu e-mail serve só para receber o código.</span></div>
+        <div id="lg-erro"></div><button type="submit" class="ad-bt ad-bt--tinta ad-bt--larga" id="lg-ir">${rotulo()}</button></form></div>
+        <div class="lg-caixa"><span>${st.modo === 'criar' ? 'Já tem conta?' : 'Ainda não tem conta? Não pede senha.'}</span><button type="button" class="fn-link" id="lg-modo">${st.modo === 'criar' ? 'Entrar' : 'Criar conta'}</button></div>`;
+      const inp = $('#lg-email'), bt = $('#lg-ir'), err = $('#lg-erro');
+      inp.addEventListener('input', () => { st.email = inp.value; bt.textContent = rotulo(); inp.removeAttribute('aria-invalid'); err.innerHTML = ''; });
+      $('#lg-modo').addEventListener('click', () => { st.modo = st.modo === 'criar' ? 'entrar' : 'criar'; desenhar(); });
+      $('#lg-form').addEventListener('submit', async (e) => { e.preventDefault();
+        if (!F.emailValido(inp.value)) { inp.setAttribute('aria-invalid', 'true'); err.innerHTML = '<p class="fn-erro" role="alert">Confira o e-mail digitado.</p>'; inp.focus(); return; }
+        st.email = inp.value.trim(); F.ocupar(bt, 'Enviando'); await F.espera(900); st.etapa = 'codigo'; desenhar(); });
+      $$('[data-social]').forEach((b) => b.addEventListener('click', async () => { $$('[data-social]').forEach((x) => { x.disabled = true; }); F.ocupar(b, b.dataset.social === 'google' ? 'Entrando com o Google' : 'Entrando com a Apple'); await F.espera(1100); st.etapa = 'pronto'; desenhar(); }));
+    } else if (st.etapa === 'codigo') {
+      col.innerHTML = `<h1 class="ad-serifa" tabindex="-1">Digite o código</h1><p class="lg-lead">Mandamos 6 números para <b>${F.esc(st.email)}</b>. Valem 10 minutos.</p>
+        <div class="lg-bloco lg-codigo"><div class="fn-codigo" id="lg-casas"></div><p class="lg-nota" id="lg-nota">Com o sexto número, você entra. Não precisa apertar nada.</p></div>
+        <div class="lg-links"><button type="button" class="fn-link" id="lg-reenviar" disabled>Reenviar em 30 s</button><button type="button" class="fn-link fn-link--voltar" id="lg-trocar">Trocar o e-mail</button></div>`;
+      const nota = $('#lg-nota'), re = $('#lg-reenviar');
+      const c = F.casas($('#lg-casas'), async (v) => { c.conferindo(true); nota.textContent = 'Conferindo'; await F.espera(800); c.conferindo(false);
+        if (v === '000000') { c.errado(); nota.innerHTML = '<span class="fn-erro" role="alert" style="margin:0">Esse código não confere. Digite de novo ou peça outro.</span>'; c.limpar(); return; }
+        st.etapa = 'pronto'; desenhar(); });
+      setTimeout(() => c.focar(), 80);
+      const contar = () => { let falta = 30; re.disabled = true; re.textContent = `Reenviar em ${falta} s`; clearInterval(relogio); relogio = setInterval(() => { falta--; if (falta <= 0) { clearInterval(relogio); re.disabled = false; re.textContent = 'Reenviar código'; } else re.textContent = `Reenviar em ${falta} s`; }, 1000); };
+      contar();
+      re.addEventListener('click', () => { nota.textContent = 'Mandamos um código novo.'; contar(); });
+      $('#lg-trocar').addEventListener('click', () => { st.etapa = 'contato'; desenhar(); });
+    } else {
+      const destino = vemDaAssinatura ? '../assinar/?quiz=1&de=login' : '../conta/';
+      col.innerHTML = `<div class="lg-pronto"><span class="ad-rio" aria-hidden="true"></span></div><h1 class="ad-serifa" tabindex="-1">Pronto, você entrou</h1><p class="lg-lead">${vemDaAssinatura ? 'Agora, as três perguntas.' : 'Abrindo a sua conta.'}</p>
+        <div class="lg-bloco"><a class="ad-bt ad-bt--tinta ad-bt--larga" href="${destino}">Continuar</a></div>`;
+    }
+    $('h1', col).focus({ preventScroll: true });
+  }
+  const rotulo = () => !F.emailValido(st.email || '') ? 'Continuar' : st.modo === 'criar' ? 'Criar conta' : 'Entrar';
+  desenhar();
+})();
+</script>
+</body>
+</html>

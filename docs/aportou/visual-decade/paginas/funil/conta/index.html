@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configurações</title>
+<meta name="description" content="Gerencie seu perfil, notificações, conexões de Open Finance e a segurança da sua conta Aportou.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comum/aportou.css">
+<link rel="stylesheet" href="../comum/funil.css">
+<style>
+/* ——— /conta: tela logada. O topo é a mesma noite da carteira e da conversa, com a bandeira de faixas
+   grossas: quem é a pessoa e, no pé, a régua das contas conectadas (com o lugar de mais uma). Embaixo,
+   papel: um índice de fios à esquerda e as seções, uma ideia cada. ——— */
+.ct-eu { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; background: var(--tinta); color: #fff !important; font-size: 14px; font-weight: 500; transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s; }
+.ct-eu:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -8px rgba(14,13,11,.6); }
+.ad .ad-menu nav a[aria-current] { color: var(--tinta); }
+@media (hover: hover) and (pointer: fine) { .ad .ad-menu nav a[aria-current]:hover { color: #1d4ed8; } }
+@media (hover: hover) and (pointer: fine) {
+  .ad .ad-menu nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #2563eb, #6fa0ff, #f6c9a2, #ff9f7a); transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+  .ad .ad-menu nav a:hover::after { transform: none; }
+}
+
+/* o topo */
+.cc-topo { padding: 8px; }
+.cc-quadro { position: relative; min-height: min(640px, 72svh); display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; color: #fff; background: radial-gradient(120% 90% at 85% 0%, #2a56d6 0%, #12297c 28%, #0a1338 58%, #04060f 100%); }
+.cc-quadro .ad-faixas { filter: invert(1) hue-rotate(180deg); opacity: .55; mix-blend-mode: screen; }
+.cc-quem { position: relative; margin: auto 0 0; padding: 120px clamp(18px, 3vw, 44px) 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.cc-quem .ad-mono { color: rgba(255,255,255,.55); }
+.ad .cc-quem h1 { margin-top: 12px; font-size: clamp(48px, 7vw, 112px); line-height: .95; letter-spacing: -0.035em; overflow-wrap: anywhere; }
+.ad .cc-linha { display: flex; flex-wrap: wrap; gap: 4px 0; margin-top: 16px; color: rgba(255,255,255,.72); font-size: 16px; }
+.cc-linha span + span::before { content: '·'; margin: 0 12px; color: rgba(255,255,255,.4); }
+.ad .cc-sair { background: rgba(255,255,255,.12); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.ad .cc-sair:hover { background: rgba(255,255,255,.2); }
+.cc-sair svg { transition: transform .3s cubic-bezier(.2,.8,.2,1); } .cc-sair:hover svg { transform: translateX(3px); }
+/* a régua das contas */
+.cc-contas { list-style: none; position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: clamp(30px, 6vh, 60px) clamp(16px, 2.4vw, 32px) clamp(14px, 2.2vw, 26px); border-top: 1px solid rgba(255,255,255,.14); }
+.ad .cc-contas { margin: clamp(30px, 6vh, 60px) clamp(16px, 2.4vw, 32px) clamp(14px, 2.2vw, 26px); }
+.cc-contas li { position: relative; transition: opacity .3s; }
+.cc-contas li + li { border-left: 1px solid rgba(255,255,255,.1); }
+.cc-contas a { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 16px 14px 8px; color: #fff; }
+.cc-contas li:first-child a { padding-left: 0; }
+.cc-contas img { grid-row: 1 / 3; width: 28px; height: 28px; border-radius: 50%; background: #fff; filter: grayscale(1) contrast(1.05); opacity: .9; transition: filter .3s, opacity .3s; }
+.cc-contas b { font-weight: 400; font-size: clamp(15px, 1.25vw, 18px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-contas small { font-size: 13px; color: rgba(255,255,255,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-contas .cc-pede small { color: #ffd2a8; }
+.cc-contas i { position: absolute; left: 14px; right: 14px; top: -1px; height: 2px; background: rgba(255,255,255,.7); }
+.cc-contas li:first-child i { left: 0; }
+.cc-contas .cc-pede i { background: #ffd2a8; }
+.cc-mais { grid-row: 1 / 3; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px dashed rgba(255,255,255,.45); font-size: 17px; color: rgba(255,255,255,.8); transition: transform .4s cubic-bezier(.2,.8,.2,1), background-color .3s, color .3s; }
+.cc-nova i { background: repeating-linear-gradient(90deg, rgba(255,255,255,.4) 0 4px, transparent 4px 8px); }
+@media (hover: hover) and (pointer: fine) {
+  .cc-contas:hover li:not(:hover) { opacity: .45; }
+  .cc-contas li:hover img { filter: none; opacity: 1; }
+  .cc-contas li:not(.cc-nova):not(.cc-pede):hover i { background: linear-gradient(90deg, #6fa0ff, #f6c9a2); }
+  .cc-nova a:hover .cc-mais { transform: rotate(90deg); background: #fff; color: var(--tinta); border-color: #fff; }
+}
+
+/* o corpo: índice e seções */
+.cc-corpo { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(24px, 5vw, 90px); width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: clamp(56px, 9vh, 100px) 0 clamp(80px, 12vh, 140px); }
+.cc-indice { position: sticky; top: 90px; align-self: start; list-style: none; border-top: 1px solid var(--fio); }
+.cc-indice a { position: relative; display: flex; align-items: center; gap: 10px; padding: 13px 4px; border-bottom: 1px solid var(--fio); color: var(--cinza); font-size: 15px; transition: color .25s, padding .35s cubic-bezier(.2,.8,.2,1); }
+.cc-indice a:hover { color: var(--tinta); padding-left: 10px; }
+.cc-indice a .ad-rio { width: 0; margin: 0; height: .7em; aspect-ratio: auto; filter: none; transition: width .4s cubic-bezier(.2,.8,.2,1); }
+.cc-indice a[aria-current] { color: var(--tinta); font-weight: 500; }
+.cc-indice a[aria-current] .ad-rio { width: .86em; }
+.cc-sec { scroll-margin-top: 90px; padding-bottom: clamp(56px, 9vh, 96px); }
+.cc-sec + .cc-sec { padding-top: clamp(40px, 6vh, 64px); border-top: 1px solid var(--fio); }
+.ad .cc-sec h2 { font-size: clamp(30px, 3vw, 44px); }
+.ad .cc-sub { margin-top: 10px; max-width: 54ch; color: var(--cinza); font-size: 16px; }
+.cc-cont { margin-top: 30px; }
+.ad .cc-h3 { margin: 34px 0 6px; font-size: 17px; font-weight: 500; }
+.ad .cc-h3 + .cc-sub { margin-top: 0; font-size: 15px; }
+/* perfil */
+.cc-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
+.cc-grade .fn-campo + .fn-campo { margin-top: 0; }
+.cc-acoes { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
+.cc-acoes .ad-bt { height: 44px; padding: 0 20px; }
+.ad .cc-meta { color: var(--cinza); font-size: 14px; }
+/* as linhas de fio: canal, conexão, entrada, sessão */
+.cc-linhas { list-style: none; border-top: 1px solid var(--fio); }
+.cc-l { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 74px; padding: 14px 4px; border-bottom: 1px solid var(--fio); transition: background-color .3s, opacity .3s; }
+.cc-l > img, .cc-ic { width: 38px; height: 38px; border-radius: 50%; box-shadow: 0 0 0 1px var(--fio); }
+.cc-ic { display: grid; place-items: center; background: var(--painel); box-shadow: none; color: var(--tinta); }
+.cc-ic--zap { background: #e7f6ec; color: #1f8a4a; }
+.cc-l b { display: block; font-weight: 500; font-size: 16px; }
+.cc-l small { display: block; margin-top: 2px; color: var(--cinza); font-size: 14px; overflow-wrap: anywhere; }
+.cc-l small.cc-quente { color: #a4512c; }
+.cc-l-fim { display: flex; align-items: center; gap: 8px; }
+.cc-l .ad-bt { height: 40px; }
+.cc-l--some { opacity: 0; transition: opacity .4s; }
+.cc-confirma { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 8px; background: var(--painel); font-size: 14.5px; animation: fn-entra .35s; }
+.ad .cc-confirma .ad-bt--perigo { background: #a3321f; color: #fff; }
+.ad .cc-confirma .ad-bt--perigo:hover { background: #8d2a1a; }
+@media (hover: hover) and (pointer: fine) { .cc-linhas:hover .cc-l:not(:hover) { opacity: .6; } .cc-l:hover { background: linear-gradient(90deg, rgba(246,201,162,.14), transparent 70%); } }
+/* avisos da carteira */
+.cc-aviso { grid-template-columns: minmax(0, 1fr) auto; }
+.cc-aviso q { display: block; margin-top: 6px; color: var(--cinza); font-size: 14.5px; font-family: var(--serifa); font-size: 17px; font-weight: 300; letter-spacing: -0.01em; quotes: '“' '”'; }
+.cc-canais { display: flex; gap: 18px; }
+.cc-canais label { display: flex; align-items: center; gap: 8px; color: var(--cinza); font-size: 13.5px; }
+.cc-quando { margin-left: 8px; color: var(--cinza); font-weight: 400; font-size: 14px; }
+/* assinatura */
+.cc-plano { display: flex; align-items: center; gap: 12px; }
+.cc-plano b { font-family: var(--serifa); font-weight: 300; font-size: 32px; letter-spacing: -0.02em; }
+.cc-estado { display: inline-flex; align-items: center; gap: 7px; color: #1f7a45; font-size: 14px; font-weight: 500; }
+.cc-estado::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #1faa59; box-shadow: 0 0 0 4px rgba(31,170,89,.15); }
+.ad .cc-texto { margin-top: 8px; max-width: 56ch; font-size: 16px; }
+/* MCP */
+.cc-apps { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.cc-app { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 8px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px var(--fio); font-size: 14.5px; transition: box-shadow .3s, transform .3s cubic-bezier(.2,.8,.2,1); }
+.cc-app img { width: 24px; height: 24px; border-radius: 5px; }
+.cc-app:hover { box-shadow: inset 0 0 0 1px rgba(14,13,11,.3); transform: translateY(-1px); }
+.cc-chave { display: flex; gap: 8px; flex-wrap: wrap; }
+.cc-chave input { flex: 1 1 260px; min-width: 0; height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--painel); font-family: var(--mono); font-size: 14px; color: var(--tinta); }
+.cc-chave .ad-bt { height: 44px; }
+.ad .cc-aviso-chave { margin-top: 10px; color: #a4512c; font-size: 14px; }
+.cc-mcp--off .cc-mcp-corpo { opacity: .4; pointer-events: none; }
+.cc-cab-linha { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+
+@media (max-width: 1000px) {
+  .cc-corpo { grid-template-columns: 1fr; }
+  .cc-indice { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; margin: 0 -16px; padding: 6px 16px; overflow-x: auto; scrollbar-width: none; border-top: 0; border-bottom: 1px solid var(--fio); background: rgba(247,245,241,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .cc-indice li { flex: none; }
+  .cc-indice a { border-bottom: 0; padding: 12px 10px; white-space: nowrap; }
+  .cc-indice a:hover { padding-left: 10px; }
+  .cc-sec { scroll-margin-top: 70px; }
+}
+@media (max-width: 860px) {
+  .ad-menu nav { display: none; }
+  .cc-contas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cc-contas li:nth-child(odd) { border-left: 0; } .cc-contas li:nth-child(odd) a { padding-left: 0; } .cc-contas li:nth-child(odd) i { left: 0; }
+  .cc-contas li:nth-child(n+3) { border-top: 1px solid rgba(255,255,255,.1); }
+  .cc-nova { grid-column: 1 / -1; }
+  .cc-grade { grid-template-columns: 1fr; }
+  .cc-quem { padding-top: 100px; }
+  .ad .cc-linha { flex-direction: column; } .cc-linha span + span::before { display: none; }
+}
+@media (max-width: 600px) {
+  .cc-l { grid-template-columns: auto minmax(0, 1fr); }
+  .cc-l-fim { grid-column: 2; }
+  .cc-aviso { grid-template-columns: 1fr; }
+  .cc-aviso .cc-l-fim { grid-column: 1; }
+  .ad .ad-menu .ad-bt, .ct-eu { min-height: 44px; min-width: 44px; }
+  .ad .ad-marca { padding-block: 12px; }
+}
+</style>
+</head>
+<body class="ad">
+<header class="ad-menu">
+  <a class="ad-marca" href="#topo" aria-label="Aportou"><svg viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path fill="#2563eb" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></a>
+  <nav><a href="#">Carteira</a><a href="#" aria-current="page">Conta</a></nav>
+  <a class="ct-eu" href="#perfil" aria-label="A sua conta">M</a>
+</header>
+
+<main id="topo">
+  <section class="cc-topo" aria-labelledby="cc-nome">
+    <div class="cc-quadro">
+      <canvas class="ad-faixas" data-escala="2.6" aria-hidden="true"></canvas><span class="ad-grao"></span>
+      <div class="cc-quem">
+        <div><span class="ad-mono">Sua conta</span><h1 class="ad-serifa" id="cc-nome">Marina Souza</h1><p class="cc-linha"><span>marina.souza@gmail.com</span><span>Conta desde novembro de 2026</span></p></div>
+        <button type="button" class="ad-bt cc-sair" id="cc-sair"><span>Sair</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+      </div>
+      <ul class="cc-contas" id="cc-contas" aria-label="Contas conectadas"></ul>
+    </div>
+  </section>
+
+  <div class="cc-corpo">
+    <ul class="cc-indice" id="cc-indice" aria-label="Seções da conta">
+      <li><a href="#perfil"><span class="ad-rio" aria-hidden="true"></span>Perfil</a></li>
+      <li><a href="#notificacoes"><span class="ad-rio" aria-hidden="true"></span>Avisos</a></li>
+      <li><a href="#assinatura"><span class="ad-rio" aria-hidden="true"></span>Assinatura</a></li>
+      <li><a href="#open-finance"><span class="ad-rio" aria-hidden="true"></span>Open Finance</a></li>
+      <li><a href="#mcp"><span class="ad-rio" aria-hidden="true"></span>Aportou MCP</a></li>
+      <li><a href="#seguranca"><span class="ad-rio" aria-hidden="true"></span>Segurança</a></li>
+    </ul>
+
+    <div>
+      <section class="cc-sec" id="perfil" aria-labelledby="h-perfil">
+        <h2 class="ad-serifa" id="h-perfil">Perfil</h2><p class="cc-sub">Seu nome e os contatos por onde a Aportou fala com você.</p>
+        <form class="cc-cont" id="cc-perfil" novalidate>
+          <div class="cc-grade">
+            <div class="fn-campo"><label for="cc-n">Nome completo</label><input id="cc-n" autocomplete="name" value="Marina Souza"></div>
+            <div class="fn-campo"><label for="cc-e">E-mail</label><input id="cc-e" readonly value="marina.souza@gmail.com" aria-describedby="cc-e-h"><span class="fn-porque" id="cc-e-h">Para trocar o e-mail usamos verificação por código.</span></div>
+            <div class="fn-campo"><label for="cc-c">Celular</label><input id="cc-c" type="tel" inputmode="tel" autocomplete="tel" value="(11) 98765-4321" aria-describedby="cc-c-h"><span class="fn-porque" id="cc-c-h">É o número dos avisos pelo WhatsApp.</span></div>
+          </div>
+          <div id="cc-perfil-erro"></div>
+          <div class="cc-acoes"><button type="submit" class="ad-bt ad-bt--tinta" id="cc-salvar" disabled>Salvar alterações</button><span class="cc-meta" id="cc-perfil-meta">Última atualização em 2 de dezembro</span></div>
+        </form>
+      </section>
+
+      <section class="cc-sec" id="notificacoes" aria-labelledby="h-avisos">
+        <h2 class="ad-serifa" id="h-avisos">Avisos</h2><p class="cc-sub">O que a Aportou manda para você fora do site, e por onde chega.</p>
+        <div class="cc-cont">
+          <h3 class="cc-h3">Resumo diário</h3><p class="cc-sub">O mercado e a sua carteira, todo dia útil às 7h30. Desligue quando quiser.</p>
+          <ul class="cc-linhas" style="margin-top:16px">
+            <li class="cc-l"><span class="cc-ic cc-ic--zap"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.2 15.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 0 1 12 3.8Zm-3 3.9c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.300s.9 2.600 1.100 2.800c.1.2 1.900 3 4.700 4.100 2.300.9 2.800.7 3.300.7.500-.1 1.600-.7 1.800-1.300.2-.600.2-1.200.2-1.300-.1-.1-.3-.2-.6-.3l-1.900-.9c-.3-.1-.5-.2-.6.100l-.900 1.100c-.2.2-.3.2-.6.100-.3-.2-1.200-.4-2.200-1.400-.8-.7-1.400-1.600-1.500-1.900-.2-.3 0-.4.100-.6l.400-.5.300-.5v-.5l-.9-2.100c-.2-.5-.4-.5-.6-.5H9Z"/></svg></span><span><b>WhatsApp</b><small>No seu número · (11) •••••-4321</small></span><span class="cc-l-fim"><button type="button" class="fn-chave" role="switch" aria-checked="true" aria-label="Resumo diário por WhatsApp"></button></span></li>
+            <li class="cc-l"><span class="cc-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><span><b>E-mail</b><small>Na sua caixa · marina.souza@gmail.com</small></span><span class="cc-l-fim"><button type="button" class="fn-chave" role="switch" aria-checked="false" aria-label="Resumo diário por e-mail"></button></span></li>
+          </ul>
+          <h3 class="cc-h3">Avisos da carteira</h3><p class="cc-sub">O que muda na sua carteira, onde você estiver. Sem nada ligado, o aviso fica só na carteira.</p>
+          <ul class="cc-linhas" style="margin-top:16px" id="cc-topicos"></ul>
+        </div>
+      </section>
+
+      <section class="cc-sec" id="assinatura" aria-labelledby="h-ass">
+        <h2 class="ad-serifa" id="h-ass">Assinatura</h2><p class="cc-sub">Como está a sua assinatura, e onde mudar.</p>
+        <div class="cc-cont">
+          <div class="cc-plano"><b>Aportou</b><span class="cc-estado">Ativa</span></div>
+          <p class="cc-texto">A sua carteira de todos os bancos, os 2.000 cenários e a IA estão ligados desde 14 de novembro.</p>
+          <div class="cc-acoes"><button type="button" class="ad-bt ad-bt--linha" id="cc-portal">Gerenciar assinatura</button><a class="fn-link" href="#">Abrir a carteira</a></div>
+          <p class="cc-meta" id="cc-portal-nota" style="margin-top:12px" hidden></p>
+        </div>
+      </section>
+
+      <section class="cc-sec" id="open-finance" aria-labelledby="h-of">
+        <div class="cc-cab-linha"><div><h2 class="ad-serifa" id="h-of">Open Finance</h2><p class="cc-sub">Conecte corretoras e bancos para sincronizar sua carteira automaticamente. Suas credenciais nunca passam pela Aportou, tudo regulado pelo Banco Central.</p></div></div>
+        <div class="cc-cont">
+          <div class="cc-acoes" style="margin:0 0 16px;justify-content:space-between"><span class="cc-meta" id="cc-of-n">4 conexões</span><a class="ad-bt ad-bt--tinta" href="../conectar/">Conectar nova conta</a></div>
+          <ul class="cc-linhas" id="cc-conexoes"></ul>
+        </div>
+      </section>
+
+      <section class="cc-sec cc-mcp" id="mcp" aria-labelledby="h-mcp">
+        <div class="cc-cab-linha"><div><h2 class="ad-serifa" id="h-mcp">Aportou MCP</h2><p class="cc-sub">Conecte sua carteira, o mercado e as teses ao seu assistente de IA. Pergunte sobre seus investimentos direto no Claude, ChatGPT ou Cursor: a Aportou responde com os seus dados.</p></div><button type="button" class="fn-chave" role="switch" aria-checked="true" aria-label="Ativar Aportou MCP" id="cc-mcp-liga" style="margin-top:8px"></button></div>
+        <div class="cc-cont cc-mcp-corpo">
+          <div class="cc-apps"><span class="cc-app"><img src="../comum/logos/claude.webp" alt="">Claude</span><span class="cc-app"><img src="../comum/logos/chatgpt.webp" alt="">ChatGPT</span><span class="cc-app"><img src="../comum/logos/cursor.webp" alt="">Cursor</span><span class="cc-app"><img src="../comum/logos/raycast.webp" alt="">Raycast</span></div>
+          <div class="fn-campo"><label for="cc-chave">Sua chave de acesso</label><div class="cc-chave"><input id="cc-chave" readonly value="apt_live_••••••••••••••••3f9a"><button type="button" class="ad-bt ad-bt--linha" id="cc-revelar" hidden>Revelar</button><button type="button" class="ad-bt ad-bt--tinta" id="cc-copiar" hidden>Copiar</button></div></div>
+          <p class="cc-aviso-chave" id="cc-chave-aviso" hidden>Copie agora. Por segurança, a chave não aparece de novo.</p>
+          <div class="cc-acoes" style="margin-top:14px"><button type="button" class="fn-link" id="cc-gerar">Gerar nova chave</button><span class="cc-meta" id="cc-chave-meta">Criada em 18 de novembro · usada hoje</span></div>
+          <h3 class="cc-h3">Permissões da chave</h3>
+          <ul class="cc-linhas" style="margin-top:10px">
+            <li class="cc-l cc-aviso"><span><b>Carteira</b><small>Posições, saldo e proventos, somente leitura.</small></span><span class="cc-l-fim"><button type="button" class="fn-chave" role="switch" aria-checked="true" aria-label="Permissão carteira"></button></span></li>
+            <li class="cc-l cc-aviso"><span><b>Mercado</b><small>Cotações, busca de ativos e placar do mercado.</small></span><span class="cc-l-fim"><button type="button" class="fn-chave" role="switch" aria-checked="true" aria-label="Permissão mercado"></button></span></li>
+            <li class="cc-l cc-aviso"><span><b>Teses</b><small>Teses que você acompanha e a convicção atual.</small></span><span class="cc-l-fim"><button type="button" class="fn-chave" role="switch" aria-checked="false" aria-label="Permissão teses"></button></span></li>
+            <li class="cc-l cc-aviso"><span><b>Notícias e pesquisa</b><small>Notícias analisadas e relatórios da Aportou.</small></span><span class="cc-l-fim"><button type="button" class="fn-chave" role="switch" aria-checked="true" aria-label="Permissão notícias e pesquisa"></button></span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="cc-sec" id="seguranca" aria-labelledby="h-seg">
+        <h2 class="ad-serifa" id="h-seg">Segurança</h2><p class="cc-sub">Como você entra e onde a conta está aberta agora. Não há senha: cada entrada pede um código ou a sua conta Google ou Apple.</p>
+        <div class="cc-cont">
+          <h3 class="cc-h3" style="margin-top:0">Como você entra</h3>
+          <ul class="cc-linhas" style="margin-top:12px" id="cc-entradas"></ul>
+          <h3 class="cc-h3">Onde a conta está aberta</h3>
+          <ul class="cc-linhas" style="margin-top:12px" id="cc-sessoes"></ul>
+          <div class="cc-acoes"><button type="button" class="ad-bt ad-bt--linha" id="cc-sair-todos">Sair dos outros aparelhos</button></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="../comum/aportou.js"></script>
+<script src="../comum/funil.js"></script>
+<script>
+// /conta com dados de exemplo (a mesma carteira da tela de carteira da identidade): tudo funciona na página,
+// nada sai dela. Salvar, ligar e desligar avisos, reconectar e desconectar bancos, gerar a chave do MCP,
+// ligar a Apple como entrada e encerrar sessões.
+(() => {
+  const { $, $$ } = window.Aportou, F = window.Funil;
+  const CONEXOES = [
+    { slug: 'nubank', tipo: 'Banco', lida: 'lida há 2 h', ativos: 9, saldo: 61240.18 },
+    { slug: 'inter', tipo: 'Banco', lida: 'lida há 2 h', ativos: 6, saldo: 47905.30 },
+    { slug: 'btg', tipo: 'Corretora', lida: 'lida há 3 h', ativos: 11, saldo: 38114.92 },
+    { slug: 'rico', tipo: 'Corretora', lida: 'pede reconexão', ativos: 4, saldo: 16220.12, pede: true },
+  ];
+  const tot = CONEXOES.reduce((s, c) => s + c.saldo, 0);
+  function contas() {
+    $('#cc-contas').innerHTML = CONEXOES.map((c) => { const b = F.banco(c.slug); const href = c.pede ? `../conectar/?modo=reconectar&banco=${c.slug}` : '#open-finance';
+      return `<li class="${c.pede ? 'cc-pede' : ''}"><i style="right:auto;width:calc((100% - 28px) * ${(c.saldo / tot).toFixed(3)})"></i><a href="${href}"><img src="${F.logo(c.slug)}" alt=""><b>${b.nome}</b><small>${c.pede ? 'Pede reconexão' : c.lida.replace('lida', 'Lida')}</small></a></li>`; }).join('')
+      + `<li class="cc-nova"><i></i><a href="../conectar/"><span class="cc-mais" aria-hidden="true">+</span><b>Conectar banco</b><small>Mais uma conta</small></a></li>`;
+    $('#cc-of-n').textContent = `${CONEXOES.length} ${CONEXOES.length === 1 ? 'conexão' : 'conexões'}`;
+  }
+  function conexoes() {
+    $('#cc-conexoes').innerHTML = CONEXOES.map((c) => `<li class="cc-l" data-c="${c.slug}"><img src="${F.logo(c.slug)}" alt=""><span><b>${F.banco(c.slug).nome}</b><small class="${c.pede ? 'cc-quente' : ''}">${c.tipo} · ${c.lida} · ${c.ativos} ativos · ${F.brl(c.saldo)}</small></span><span class="cc-l-fim">${c.pede ? `<a class="ad-bt ad-bt--tinta" href="../conectar/?modo=reconectar&banco=${c.slug}">Reconectar</a>` : ''}<button type="button" class="ad-bt ad-bt--linha" data-desconectar>Desconectar</button></span></li>`).join('');
+    $$('[data-desconectar]').forEach((bt) => bt.addEventListener('click', () => { const li = bt.closest('.cc-l'), slug = li.dataset.c; if ($('.cc-confirma', li)) return;
+      li.insertAdjacentHTML('beforeend', `<div class="cc-confirma" role="alertdialog" aria-label="Confirmar"><span>Desconectar ${F.comArtigo(slug)}? A carteira deixa de ler esse banco.</span><span class="cc-l-fim"><button type="button" class="ad-bt ad-bt--linha" data-manter>Manter</button><button type="button" class="ad-bt ad-bt--perigo" data-sim>Desconectar</button></span></div>`);
+      $('[data-manter]', li).focus();
+      $('[data-manter]', li).addEventListener('click', () => $('.cc-confirma', li).remove());
+      $('[data-sim]', li).addEventListener('click', async (e) => { F.ocupar(e.currentTarget, 'Desconectando'); await F.espera(700); li.classList.add('cc-l--some'); await F.espera(400); CONEXOES.splice(CONEXOES.findIndex((c) => c.slug === slug), 1); conexoes(); contas(); });
+    }));
+  }
+  contas(); conexoes();
+
+  // os avisos da carteira
+  const TOPICOS = [
+    ['A semana da carteira', 'Sábado de manhã', 'Sua carteira caiu 1,8% na semana. A PETR4 segurou, com alta de 3,2%.', true, true],
+    ['Proventos do mês', 'Dia 1', 'Em dezembro estão marcados R$ 1.096 de 8 ativos. R$ 301 já confirmados.', true, false],
+    ['Provento na conta', 'No dia do pagamento', 'Caíram R$ 196 de GARE11 na sua conta hoje.', true, false],
+    ['Relatório do mês', 'Uma vez por mês', 'O relatório de novembro saiu: a carteira tirou 64 de 100.', false, true],
+  ];
+  $('#cc-topicos').innerHTML = TOPICOS.map(([n, q, ex, w, e]) => `<li class="cc-l cc-aviso"><span><b>${n}<span class="cc-quando">${q}</span></b><q>${ex.replace(/R\$ /g, 'R$ ')}</q></span><span class="cc-l-fim cc-canais"><label>WhatsApp<button type="button" class="fn-chave" role="switch" aria-checked="${w}" aria-label="${n} por WhatsApp"></button></label><label>E-mail<button type="button" class="fn-chave" role="switch" aria-checked="${e}" aria-label="${n} por e-mail"></button></label></span></li>`).join('');
+  document.addEventListener('click', (e) => { const c = e.target.closest('.fn-chave'); if (!c || c.disabled) return; e.preventDefault(); c.setAttribute('aria-checked', c.getAttribute('aria-checked') !== 'true'); if (c.id === 'cc-mcp-liga') $('#mcp').classList.toggle('cc-mcp--off', c.getAttribute('aria-checked') !== 'true'); });
+
+  // perfil: salvar só quando algo mudou
+  const salvar = $('#cc-salvar'), ini = { n: $('#cc-n').value, c: $('#cc-c').value };
+  const mudou = () => $('#cc-n').value !== ini.n || $('#cc-c').value !== ini.c;
+  $('#cc-n').addEventListener('input', () => { salvar.disabled = !mudou(); salvar.textContent = 'Salvar alterações'; });
+  $('#cc-c').addEventListener('input', (e) => { e.target.value = F.formatarCelular(e.target.value); salvar.disabled = !mudou(); salvar.textContent = 'Salvar alterações'; });
+  $('#cc-perfil').addEventListener('submit', async (e) => { e.preventDefault(); const err = $('#cc-perfil-erro'); err.innerHTML = '';
+    if (!$('#cc-n').value.trim()) { err.innerHTML = '<p class="fn-erro" role="alert">O nome não pode ficar vazio.</p>'; return; }
+    if ($('#cc-c').value.replace(/\D/g, '').length < 10) { err.innerHTML = '<p class="fn-erro" role="alert">Confira o celular, com o DDD.</p>'; return; }
+    F.ocupar(salvar, 'Salvando'); await F.espera(800); F.soltar(salvar); salvar.textContent = 'Salvo'; salvar.disabled = true; ini.n = $('#cc-n').value; ini.c = $('#cc-c').value;
+    $('#cc-nome').textContent = ini.n; $('.ct-eu').textContent = ini.n.trim()[0].toUpperCase(); $('#cc-perfil-meta').textContent = 'Última atualização agora'; });
+
+  // assinatura: o portal abre fora (aqui, só o aviso)
+  $('#cc-portal').addEventListener('click', async (e) => { const bt = e.currentTarget; F.ocupar(bt, 'Abrindo o portal'); await F.espera(900); F.soltar(bt); const n = $('#cc-portal-nota'); n.hidden = false; n.textContent = 'No site, o portal da assinatura abre numa aba nova. Nada muda na sua carteira.'; });
+
+  // MCP: gerar uma chave nova mostra a chave inteira uma vez
+  $('#cc-gerar').addEventListener('click', async (e) => { const bt = e.currentTarget; bt.disabled = true; bt.textContent = 'Gerando'; await F.espera(700);
+    const nova = 'apt_live_' + Array.from({ length: 24 }, () => 'abcdef0123456789'[Math.floor(Math.random() * 16)]).join('');
+    const inp = $('#cc-chave'); inp.dataset.chave = nova; inp.value = nova.slice(0, 9) + '•'.repeat(16) + nova.slice(-4);
+    $('#cc-revelar').hidden = false; $('#cc-copiar').hidden = false; $('#cc-chave-aviso').hidden = false; $('#cc-chave-meta').textContent = 'Criada agora';
+    bt.disabled = false; bt.textContent = 'Gerar nova chave'; });
+  $('#cc-revelar').addEventListener('click', (e) => { const inp = $('#cc-chave'), k = inp.dataset.chave, aberta = inp.value === k; inp.value = aberta ? k.slice(0, 9) + '•'.repeat(16) + k.slice(-4) : k; e.currentTarget.textContent = aberta ? 'Revelar' : 'Ocultar'; });
+  $('#cc-copiar').addEventListener('click', async (e) => { const bt = e.currentTarget; try { await navigator.clipboard.writeText($('#cc-chave').dataset.chave); } catch {} bt.textContent = 'Copiado'; setTimeout(() => { bt.textContent = 'Copiar'; }, 1600); });
+
+  // segurança
+  const ENTRADAS = [['google', 'Google', 'marina.souza@gmail.com', true], ['apple', 'Apple', 'Não ligada', false], ['email', 'E-mail com código', 'marina.souza@gmail.com · sempre disponível', null]];
+  function entradas() {
+    $('#cc-entradas').innerHTML = ENTRADAS.map(([id, n, d, on]) => `<li class="cc-l"><span class="cc-ic">${id === 'google' ? F.GOOGLE : id === 'apple' ? F.APPLE : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'}</span><span><b>${n}</b><small>${d}</small></span><span class="cc-l-fim">${on === null ? '' : on ? `<button type="button" class="ad-bt ad-bt--linha" data-ent="${id}">Desligar</button>` : `<button type="button" class="ad-bt ad-bt--tinta" data-ent="${id}">Ligar</button>`}</span></li>`).join('');
+    $$('[data-ent]').forEach((b) => b.addEventListener('click', async () => { const e = ENTRADAS.find((x) => x[0] === b.dataset.ent); F.ocupar(b, e[3] ? 'Desligando' : 'Ligando'); await F.espera(900); e[3] = !e[3]; e[2] = e[3] ? (e[0] === 'apple' ? 'marina@icloud.com' : 'marina.souza@gmail.com') : 'Não ligada'; entradas(); }));
+  }
+  entradas();
+  const SESSOES = [['Chrome no Mac', 'Agora, este aparelho', true], ['App no iPhone', 'Há 2 dias · São Paulo', false], ['Safari no iPad', 'Há 3 semanas · São Paulo', false]];
+  function sessoes() {
+    $('#cc-sessoes').innerHTML = SESSOES.map(([n, d, eu], i) => `<li class="cc-l"><span class="cc-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${n.includes('Mac') ? '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>' : '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>'}</svg></span><span><b>${n}</b><small>${d}</small></span><span class="cc-l-fim">${eu ? '' : `<button type="button" class="ad-bt ad-bt--linha" data-s="${i}">Encerrar</button>`}</span></li>`).join('');
+    $$('[data-s]').forEach((b) => b.addEventListener('click', async () => { F.ocupar(b, 'Encerrando'); await F.espera(600); SESSOES.splice(+b.dataset.s, 1); sessoes(); }));
+    $('#cc-sair-todos').disabled = SESSOES.length < 2;
+  }
+  sessoes();
+  $('#cc-sair-todos').addEventListener('click', async (e) => { F.ocupar(e.currentTarget, 'Saindo'); await F.espera(800); F.soltar(e.currentTarget); SESSOES.splice(1); sessoes(); });
+  $('#cc-sair').addEventListener('click', () => { location.href = '../login/'; });
+
+  // o índice: a seção no meio da tela ganha a bandeira-rio
+  const links = $$('#cc-indice a');
+  const marcar = (id) => links.forEach((a) => { if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  const obs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) marcar(e.target.id); }), { rootMargin: '-40% 0px -55% 0px' });
+  $$('.cc-sec').forEach((s) => obs.observe(s)); marcar('perfil');
+  links.forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const id = a.getAttribute('href').slice(1); document.getElementById(id).scrollIntoView({ behavior: window.Aportou.reduz ? 'auto' : 'smooth', block: 'start' }); history.replaceState(null, '', '#' + id); marcar(id); }));
+  if (location.hash) setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start' }), 300);
+})();
+</script>
+</body>
+</html>

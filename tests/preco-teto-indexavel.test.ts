@@ -1,7 +1,7 @@
 /**
  * /calculadora/preco-teto/{TICKER} indexa a allowlist de cliques mais os
  * lotes de liquidez abertos. Com 5 lotes, são 537 indexáveis. O sitemap
- * publica 530: sai quem a rota não responde 200. O lote 6 e HGLG11, PETR3
+ * publica 524: sai quem a rota não responde 200. O lote 6 e HGLG11, PETR3
  * e KNRI11 seguem noindex e fora do sitemap.
  */
 import { test } from 'node:test'
@@ -19,7 +19,6 @@ import {
   PRECO_TETO_FORA_DO_LOTE,
   PRECO_TETO_FICHA,
   PRECO_TETO_LOTES_ABERTOS,
-  PRECO_TETO_LOTE_LASTMOD,
   PRECO_TETO_ORDEM,
   lotesPrecoTeto,
 } from '../server/data/preco-teto-lotes.ts'
@@ -140,7 +139,7 @@ test('ticker da allowlist é indexável; HGLG11, PETR3 e KNRI11 seguem noindex',
   assert.match(config, /siteUrl: process\.env\.NUXT_PUBLIC_SITE_URL \|\| 'https:\/\/aportou\.com\.br'/)
 })
 
-test('o sitemap de preço teto traz 530 URLs e deixa o lote 6, HGLG11, PETR3 e KNRI11 de fora', () => {
+test('o sitemap de preço teto traz 524 URLs e deixa o lote 6, HGLG11, PETR3 e KNRI11 de fora', () => {
   const pages = paginasPrecoTetoIndexaveis()
   const tickers = pages.map((p) => p.path.split('/').pop())
   const fora = new Set<string>(PRECO_TETO_FORA_DO_SITEMAP)
@@ -150,8 +149,8 @@ test('o sitemap de preço teto traz 530 URLs e deixa o lote 6, HGLG11, PETR3 e K
   const lote4 = lotesPrecoTeto(4)[3]!
   const lote5 = lotesPrecoTeto(5)[4]!
   const lote6 = lotesPrecoTeto(6)[5]!
-  assert.equal(pages.length, 530)
-  assert.equal(PRECO_TETO_INDEXAVEIS.length - fora.size, 530)
+  assert.equal(pages.length, 524)
+  assert.equal(PRECO_TETO_INDEXAVEIS.length - fora.size, 524)
   assert.deepEqual(
     [...tickers].sort(),
     [...PRECO_TETO_INDEXAVEIS].filter((ticker) => !fora.has(ticker)).sort(),
@@ -175,7 +174,7 @@ test('o sitemap de preço teto traz 530 URLs e deixa o lote 6, HGLG11, PETR3 e K
   assert.equal(pages.some((p) => p.path === '/calculadora/preco-teto/PETR3'), false)
   assert.equal(pages.some((p) => p.path === '/calculadora/preco-teto/KNRI11'), false)
   const petr4 = pages.find((p) => p.path === '/calculadora/preco-teto/PETR4')
-  assert.equal(petr4?.lastmod, '2026-10-23')
+  assert.equal(petr4?.lastmod, '2026-12-17')
   for (const ticker of [...lote1, ...lote2, ...lote3, ...lote4, ...lote5]) {
     const page = pages.find((p) => p.path === `/calculadora/preco-teto/${ticker}`)
     if (fora.has(ticker)) {
@@ -183,7 +182,7 @@ test('o sitemap de preço teto traz 530 URLs e deixa o lote 6, HGLG11, PETR3 e K
       continue
     }
     assert.ok(page, ticker)
-    assert.equal(page!.lastmod, PRECO_TETO_LOTE_LASTMOD, ticker)
+    assert.equal(page!.lastmod, '2026-12-17', ticker)
   }
   for (const page of pages) {
     assert.match(page.path, /^\/calculadora\/preco-teto\/[A-Z][A-Z0-9]{3,5}$/)
@@ -217,7 +216,7 @@ test('o sitemap de preço teto traz 530 URLs e deixa o lote 6, HGLG11, PETR3 e K
     if (slug === slug.toLowerCase()) continue
     assert.equal(precoTetoNoSitemap(slug!), true, slug)
   }
-  assert.equal(locs.filter((slug) => slug !== slug!.toLowerCase()).length, 530)
+  assert.equal(locs.filter((slug) => slug !== slug!.toLowerCase()).length, 524)
 })
 
 test('a semente e o índice não publicam preço teto fora da allowlist', () => {
@@ -227,14 +226,15 @@ test('a semente e o índice não publicam preço teto fora da allowlist', () => 
   const tickers = [...servido.matchAll(/\/calculadora\/preco-teto\/([A-Z][A-Z0-9]{3,5})</g)].map((m) => m[1])
   for (const ticker of tickers) assert.equal(precoTetoNoSitemap(ticker!), true, ticker)
   assert.equal(tickers.includes('PRSN11'), false)
-  assert.equal(tickers.length, 36)
+  assert.equal(tickers.length, 524)
+  assert.equal(tickers.includes('SCAR3'), false)
   assert.equal(servido.includes('HGLG11'), false)
   assert.equal(servido.includes('PETR3'), false)
   assert.equal(servido.includes('KNRI11'), false)
   assert.equal(cru.xml.includes('HGLG11'), false)
   assert.equal(cru.xml.includes('PETR3'), false)
   assert.equal(cru.xml.includes('KNRI11'), false)
-  assert.equal(cru.urls, 37)
+  assert.equal(cru.urls, tickers.length)
   const indice = semPrecoTetoPorTicker(SEMENTES_SITEMAP.index!.xml)
   assert.match(indice, /sitemaps\/preco-teto\.xml/)
   const grupo = paginasDoGrupo([
@@ -251,7 +251,8 @@ test('a semente e o índice não publicam preço teto fora da allowlist', () => 
   ], 'preco-teto')
   assert.equal(grupo.some((p) => p.path.endsWith('/HGLG11')), false)
   assert.equal(grupo.some((p) => p.path.endsWith('/VVEO3')), false)
-  assert.equal(grupo.length, 530)
+  assert.equal(grupo.some((p) => p.path.endsWith('/SCAR3')), false)
+  assert.equal(grupo.length, 524)
 })
 
 test('ticker que a rota rejeita com 404 não entra no sitemap de preço teto', () => {
@@ -271,9 +272,9 @@ test('ticker que a rota rejeita com 404 não entra no sitemap de preço teto', (
     assert.equal(publicados.has(ticker), false, ticker)
   }
   const validos = entradas.filter((entrada) => montarPrecoTeto(entrada) && !fora.has(entrada.ticker))
-  assert.equal(validos.length, 530)
+  assert.equal(validos.length, 524)
   for (const entrada of validos) assert.equal(publicados.has(entrada.ticker), true, entrada.ticker)
-  assert.equal(pages.length, 530)
+  assert.equal(pages.length, 524)
   for (const ticker of ['HGLG11', 'PETR3', 'KNRI11']) {
     assert.equal(publicados.has(ticker), false, ticker)
     assert.equal(robotsDePrecoTeto(ticker), 'noindex, follow', ticker)

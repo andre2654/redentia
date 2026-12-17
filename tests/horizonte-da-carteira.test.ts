@@ -330,11 +330,13 @@ test('as peças: o gráfico de antes por dentro, um pedido só do motor, o olho,
   assert.match(dado, /export function useCarteiraFuturo\(\): FuturoDaCarteira \{\n  return inject\(CHAVE_DO_FUTURO, null\) \?\? criarCarteiraFuturo\(\)/)
   assert.equal((dado.match(/onMounted\(carregar\)/g) ?? []).length, 1)
   const pagina = ler('app/components/carteira/visao/CarteiraVisao.vue')
-  assert.match(pagina, /if \(!mock\.value\) proverCarteiraFuturo\(\)/)
+  assert.match(pagina, /const futuro = mock\.value \? null : proverCarteiraFuturo\(\)/)
+  assert.equal((pagina.match(/proverCarteiraFuturo\(\)/g) ?? []).length, 1)
+  assert.match(pagina, /!\['vazio', 'bloqueado'\]\.includes\(futuro\.estado\.value\)/)
   assert.match(ler('app/components/carteira/CarteiraFuturo.vue'), /= useCarteiraFuturo\(\)/)
 })
 
-test('o convite da home: um leque esquemático depois de hoje, sem dado e sem direção, e o cartão leva à carteira', () => {
+test('o leque esquemático e a separação entre o resumo do dia e o histórico da Carteira', () => {
   // a linha parou no meio: o leque abre 30 para cada lado, simétrico, e o raio do meio segue reto
   const meio = lequeDoConvite(50)
   assert.deepEqual([meio.y, meio.abertura, meio.raios.length], [50, 30, 6])
@@ -353,13 +355,48 @@ test('o convite da home: um leque esquemático depois de hoje, sem dado e sem di
     for (const d of [...l.raios, l.area]) for (const n of d.match(/-?\d+(\.\d+)?/g)!.map(Number)) assert.ok(n >= 0 && n <= 100, `${y}: ${d}`)
   }
   assert.equal(lequeDoConvite(Number.NaN).y, 50)
-  // o cartão da home: a altura do ponto de hoje sai da conta do gráfico, o desenho é decorativo e o clique é o do cartão
   const home = ler('app/components/home/HomeAgoraFrase.vue')
-  assert.match(home, /const fim = caminhosDoGrafico\(linha\.value, linhaCdi\.value, 1000, 300\)\.fim\n  return fim \? lequeDoConvite\(\(fim\.y \/ 300\) \* 100\) : null/)
-  assert.match(home, /to="\/carteira" class="haf__graf haf__graf--vivo" aria-label="Ver a rentabilidade e o futuro da carteira"/)
-  assert.match(home, /<span v-if="convite" class="haf__futuro" [^\n]*aria-hidden="true">/)
-  assert.match(home, /<span class="haf__futuro-t">ver o futuro<\/span>/)
-  assert.match(home, /a\.haf__graf \.haf__graf-area \{ --agr-dir: clamp\(104px, 25%, 270px\); \}/)
+  assert.match(home, /<HomeImpactos /)
+  assert.match(home, /to="\/carteira" class="inicio__abrir"/)
+  assert.doesNotMatch(home, /CarteiraMoldura|CarteiraAgora|CarteiraTrilho|useCarteiraRelatorio|lequeDoConvite/)
+  const carteira = ler('app/components/carteira/visao/CarteiraVisao.vue')
+  assert.match(carteira, /<CarteiraAgora/)
+  assert.match(carteira, /<CarteiraFuturo/)
+  const resumo = ler('app/composables/useCarteira.ts').split('async function loadCarteiraResumo(')[1]!
+  assert.doesNotMatch(resumo, /homeFetchEquityCurve|carteiraFetchTrades|acaoFetchScoreRanking|acaoFetchIbovPrices/)
   // a home não chama o motor
   assert.doesNotMatch(home, /useCarteiraFuturo|carteira\/futuro'/)
+})
+
+test('as contas ficam na abertura, com um único acesso por âncora e valores protegidos', () => {
+  const pagina = ler('app/components/carteira/visao/CarteiraVisao.vue')
+  const moldura = ler('app/components/carteira/CarteiraMoldura.vue')
+  const origens = ler('app/components/carteira/CarteiraOrigens.vue')
+  const contas = ler('app/components/carteira/CarteiraContas.vue')
+  assert.equal(pagina.match(/<CarteiraContas\b/g)?.length, 1)
+  assert.doesNotMatch(pagina, /id: 'contas'/)
+  assert.ok(moldura.indexOf('<slot name="contas"') > moldura.indexOf('<slot name="topo"'))
+  assert.match(origens, /id="contas"/)
+  assert.match(origens, /visiveis \? b\.val : b\.pct/)
+  assert.match(contas, /route\.hash === '#contas'/)
+  assert.match(contas, /<strong v-if="visiveis">{{ selecionado\.val }}/)
+  assert.match(contas, /<dialog .*aria-labelledby="cct-titulo"/)
+})
+
+test('o índice da Carteira segue a leitura e preserva os links dos detalhes', () => {
+  const pagina = ler('app/components/carteira/visao/CarteiraVisao.vue')
+  const indice = ler('app/components/carteira/visao/CarteiraIndice.vue')
+  const blocos = ['onde', 'resultado', 'renda', 'futuro', 'imposto']
+  const menu = pagina.slice(pagina.indexOf('const secoes ='), pagina.indexOf('function paraOMundo'))
+  assert.deepEqual([...menu.matchAll(/id: '([a-z]+)'/g)].map(m => m[1]), blocos)
+  const corpo = pagina.slice(pagina.indexOf('<template>'))
+  assert.deepEqual([...corpo.matchAll(/ id="([a-z]+)"/g)].map(m => m[1]), ['hoje', ...blocos])
+  assert.match(indice, /:aria-current="atual === s.id \? 'location' : undefined"/)
+  assert.match(indice, /Voltar ao resumo da carteira/)
+  assert.match(pagina, /posicoes: 'onde', 'renda-passiva': 'renda'/)
+  const detalhes = ler('app/components/carteira/visao/VisaoRelatorio.vue')
+  for (const id of ['relatorio', 'desempenho', 'movimentacoes', 'pnl']) {
+    assert.ok(detalhes.includes("id: '" + id + "'"))
+    assert.ok(detalhes.includes('<template #' + id + '>'))
+  }
 })

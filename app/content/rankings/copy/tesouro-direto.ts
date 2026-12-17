@@ -10,10 +10,10 @@ const copy: RankingCopy = {
     'Este ranking ordena os títulos públicos à venda no Tesouro Direto pela taxa de compra do dia. A taxa é o rendimento que você contrata no momento da compra: no Tesouro Prefixado ela é o retorno total ao ano, no Tesouro IPCA+ é o ganho real acima da inflação, e no Tesouro Selic é um pequeno adicional sobre a taxa básica de juros. Os dados são do Tesouro Direto, atualizados diariamente.',
   educationalSections: [
     {
-      h2: 'Como funciona a taxa do Tesouro Direto',
+      h2: 'Como comparar as taxas?',
       paragraphs: [
-        'A taxa exibida na tabela é a taxa de compra: o rendimento anual que você trava ao comprar o título hoje. Se você carregar o título até o vencimento, recebe exatamente esse rendimento, não importa o que aconteça com os juros no caminho. É por isso que a taxa de compra é o número mais importante na hora de comparar títulos, mais do que o preço unitário.',
-        'Taxa maior nem sempre significa melhor negócio. Títulos mais longos costumam pagar taxas mais altas justamente porque embutem mais incerteza e oscilam mais de preço antes do vencimento. O jeito honesto de usar este ranking é comparar títulos do mesmo tipo e de prazos parecidos, e escolher o vencimento que combina com o seu objetivo, não apenas o número mais alto da lista.',
+        'Escolha o indexador e confira o vencimento. No Prefixado, a tabela mostra a taxa anual. Em IPCA+ e Selic, o percentual ao lado do índice é a parcela adicional.',
+        'Por exemplo, IPCA + 6% indica uma taxa adicional de 6% ao ano. Comparar apenas esse 6% com a taxa de um Prefixado ignora a inflação.',
       ],
     },
     {

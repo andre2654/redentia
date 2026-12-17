@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aportou MCP: sua carteira da B3 no Claude e no Cursor · Aportou</title>
+<meta name="description" content="Servidor MCP oficial da Aportou: conecte sua carteira, cotações da B3, teses e notícias ao seu assistente de IA. Chave gratuita, acesso somente leitura.">
+<link rel="canonical" href="https://aportou.com.br/mcp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_base/ad.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://aportou.com.br/#organization","name":"Aportou","slogan":"Investir fica mais claro.","parentOrganization":{"@type":"Organization","name":"Redentia","url":"https://www.redentia.com.br"},"legalName":"AVSJOBS LTDA","taxID":"54.565.008/0001-24","url":"https://aportou.com.br","logo":"https://aportou.com.br/icone-aportou.svg","description":"A Aportou explica ações, FIIs e a sua carteira em português claro, com uma IA do seu lado. Não é corretora. O mercado do dia, as calculadoras, os rankings e os guias são grátis e não pedem conta. A carteira conectada pelo Open Finance, os 2.000 cenários e a IA fazem parte da assinatura: R$ 19,99 por mês. Os 3 primeiros dias são grátis; o cartão é pedido no começo e a primeira cobrança vem no fim do teste.","sameAs":["https://www.instagram.com/aportou.app/","https://apps.apple.com/app/id6823992050"],"founder":{"@type":"Person","@id":"https://aportou.com.br/#andre-saraiva","name":"André Saraiva","sameAs":["https://x.com/andrevisaraiva","https://www.threads.com/@andrevsaraiva"]},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"relacionamento@redentia.com.br","url":"https://aportou.com.br/institucional/contact"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Aportou MCP","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Servidor MCP (Model Context Protocol) da Aportou: carteira da B3 via Open Finance, cotações, teses de investimento e notícias para assistentes de IA.","provider":{"@id":"https://aportou.com.br/#organization"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"O que é o Aportou MCP?","acceptedAnswer":{"@type":"Answer","text":"MCP (Model Context Protocol) é o padrão aberto que conecta assistentes de IA a fontes de dados externas. O Aportou MCP é o servidor oficial da Aportou nesse padrão: com ele, o Claude, o Cursor e outros clientes compatíveis respondem sobre a sua carteira, cotações da B3, teses e notícias com dados reais, não genéricos, e rodam o motor de projeções da Aportou sobre uma carteira."}},{"@type":"Question","name":"O que são os cenários e projeções?","acceptedAnswer":{"@type":"Answer","text":"É o motor de projeções da Aportou dentro da sua IA, em duas ferramentas: list_scenarios lista os cenários estudados pela Aportou, com fontes, e simulate_scenario aplica um cenário (ou um choque de dólar, Selic, bolsa, petróleo ou inflação montado na hora) sobre a carteira que você descreve na conversa e devolve a faixa do patrimônio em reais de hoje, com quem mais sente o choque e por quê. O escopo vem desligado: ligue em Configurações, seção MCP, em Cenários e projeções."}},{"@type":"Question","name":"A Aportou prevê o mercado?","acceptedAnswer":{"@type":"Answer","text":"Não. Ela mostra a faixa do que pode acontecer com uma carteira num cenário, da ponta de baixo (p10) à de cima (p90), em reais de hoje e com as premissas abertas. Cenário estudado pela Aportou vem com fontes; cenário montado na hora vem rotulado assim, sem precedente histórico que o ancore. É faixa estatística, não previsão nem promessa de retorno, e não é recomendação."}},{"@type":"Question","name":"Quanto custa?","acceptedAnswer":{"@type":"Answer","text":"Nada. A chave é gratuita: basta ter uma conta na Aportou, gerar a chave em Configurações e colar a configuração no seu assistente."}},{"@type":"Question","name":"Existe limite de uso?","acceptedAnswer":{"@type":"Answer","text":"Sim, um limite de uso justo: 50 consultas por dia e 60 por minuto por chave, que renovam sozinhos. A simulação de cenário é cálculo pesado e tem um sub-limite próprio, de 10 por dia e 3 por minuto, que também conta nas 50 do dia. É bem mais do que uma conversa sobre a sua carteira consome, e existe para manter a chave gratuita de pé para todo mundo. Escritório que usa o MCP como ferramenta de trabalho tem plano próprio na Redentia, o produto da mesma empresa para escritórios, com limite muito maior: redentia.com.br."}},{"@type":"Question","name":"A IA consegue mexer na minha carteira?","acceptedAnswer":{"@type":"Answer","text":"Não. O acesso é somente leitura por design: o MCP responde consultas (posições, proventos, cotações, teses, notícias) e não executa nenhuma ação. Não existe ferramenta de compra, venda ou alteração de dados."}},{"@type":"Question","name":"Quais assistentes funcionam hoje?","acceptedAnswer":{"@type":"Answer","text":"O claude.ai conecta como conector personalizado: cole a URL, clique em Connect e autorize com a sua chave. O ChatGPT conecta pelo modo desenvolvedor da OpenAI, do mesmo jeito. Cursor, Claude Code e Raycast conectam direto com a chave; o Claude Desktop, pela ponte mcp-remote."}},{"@type":"Question","name":"De onde vem a minha carteira?","acceptedAnswer":{"@type":"Answer","text":"Do Open Finance, a conexão oficial regulada pelo Banco Central. Você conecta corretoras e bancos (XP, Nubank, Itaú, BTG e mais de 100 instituições) e a Aportou importa suas posições automaticamente, sempre somente leitura."}},{"@type":"Question","name":"Como revogo o acesso?","acceptedAnswer":{"@type":"Answer","text":"Em Configurações, seção MCP: desligue o interruptor, gere uma nova chave (a antiga para de valer) ou desligue escopos individuais, como carteira ou cenários, mantendo o resto. A mudança vale em até um minuto, porque o servidor guarda a validação da chave por sessenta segundos."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aportou.com.br/"},{"@type":"ListItem","position":2,"name":"Aportou MCP","item":"https://aportou.com.br/mcp"}]}</script>
+<style>
+
+/* ——— 1. a abertura: a noite da conversa, a bandeira em branco, a conversa acontecendo ——— */
+.ad-mtopo { padding: 8px; }
+.ad-mtopo .ad-quadro { min-height: max(640px, calc(100svh - 16px)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 64px); padding: clamp(96px, 13vh, 130px) clamp(20px, 4vw, 64px) clamp(40px, 7vh, 72px); }
+.ad-mtopo-txt { position: relative; z-index: 1; }
+.ad-mtopo .ad-trilha { display: flex; align-items: center; gap: 10px; color: rgba(255,255,255,.72); }
+.ad-mtopo .ad-trilha a { display: inline-flex; align-items: center; min-height: 32px; transition: color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad-mtopo .ad-trilha a:hover { color: #fff; } }
+.ad .ad-mtopo h1 { margin-top: 18px; font-size: clamp(44px, 5.6vw, 92px); line-height: .98; text-wrap: balance; }
+.ad .ad-mtopo-dek { margin-top: 22px; max-width: 46ch; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.55; color: rgba(255,255,255,.84); }
+.ad-mtopo-bts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.ad-mtopo .ad-ilus { left: auto; right: 14px; }
+
+/* a janela da conversa */
+.ad-janela { position: relative; z-index: 1; justify-self: end; width: min(500px, 100%); border-radius: 14px; background: #fff; color: var(--tinta); box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 0 0 9px rgba(255,255,255,.08), 0 60px 110px -40px rgba(0,0,0,.8); overflow: hidden; }
+.ad-jan-topo { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; border-bottom: 1px solid var(--fio); font-size: 14px; font-weight: 500; }
+.ad-jan-topo img { width: 22px; height: 22px; border-radius: 6px; }
+.ad-jan-topo .ad-mono { margin-left: auto; color: var(--cinza); }
+.ad-jan-corpo { display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; height: clamp(250px, 34vh, 320px); padding: 18px 18px 8px; background: #faf9f6; }
+.ad .ad-jan-eu { align-self: flex-end; max-width: 82%; padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: var(--tinta); color: #fff; font-size: 15px; line-height: 1.4; }
+.ad-jan-ferr { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px 0 8px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px var(--fio); color: var(--cinza); }
+.ad-jan-ferr .ad-emb { width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; background: linear-gradient(160deg, #4a82f8, #1d4ed8); }
+.ad-jan-ferr .ad-emb svg { width: 60%; fill: #fff; margin: 4% 0 0 8%; }
+.ad-jan-ferr.ad-chamando { animation: ad-pulsa 1s ease-in-out infinite; }
+@keyframes ad-pulsa { 50% { box-shadow: inset 0 0 0 1px rgba(37,99,235,.5), 0 0 0 5px rgba(37,99,235,.1); } }
+.ad-jan-ferr i { font-style: normal; color: var(--azul); }
+.ad .ad-jan-ela { font-size: 15.5px; line-height: 1.55; color: var(--texto); }
+.ad-jan-ela b { font-weight: 500; color: var(--tinta); white-space: nowrap; }
+.ad-jan-ela span { display: block; opacity: 0; transition: opacity .5s; } .ad-jan-ela span + span { margin-top: 6px; } .ad-jan-ela span.ad-on { opacity: 1; }
+.ad-jan [data-passo] { display: none; } .ad-jan [data-passo].ad-on { display: block; } .ad-jan .ad-jan-ferr.ad-on { display: inline-flex; }
+.ad-jan-pe { display: flex; align-items: center; gap: 10px; padding: 12px 14px 14px; background: #faf9f6; }
+.ad-jan-campo { flex: 1; display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px var(--fio); color: var(--cinza); font-size: 15px; white-space: nowrap; overflow: hidden; }
+.ad-jan-campo.ad-escrevendo { color: var(--tinta); }
+.ad-jan-campo.ad-escrevendo::after { content: ''; width: 2px; height: 18px; margin-left: 2px; background: var(--azul); animation: ad-pisca 1s steps(2) infinite; }
+@keyframes ad-pisca { 50% { opacity: 0; } }
+.ad-jan-envia { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--tinta); color: #fff; transition: transform .2s; }
+.ad-jan-envia.ad-apertado { transform: scale(.9); }
+
+/* ——— seções: a linha de texto em cima, a peça embaixo ——— */
+.ad-sec { padding-block: clamp(70px, 12vh, 140px); }
+.ad-sec--painel { --cinza: #63615e; background: var(--painel); }
+.ad-sec-topo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px clamp(16px, 3vw, 48px); align-items: end; padding-top: 20px; border-top: 1px solid var(--fio); }
+.ad-sec-topo .ad-mono { color: var(--cinza); margin-bottom: 12px; }
+.ad .ad-sec-topo h2 { font-size: clamp(30px, 3.2vw, 50px); text-wrap: balance; }
+.ad .ad-sec-topo .ad-dek { margin-top: 0; }
+
+/* os três passos e o endereço */
+.ad-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: clamp(28px, 5vh, 48px); counter-reset: passo; }
+.ad-tres li { list-style: none; position: relative; padding: 22px 22px 26px; border-radius: 8px; background: var(--painel); counter-increment: passo; transition: background-color .3s, transform .4s var(--curva); }
+.ad-tres li::before { content: counter(passo, decimal-leading-zero); font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--cinza); }
+.ad .ad-tres b { display: block; margin-top: 30px; font-family: var(--serifa); font-weight: 300; font-size: clamp(24px, 2vw, 30px); letter-spacing: -0.015em; line-height: 1.1; }
+.ad .ad-tres p { margin-top: 10px; color: var(--texto); font-size: 15.5px; line-height: 1.55; }
+@media (hover: hover) and (pointer: fine) { .ad-tres li:hover { background: #fff; transform: translateY(-3px); } }
+.ad-end { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; margin-top: 8px; padding: 14px 14px 14px 20px; border-radius: 8px; background: var(--noite); color: #fff; }
+.ad-end .ad-mono { color: rgba(255,255,255,.62); }
+.ad-end code { font-family: var(--mono); font-size: 14px; overflow-wrap: anywhere; }
+.ad .ad-end-nota { margin-top: 10px; color: var(--cinza); font-size: 13px; }
+.ad-end-nota code { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+.ad .ad-bt--copia { height: 36px; background: rgba(255,255,255,.12); color: #fff; }
+
+/* como conectar: o texto e a porta */
+.ad-porta { display: grid; grid-template-columns: minmax(0, 1.3fr) auto; gap: 24px 48px; align-items: center; padding: clamp(24px, 4vw, 48px); border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px var(--fio); }
+.ad .ad-porta h2 { margin-top: 10px; font-size: clamp(30px, 3.2vw, 50px); }
+.ad-porta .ad-mono { color: var(--cinza); }
+.ad .ad-porta .ad-dek a { color: var(--tinta); text-decoration: underline; text-decoration-color: var(--claro); text-underline-offset: 3px; transition: color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-porta .ad-dek a:hover { color: var(--azul); } }
+.ad-porta-acao { display: flex; align-items: center; gap: 16px; }
+.ad-ias { display: flex; }
+.ad-ias span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #fff, inset 0 0 0 1px var(--fio); }
+.ad-ias span + span { margin-left: -10px; }
+.ad-ias img { width: 24px; height: 24px; object-fit: contain; }
+
+/* os bancos em órbita em volta da Aportou */
+.ad-bancos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 8px; }
+.ad-bancos-txt { padding: clamp(10px, 3vw, 40px) clamp(0px, 3vw, 40px) 10px 0; align-self: center; }
+.ad .ad-bancos-txt h2 { margin-top: 10px; font-size: clamp(30px, 3.2vw, 50px); }
+.ad .ad-bancos-txt .ad-prosa { margin-top: 16px; }
+.ad .ad-bancos-txt .ad-prosa p { font-size: 16.5px; }
+.ad .ad-so { display: flex; gap: 10px; margin-top: 18px; color: var(--tinta); font-size: 15px; font-weight: 500; line-height: 1.5; }
+.ad-so svg { flex: none; margin-top: 3px; color: var(--azul); }
+.ad-orb { position: relative; min-height: clamp(380px, 56vh, 540px); overflow: hidden; }
+.ad-orb-anel { position: absolute; left: 50%; top: 50%; width: 68%; aspect-ratio: 1.9; transform: translate(-50%, -50%) rotate(-8deg); border: 1px solid rgba(14,13,11,.12); border-radius: 50%; }
+.ad-orb-anel--2 { width: 90%; aspect-ratio: 2.3; transform: translate(-50%, -50%) rotate(7deg); border-color: rgba(14,13,11,.07); }
+.ad-orb-centro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 72px; height: 72px; border-radius: 28%; background: linear-gradient(160deg, #4a82f8, #1d4ed8); box-shadow: 0 18px 40px -16px rgba(37,99,235,.8), inset 0 1px 0 rgba(255,255,255,.4); }
+.ad-orb-centro svg { width: 50%; fill: #fff; margin: 6% 0 0 8%; transform-origin: 6% 60%; animation: ad-tremula 5.5s ease-in-out infinite; }
+.ad-orb-astro { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px var(--fio), 0 10px 24px -12px rgba(14,13,11,.35); will-change: transform; }
+.ad-orb-astro img { width: 28px; height: 28px; filter: grayscale(1) contrast(1.05); transition: filter .3s; }
+.ad-orb-astro--mais { width: 52px; height: 52px; margin: -26px 0 0 -26px; background: var(--tinta); color: #fff; font-size: 13px; font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { .ad-orb:hover .ad-orb-astro img { filter: none; } }
+
+/* o comparativo: fios, a coluna da Aportou acesa */
+.ad-cmp-cab { max-width: 860px; }
+.ad .ad-cmp-cab h2 { margin-top: 10px; font-size: clamp(30px, 3.2vw, 50px); }
+.ad .ad-cmp-cab h2 em { font-style: italic; }
+.ad-cmp-cab .ad-mono { color: var(--cinza); }
+.ad-tabela { margin-top: clamp(28px, 5vh, 48px); border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px var(--fio); overflow-x: auto; }
+.ad-tabela table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.ad-tabela th, .ad-tabela td { padding: 14px 16px; border-top: 1px solid var(--fio); text-align: center; vertical-align: middle; }
+.ad-tabela thead th { border-top: 0; font-size: 13px; font-weight: 500; color: var(--cinza); white-space: nowrap; }
+.ad-tabela th[scope="row"], .ad-tabela thead th:first-child { text-align: left; min-width: 260px; font-weight: 500; color: var(--tinta); line-height: 1.4; }
+.ad-tabela thead th:first-child { color: var(--cinza); }
+.ad-tabela .ad-dest { background: linear-gradient(#f2f5fe, #f2f5fe); }
+.ad-tabela thead .ad-dest { color: var(--azul); position: relative; }
+.ad-tabela thead .ad-dest::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, #1d4ed8, #4a82f8 45%, #ffd2a8); }
+.ad-tabela tbody tr { transition: opacity .3s; }
+@media (hover: hover) and (pointer: fine) { .ad-tabela tbody:hover tr:not(:hover) { opacity: .5; } }
+.ad-sim { color: var(--azul); } .ad-nao-m { color: #b9b5ae; } .ad-cel { color: var(--cinza); font-size: 14px; }
+.ad-sim svg, .ad-nao-m svg { display: block; margin: 0 auto; }
+
+/* as perguntas */
+.ad-faq-lista { margin-top: clamp(28px, 5vh, 44px); max-width: 860px; }
+
+/* o fecho: o rótulo da marca acima do título */
+.ad .ad-fecho-rot { margin-bottom: 14px; color: rgba(255,255,255,.82); }
+
+/* ——— o passo a passo (o assistente do site) ——— */
+.ad-modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(12,11,10,.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.ad-modal[hidden] { display: none; }
+.rbcx__card { position: relative; width: min(520px, 100%); max-height: calc(100svh - 32px); overflow: auto; padding: 22px 24px 22px; border-radius: 12px; background: #fff; box-shadow: 0 50px 100px -40px rgba(0,0,0,.6); animation: ad-sobe .45s var(--curva) both; }
+.rbcx__card:focus { outline: 0; }
+.rbcx__head { display: flex; align-items: center; justify-content: space-between; color: var(--cinza); }
+.rbcx__close { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 6px; font-size: 14px; color: var(--cinza); transition: background-color .25s, color .25s; }
+.rbcx__prog { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 10px; }
+.rbcx__prog span { height: 3px; border-radius: 2px; background: var(--painel); transition: background-color .3s; }
+.rbcx__prog span.ad-on { background: linear-gradient(90deg, #1d4ed8, #4a82f8); }
+.ad .rbcx__prog-txt { margin-top: 10px; color: var(--cinza); font-size: 13px; }
+.ad .rbcx__title { margin-top: 6px; font-family: var(--serifa); font-weight: 300; font-size: 30px; letter-spacing: -0.02em; line-height: 1.1; }
+.rbcx__body { margin-top: 14px; }
+.ad .rbcx__dek { color: var(--texto); font-size: 15.5px; line-height: 1.55; }
+.ad .rbcx__dek strong { font-weight: 500; color: var(--tinta); }
+.ad .rbcx__nota { margin-top: 12px; color: var(--cinza); font-size: 13.5px; line-height: 1.5; }
+.rbcx__inline { font-family: var(--mono); font-size: 13px; padding: 1px 5px; border-radius: 4px; background: var(--painel); }
+.rbcx__opcoes { display: grid; gap: 8px; margin-top: 16px; }
+.rbcx__opcao { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'n s' 'h s'; align-items: center; gap: 2px 12px; padding: 16px 18px; border-radius: 8px; text-align: left; box-shadow: inset 0 0 0 1px var(--fio); transition: box-shadow .25s, background-color .25s; }
+.rbcx__opcao-nome { grid-area: n; font-weight: 500; font-size: 17px; }
+.rbcx__opcao-hint { grid-area: h; color: var(--cinza); font-size: 14px; }
+.rbcx__opcao-seta { grid-area: s; transition: transform .3s var(--curva); }
+.rbcx__acao, .rbcx__aviso-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; margin-top: 14px; padding: 0 14px; border-radius: 6px; background: var(--tinta); color: #fff; font-size: 14px; font-weight: 500; transition: transform .25s var(--curva); }
+.rbcx__code-wrap { position: relative; margin-top: 14px; padding: 14px 88px 14px 16px; border-radius: 8px; background: var(--noite); color: #fff; }
+.rbcx__code { margin: 0; font-family: var(--mono); font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rbcx__copy { position: absolute; right: 8px; top: 8px; height: 32px; padding: 0 10px; border-radius: 6px; background: rgba(255,255,255,.12); color: #fff; font-size: 13px; transition: background-color .25s; }
+.rbcx__aviso { margin-top: 14px; padding: 14px 16px; border-radius: 8px; background: var(--painel); }
+.ad .rbcx__aviso-p { color: var(--texto); font-size: 14.5px; line-height: 1.5; }
+.rbcx__foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 22px; }
+.ad-modal [data-para][hidden] { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .rbcx__close:hover { background: var(--painel); color: var(--tinta); }
+  .rbcx__opcao:hover { box-shadow: inset 0 0 0 1px var(--tinta); background: #fbfaf8; } .rbcx__opcao:hover .rbcx__opcao-seta { transform: translateX(4px); }
+  .rbcx__acao:hover, .rbcx__aviso-btn:hover { transform: translateY(-1px); }
+  .rbcx__copy:hover, .ad .ad-bt--copia:hover { background: rgba(255,255,255,.24); }
+}
+
+@media (max-width: 1000px) {
+  .ad-mtopo .ad-quadro { grid-template-columns: minmax(0, 1fr); }
+  .ad-janela { justify-self: start; }
+  .ad-sec-topo, .ad-bancos, .ad-porta { grid-template-columns: minmax(0, 1fr); }
+  .ad-tres { grid-template-columns: minmax(0, 1fr); }
+  .ad-bancos-txt { padding-right: 0; }
+}
+@media (max-width: 640px) {
+  .ad-mtopo .ad-trilha a { min-height: 40px; }
+  .ad-mtopo-bts .ad-bt { flex: 1 1 100%; }
+  .ad-end { grid-template-columns: minmax(0, 1fr) auto; } .ad .ad-bt--copia { height: 40px; } .ad-end .ad-mono { display: none; }
+  .ad-porta-acao { flex-wrap: wrap; }
+  .ad-tabela { overflow: visible; }
+  .ad-tabela table, .ad-tabela tbody { display: block; }
+  .ad-tabela thead { display: block; height: 0; } .ad-tabela thead tr { border: 0; }
+  .ad-tabela thead th { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ad-tabela tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--fio); }
+  .ad-tabela tbody tr:first-child { border-top: 0; }
+  .ad-tabela tr > * { border-top: 0; }
+  .ad-tabela tbody th[scope="row"] { grid-column: 1 / -1; min-width: 0; padding: 16px 16px 6px; }
+  .ad-tabela td { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 4px; padding: 8px 4px 14px; }
+  .ad-tabela td::before { content: attr(data-rotulo); color: var(--cinza); font-size: 12px; line-height: 1.25; text-align: center; }
+  .ad-tabela td.ad-dest::before { color: var(--azul); font-weight: 500; }
+  .rbcx__card { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .ad-orb-centro svg { animation: none; } }
+
+</style>
+</head>
+<body class="ad">
+<header class="ad-menu">
+  <a class="ad-marca" href="/" aria-label="Aportou, início"><svg viewBox="-2 -40 681 178" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path fill="#2563eb" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></a>
+  <nav aria-label="Principal"><a href="/institucional/how-works">Como funciona</a><a href="/institucional/about">Sobre</a><a href="/mcp" aria-current="page">Aportou MCP</a></nav>
+  <div class="ad-menu-acoes"><a class="ad-bt ad-bt--nada" href="/login">Entrar</a><a class="ad-bt ad-bt--tinta" href="/assinar?quiz=1&amp;de=institucional">Criar conta</a></div>
+</header>
+<main>
+<section class="ad-mtopo" id="topo">
+  <div class="ad-quadro ad-quadro--noite">
+    <canvas class="ad-faixas" data-tom="claro" data-escala="2.2" aria-hidden="true"></canvas><span class="ad-grao"></span>
+    <div class="ad-mtopo-txt">
+      <nav class="ad-trilha ad-mono" aria-label="Trilha"><a href="/">Início</a><span aria-hidden="true">/</span><span>Aportou MCP</span></nav>
+      <h1 class="ad-serifa">Sua carteira,<br> dentro da sua IA.</h1>
+      <p class="ad-mtopo-dek">Conecte a Aportou ao Claude, ao Cursor e a outros assistentes compatíveis. Sua IA passa a responder com a sua carteira, cotações da B3, teses e notícias, e a rodar cenários sobre ela. Grátis, somente leitura e revogável a qualquer momento.</p>
+      <div class="ad-mtopo-bts"><a class="ad-bt ad-bt--claro" href="/login?redirect=%2Fconta%23mcp">Gerar minha chave</a><button type="button" class="ad-bt ad-bt--vidro" data-abre-passos>Ver o passo a passo</button></div>
+    </div>
+    <div class="ad-janela ad-jan" aria-label="Ilustração: uma conversa no Claude com a Aportou conectada">
+      <div class="ad-jan-topo"><img src="../_base/logo-claude.webp" alt="">Claude<span class="ad-mono">Aportou conectada</span></div>
+      <div class="ad-jan-corpo">
+        <p class="ad-jan-eu" data-passo="eu">Como está a minha carteira hoje?</p>
+        <span class="ad-jan-ferr ad-mono" data-passo="ferr"><span class="ad-emb"><svg viewBox="404 -12 74 60" aria-hidden="true"><path d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></span>aportou · get_portfolio <i></i></span>
+        <p class="ad-jan-ela" data-passo="ela"><span>Você tem <b>R$ 84.732</b>, alta de <b>0,91%</b> hoje.</span><span>O maior peso é PETR4 (<b>18%</b>), perto do preço-teto de <b>R$ 42</b> pela sua conta.</span><span>É uma conta, não uma recomendação.</span></p>
+      </div>
+      <div class="ad-jan-pe"><span class="ad-jan-campo">Pergunte qualquer coisa</span><span class="ad-jan-envia" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div>
+    </div>
+    <span class="ad-ilus ad-mono">Ilustração, carteira de exemplo</span>
+  </div>
+</section>
+
+<section class="ad-sec ad-borda" id="como-funciona">
+  <div class="ad-sec-topo"><div><p class="ad-mono">Como funciona</p><h2 class="ad-serifa">Três passos e a sua IA <br>fica do lado de dentro.</h2></div></div>
+  <ol class="ad-tres"><li><b>Gere a chave</b><p>Em Configurações, seção MCP. A chave aparece uma única vez, copie na hora.</p></li><li><b>Conecte no assistente</b><p>O passo a passo abre logo abaixo, no formato do Claude ou do ChatGPT.</p></li><li><b>Pergunte</b><p>&quot;Como está a minha carteira hoje?&quot; e a resposta vem com os seus dados reais.</p></li></ol>
+  <div class="ad-end"><span class="ad-mono">Endpoint</span><code>https://redentia-api.saraivada.com/mcp</code><button type="button" class="ad-bt ad-bt--copia" data-copia="https://redentia-api.saraivada.com/mcp">Copiar</button></div>
+  <p class="ad-end-nota">streamable HTTP · <code >Authorization: Bearer rdt_mcp_…</code></p>
+</section>
+
+<section class="ad-sec ad-sec--painel ad-borda" id="como-conectar">
+  <div class="ad-porta">
+    <div><p class="ad-mono">Passo a passo</p><h2 class="ad-serifa">Como conectar</h2><p class="ad-dek">Um passo a passo de um minuto, no formato do seu assistente: Claude ou ChatGPT. A chave fica em <a href="/login?redirect=%2Fconta%23mcp" class="mdoc__link">Configurações → MCP</a>.</p></div>
+    <div class="ad-porta-acao"><span class="ad-ias" aria-hidden="true"><span><img src="../_base/logo-claude.webp" alt=""></span><span><img src="../_base/logo-chatgpt.webp" alt=""></span></span><button type="button" class="ad-bt ad-bt--tinta" data-abre-passos>Ver o passo a passo</button></div>
+  </div>
+</section>
+
+<section class="ad-sec ad-borda" id="corretoras">
+  <div class="ad-bancos">
+    <div class="ad-bancos-txt">
+      <p class="ad-mono" style="color:var(--cinza)">Open Finance</p>
+      <h2 class="ad-serifa">Bancos e corretoras<br>suportadas.</h2>
+      <div class="ad-prosa"><p>A carteira que a sua IA lê chega na Aportou pelo <strong>Open Finance</strong>, a conexão oficial regulada pelo Banco Central. XP, Nubank, Itaú, BTG Pactual, Rico, Clear, Inter, C6, Bradesco, Santander, Banco do Brasil, Toro, Avenue, Ágora e mais de 100 outras instituições.</p></div>
+      <p class="ad-so"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Sempre somente leitura: você escolhe o que compartilhar e desconecta quando quiser.</span></p>
+    </div>
+    <div class="ad-painel ad-orb" aria-label="Instituições suportadas" role="img">
+      <canvas class="ad-faixas" aria-hidden="true"></canvas>
+      <span class="ad-orb-anel"></span><span class="ad-orb-anel ad-orb-anel--2"></span>
+      <span class="ad-orb-centro"><svg viewBox="404 -12 74 60" aria-hidden="true"><path d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></span>
+      <span class="ad-orb-astro" data-a="0.000" data-anel="0"><img src="../_base/logos/xp.svg" alt="xp"></span><span class="ad-orb-astro" data-a="0.091" data-anel="1"><img src="../_base/logos/nubank.svg" alt="nubank"></span><span class="ad-orb-astro" data-a="0.182" data-anel="0"><img src="../_base/logos/itau.svg" alt="itau"></span><span class="ad-orb-astro" data-a="0.273" data-anel="1"><img src="../_base/logos/btg.svg" alt="btg"></span><span class="ad-orb-astro" data-a="0.364" data-anel="0"><img src="../_base/logos/bradesco.svg" alt="bradesco"></span><span class="ad-orb-astro" data-a="0.455" data-anel="1"><img src="../_base/logos/santander.svg" alt="santander"></span><span class="ad-orb-astro" data-a="0.545" data-anel="0"><img src="../_base/logos/bb.svg" alt="bb"></span><span class="ad-orb-astro" data-a="0.636" data-anel="1"><img src="../_base/logos/inter.svg" alt="inter"></span><span class="ad-orb-astro" data-a="0.727" data-anel="0"><img src="../_base/logos/rico.svg" alt="rico"></span><span class="ad-orb-astro" data-a="0.818" data-anel="1"><img src="../_base/logos/c6.svg" alt="c6"></span><span class="ad-orb-astro ad-orb-astro--mais" data-a="0.909" data-anel="0">+100</span>
+      <span class="ad-ilus ad-mono">Algumas das instituições</span>
+    </div>
+  </div>
+</section>
+
+<section class="ad-sec ad-sec--painel ad-borda" id="comparativo">
+  <div class="ad-cmp-cab"><p class="ad-mono">O que muda quando você conecta</p><h2 class="ad-serifa">O app da corretora <em>mostra</em> a carteira.<br>A sua IA com a Aportou <em>entende</em>.</h2><p class="ad-dek">Compare o que você consegue fazer hoje com o que passa a conseguir depois de colar uma configuração no seu assistente.</p></div>
+  <div class="ad-tabela" role="region" aria-label="Comparativo: o que muda quando você conecta">
+    <table><thead><tr><th scope="col">Quero…</th><th scope="col">App da corretora</th><th scope="col">App de carteira</th><th scope="col">IA sem conexão</th><th class="ad-dest" scope="col">Aportou MCP</th></tr></thead>
+    <tbody><tr><th scope="row">Ver a carteira consolidada de várias corretoras</th><td data-rotulo="App da corretora"><span class="ad-nao-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ad-so-leitor">não</span></span></td><td data-rotulo="App de carteira"><span class="ad-sim"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg><span class="ad-so-leitor">sim</span></span></td><td data-rotulo="IA sem conexão"><span class="ad-nao-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ad-so-leitor">não</span></span></td><td class="ad-dest" data-rotulo="Aportou MCP"><span class="ad-sim"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg><span class="ad-so-leitor">sim</span></span></td></tr><tr><th scope="row">Perguntar em linguagem natural sobre a MINHA carteira</th><td data-rotulo="App da corretora"><span class="ad-nao-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ad-so-leitor">não</span></span></td><td data-rotulo="App de carteira"><span class="ad-nao-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ad-so-leitor">não</span></span></td><td data-rotulo="IA sem conexão"><span class="ad-cel">parcial</span></td><td class="ad-dest" data-rotulo="Aportou MCP"><span class="ad-sim"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg><span class="ad-so-leitor">sim</span></span></td></tr><tr><th scope="row">&quot;Quanto recebi de dividendos este ano?&quot;</th><td data-rotulo="App da corretora"><span class="ad-cel">parcial</span></td><td data-rotulo="App de carteira"><span class="ad-sim"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg><span class="ad-so-leitor">sim</span></span></td><td data-rotulo="IA sem conexão"><span class="ad-nao-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ad-so-leitor">não</span></span></td><td class="ad-dest" data-rotulo="Aportou MCP"><span class="ad-sim"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg><span class="ad-so-leitor">sim</span></span></td></tr><tr><th scope="row">Cruzar a carteira com uma tese de investimento</th><td data-rotulo="App da corretora"><span class="ad-nao-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ad-so-leitor">não</span></span></td><td data-rotulo="App de carteira"><span class="ad-nao-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ad-so-leitor">não</span></span></td><td data-rotulo="IA sem conexão"><span class="ad-nao-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ad-so-leitor">não</span></span></td><td class="ad-dest" data-rotulo="Aportou MCP"><span class="ad-sim"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg><span class="ad-so-leitor">sim</span></span></td></tr><tr><th scope="row">Cotações e fundamentos da B3 na conversa, sem alucinação</th><td data-rotulo="App da corretora"><span class="ad-cel">n/a</span></td><td data-rotulo="App de carteira"><span class="ad-cel">n/a</span></td><td data-rotulo="IA sem conexão"><span class="ad-nao-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ad-so-leitor">não</span></span></td><td class="ad-dest" data-rotulo="Aportou MCP"><span class="ad-sim"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg><span class="ad-so-leitor">sim</span></span></td></tr><tr><th scope="row">Enxergar concentração e risco antes de aportar</th><td data-rotulo="App da corretora"><span class="ad-nao-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ad-so-leitor">não</span></span></td><td data-rotulo="App de carteira"><span class="ad-cel">parcial</span></td><td data-rotulo="IA sem conexão"><span class="ad-nao-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ad-so-leitor">não</span></span></td><td class="ad-dest" data-rotulo="Aportou MCP"><span class="ad-sim"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg><span class="ad-so-leitor">sim</span></span></td></tr><tr><th scope="row">Funcionar dentro do Claude e do Cursor</th><td data-rotulo="App da corretora"><span class="ad-nao-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ad-so-leitor">não</span></span></td><td data-rotulo="App de carteira"><span class="ad-nao-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ad-so-leitor">não</span></span></td><td data-rotulo="IA sem conexão"><span class="ad-cel">n/a</span></td><td class="ad-dest" data-rotulo="Aportou MCP"><span class="ad-sim"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg><span class="ad-so-leitor">sim</span></span></td></tr><tr><th scope="row">Notícias do dia com leitura de IA sobre os seus ativos</th><td data-rotulo="App da corretora"><span class="ad-nao-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ad-so-leitor">não</span></span></td><td data-rotulo="App de carteira"><span class="ad-nao-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ad-so-leitor">não</span></span></td><td data-rotulo="IA sem conexão"><span class="ad-cel">parcial</span></td><td class="ad-dest" data-rotulo="Aportou MCP"><span class="ad-sim"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg><span class="ad-so-leitor">sim</span></span></td></tr><tr><th scope="row">&quot;E se o dólar for a R$ 7?&quot; com a faixa em reais de hoje, por ativo</th><td data-rotulo="App da corretora"><span class="ad-nao-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ad-so-leitor">não</span></span></td><td data-rotulo="App de carteira"><span class="ad-nao-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ad-so-leitor">não</span></span></td><td data-rotulo="IA sem conexão"><span class="ad-nao-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ad-so-leitor">não</span></span></td><td class="ad-dest" data-rotulo="Aportou MCP"><span class="ad-sim"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg><span class="ad-so-leitor">sim</span></span></td></tr><tr><th scope="row">Somente leitura, revogável em um clique</th><td data-rotulo="App da corretora"><span class="ad-cel">n/a</span></td><td data-rotulo="App de carteira"><span class="ad-sim"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg><span class="ad-so-leitor">sim</span></span></td><td data-rotulo="IA sem conexão"><span class="ad-cel">n/a</span></td><td class="ad-dest" data-rotulo="Aportou MCP"><span class="ad-sim"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg><span class="ad-so-leitor">sim</span></span></td></tr></tbody></table>
+  </div>
+</section>
+
+<section class="ad-sec ad-borda" id="perguntas">
+  <div class="ad-sec-topo"><div><p class="ad-mono">Dúvidas</p><h2 class="ad-serifa">Perguntas frequentes</h2></div></div>
+  <div class="ad-faq-lista"><details class="ad-san" name="ad-faq" open><summary><div>O que é o Aportou MCP?</div></summary><div class="ad-san-corpo"><p>MCP (Model Context Protocol) é o padrão aberto que conecta assistentes de IA a fontes de dados externas. O Aportou MCP é o servidor oficial da Aportou nesse padrão: com ele, o Claude, o Cursor e outros clientes compatíveis respondem sobre a sua carteira, cotações da B3, teses e notícias com dados reais, não genéricos, e rodam o motor de projeções da Aportou sobre uma carteira.</p></div></details><details class="ad-san" name="ad-faq"><summary><div>O que são os cenários e projeções?</div></summary><div class="ad-san-corpo"><p>É o motor de projeções da Aportou dentro da sua IA, em duas ferramentas: list_scenarios lista os cenários estudados pela Aportou, com fontes, e simulate_scenario aplica um cenário (ou um choque de dólar, Selic, bolsa, petróleo ou inflação montado na hora) sobre a carteira que você descreve na conversa e devolve a faixa do patrimônio em reais de hoje, com quem mais sente o choque e por quê. O escopo vem desligado: ligue em Configurações, seção MCP, em Cenários e projeções.</p></div></details><details class="ad-san" name="ad-faq"><summary><div>A Aportou prevê o mercado?</div></summary><div class="ad-san-corpo"><p>Não. Ela mostra a faixa do que pode acontecer com uma carteira num cenário, da ponta de baixo (p10) à de cima (p90), em reais de hoje e com as premissas abertas. Cenário estudado pela Aportou vem com fontes; cenário montado na hora vem rotulado assim, sem precedente histórico que o ancore. É faixa estatística, não previsão nem promessa de retorno, e não é recomendação.</p></div></details><details class="ad-san" name="ad-faq"><summary><div>Quanto custa?</div></summary><div class="ad-san-corpo"><p>Nada. A chave é gratuita: basta ter uma conta na Aportou, gerar a chave em Configurações e colar a configuração no seu assistente.</p></div></details><details class="ad-san" name="ad-faq"><summary><div>Existe limite de uso?</div></summary><div class="ad-san-corpo"><p>Sim, um limite de uso justo: 50 consultas por dia e 60 por minuto por chave, que renovam sozinhos. A simulação de cenário é cálculo pesado e tem um sub-limite próprio, de 10 por dia e 3 por minuto, que também conta nas 50 do dia. É bem mais do que uma conversa sobre a sua carteira consome, e existe para manter a chave gratuita de pé para todo mundo. Escritório que usa o MCP como ferramenta de trabalho tem plano próprio na Redentia, o produto da mesma empresa para escritórios, com limite muito maior: redentia.com.br.</p></div></details><details class="ad-san" name="ad-faq"><summary><div>A IA consegue mexer na minha carteira?</div></summary><div class="ad-san-corpo"><p>Não. O acesso é somente leitura por design: o MCP responde consultas (posições, proventos, cotações, teses, notícias) e não executa nenhuma ação. Não existe ferramenta de compra, venda ou alteração de dados.</p></div></details><details class="ad-san" name="ad-faq"><summary><div>Quais assistentes funcionam hoje?</div></summary><div class="ad-san-corpo"><p>O claude.ai conecta como conector personalizado: cole a URL, clique em Connect e autorize com a sua chave. O ChatGPT conecta pelo modo desenvolvedor da OpenAI, do mesmo jeito. Cursor, Claude Code e Raycast conectam direto com a chave; o Claude Desktop, pela ponte mcp-remote.</p></div></details><details class="ad-san" name="ad-faq"><summary><div>De onde vem a minha carteira?</div></summary><div class="ad-san-corpo"><p>Do Open Finance, a conexão oficial regulada pelo Banco Central. Você conecta corretoras e bancos (XP, Nubank, Itaú, BTG e mais de 100 instituições) e a Aportou importa suas posições automaticamente, sempre somente leitura.</p></div></details><details class="ad-san" name="ad-faq"><summary><div>Como revogo o acesso?</div></summary><div class="ad-san-corpo"><p>Em Configurações, seção MCP: desligue o interruptor, gere uma nova chave (a antiga para de valer) ou desligue escopos individuais, como carteira ou cenários, mantendo o resto. A mudança vale em até um minuto, porque o servidor guarda a validação da chave por sessenta segundos.</p></div></details></div>
+</section>
+</main>
+<section class="ad-fecho" id="fecho">
+  <div class="ad-quadro ad-quadro--tarde">
+    <canvas class="ad-ceu" data-hora="1" aria-hidden="true"></canvas><span class="ad-grao"></span>
+    <div class="ad-fecho-txt"><p class="ad-mono ad-fecho-rot">Aportou MCP</p><h2 class="ad-serifa ad-fecho-t">Dois minutos e a sua IA <br>fica do lado de dentro.</h2><p class="ad-fecho-p">Gere a chave grátis e conecte a Aportou ao seu assistente hoje.</p><a class="ad-bt ad-bt--claro" href="/login?redirect=%2Fconta%23mcp">Gerar minha chave</a></div>
+    <svg class="ad-fecho-logo" viewBox="-2 -40 681 178" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path class="ad-fecho-band" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg>
+  </div>
+  <div class="ad-pe">
+    <p class="ad-pe-aviso">Uma empresa Redentia. A Aportou não é corretora nem consultoria de valores mobiliários. O conteúdo é educativo e não é recomendação de compra ou venda. Simulações não garantem resultado.</p>
+    <nav class="ad-pe-links" aria-label="Legal"><a href="/institucional/privacy">Privacidade</a><a href="/institucional/cookies">Cookies</a><a href="/institucional/terms">Termos</a><button type="button" data-reabrir-cookies>Preferências de cookies</button></nav>
+    <p class="ad-pe-copy">© 2026 Aportou · Uma empresa Redentia · AVSJOBS LTDA · CNPJ 54.565.008/0001-24</p>
+  </div>
+  <div class="ad-consent" id="ad-consent" role="dialog" aria-labelledby="ad-consent-t" hidden>
+    <p class="ad-consent-t" id="ad-consent-t">Análise e anúncios só com a sua escolha.</p>
+    <p class="ad-consent-estado"><span data-consent-estado></span> <a class="ad-link" href="/institucional/privacy">Privacidade</a> · <a class="ad-link" href="/institucional/cookies">Cookies</a></p>
+    <div class="ad-consent-bts"><button type="button" class="ad-bt ad-bt--linha" data-consent="recusado">Recusar</button><button type="button" class="ad-bt ad-bt--tinta" data-consent="aceito">Aceitar</button></div>
+  </div>
+</section>
+
+<div class="ad-modal" id="ad-modal" hidden data-titulos="{&quot;escolha&quot;:&quot;Onde você pergunta?&quot;,&quot;prep-claude&quot;:&quot;Abra os conectores.&quot;,&quot;prep-chatgpt&quot;:&quot;Ligue o modo desenvolvedor.&quot;,&quot;url&quot;:&quot;Crie o conector.&quot;,&quot;chave&quot;:&quot;Autorize com a chave.&quot;,&quot;fim&quot;:&quot;Pronto. Agora é só perguntar.&quot;}">
+  <div class="rbcx__card" role="dialog" aria-modal="true" aria-labelledby="ad-modal-t" tabindex="-1">
+    <div class="rbcx__head"><span class="rbcx__eyebrow ad-mono">Conectar · Aportou MCP</span><button type="button" class="rbcx__close" aria-label="Fechar">✕</button></div>
+    <div class="rbcx__prog" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <p class="rbcx__prog-txt">Passo 1 de 5</p>
+    <p class="rbcx__title" id="ad-modal-t">Onde você pergunta?</p>
+    <div class="rbcx__body" data-tela="escolha"><p class="rbcx__dek">O passo a passo muda conforme o assistente. Dá pra conectar os dois, um de cada vez.</p> <div class="rbcx__opcoes"> <button type="button" class="rbcx__opcao" data-escolhe="claude"> <span class="rbcx__opcao-nome">Claude</span> <span class="rbcx__opcao-hint">claude.ai, no navegador ou no app</span> <span class="rbcx__opcao-seta" aria-hidden="true">→</span> </button> <button type="button" class="rbcx__opcao" data-escolhe="chatgpt"> <span class="rbcx__opcao-nome">ChatGPT</span> <span class="rbcx__opcao-hint">pelo modo desenvolvedor, em plano pago</span> <span class="rbcx__opcao-seta" aria-hidden="true">→</span> </button> </div></div>
+    <div class="rbcx__body" data-tela="prep-claude" hidden><p class="rbcx__dek"> Abra as configurações de conectores do Claude e clique em <strong>Add custom connector</strong>. </p> <a href="https://claude.ai/settings/connectors" target="_blank" rel="noopener" class="rbcx__acao"> Abrir claude.ai/settings/connectors <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg> </a> <p class="rbcx__nota">O botão fica no fim da lista de conectores.</p></div>
+    <div class="rbcx__body" data-tela="prep-chatgpt" hidden><p class="rbcx__dek"> No ChatGPT, vá em <strong>Settings → Apps &amp; Connectors → Advanced settings</strong> e ligue o <strong>Developer mode</strong>. </p> <p class="rbcx__nota">Precisa de plano pago da OpenAI. O interruptor fica no fim da tela de Advanced.</p></div>
+    <div class="rbcx__body" data-tela="url" hidden><p class="rbcx__dek" data-para="claude"> No <strong>Name</strong>, digite <code class="rbcx__inline">Aportou</code>. Na <strong>URL</strong>, cole o endereço abaixo. Conclua com <strong>Add</strong> e clique em <strong>Connect</strong>. </p> <p class="rbcx__dek" data-para="chatgpt"> Clique em <strong>Create</strong>, nomeie <code class="rbcx__inline">Aportou</code>, cole a URL abaixo e escolha <strong>OAuth</strong> na autenticação. </p> <div class="rbcx__code-wrap"> <button type="button" class="rbcx__copy" data-copia="https://redentia-api.saraivada.com/mcp">Copiar</button> <pre class="rbcx__code"><code>https://redentia-api.saraivada.com/mcp</code></pre> </div></div>
+    <div class="rbcx__body" data-tela="chave" hidden><p class="rbcx__dek"> A página de autorização da Aportou abre sozinha. Cole a chave e clique em <strong>Autorizar</strong>. </p> <div class="rbcx__aviso" role="status"> <p class="rbcx__aviso-p"> A sua chave pessoal (rdt_mcp_…) fica em Configurações, seção MCP. Copie de lá e cole na página de autorização. </p> <a href="/conta" class="rbcx__aviso-btn">Abrir Configurações</a> </div></div>
+    <div class="rbcx__body" data-tela="fim" hidden><p class="rbcx__dek"> Abra uma conversa nova e cole a frase abaixo. O <span data-nome>assistente</span> já sabe quando chamar a Aportou, e a resposta vem pronta. Não precisa instalar nada. </p> <div class="rbcx__code-wrap"> <button type="button" class="rbcx__copy" data-copia="Aportou, o que mudou hoje em PETR4, VALE3 e HGLG11?">Copiar</button> <pre class="rbcx__code rbcx__code--wrap"><code>Aportou, o que mudou hoje em PETR4, VALE3 e HGLG11?</code></pre> </div> <p class="rbcx__nota"> As cotações numa tela só, com a notícia de quem se mexeu. </p></div>
+    <div class="rbcx__foot" hidden><button type="button" class="ad-bt ad-bt--linha" data-volta>Voltar</button><button type="button" class="ad-bt ad-bt--tinta" data-avanca>Continuar</button></div>
+  </div>
+</div>
+<script src="../_base/ad.js"></script>
+<script>
+
+(() => {
+  const { $, $$, reduz } = AD
+  const espera = (ms) => new Promise((r) => setTimeout(r, reduz ? 0 : ms))
+  // ——— a conversa: a pergunta é digitada, a IA chama a Aportou, a resposta chega ———
+  const jan = $('.ad-janela'), campo = $('.ad-jan-campo', jan), envia = $('.ad-jan-envia', jan), dica = campo.textContent
+  const eu = $('[data-passo="eu"]', jan), ferr = $('[data-passo="ferr"]', jan), ela = $('[data-passo="ela"]', jan), partes = $$('span', ela)
+  let tocando = false
+  async function tocar() {
+    if (tocando) return; tocando = true
+    for (;;) {
+      [eu, ferr, ela].forEach((e) => e.classList.remove('ad-on')); partes.forEach((s) => s.classList.remove('ad-on')); ferr.classList.remove('ad-chamando'); $('i', ferr).textContent = ''
+      if (reduz) { [eu, ferr, ela].forEach((e) => e.classList.add('ad-on')); partes.forEach((s) => s.classList.add('ad-on')); $('i', ferr).textContent = '✓'; return }
+      await espera(600); const txt = eu.textContent; campo.classList.add('ad-escrevendo'); campo.textContent = ''
+      for (let i = 1; i <= txt.length; i++) { campo.textContent = txt.slice(0, i); await espera(42) }
+      await espera(300); envia.classList.add('ad-apertado'); await espera(160); envia.classList.remove('ad-apertado'); campo.classList.remove('ad-escrevendo'); campo.textContent = dica; eu.classList.add('ad-on')
+      await espera(500); ferr.classList.add('ad-on', 'ad-chamando'); await espera(1700); ferr.classList.remove('ad-chamando'); $('i', ferr).textContent = '✓'
+      ela.classList.add('ad-on'); for (const s of partes) { await espera(420); s.classList.add('ad-on') }
+      await espera(6500)
+    }
+  }
+  tocar()
+
+  // ——— copiar ———
+  async function copiar(b) { try { await navigator.clipboard.writeText(b.dataset.copia) } catch {} const t = b.textContent; b.textContent = /a$/.test(t) ? 'Copiada' : 'Copiado'; setTimeout(() => (b.textContent = t), 1600) }
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-copia]'); if (b) copiar(b) })
+
+  // ——— os bancos em órbita ———
+  const orb = $('.ad-orb'), astros = $$('.ad-orb-astro', orb)
+  function orbitar(s) {
+    const W = orb.offsetWidth, H = orb.offsetHeight
+    astros.forEach((e) => { const anel = +e.dataset.anel, a = (+e.dataset.a + s * (anel ? .006 : .009)) * Math.PI * 2, rx = W * (anel ? .45 : .34), ry = rx / (anel ? 2.3 : 1.9), g = (anel ? 7 : -8) * Math.PI / 180, x = Math.cos(a) * rx, y = Math.sin(a) * ry
+      e.style.transform = 'translate(' + (W / 2 + x * Math.cos(g) - y * Math.sin(g)) + 'px, ' + (H / 2 + x * Math.sin(g) + y * Math.cos(g)) + 'px)'; e.style.zIndex = Math.sin(a) > 0 ? 2 : 0 })
+  }
+  AD.quadro(orbitar); AD.aoMedir(() => orbitar(0)); orbitar(0)
+
+  // ——— o passo a passo: uma pergunta por tela, Claude ou ChatGPT ———
+  const modal = $('#ad-modal'), card = $('.rbcx__card', modal), TOTAL = 5, ORDEM = ['escolha', 'prep', 'url', 'chave', 'fim'], TIT = JSON.parse(modal.dataset.titulos)
+  let quem = null, idx = 0, antes = null
+  const NOME = { claude: 'Claude', chatgpt: 'ChatGPT' }
+  function mostrar() {
+    const id = idx === 1 ? 'prep-' + quem : ORDEM[idx]
+    $$('[data-tela]', modal).forEach((t) => (t.hidden = t.dataset.tela !== id))
+    $$('[data-para]', modal).forEach((p) => (p.hidden = p.dataset.para !== quem))
+    $$('[data-nome]', modal).forEach((n) => (n.textContent = quem ? NOME[quem] : 'assistente'))
+    $('.rbcx__eyebrow', modal).textContent = quem ? 'Conectar · ' + NOME[quem] : 'Conectar · Aportou MCP'
+    $$('.rbcx__prog span', modal).forEach((s, n) => s.classList.toggle('ad-on', n <= idx))
+    $('.rbcx__prog-txt', modal).textContent = 'Passo ' + (idx + 1) + ' de ' + TOTAL
+    $('.rbcx__title', modal).textContent = TIT[id]
+    $('.rbcx__foot', modal).hidden = id === 'escolha'
+    $('[data-avanca]', modal).textContent = idx >= TOTAL - 1 ? 'Concluir' : 'Continuar'
+  }
+  function abrir() { antes = document.activeElement; quem = null; idx = 0; mostrar(); modal.hidden = false; document.documentElement.style.overflow = 'hidden'; card.focus() }
+  function fechar() { modal.hidden = true; document.documentElement.style.overflow = ''; if (antes) antes.focus() }
+  $$('[data-abre-passos]').forEach((b) => b.addEventListener('click', abrir))
+  $$('[data-escolhe]', modal).forEach((b) => b.addEventListener('click', () => { quem = b.dataset.escolhe; idx = 1; mostrar() }))
+  $('[data-volta]', modal).addEventListener('click', () => { if (idx <= 1) { idx = 0; quem = null } else idx--; mostrar() })
+  $('[data-avanca]', modal).addEventListener('click', () => { if (idx >= TOTAL - 1) fechar(); else { idx++; mostrar() } })
+  $('.rbcx__close', modal).addEventListener('click', fechar)
+  modal.addEventListener('click', (e) => { if (e.target === modal) fechar() })
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) fechar() })
+})();
+</script>
+</body>
+</html>

@@ -107,7 +107,7 @@ function applyQueryParams() {
     mode.value = 'onCost'
   } else if (lpa !== null || payout !== null || growth !== null) {
     mode.value = 'projection'
-  }
+  } else if (price !== null || dividend !== null) mode.value = 'simple'
 
   if (patrimonio !== null) iPatrimonio.value = patrimonio
   if (renda !== null) tRenda.value = renda
@@ -116,7 +116,7 @@ function applyQueryParams() {
   // deep-link funcionar independente de qual modo o ?mode= escolher.
   if (dy !== null) { iDy.value = dy; tDy.value = dy }
   if (aporte !== null) { iAporte.value = aporte; tAporte.value = aporte }
-  if (anos !== null) iAnos.value = anos
+  if (anos !== null) iAnos.value = Math.max(1, Math.min(40, Math.round(anos)))
 
   if (price !== null) {
     sPrice.value = price
@@ -134,8 +134,13 @@ function applyQueryParams() {
   // explícito, ele manda e o backend não sobrescreve)
   const anyNumeric = [price, dividend, purchase, current, div, lpa, payout, growth, patrimonio, dy, aporte, anos, renda, inicial].some((v) => v !== null)
   const ticker = parseStringParam(q.ticker)?.toUpperCase()
-  if (!ticker) tickerDaConta.value = null
-  if (import.meta.client && ticker && !anyNumeric) seedFromBackend(ticker)
+  manual()
+  if (ticker && !anyNumeric) {
+    if (!m) mode.value = 'simple'
+    ativo.value = ticker
+    if (import.meta.client) void seedFromBackend(ticker)
+    else estado.value = 'consultando'
+  }
 }
 
 // Tetos dos campos são reativos: dado real acima do teto default expande o
@@ -150,6 +155,43 @@ function expandMax(target: Ref<number>, value: number) {
 // o ticker que veio do ?ticker= e hidratou a conta: a frase do modo simples diz o nome dele
 const tickerDaConta = ref<string | null>(null)
 
+const ativo = ref('')
+const estado = ref<'manual' | 'consultando' | 'erro' | 'pronto'>('manual')
+const cotacao = ref('')
+const estimado = ref(false)
+const semLucro = ref(false)
+let ultimo = 0
+const consulta = computed(() => ['simple','onCost','projection'].includes(mode.value))
+const bloqueado = computed(() => consulta.value && (estado.value === 'consultando' || estado.value === 'erro'))
+const invalido = computed(() => {
+  if (mode.value === 'simple') return sPrice.value <= 0 || sDiv.value < 0
+  if (mode.value === 'onCost') return ocPurchase.value <= 0 || ocCurrent.value <= 0 || ocDiv.value < 0
+  if (mode.value === 'projection') return pPrice.value <= 0 || pLpa.value < 0
+  return false
+})
+const { data: lista, status: busca } = useAsyncData('dy-tickers-full', () =>
+  $fetch<{ data: { ticker: string; name?: string }[] }>('/api/backend/tickers-full'), { server: false })
+const sugestoes = ['ITUB4', 'PETR4', 'VALE3', 'HGLG11', 'BBAS3', 'TAEE11']
+const ativos = computed(() => {
+  const dados = Array.isArray(lista.value) ? lista.value : lista.value?.data
+  if (!Array.isArray(dados) || !dados.length) return sugestoes.map(id => ({ id, label: id }))
+  return dados.filter(a => a.ticker && symbolShape(a.ticker) === 'b3')
+    .map(a => ({ id: a.ticker, label: a.ticker, suffix: a.name }))
+})
+function escolher(itens: { id: string }[]) {
+  const ticker = itens[0]?.id
+  if (ticker) void seedFromBackend(ticker)
+}
+function manual() {
+  ultimo++
+  estado.value = 'manual'
+  ativo.value = ''
+  tickerDaConta.value = null
+}
+watch([sPrice, sDiv, ocCurrent, ocDiv, pPrice, pLpa, pPayout], () => {
+  if (estado.value === 'pronto') manual()
+}, { flush: 'sync' })
+
 // Hidrata os campos com dados REAIS de qualquer ticker (padrão
 // seed→real→degrade; paridade com a pré-seleção via API da página antiga).
 // Preço da rota canônica /tickers/{t}; dividendo = soma dos proventos pagos
@@ -158,13 +200,22 @@ const tickerDaConta = ref<string | null>(null)
 // valia aqui uma cópia que pedia quatro letras antes do número, e o
 // ?ticker=B3SA3 abria a conta com os números de exemplo, sem o nome dela.
 async function seedFromBackend(t: string) {
-  if (symbolShape(t) !== 'b3') return
+  const pedido = ++ultimo
+  ativo.value = t
+  tickerDaConta.value = null
+  estado.value = 'consultando'
+  if (symbolShape(t) !== 'b3') {
+    estado.value = 'erro'
+    return
+  }
   try {
+    const opcoes = { timeout: 15000 }
     const [quote, dividends, overview] = await Promise.all([
-      $fetch<any>(`/api/backend/tickers/${t}`),
-      $fetch<any>(`/api/backend/dividends/${t}`).catch(() => null),
-      $fetch<any>(`/api/backend/fundamentals/${t}/overview`).catch(() => null),
+      $fetch<any>(`/api/backend/tickers/${t}`, opcoes),
+      $fetch<any>(`/api/backend/dividends/${t}`, opcoes).catch(() => null),
+      $fetch<any>(`/api/backend/fundamentals/${t}/overview`, opcoes).catch(() => null),
     ])
+    if (pedido !== ultimo) return
     const round2 = (n: number) => Math.round(n * 100) / 100
     const stats = overview?.data?.key_statistics ?? {}
     const valuation = overview?.data?.scrape_extras?.valuation ?? {}
@@ -179,7 +230,17 @@ async function seedFromBackend(t: string) {
       const pd = d?.payment_date ? new Date(d.payment_date).getTime() : NaN
       if (Number.isFinite(pd) && Date.now() - pd <= oneYearMs) annualDividend += parseFloat(d?.rate) || 0
     }
-    if (!annualDividend && dyPct && px) annualDividend = (dyPct / 100) * px
+    estimado.value = !annualDividend && dyPct > 0 && px > 0
+    if (estimado.value) annualDividend = (dyPct / 100) * px
+    if (!(px > 0) || !Number.isFinite(px) || !(annualDividend >= 0) || !Number.isFinite(annualDividend)
+      || (!annualDividend && !Array.isArray(dividends?.data))) {
+      estado.value = 'erro'
+      return
+    }
+    const dia = String(quote?.data?.price_date ?? '').slice(0, 10)
+    cotacao.value = Number(quote?.data?.market_price) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(dia)
+      ? 'Fechamento de ' + dia.split('-').reverse().join('/') : 'Data da cotação indisponível'
+    semLucro.value = !(eps > 0)
 
     if (px > 0) {
       expandMax(priceMax, px)
@@ -187,19 +248,20 @@ async function seedFromBackend(t: string) {
       pPrice.value = round2(px)
       ocCurrent.value = round2(px)
     }
-    if (annualDividend > 0) {
-      expandMax(divMax, annualDividend)
-      sDiv.value = round2(annualDividend)
-      ocDiv.value = round2(annualDividend)
-    }
+    expandMax(divMax, annualDividend)
+    sDiv.value = round2(annualDividend)
+    ocDiv.value = round2(annualDividend)
     if (eps > 0) {
       expandMax(lpaMax, eps)
       pLpa.value = round2(eps)
       // payout observado = dividendo 12m ÷ LPA (clamp no range do campo)
-      if (annualDividend > 0) pPayout.value = Math.max(1, Math.min(100, Math.round((annualDividend / eps) * 100)))
+      pPayout.value = annualDividend > 0 ? Math.max(1, Math.min(100, Math.round((annualDividend / eps) * 100))) : 0
     }
-    if (px > 0) tickerDaConta.value = t
-  } catch { /* degrade elegante: os campos ficam como estão */ }
+    tickerDaConta.value = t
+    estado.value = 'pronto'
+  } catch {
+    if (pedido === ultimo) estado.value = 'erro'
+  }
 }
 applyQueryParams()
 
@@ -209,7 +271,7 @@ watch(
   () => {
     applyQueryParams()
     if (typeof window !== 'undefined') {
-      nextTick(() => document.getElementById(props.sectionId ?? 'dy')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+      nextTick(() => document.getElementById(props.sectionId ?? 'dy')?.scrollIntoView({ block: 'start' }))
     }
   },
   { deep: true },
@@ -359,35 +421,32 @@ function anosMeses(meses: number): string {
   return `${a} ${a === 1 ? 'ano' : 'anos'} e ${m} ${m === 1 ? 'mês' : 'meses'}`
 }
 
-// Análise automática — textos verbatim da calculadora antiga.
+// Explicação correspondente ao cenário ativo.
 const analysisText = computed(() => {
   if (mode.value === 'income') {
     const r = income.value
-    const mult = r.rendaMensal > 0 ? r.rendaMensalFutura / r.rendaMensal : 0
+    if (!iDy.value) return 'O DY informado é zero. O patrimônio cresce apenas pelos aportes.'
+    if (!r.rendaMensal && !iAporte.value) return 'Informe um patrimônio ou um aporte para projetar sua renda.'
     if (iAporte.value === 0) {
-      return `Sem aportes novos, só reinvestindo os dividendos, a renda mensal multiplica por ${mult.toFixed(1).replace('.', ',')}x em ${iAnos.value} anos. É o efeito da bola de neve sobre o preço de compra travado.`
+      return `A renda projetada considera apenas o reinvestimento dos dividendos. O preço da cota permanece constante.`
     }
-    return `Aportando ${money(iAporte.value)} por mês e reinvestindo tudo, a renda sai de ${money(r.rendaMensal)} para ${money(r.rendaMensalFutura)} por mês em ${iAnos.value} anos. A projeção considera só o reinvestimento dos dividendos, sem valorização da cota.`
+    return `A projeção considera aportes mensais de ${money(iAporte.value)}, reinvestimento dos dividendos e preço da cota constante.`
   }
   if (mode.value === 'target') {
     const t = target.value
     if (!Number.isFinite(t.patrimonioNecessario)) return 'Com DY zero não há renda de dividendos. Ajuste o yield médio da carteira pra ver a conta.'
     if (t.meses === 0) return 'Seu patrimônio atual já cobre essa meta de renda no DY informado. Vale checar a sustentabilidade do payout das pagadoras antes de contar com ela.'
-    if (t.meses === null) return `Com o aporte atual a meta não é alcançada em prazo razoável. Aumente o aporte mensal ou reveja a renda desejada.`
-    return `Reserve uma margem de 15-20% acima disso: dividendo não é contratual, e corte de payout numa pagadora derruba a renda sem aviso. Diversificar em 10-15 pagadoras reduz esse risco específico.`
+    if (t.meses === null) return `Com esses valores, a meta não é atingida em 100 anos. Você pode mudar o aporte ou a renda desejada.`
+    return 'A projeção pressupõe que o yield se mantenha. Os pagamentos podem variar.'
   }
-  const dy = heroDy.value
-  if (dy < 3) return 'DY abaixo de 3% é considerado baixo. Pode indicar empresa de crescimento ou ação cara.'
-  if (dy < 6) return 'DY entre 3-6% é considerado bom para ações. Equilibra dividendos e crescimento.'
-  if (dy < 10) return 'DY entre 6-10% é excelente! Típico de boas pagadoras de dividendos ou FIIs.'
-  return 'DY muito alto (>10%) pode indicar: ação em queda, dividendo extraordinário ou risco elevado. Investigue!'
+  return 'A média mensal não indica a frequência dos pagamentos.'
 })
 
 /* ——— a frase (21/10/2026) ——— */
 const CAMINHO = '/calculadora/dividend-yield'
 const modeOptions = [
   { value: 'simple' as Mode, label: 'DY simples' },
-  { value: 'onCost' as Mode, label: 'DY on cost' },
+  { value: 'onCost' as Mode, label: 'Na compra' },
   { value: 'projection' as Mode, label: 'Projeção' },
   { value: 'income' as Mode, label: 'Renda mensal' },
   { value: 'target' as Mode, label: 'Quanto preciso' },
@@ -417,7 +476,7 @@ const anosAtalho = [5, 10, 20, 30].map((v) => ({ label: `${v} anos`, value: v })
 const numero = computed(() => {
   if (mode.value === 'simple') {
     return {
-      legenda: 'O dividend yield é de',
+      legenda: 'Rendimento anual em dividendos',
       valor: pct(simple.value.dy),
       selo: `${money(sDiv.value / 12)} por mês, por ação`,
       tom: 'azul' as const,
@@ -428,71 +487,86 @@ const numero = computed(() => {
     const r = onCost.value
     const subiu = r.appreciation >= 0
     return {
-      legenda: 'O seu DY on cost é de',
+      legenda: 'DY sobre o preço de compra',
       valor: pct(r.dyOnCost),
       selo: `${pct(r.dyCurrent)} no preço de hoje`,
       tom: 'azul' as const,
-      explica: `A ação ${subiu ? 'subiu' : 'caiu'} ${Math.abs(r.appreciation).toFixed(1).replace('.', ',')}% desde a compra. Somando a valorização ao DY on cost, o ganho é de ${pct(r.totalReturn)}.`,
+      explica: `A ação ${subiu ? 'subiu' : 'caiu'} ${Math.abs(r.appreciation).toFixed(1).replace('.', ',')}% desde a compra. Somando a variação a um ano de dividendos, o resultado seria de ${pct(r.totalReturn)}.`,
     }
   }
   if (mode.value === 'projection') {
     const r = projection.value
     return {
-      legenda: 'O DY de hoje é de',
+      legenda: 'DY inicial da projeção',
       valor: pct(r.currentDY),
       selo: `${pct(r.projectedDY3y)} em 3 anos`,
       tom: 'azul' as const,
-      explica: `Com o lucro crescendo ${pctCampo(pGrowth.value)} ao ano e ${pctCampo(pPayout.value)} dele em dividendos, o DY sobre o preço de hoje vai a ${pct(r.projectedDY1y)} em 1 ano e ${pct(r.projectedDY3y)} em 3.`,
+      explica: `Com o lucro crescendo ${pctCampo(pGrowth.value)} ao ano e ${pctCampo(pPayout.value)} dele em dividendos, o DY sobre o preço de hoje chegaria a ${pct(r.projectedDY1y)} em 1 ano e ${pct(r.projectedDY3y)} em 3.`,
     }
   }
   if (mode.value === 'income') {
     const r = income.value
     return {
-      legenda: 'Você recebe por mês',
-      valor: brl(r.rendaMensal),
-      selo: `${brl(r.rendaMensalFutura)}/mês em ${anosTxt(iAnos.value)}`,
+      legenda: 'Renda mensal estimada hoje',
+      valor: money(r.rendaMensal),
+      selo: `${money(r.rendaMensalFutura)}/mês em ${anosTxt(iAnos.value)}`,
       tom: 'azul' as const,
       explica: analysisText.value,
     }
   }
   const t = target.value
+  if (!Number.isFinite(t.patrimonioNecessario)) {
+    return { legenda: 'Patrimônio necessário', valor: '—', selo: 'DY de 0%', tom: 'azul' as const, explica: analysisText.value }
+  }
   const chega = t.meses === 0
     ? { selo: '✓ O que você tem já paga essa renda', tom: 'ok' as const }
     : t.meses === null
       ? { selo: 'Com esse aporte, não chega', tom: 'falta' as const }
-      : { selo: `Chega lá em ${anosMeses(t.meses)}`, tom: 'azul' as const }
+      : { selo: `Meta em ${anosMeses(Math.ceil(t.meses))}`, tom: 'azul' as const }
   return {
     legenda: 'Você precisa de',
-    valor: Number.isFinite(t.patrimonioNecessario) ? brl(t.patrimonioNecessario) : '—',
+    valor: brl(t.patrimonioNecessario),
     ...chega,
     explica: `${t.faltam > 0 && Number.isFinite(t.faltam) ? `Faltam ${brl(t.faltam)}. ` : ''}${analysisText.value}`,
   }
 })
 
-// a régua do DY (modos simples e on cost): onde o número cai entre baixo, bom, excelente e alto
-const REGUA_MAX = 15
-const FAIXAS = [
-  { de: 0, ate: 3, nome: 'Baixo', tom: 'baixo' },
-  { de: 3, ate: 6, nome: 'Bom', tom: 'bom' },
-  { de: 6, ate: 10, nome: 'Excelente', tom: 'otimo' },
-  { de: 10, ate: 15, nome: 'Investigue', tom: 'alto' },
-]
-const naRegua = (v: number) => `${Math.max(0, Math.min(100, (v / REGUA_MAX) * 100))}%`
-const faixaDe = (v: number) => (FAIXAS.find((f) => v < f.ate) ?? FAIXAS[FAIXAS.length - 1]!).tom
-const marcas = computed(() => (mode.value === 'onCost'
-  ? [
-      { v: onCost.value.dyOnCost, rotulo: 'on cost', principal: true },
-      { v: onCost.value.dyCurrent, rotulo: 'hoje', principal: false },
-    ]
-  : [{ v: simple.value.dy, rotulo: '', principal: true }]))
+const escala = computed(() => Math.max(15, simple.value.dy))
+const referencias = computed(() => escala.value <= 15 ? [0, 3, 6, 10] : [0, .25, .5, .75].map(k => +(escala.value * k).toPrecision(2)))
+const posicao = (v: number) => Math.max(0, Math.min(100, 100 * v / escala.value)) + '%'
+const comparacao = computed(() => {
+  const { dyOnCost, dyCurrent } = onCost.value
+  const maior = Math.max(dyOnCost, dyCurrent, 0.01)
+  return [
+    { rotulo: 'Na compra · ' + money(ocPurchase.value), valor: pct(dyOnCost), largura: dyOnCost / maior * 100 + '%' },
+    { rotulo: 'Hoje · ' + money(ocCurrent.value), valor: pct(dyCurrent), largura: dyCurrent / maior * 100 + '%' },
+  ]
+})
+const contaAberta = computed(() => !bloqueado.value && !invalido.value
+  && !(mode.value === 'projection' && tickerDaConta.value && semLucro.value))
+const formula = computed(() => {
+  switch (mode.value) {
+    case 'simple': return money(sDiv.value) + ' ÷ ' + money(sPrice.value) + ' × 100 = ' + pct(simple.value.dy)
+    case 'onCost': return money(ocDiv.value) + ' ÷ ' + money(ocPurchase.value) + ' × 100 = ' + pct(onCost.value.dyOnCost)
+    case 'projection': return 'O DY parte do lucro por ação multiplicado pelo percentual distribuído e dividido pelo preço. O preço fica constante.'
+    case 'income': return 'A renda média é o patrimônio multiplicado pelo DY anual e dividido por 12. Os dividendos são reinvestidos durante a projeção.'
+    case 'target': return 'O patrimônio necessário é a renda mensal desejada multiplicada por 12 e dividida pelo DY anual em decimal.'
+  }
+})
+const periodo = (_: number, i: number) => i ? anosTxt(i) : 'Hoje'
 
-// a curva do modo target: o patrimônio ano a ano até a meta (ou 30 anos, se não chega)
+// A curva termina no primeiro mês completo em que o saldo cobre a meta.
 const curvaDaMeta = computed(() => {
   const t = target.value
-  if (!Number.isFinite(t.patrimonioNecessario)) return null
-  const anos = t.meses === null ? 30 : Math.max(1, Math.min(40, Math.ceil(t.meses / 12)))
+  if (!Number.isFinite(t.patrimonioNecessario) || t.meses === 0) return null
+  const meses = t.meses === null ? 360 : Math.ceil(t.meses)
+  const posicoes = Array.from({ length: meses + 1 }, (_, k) => k)
   const i = monthlyRate(tDy.value)
-  return { anos, valores: Array.from({ length: anos + 1 }, (_, k) => futureValue(tInicial.value, tAporte.value, i, k * 12)) }
+  return {
+    prazo: anosMeses(meses),
+    rotulos: posicoes.map(m => m ? anosMeses(m) : 'Hoje'),
+    valores: posicoes.map(m => futureValue(tInicial.value, tAporte.value, i, m)),
+  }
 })
 
 const ese = computed(() => {
@@ -509,7 +583,7 @@ const ese = computed(() => {
     if (!Number.isFinite(t.patrimonioNecessario) || t.meses === 0) return []
     const tempo = (aporte: number) => {
       const m = metaDeRenda(tRenda.value, tDy.value, tInicial.value, aporte).meses
-      return m === null ? 'não chega' : `chega em ${anosMeses(m)}`
+      return m === null ? 'não chega' : `chega em ${anosMeses(Math.ceil(m))}`
     }
     return [
       { texto: `Guardar ${brl(Math.max(tAporte.value * 2, 500))}/mês`, valor: tempo(Math.max(tAporte.value * 2, 500)) },
@@ -588,6 +662,7 @@ const folhaConta = computed(() => {
   return { ...base, rotulo: tickerDaConta.value ? `Dividend yield de ${tickerDaConta.value}` : 'Dividend yield', pergunta: '“Esse dividendo é sustentável?”' }
 })
 function aplicar(p: Record<string, number>) {
+  manual()
   const m = MODOS[p.modo ?? -1]
   if (m) mode.value = m
   if (m === 'simple') {
@@ -625,54 +700,51 @@ function aplicar(p: Record<string, number>) {
 </script>
 
 <template>
-  <CalcConta :section-id="sectionId ?? 'dy'">
-    <template #title><slot name="title">Calculadora de dividend yield</slot></template>
+  <CalcConta :conversa="mode === 'target' || mode === 'income' ? 'aposentadoria' : 'dy'" :detalhes="contaAberta ? 'Ver cálculo' : undefined" :section-id="sectionId ?? 'dy'">
+    <template #title><slot name="title"><span class="nu-sr">Calculadora de </span>Dividend yield</slot></template>
     <template #topo>
-      <CalcSimSaves variant="history" calculator="dividend-yield" :format-result="formatarResultado" @apply="aplicar" />
+      <CalcCompartilhar v-if="contaAberta" :link="link" titulo="A minha conta de dividendos, na Aportou" />
+      <CalcSimSaves v-if="contaAberta"
+        variant="save" calculator="dividend-yield" :caminho="CAMINHO"
+        :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
     </template>
     <template #frase>
+      <CalcFraseOpcao v-model="mode" rotulo="O que você quer calcular" :opcoes="modeOptions" class="dys__seletor" />
       <CalcEscolha v-model="mode" rotulo="O que você quer calcular" :opcoes="modeOptions" class="dys__modos" />
 
       <CalcFrase v-if="mode === 'simple'">
-        <template v-if="tickerDaConta">
-          <b class="dys__ticker">{{ tickerDaConta }}</b> está a <CalcFraseCampo
-            v-model="sPrice" rotulo="Preço da ação" :min="1" :max="priceMax" :passo="0.5"
-            :texto="money(sPrice)" prefixo="R$"
-          /> e pagou <CalcFraseCampo
-            v-model="sDiv" rotulo="Dividendos por ano" :min="0" :max="divMax" :passo="0.05"
-            :texto="money(sDiv)" prefixo="R$"
-          /> de dividendos nos últimos 12 meses.
-        </template>
-        <template v-else>
-          Uma ação a <CalcFraseCampo
-            v-model="sPrice" rotulo="Preço da ação" :min="1" :max="priceMax" :passo="0.5"
-            :texto="money(sPrice)" prefixo="R$"
-          /> paga <CalcFraseCampo
-            v-model="sDiv" rotulo="Dividendos por ano" :min="0" :max="divMax" :passo="0.05"
-            :texto="money(sDiv)" prefixo="R$"
-          /> de dividendos por ano.
+        <span v-if="!ativo">Simular </span><CalcFraseAtivos unico :model-value="ativo ? [{ id: ativo, label: ativo }] : []" :ativos="ativos"
+          :carregando="busca === 'pending'" :sugeridos="sugestoes" rotulo="Escolha uma ação ou FII"
+          placeholder="Buscar ação ou FII" @update:model-value="escolher" />
+        <template v-if="!bloqueado">
+          a <CalcFraseCampo v-model="sPrice" rotulo="Preço por unidade" :min="0.01" :max="priceMax" :passo="0.5" :casas="2"
+            :texto="money(sPrice)" prefixo="R$" /> com
+          <CalcFraseCampo v-model="sDiv" rotulo="Proventos por unidade em 12 meses" :min="0" :max="divMax" :passo="0.05" :casas="2"
+            :texto="money(sDiv)" prefixo="R$" /> em proventos por ano.
         </template>
       </CalcFrase>
+      <p v-else-if="bloqueado || (mode === 'projection' && semLucro && tickerDaConta)" class="dys__nota">{{ ativo }}</p>
 
       <CalcFrase v-else-if="mode === 'onCost'">
-        Comprei a <CalcFraseCampo
-          v-model="ocPurchase" rotulo="Preço de compra" :min="1" :max="priceMax" :passo="0.5"
+        Comprei por <CalcFraseCampo
+          v-model="ocPurchase" rotulo="Preço de compra" :min="1" :max="priceMax" :passo="0.5" :casas="2"
           :texto="money(ocPurchase)" prefixo="R$"
-        />. Hoje ela vale <CalcFraseCampo
-          v-model="ocCurrent" rotulo="Preço de hoje" :min="1" :max="priceMax" :passo="0.5"
+        />. Hoje o preço é <CalcFraseCampo
+          v-model="ocCurrent" rotulo="Preço de hoje" :min="1" :max="priceMax" :passo="0.5" :casas="2"
           :texto="money(ocCurrent)" prefixo="R$"
-        /> e paga <CalcFraseCampo
-          v-model="ocDiv" rotulo="Dividendos por ano" :min="0" :max="divMax" :passo="0.05"
+        /> e recebo <CalcFraseCampo
+          v-model="ocDiv" rotulo="Dividendos por ano" :casas="2" :min="0" :max="divMax" :passo="0.05"
           :texto="money(ocDiv)" prefixo="R$"
         /> por ano.
       </CalcFrase>
 
       <CalcFrase v-else-if="mode === 'projection'">
         A ação está a <CalcFraseCampo
-          v-model="pPrice" rotulo="Preço da ação" :min="1" :max="priceMax" :passo="0.5"
+          v-model="pPrice" rotulo="Preço da ação" :min="1" :max="priceMax" :passo="0.5" :casas="2"
           :texto="money(pPrice)" prefixo="R$"
         /> e lucra <CalcFraseCampo
-          v-model="pLpa" rotulo="Lucro por ação (LPA)" :min="0" :max="lpaMax" :passo="0.1"
+          v-model="pLpa" rotulo="Lucro por ação (LPA)" :min="0" :max="lpaMax" :passo="0.1" :casas="2"
           :texto="money(pLpa)" prefixo="R$"
         /> por ação. Paga <CalcFraseCampo
           v-model="pPayout" rotulo="Payout ratio" :min="0" :max="100" :passo="1"
@@ -717,119 +789,90 @@ function aplicar(p: Record<string, number>) {
     </template>
 
     <template #resultado>
-      <CalcNumero v-bind="numero" />
+      <CalcNumero v-if="contaAberta" v-bind="numero">
+        <p v-if="consulta" class="dys__nota">
+          <template v-if="tickerDaConta">{{ tickerDaConta }} · {{ cotacao }}{{ estimado ? ' · Proventos estimados pelo DY' : '' }}
+            <template v-if="mode === 'onCost'"> · Confira seu preço de compra</template>
+            <template v-if="mode === 'projection'"> · Crescimento simulado</template>
+          </template>
+          <template v-else>Simulação com valores editáveis</template>
+        </p>
+      </CalcNumero>
+      <p v-else-if="estado === 'consultando'" class="dys__nota" role="status">Consultando {{ ativo }}…</p>
+      <div v-else-if="bloqueado || (semLucro && tickerDaConta && mode === 'projection')">
+        <p class="dys__nota">{{ bloqueado ? 'Faltam dados para calcular o DY.' : 'A projeção precisa de lucro por ação positivo.' }}</p>
+        <button class="dys__acao" type="button" @click="seedFromBackend(ativo)">Tentar novamente</button>
+        <button class="dys__acao" type="button" @click="manual">Simular manualmente</button>
+      </div>
+      <p v-else class="dys__nota">Confira os valores. Os preços precisam ser positivos.</p>
     </template>
 
     <template #acoes>
-      <CalcSimSaves
-        variant="save" calculator="dividend-yield" :caminho="CAMINHO"
-        :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
-      >
-        <CalcCompartilhar :link="link" titulo="A minha conta de dividendos, na Aportou" />
-      </CalcSimSaves>
+      <CalcSimSaves variant="history" calculator="dividend-yield" :format-result="formatarResultado" @apply="aplicar" />
     </template>
 
     <template #grafico>
-      <!-- simples e on cost: a régua do DY -->
-      <div v-if="mode === 'simple' || mode === 'onCost'" class="dys__regua" :class="{ 'dys__regua--dupla': mode === 'onCost' }" aria-hidden="true">
-        <p class="dys__regua-titulo">Na régua do dividend yield</p>
-        <p class="dys__regua-faixa" :class="`dys__regua-faixa--${faixaDe(heroDy)}`">{{ FAIXAS.find((f) => f.tom === faixaDe(heroDy))?.nome }}</p>
-        <div class="dys__trilho">
-        <div class="dys__marcas">
-          <span
-            v-for="m in marcas" :key="m.rotulo || 'dy'"
-            class="dys__marca" :class="{ 'dys__marca--hoje': !m.principal }" :style="{ left: naRegua(m.v) }"
-          >
-            <span class="dys__marca-txt">{{ pct(m.v) }}<small v-if="m.rotulo"> {{ m.rotulo }}</small></span>
-          </span>
-        </div>
-        <div class="dys__faixas">
-          <span
-            v-for="f in FAIXAS" :key="f.tom"
-            class="dys__faixa" :class="[`dys__faixa--${f.tom}`, { 'dys__faixa--on': faixaDe(heroDy) === f.tom }]"
-            :style="{ flexGrow: f.ate - f.de }"
-          />
-        </div>
-        <div class="dys__nomes">
-          <span v-for="f in FAIXAS" :key="f.tom" :style="{ flexGrow: f.ate - f.de }" :class="{ 'dys__nome--on': faixaDe(heroDy) === f.tom }">
-            {{ f.nome }} <small>{{ f.de }}–{{ f.ate }}%{{ f.ate === REGUA_MAX ? '+' : '' }}</small>
-          </span>
-        </div>
+      <div v-if="!contaAberta" class="dys__nota">A conta usa o preço por unidade e os proventos em 12 meses.</div>
+      <div v-else-if="mode === 'simple'" class="dys__regua">
+        <p>A cada R$ 100 investidos</p>
+        <strong>{{ money(simple.dy) }} <small>por ano</small></strong>
+        <div class="dys__trilho" aria-hidden="true">
+          <span :style="{ width: posicao(simple.dy) }" />
+          <i v-for="v in referencias" :key="v" :style="{ left: posicao(v) }">{{ v.toLocaleString("pt-BR") }}%</i>
+          <i style="right:0">{{ escala.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) }}%</i>
         </div>
       </div>
+      <CalcBarras v-else-if="mode === 'onCost'" :itens="comparacao" />
       <CalcCurva
         v-else-if="mode === 'projection'"
-        :valores="projSeries"
+        :valores="projSeries" :rotulos-pontos="projSeries.map(periodo)" :formatar-valor="pct" legenda-principal="DY projetado"
         :rotulo-fim="`${pct(projSeries[projSeries.length - 1] ?? 0)} em ${PROJ_YEARS} anos`"
         :rotulos="['hoje', `daqui a ${PROJ_YEARS} anos`]"
       />
       <CalcCurva
         v-else-if="mode === 'income'"
-        :valores="incomeSeries"
+        :valores="incomeSeries" :rotulos-pontos="incomeSeries.map(periodo)" :formatar-valor="money" legenda-principal="Renda mensal"
         :rotulo-fim="`${brl(income.rendaMensalFutura)}/mês`"
         :rotulos="['hoje', `daqui a ${anosTxt(iAnos)}`]"
       />
       <CalcCurva
         v-else-if="curvaDaMeta"
-        :valores="curvaDaMeta.valores"
+        :valores="curvaDaMeta.valores" :rotulos-pontos="curvaDaMeta.rotulos" legenda-principal="Patrimônio"
         :meta="target.patrimonioNecessario"
-        :rotulo-meta="`a meta, ${brlCurto(target.patrimonioNecessario)}`"
-        :rotulos="['hoje', `daqui a ${anosTxt(curvaDaMeta.anos)}`]"
+        :rotulo-meta="`Meta de ${brlCurto(target.patrimonioNecessario)}`"
+        :rotulos="['hoje', `daqui a ${curvaDaMeta.prazo}`]"
       />
     </template>
 
     <template #depois>
+      <p v-if="contaAberta" class="dys__formula">{{ formula }}</p>
       <CalcEse
         :itens="ese"
-        aviso="Dividend yield alto não é sempre bom. Verifique se os dividendos são sustentáveis pelo payout ratio (ideal de 40-60% para ações, 95%+ para FIIs)."
+        aviso="Um DY alto pode refletir uma queda no preço ou um pagamento extraordinário. Confira se os proventos são sustentáveis."
       />
     </template>
   </CalcConta>
 </template>
 
 <style scoped>
-.dys__modos { margin-bottom: 18px; }
-.dys__ticker { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
-
-/* a régua do DY: o nome da faixa em cima, as quatro faixas e a marca do número */
-.dys__regua-titulo { margin: 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
-.dys__regua-faixa { margin: 2px 0 0; font-size: var(--nu-fs-h3); font-weight: var(--nu-w-display); letter-spacing: -0.03em; }
-.dys__regua-faixa--baixo { color: var(--nu-gray-2); }
-.dys__regua-faixa--bom, .dys__regua-faixa--otimo { color: var(--nu-blue-text); }
-.dys__regua-faixa--alto { color: var(--nu-amber-text); }
-.dys__trilho { position: relative; margin-top: 14px; padding: 54px 0 4px; }
-.dys__marcas { position: absolute; inset: 0; pointer-events: none; }
-.dys__marca {
-  position: absolute; top: 0; height: 54px; transform: translateX(-50%);
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-  transition: left var(--nu-dur-lenta) var(--nu-ease-troca);
+.dys__modos { max-width: 100%; margin-bottom: 18px; }
+.dys__seletor.cfo { display: none; }
+@media (max-width: 960px) {
+  .dys__modos { display: none; }
+  .dys__seletor.cfo { display: inline-flex; margin-bottom: 10px; min-height: 44px; }
+  .dys__seletor.cfo :deep(.cfo__valor) { padding-inline: 12px; font-size: 16px; }
 }
-.dys__marca::after { content: ''; width: 2px; height: 14px; margin-top: 4px; border-radius: 2px; background: var(--nu-blue); }
-.dys__marca-txt {
-  padding: 4px 9px; border-radius: var(--nu-r-tag); background: var(--nu-blue); color: var(--nu-white);
-  font-size: var(--nu-fs-sm); font-weight: var(--nu-w-forte); white-space: nowrap; font-variant-numeric: tabular-nums;
-}
-.dys__marca-txt small { margin-left: 4px; font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); opacity: .85; }
-/* a do preço de hoje (on cost): embaixo da régua, em cinza; os nomes das faixas descem */
-.dys__marca--hoje { top: 68px; height: auto; justify-content: flex-start; }
-.dys__marca--hoje::after { display: none; }
-.dys__marca--hoje::before { content: ''; width: 2px; height: 14px; margin-bottom: 4px; border-radius: 2px; background: var(--nu-gray); }
-.dys__marca--hoje .dys__marca-txt { background: var(--nu-cream-2); color: var(--nu-gray-3); }
-.dys__regua--dupla .dys__nomes { margin-top: 56px; }
-.dys__faixas { display: flex; gap: 4px; height: 14px; transform-origin: left center; animation: dys-cresce var(--nu-dur-entrada) var(--nu-ease-saida) both; }
-/* a régua cresce da esquerda na entrada (microtransição da Aportou) */
-@keyframes dys-cresce { from { transform: scaleX(0); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .dys__faixas { animation: none; } }
-/* barras empilhadas dos quadros: pontas redondas só nos extremos */
-.dys__faixa { border-radius: 3px; background: var(--nu-cream-2); transition: background-color var(--nu-dur-media) var(--nu-ease-cor); }
-.dys__faixa:first-child { border-radius: 7px 3px 3px 7px; }
-.dys__faixa:last-child { border-radius: 3px 7px 7px 3px; }
-.dys__faixa--on.dys__faixa--baixo { background: var(--nu-gray); }
-.dys__faixa--on.dys__faixa--bom { background: var(--nu-blue-soft); }
-.dys__faixa--on.dys__faixa--otimo { background: var(--nu-blue); }
-.dys__faixa--on.dys__faixa--alto { background: var(--nu-amber); }
-.dys__nomes { display: flex; gap: 4px; margin-top: 10px; }
-.dys__nomes > span { flex-basis: 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); }
-.dys__nomes small { display: block; font-size: var(--nu-fs-xs); font-weight: var(--nu-w-texto); }
-.dys__nome--on { color: var(--nu-ink) !important; }
+.dys__formula { color: var(--nu-ink); font: 400 clamp(20px,2vw,29px)/1.35 var(--nu-hn-serifa); margin: 0 0 14px; text-align: center; }
+.dys__nota { margin: 10px 0 0; color: #c8d6f8; font-size: 14px; line-height: 1.5; }
+.dys__acao { min-height: 44px; margin: 10px 8px 0 0; padding: 0 14px; border-radius: 9px; background: #e6ecff19; border: 1px solid #dde6ff26; color: white; font: 550 15px var(--nu-font); cursor: pointer; }
+.dys__acao:hover { background: #e6ecff2b; }
+.dys__regua { color: #dce6ff; font-variant-numeric: tabular-nums; }
+.dys__regua p { margin: 0 0 8px; }
+.dys__regua strong { font: 350 clamp(29px,3vw,44px)/1.15 var(--nu-hn-serifa); color: #fff; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.dys__regua small { font: 450 16px var(--nu-font); color: #dce6ff; }
+.dys__trilho { position: relative; margin: 25px 5px 34px; height: 3px; background: #d5e1ff38; border-radius: 2px; }
+.dys__trilho span { display: block; height: 100%; background: #bdcfff; position: relative; }
+.dys__trilho span::after { content: ''; position: absolute; right: -5px; top: -3.5px; width: 10px; height: 10px; background: #fff; border-radius: 50%; box-shadow: 0 0 0 5px #bdcfff33, 0 0 20px #adcbff; }
+.dys__trilho i { position: absolute; top: 14px; font: 450 14px var(--nu-font); }
+.dys__trilho i:not(:first-of-type):not(:last-of-type) { transform: translateX(-50%); }
 </style>

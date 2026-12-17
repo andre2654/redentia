@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assinatura: carteira dos seus bancos pelo Open Finance</title>
+<meta name="description" content="Sua carteira de qualquer banco pelo Open Finance, testada em 2.000 cenários, com a IA que responde com os seus números. Só leitura, regulado pelo Banco Central.">
+<link rel="canonical" href="https://aportou.com.br/assinar">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comum/aportou.css">
+<link rel="stylesheet" href="../comum/funil.css">
+<style>
+/* ——— /assinar: a porta do quiz. A pergunta da página é "a minha carteira é boa?"; a resposta é um
+   convite de três perguntas. Papel com fios (os bancos viram uma carteira), noite (os bancos em órbita),
+   papel (perguntas), céu (o fecho, o único céu da página). ——— */
+
+/* 1. a abertura: fios em papel. Cada banco é um feixe de fios finos de tinta; os feixes descem até a
+   bandeirinha e viram uma carteira só. Luzes correm do banco para a bandeira. Tocar num banco começa
+   as três perguntas com ele marcado: a escolha principal da página está na primeira dobra. */
+.as-abre { position: relative; display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: center; gap: clamp(16px, 3vw, 56px); min-height: 100svh; padding-top: clamp(84px, 12vh, 120px); padding-bottom: clamp(28px, 5vh, 56px); overflow: hidden; }
+.as-abre-txt { position: relative; z-index: 2; }
+.as-abre h1 { font-size: clamp(46px, min(6.6vw, 11.5vh), 112px); max-width: 9.5ch; text-wrap: balance; }
+.as-abre h1 > span { display: inline-block; opacity: 0; filter: blur(10px); transform: translateY(12px); animation: ad-entra 1.1s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: calc(var(--i) * 80ms + 120ms); }
+@keyframes ad-entra { to { opacity: 1; filter: none; transform: none; } }
+/* o ponto final do título é a mesma luz que corre nos fios: um ponto com o degradê da bandeira-rio */
+.as-ponto { position: relative; color: transparent; }
+.as-ponto::after { content: ''; position: absolute; left: 50%; bottom: .12em; width: .19em; height: .19em; margin-left: -.095em; border-radius: 50%; background: linear-gradient(100deg, #1039bd, #2563eb 14%, #6fa0ff 28%, #f6c9a2 42%, #ff9f7a 50%, #f6c9a2 58%, #6fa0ff 72%, #2563eb 86%, #1039bd); background-size: 320% 100%; animation: ad-rio 6s linear infinite; }
+.ad .as-dek { max-width: 36ch; margin-top: clamp(16px, 2.6vh, 28px); font-size: clamp(17px, min(1.45vw, 2.4vh), 21px); line-height: 1.42; color: var(--cinza); opacity: 0; animation: ad-entra 1s cubic-bezier(.2,.8,.2,1) .6s forwards; }
+.as-pe { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: clamp(22px, 4vh, 40px); opacity: 0; animation: ad-entra 1s cubic-bezier(.2,.8,.2,1) .8s forwards; }
+.as-pe .ad-bt { height: 50px; padding: 0 24px; font-size: 15px; }
+.ad .as-pe small { font-size: 14.5px; color: var(--cinza); }
+.as-pe small a { display: inline-block; padding: 12px 4px; margin: -12px -4px; color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--fio); transition: color .25s, text-decoration-color .25s; }
+.as-pe small a:hover { color: #1d4ed8; text-decoration-color: #1d4ed8; }
+.as-cancelado { position: absolute; left: 50%; top: 80px; transform: translateX(-50%); z-index: 3; padding: 10px 16px; border-radius: 8px; background: #fff; color: var(--tinta); font-size: 14px; box-shadow: 0 0 0 1px var(--fio), 0 14px 30px -18px rgba(14,13,11,.4); white-space: nowrap; }
+
+/* os fios: o desenho (SVG, refeito a cada medida), a bandeira onde eles se juntam e os bancos */
+.as-fios { position: relative; height: min(74svh, 640px); min-height: 380px; }
+.as-fios-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.as-fios-svg path { fill: none; stroke: rgba(14,13,11,.2); stroke-width: 1; vector-effect: non-scaling-stroke; transition: stroke .35s, opacity .35s; }
+.as-fios-svg path.as-cabo { stroke: var(--tinta); stroke-width: 1.6; }
+.as-fios.as-mirando .as-fios-svg path:not(.as-cabo) { opacity: .25; }
+.as-fios.as-mirando .as-fios-svg path.as-sob { opacity: 1; stroke: url(#as-degrade); stroke-width: 1.4; }
+.ad-rio.as-no { position: absolute; z-index: 1; width: clamp(64px, 6vw, 92px); margin: 0; }
+.as-no.as-bate { animation: ad-rio 11s linear infinite, ad-tremula 5.5s ease-in-out infinite, as-bate .5s cubic-bezier(.2,.8,.2,1); }
+@keyframes as-bate { 40% { scale: 1.08; } }
+.as-fontes { position: absolute; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-between; list-style: none; padding: 2% 0; }
+.as-fontes li { display: flex; justify-content: flex-end; }
+.as-fonte { display: flex; flex-direction: row-reverse; align-items: center; gap: 12px; min-height: 48px; padding: 4px 4px 4px 14px; border: 0; border-radius: 999px; background: none; color: var(--cinza); font: inherit; font-size: 15px; cursor: pointer; transition: color .3s, background-color .3s, opacity .3s; }
+.as-fonte img { width: 40px; height: 40px; border-radius: 50%; background: #fff; filter: grayscale(1) contrast(1.05); box-shadow: 0 0 0 1px rgba(14,13,11,.1), 0 10px 22px -12px rgba(14,13,11,.5); transition: filter .35s, transform .4s cubic-bezier(.2,.8,.2,1); }
+.as-fonte em { font-style: normal; max-width: 0; overflow: hidden; white-space: nowrap; color: #1d4ed8; transition: max-width .45s cubic-bezier(.2,.8,.2,1); }
+.ad .as-fios-dica { position: absolute; transform: translateX(-50%); font-size: 14px; color: var(--claro); white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) {
+  .as-fios.as-mirando .as-fonte:not(.as-sob) { opacity: .45; }
+  .as-fonte:hover { color: var(--tinta); background: #fff; box-shadow: 0 0 0 1px var(--fio); }
+  .as-fonte:hover img { filter: none; transform: scale(1.08); }
+  .as-fonte:hover em { max-width: 8em; }
+}
+.as-fonte:focus-visible img { filter: none; }
+
+/* 2. o seu banco conecta? Os bancos em órbita, no escuro, em volta da bandeira */
+.as-bancos { position: relative; margin: 0 8px; padding: clamp(80px, 13vh, 140px) clamp(18px, 3vw, 44px) clamp(70px, 11vh, 120px); border-radius: 14px; overflow: hidden; background: radial-gradient(110% 90% at 50% 100%, #2a56d6 0%, #12297c 30%, #0a1338 60%, #04060f 100%); color: #fff; }
+.as-astros { list-style: none; }
+.as-bancos-cab { position: relative; text-align: center; }
+.as-bancos h2 { font-size: clamp(32px, 3.6vw, 56px); }
+.ad .as-bancos-cab p { margin: 14px auto 0; max-width: 40ch; color: rgba(255,255,255,.74); font-size: 17px; }
+.as-ceu-orbita { position: relative; height: clamp(360px, 52vh, 520px); margin-top: clamp(16px, 4vh, 40px); }
+.as-orbita { position: absolute; left: 50%; top: 50%; width: min(92%, 980px, calc(clamp(360px, 52vh, 520px) * 1.9)); aspect-ratio: 2.4; transform: translate(-50%, -50%) rotate(-7deg); border: 1px solid rgba(255,255,255,.2); border-radius: 50%; pointer-events: none; }
+.as-orbita--2 { width: min(62%, 640px); aspect-ratio: 2.1; transform: translate(-50%, -50%) rotate(5deg); border-color: rgba(255,255,255,.12); }
+.as-centro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; }
+.as-centro .ad-rio { width: clamp(70px, 7vw, 104px); margin: 0 auto; filter: drop-shadow(0 18px 30px rgba(111,160,255,.35)); }
+.as-astro { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; padding: 4px 8px 4px 4px; border: 0; border-radius: 999px; background: none; color: rgba(255,255,255,.78); font: inherit; font-size: 14px; white-space: nowrap; cursor: default; will-change: transform; transition: color .3s, opacity .3s; }
+.as-astro img { width: 34px; height: 34px; border-radius: 50%; background: #fff; filter: grayscale(1) contrast(1.05); box-shadow: 0 0 0 1px rgba(255,255,255,.5), 0 8px 20px -8px rgba(2,6,30,.8); transition: filter .35s, transform .4s cubic-bezier(.2,.8,.2,1); }
+.ad .as-ajuda { position: relative; display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: clamp(10px, 3vh, 30px); color: rgba(255,255,255,.78); font-size: 15px; text-align: center; }
+.as-ajuda svg { flex: none; color: #7ee2a8; }
+.as-ajuda a { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.4); transition: color .25s, text-decoration-color .25s; }
+@media (hover: hover) and (pointer: fine) {
+  .as-ceu-orbita.as-mirando .as-astro:not(.as-sob) { opacity: .35; }
+  .as-astro:hover { color: #fff; }
+  .as-astro:hover img { filter: none; transform: scale(1.15); }
+  .as-ajuda a:hover { color: #7ee2a8; text-decoration-color: #7ee2a8; }
+}
+
+/* 3. perguntas: a sanfona da home */
+.as-faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(20px, 5vw, 90px); padding-block: clamp(70px, 12vh, 130px); }
+.as-faq h2 { font-size: clamp(28px, 3vw, 44px); color: var(--cinza); }
+.as-faq details { border-bottom: 1px solid var(--fio); }
+.as-faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; font-size: 17px; font-weight: 500; transition: padding .35s cubic-bezier(.2,.8,.2,1), color .25s; }
+.as-faq summary::-webkit-details-marker { display: none; }
+.as-faq summary::after { content: '+'; font-weight: 300; font-size: 22px; color: var(--cinza); transition: transform .3s, color .3s; }
+.as-faq details[open] summary::after { transform: rotate(45deg); }
+.ad .as-faq details p { padding: 0 0 22px; color: var(--cinza); max-width: 56ch; }
+.ad .as-legal { margin-top: 28px; color: var(--cinza); font-size: 14px; }
+.as-legal a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--fio); transition: text-decoration-color .25s, color .25s; }
+@media (hover: hover) and (pointer: fine) {
+  .as-faq summary:hover { padding-left: 8px; }
+  .as-faq summary:hover::after { color: #ff9f7a; }
+  .as-legal a:hover { color: var(--tinta); text-decoration-color: var(--tinta); }
+}
+
+/* 4. o fecho */
+.ad .as-fecho-t { font-size: clamp(34px, 4.2vw, 62px); max-width: 15ch; margin: 0 auto; text-wrap: balance; text-shadow: 0 2px 40px rgba(20,8,40,.4); color: #fff; }
+.ad-fecho .ad-bt { margin-top: 26px; height: 48px; padding: 0 22px; font-size: 15px; }
+
+@media (max-width: 860px) {
+  .ad-menu .as-menu-pedido { display: none; }
+  .as-faq { grid-template-columns: 1fr; }
+  .as-orbita--2 { display: none; }
+  .as-orbita { width: min(84%, 420px); aspect-ratio: .82; transform: translate(-50%, -50%) rotate(-4deg); }
+  .as-astro span { display: none; }
+  .as-ceu-orbita { height: 520px; }
+  .as-cancelado { white-space: normal; width: calc(100% - 40px); text-align: center; }
+}
+@media (max-width: 860px) {
+  .as-abre { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-top: 92px; padding-bottom: 28px; }
+  .as-abre h1 { font-size: clamp(40px, 10vw, 76px); max-width: 10ch; }
+  .as-abre-txt { display: contents; }
+  .as-abre h1, .ad .as-dek { order: 0; }
+  .ad .as-dek { max-width: 34ch; font-size: 17px; margin-top: 14px; }
+  .as-fios { order: 1; flex: 1 1 auto; height: auto; min-height: 250px; max-height: 560px; margin-top: 16px; }
+  .as-pe { order: 2; margin-top: 18px; }
+  .as-fontes { left: 0; right: 0; bottom: auto; flex-direction: row; justify-content: space-between; padding: 0; }
+  .as-fonte { flex-direction: column; padding: 0; gap: 6px; font-size: 12.5px; min-width: 44px; }
+  .as-fonte img { width: 38px; height: 38px; }
+  .as-fonte em { display: none; }
+}
+@media (max-width: 380px) { .as-fonte span { display: none; } }
+@media (max-height: 560px) and (orientation: landscape) {
+  .as-abre { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: center; padding-top: 74px; padding-bottom: 16px; min-height: 100svh; }
+  .as-abre-txt { display: block; }
+  .as-abre h1 { font-size: clamp(30px, 9.5vh, 46px); max-width: 12ch; }
+  .ad .as-dek { display: none; }
+  .as-pe { margin-top: 14px; }
+  .as-fios { height: calc(100svh - 110px); min-height: 0; margin: 0; }
+  .as-fontes { left: auto; right: 0; top: 0; bottom: 0; flex-direction: column; }
+  .as-fonte { flex-direction: row-reverse; gap: 8px; min-height: 40px; }
+  .as-fonte img { width: 30px; height: 30px; }
+  .ad .as-fios-dica { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .as-abre h1 > span, .ad .as-dek, .as-pe { animation: none; opacity: 1; filter: none; transform: none; }
+  .as-ponto::after { animation: none; }
+}
+</style>
+</head>
+<body class="ad">
+
+<header class="ad-menu">
+  <a class="ad-marca" href="#topo" aria-label="Aportou, voltar ao topo">{{LOGO}}</a>
+  <div class="ad-menu-acoes"><a class="ad-bt ad-bt--nada" href="../login/?redirect=/assinar">Entrar</a><button type="button" class="ad-bt ad-bt--tinta as-menu-pedido" data-abrir-quiz="menu">Conectar minha carteira</button></div>
+</header>
+
+<main id="topo">
+  <!-- 1 · fios em papel: os bancos viram uma carteira só -->
+  <section class="as-abre ad-borda" aria-labelledby="as-h1">
+    <p class="as-cancelado" id="as-cancelado" role="status" hidden>Tudo bem. Quando quiser, é só começar de novo.</p>
+    <div class="as-abre-txt">
+      <!-- o H1 da página atual, com o ponto final desenhado como a luz que corre nos fios -->
+      <h1 class="ad-serifa" id="as-h1"><span style="--i:0">Saiba</span> <span style="--i:1">se</span> <span style="--i:2">a</span> <span style="--i:3">sua</span> <span style="--i:4">carteira</span> <span style="--i:5">é</span> <span style="--i:6">boa<span class="as-ponto">.</span></span></h1>
+      <p class="as-dek">Todos os seus bancos numa tela, testados em 2.000 cenários. A Aportou avisa quando algo pede atenção.</p>
+      <div class="as-pe">
+        <button type="button" class="ad-bt ad-bt--tinta" data-abrir-quiz="topo">Conectar minha carteira</button>
+        <small>Três perguntas, um minuto. Já tem conta? <a href="../login/?redirect=/assinar">Entrar</a></small>
+      </div>
+    </div>
+    <div class="as-fios" id="as-fios">
+      <svg class="as-fios-svg" id="as-fios-svg" aria-hidden="true"></svg>
+      <span class="ad-rio as-no" id="as-no" aria-hidden="true"></span>
+      <ul class="as-fontes" aria-label="Comece pelo seu banco"><li><button type="button" class="as-fonte" data-b="xp" data-abrir-quiz="banco-xp" aria-label="Começar pela XP"><img src="../comum/logos/xp.svg" alt=""><span>XP</span><em>Começar por aqui</em></button></li><li><button type="button" class="as-fonte" data-b="itau" data-abrir-quiz="banco-itau" aria-label="Começar pelo Itaú"><img src="../comum/logos/itau.svg" alt=""><span>Itaú</span><em>Começar por aqui</em></button></li><li><button type="button" class="as-fonte" data-b="nubank" data-abrir-quiz="banco-nubank" aria-label="Começar pelo Nubank"><img src="../comum/logos/nubank.svg" alt=""><span>Nubank</span><em>Começar por aqui</em></button></li><li><button type="button" class="as-fonte" data-b="btg" data-abrir-quiz="banco-btg" aria-label="Começar pelo BTG"><img src="../comum/logos/btg.svg" alt=""><span>BTG</span><em>Começar por aqui</em></button></li><li><button type="button" class="as-fonte" data-b="inter" data-abrir-quiz="banco-inter" aria-label="Começar pelo Inter"><img src="../comum/logos/inter.svg" alt=""><span>Inter</span><em>Começar por aqui</em></button></li><li><button type="button" class="as-fonte" data-b="bradesco" data-abrir-quiz="banco-bradesco" aria-label="Começar pelo Bradesco"><img src="../comum/logos/bradesco.svg" alt=""><span>Bradesco</span><em>Começar por aqui</em></button></li></ul>
+      <p class="as-fios-dica">Escolha o seu banco para começar por ele</p>
+    </div>
+  </section>
+
+  <!-- 2 · os bancos -->
+  <section class="as-bancos" aria-labelledby="as-bancos">
+    <div class="as-bancos-cab">
+      <h2 class="ad-serifa" id="as-bancos">Seu banco conecta?</h2>
+      <p>Os grandes bancos e corretoras entram pelo Open Finance. Só leitura: a Aportou não mexe no seu dinheiro.</p>
+    </div>
+    <div class="as-ceu-orbita" id="as-ceu-orbita">
+      <span class="as-orbita" id="as-orbita" aria-hidden="true"></span><span class="as-orbita as-orbita--2" aria-hidden="true"></span>
+      <div class="as-centro" aria-hidden="true"><span class="ad-rio"></span></div>
+      <ul class="as-astros" id="as-astros" aria-label="Bancos que conectam"></ul>
+    </div>
+    <p class="as-ajuda">{{ZAP}}<span>Se a conexão falhar, a gente ajuda pelo <a href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>.</span></p>
+  </section>
+
+  <!-- 3 · perguntas -->
+  <section class="as-faq ad-borda" aria-labelledby="as-perguntas">
+    <h2 class="ad-serifa" id="as-perguntas">Perguntas</h2>
+    <div>
+      <details open><summary>A Aportou mexe no meu dinheiro?</summary><p>Não. A conexão é só de leitura, pelo Open Finance, regulado pelo Banco Central. A sua senha fica no banco.</p></details>
+      <details open><summary>E se o meu banco não conectar?</summary><p>A gente ajuda pelo WhatsApp. Você também pode conectar outro banco quando quiser, em Conta.</p></details>
+      <p class="as-legal">A Aportou não é corretora e não recomenda compra ou venda. <a href="#">Termos</a> · <a href="#">Privacidade</a></p>
+    </div>
+  </section>
+
+  <!-- 4 · o fecho -->
+  <section class="ad-fecho">
+    <div class="ad-quadro">
+      <canvas class="ad-ceu" data-hora="1"></canvas><span class="ad-grao"></span>
+      <div class="ad-fecho-txt"><p class="ad-serifa as-fecho-t">Três perguntas. Depois, a sua carteira inteira numa tela</p><button type="button" class="ad-bt ad-bt--claro" data-abrir-quiz="fecho">Conectar minha carteira</button></div>
+      {{LOGOFECHO}}
+    </div>
+  </section>
+</main>
+
+<!-- ——— o quiz: tela cheia, uma pergunta por vez ——— -->
+<div class="qz" id="qz" role="dialog" aria-modal="true" aria-labelledby="qz-titulo" hidden>
+  <header class="qz-topo">
+    <span class="qz-marca">{{LOGO}}</span>
+    <div class="qz-andamento" id="qz-andamento"><span id="qz-n">Pergunta 1 de 3</span><span class="qz-segs" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <span class="qz-sair-lugar"><button type="button" class="ad-bt ad-bt--linha qz-sair" id="qz-sair" aria-label="Sair do quiz"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Sair</button></span>
+  </header>
+  <div class="qz-palco" id="qz-palco"></div>
+  <p class="qz-leitor" aria-live="polite" id="qz-leitor"></p>
+</div>
+
+<script src="../comum/aportou.js"></script>
+<script src="../comum/funil.js"></script>
+<script src="quiz.js"></script>
+<script src="fios.js"></script>
+</body>
+</html>

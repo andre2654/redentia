@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 238 176" fill="none" stroke="#857969" stroke-opacity=".17" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(11 12) rotate(-14 14 12)">
+    <path d="M1 10Q1 0 15 1T29 11T13 22L5 25L6 20Q1 18 1 10Z M8 9H22M8 14H17"/>
+  </g>
+  <path d="M60 7l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM83 30l4-4 4 4-4 4z"/>
+  <g transform="translate(101 5) rotate(17 18 17)">
+    <path d="M3 26V8Q3 4 7 4H26Q30 4 30 8V26Q30 30 26 30H7Q3 30 3 26ZM4 17H12Q15 23 21 17H29M13 11L16 14L22 8"/>
+  </g>
+  <path d="M153 10q11 5 0 14M159 8q14 7 0 18M174 39l3-5 6 2-3 5z"/>
+  <g transform="translate(192 11) rotate(-9 18 15)">
+    <path d="M0 12L35 1 21 30 15 20 7 25 9 16Z M9 16L35 1 15 20 M7 25L15 20"/>
+  </g>
+  <path d="M4 62q8-7 16 0t16 0M8 68q7-6 13-1M50 57l7-7 5 4 11-13m-8 0h8v8M93 64l3-7 3 7 7 3-7 2-3 7-3-7-7-2z"/>
+  <g transform="translate(122 46) rotate(-12 12 14)">
+    <rect x="2" y="1" width="21" height="31" rx="5"/><path d="M9 5h7M10 28h5M6 15l5 5 8-9"/>
+  </g>
+  <path d="M164 72q-12-12-4-15 4-2 6 3 7-5 9 1t-11 11zM195 62h5m3-7h5m-9-7h4"/>
+  <g transform="translate(210 68) rotate(14 10 10)">
+    <path d="M1 4h17q4 0 4 4v10H1zM2 4l15-4v4M22 10h-7q-5 2 0 5h7"/>
+  </g>
+  <g transform="translate(20 87) rotate(12 15 15)">
+    <circle cx="14" cy="14" r="13"/><circle cx="14" cy="14" r="9"/><path d="M14 8v12m3-10q-6-2-6 2 0 2 3 2t3 3q0 3-6 1"/>
+  </g>
+  <path d="M3 105l5-5 4 5-4 4zM60 87l2-3 2 3-2 3zM76 97l8-7 14 16-8 7zM79 94l14 16m-10-5 7-7M110 90q9-6 13 1t11-3"/>
+  <g transform="translate(153 98) rotate(12 14 10)">
+    <path d="M2 4q0-4 4-4h18q4 0 4 4v11q0 5-5 5h-3l-1 5-6-5H5q-3 0-3-5ZM9 8l4 6 8-9"/>
+  </g>
+  <path d="M194 97l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM221 113l6-5 4 4M12 133l6-5 6 5m-12 6 6-5 6 5"/>
+  <g transform="translate(38 135) rotate(-17 18 10)">
+    <path d="M0 21L11 5 17 13 22 7 32 21ZM6 12l5 2 3-4M22 7V-2h9l-3 3 3 3h-9"/>
+  </g>
+  <path d="M88 143l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM104 129q2-9 9-4t-2 10l-4 2m-2 5 1 1"/>
+  <g transform="translate(122 138) rotate(18 16 13)">
+    <path d="M0 21q8-7 6-12 3-12 13-7t6 15l3 4zM10 22q4 8 8 0M11 7l3-2"/>
+  </g>
+  <path d="M168 151l5 6 10-12m-3 9 4 3 8-12M200 141q4-7 10 0t11 0M211 160l8-6m-2 10 6-5M229 128l3 3-3 3-3-3z"/>
+</svg>

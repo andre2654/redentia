@@ -130,6 +130,24 @@ export const GRUPOS_DA_CARTEIRA: Record<string, { nome: string; naFrase: string;
   CRYPTO: { nome: 'Cripto', naFrase: 'cripto', cor: 'var(--nu-gray)' },
 }
 
+/** Uma única classificação para a leitura no topo e para a lista de posições. */
+export function distribuicaoPorClasse({ posicoes, patrimonio }: Pick<CarteiraVisao, 'posicoes' | 'patrimonio'>) {
+  const m = new Map<string, PosicaoVisao[]>()
+  for (const p of posicoes) {
+    const id = grupoDaPosicao(p)
+    const lista = m.get(id)
+    if (lista) lista.push(p)
+    else m.set(id, [p])
+  }
+  return [...m.entries()]
+    .map(([classe, ps]) => {
+      const c = GRUPOS_DA_CARTEIRA[classe] ?? { nome: classe, naFrase: classe, cor: 'var(--nu-gray)' }
+      const valor = ps.reduce((s, p) => s + p.valor, 0)
+      return { classe, nome: c.nome, cor: c.cor, valor, pct: patrimonio > 0 ? (valor / patrimonio) * 100 : 0, itens: ps.sort((a, b) => b.valor - a.valor) }
+    })
+    .sort((a, b) => b.valor - a.valor)
+}
+
 /** 'a', 'a e b', 'a, b e c' */
 function juntar(partes: string[]): string {
   return partes.length <= 1 ? (partes[0] ?? '') : `${partes.slice(0, -1).join(', ')} e ${partes[partes.length - 1]}`

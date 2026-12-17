@@ -7,7 +7,7 @@ const ver = PERGUNTAS.find((p) => p.id === 'ver')!
 const ler = (p: string) => readFileSync(new URL(`../app/${p}`, import.meta.url), 'utf8')
 
 test('quiz: quem veio pelos cenários acha os cenários no topo da pergunta 2', () => {
-  for (const o of ['preco-teto-cenarios', 'inicio-cenarios', 'inicio-cenarios-conta', 'preco-teto']) {
+  for (const o of ['home', 'preco-teto-cenarios', 'inicio-cenarios', 'inicio-cenarios-conta', 'preco-teto']) {
     assert.equal(veioPelosCenarios(o), true, o)
     assert.equal(opcoesNaOrdem(ver, o)[0]!.id, 'risco', o)
     assert.equal(opcoesNaOrdem(ver, o).length, ver.opcoes.length)
@@ -24,9 +24,9 @@ test('quiz: as outras origens veem a ordem de sempre', () => {
 })
 
 test('quiz: a conta diz o que vem depois dela, sem preço', () => {
-  assert.equal(tituloDaConta({ ver: ['risco'] }), 'Crie a conta para ver os 2.000 cenários.')
-  assert.equal(tituloDaConta({ ver: ['proventos'] }), 'Crie a conta para ver quanto a carteira paga.')
-  assert.equal(tituloDaConta({}), 'Crie a conta para ver tudo somado.')
+  assert.equal(tituloDaConta({ ver: ['risco'] }), 'Veja os 2.000 cenários')
+  assert.equal(tituloDaConta({ ver: ['proventos'] }), 'Veja os proventos')
+  assert.equal(tituloDaConta({}), 'Veja o saldo total')
   for (const v of ['risco', 'proventos', 'indo', 'somado']) assert.doesNotMatch(tituloDaConta({ ver: [v] }), /R\$|grátis|pag[ao]r? por|cobr/i)
   assert.equal(opcaoEscolhida({ ver: ['risco'] })?.d, '2.000 cenários dos próximos 5 anos')
   assert.equal(opcaoEscolhida({}), undefined)
@@ -34,10 +34,10 @@ test('quiz: a conta diz o que vem depois dela, sem preço', () => {
 
 test('quiz: o componente usa a ordem, a etiqueta e o título da conta', () => {
   const q = ler('components/assinatura/AssinaturaQuiz.vue')
-  assert.match(q, /opcoesNaOrdem\(passo\.pergunta, origem\)/)
+  assert.match(q, /opcoesNaOrdem\(passo\.pergunta, origem, interesse\)/)
   assert.match(q, /Você veio por aqui/)
   assert.match(q, /\{\{ tituloDaConta\(respostas\) \}\}/)
-  assert.match(q, /Logo depois da conta/)
+  assert.doesNotMatch(q, /aqz__prox/)
 })
 
 test('/assinar: a oferta fala dos 2.000 cenários e o preço não mudou', () => {

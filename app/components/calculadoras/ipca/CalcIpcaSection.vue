@@ -160,7 +160,14 @@ function aplicar(p: Record<string, number>) {
 <template>
   <CalcConta :section-id="sectionId ?? 'ipca'">
     <template #title>Calculadora do IPCA</template>
-    <template #topo>
+    <template v-if="conta" #topo>
+      <CalcCompartilhar :link="link" titulo="A minha correção pelo IPCA, na Aportou" />
+      <CalcSimSaves
+        variant="save" calculator="ipca" :caminho="CAMINHO"
+        :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
+    </template>
+    <template #acoes>
       <CalcSimSaves variant="history" calculator="ipca" :format-value="reaisRf" @apply="aplicar" />
     </template>
     <template #frase>
@@ -170,7 +177,7 @@ function aplicar(p: Record<string, number>) {
           :texto="reaisRf(valorNum)" prefixo="R$" :atalhos="valorAtalhos"
         /> de <CalcFraseOpcao v-model="deMes" rotulo="Mês inicial" :opcoes="OPCOES_MES" /> de <CalcFraseOpcao v-model="deAno" rotulo="Ano inicial" :opcoes="OPCOES_ANO" /> pelo IPCA até <CalcFraseOpcao v-model="ateMes" rotulo="Mês final" :opcoes="OPCOES_MES" /> de <CalcFraseOpcao v-model="ateAno" rotulo="Ano final" :opcoes="OPCOES_ANO" />.
       </CalcFrase>
-      <p class="ipc__porque">A inflação do mês inicial e a do mês final entram na conta. O último mês com IPCA publicado é {{ mesPorExtenso(ultimo) }}.</p>
+      <p class="ipc__porque ipc__ajuda">A inflação do mês inicial e a do mês final entram na conta. O último mês com IPCA publicado é {{ mesPorExtenso(ultimo) }}.</p>
     </template>
 
     <template #resultado>
@@ -178,14 +185,6 @@ function aplicar(p: Record<string, number>) {
       <p v-else class="ipc__vazio" role="alert">{{ aviso }}</p>
     </template>
 
-    <template v-if="conta" #acoes>
-      <CalcSimSaves
-        variant="save" calculator="ipca" :caminho="CAMINHO"
-        :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
-      >
-        <CalcCompartilhar :link="link" titulo="A minha correção pelo IPCA, na Aportou" />
-      </CalcSimSaves>
-    </template>
 
     <template #grafico>
       <div class="ipc__quadro">
@@ -245,4 +244,11 @@ function aplicar(p: Record<string, number>) {
 .ipc__anos { margin-top: 24px; }
 .ipc__anos-tabela { margin-top: 14px; }
 .ipc__nota { margin: 14px 0 0; color: var(--nu-gray-2); font-size: 13.5px; font-weight: var(--nu-w-texto); line-height: 1.55; }
+.ipc__quadro, .ipc__ajuda, .ipc__vazio {
+  --nu-ink: #fff;
+  --nu-gray: #dae3ff;
+  --nu-gray-2: #d1ddff;
+  --nu-gray-3: #e3ebff;
+  --nu-line: rgb(255 255 255 / 20%);
+}
 </style>

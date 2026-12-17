@@ -1,0 +1,64 @@
+/* a base da identidade da Aportou, copiada da página de referência (home): variáveis, tipos, botões,
+   menu, quadro do céu, grão, bandeira de faixas, bandeira-rio e fecho. Cada página do funil soma o seu estilo. */
+.ad { --papel: #f7f5f1; --painel: #efece6; --tinta: #0e0d0b; --cinza: #6e6c69; --claro: #a39f98; --fio: rgba(14,13,11,.1); --azul: #2563eb; --noite: #0c0b0a;
+  --serifa: Newsreader, Georgia, serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+  margin: 0; background: var(--papel); color: var(--tinta); font-family: Figtree, system-ui, sans-serif; font-size: 16px; line-height: 1.4; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+.ad *, .ad *::before, .ad *::after { box-sizing: border-box; }
+.ad h1, .ad h2, .ad h3, .ad p, .ad ul { margin: 0; padding: 0; }
+.ad a { color: inherit; text-decoration: none; }
+.ad-serifa { font-family: var(--serifa); font-weight: 300; letter-spacing: -0.02em; line-height: 1.02; font-optical-sizing: auto; }
+.ad-mono { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.ad-borda { padding-inline: clamp(16px, 2.4vw, 36px); }
+
+/* o emblema: a bandeirinha do logo sozinha. Em vidro sobre o céu; no claro, a bandeira azul num ladrilho branco */
+.ad-emb { display: grid; place-items: center; width: var(--t, 72px); height: var(--t, 72px); flex: none; border-radius: 28%; background: #fff; box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 22px 44px -20px rgba(14,13,11,.38); }
+.ad-emb svg { width: 50%; margin: 6% 0 0 8%; fill: var(--azul); transform-origin: 6% 60%; animation: ad-tremula 5.5s ease-in-out infinite; }
+.ad-emb--vidro { background: linear-gradient(160deg, rgba(255,255,255,.3), rgba(255,255,255,.08)); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), 0 20px 50px -20px rgba(6,14,60,.6); }
+.ad-emb--vidro svg { fill: #fff; filter: drop-shadow(0 4px 10px rgba(8,24,90,.35)); }
+.ad-emb--azul { background: linear-gradient(160deg, #4a82f8, #1d4ed8); box-shadow: 0 12px 24px -12px rgba(37,99,235,.7), inset 0 1px 0 rgba(255,255,255,.4); }
+.ad-emb--azul svg { fill: #fff; }
+@keyframes ad-tremula { 0%, 100% { transform: skewY(0) scaleX(1); } 50% { transform: skewY(-5deg) scaleX(1.04); } }
+/* botões: preto cheio e claro, cantos quase retos, como a referência */
+.ad-bt { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 6px; font-size: 14px; font-weight: 500; white-space: nowrap; transition: transform .25s cubic-bezier(.2,.8,.2,1), background-color .25s; }
+.ad .ad-bt--tinta { background: var(--tinta); color: #fff; }
+.ad .ad-bt--claro { background: #fff; color: var(--tinta); }
+.ad .ad-bt--vidro { background: rgba(255,255,255,.14); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.ad-bt:hover { transform: translateY(-1px); }
+
+/* o menu: uma pílula pequena no centro, que flutua */
+.ad-menu { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: clamp(8px, 2vw, 28px); height: 48px; padding: 0 6px 0 16px; border-radius: 10px; background: rgba(255,255,255,.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 18px 40px -22px rgba(14,13,11,.35); }
+.ad-marca { display: flex; align-items: center; color: var(--tinta); }
+.ad-marca svg { display: block; height: 19px; width: auto; }
+.ad-menu nav { display: flex; gap: 22px; font-size: 14px; color: var(--cinza); white-space: nowrap; }
+.ad-menu nav a:hover { color: var(--tinta); }
+.ad-menu-acoes { display: flex; gap: 4px; }
+.ad-menu .ad-bt { height: 36px; }
+.ad .ad-bt--nada { color: var(--tinta); }
+.ad-quadro { position: relative; height: 100%; border-radius: 14px; overflow: hidden; background: linear-gradient(#0d1a4d, #2f5fd0 52%, #f3c39a 56%, #24418f 60%, #0b153e); color: #fff; }
+.ad-ceu { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ad-grao { position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.ad-faixas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ad-rio { display: block; width: clamp(84px, 8vw, 128px); aspect-ratio: 74 / 60; margin: 0 auto clamp(22px, 4vh, 40px); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='404 -12 74 60'%3E%3Cpath d='M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='404 -12 74 60'%3E%3Cpath d='M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z'/%3E%3C/svg%3E") center / contain no-repeat; background: linear-gradient(100deg, #1039bd, #2563eb 14%, #6fa0ff 28%, #f6c9a2 42%, #ff9f7a 50%, #f6c9a2 58%, #6fa0ff 72%, #2563eb 86%, #1039bd); background-size: 320% 100%; animation: ad-rio 11s linear infinite, ad-tremula 5.5s ease-in-out infinite; transform-origin: 6% 60%; filter: drop-shadow(0 18px 26px rgba(37,99,235,.28)); }
+@keyframes ad-rio { from { background-position: 0% 0; } to { background-position: -320% 0; } }
+.ad-fecho { padding: 8px; height: 100svh; min-height: 600px; }
+.ad-fecho-logo { position: absolute; left: 50%; bottom: clamp(18px, 4.5vh, 48px); transform: translateX(-50%); width: min(calc(100% - clamp(36px, 8vw, 140px)), 1500px); height: auto; color: #fff; opacity: .96; filter: drop-shadow(0 10px 50px rgba(20,8,40,.45)); pointer-events: none; }
+.ad-fecho-band { fill: #ffd2a8; }
+.ad-fecho .ad-quadro { display: grid; place-items: start center; text-align: center; padding-top: clamp(84px, 11vh, 120px); background: linear-gradient(#1a1440, #8a4a6a 50%, #f7a777 56%, #4a2c5a 62%, #120d2c); }
+.ad-fecho-txt { position: relative; padding: 0 20px; }
+.ad-fecho h2 { font-size: clamp(36px, 4.4vw, 66px); max-width: 16ch; margin: 0 auto; text-wrap: balance; text-shadow: 0 2px 40px rgba(20,8,40,.4); }
+.ad-fecho p { margin: 16px auto 22px; max-width: 34ch; color: rgba(255,255,255,.94); text-shadow: 0 1px 14px rgba(30,10,40,.6); }
+.ad-rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-block: 22px 30px; font-size: 13px; color: var(--cinza); }
+/* contraste no papel (correção do validador da carteira) */
+.ad { --cinza: #63615c; --claro: #6b6761; }
+/* os botões: um brilho que segue o mouse por dentro (da carteira) */
+.ad-bt { border: 0; font-family: inherit; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) {
+  .ad .ad-bt { position: relative; overflow: hidden; isolation: isolate; }
+  .ad .ad-bt::before { content: ''; position: absolute; z-index: -1; left: var(--mx, 50%); top: var(--my, 50%); width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; background: radial-gradient(circle, rgba(111,160,255,.55), rgba(246,201,162,.25) 45%, transparent 70%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .ad .ad-bt--claro::before, .ad .ad-bt--linha::before { background: radial-gradient(circle, rgba(37,99,235,.28), rgba(255,159,122,.18) 45%, transparent 70%); }
+  .ad .ad-bt:hover::before { opacity: 1; }
+  .ad .ad-menu nav a { position: relative; transition: color .25s; }
+  .ad .ad-marca:hover svg { filter: drop-shadow(0 4px 10px rgba(37,99,235,.25)); }
+}
+.ad-bt:focus-visible, .ad a:focus-visible, .ad button:focus-visible, .ad input:focus-visible, .ad summary:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ad-emb svg, .ad-rio { animation: none; } .ad-rio { background-position: 40% 0; } }

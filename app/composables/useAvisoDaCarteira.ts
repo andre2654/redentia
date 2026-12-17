@@ -28,6 +28,7 @@
  *    a chave leva um hash curto do token, nunca o token), e uma página nova
  *    ou um recarregamento leem dali em vez de pedir de novo.
  */
+import type { Aviso } from '~/types/carteiraVisao'
 import { VALIDADE_DO_AVISO_MS, esquecerAvisosGuardados, guardaDaAba, guardarAviso, lerAvisoGuardado } from '~/utils/avisoGuardado'
 import { esperarOcioso } from '~/utils/quandoOcioso'
 
@@ -46,7 +47,12 @@ function abrindoUmAtivo(): boolean {
   return h.contains('nu-espiar-aberto') || h.contains('nu-maximizando')
 }
 
-export interface AvisoDoInicio { id: string; titulo: string; texto: string | null; prazo: string | null }
+type ResumoAviso = Pick<Aviso, 'id'> & Partial<Pick<Aviso, 'titulo' | 'curto' | 'texto' | 'prazo' | 'gravidade' | 'confianca' | 'ressalva' | 'acoes'>>
+export interface AvisoDoInicio extends Omit<ResumoAviso, 'acoes' | 'curto'> {
+  titulo: string
+  urgente: boolean
+  pergunta?: string
+}
 
 export function useAvisoDaCarteira() {
   const { token } = useAuthState()
@@ -77,13 +83,17 @@ export function useAvisoDaCarteira() {
 
   async function buscar(t: string) {
     try {
-      const v = await $fetch<{ avisos?: { urgente?: string | null; itens?: { id: string; titulo?: string; curto?: string; texto?: string; prazo?: string | null }[]; olhados?: unknown[] } }>('/api/backend/me/carteira/visao', {
+      const v = await $fetch<{ avisos?: { urgente?: string | null; itens?: ResumoAviso[]; olhados?: unknown[] } }>('/api/backend/me/carteira/visao', {
         headers: { Accept: 'application/json', Authorization: `Bearer ${t}` },
       })
       if (token.value !== t) return
       const id = v.avisos?.urgente
       urgente.value = !!id && !!v.avisos?.itens?.some((a) => a.id === id)
-      const lista = (v.avisos?.itens ?? []).filter((a) => !!(a.titulo || a.curto)).map((a) => ({ id: a.id, titulo: (a.titulo || a.curto)!, texto: a.texto ?? null, prazo: a.prazo ?? null }))
+      const lista = (v.avisos?.itens ?? []).filter((a) => a.titulo || a.curto).map((a) => ({
+        id: a.id, urgente: a.id === id, titulo: (a.titulo || a.curto)!, texto: a.texto, prazo: a.prazo,
+        gravidade: a.gravidade, confianca: a.confianca, ressalva: a.ressalva,
+        pergunta: a.acoes?.find(acao => acao.tipo === 'perguntar')?.alvo,
+      }))
       itens.value = [...lista.filter((a) => a.id === id), ...lista.filter((a) => a.id !== id)]
       olhados.value = Array.isArray(v.avisos?.olhados) ? v.avisos.olhados.length : null
       respondidoPara = t

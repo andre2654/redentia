@@ -31,6 +31,17 @@ const dividend = ref(1.8)
 const sectorPL = ref(10)
 const growth = ref(0)
 
+const route = useRoute()
+const campos = { price, lpa, vpa, dividend, sectorPL, growth }
+const link = computed(() => linkSimulacao('/calculadora/preco-teto/' + slug,
+  Object.fromEntries(m.inputs.map(k => [k, campos[k].value]))))
+watch(() => route.query, (q) => {
+  for (const k of m.inputs) {
+    const n = numeroSimulacao(q[k], k === 'growth' ? -100 : 0)
+    if (n != null) campos[k].value = n
+  }
+}, { immediate: true })
+
 const usa = (campo: string) => m.inputs.includes(campo as (typeof m.inputs)[number])
 // na frase, o último dado entra com "e"; os outros, com vírgula
 const liga = (campo: string) => (m.inputs[m.inputs.length - 1] === campo ? ' e ' : ', ')
@@ -50,8 +61,6 @@ const resultado = computed(() => {
 const brl = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number.isFinite(v) ? v : 0)
 const num = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 })
-const tomDoSelo = { ok: 'ok', neutro: 'azul', alerta: 'falta' } as const
-
 // o desenho: o preço atual de referência e o preço teto contra ele (a mesma régua da página-mãe)
 const barras = computed(() => {
   const r = resultado.value
@@ -65,15 +74,10 @@ const barras = computed(() => {
   ]
 })
 
-// A frase é a do PR 162, via linhaDiferencaPrecoTeto: diferença percentual
-// com sinal, sem "acima" / "abaixo" / "perto". O selo volta a mostrar "Diferença".
-const posicao = computed(() => {
-  const texto = linhaDiferencaPrecoTeto(price.value, resultado.value.fairPrice)
-  if (!texto) return null
-  return { rotulo: 'Diferença', tom: 'neutro' as const, texto }
-})
+// Uma linha neutra com o percentual, sem um segundo rótulo.
+const diferenca = computed(() => linhaDiferencaPrecoTeto(price.value, resultado.value.fairPrice))
 
-const valoresDeExemplo = computed(() => slug === 'bazin' && Math.abs(price.value - 28) < 0.001 && Math.abs(dividend.value - 1.8) < 0.001)
+const valoresDeExemplo = computed(() => price.value === 28 && lpa.value === 3.5 && vpa.value === 18 && dividend.value === 1.8 && sectorPL.value === 10 && growth.value === 0)
 
 /** Os outros métodos, pra cross-link (é o que faz o cluster existir como cluster). */
 const outros = PRECO_TETO_METODO_SLUGS.filter((s) => s !== slug).map((s) => PRECO_TETO_METODOS[s]!)
@@ -107,22 +111,25 @@ usePageSeo({
 
 <template>
   <div class="ptm">
-    <!-- Answer-first: a resposta ANTES da ferramenta. É o bloco desenhado pra
-         featured snippet e pra citação por LLM, e é o que a mãe não tem por
-         método. -->
-    <section class="ptm__hero">
-      <NuxtLink to="/calculadora/preco-teto" class="ptm__back">← Calculadora de preço teto</NuxtLink>
-      <h1 class="ptm__h1">{{ m.h1 }}</h1>
-      <p class="ptm__lead">{{ m.answerFirst }}</p>
-      <div class="ptm__formula">{{ m.formula }}</div>
-    </section>
-
-    <CalcConta section-id="calcular">
-      <template #title>Calcular</template>
+    <CalcConta conversa="metodo" detalhes="Ver cálculo" section-id="calcular">
+      <template #topo><CalcCompartilhar :link="link" titulo="Cálculo de preço teto na Aportou" /></template>
+      <template #title>{{ m.h1.split(':')[0] }}</template>
       <template #frase>
         <CalcFrase>
           A ação custa <CalcFraseCampo v-model="price" livre :casas="2" rotulo="Preço atual (R$)" :min="0" :max="150" :passo="0.5" :texto="brl(price)" prefixo="R$" /><template v-if="usa('lpa')">{{ liga('lpa') }}lucra <CalcFraseCampo v-model="lpa" livre :casas="2" rotulo="LPA, lucro por ação (R$)" :min="0" :max="20" :passo="0.1" :texto="brl(lpa)" prefixo="R$" /> por ação (LPA)</template><template v-if="usa('vpa')">{{ liga('vpa') }}tem <CalcFraseCampo v-model="vpa" livre :casas="2" rotulo="VPA, valor patrimonial (R$)" :min="0" :max="60" :passo="0.5" :texto="brl(vpa)" prefixo="R$" /> de valor patrimonial (VPA)</template><template v-if="usa('dividend')">{{ liga('dividend') }}pagou <CalcFraseCampo v-model="dividend" livre :casas="2" rotulo="Dividendo 12 meses (R$/ação)" :min="0" :max="10" :passo="0.1" :texto="brl(dividend)" prefixo="R$" /> de dividendo por ação em 12 meses</template><template v-if="usa('sectorPL')">{{ liga('sectorPL') }}o P/L médio do setor é <CalcFraseCampo v-model="sectorPL" livre :casas="2" rotulo="P/L médio do setor" :min="0" :max="30" :passo="0.5" :texto="num(sectorPL)" /></template><template v-if="usa('growth')">{{ liga('growth') }}o dividendo cresce <CalcFraseCampo v-model="growth" livre :casas="2" rotulo="Crescimento do dividendo (% a.a.)" :min="-10" :max="20" :passo="0.5" :texto="`${num(growth)}%`" sufixo="% a.a." /> ao ano</template>.
         </CalcFrase>
+        <p v-if="valoresDeExemplo" class="ptm__valores-exemplo">Valores de exemplo</p>
+      </template>
+      <template #resultado>
+        <CalcNumero
+          legenda="Preço teto" :valor="brl(resultado.fairPrice)"
+          :explica="diferenca ?? undefined"
+        />
+      </template>
+      <template #grafico>
+        <CalcBarras :itens="barras" />
+      </template>
+      <template #depois>
         <!-- os rótulos de sempre, no HTML do servidor -->
         <CalcPremissas class="ptm__dados" nome="Os dados desta conta">
           <template #resumo>
@@ -134,18 +141,9 @@ usePageSeo({
             <span v-if="usa('growth')" class="ptm__dado">Crescimento do dividendo (% a.a.) <b>{{ num(growth) }}%</b></span>
           </template>
         </CalcPremissas>
-        <p v-if="valoresDeExemplo" class="ptm__valores-exemplo">Valores de exemplo</p>
-      </template>
-      <template #resultado>
-        <CalcNumero
-          legenda="Preço teto" :valor="brl(resultado.fairPrice)"
-          :selo="posicao?.rotulo" :tom="posicao ? tomDoSelo[posicao.tom] : 'azul'" :explica="posicao?.texto"
-        />
-      </template>
-      <template #grafico>
-        <CalcBarras :itens="barras" />
-      </template>
-      <template #depois>
+
+        <div class="ptm__formula">{{ m.formula }}</div>
+        <p class="ptm__lead">{{ m.answerFirst }}</p>
         <p v-if="m.nota" class="ptm__nota">{{ m.nota }}</p>
         <p class="ptm__cross">
           Quer os quatro métodos lado a lado, com consenso e busca por ticker?
@@ -157,26 +155,28 @@ usePageSeo({
     </CalcConta>
 
     <div id="depois-da-calculadora">
-    <section class="ptm__body">
-      <article v-for="s in m.sections" :id="s.id" :key="s.h2" class="ptm__block">
-        <h2 class="ptm__h2">{{ s.h2 }}</h2>
-        <p v-if="s.formula" class="ptm__formula">{{ m.formula }}</p>
-        <p v-for="(p, i) in s.body" :key="i" class="ptm__p">{{ p }}</p>
-      </article>
+    <CalcGuia titulo="Guia de preço teto" :temas="['Como calcular', 'Exemplo']">
+      <template #tema0>
+        <article v-for="s in m.sections" :id="s.id" :key="s.h2" class="ptm__block">
+          <h2 class="ptm__h2">{{ s.h2 }}</h2>
+          <p v-if="s.formula" class="ptm__formula">{{ m.formula }}</p>
+          <p v-for="(p, i) in s.body" :key="i" class="ptm__p">{{ p }}</p>
+        </article>
+      </template>
+      <template #tema1>
+        <div class="ptm__exemplo">
+          <p v-if="m.exemplo.hipotetico" class="ptm__selo">Exemplo hipotético</p>
+          <h2 class="ptm__h2">{{ m.exemplo.titulo }}</h2>
+          <ul class="ptm__exemplo-list">
+            <li v-for="(l, i) in m.exemplo.linhas" :key="i">{{ l }}</li>
+          </ul>
+        </div>
+      </template>
+    </CalcGuia>
 
-      <div class="ptm__exemplo">
-        <p v-if="m.exemplo.hipotetico" class="ptm__selo">Exemplo hipotético</p>
-        <h2 class="ptm__h2">{{ m.exemplo.titulo }}</h2>
-        <ul class="ptm__exemplo-list">
-          <li v-for="(l, i) in m.exemplo.linhas" :key="i">{{ l }}</li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="ptm__faq">
-      <h2 class="ptm__h2">Perguntas frequentes</h2>
-      <NuFaqAccordion :items="m.faq" surface="white" />
-    </section>
+    <CalcDuvidas :total="m.faq.length">
+      <NuFaqAccordion :items="m.faq" :default-open="-1" />
+    </CalcDuvidas>
 
     <section v-if="m.relacionados?.length" class="ptm__links">
       <h2 class="ptm__h2">Páginas relacionadas</h2>
@@ -199,27 +199,21 @@ usePageSeo({
       </div>
       <p class="ptm__updated">Atualizado em {{ lastUpdatedText }}</p>
     </section>
+    <AssinaturaCenarios :de="`teto-${slug}`" fecho />
   </div>
 </template>
 
 <style scoped>
-.ptm__hero, .ptm__body, .ptm__faq, .ptm__links, .ptm__outros {
+.ptm__body, .ptm__links, .ptm__outros {
   padding: clamp(48px, 6vw, 88px) max(clamp(22px, 5.5vw, 80px), calc((100% - 1240px) / 2));
 }
 /* Aportou (11/11/2026), só cor: sem faixa branca de ponta a ponta. O topo e a
    conta ficam no creme da página; as faixas alternam com o creme de faixa. */
-.ptm__hero { background: var(--nu-page); padding-bottom: 0; }
 .ptm__body { background: var(--nu-band); }
-.ptm__faq { background: var(--nu-page); }
 .ptm__links { background: var(--nu-band); }
 .ptm__outros { background: var(--nu-band); }
 .ptm__outros--pagina { background: var(--nu-page); }
 
-.ptm__back { color: var(--nu-blue-text); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
-.ptm__h1 {
-  margin: 18px 0 0; color: var(--nu-ink); font-size: clamp(34px, 4.6vw, 58px);
-  font-weight: var(--nu-w-display); letter-spacing: -0.04em; line-height: 1.04; max-width: 20ch;
-}
 .ptm__lead {
   margin: 22px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-lg);
   font-weight: 500; line-height: 1.6; max-width: 68ch;
@@ -238,7 +232,7 @@ usePageSeo({
 /* a linha dos dados: cada dado é um bloco que não se parte */
 .ptm__dados { margin-top: 16px; }
 .ptm__valores-exemplo {
-  margin: 10px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-xs);
+  margin: 10px 0 0; color: #c6d7ff; font-size: var(--nu-fs-xs);
   font-weight: var(--nu-w-medio); line-height: 1.4;
 }
 .ptm__dado { display: inline-block; white-space: nowrap; }
@@ -274,7 +268,6 @@ usePageSeo({
   color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: 500;
   font-variant-numeric: tabular-nums; overflow-wrap: break-word;
 }
-.ptm__faq .ptm__h2 { margin-bottom: 24px; }
 .ptm__outros-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: 16px; margin-top: 24px;

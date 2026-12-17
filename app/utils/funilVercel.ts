@@ -18,6 +18,11 @@
 
 export const EVENTOS_DO_FUNIL: ReadonlySet<string> = new Set([
   // o convite dos 2.000 cenários e o da preço teto
+  'whatsapp_convite_visto',
+  'whatsapp_contato_direto',
+  'whatsapp_exemplo',
+  'whatsapp_abrir',
+  'carteira_perguntar_site',
   'cenarios_convite_view',
   'cenarios_convite_click',
   'preco_teto_convite_view',

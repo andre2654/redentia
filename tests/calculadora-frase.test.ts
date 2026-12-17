@@ -7,7 +7,7 @@ import * as frase from '../app/utils/calculadora-frase.ts'
 const { brlCurto, curvaDaConta } = frase
 const ler = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
-test('nenhuma calculadora abre a folha sozinha: o convite mora na página (C1NaPagina)', () => {
+test('nenhuma calculadora abre a folha sozinha: a folha só abre ao salvar', () => {
   assert.equal(existsSync(new URL('../app/composables/useConviteDaConta.ts', import.meta.url)), false)
   assert.equal('podeConvidarConta' in frase, false)
   assert.equal(Object.keys(frase).some((k) => k.startsWith('CONTA_CONVITE_')), false)
@@ -25,9 +25,11 @@ test('nenhuma calculadora abre a folha sozinha: o convite mora na página (C1NaP
     // o salvar segue na conta, com o gesto da folha para quem não tem conta
     assert.match(src, /<CalcSimSaves\s[^>]*variant="save"[^>]*:folha="folhaConta"/, p)
   }
-  // o visitante vê o convite no lugar do botão; o botão do fim guarda esta mesma conta
+  // O botão do fim e o da conta usam a mesma simulação.
   const salvar = ler('app/components/calc/CalcSimSaves.vue')
-  assert.match(salvar, /<CadastroNaPagina\s+v-if="convidaNaPagina && props\.folha"/)
+  assert.doesNotMatch(salvar, /<CadastroNaPagina/)
+  assert.match(salvar, /@click="pedir\(\)"/)
+  assert.match(salvar, /folha\.abrir\(props\.folha, guardarDepoisDaConta, deepLink\(\)\)/)
   assert.match(salvar, /gestos\.registrar\('guardar', pedir\)/)
   assert.doesNotMatch(salvar, /origem === 'convite'/)
 })

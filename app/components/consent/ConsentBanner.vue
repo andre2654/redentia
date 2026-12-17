@@ -245,4 +245,8 @@ function antesDeSair(e: Element) {
    para o convite da newsletter não subir por um cartão que não está no canto. */
 html[data-ck="open"] { --ck-h: 0px; }
 html[data-ck="open"] body { padding-bottom: var(--ck-h); }
+
+.ck__btn { border-radius: 7px; box-shadow: inset 0 0 0 1px var(--nu-hn-fio-2); }
+.ck__btn:hover { box-shadow: inset 0 0 0 1px var(--nu-hn-tinta); }
+
 </style>

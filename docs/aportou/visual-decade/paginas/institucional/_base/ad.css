@@ -1,0 +1,166 @@
+/* A base das páginas institucionais da Aportou, copiada da home de referência (skill aportou-identidade):
+   papel claro, tinta quase preta, serifa leve nos títulos, rótulos em mono, o céu dentro da moldura,
+   a bandeirinha como único símbolo. Tudo sob .ad, com prefixo ad-. As regras de base vêm antes das
+   regras de tamanho, no fim. */
+.ad { --papel: #f7f5f1; --painel: #efece6; --tinta: #0e0d0b; --cinza: #6e6c69; --claro: #a39f98; --fio: rgba(14,13,11,.1); --azul: #2563eb; --noite: #0c0b0a; --texto: #45433f;
+  --serifa: Newsreader, Georgia, serif; --mono: 'JetBrains Mono', ui-monospace, monospace; --curva: cubic-bezier(.2,.8,.2,1);
+  margin: 0; background: var(--papel); color: var(--tinta); font-family: Figtree, system-ui, sans-serif; font-size: 16px; line-height: 1.4; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+.ad *, .ad *::before, .ad *::after { box-sizing: border-box; }
+:where(.ad) :where(h1, h2, h3, h4, p, ul, ol, figure) { margin: 0; padding: 0; }
+:where(.ad) :where(a) { color: inherit; text-decoration: none; }
+:where(.ad) :where(button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.ad :focus-visible { outline: 2px solid var(--azul); outline-offset: 3px; border-radius: 4px; }
+.ad-serifa { font-family: var(--serifa); font-weight: 300; letter-spacing: -0.02em; line-height: 1.02; font-optical-sizing: auto; }
+.ad-mono { font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; }
+.ad-borda { padding-inline: clamp(16px, 2.4vw, 36px); }
+.ad-so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ad-grao { position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* ——— botões: preto cheio, branco, vidro; cantos quase retos. Ao passar o mouse, a luz azul e quente segue o ponteiro por dentro ——— */
+.ad-bt { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 6px; font-size: 14px; font-weight: 500; white-space: nowrap; transition: transform .25s var(--curva), background-color .25s, box-shadow .25s; }
+.ad-bt::before { content: ''; position: absolute; z-index: -1; left: var(--mx, 50%); top: var(--my, 50%); width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,196,150,.55), rgba(37,99,235,.35) 55%, transparent); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.ad .ad-bt--tinta { background: var(--tinta); color: #fff; }
+.ad .ad-bt--claro { background: #fff; color: var(--tinta); }
+.ad .ad-bt--vidro { background: rgba(255,255,255,.14); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.ad .ad-bt--linha { background: #fff; color: var(--tinta); box-shadow: 0 0 0 1px var(--fio); }
+.ad .ad-bt--nada { color: var(--tinta); }
+.ad .ad-bt--zap { background: #1faa59; color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  .ad-bt:hover { transform: translateY(-1px); }
+  .ad-bt:hover::before { opacity: 1; }
+  .ad .ad-bt--claro:hover::before, .ad .ad-bt--linha:hover::before, .ad .ad-bt--nada:hover::before { background: radial-gradient(closest-side, rgba(255,190,140,.5), rgba(37,99,235,.16) 60%, transparent); }
+  .ad .ad-bt--linha:hover { box-shadow: 0 0 0 1px rgba(14,13,11,.22); }
+}
+
+/* ——— o menu: uma pílula pequena no centro, que flutua ——— */
+.ad-menu { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: clamp(8px, 2vw, 28px); height: 48px; padding: 0 6px 0 16px; border-radius: 10px; background: rgba(255,255,255,.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 18px 40px -22px rgba(14,13,11,.35); }
+.ad-marca { display: flex; align-items: center; height: 40px; padding: 0 8px; margin-left: -8px; border-radius: 6px; color: var(--tinta); transition: opacity .25s, background-color .25s; }
+.ad-marca svg { display: block; height: 19px; width: auto; }
+.ad-menu nav { display: flex; gap: 22px; font-size: 14px; color: var(--cinza); white-space: nowrap; }
+.ad-menu nav a { position: relative; display: inline-flex; align-items: center; height: 40px; padding: 0 8px; margin: 0 -8px; border-radius: 6px; }
+.ad-menu nav a::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 8px; height: 1.5px; border-radius: 2px; background: linear-gradient(90deg, #2563eb, #7aa2ff, #ffd2a8); transform: scaleX(0); transform-origin: 0 50%; transition: transform .4s var(--curva); }
+.ad-menu nav a[aria-current] { color: var(--tinta); }
+.ad-menu-acoes { display: flex; gap: 4px; }
+.ad-menu .ad-bt { height: 36px; }
+@media (hover: hover) and (pointer: fine) { .ad-menu nav a:hover { color: var(--tinta); background: rgba(14,13,11,.04); } .ad-menu nav a:hover::after { transform: none; } .ad-marca:hover { opacity: .75; background: rgba(14,13,11,.04); } }
+
+/* ——— o quadro do céu: a atmosfera viva dentro de uma moldura de cantos redondos ——— */
+.ad-quadro { position: relative; height: 100%; border-radius: 14px; overflow: hidden; background: linear-gradient(#0d1a4d, #2f5fd0 52%, #f3c39a 56%, #24418f 60%, #0b153e); color: #fff; }
+.ad-ceu { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ad-quadro--tarde { background: linear-gradient(#1a1440, #8a4a6a 50%, #f7a777 56%, #4a2c5a 62%, #120d2c); }
+.ad-quadro--noite { background: radial-gradient(90% 120% at 4% 70%, #2a56d6 0%, #12297c 26%, #0a1338 54%, #04060f 86%); }
+.ad-quadro--noite::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(130% 100% at 50% 58%, transparent 58%, rgba(2,3,10,.6)); }
+
+/* ——— a bandeira-rio: a bandeirinha sozinha, com o degradê correndo por dentro ——— */
+.ad-rio { display: block; width: clamp(84px, 8vw, 128px); aspect-ratio: 74 / 60; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='404 -12 74 60'%3E%3Cpath d='M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='404 -12 74 60'%3E%3Cpath d='M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z'/%3E%3C/svg%3E") center / contain no-repeat; background: linear-gradient(100deg, #1d4ed8, #4a82f8 18%, #9fbcff 30%, #ffd2a8 42%, #f3a46b 50%, #4a82f8 64%, #1d4ed8 78%, #2563eb 100%) 0 0 / 420% 100%; animation: ad-rio 11s linear infinite, ad-tremula 5.5s ease-in-out infinite; transform-origin: 6% 60%; }
+@keyframes ad-rio { from { background-position: 0% 0; } to { background-position: -320% 0; } }
+@keyframes ad-tremula { 0%, 100% { transform: skewY(0) scaleX(1); } 50% { transform: skewY(-5deg) scaleX(1.04); } }
+.ad-rio--letra { display: inline-block; width: auto; height: .62em; vertical-align: .02em; }
+@keyframes ad-entra { to { opacity: 1; filter: none; transform: none; } }
+@keyframes ad-sobe { from { opacity: 0; transform: translateY(14px); } }
+
+/* ——— o painel claro com a bandeira de faixas tremulando atrás ——— */
+.ad-painel { position: relative; border-radius: 8px; overflow: hidden; background: var(--painel); }
+.ad-painel--noite { background: radial-gradient(90% 120% at 4% 60%, #2a56d6 0%, #12297c 26%, #0a1338 54%, #04060f 86%); color: #fff; }
+.ad-faixas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ad-ilus { position: absolute; left: 12px; bottom: 12px; color: rgba(14,13,11,.62); }
+.ad-painel--noite .ad-ilus, .ad-quadro .ad-ilus { color: rgba(255,255,255,.72); }
+.ad-cartao { position: relative; background: #fff; border-radius: 10px; padding: clamp(18px, 2vw, 28px); box-shadow: 0 0 0 1px rgba(14,13,11,.05), 0 40px 80px -40px rgba(14,13,11,.3); }
+
+/* ——— títulos de seção e textos ——— */
+.ad .ad-h2 { font-size: clamp(28px, 3vw, 44px); text-wrap: balance; }
+.ad .ad-dek { margin-top: 12px; max-width: 56ch; color: var(--cinza); line-height: 1.5; }
+.ad .ad-prosa p { max-width: 68ch; font-size: 17px; line-height: 1.65; color: var(--texto); }
+.ad .ad-prosa p + p { margin-top: 16px; }
+.ad .ad-prosa strong { font-weight: 500; color: var(--tinta); }
+.ad .ad-prosa a, .ad .ad-san-corpo a { white-space: nowrap; }
+.ad .ad-prosa a, .ad a.ad-link { text-decoration: underline; text-decoration-color: var(--claro); text-decoration-thickness: 1px; text-underline-offset: 3px; color: var(--tinta); transition: text-decoration-color .25s, color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-prosa a:hover, .ad a.ad-link:hover { text-decoration-color: var(--azul); color: var(--azul); } }
+
+/* ——— a lista de fios: cada linha um link com seta ——— */
+.ad-fios { list-style: none; border-top: 1px solid var(--fio); }
+.ad-fios li { border-bottom: 1px solid var(--fio); }
+.ad-fios li > a { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 16px; align-items: center; min-height: 56px; padding: 16px 0; transition: padding .35s var(--curva), color .25s; }
+.ad-fios li b { font-weight: 500; font-size: 17px; }
+.ad-fios li span { color: var(--cinza); font-size: 14px; }
+.ad-seta { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--fio); font-style: normal; font-size: 14px; transition: transform .35s var(--curva), background-color .3s, color .3s, box-shadow .3s; }
+@media (hover: hover) and (pointer: fine) {
+  .ad-fios li > a:hover { padding-left: 10px; }
+  .ad-fios li > a:hover .ad-seta { transform: translateX(3px); background: var(--tinta); color: #fff; box-shadow: none; }
+  .ad-fios:hover li > a:not(:hover) { color: rgba(14,13,11,.5); }
+}
+
+/* ——— a sanfona (perguntas e texto longo): o título continua sendo o de sempre ——— */
+.ad-san { border-bottom: 1px solid var(--fio); }
+.ad-san:first-child { border-top: 1px solid var(--fio); }
+.ad-san > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 18px 0; font-size: 17px; font-weight: 500; transition: color .25s, padding .35s var(--curva); }
+.ad-san > summary::-webkit-details-marker { display: none; }
+.ad-san > summary::after { content: '+'; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--fio); font-weight: 300; font-size: 20px; line-height: 1; color: var(--cinza); transition: transform .35s var(--curva), background-color .3s, color .3s; }
+.ad-san[open] > summary::after { transform: rotate(45deg); }
+.ad .ad-san-corpo { padding: 0 0 24px; }
+.ad .ad-san-corpo > p, .ad .ad-san-resp { max-width: 62ch; color: var(--texto); font-size: 16px; line-height: 1.62; }
+.ad .ad-san-corpo a { text-decoration: underline; text-decoration-color: var(--claro); text-underline-offset: 3px; transition: text-decoration-color .25s, color .25s; }
+@media (hover: hover) and (pointer: fine) {
+  .ad-san > summary:hover { padding-left: 8px; }
+  .ad-san > summary:hover::after { background: var(--tinta); color: #fff; box-shadow: none; }
+  .ad .ad-san-corpo a:hover { color: var(--azul); text-decoration-color: var(--azul); }
+}
+.ad-san[open] > .ad-san-corpo { animation: ad-sobe .5s var(--curva) both; }
+/* o conteúdo fechado continua no HTML (o Google lê), mas não ocupa lugar */
+.ad details:not([open]) > :not(summary) { display: none; }
+
+/* ——— capítulos: o rótulo em mono à esquerda, a coluna de leitura no meio ——— */
+.ad-cap { padding-block: clamp(70px, 12vh, 140px); }
+.ad-cap--painel { --cinza: #63615e; background: var(--painel); }
+.ad-cap-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); align-items: start; }
+.ad .ad-cap-rotulo { position: sticky; top: 84px; padding-top: 10px; color: var(--cinza); }
+.ad-col { min-width: 0; }
+
+/* ——— o fecho: a mesma água, agora no fim da tarde; depois dele, só a linha do aviso ——— */
+.ad-fecho { padding: 8px; }
+.ad-fecho { --fh: max(600px, calc(100svh - 16px)); --livre: 470px; }
+.ad-fecho--curto { --fh: clamp(480px, 70svh, 680px); --livre: 360px; }
+.ad-fecho .ad-quadro { height: var(--fh); display: grid; place-items: start center; text-align: center; padding-top: clamp(72px, 12vh, 130px); }
+.ad-fecho--curto .ad-quadro { padding-top: clamp(56px, 9vh, 96px); }
+.ad-fecho-txt { position: relative; z-index: 1; padding: 0 20px; }
+.ad .ad-fecho-t { font-size: clamp(36px, 4.4vw, 66px); max-width: 16ch; margin: 0 auto; text-wrap: balance; text-shadow: 0 2px 40px rgba(20,8,40,.4); }
+.ad .ad-fecho-p { margin: 16px auto 22px; max-width: 38ch; color: rgba(255,255,255,.94); text-shadow: 0 1px 14px rgba(30,10,40,.6); }
+.ad-fecho-logo { position: absolute; left: 50%; bottom: clamp(18px, 4.5vh, 48px); transform: translateX(-50%); width: min(calc(100% - clamp(36px, 8vw, 140px)), 1500px, calc((var(--fh) - var(--livre)) * 3.6)); height: auto; color: #fff; opacity: .96; filter: drop-shadow(0 10px 50px rgba(20,8,40,.45)); pointer-events: none; }
+.ad-fecho-band { fill: #ffd2a8; }
+.ad-fecho-link { display: inline-flex; align-items: center; height: 40px; margin-left: 6px; padding: 0 12px; border-radius: 6px; font-size: 14px; color: #fff; transition: background-color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad-fecho-link:hover { background: rgba(255,255,255,.14); } }
+/* o aviso regulatório mora aqui, como no rodapé do site */
+.ad-pe { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 40px; align-items: start; padding: 20px clamp(8px, 1.6vw, 28px) 26px; font-size: 13px; line-height: 1.5; color: var(--cinza); }
+.ad .ad-pe-aviso { max-width: 78ch; }
+.ad-pe-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 4px; }
+.ad-pe-links a, .ad-pe-links button { display: inline-flex; align-items: center; height: 32px; padding: 0 8px; border-radius: 6px; font-size: 13px; color: var(--cinza); }
+.ad .ad-pe-copy { grid-column: 1 / -1; color: var(--cinza); }
+@media (hover: hover) and (pointer: fine) { .ad-pe-links a:hover, .ad-pe-links button:hover { color: var(--tinta); background: var(--painel); } }
+
+/* ——— o aviso de cookies (o controle "Preferências de cookies" reabre) ——— */
+.ad-consent { position: fixed; z-index: 40; left: 50%; bottom: 16px; width: min(560px, calc(100% - 24px)); transform: translate(-50%, 0); display: grid; gap: 12px; padding: 18px 18px 16px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 30px 70px -30px rgba(14,13,11,.45); font-size: 14px; line-height: 1.5; color: var(--texto); animation: ad-sobe .5s var(--curva) both; }
+.ad-consent[hidden] { display: none; }
+.ad .ad-consent-t { font-family: var(--serifa); font-weight: 400; font-size: 20px; letter-spacing: -0.01em; color: var(--tinta); }
+.ad-consent-bts { display: flex; gap: 6px; justify-content: flex-end; }
+.ad-consent-estado { color: var(--cinza); font-size: 13px; }
+
+@media (max-width: 860px) {
+  .ad-menu nav { display: none; }
+  .ad-menu { height: 52px; }
+  .ad-menu .ad-bt { height: 40px; }
+  .ad-cap-grade { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .ad .ad-cap-rotulo { position: static; padding-top: 0; }
+  .ad-fios li > a { grid-template-columns: minmax(0, 1fr) auto; }
+  .ad-fios li > a > span:not(.ad-seta) { display: none; }
+  .ad-pe { grid-template-columns: 1fr; }
+  .ad-pe-links { justify-content: flex-start; margin-left: -8px; }
+  .ad-pe-links a, .ad-pe-links button { height: 40px; }
+}
+@media (max-width: 520px) {
+  .ad-menu { gap: 6px; padding-left: 12px; }
+  .ad-menu .ad-bt--nada { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad-rio { animation: none; background-position: 40% 0; }
+  .ad *, .ad *::before, .ad *::after { animation-duration: .001s !important; animation-delay: 0s !important; transition-duration: .001s !important; }
+}

@@ -122,8 +122,8 @@ test('a página: title, description com o exemplo calculado, H1, ligações e ve
   assert.ok(description.length <= TETO_DESCRICAO, `${description.length}`)
   // visual de antes (13/12/2026): sem o topo azul; o H1 é o do CalcTopo
   assert.doesNotMatch(src, /azul: true/)
-  assert.match(src, /<CalcTopo /)
-  assert.equal(src.match(/<CalcTopo /g)?.length ?? 0, 1)
+  assert.match(src, /<CalcTopo>/)
+  assert.equal(src.match(/<CalcTopo>/g)?.length ?? 0, 1)
   // vetos: sem a marca Redentia, sem travessão no texto, sem preço da assinatura, sem recomendar
   const comp = ler('app/components/calculadoras/cdi/CalcCdiSection.vue')
   for (const f of [src, comp]) {

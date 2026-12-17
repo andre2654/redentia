@@ -66,9 +66,9 @@ usePageSeo({
   <div>
     <NuPageHero
       eyebrow="Notícias"
-      subtitle="Toda notícia chega com a leitura da nossa IA: o que muda de verdade, para quais ativos e para a sua carteira."
+      subtitle="Veja quais ativos cada notícia pode afetar e por quê."
     >
-      <template #title>O mercado,<br>lido pela IA.</template>
+      <template #title>Notícias do mercado</template>
       <NuTrilho :opcoes="opcoesDoTrilho" :model-value="tab" rotulo="Filtrar notícias" @update:model-value="setTab" />
     </NuPageHero>
 

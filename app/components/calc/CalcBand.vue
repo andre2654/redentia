@@ -37,7 +37,7 @@ defineProps<{
 <style scoped>
 .cbd {
   background: var(--nu-page);
-  padding: clamp(60px, 8vw, 104px) max(clamp(22px, 5.5vw, 80px), calc((100% - 1240px) / 2));
+  padding: clamp(36px, 5vw, 68px) var(--nu-coluna);
   animation: nu-fade .5s ease both;
 }
 .cbd--cream { background: var(--nu-band); }

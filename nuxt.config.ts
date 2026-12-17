@@ -111,6 +111,7 @@ export default defineNuxtConfig({
       //    do texto, e o "sim" ficaria registrado com o texto errado (assinatura.ts, TEXTO_ACEITE_WHATSAPP).
       // Na troca (passo 4), desligar.
       preLancamento: false,
+      testeAportou: '', // NUXT_PUBLIC_TESTE_APORTOU: titulo, botao ou carteira
     },
   },
 

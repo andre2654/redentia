@@ -1,24 +1,10 @@
 <script setup lang="ts">
-// /calculadora/cdi: quanto rende um percentual do CDI, com aporte mensal (10/12/2026).
-// Por que existe: no Google Trends (Brasil, 12 meses, medido em 10/12/2026)
-// "calculadora cdi" tem interesse 39, contra 7 de "calculadora cdb", e o site
-// não tinha uma conta de CDI com aporte mensal. A /calculadora/cdb faz um valor
-// único por um prazo; esta soma aportes, com o IR de cada aplicação pela idade.
-// A conta mora em utils/cdi.ts (tests/cdi.test.ts), sobre utils/rendaFixa.ts.
-// O texto e o FAQ usam um CDI de EXEMPLO de 14% ao ano, dito como exemplo; a
-// ferramenta usa o CDI do Banco Central.
-// 14/12/2026: as duas tabelas de "quanto rende" (por percentual e por valor)
-// passaram a usar o CDI do Banco Central, com a data. Em quatro dias no ar a
-// página teve 949 exibições na posição 9 a 11 e nenhum clique, quase tudo em
-// buscas como "130% do CDI rende quanto ao mês" e "quanto rende 5 mil no CDI
-// por mês": a resposta estava na conta, não no texto, e com taxa de exemplo.
-// Cada tabela termina com atalhos que abrem a conta já preenchida. Sem a série
-// do Banco Central, as tabelas voltam ao exemplo e dizem que é exemplo.
+// As tabelas usam a mesma referência da calculadora. Os exemplos didáticos têm taxa fixa.
 import type { TaxasQuantoRendeValor } from '~/utils/quanto-rende-valor'
 import { FAIXAS_IR_RENDA_FIXA, pctRf, reaisRf } from '~/utils/rendaFixa'
 import { linhasPorPercentualCdi, linhasPorValorCdi, simularCdi, taxasDoPercentualCdi, type EntradaCdi } from '~/utils/cdi'
 
-const CONTENT_VERSION = '2026-12-10'
+const CONTENT_VERSION = '2026-12-17'
 const lastUpdated = new Date(`${CONTENT_VERSION}T12:00:00Z`)
 const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
@@ -51,12 +37,13 @@ const cdiFrase = computed(() => cdiDoBc.value == null
   : `Com o CDI em ${fmt(cdiDoBc.value)}% ao ano, o último dado do Banco Central${cdiDataBr.value ? ` (${cdiDataBr.value})` : ''}`)
 
 // quanto rende cada percentual do CDI: taxa ao mês, ao ano e R$ 1.000 em 30 dias
+const mensal100 = computed(() => taxasDoPercentualCdi(cdiDaTabela.value, 100)?.mensal)
 const linhasPercentual = computed(() => linhasPorPercentualCdi(cdiDaTabela.value).map((l) => [
   `${fmt(l.percentual, 0)}% do CDI`, `${fmt(l.mensal, 3)}%`, `${fmt(l.anual)}%`, reaisRf(l.liquido30d),
 ]))
 // quanto rende cada valor a 100% do CDI, de uma vez, sem aportes
 const linhasValor = computed(() => linhasPorValorCdi(cdiDaTabela.value).map((l) => [
-  `R$ ${fmt(l.valor, 0)}`, reaisRf(l.liquido30d), reaisRf(l.liquido1a), reaisRf(l.isento1a),
+  fmt(l.valor, 0), fmt(l.liquido30d), fmt(l.liquido1a), fmt(l.isento1a),
 ]))
 // atalhos: a conta abre preenchida (a CalcCdiSection lê taxa, valor, aporte e prazo da URL)
 const atalhosPercentual = [90, 100, 110, 120, 130, 150]
@@ -113,8 +100,8 @@ const trilha = [
 ]
 
 usePageSeo({
-  title: 'Calculadora de CDI: quanto rende com aporte',
-  description: 'Calcule quanto rende um % do CDI com aporte mensal, IR e IOF. Ex.: R$ 1.000 por mês a 100% de um CDI de 14% por 5 anos viram R$ 80.541 líquidos.',
+  title: 'Calculadora de CDI: quanto rende por mês e por ano',
+  description: 'Simule 100%, 110% ou 130% do CDI. Veja o rendimento mensal e anual com ou sem aportes e o valor líquido após IR e IOF.',
   path: '/calculadora/cdi',
   breadcrumbs: trilha,
   structuredData: [
@@ -143,140 +130,133 @@ usePageSeo({
 
 <template>
   <div>
-    <!-- ============ Topo e conta na primeira tela, no padrão das outras calculadoras ============ -->
-    <CalcTopo desc="Informe o valor inicial, o aporte mensal, o prazo e o percentual do CDI. A conta desconta o IR de cada aporte." :trilha="trilha">
-      Quanto rende o seu dinheiro no CDI?
-    </CalcTopo>
-
     <!-- ============ Calculadora na frase ============ -->
     <CalcCdiSection section-id="cdi" />
 
-    <CalcMetaStrip
-      label="Calculadora · CDI"
-      :chips="['100% gratuito', 'IR de cada aporte', 'CDI do Banco Central', 'Aporte mensal']"
-      :updated="lastUpdatedText"
-    />
+    <CalcGuia titulo="Guia de CDI" :temas="['Rendimento mensal', 'Aportes e impostos', 'Leitura complementar']" :atualizado="lastUpdatedText">
+      <template #tema0>
+        <CalcBand v-revelar tone="white" title="Quanto rende o CDI por mês e por ano">
+          <template #dek>
+            <p>{{ cdiFrase }}, <strong v-if="mensal100 != null">100% do CDI equivale a {{ fmt(mensal100, 3) }}% ao mês</strong> antes de impostos, se a taxa se mantiver. O percentual vai sobre o CDI de cada dia útil, na base de 252 dias, e por isso 110% do CDI rende um pouco mais que 1,1 vez o CDI do ano.</p>
+          </template>
+          <div class="cdip__corpo">
+            <h3 class="cdip__h3">Quanto rende R$ 1.000 em diferentes percentuais do CDI</h3>
+            <CalcTableCard class="ctc--compacta" alinhar-numeros tone="cream"
+              :columns="['Percentual', 'Ao mês', 'Ao ano', 'Líquido em 30 dias']"
+              :rows="linhasPercentual"
+              note="O líquido é o rendimento de R$ 1.000 num CDB resgatado em 30 dias, depois do IR de 22,5%. A taxa ao mês é a anual composta, não a anual dividida por 12."
+            />
+            <p class="cdip__atalhos">
+              <span class="cdip__atalhos-rotulo">Fazer a conta com</span>
+              <NuLinkSeta v-for="p in atalhosPercentual" :key="p" :to="`/calculadora/cdi?taxa=${p}&titulo=cdb&cdi=${cdiDaTabela}#cdi`">{{ p }}% do CDI</NuLinkSeta>
+            </p>
 
-    <CalcSplit v-revelar tone="cream">
-      <template #title>Quanto rende o CDI</template>
-      <div class="cdip__prosa">
-        <p>
-          Um investimento que paga um percentual do CDI rende esse percentual sobre o CDI de cada dia útil.
-          Com um CDI de exemplo de {{ fmt(CDI_EXEMPLO, 0) }}% ao ano, R$ 1.000 por mês a 100% do CDI por 5 anos somam {{ reaisRf(exemplo5Anos.investido) }} investidos e chegam a <strong>{{ reaisRf(exemplo5Anos.liquido) }} líquidos</strong> num CDB, depois de {{ reaisRf(exemplo5Anos.ir) }} de IR.
-          Numa LCI ou LCA com a mesma taxa não há IR, e o líquido é {{ reaisRf(exemplo5AnosIsento.liquido) }}.
-        </p>
-      </div>
-    </CalcSplit>
+            <h3 class="cdip__h3 cdip__h3--mt">Rendimento líquido a 100% do CDI em reais</h3>
+            <CalcTableCard class="ctc--compacta" alinhar-numeros tone="cream"
+              :columns="['Valor (R$)', 'CDB em 30 dias', 'CDB em 1 ano', 'LCI ou LCA em 1 ano']"
+              :rows="linhasValor"
+              note="Valor aplicado de uma vez, sem aportes. No CDB, o IR é de 22,5% em 30 dias e de 17,5% em 1 ano. LCI e LCA são isentas de IR para pessoa física. Simulação, não promessa de rendimento."
+            />
+            <p class="cdip__atalhos">
+              <span class="cdip__atalhos-rotulo">Fazer a conta com</span>
+              <NuLinkSeta v-for="v in atalhosValor" :key="v" :to="`/calculadora/cdi?valor=${v}&aporte=0&prazo=1&unidade=anos&taxa=100&titulo=cdb&cdi=${cdiDaTabela}#cdi`">R$ {{ fmt(v, 0) }}</NuLinkSeta>
+            </p>
+          </div>
+        </CalcBand>
 
-    <CalcBand v-revelar tone="white" title="Quanto rende o CDI por mês e por ano">
-      <template #dek>
-        <p>{{ cdiFrase }}. O percentual vai sobre o CDI de cada dia útil, na base de 252 dias, e por isso 110% do CDI rende um pouco mais que 1,1 vez o CDI do ano.</p>
       </template>
-      <div class="cdip__corpo">
-        <h3 class="cdip__h3">Quanto rende cada percentual do CDI</h3>
-        <!-- a taxa ao mês vem primeiro: é o que a busca pergunta ("130% do CDI rende quanto ao mês") e o que cabe
-             na tela do celular antes da rolagem da tabela. Em cartões (cards-mobile) as 14 linhas somavam 3.300 px. -->
-        <CalcTableCard alinhar-numeros tone="cream"
-          :columns="['Percentual', 'Taxa ao mês', 'Taxa ao ano', 'R$ 1.000 em 30 dias, líquido']"
-          :rows="linhasPercentual"
-          note="O líquido é o rendimento de R$ 1.000 num CDB resgatado em 30 dias, depois do IR de 22,5%. A taxa ao mês é a anual composta, não a anual dividida por 12."
-        />
-        <p class="cdip__atalhos">
-          <span class="cdip__atalhos-rotulo">Fazer a conta com</span>
-          <NuLinkSeta v-for="p in atalhosPercentual" :key="p" :to="`/calculadora/cdi?taxa=${p}#cdi`">{{ p }}% do CDI</NuLinkSeta>
-        </p>
+      <template #tema1>
+        <CalcSplit v-revelar tone="cream">
+          <template #title>Como funciona o CDI com aportes</template>
+          <div class="cdip__prosa">
+            <p>
+              Um investimento que paga um percentual do CDI rende esse percentual sobre o CDI de cada dia útil.
+              Com um CDI de exemplo de {{ fmt(CDI_EXEMPLO, 0) }}% ao ano, R$ 1.000 por mês a 100% do CDI por 5 anos somam {{ reaisRf(exemplo5Anos.investido) }} investidos e chegam a <strong>{{ reaisRf(exemplo5Anos.liquido) }} líquidos</strong> num CDB, depois de {{ reaisRf(exemplo5Anos.ir) }} de IR.
+              Numa LCI ou LCA com a mesma taxa não há IR, e o líquido é {{ reaisRf(exemplo5AnosIsento.liquido) }}.
+            </p>
+          </div>
+        </CalcSplit>
+        <CalcBand v-revelar tone="cream" title="Quanto rende R$ 1.000 por mês a 100% do CDI">
+          <template #dek>
+            <p>Aporte no fim de cada mês, com um CDI de exemplo de {{ fmt(CDI_EXEMPLO, 0) }}% ao ano. Para o CDI de hoje e o seu percentual, use a calculadora.</p>
+          </template>
+          <div class="cdip__corpo">
+            <CalcTableCard alinhar-numeros
+              :columns="['Prazo', 'Investido', 'CDB líquido', 'LCI ou LCA']"
+              :rows="linhasRende"
+              note="No CDB, o IR de cada aporte vai pela idade dele no resgate. LCI e LCA são isentas de IR para pessoa física. Simulação, não promessa de rendimento."
+            />
+          </div>
+        </CalcBand>
 
-        <h3 class="cdip__h3 cdip__h3--mt">Quanto rende cada valor a 100% do CDI</h3>
-        <CalcTableCard alinhar-numeros tone="cream"
-          :columns="['Valor aplicado', 'Em 30 dias, líquido', 'Em 1 ano, líquido', 'LCI ou LCA em 1 ano']"
-          :rows="linhasValor"
-          note="Valor aplicado de uma vez, sem aportes. No CDB, o IR é de 22,5% em 30 dias e de 17,5% em 1 ano. LCI e LCA são isentas de IR para pessoa física. Simulação, não promessa de rendimento."
-        />
-        <p class="cdip__atalhos">
-          <span class="cdip__atalhos-rotulo">Fazer a conta com</span>
-          <NuLinkSeta v-for="v in atalhosValor" :key="v" :to="`/calculadora/cdi?valor=${v}&aporte=0&prazo=1&unidade=anos#cdi`">R$ {{ fmt(v, 0) }}</NuLinkSeta>
-        </p>
-      </div>
-    </CalcBand>
-
-    <CalcBand v-revelar tone="cream" title="Quanto rende R$ 1.000 por mês a 100% do CDI">
-      <template #dek>
-        <p>Aporte no fim de cada mês, com um CDI de exemplo de {{ fmt(CDI_EXEMPLO, 0) }}% ao ano. Para o CDI de hoje e o seu percentual, use a calculadora.</p>
+        <CalcBand v-revelar tone="white" title="O imposto de renda de quem aporta todo mês">
+          <template #dek>
+            <p>A alíquota cai com o tempo e incide só sobre o rendimento (Lei 11.033/2004). Cada aporte conta o próprio prazo.</p>
+          </template>
+          <div class="cdip__corpo">
+            <CalcTableCard alinhar-numeros tone="cream"
+              :columns="['Prazo da aplicação', 'Alíquota do IR']"
+              :rows="linhasIr"
+              note="Resgate nos primeiros 30 dias também paga IOF sobre o rendimento (Decreto 6.306/2007)."
+            />
+            <div class="cdip__prosa cdip__prosa--mt">
+              <p>
+                Em 5 anos de aportes, os primeiros pagam 15% e os dos últimos seis meses pagam 22,5%.
+                No exemplo de R$ 1.000 por mês, a alíquota média sobre o rendimento fica em {{ pctRf(exemplo5Anos.aliquotaMediaIr, false, 1) }}.
+                A conta de um valor único, sem aportes, está na <NuxtLink to="/calculadora/cdb">calculadora de CDB, LCI e LCA</NuxtLink>.
+              </p>
+            </div>
+          </div>
+        </CalcBand>
       </template>
-      <div class="cdip__corpo">
-        <CalcTableCard alinhar-numeros
-          :columns="['Prazo', 'Investido', 'CDB líquido', 'LCI ou LCA']"
-          :rows="linhasRende"
-          note="No CDB, o IR de cada aporte vai pela idade dele no resgate. LCI e LCA são isentas de IR para pessoa física. Simulação, não promessa de rendimento."
-        />
-      </div>
-    </CalcBand>
-
-    <CalcBand v-revelar tone="white" title="O imposto de renda de quem aporta todo mês">
-      <template #dek>
-        <p>A alíquota cai com o tempo e incide só sobre o rendimento (Lei 11.033/2004). Cada aporte conta o próprio prazo.</p>
+      <template #tema2>
+        <CalcBand v-revelar tone="white" title="Continue a leitura">
+          <div class="cdip__links">
+            <NuxtLink to="/calculadora/cdb" class="cdip__link">
+              <h3 class="cdip__link-titulo">Calculadora de CDB, LCI e LCA</h3>
+              <p class="cdip__link-p">O líquido de um valor único, com IR e IOF, e a equivalência entre os títulos.</p>
+            </NuxtLink>
+            <NuxtLink to="/calculadora/juros-compostos" class="cdip__link">
+              <h3 class="cdip__link-titulo">Calculadora de juros compostos</h3>
+              <p class="cdip__link-p">Quanto um valor vira com aportes mensais a uma taxa fixa.</p>
+            </NuxtLink>
+            <NuxtLink to="/calculadora/selic" class="cdip__link">
+              <h3 class="cdip__link-titulo">Calculadora da Selic</h3>
+              <p class="cdip__link-p">Quanto rende o Tesouro Selic com aporte todo mês, com IR e custódia.</p>
+            </NuxtLink>
+            <NuxtLink to="/tesouro" class="cdip__link">
+              <h3 class="cdip__link-titulo">Tesouro Direto</h3>
+              <p class="cdip__link-p">Os títulos públicos e as taxas de hoje, por indexador e vencimento.</p>
+            </NuxtLink>
+          </div>
+          <aside class="cdip__fontes">
+            <p class="cdip__fontes-titulo">De onde vem a conta</p>
+            <p class="cdip__fontes-p">IR: <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033compilado.htm" target="_blank" rel="noopener nofollow">Lei 11.033/2004</a>, art. 1º. IOF: <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener nofollow">Decreto 6.306/2007</a>, anexo.</p>
+            <p class="cdip__fontes-p">CDI: SGS do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a> (séries 12 e 4389). Prazo em dias corridos sobre 365; o % do CDI sobre o CDI por dia útil, base 252. Simulação educativa, não recomendação.</p>
+          </aside>
+        </CalcBand>
       </template>
-      <div class="cdip__corpo">
-        <CalcTableCard alinhar-numeros tone="cream"
-          :columns="['Prazo da aplicação', 'Alíquota do IR']"
-          :rows="linhasIr"
-          note="Resgate nos primeiros 30 dias também paga IOF sobre o rendimento (Decreto 6.306/2007)."
-        />
-        <div class="cdip__prosa cdip__prosa--mt">
-          <p>
-            Em 5 anos de aportes, os primeiros pagam 15% e os dos últimos seis meses pagam 22,5%.
-            No exemplo de R$ 1.000 por mês, a alíquota média sobre o rendimento fica em {{ pctRf(exemplo5Anos.aliquotaMediaIr, false, 1) }}.
-            A conta de um valor único, sem aportes, está na <NuxtLink to="/calculadora/cdb">calculadora de CDB, LCI e LCA</NuxtLink>.
-          </p>
-        </div>
-      </div>
-    </CalcBand>
+    </CalcGuia>
 
-    <!-- o NuFaqAccordion emite o único FAQPage da página -->
-    <CalcSplit v-revelar tone="cream" wide>
-      <template #title>Perguntas sobre o CDI</template>
-      <template #left>
-        <CalcPerguntarIa />
-      </template>
-      <NuFaqAccordion :items="faqItems" surface="white" />
-    </CalcSplit>
+    <CalcDuvidas :total="faqItems.length">
+      <NuFaqAccordion :items="faqItems" :default-open="-1" />
+    </CalcDuvidas>
 
+    <NuVejaTambem :links="[{ href: '/calculadoras', label: 'Ver mais calculadoras' }]" />
     <CalcFaixaCta
-      titulo="Quer ver os seus investimentos num lugar só?"
-      texto="Com a conta grátis da Aportou, você guarda as suas contas e acompanha a carteira com os seus números de verdade."
+      titulo="Explore uma carteira de exemplo"
       :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=cdi' }"
-      :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
     />
 
-    <CalcBand v-revelar tone="white" title="Continue a leitura">
-      <div class="cdip__links">
-        <NuxtLink to="/calculadora/cdb" class="cdip__link">
-          <h3 class="cdip__link-titulo">Calculadora de CDB, LCI e LCA</h3>
-          <p class="cdip__link-p">O líquido de um valor único, com IR e IOF, e a equivalência entre os títulos.</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/juros-compostos" class="cdip__link">
-          <h3 class="cdip__link-titulo">Calculadora de juros compostos</h3>
-          <p class="cdip__link-p">Quanto um valor vira com aportes mensais a uma taxa fixa.</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/selic" class="cdip__link">
-          <h3 class="cdip__link-titulo">Calculadora da Selic</h3>
-          <p class="cdip__link-p">Quanto rende o Tesouro Selic com aporte todo mês, com IR e custódia.</p>
-        </NuxtLink>
-        <NuxtLink to="/tesouro" class="cdip__link">
-          <h3 class="cdip__link-titulo">Tesouro Direto</h3>
-          <p class="cdip__link-p">Os títulos públicos e as taxas de hoje, por indexador e vencimento.</p>
-        </NuxtLink>
-      </div>
-      <aside class="cdip__fontes">
-        <p class="cdip__fontes-titulo">De onde vem a conta</p>
-        <p class="cdip__fontes-p">IR: <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033compilado.htm" target="_blank" rel="noopener nofollow">Lei 11.033/2004</a>, art. 1º. IOF: <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener nofollow">Decreto 6.306/2007</a>, anexo.</p>
-        <p class="cdip__fontes-p">CDI: SGS do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a> (séries 12 e 4389). Prazo em dias corridos sobre 365; o % do CDI sobre o CDI por dia útil, base 252. Simulação educativa, não recomendação.</p>
-      </aside>
-    </CalcBand>
   </div>
 </template>
 
 <style scoped>
+.cdip__h3 { margin: 0 0 16px; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
+.cdip__h3--mt { margin-top: clamp(36px, 5vw, 56px); }
+.cdip__atalhos { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; margin: 18px 0 0; font-size: var(--nu-fs-md); }
+.cdip__atalhos-rotulo { color: var(--nu-gray-2); font-weight: var(--nu-w-texto); }
+
 .cdip__corpo { margin-top: clamp(30px, 4vw, 48px); }
 .cdip__prosa { max-width: 72ch; }
 .cdip__prosa p { margin: 0 0 16px; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); line-height: 1.7; }
@@ -284,11 +264,6 @@ usePageSeo({
 .cdip__prosa strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
 .cdip__prosa a { color: var(--nu-blue-text); font-weight: var(--nu-w-medio); text-decoration: underline; text-underline-offset: 3px; }
 .cdip__prosa--mt { margin-top: 18px; }
-/* as duas tabelas de "quanto rende" na mesma banda: um subtítulo para cada e os atalhos da conta */
-.cdip__h3 { margin: 0 0 16px; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
-.cdip__h3--mt { margin-top: clamp(36px, 5vw, 56px); }
-.cdip__atalhos { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; margin: 18px 0 0; font-size: var(--nu-fs-md); }
-.cdip__atalhos-rotulo { color: var(--nu-gray-2); font-weight: var(--nu-w-texto); }
 .cdip__corpo { max-width: 980px; margin-left: auto; margin-right: auto; }
 /* cartões de link (Continue a leitura), como os das outras calculadoras */
 .cdip__links {

@@ -1,27 +1,10 @@
 <script setup lang="ts">
+import { NuxtLink } from '#components'
 // Tabela do ranking — colunas fixas (#, Ativo com NuAssetLogo, Cotação) +
 // colunas configuráveis por meta.columns (formatters em utils/rankings.ts).
 // Linha inteira leva ao /asset/<ticker> (pela janelinha de espiar). tabular-nums em todo número.
-// Mobile ≤760: o CONTAINER rola horizontal (a página nunca rola no eixo x).
-//
-// breakdown (só o redentia-score): coluna extra 'Ver posições'/'Ocultar' que
-// expande a linha com os chips de posição (#N) nos 15 rankings que compõem o
-// score (SCORE_BREAKDOWN_MAP em utils/rankings.ts) — portado da página
-// dedicada da Redentia antiga (redentia-score.vue), inclusive o fallback
-// 'Sem detalhes disponíveis para este ativo.'
-//
-// 2ª rodada da Aportou (11/11/2026): o ticker vai numa etiqueta carvão, a
-// variação (colunas com sinal) num selo de raio 8, e a coluna da métrica do
-// ranking (`primary`) vem logo depois do ativo, em destaque: é o número que a
-// pessoa veio ver. No celular o ativo fica preso à esquerda e as outras colunas
-// rolam por baixo dele, então esse número aparece sem arrastar. Os dados, as
-// colunas e os links são os de antes; só a ordem das colunas põe a principal na frente.
-//
-// Robustez (11/11/2026): a pele é a das tabelas de mercado (tabela-mercado.css:
-// cabeçalho de 12px em caixa alta que gruda ao rolar, linhas de 56px, a linha
-// que acende com a seta no fim). O ticker e a variação são o NuSelo da base, o
-// detalhe do score abre com a altura animada e, numa troca de filtro, a lista
-// de antes fica esmaecida (`ocupada`) até a nova chegar, sem a página pular.
+// No modo compacto, a coluna principal fica ao lado do ativo e a seta
+// abre os dados complementares, preservando a posição original na busca.
 import type { RankingColumnKey, RankingRowApi } from '~/types/rankings'
 
 const props = defineProps<{
@@ -35,8 +18,10 @@ const props = defineProps<{
   primary?: RankingColumnKey
   /** o dado novo está chegando (troca de filtro): a lista de agora fica, esmaecida */
   ocupada?: boolean
+  posicoes?: Set<number>
+  compacta?: boolean
 }>()
-// o sujeito do chip do chat (proverSobreDoContexto na página)
+const linhas = computed(() => props.rows.map((row, i) => ({ row, i })).filter(({ i }) => !props.posicoes || props.posicoes.has(i)))
 const sobre = useSobreDoContexto()
 
 const expandedTicker = ref<string | null>(null)
@@ -61,7 +46,7 @@ const defs = computed(() => {
 const principal = computed(() => defs.value.find((c) => c.key === props.primary) ?? null)
 const demais = computed(() => defs.value.filter((c) => c.key !== principal.value?.key))
 /** #, ativo, cotação, as colunas, o detalhe (score) e a seta */
-const totalDeColunas = computed(() => 4 + defs.value.length + (props.breakdown ? 1 : 0))
+const totalDeColunas = computed(() => 4 + defs.value.length + (props.breakdown || props.compacta ? 1 : 0))
 
 /**
  * A linha inteira leva ao ativo. Desde 03/11/2026 o clique passa pelo link da
@@ -88,8 +73,8 @@ function seloDe(key: RankingColumnKey, row: RankingRowApi): 'verde' | 'vermelho'
 </script>
 
 <template>
-  <div class="rkt" :class="{ 'rkt--ocupada': ocupada }" :aria-busy="ocupada || undefined">
-    <table class="rkt__table">
+  <div class="rkt" :class="{ 'rkt--ocupada': ocupada, 'rkt--adaptada': compacta }" :aria-busy="ocupada || undefined">
+    <table class="rkt__table" :aria-label="principal?.label || 'Ativos'">
       <thead>
         <tr>
           <th class="rkt__th rkt__th--pos" scope="col">#</th>
@@ -97,21 +82,21 @@ function seloDe(key: RankingColumnKey, row: RankingRowApi): 'verde' | 'vermelho'
           <th v-if="principal" class="rkt__th rkt__th--num rkt__th--main" scope="col">{{ principal.label }}</th>
           <th class="rkt__th rkt__th--num" scope="col">Cotação</th>
           <th v-for="c in demais" :key="c.key" class="rkt__th rkt__th--num" scope="col">{{ c.label }}</th>
-          <th v-if="breakdown" class="rkt__th rkt__th--num" scope="col">Posições</th>
+          <th v-if="breakdown || compacta" class="rkt__th rkt__th--num rkt__toggle" :class="{ 'rkt__mobile': !breakdown }" scope="col"><span>{{ breakdown ? 'Posições' : 'Dados' }}</span></th>
           <td class="rkt__th rkt__th--ir" aria-hidden="true" />
         </tr>
       </thead>
       <tbody>
-        <template v-for="(row, i) in rows" :key="rankingTicker(row) || i">
+        <template v-for="{ row, i } in linhas" :key="rankingTicker(row) || i">
           <tr
             v-contexto-chat="{ id: `ranking-linha:${sobre}:${rankingTicker(row)}`, tipo: 'ranking', rotulo: rotuloCurto(`${i + 1}º ${rankingTicker(row)}${sobre ? ` · ${sobre}` : ''}`) }"
-            class="rkt__row" :class="{ 'rkt__row--aberta': breakdown && expandedTicker === rankingTicker(row) }"
+            class="rkt__row" :class="{ 'rkt__row--aberta': (breakdown || compacta) && expandedTicker === rankingTicker(row) }"
             @click="clicarLinha($event, rankingTicker(row))"
           >
             <td class="rkt__cell rkt__cell--pos">{{ i + 1 }}</td>
             <td class="rkt__cell rkt__cell--asset">
               <NuxtLink :to="`/asset/${rankingTicker(row)}`" class="rkt__asset" @click.stop>
-                <NuAssetLogo
+                <NuAssetLogo decorativo
                   class="rkt__logo"
                   :ticker="rankingTicker(row)" :letter="rankingTicker(row).charAt(0) || '?'"
                   tile-bg="var(--nu-cream-2)" tile-fg="var(--nu-ink)"
@@ -127,14 +112,14 @@ function seloDe(key: RankingColumnKey, row: RankingRowApi): 'verde' | 'vermelho'
               <NuSelo v-if="seloDe(principal.key, row)" :tom="seloDe(principal.key, row)!">{{ principal.def.format(row) }}</NuSelo>
               <template v-else>{{ principal.def.format(row) }}</template>
             </td>
-            <td class="rkt__cell rkt__cell--num">{{ rankingPrice(row) }}</td>
+            <td class="rkt__cell rkt__cell--num">{{ rankingPrice(row) }}<small v-if="compacta && row.price_date && row.price_date !== rows[0]?.price_date" class="rkt__data">{{ row.price_date.slice(0, 10).split('-').reverse().join('/') }}</small></td>
             <td v-for="c in demais" :key="c.key" class="rkt__cell rkt__cell--num">
               <NuSelo v-if="seloDe(c.key, row)" :tom="seloDe(c.key, row)!">{{ c.def.format(row) }}</NuSelo>
               <template v-else>{{ c.def.format(row) }}</template>
             </td>
-            <td v-if="breakdown" class="rkt__cell rkt__cell--num">
+            <td v-if="breakdown || compacta" class="rkt__cell rkt__cell--num rkt__toggle" :class="{ 'rkt__mobile': !breakdown }">
               <button
-                type="button" class="rkt__abrir"
+                type="button" class="rkt__abrir" :aria-label="'Detalhes de ' + rankingTicker(row)"
                 :aria-expanded="expandedTicker === rankingTicker(row)"
                 @click.stop="toggleBreakdown(rankingTicker(row))"
               >
@@ -148,21 +133,29 @@ function seloDe(key: RankingColumnKey, row: RankingRowApi): 'verde' | 'vermelho'
           </tr>
           <!-- o detalhe do score: a altura abre animada (o "o que muda de lugar" da robustez) -->
           <Transition name="rkt-dobra">
-            <tr v-if="breakdown && expandedTicker === rankingTicker(row)" class="rkt__breakdown-row">
+            <tr v-if="(breakdown || compacta) && expandedTicker === rankingTicker(row)" class="rkt__breakdown-row" :class="{ 'rkt__mobile': !breakdown }">
               <td class="rkt__breakdown-cell" :colspan="totalDeColunas">
                 <div class="rkt__dobra">
                   <div class="rkt__dobra-in">
+                    <dl v-if="compacta" class="rkt__mobile rkt__detalhes">
+                      <div v-if="row.price_date"><dt>Pregão</dt><dd>{{ row.price_date.slice(0, 10).split('-').reverse().join('/') }}</dd></div>
+                      <div v-if="row.base_price_date"><dt>Pregão inicial</dt><dd>{{ row.base_price_date.slice(0, 10).split('-').reverse().join('/') }}</dd></div>
+                      <div><dt>Cotação</dt><dd>{{ rankingPrice(row) }}</dd></div>
+                      <div v-for="c in demais" :key="c.key"><dt>{{ c.label }}</dt><dd>{{ c.def.format(row) }}</dd></div>
+                    </dl>
+                    <template v-if="breakdown">
                     <span class="rkt__breakdown-label">Posições nos rankings que compõem o score</span>
                     <div v-if="breakdownEntries(row).length" class="rkt__breakdown-chips">
-                      <NuxtLink
+                      <component :is="SCORE_BREAKDOWN_MAP[slug]?.url ? NuxtLink : 'span'"
                         v-for="[slug, position] in breakdownEntries(row)" :key="slug"
-                        :to="SCORE_BREAKDOWN_MAP[slug]?.url || '/rankings'" class="rkt__chip"
+                        :to="SCORE_BREAKDOWN_MAP[slug]?.url" class="rkt__chip"
                       >
                         <span>{{ SCORE_BREAKDOWN_MAP[slug]?.title || slug }}</span>
                         <span class="rkt__chip-pos">#{{ position }}</span>
-                      </NuxtLink>
+                      </component>
                     </div>
                     <p v-else class="rkt__breakdown-empty">Sem detalhes disponíveis para este ativo.</p>
+                    </template>
                   </div>
                 </div>
               </td>
@@ -176,6 +169,7 @@ function seloDe(key: RankingColumnKey, row: RankingRowApi): 'verde' | 'vermelho'
 
 <style scoped src="./tabela-mercado.css"></style>
 <style scoped>
+.rkt__data { display:block; color:var(--nu-hn-cinza-2); font-size:12px; }
 /* ——— o detalhe do score (redentia-score) ——— */
 /* o botão da coluna: carvão e calmo (são 50 iguais, um por linha), com a
    divisa que gira ao abrir; sob o ponteiro, cobalto e sublinhado. O alvo tem
@@ -223,8 +217,8 @@ function seloDe(key: RankingColumnKey, row: RankingRowApi): 'verde' | 'vermelho'
   color: var(--nu-ink); font-size: 13.5px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-texto);
   white-space: nowrap; transition: background-color var(--nu-dur-rapida) var(--nu-ease-cor);
 }
-.rkt__chip:hover { background: var(--nu-cream-2); }
-.rkt__chip:active { background: var(--nu-line-2); }
+a.rkt__chip:hover { background: var(--nu-cream-2); }
+a.rkt__chip:active { background: var(--nu-line-2); }
 .rkt__chip-pos { color: var(--nu-gray); font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
 .rkt__breakdown-empty { color: var(--nu-gray); font-size: 14px; font-weight: var(--nu-w-texto); }
 
@@ -237,3 +231,5 @@ function seloDe(key: RankingColumnKey, row: RankingRowApi): 'verde' | 'vermelho'
   .rkt__row--aberta .rkt__cell--pos, .rkt__row--aberta .rkt__cell--asset { background-color: var(--rkt-acende); }
 }
 </style>
+
+<style scoped src="./ranking-compacto.css"></style>

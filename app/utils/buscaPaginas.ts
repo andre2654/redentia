@@ -88,7 +88,8 @@ export function indiceDePaginas(): PaginaDaBusca[] {
     vistos.add(href)
     saida.push({ ...p, href, id: `pagina:${href}`, grupo })
   }
-  for (const c of CALCULADORAS) por('calculadora', c)
+  for (const c of CALCULADORAS) por('calculadora', { ...c, kw: 'calculadora ' + (c.kw ?? '') })
+  por('pagina', { titulo: 'Calculadoras', sub: 'Todas as calculadoras de investimentos', href: '/calculadoras', icone: 'calc' })
   for (const g of NAV_DO_TOPO) {
     for (const c of g.children ?? []) {
       if (c.to.startsWith('/calculadora')) continue
@@ -135,10 +136,11 @@ export function forcaDoCasamento(q: string, p: Pick<PaginaDaBusca, 'titulo' | 'k
 
 /** As páginas que casam com o texto, as do título antes, na ordem do índice. */
 export function paginasQueCasam(q: string, indice: readonly PaginaDaBusca[], logado = false): PaginaDaBusca[] {
+  const consulta = q.trim().replace(/^calculadora\s+de\s+/i, 'calculadora ')
   const casadas: { p: PaginaDaBusca; f: number; i: number }[] = []
   indice.forEach((p, i) => {
     if (p.soLogado && !logado) return
-    const f = forcaDoCasamento(q, p)
+    const f = forcaDoCasamento(consulta, p)
     if (f >= 0) casadas.push({ p, f, i })
   })
   return casadas.sort((a, b) => a.f - b.f || a.i - b.i).map((x) => x.p)

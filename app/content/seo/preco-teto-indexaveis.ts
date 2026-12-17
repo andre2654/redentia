@@ -54,6 +54,27 @@ export function robotsDePrecoTeto(ticker: string): 'noindex, follow' | undefined
   return precoTetoIndexavel(ticker) ? undefined : 'noindex, follow'
 }
 
+// Mantém a ordem dos lotes. A ausência de uma página não abre uma vaga
+// para o lote seguinte nem transforma falhas temporárias em noindex.
+export const PRECO_TETO_FORA_DO_SITEMAP = [
+  'APXM11', 'FZDB11', 'JOPA3', 'JPPA11', 'LPLP11', 'PRSN11', 'RBRR11',
+  'RPRI11', 'RZZI11', 'SCAR3', 'VCJR11', 'VGII11', 'VVEO3',
+] as const
+const semPagina = new Set<string>(PRECO_TETO_FORA_DO_SITEMAP)
+
+/** Mesma seleção para o XML e para os links editoriais gerados sem consulta à API. */
+export function precoTetoPublicavel(ticker: string): boolean {
+  const codigo = String(ticker ?? '').trim().toUpperCase()
+  return INDEXAVEIS.has(codigo) && !semPagina.has(codigo)
+}
+
+// Data da revisão que alterou os links e o conteúdo do modelo por ativo.
+// A data da cotação continua visível separadamente na calculadora.
+const REVISAO_POR_ATIVO = '2026-12-17'
+export function modificacaoPrecoTeto(data?: string | null): string {
+  return data && data > REVISAO_POR_ATIVO ? data : REVISAO_POR_ATIVO
+}
+
 function setorNormal(valor: string | null | undefined): string {
   const s = String(valor ?? '').trim().toLowerCase()
   if (!s || s === 'n/a') return ''
@@ -61,9 +82,8 @@ function setorNormal(valor: string | null | undefined): string {
 }
 
 /**
- * 3 a 6 papéis do mesmo setor que também estão no conjunto indexável,
- * do maior volume financeiro ao menor. Menos de 3 no setor: devolve os
- * que existem. Setor vazio não agrupa o resto.
+ * Mantém duas referências líquidas e os vizinhos em volume. Cada posição i
+ * também liga a 2i+1 e 2i+2 do setor para alcançar a cauda em poucos saltos.
  */
 export function relacionadosPrecoTeto(
   ticker: string,
@@ -72,9 +92,15 @@ export function relacionadosPrecoTeto(
   const eu = String(ticker ?? '').trim().toUpperCase()
   const setor = setorNormal(setorVivo) || setorNormal(PRECO_TETO_FICHA[eu]?.setor)
   if (!setor) return []
-  return Object.entries(PRECO_TETO_FICHA)
-    .filter(([outro, ficha]) => outro !== eu && precoTetoIndexavel(outro) && setorNormal(ficha.setor) === setor)
+  const ordenados = Object.entries(PRECO_TETO_FICHA)
+    .filter(([codigo, ficha]) => precoTetoPublicavel(codigo) && setorNormal(ficha.setor) === setor)
     .sort((a, b) => b[1].volume - a[1].volume || a[0].localeCompare(b[0]))
+    .map(([codigo]) => codigo)
+  const posicao = ordenados.indexOf(eu)
+  const outros = ordenados.filter(codigo => codigo !== eu)
+  const vizinhos = posicao < 0 ? [] : outros.slice(Math.max(0, posicao - 1), posicao + 1)
+  const pares = posicao < 0 ? [] : ordenados.slice(2 * posicao + 1, 2 * posicao + 3)
+  return [...new Set([...outros.slice(0, 2), ...vizinhos, ...pares, ...outros])]
     .slice(0, 6)
-    .map(([outro]) => ({ ticker: outro, href: `/calculadora/preco-teto/${outro}` }))
+    .map(codigo => ({ ticker: codigo, href: `/calculadora/preco-teto/${codigo}` }))
 }

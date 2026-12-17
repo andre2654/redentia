@@ -1,16 +1,7 @@
 <script setup lang="ts">
-// Seção interativa da calculadora de aposentadoria. Desde 21/10/2026 (dono:
-// "tem algumas que têm MUITA configuração, isso afasta usuário") os dez
-// controles viraram uma frase com quatro campos (CalcFraseCampo) e seis
-// premissas fechadas (CalcPremissas), no cartão CalcConta, com o "Salvar esta
-// conta" à vista; sem conta, o convite na página (nada sobe sozinho desde
-// 07/12/2026). Os cenários "E se…" ficam embaixo do cartão.
-// A MATEMÁTICA é porte EXATO de Frontend/app/components/calculator/
-// Retirement.vue (acumulação mês a mês com returnRate/12, renda ajustada pela
-// inflação mensal, patrimônio necessário = renda líquida anual ÷ taxa de
-// fruição, duração do patrimônio via log e 3 cenários alternativos). Aqui a
-// simulação é reativa (sem botão), no padrão do design Nu; `seed` pré-preenche
-// (deep-links ?age=&retire=&income=… e cenários long-tail).
+import { jcCentavos } from '~/utils/juros-compostos'
+// Acumulação mensal com a taxa anual dividida por 12. A renda desejada
+// está em dinheiro de hoje e o INSS em reais da data de aposentadoria.
 import { brl } from '~/components/calc/compound-math'
 import { patrimonioParaRenda } from '~/utils/aposentadoria'
 
@@ -72,17 +63,12 @@ function formatCurrency(value: number): string {
   }).format(value)
 }
 
-// presets do design (mesmos do kit de juros compostos)
-const ratePresets = [
-  { label: 'Poupança 6,17%', value: 6.17 },
-  { label: 'CDI 10,75%', value: 10.75 },
-  { label: 'IPCA+ 11,48%', value: 11.48 },
-  { label: 'Ações 14%', value: 14 },
-]
+const ratePresets = [6.17, 10.75, 11.48, 14].map(value => ({
+  value, label: `${value.toLocaleString('pt-BR')}%`,
+}))
 
 interface Results {
   viable: boolean
-  message: string
   yearsToRetirement: number
   projectedWealth: number
   requiredWealth: number
@@ -102,17 +88,28 @@ interface Results {
 function calculateScenario(years: number, contribution: number): number {
   const monthlyReturn = returnRate.value / 100 / 12
   const months = years * 12
-  const pmt = contribution || monthlyContribution.value
   let wealth = currentWealth.value
   for (let month = 0; month < months; month++) {
-    wealth = wealth * (1 + monthlyReturn) + pmt
+    wealth = wealth * (1 + monthlyReturn) + contribution
   }
   return wealth
 }
 
-// porte exato de calculate() do Retirement.vue antigo (reativo, sem botão)
+const problema = computed(() => {
+  if (!Number.isInteger(currentAge.value) || currentAge.value < 18 || currentAge.value > 99)
+    return 'Informe sua idade atual, de 18 a 99 anos.'
+  if (!Number.isInteger(retirementAge.value) || retirementAge.value > 100 || retirementAge.value < 30)
+    return 'Escolha uma idade de aposentadoria entre 30 e 100 anos.'
+  if (retirementAge.value <= currentAge.value)
+    return `Escolha uma idade de aposentadoria acima de ${currentAge.value} anos.`
+  if (withdrawalRate.value <= 0) return 'Escolha uma taxa de saque acima de zero em Ajustes.'
+  if (monthlyIncome.value < 0 || monthlyContribution.value < 0) return 'Informe renda e aporte a partir de zero.'
+  if (currentWealth.value < 0 || inss.value < 0 || returnRate.value < 0 || inflation.value < 0)
+    return 'Confira os valores negativos em Ajustes.'
+  return ''
+})
 const results = computed<Results | null>(() => {
-  if (retirementAge.value <= currentAge.value) return null
+  if (problema.value) return null
 
   const yearsToRetirement = retirementAge.value - currentAge.value
   const monthsToRetirement = yearsToRetirement * 12
@@ -134,25 +131,15 @@ const results = computed<Results | null>(() => {
   }
 
   const adjustedIncome = monthlyIncome.value * Math.pow(1 + monthlyInflation, monthsToRetirement)
-  const netIncome = adjustedIncome - inss.value
+  const netIncome = Math.max(0, adjustedIncome - inss.value)
   // a mesma função da resposta e da tabela "viver de renda" da página (utils/aposentadoria.ts)
   const requiredWealth = patrimonioParaRenda(netIncome, withdrawalRate.value)
 
+  if (![adjustedIncome, requiredWealth, wealth].every(Number.isFinite)) return null
   const viable = wealth >= requiredWealth
-  const gap = requiredWealth - wealth
-  const gapPercent = (gap / requiredWealth) * 100
-
-  let message = ''
-  if (viable) {
-    message = `Seu patrimônio projetado supera o necessário em ${formatCurrency(wealth - requiredWealth)}`
-  } else if (gapPercent <= 20) {
-    message = `Falta ${formatCurrency(gap)} (${gapPercent.toFixed(1)}%). Pequenos ajustes podem viabilizar.`
-  } else {
-    message = `Gap significativo de ${formatCurrency(gap)} (${gapPercent.toFixed(1)}%). Considere aumentar aportes ou estender prazo.`
-  }
 
   // Duração: meses que o patrimônio dura na fase de fruição
-  const monthlyWithdrawal = adjustedIncome - inss.value
+  const monthlyWithdrawal = netIncome
   const fruitionMonths = wealth > 0 && monthlyWithdrawal > 0
     ? Math.floor(Math.log(1 - (wealth * (withdrawalRate.value / 100 / 12)) / -monthlyWithdrawal) / Math.log(1 + withdrawalRate.value / 100 / 12))
     : 0
@@ -160,7 +147,6 @@ const results = computed<Results | null>(() => {
 
   return {
     viable,
-    message,
     yearsToRetirement,
     projectedWealth: wealth,
     requiredWealth,
@@ -192,21 +178,33 @@ const sobra = computed(() => (results.value ? results.value.projectedWealth - re
 const selo = computed(() => {
   const r = results.value
   if (!r) return ''
-  if (r.viable) return `✓ ${formatCurrency(sobra.value)} acima do que você precisa`
+  if (monthlyIncome.value === 0) return 'Sem meta de renda'
+  if (!r.requiredWealth) return 'INSS cobre a renda simulada'
+  if (Math.abs(sobra.value) < 0.5) return 'Na meta'
+  if (r.viable) return `${formatCurrency(sobra.value)} acima da meta`
   const falta = r.requiredWealth - r.projectedWealth
-  return `Faltam ${formatCurrency(falta)} (${String(((falta / r.requiredWealth) * 100).toFixed(1)).replace('.', ',')}%)`
+  return `Faltam ${formatCurrency(falta)} (${((falta / r.requiredWealth) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%)`
 })
 const explicacao = computed(() => {
   const r = results.value
   if (!r) return ''
-  const hoje = formatCurrency(monthlyIncome.value)
-  if (inss.value > 0) {
-    return `Para completar os ${formatCurrency(r.adjustedIncome)} por mês (os ${hoje} de hoje, corrigidos pela inflação) com o INSS de ${formatCurrency(inss.value)}, você precisa de ${formatCurrency(r.requiredWealth)}.`
-  }
-  return `Para tirar ${formatCurrency(r.adjustedIncome)} por mês (os ${hoje} de hoje, corrigidos pela inflação), você precisa de ${formatCurrency(r.requiredWealth)}.`
+  if (!monthlyIncome.value) return 'Informe quanto quer receber por mês para comparar com uma meta.'
+  const renda = formatCurrency(r.adjustedIncome)
+  if (!r.requiredWealth) return `O INSS informado de ${formatCurrency(inss.value)} cobre os ${renda} mensais projetados para essa idade.`
+  const beneficio = inss.value > 0 ? `, incluindo ${formatCurrency(inss.value)} do INSS` : ''
+  return `Para receber ${renda} por mês${beneficio}, a meta é ${formatCurrency(r.requiredWealth)} com saque de ${pct(withdrawalRate.value)} ao ano.`
+})
+const baseDeCalculo = computed(() => {
+  if (!results.value) return ''
+  const base = [
+    `Hoje ${brl(currentWealth.value)}`,
+    `retorno de ${pct(returnRate.value)} ao ano`,
+  ]
+  if (monthlyIncome.value) base.push(`inflação de ${pct(inflation.value)} ao ano`)
+  return base.join(' · ')
 })
 const resumoPremissas = computed(() => [
-  `retorno de ${pct(returnRate.value)} a.a. até lá e ${pct(withdrawalRate.value)} depois`,
+  `retorno de ${pct(returnRate.value)} ao ano e saque de ${pct(withdrawalRate.value)} ao ano`,
   `inflação de ${pct(inflation.value)}`,
   `patrimônio de hoje ${brlCurto(currentWealth.value)}`,
   `vida até ${lifeExpectancy.value}`,
@@ -263,16 +261,20 @@ function aplicar(p: Record<string, number>) {
 }
 
 
-// "E se…" em cápsulas pequenas (dono, 21/10/2026): a situação concreta e o resultado curto
+const inicio = { ...simParams.value }
+const alterado = computed(() => Object.entries(inicio).some(([k, v]) => simParams.value[k] !== v))
 const ese = computed(() => {
   const r = results.value
   if (!r) return []
-  return [
-    { texto: `Aposentar aos ${retirementAge.value + 3}`, valor: brlCurto(r.scenarios.work3More) },
-    { texto: `Guardar ${brl(monthlyContribution.value * 1.2)}/mês`, valor: brlCurto(r.scenarios.increase20Percent) },
-    { texto: `Viver com ${brl(monthlyIncome.value * 0.8)}/mês`, valor: `precisa de ${brlCurto(r.scenarios.reduce20Percent)}` },
-    { texto: 'Sacar 4% ao ano', valor: `${brl(r.projectedWealth * 0.04 / 12)}/mês` },
-  ]
+  const itens = []
+  if (retirementAge.value <= 97)
+    itens.push({ texto: `Aposentar aos ${retirementAge.value + 3}`, valor: brlCurto(r.scenarios.work3More) })
+  if (monthlyContribution.value > 0)
+    itens.push({ texto: `Guardar ${brl(monthlyContribution.value * 1.2)}/mês`, valor: brlCurto(r.scenarios.increase20Percent) })
+  if (monthlyIncome.value > 0)
+    itens.push({ texto: `${brl(monthlyIncome.value * 0.8)}/mês hoje, sem INSS`, valor: `meta de ${brlCurto(r.scenarios.reduce20Percent)} hoje` })
+  itens.push({ texto: 'Sacar 4% ao ano', valor: `${brl(r.projectedWealth * 0.04 / 12)}/mês` })
+  return itens
 })
 
 // textos das premissas
@@ -285,10 +287,14 @@ const inssTxt = computed(() => brl(inss.value) + '/mês')
 </script>
 
 <template>
-  <CalcConta :section-id="sectionId ?? 'aposentadoria'" :bg="bg">
-    <template #title><slot name="title">Calculadora de aposentadoria</slot></template>
-    <template #topo>
-      <CalcSimSaves variant="history" calculator="aposentadoria" :format-value="brl" @apply="aplicar" />
+  <CalcConta conversa="aposentadoria" :detalhes="results ? 'Ver cenários' : undefined" :section-id="sectionId ?? 'aposentadoria'" :bg="bg">
+    <template #title><slot name="title">Aposentadoria<span class="nu-sr">. Quanto preciso ter para viver de renda e me aposentar?</span></slot></template>
+    <template v-if="results" #topo>
+      <CalcCompartilhar :link="link" titulo="A minha aposentadoria, na Aportou" />
+      <CalcSimSaves
+        variant="save" calculator="aposentadoria" :caminho="CAMINHO"
+        :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
     </template>
     <template #frase>
       <CalcFrase>
@@ -298,10 +304,10 @@ const inssTxt = computed(() => brl(inss.value) + '/mês')
         />, quero me aposentar aos <CalcFraseCampo
           v-model="retirementAge" rotulo="Idade para se aposentar" :min="30" :max="100" :passo="1"
           :texto="String(retirementAge)" sufixo="anos" :atalhos="idadesAtalho"
-        /> e viver com <CalcFraseCampo
+        /> e receber <CalcFraseCampo
           v-model="monthlyIncome" rotulo="Renda por mês, em valores de hoje" :min="0" :max="30000" :passo="250"
           :texto="brl(monthlyIncome)" prefixo="R$" :atalhos="rendaAtalho"
-        /> por mês. Hoje guardo <CalcFraseCampo
+        /> por mês em reais de hoje. Guardo <CalcFraseCampo
           v-model="monthlyContribution" rotulo="Quanto você guarda por mês" :min="0" :max="20000" :passo="100"
           :texto="brl(monthlyContribution)" prefixo="R$" :atalhos="aporteAtalho"
         /> por mês.
@@ -311,43 +317,45 @@ const inssTxt = computed(() => brl(inss.value) + '/mês')
     <template #resultado>
       <CalcNumero
         v-if="results"
-        :legenda="`Aos ${retirementAge} anos, você terá`"
-        :valor="formatCurrency(results.projectedWealth)"
+        :legenda="`Patrimônio estimado aos ${retirementAge} anos`"
+        :valor="jcCentavos(results.projectedWealth)"
         :selo="selo"
-        :tom="results.viable ? 'ok' : 'falta'"
+        :tom="!monthlyIncome ? 'azul' : results.viable ? 'ok' : 'falta'"
         :explica="explicacao"
-      />
-      <p v-else class="crs__invalido">A idade de se aposentar precisa ser maior que a sua idade hoje.</p>
+      >
+        <p class="crs__base">{{ baseDeCalculo }}</p>
+      </CalcNumero>
+      <p v-else class="crs__invalido">{{ problema || 'A projeção ultrapassa o limite. Revise os valores em Ajustes.' }}</p>
     </template>
 
     <template #acoes>
-      <CalcSimSaves
-        variant="save" calculator="aposentadoria" :caminho="CAMINHO"
-        :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
-      >
-        <CalcCompartilhar :link="link" titulo="A minha aposentadoria, na Aportou" />
-      </CalcSimSaves>
+      <button v-if="$slots.title && alterado" class="csh-btn" type="button" @click="aplicar(inicio)">Restaurar cenário</button>
+      <CalcSimSaves variant="history" calculator="aposentadoria" :format-value="brl" @apply="aplicar" />
     </template>
 
     <template #grafico>
       <CalcCurva
         v-if="results"
         :valores="results.series"
-        :meta="results.requiredWealth"
-        :rotulo-meta="`você precisa de ${brlCurto(results.requiredWealth)}`"
+        :meta="results.requiredWealth || null"
+        :rotulo-meta="results.requiredWealth ? `Meta de ${brlCurto(results.requiredWealth)}` : undefined"
+        :rotulos-pontos="results.series.map((_, i) => `${currentAge + i} anos`)"
+        legenda-principal="Patrimônio"
+        :secundaria="results.investedSeries"
+        legenda-secundaria="Investido"
         :rotulo-fim="`${brlCurto(results.projectedWealth)} aos ${retirementAge}`"
         :rotulos="[`hoje, ${currentAge} anos`, `${retirementAge} anos`]"
       />
     </template>
 
-    <template #premissas>
-      <CalcPremissas :resumo="resumoPremissas" @restaurar="restaurar">
+    <template #premissas="{ controles }">
+      <CalcPremissas v-bind="controles" abrir="Ajustes" fechar="Fechar" :resumo="resumoPremissas" @restaurar="restaurar">
         <div class="cpr-item">
           <CalcSliderField v-model="returnRate" label="Retorno até se aposentar" :min="0" :max="30" :step="0.25" :value-text="rateTxt" :presets="ratePresets" />
         </div>
         <div class="cpr-item">
-          <CalcSliderField v-model="withdrawalRate" label="Retorno depois" :min="1" :max="20" :step="0.25" :value-text="withdrawalTxt" />
-          <p class="crs__dica">Depois de se aposentar. Mais conservador: é o que você saca para viver.</p>
+          <CalcSliderField v-model="withdrawalRate" label="Taxa de saque anual" :min="1" :max="20" :step="0.25" :value-text="withdrawalTxt" />
+          <p class="crs__dica">Parcela do patrimônio que você pretende retirar por ano ao se aposentar.</p>
         </div>
         <div class="cpr-item">
           <CalcSliderField v-model="inflation" label="Inflação" :min="0" :max="20" :step="0.25" :value-text="inflationTxt" />
@@ -357,21 +365,22 @@ const inssTxt = computed(() => brl(inss.value) + '/mês')
           <CalcSliderField v-model="currentWealth" label="Patrimônio de hoje" :min="0" :max="1000000" :step="5000" :value-text="wealthTxt" />
         </div>
         <div class="cpr-item">
-          <CalcSliderField v-model="lifeExpectancy" label="Vida até" :min="50" :max="120" :step="1" :value-text="lifeTxt" />
+          <CalcSliderField v-model="lifeExpectancy" label="Expectativa de vida" :min="50" :max="120" :step="1" :value-text="lifeTxt" />
         </div>
         <div class="cpr-item">
-          <CalcSliderField v-model="inss" label="INSS por mês" :min="0" :max="8000" :step="100" :value-text="inssTxt" />
+          <CalcSliderField v-model="inss" label="INSS por mês ao se aposentar" :min="0" :max="8000" :step="100" :value-text="inssTxt" />
         </div>
       </CalcPremissas>
     </template>
 
     <template #depois>
-      <CalcEse :itens="ese" aviso="É uma projeção, não uma promessa. Revise a conta todo ano e ajuste quando a vida mudar." />
+      <CalcEse :itens="ese" aviso="Valores estimados. A meta usa a renda e a taxa de saque. A expectativa de vida não altera essa meta." />
     </template>
   </CalcConta>
 </template>
 
 <style scoped>
-.crs__invalido { margin: 0; color: var(--nu-red-text); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
+.crs__base { margin: 6px 0 0; color: #c1d0ec; font: 400 14px/1.45 var(--nu-font); }
+.crs__invalido { margin: 0; color: #ffe2c4; font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
 .crs__dica { margin: 10px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.5; }
 </style>

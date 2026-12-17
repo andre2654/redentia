@@ -100,10 +100,10 @@ export const SHOCK_VARS: ShockVarDef[] = [
 /** DIALS: o painel v3 é de sliders que COMEÇAM em hoje — mexeu, virou choque */
 export interface SimDials { dolar: number; selic: number; bolsa: number; petroleo: number }
 export const DIAL_DEFAULTS: SimDials = { dolar: MACRO_NOW.dolar, selic: MACRO_NOW.selic, bolsa: 0, petroleo: 0 }
-export function shocksFromDials(d: SimDials): SimShocks {
+export function shocksFromDials(d: SimDials, base = DIAL_DEFAULTS): SimShocks {
   const s: SimShocks = {}
-  if (Math.abs(d.dolar - MACRO_NOW.dolar) >= 0.03) s.dolar = Math.round(d.dolar * 100) / 100
-  if (Math.abs(d.selic - MACRO_NOW.selic) >= 0.2) s.selic = Math.round(d.selic * 4) / 4
+  if (Math.abs(d.dolar - base.dolar) >= 0.03) s.dolar = Math.round(d.dolar * 100) / 100
+  if (Math.abs(d.selic - base.selic) >= 0.2) s.selic = Math.round(d.selic * 4) / 4
   if (Math.abs(d.bolsa) >= 1) s.bolsa = Math.round(d.bolsa)
   if (Math.abs(d.petroleo) >= 2) s.petroleo = Math.round(d.petroleo)
   return s

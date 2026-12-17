@@ -40,17 +40,20 @@ const src = computed(() => pronta.value || `https://icons.brapi.dev/icons/${enco
 // regra daqui pedia quatro LETRAS antes do número e deixava só com a letra
 // quem tem dígito no meio e tem ícone no serviço: B3SA3 (a própria B3) e BDRs
 // como M1TA34.
-// Ícone que não existe cai no `@error` e volta pro tile, inclusive no <img>
-// que vem pronto do servidor e falha antes da hidratação: como o `src` é
-// dinâmico, o Vue o regrava ao hidratar, o pedido se repete e o erro chega com
-// o ouvinte já ligado (conferido no /rankings em 13/11/2026).
 const eligible = computed(() => !!pronta.value || symbolShape(props.ticker) === 'b3')
 const showImg = computed(() => eligible.value && !failed.value)
+// Um erro no HTML do servidor pode ocorrer antes de o Vue ligar o @error.
+const caixa = ref<HTMLElement>()
+onMounted(() => {
+  const img = caixa.value?.querySelector('img')
+  if (img?.complete && !img.naturalWidth) failed.value = true
+})
+watch(src, () => { failed.value = false })
 </script>
 
 <template>
   <span
-    class="nal"
+    ref="caixa" class="nal"
     :aria-hidden="decorativo ? 'true' : undefined"
     :style="{
       width: `${size ?? 40}px`, height: `${size ?? 40}px`,

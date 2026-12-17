@@ -5,10 +5,10 @@ const copy: RankingCopy = {
     'Preço Graham é a fórmula clássica de Benjamin Graham para valor intrínseco: √(22,5 × LPA × VPA), onde LPA é o lucro por ação e VPA é o valor patrimonial por ação dos últimos 12 meses. Ações cotadas abaixo do preço Graham têm margem de segurança implícita (estratégia value investing). Este ranking lista as 50 ações com maior desconto sobre o preço Graham na B3, atualizado diariamente.',
   educationalSections: [
     {
-      h2: 'O que é a Fórmula de Graham?',
+      h2: 'Como funciona a fórmula de Graham?',
       paragraphs: [
-        'A Fórmula de Graham, criada por Benjamin Graham (mentor de Warren Buffett) em "O Investidor Inteligente", calcula o preço justo de uma ação como a raiz quadrada de 22,5 multiplicado pelo LPA (lucro por ação) e pelo VPA (valor patrimonial por ação). O número 22,5 vem do produto entre P/L máximo de 15 e P/VPA máximo de 1,5 que Graham considerava aceitáveis.',
-        'O resultado é um preço teórico que serve de referência. Se a ação negocia abaixo desse preço, está descontada (oportunidade de value). Se acima, está cara em relação aos fundamentos. O upside calculado mostra quanto a ação precisaria subir pra atingir o preço Graham.',
+        'A fórmula usa o lucro e o valor patrimonial por ação. Com R$ 2 de lucro e R$ 20 de patrimônio por ação, a conta é √(22,5 × 2 × 20) = R$ 30.',
+        'Com a ação a R$ 25, a referência fica 20% acima do preço de mercado.',
       ],
     },
     {

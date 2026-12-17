@@ -15,7 +15,7 @@ const props = withDefaults(defineProps<{
   error: string | null
   rotulo?: string
 }>(), { rotulo: 'Código de 6 números' })
-const emit = defineEmits<{ submit: [pin: string] }>()
+const emit = defineEmits<{ submit: [pin: string]; editar: [] }>()
 
 const DIGITOS = 6
 const codigo = ref('')
@@ -24,10 +24,19 @@ const focado = ref(false)
 const acenando = ref(false)
 let enviado = ''
 
-function aoDigitar(e: Event) {
-  const v = (e.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, DIGITOS)
+function aoColar(e: ClipboardEvent) {
+  const texto = e.clipboardData?.getData('text')
+  if (!texto || texto.replace(/\D/g, '').length !== DIGITOS) return
+  e.preventDefault()
+  preencher(texto)
+}
+
+function preencher(texto: string) {
+  if (props.verifying) return
+  const v = texto.replace(/\D/g, '').slice(0, DIGITOS)
+  if (props.error && v) emit('editar')
   codigo.value = v
-  ;(e.target as HTMLInputElement).value = v
+  if (campo.value) campo.value.value = v
   if (v.length === DIGITOS && !props.verifying && v !== enviado) {
     enviado = v
     emit('submit', v)
@@ -68,7 +77,7 @@ defineExpose({ focar: () => campo.value?.focus() })
     <input
       ref="campo" class="lco__campo" :value="codigo" type="text" inputmode="numeric" pattern="[0-9]*"
       autocomplete="one-time-code" maxlength="6" :aria-label="rotulo" :aria-invalid="!!error" :disabled="verifying"
-      @input="aoDigitar" @keydown.enter.prevent="aoConfirmar" @focus="focado = true" @blur="focado = false"
+      @paste="aoColar" @input="preencher(($event.target as HTMLInputElement).value)" @keydown.enter.prevent="aoConfirmar" @focus="focado = true" @blur="focado = false"
     >
   </div>
 </template>
@@ -78,8 +87,8 @@ defineExpose({ focar: () => campo.value?.focus() })
    raio 16. A casa da vez acende no cobalto (é o foco visível do campo). */
 .lco { position: relative; display: flex; gap: 8px; cursor: text; }
 .lco__casa {
-  position: relative; flex: 1; min-width: 0; height: 64px; display: grid; place-items: center; box-sizing: border-box;
-  border: 1.5px solid var(--nu-borda-campo); border-radius: var(--nu-r-input); background: var(--nu-white); color: var(--nu-ink);
+  position: relative; flex: 1; min-width: 0; height: clamp(52px, 15vw, 64px); display: grid; place-items: center; box-sizing: border-box;
+  border: 1.5px solid var(--nu-borda-campo); border-radius: 12px; background: var(--nu-white); color: var(--nu-ink);
   font-size: clamp(26px, 7vw, 32px); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); font-variant-numeric: tabular-nums;
   outline: 3px solid transparent; outline-offset: 4px;
   transition: border-color var(--nu-dur-media) var(--nu-ease-cor), outline-color var(--nu-dur-rapida) var(--nu-ease-cor), outline-offset var(--nu-dur-media) var(--nu-ease-saida);

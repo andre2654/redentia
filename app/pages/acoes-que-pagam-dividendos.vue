@@ -15,8 +15,6 @@ import { spISODate } from '~/utils/format'
 import {
   passaNoFiltro,
   resultadoVazio,
-  type FaixaDy,
-  type FaixaMeses,
   type ResultadoAcoesDividendos,
 } from '~/utils/acoesDividendos'
 
@@ -27,9 +25,37 @@ const { data } = await useAsyncData(
 )
 
 const pacote = computed(() => data.value ?? resultadoVazio(spISODate()))
-const meses = ref<'todas' | FaixaMeses>('todas')
-const dy = ref<'todas' | FaixaDy>('todas')
-const setor = ref('')
+const faixasMeses = [
+  { valor: 'todas', rotulo: 'Frequência' },
+  { valor: 'mensal', rotulo: '10 meses ou mais' },
+  { valor: 'alta', rotulo: '6 a 9 meses' },
+  { valor: 'baixa', rotulo: 'Até 5 meses' },
+] as const
+
+const faixasDy = [
+  { valor: 'todas', rotulo: 'Qualquer DY' },
+  { valor: 'acima-8', rotulo: 'DY acima de 8%' },
+  { valor: 'de-4-a-8', rotulo: 'DY de 4% a 8%' },
+  { valor: 'abaixo-4', rotulo: 'DY abaixo de 4%' },
+] as const
+
+const route = useRoute()
+const router = useRouter()
+const meses = computed(() => faixasMeses.find(o => o.valor === route.query.meses)?.valor ?? 'todas')
+const dy = computed(() => faixasDy.find(o => o.valor === route.query.dy)?.valor ?? 'todas')
+const setor = computed(() => setores.value.find(n => n === route.query.setor) ?? '')
+const filtros = computed(() => ({
+  ...(meses.value !== 'todas' && { meses: meses.value }),
+  ...(dy.value !== 'todas' && { dy: dy.value }),
+  ...(setor.value && { setor: setor.value }),
+}))
+const link = computed(() => {
+  const params = new URLSearchParams(filtros.value).toString()
+  return ACOES_DIV_PATH + (params ? '?' + params : '')
+})
+function filtrar(chave: string, valor: string) {
+  void router.replace({ query: { ...route.query, [chave]: valor && valor !== 'todas' ? valor : undefined } })
+}
 
 const setores = computed(() => {
   const nomes = new Set<string>()
@@ -76,131 +102,56 @@ usePageSeo({
   structuredData: itemList,
 })
 
-const faixasMeses = [
-  { id: 'todas', rotulo: 'Todos os meses' },
-  { id: 'mensal', rotulo: '10 meses ou mais' },
-  { id: 'alta', rotulo: '6 a 9 meses' },
-  { id: 'baixa', rotulo: 'Até 5 meses' },
-] as const
-
-const faixasDy = [
-  { id: 'todas', rotulo: 'Qualquer DY' },
-  { id: 'acima-8', rotulo: 'DY acima de 8%' },
-  { id: 'de-4-a-8', rotulo: 'DY de 4% a 8%' },
-  { id: 'abaixo-4', rotulo: 'DY abaixo de 4%' },
-] as const
+const opcoesSetor = computed(() => [{ valor: '', rotulo: 'Todos os setores' }, ...setores.value.map(nome => ({ valor: nome, rotulo: nome }))])
 </script>
 
 <template>
-  <div class="adv">
-    <NuPageHero eyebrow="Dividendos" :subtitle="ACOES_DIV_SUBTITLE">
-      <template #title>{{ ACOES_DIV_H1 }}</template>
-      <div class="adv__atalhos">
-        <NuLinkSeta to="/acoes-que-pagam-dividendos-mensais">Pagamentos em 10 meses ou mais</NuLinkSeta>
-        <NuLinkSeta to="/dividendos/agenda">Agenda de dividendos</NuLinkSeta>
-        <NuLinkSeta to="/calculadora/ir-dividendos-jcp">IR sobre dividendos e JCP</NuLinkSeta>
-        <NuLinkSeta to="/ranking/maiores-dividend-yield">Ranking de dividend yield</NuLinkSeta>
-      </div>
-    </NuPageHero>
-
-    <CalcBand tone="white" title="Ranking por dividend yield de 12 meses">
-      <template #dek>
-        <p>{{ ACOES_DIV_CRITERIO }}</p>
+  <div>
+    <CalcTopo rankings>{{ ACOES_DIV_H1 }}</CalcTopo>
+    <RankPainel :titulo="ACOES_DIV_H1" :link="link" assunto="acoes-que-pagam-dividendos" :itens="podioDividendos(lista)"
+      rotulo="DY em 12 meses" :data="lista[0]?.pregaoIso" :destino="lista.length ? link + '#lista' : undefined" acao="Ver lista"
+      :nota="pacote.incompleto ? 'Alguns dados não chegaram. A lista pode estar incompleta.' : undefined">
+      <template v-if="pacote.ranking.length" #filtro>
+        <div class="adv__filtros">
+          <RankFiltro rotulo="Meses com pagamento" :opcoes="faixasMeses" :model-value="meses" @update:model-value="filtrar('meses', $event)" />
+          <RankFiltro rotulo="Dividend yield" :opcoes="faixasDy" :model-value="dy" @update:model-value="filtrar('dy', $event)" />
+          <RankFiltro rotulo="Setor" :opcoes="opcoesSetor" :model-value="setor" @update:model-value="filtrar('setor', $event)" />
+        </div>
       </template>
-      <p v-if="pacote.fonte" class="adv__fonte">{{ pacote.fonte }}</p>
-      <p v-if="pacote.incompleto" class="adv__fonte">Parte da leitura não respondeu. A lista pode estar incompleta.</p>
-      <p v-if="pacote.rankingTotal > pacote.ranking.length" class="adv__fonte">
-        {{ pacote.ranking.length }} de {{ pacote.rankingTotal }} ações que passam no critério.
-      </p>
-
-      <div v-if="pacote.ranking.length" class="adv__filtros">
-        <div class="adv__grupo" role="group" aria-label="Filtrar por meses com pagamento">
-          <button
-            v-for="f in faixasMeses"
-            :key="f.id"
-            type="button"
-            class="adv__chip"
-            :aria-pressed="meses === f.id"
-            @click="meses = f.id"
-          >{{ f.rotulo }}</button>
-        </div>
-        <div class="adv__grupo" role="group" aria-label="Filtrar por dividend yield">
-          <button
-            v-for="f in faixasDy"
-            :key="f.id"
-            type="button"
-            class="adv__chip"
-            :aria-pressed="dy === f.id"
-            @click="dy = f.id"
-          >{{ f.rotulo }}</button>
-        </div>
-        <label class="adv__setor">
-          <span>Setor</span>
-          <select v-model="setor">
-            <option value="">Todos</option>
-            <option v-for="nome in setores" :key="nome" :value="nome">{{ nome }}</option>
-          </select>
-        </label>
-      </div>
-
-      <AcoesDividendosLista v-if="lista.length" :itens="lista" />
-      <p v-else-if="pacote.ranking.length" class="adv__vazio">Nenhuma ação deste recorte passa no filtro.</p>
-      <p v-else class="adv__vazio">O ranking de dividend yield das ações não está disponível agora.</p>
-    </CalcBand>
-
-    <CalcBand tone="cream" title="Como o dividend yield de 12 meses é calculado">
-      <p class="adv__prosa">{{ ACOES_DIV_METODO }}</p>
-    </CalcBand>
-
-    <CalcBand tone="white" title="Pagamentos em muitos meses">
-      <p class="adv__prosa">
-        A lista acima ordena pelo yield. A contagem de meses fica em outra página, com o corte de 10 meses ou mais e, em seção separada, quem teve de 6 a 9 meses. Não é recomendação.
-      </p>
-      <div class="adv__atalhos adv__atalhos--banda">
-        <NuLinkSeta to="/acoes-que-pagam-dividendos-mensais">Ver os meses com pagamento</NuLinkSeta>
-        <NuLinkSeta to="/guias/acoes-fiis-dividendos-todo-mes">Guia de dividendos todo mês</NuLinkSeta>
-        <NuLinkSeta to="/dividendos/agenda">Agenda do mês</NuLinkSeta>
-      </div>
-    </CalcBand>
-
-    <CalcBand tone="cream" title="Perguntas frequentes">
-      <div class="adv__faq">
-        <NuFaqAccordion :items="ACOES_DIV_FAQ" />
-      </div>
-    </CalcBand>
+      <template #criterios>
+        <p>{{ ACOES_DIV_SUBTITLE }}</p>
+        <p>{{ ACOES_DIV_CRITERIO }}</p>
+        <p>{{ ACOES_DIV_METODO }}</p>
+        <p>{{ pacote.fonte }}</p>
+      </template>
+      <template #vazio>
+        <p v-if="pacote.ranking.length">Nenhuma ação passa pelos filtros. <NuxtLink :to="ACOES_DIV_PATH">Limpar filtros</NuxtLink></p>
+        <p v-else>Ranking indisponível no momento.</p>
+      </template>
+    </RankPainel>
+    <RankLista v-if="lista.length" :key="link" v-slot="{ posicoes }" :itens="lista" titulo="Ações com dividendos">
+      <AcoesDividendosLista :itens="lista" :posicoes="posicoes" />
+    </RankLista>
+    <CalcDuvidas :total="ACOES_DIV_FAQ.length">
+      <NuFaqAccordion :items="ACOES_DIV_FAQ" :default-open="-1" />
+    </CalcDuvidas>
+    <NuVejaTambem :links="[
+      { href: '/acoes-que-pagam-dividendos-mensais', label: 'Pagamentos por mês' },
+      { href: '/dividendos/agenda', label: 'Agenda de dividendos' },
+      { href: '/calculadora/ir-dividendos-jcp', label: 'IR sobre dividendos e JCP' },
+      { href: '/ranking/maiores-dividend-yield', label: 'Ranking de dividend yield' },
+      { href: '/guias/acoes-fiis-dividendos-todo-mes', label: 'Guia de dividendos todo mês' },
+    ]" />
+    <MercadoFecho integrado :primary="{ label: 'Criar conta grátis', gesto: 'resumo', comConta: '/assinar?quiz=1&de=ranking' }" />
   </div>
 </template>
 
 <style scoped>
-.adv { background: var(--nu-page); overflow-wrap: break-word; }
-.adv__atalhos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 28px; max-width: 720px; }
-.adv__atalhos--banda { max-width: 760px; margin: 20px auto 0; }
-.adv__atalhos :deep(.nls) { margin: 0; }
-.adv__fonte, .adv__vazio, .adv__prosa {
-  max-width: 72ch; margin: clamp(24px, 3vw, 32px) auto 0; color: var(--nu-gray-3);
-  font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55;
+.adv__filtros { display:flex; flex-wrap:wrap; gap:8px; width:100%; }
+.adv__filtros select { min-width:0; max-width:min(100%,245px); }
+@media(max-width:640px) {
+  .adv__filtros { display:grid; grid-template-columns:1fr 1fr; width:calc(100% + 46px); margin-right:-46px; padding-right:0; }
+  .adv__filtros select { width:100%; padding:0 5px; font-size:15px; }
+  .adv__filtros select:last-child { grid-row:1; grid-column:1/-1; width:calc(100% - 50px); }
 }
-.adv__prosa { font-size: var(--nu-fs-md); }
-.adv__fonte + .adv__fonte { margin-top: 8px; }
-.adv__filtros {
-  display: flex; flex-direction: column; align-items: center; gap: 12px;
-  max-width: 980px; margin: clamp(20px, 3vw, 28px) auto 0;
-}
-.adv__grupo { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 100%; }
-.adv__chip {
-  appearance: none; border: 1px solid var(--nu-line); background: var(--nu-card); color: var(--nu-ink);
-  border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: var(--nu-w-medio);
-  line-height: 1.3; cursor: pointer; max-width: 100%;
-}
-.adv__chip[aria-pressed="true"] { background: var(--nu-ink); color: var(--nu-white); border-color: var(--nu-ink); }
-.adv__chip:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.adv__setor {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
-  color: var(--nu-gray-3); font-size: 14px; max-width: 100%;
-}
-.adv__setor select {
-  max-width: 100%; min-width: 0; font: inherit; font-size: 14px; color: var(--nu-ink);
-  background: var(--nu-card); border: 1px solid var(--nu-line); border-radius: 10px; padding: 8px 12px;
-}
-.adv__faq { max-width: 760px; margin: clamp(8px, 2vw, 16px) auto 0; }
 </style>

@@ -4,10 +4,10 @@ const copy: RankingCopy = {
   answerFirst: '',
   educationalSections: [
     {
-      h2: 'O que esse ranking mostra?',
+      h2: 'Como ler o crescimento do lucro?',
       paragraphs: [
-        'Lista as 50 empresas da B3 com maior CAGR (taxa anual composta de crescimento) do lucro líquido nos últimos 5 anos. O cálculo usa o lucro líquido de cada balanço anual oficial, suavizando picos pontuais e mostrando ritmo estrutural de criação de valor pros acionistas.',
-        'É um dos rankings mais relevantes pra investidor de longo prazo. Empresa que cresce lucro 15 por cento ao ano por uma década tende a multiplicar valor de mercado, mesmo sem expansão de múltiplo. CAGR de lucro acima de receita indica ganho de eficiência operacional (margem subindo), sinal poderoso de qualidade.',
+        'Se o lucro passou de R$ 10 milhões para R$ 20 milhões em cinco anos, a taxa anual composta (CAGR) foi de 14,9%.',
+        'Um lucro inicial pequeno pode gerar um percentual alto mesmo com um aumento modesto em reais.',
       ],
     },
     {

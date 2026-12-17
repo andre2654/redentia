@@ -6,7 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
-import { grupoAtivo, mercadoDoTopo, navDoTopo, ordenarCotacoes, rotaAtiva } from '../app/utils/topo.ts'
+import { colunasDoPainel, grupoAtivo, larguraDoPainel, mercadoDoTopo, navDoTopo, ordenarCotacoes, rotaAtiva } from '../app/utils/topo.ts'
 
 test('visitante não vê destino que pede login', () => {
   const nav = navDoTopo(false)
@@ -72,4 +72,29 @@ test('o header é o "editorial calmo" de 02/11, com a marca no NuTopoMarca', () 
   assert.doesNotMatch(nav, /nuh__brand--clara|marcaClara/)
   assert.equal(existsSync(new URL('../public/fonts/inter-latin.woff2', import.meta.url)), false)
   assert.equal(existsSync(new URL('../public/fonts/noto-serif-display-latin.woff2', import.meta.url)), false)
+})
+
+test('menu do topo separa os rankings sem perder destinos nem mudar a ordem do teclado', () => {
+  for (const logado of [false, true]) {
+    const nav = navDoTopo(logado)
+    const ferramentas = nav.find(i => i.label === 'Ferramentas')!.children!
+    const info = nav.find(i => i.label === 'Informações')!.children!
+    const colunas = colunasDoPainel(ferramentas)
+    assert.deepEqual(colunas.map(c => c.titulo), ['Ferramentas', 'Rankings'])
+    assert.deepEqual(colunas.flatMap(c => c.itens), ferramentas)
+    assert.ok(colunas[1]!.itens.some(c => c.to === '/rankings'))
+    assert.ok(colunas[0]!.itens.some(c => c.to === '/calculadoras'))
+    assert.equal(colunasDoPainel(info).length, 1)
+    assert.ok(larguraDoPainel(ferramentas) > larguraDoPainel(info))
+  }
+})
+
+test('o painel do topo limita a altura e mantém a lista rolável ao lado da prévia', () => {
+  const src = readFileSync('app/components/nu/topo/NuTopoMega.vue', 'utf8')
+  assert.match(src, /max-height: calc\(100dvh - var\(--ntg-top\)/)
+  assert.match(src, /\.ntg__lista \{[^}]*overflow-y: auto/)
+  const arte = readFileSync('app/components/nu/NuNavVignette.vue', 'utf8')
+  for (const item of navDoTopo(true)) {
+    for (const filho of item.children ?? []) assert.ok(arte.includes("'" + filho.vig + "'"), filho.label)
+  }
 })

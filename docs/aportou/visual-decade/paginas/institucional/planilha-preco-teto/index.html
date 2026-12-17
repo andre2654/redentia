@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planilha de preço-teto: Bazin e Graham · Aportou</title>
+<meta name="description" content="Baixe a planilha de preço-teto para ações e FIIs, com as fórmulas de Bazin, Graham e do método projetivo. Exemplos hipotéticos. Não é recomendação.">
+<link rel="canonical" href="https://aportou.com.br/planilha/preco-teto">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_base/ad.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://aportou.com.br/#organization","name":"Aportou","slogan":"Investir fica mais claro.","parentOrganization":{"@type":"Organization","name":"Redentia","url":"https://www.redentia.com.br"},"legalName":"AVSJOBS LTDA","taxID":"54.565.008/0001-24","url":"https://aportou.com.br","logo":"https://aportou.com.br/icone-aportou.svg","description":"A Aportou explica ações, FIIs e a sua carteira em português claro, com uma IA do seu lado. Não é corretora. O mercado do dia, as calculadoras, os rankings e os guias são grátis e não pedem conta. A carteira conectada pelo Open Finance, os 2.000 cenários e a IA fazem parte da assinatura: R$ 19,99 por mês. Os 3 primeiros dias são grátis; o cartão é pedido no começo e a primeira cobrança vem no fim do teste.","sameAs":["https://www.instagram.com/aportou.app/","https://apps.apple.com/app/id6823992050"],"founder":{"@type":"Person","@id":"https://aportou.com.br/#andre-saraiva","name":"André Saraiva","sameAs":["https://x.com/andrevisaraiva","https://www.threads.com/@andrevsaraiva"]},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"relacionamento@redentia.com.br","url":"https://aportou.com.br/institucional/contact"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"A planilha recomenda algum ativo?","acceptedAnswer":{"@type":"Answer","text":"Não. Não há ticker na planilha. As células de entrada começam vazias. A coluna ao lado é um exemplo hipotético, com números redondos, rotulado como exemplo. O preço-teto que a fórmula devolver depende das premissas que você escrever. Não é recomendação."}},{"@type":"Question","name":"Como o método Bazin entra na planilha?","acceptedAnswer":{"@type":"Answer","text":"Preço-teto = rendimentos dos últimos 12 meses por ação ou cota ÷ yield desejado. O exemplo usa R$ 1,20 e 6% (0,06), que fecham em R$ 20,00. O 6% é o piso de Décio Bazin em Faça Fortuna com Ações, de 1992, colocado como exemplo. O verbete de Bazin resume a conta. O yield da sua coluna é o que você informar. Não é recomendação."}},{"@type":"Question","name":"Qual é a fórmula de Graham na planilha?","acceptedAnswer":{"@type":"Answer","text":"Preço-teto = raiz de 22,5 × LPA × VPA. O 22,5 é 15 × 1,5, os limites de P/L e de P/VP que Benjamin Graham propôs para o investidor defensivo. O exemplo hipotético usa LPA de R$ 3,50 e VPA de R$ 18,00, os mesmos números redondos da página da fórmula. Não é cotação de nenhum papel."}},{"@type":"Question","name":"O que é o método projetivo nesta planilha?","acceptedAnswer":{"@type":"Answer","text":"Preço-teto = DPA projetado ÷ yield desejado. O DPA projetado é a premissa de dividendo do próximo ciclo, não um fato. Na calculadora do site essa premissa entra como o dividendo dos últimos 12 meses vezes (1 + crescimento). Com crescimento zero, a conta repete o Bazin. Não é recomendação."}},{"@type":"Question","name":"Preciso cadastrar para baixar?","acceptedAnswer":{"@type":"Answer","text":"Não. O CSV e o .xlsx são arquivos estáticos desta página. O download não pede conta e não envia os números que você digitar na planilha. A Aportou não recebe essa planilha de volta."}},{"@type":"Question","name":"Os exemplos são de algum fundo ou ação?","acceptedAnswer":{"@type":"Answer","text":"Não. R$ 1,20, 6%, LPA de R$ 3,50 e VPA de R$ 18,00 são números redondos de exemplo, os mesmos já usados nas páginas de Bazin e de Graham. Não são rendimentos, lucro nem cotação de nenhum ativo. Para um FII com a base do site, a conta interativa fica na calculadora de preço-teto de FII."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://aportou.com.br/"},{"@type":"ListItem","position":2,"name":"Calculadoras","item":"https://aportou.com.br/calculadoras"},{"@type":"ListItem","position":3,"name":"Planilha de preço-teto","item":"https://aportou.com.br/planilha/preco-teto"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://aportou.com.br/planilha/preco-teto","url":"https://aportou.com.br/planilha/preco-teto","name":"Planilha de preço-teto: Bazin e Graham","dateModified":"2026-11-29","inLanguage":"pt-BR","isPartOf":{"@type":"WebSite","name":"Aportou","url":"https://aportou.com.br"},"publisher":{"@id":"https://aportou.com.br/#organization"}}</script>
+<style>
+
+/* ——— 1. a folha: o papel vira a própria planilha (a grade de células corre até as bordas) e a folha
+   do arquivo fica no meio, com os três tetos do exemplo já calculados ——— */
+.ad-pt { position: relative; overflow: hidden; }
+.ad-pt-grade { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(14,13,11,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(14,13,11,.07) 1px, transparent 1px); background-size: 132px 44px; background-position: center -1px; -webkit-mask: radial-gradient(120% 80% at 50% 30%, #000 30%, transparent 78%); mask: radial-gradient(120% 80% at 50% 30%, #000 30%, transparent 78%); }
+.ad-pt-cols { position: absolute; left: 0; right: 0; top: 0; height: 44px; display: flex; justify-content: center; pointer-events: none; -webkit-mask: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); mask: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); }
+.ad-pt-cols span { flex: none; width: 132px; display: grid; place-items: center; color: var(--claro); }
+.ad-pt-in { position: relative; min-height: max(700px, 100svh); display: flex; flex-direction: column; align-items: center; padding: clamp(96px, 14vh, 132px) clamp(16px, 2.4vw, 36px) clamp(28px, 5vh, 56px); text-align: center; }
+.ad-pt-txt { position: relative; z-index: 1; display: grid; justify-items: center; }
+.ad-pt .ad-trilha { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 10px; color: var(--cinza); }
+.ad-pt .ad-trilha a { display: inline-flex; align-items: center; min-height: 32px; transition: color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad-pt .ad-trilha a:hover { color: var(--tinta); } }
+.ad .ad-pt h1 { margin-top: 12px; max-width: 18ch; font-size: clamp(34px, min(4.6vw, 7vh), 68px); line-height: 1; text-wrap: balance; }
+.ad .ad-pt-apoio { margin-top: 14px; max-width: 52ch; font-size: clamp(15px, 1.1vw, 17px); line-height: 1.5; color: var(--texto); }
+.ad-pt-bts { display: flex; flex-wrap: wrap; gap: 6px; }
+.ad .ad-pt-bts .ad-bt { height: 40px; padding: 0 14px; }
+.ad-pt-bts svg { flex: none; }
+
+/* a folha do arquivo: branca, com cabeçalho de colunas e a coluna para preencher */
+.ad-folha { position: relative; z-index: 1; margin-top: clamp(28px, 6vh, 64px); width: min(780px, 100%); border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px rgba(14,13,11,.08), 0 50px 90px -50px rgba(14,13,11,.35); color: var(--tinta); text-align: left; overflow: hidden; }
+.ad-folha-aba { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; padding: 10px 10px 10px 16px; border-bottom: 1px solid var(--fio); background: #fbfaf8; color: var(--cinza); }
+.ad-folha-aba b { display: inline-flex; align-items: center; gap: 8px; font-weight: 400; color: var(--tinta); }
+.ad-folha-aba b .ad-rio { width: 14px; }
+.ad-folha-aba small { display: block; margin-top: 2px; font-size: 11px; color: var(--cinza); }
+.ad-folha table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.ad-folha th, .ad-folha td { height: 52px; padding: 6px 16px; border-top: 1px solid var(--fio); text-align: left; font-weight: 400; vertical-align: middle; }
+.ad-folha thead th { height: 36px; border-top: 0; color: var(--cinza); }
+.ad-folha tbody th { font-weight: 500; }
+.ad-folha td + td, .ad-folha th + th { border-left: 1px solid var(--fio); }
+.ad-folha .ad-conta { display: block; margin-top: 2px; font-family: var(--mono); font-size: 11.5px; color: var(--cinza); }
+.ad-folha .ad-res { font-family: var(--serifa); font-weight: 300; font-size: clamp(22px, 2vw, 28px); letter-spacing: -0.02em; white-space: nowrap; }
+.ad-folha .ad-vazia { width: 26%; background: rgba(37,99,235,.03); }
+.ad-folha tbody tr:first-child .ad-vazia { box-shadow: inset 0 0 0 2px rgba(37,99,235,.55); }
+.ad-folha tbody tr:first-child .ad-vazia::after { content: ''; display: inline-block; width: 2px; height: 18px; vertical-align: middle; background: var(--azul); animation: ad-pisca 1s steps(2) infinite; }
+@keyframes ad-pisca { 50% { opacity: 0; } }
+.ad-folha tbody tr { transition: background-color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad-folha tbody tr:hover { background: rgba(37,99,235,.04); } }
+.ad-folha-pe { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; padding: 6px 16px; border-top: 1px solid var(--fio); background: #fbfaf8; }
+.ad-folha-pe a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: 13.5px; color: var(--texto); transition: color .25s; }
+.ad-folha-pe a i { font-style: normal; transition: transform .3s var(--curva); }
+@media (hover: hover) and (pointer: fine) { .ad-folha-pe a:hover { color: var(--azul); } .ad-folha-pe a:hover i { transform: translateX(3px); } }
+
+/* ——— 2. a biblioteca ——— */
+.ad-arquivos { list-style: none; margin-top: 26px; border-top: 1px solid var(--fio); }
+.ad-arquivo { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 4px 18px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--fio); transition: padding .35s var(--curva); }
+.ad-arquivo-ic { grid-row: 1 / 3; display: grid; place-items: center; width: 48px; height: 56px; border-radius: 6px 14px 6px 6px; background: #fff; box-shadow: inset 0 0 0 1px var(--fio); font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--cinza); transition: background-color .3s, color .3s; }
+.ad-arquivo-nome { font-weight: 500; font-size: 17px; }
+.ad-arquivo-nota { grid-column: 2; color: var(--cinza); font-size: 15px; line-height: 1.45; }
+.ad-arquivo .ad-bt { grid-row: 1 / 3; grid-column: 3; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { .ad-arquivo:hover { padding-left: 8px; } .ad-arquivo:hover .ad-arquivo-ic { background: var(--tinta); color: #fff; } .ad-arquivo:hover .ad-bt { background: var(--tinta); color: #fff; box-shadow: none; } }
+.ad .ad-biblio .ad-prosa { margin-top: 24px; }
+.ad .ad-biblio .ad-prosa p { font-size: 16.5px; }
+
+/* o cartão da fórmula */
+.ad-formula { margin: 4px 0 20px; padding: 20px 22px 8px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px var(--fio); }
+.ad .ad-formula-f { padding-bottom: 14px; font-family: var(--serifa); font-weight: 300; font-size: clamp(21px, 2vw, 28px); line-height: 1.2; letter-spacing: -0.01em; }
+.ad-formula-t { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 11px 0; border-top: 1px solid var(--fio); font-size: 14.5px; line-height: 1.5; color: var(--texto); }
+.ad-formula-t b { font-weight: 500; color: var(--tinta); white-space: nowrap; }
+.ad-formula-t i { font-style: normal; color: var(--cinza); }
+.ad .ad-san > summary h2 { font-size: clamp(24px, 2.2vw, 32px); }
+.ad .ad-san-corpo .ad-prosa p { font-size: 16px; }
+
+/* o fim da biblioteca: veja também e a data */
+.ad-veja { margin-top: clamp(48px, 8vh, 80px); }
+.ad-veja .ad-mono { color: var(--cinza); margin-bottom: 12px; }
+.ad .ad-data { margin-top: 28px; color: var(--cinza); font-size: 14px; }
+
+@media (max-width: 760px) {
+  .ad-folha .ad-vazia, .ad-folha .ad-col-vazia { display: none; }
+  .ad-pt-bts { width: 100%; } .ad .ad-pt-bts .ad-bt { flex: 1 1 130px; }
+  .ad-pt .ad-trilha a { min-height: 40px; }
+  .ad-folha-pe a { min-height: 40px; }
+  .ad-arquivo { grid-template-columns: 40px minmax(0, 1fr); }
+  .ad-arquivo-ic { width: 40px; height: 48px; }
+  .ad-arquivo .ad-bt { grid-row: auto; grid-column: 2; justify-self: start; margin-top: 8px; }
+}
+@media (max-height: 760px) and (min-width: 761px) { .ad-folha th, .ad-folha td { height: 44px; padding-block: 4px; } .ad-folha thead th { height: 30px; } .ad-folha { margin-top: 24px; } }
+
+</style>
+</head>
+<body class="ad">
+<header class="ad-menu">
+  <a class="ad-marca" href="/" aria-label="Aportou, início"><svg viewBox="-2 -40 681 178" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path fill="#2563eb" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></a>
+  <nav aria-label="Principal"><a href="/institucional/how-works">Como funciona</a><a href="/institucional/about">Sobre</a><a href="/mcp">Aportou MCP</a></nav>
+  <div class="ad-menu-acoes"><a class="ad-bt ad-bt--nada" href="/login">Entrar</a><a class="ad-bt ad-bt--tinta" href="/assinar?quiz=1&amp;de=institucional">Criar conta</a></div>
+</header>
+<main>
+<section class="ad-pt" id="baixar">
+  <div class="ad-pt-grade" aria-hidden="true"></div><div class="ad-pt-cols ad-mono" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span><span>J</span><span>K</span><span>L</span><span>M</span><span>N</span><span>O</span><span>P</span></div>
+  <div class="ad-pt-in">
+    <div class="ad-pt-txt">
+      <nav class="ad-trilha ad-mono" aria-label="Trilha"><a href="/">Início</a><span aria-hidden="true">/</span><a href="/calculadoras">Calculadoras</a><span aria-hidden="true">/</span><span aria-current="page">Planilha de preço-teto</span></nav>
+      <h1 class="ad-serifa">Planilha de preço-teto: Bazin, Graham e projetivo.</h1>
+      <p class="ad-pt-apoio">Planilha · Três contas de preço-teto, em CSV e em .xlsx, para preencher com as suas premissas. O arquivo não traz ticker.</p>
+    </div>
+    <div class="ad-folha" aria-label="A planilha, com o exemplo hipotético">
+      <div class="ad-folha-aba"><div><b class="ad-mono"><span class="ad-rio" aria-hidden="true"></span>preco-teto.xlsx</b><small class="ad-mono">Exemplo hipotético do arquivo</small></div><div class="ad-pt-bts"><a class="ad-bt ad-bt--tinta" href="/planilhas/preco-teto.xlsx" download><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Baixar .xlsx</a><a class="ad-bt ad-bt--linha" href="/planilhas/preco-teto.csv" download><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Baixar .csv</a></div></div>
+      <table><thead><tr><th scope="col">Método</th><th scope="col" class="ad-col-vazia">Você preenche</th><th scope="col">Exemplo hipotético</th></tr></thead>
+      <tbody><tr><th scope="row">Bazin</th><td class="ad-vazia"></td><td><span class="ad-res">R$ 20,00</span><span class="ad-conta">1,2 ÷ 0,06</span></td></tr><tr><th scope="row">Graham</th><td class="ad-vazia"></td><td><span class="ad-res">R$ 37,65</span><span class="ad-conta">√(22,5 × 3,5 × 18)</span></td></tr><tr><th scope="row">Projetivo</th><td class="ad-vazia"></td><td><span class="ad-res">R$ 20,00</span><span class="ad-conta">1,2 ÷ 0,06</span></td></tr></tbody></table>
+      <div class="ad-folha-pe"><a href="/calculadora/preco-teto">Calculadora de preço teto <i aria-hidden="true">→</i></a><a href="/calculadora/preco-teto/fii">Preço-teto de FII <i aria-hidden="true">→</i></a><a href="/glossario/preco-teto-bazin">Verbete de Bazin <i aria-hidden="true">→</i></a></div>
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-borda ad-biblio" id="arquivos">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Planilha</p>
+    <div class="ad-col">
+      <h2 class="ad-serifa ad-h2">Baixar a planilha.</h2>
+      <p class="ad-dek">O download é o arquivo estático publicado com esta página. Não há cadastro. A Aportou não recebe os números que você digitar na planilha.</p>
+      <ul class="ad-arquivos"><li><a class="ad-arquivo" href="/planilhas/preco-teto.xlsx" download><span class="ad-arquivo-ic">xlsx</span><span class="ad-arquivo-nome">preco-teto.xlsx</span><span class="ad-arquivo-nota">Fórmulas ativas. Células de entrada vazias e uma coluna de exemplo hipotético.</span><span class="ad-bt ad-bt--linha" aria-hidden="true">Baixar</span></a></li><li><a class="ad-arquivo" href="/planilhas/preco-teto.csv" download><span class="ad-arquivo-ic">csv</span><span class="ad-arquivo-nome">preco-teto.csv</span><span class="ad-arquivo-nota">A mesma tabela. Se o Excel em português não calcular o CSV, use o .xlsx.</span><span class="ad-bt ad-bt--linha" aria-hidden="true">Baixar</span></a></li></ul>
+      <div class="ad-prosa"><p> As duas colunas de número se chamam Você preenche e Exemplo hipotético. A primeira começa vazia. A segunda traz <span style="white-space:nowrap">R$ 1,20</span>, <span style="white-space:nowrap">6% (0,06)</span>, LPA de <span style="white-space:nowrap">R$ 3,50</span> e VPA de <span style="white-space:nowrap">R$ 18,00</span>, rotulados como exemplo. Não são rendimentos, lucro nem cotação de nenhum ativo. </p> <p>Texto desta página: 29 nov 2026.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-cap--painel ad-borda" id="contas">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">As três contas</p>
+    <div class="ad-col"><details class="ad-san" open><summary><h2 class="ad-serifa">Bazin.</h2></summary><div class="ad-san-corpo">
+      <div class="ad-formula"><p class="ad-formula-f">preço-teto = rendimentos de 12 meses ÷ yield desejado</p><div class="ad-formula-t"><b>Rendimentos</b><i>=</i><span>Rendimentos dos últimos 12 meses por ação ou por cota. Em FII, a amortização fica de fora, como em /dividendos.</span></div><div class="ad-formula-t"><b>Yield</b><i>=</i><span>Yield desejado, em decimal. Parâmetro seu. O 6% do exemplo não é recomendação.</span></div></div>
+      <div class="ad-prosa"><p> A célula de preço-teto divide a célula de rendimentos pela célula de yield. Exemplo hipotético: <span style="white-space:nowrap">R$ 1,20</span> ÷ 0,06 = <span style="white-space:nowrap">R$ 20,00</span>. O 0,06 é o piso de Décio Bazin, Faça Fortuna com Ações (1992), usado só nessa coluna. A coluna que você preenche aceita outro yield. </p> <p> A conta interativa, com ticker opcional e a base de /fiis e /dividendos, está na <a href="/calculadora/preco-teto/fii">calculadora de preço-teto de FII</a>. O <span style="white-space:nowrap">6%</span> fixo da régua clássica está na <a href="/calculadora/preco-teto/bazin">página do método Bazin</a> e no <a href="/glossario/preco-teto-bazin">verbete de Bazin</a>. </p> <p>O resultado é um parâmetro de estudo. Depende das premissas da linha. Não é recomendação.</p></div></div></details>
+<details class="ad-san"><summary><h2 class="ad-serifa">Graham.</h2></summary><div class="ad-san-corpo">
+      <div class="ad-formula"><p class="ad-formula-f">preço-teto = √(22,5 × LPA × VPA)</p><div class="ad-formula-t"><b>LPA</b><i>=</i><span>Lucro por ação. A fórmula não roda com lucro negativo.</span></div><div class="ad-formula-t"><b>VPA</b><i>=</i><span>Valor patrimonial por ação.</span></div><div class="ad-formula-t"><b>22,5</b><i>=</i><span>15 × 1,5. Limites de P/L e de P/VP do investidor defensivo no livro de Graham.</span></div></div>
+      <div class="ad-prosa"><p> A célula tira a raiz de 22,5 vezes o LPA vezes o VPA. Exemplo hipotético, o mesmo da página da fórmula: LPA de <span style="white-space:nowrap">R$ 3,50</span> e VPA de <span style="white-space:nowrap">R$ 18,00</span> dão <span style="white-space:nowrap">R$ 37,65</span>. Fonte do 22,5: Benjamin Graham, O Investidor Inteligente: o 22,5 é 15 × 1,5. Não é cotação de nenhum papel. </p> <p> O passo a passo está na <a href="/calculadora/preco-teto/graham">página da fórmula de Graham</a> e no <a href="/glossario/graham">verbete de Graham</a>. A <a href="/calculadora/preco-teto">calculadora de preço teto</a> mostra essa conta junto das outras, com os números que você informar. </p></div></div></details>
+<details class="ad-san"><summary><h2 class="ad-serifa">Projetivo.</h2></summary><div class="ad-san-corpo">
+      <div class="ad-formula"><p class="ad-formula-f">preço-teto = DPA projetado ÷ yield desejado</p><div class="ad-formula-t"><b>DPA</b><i>=</i><span>Dividendo, ou rendimento, projetado para o próximo ciclo. É premissa de quem preenche, não um fato publicado.</span></div><div class="ad-formula-t"><b>Yield</b><i>=</i><span>Yield desejado, em decimal. Parâmetro seu, não é recomendação.</span></div></div>
+      <div class="ad-prosa"><p> A célula divide o DPA projetado pelo yield desejado. Na <a href="/calculadora/preco-teto/projetivo">calculadora do método projetivo</a>, o DPA projetado entra como o dividendo dos últimos 12 meses multiplicado por (1 + crescimento). Com crescimento zero, a conta repete o Bazin. </p> <p> Exemplo hipotético dessa página: um DPA projetado de <span style="white-space:nowrap">R$ 3,30</span> com yield de <span style="white-space:nowrap">6%</span> dá <span style="white-space:nowrap">R$ 55,00</span>. O 3,30 não é provento de nenhum ativo. É o número redondo do exemplo já publicado na calculadora: <span style="white-space:nowrap">R$ 3,00</span> vezes 1,10. </p> <p>Um erro na premissa de dividendo futuro muda o teto. É um cenário, não é recomendação e não é promessa de rendimento.</p></div></div></details></div>
+  </div>
+</section>
+
+<section class="ad-cap ad-borda" id="perguntas">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Tirar dúvidas</p>
+    <div class="ad-col">
+      <h2 class="ad-serifa ad-h2">Perguntas frequentes.</h2>
+      <div style="margin-top:26px"><details class="ad-san" name="ad-faq" open><summary><div>A planilha recomenda algum ativo?</div></summary><div class="ad-san-corpo"><p>Não. Não há ticker na planilha. As células de entrada começam vazias. A coluna ao lado é um exemplo hipotético, com números redondos, rotulado como exemplo. O preço-teto que a fórmula devolver depende das premissas que você escrever. Não é recomendação.</p></div></details><details class="ad-san" name="ad-faq"><summary><div>Como o método Bazin entra na planilha?</div></summary><div class="ad-san-corpo"><p>Preço-teto = rendimentos dos últimos 12 meses por ação ou cota ÷ yield desejado. O exemplo usa R$ 1,20 e 6% (0,06), que fecham em R$ 20,00. O 6% é o piso de Décio Bazin em Faça Fortuna com Ações, de 1992, colocado como exemplo. O <a href="/glossario/preco-teto-bazin">verbete de Bazin</a> resume a conta. O yield da sua coluna é o que você informar. Não é recomendação.</p></div></details><details class="ad-san" name="ad-faq"><summary><div>Qual é a fórmula de Graham na planilha?</div></summary><div class="ad-san-corpo"><p>Preço-teto = raiz de 22,5 × LPA × VPA. O 22,5 é 15 × 1,5, os limites de P/L e de P/VP que Benjamin Graham propôs para o investidor defensivo. O exemplo hipotético usa LPA de R$ 3,50 e VPA de R$ 18,00, os mesmos números redondos da <a href="/calculadora/preco-teto/graham">página da fórmula</a>. Não é cotação de nenhum papel.</p></div></details><details class="ad-san" name="ad-faq"><summary><div>O que é o método projetivo nesta planilha?</div></summary><div class="ad-san-corpo"><p>Preço-teto = DPA projetado ÷ yield desejado. O DPA projetado é a premissa de dividendo do próximo ciclo, não um fato. Na <a href="/calculadora/preco-teto/projetivo">calculadora do site</a> essa premissa entra como o dividendo dos últimos 12 meses vezes (1 + crescimento). Com crescimento zero, a conta repete o Bazin. Não é recomendação.</p></div></details><details class="ad-san" name="ad-faq"><summary><div>Preciso cadastrar para baixar?</div></summary><div class="ad-san-corpo"><p>Não. O CSV e o .xlsx são arquivos estáticos desta página. O download não pede conta e não envia os números que você digitar na planilha. A Aportou não recebe essa planilha de volta.</p></div></details><details class="ad-san" name="ad-faq"><summary><div>Os exemplos são de algum fundo ou ação?</div></summary><div class="ad-san-corpo"><p>Não. R$ 1,20, 6%, LPA de R$ 3,50 e VPA de R$ 18,00 são números redondos de exemplo, os mesmos já usados nas páginas de Bazin e de Graham. Não são rendimentos, lucro nem cotação de nenhum ativo. Para um FII com a base do site, a conta interativa fica na <a href="/calculadora/preco-teto/fii">calculadora de preço-teto de FII</a>.</p></div></details></div>
+      <nav class="ad-veja" aria-label="Veja também"><p class="ad-mono">Veja também</p><ul class="ad-fios"><li><a href="/calculadora/preco-teto"><b>Calculadora de preço teto</b><span></span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/fii"><b>Preço-teto de FII</b><span></span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/bazin"><b>Preço teto de Bazin</b><span></span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/graham"><b>Fórmula de Graham</b><span></span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/projetivo"><b>Preço teto projetivo</b><span></span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/preco-teto-bazin"><b>Verbete de Bazin</b><span></span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/graham"><b>Verbete de Graham</b><span></span><i class="ad-seta" aria-hidden="true">→</i></a></li></ul></nav>
+      <p class="ad-data">Atualizado em 29/11/2026</p>
+    </div>
+  </div>
+</section>
+</main>
+<section class="ad-fecho" id="fecho">
+  <div class="ad-quadro ad-quadro--tarde">
+    <canvas class="ad-ceu" data-hora="1" aria-hidden="true"></canvas><span class="ad-grao"></span>
+    <div class="ad-fecho-txt"><p class="ad-serifa ad-fecho-t">Durma sabendo como a sua carteira está</p><p class="ad-fecho-p">Junte os seus bancos hoje. A Aportou acompanha a partir de amanhã cedo.</p><a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=planilha-preco-teto">Conectar minha carteira</a></div>
+    <svg class="ad-fecho-logo" viewBox="-2 -40 681 178" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path class="ad-fecho-band" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg>
+  </div>
+  <div class="ad-pe">
+    <p class="ad-pe-aviso">Uma empresa Redentia. A Aportou não é corretora nem consultoria de valores mobiliários. O conteúdo é educativo e não é recomendação de compra ou venda. Simulações não garantem resultado.</p>
+    <nav class="ad-pe-links" aria-label="Legal"><a href="/institucional/privacy">Privacidade</a><a href="/institucional/cookies">Cookies</a><a href="/institucional/terms">Termos</a><button type="button" data-reabrir-cookies>Preferências de cookies</button></nav>
+    <p class="ad-pe-copy">© 2026 Aportou · Uma empresa Redentia · AVSJOBS LTDA · CNPJ 54.565.008/0001-24</p>
+  </div>
+  <div class="ad-consent" id="ad-consent" role="dialog" aria-labelledby="ad-consent-t" hidden>
+    <p class="ad-consent-t" id="ad-consent-t">Análise e anúncios só com a sua escolha.</p>
+    <p class="ad-consent-estado"><span data-consent-estado></span> <a class="ad-link" href="/institucional/privacy">Privacidade</a> · <a class="ad-link" href="/institucional/cookies">Cookies</a></p>
+    <div class="ad-consent-bts"><button type="button" class="ad-bt ad-bt--linha" data-consent="recusado">Recusar</button><button type="button" class="ad-bt ad-bt--tinta" data-consent="aceito">Aceitar</button></div>
+  </div>
+</section>
+<script src="../_base/ad.js"></script>
+
+</body>
+</html>

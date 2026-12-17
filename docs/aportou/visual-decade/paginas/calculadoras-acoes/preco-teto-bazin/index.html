@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preço Teto de Bazin: fórmula (dividendo ÷ 6%) · Aportou</title>
+<meta name="description" content="Calcule o preço teto de Bazin: dividendos de 12 meses ÷ yield de 6%. Fórmula, exemplo hipotético e limites. Estimativa educacional, não é recomendação.">
+<link rel="canonical" href="https://aportou.com.br/calculadora/preco-teto/bazin">
+<meta property="og:title" content="Preço Teto de Bazin: fórmula (dividendo ÷ 6%)">
+<meta property="og:description" content="Calcule o preço teto de Bazin: dividendos de 12 meses ÷ yield de 6%. Fórmula, exemplo hipotético e limites. Estimativa educacional, não é recomendação.">
+<meta property="og:url" content="https://aportou.com.br/calculadora/preco-teto/bazin">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Aportou">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Preço Teto de Bazin: fórmula (dividendo ÷ 6%)","url":"https://aportou.com.br/calculadora/preco-teto/bazin","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"pt-BR","dateModified":"2026-11-16","description":"Calcule o preço teto de Bazin: dividendos de 12 meses ÷ yield de 6%. Fórmula, exemplo hipotético e limites. Estimativa educacional, não é recomendação.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aportou.com.br/"},{"@type":"ListItem","position":2,"name":"Calculadoras","item":"https://aportou.com.br/calculadoras"},{"@type":"ListItem","position":3,"name":"Preço Teto","item":"https://aportou.com.br/calculadora/preco-teto"},{"@type":"ListItem","position":4,"name":"Preço teto de Bazin: a conta do dividendo dividido por 6%","item":"https://aportou.com.br/calculadora/preco-teto/bazin"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"O que é preço teto?","acceptedAnswer":{"@type":"Answer","text":"Preço teto, neste método, é o preço em que os dividendos por ação dos últimos 12 meses ainda rendem o dividend yield mínimo escolhido. Não é uma previsão de para onde a cotação vai e não é preço-alvo. É o resultado de uma conta. Nesta página, a conta é uma estimativa educacional, não uma recomendação de compra ou venda."}},{"@type":"Question","name":"Por que o método Bazin usa 6%?","acceptedAnswer":{"@type":"Answer","text":"O 6% é o dividend yield mínimo que Décio Bazin adotou em \"Faça Fortuna com Ações\" como piso para a renda variável. Não é uma lei de mercado. A calculadora desta página usa esse 6%. Quem substitui o percentual por outro número deixa de calcular o preço teto de Bazin e passa a usar o próprio critério. O resultado continua sendo uma estimativa, não uma recomendação."}},{"@type":"Question","name":"O preço teto de Bazin usa dividendos de quantos anos?","acceptedAnswer":{"@type":"Answer","text":"A fórmula desta página usa os dividendos por ação dos últimos 12 meses, um ano, e não a média de vários anos. Um pagamento extraordinário entra nessa soma. Ver se houve distribuição em anos anteriores ajuda a ler se o número de 12 meses é recorrente, mas essa leitura não entra na divisão: a calculadora não faz média plurianual."}},{"@type":"Question","name":"O método de Bazin funciona para FIIs?","acceptedAnswer":{"@type":"Answer","text":"A mesma divisão pode ser feita com o rendimento por cota de um fundo imobiliário nos últimos 12 meses. A Lei 8.668/1993 exige que o fundo distribua no mínimo 95% dos lucros auferidos, apurados pelo regime de caixa, então o fluxo tende a ser mais regular do que o de muitas empresas. O resultado segue sendo uma estimativa educacional, não uma recomendação de nenhuma cota. A fórmula de Graham, que usa lucro e valor patrimonial, não descreve um FII da mesma forma."}},{"@type":"Question","name":"Qual a diferença entre o preço teto de Bazin e a fórmula de Graham?","acceptedAnswer":{"@type":"Answer","text":"Bazin divide os dividendos por ação dos últimos 12 meses pelo yield mínimo, clássico de 6%. A fórmula de Graham desta página é a raiz de 22,5 × LPA × VPA: usa lucro por ação e valor patrimonial, e não o dividendo. As duas contas podem divergir porque medem insumos diferentes. Nenhuma das duas é recomendação de compra ou venda. O passo a passo da outra conta está na página do método de Graham."}},{"@type":"Question","name":"O resultado da calculadora é uma recomendação?","acceptedAnswer":{"@type":"Answer","text":"Não. O número é uma estimativa educacional feita com os dividendos informados e o yield de 6%. Não escolhe ativo e não é preço-alvo."}},{"@type":"Question","name":"Dividendo extraordinário muda o preço teto?","acceptedAnswer":{"@type":"Answer","text":"Muda, porque entra na soma dos últimos 12 meses. Um pagamento único, ligado a um evento que não se repete, eleva o numerador e, com ele, o preço teto. A fórmula não identifica sozinha o que é recorrente e o que é pontual. O resultado precisa ser lido junto com o histórico de distribuição, e não como alvo de preço."}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_base/aportou.css">
+<link rel="stylesheet" href="../_base/familia.css">
+<link rel="stylesheet" href="../_base/acabamento.css">
+<link rel="stylesheet" href="../_base/aberturas.css">
+<style>
+/* ——— desta página: um método só, a divisão do dividendo por 6% ——— */
+.ad .ad-bz-lead { margin-top: 10px; max-width: 64ch; font-size: 15px; line-height: 1.55; color: var(--cinza); }
+.ad .ad-ex-rot { color: var(--cinza); }
+.ad .ad-ex-h2 { margin-top: 10px; }
+.ad-ex-linhas { list-style: none; margin-top: 18px; border-top: 1px solid var(--fio); }
+.ad-ex-linhas li { padding: 12px 0; border-bottom: 1px solid var(--fio); font-size: 15px; line-height: 1.55; color: #45433f; }
+.ad-ex-linhas li:first-child, .ad-ex-linhas li:last-child { font-size: 14px; color: var(--cinza); }
+.ad-ex-linhas li:nth-child(4) { font-family: var(--serifa); font-weight: 300; font-size: 26px; letter-spacing: -0.02em; color: var(--tinta); }
+.ad-cen .ad-cen-h { margin-top: 14px; font-size: clamp(28px, 3vw, 44px); text-wrap: balance; text-shadow: 0 2px 40px rgba(2,4,20,.7); }
+/* ——— a abertura: papel e número. O teto gigante em tinta e, ao lado, a própria divisão de Bazin como peça viva:
+   o dividendo em cima, os 6% embaixo, o teto depois do igual e a régua com a distância até o preço de hoje ——— */
+.ad .ad-bz-ab { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(340px, .85fr); align-items: center; gap: clamp(32px, 5vw, 96px); padding: clamp(96px, 15vh, 160px) clamp(24px, 5vw, 96px) clamp(32px, 6vh, 64px); }
+.ad .ad-bz-pede { margin-top: clamp(22px, 5vh, 56px); }
+.ad .ad-bz-div { padding: clamp(20px, 2.2vw, 32px); border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(14,13,11,.05), 0 50px 90px -50px rgba(14,13,11,.4); }
+.ad .ad-bz-cab { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--fio); color: var(--cinza); }
+.ad-bz-frac { padding-top: 18px; }
+.ad .ad-bz-cima, .ad .ad-bz-baixo { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
+.ad .ad-bz-cima b, .ad .ad-bz-baixo b { font-size: clamp(34px, min(3.4vw, 5.4vh), 52px); line-height: 1; letter-spacing: -0.03em; white-space: nowrap; }
+.ad .ad-bz-cima > span, .ad .ad-bz-baixo > span { font-size: 14px; color: var(--cinza); }
+.ad .ad-bz-traco { position: relative; display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+.ad-bz-traco i { flex: 1; height: 1px; background: var(--tinta); transform-origin: left; animation: ad-bz-risca .9s cubic-bezier(.2,.8,.2,1) both; }
+.ad-bz-traco > span { font-size: 22px; color: var(--cinza); }
+@keyframes ad-bz-risca { from { transform: scaleX(0); } }
+.ad .ad-bz-igual { display: flex; align-items: baseline; gap: 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--fio); }
+.ad .ad-bz-igual > span { font-size: 26px; color: var(--cinza); }
+.ad .ad-bz-igual b { position: relative; font-size: clamp(40px, min(4.2vw, 6.6vh), 64px); line-height: 1; letter-spacing: -0.035em; white-space: nowrap; }
+.ad .ad-bz-igual b::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #4a82f8, #2563eb 55%, #f3c39a); background-size: 200% 100%; animation: ad-bz-rio 6s linear infinite; }
+@keyframes ad-bz-rio { to { background-position: -200% 0; } }
+/* a régua: de zero até um pouco além do maior; a folga entre hoje e o teto acende */
+.ad-bz-regua { margin-top: 26px; }
+.ad-bz-trilho { position: relative; height: 6px; margin-top: 46px; border-radius: 3px; background: var(--painel); }
+.ad-bz-folga { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #4a82f8, #2563eb 60%, #f3c39a); transition: left .7s cubic-bezier(.2,.8,.2,1), width .7s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+.ad-bz-folga[data-acima] { background: var(--tinta); opacity: .35; }
+.ad-bz-m { position: absolute; bottom: 0; display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); transition: left .7s cubic-bezier(.2,.8,.2,1); }
+.ad-bz-m b { padding: 3px 8px; border-radius: 5px; font-size: 12px; font-weight: 500; white-space: nowrap; background: var(--tinta); color: #fff; }
+.ad-bz-m::after { content: ''; width: 2px; height: 14px; margin-top: 3px; border-radius: 2px; background: var(--tinta); }
+.ad-bz-m--teto { bottom: auto; top: 0; flex-direction: column-reverse; }
+.ad-bz-m--teto b { background: var(--azul); }
+.ad-bz-m--teto::after { margin: 0 0 3px; background: var(--azul); }
+.ad .ad-bz-margem { margin-top: 40px; font-size: 14px; color: #45433f; }
+.ad .ad-bz-div figcaption { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--fio); }
+@media (min-width: 861px) and (max-height: 760px) {
+  .ad .ad-bz-ab { padding-top: 88px; }
+  .ad .ad-bz-div { padding: 18px 22px; }
+  .ad-bz-frac { padding-top: 12px; }
+  .ad .ad-bz-igual { margin-top: 10px; padding-top: 10px; }
+  .ad-bz-regua { margin-top: 14px; }
+  .ad .ad-bz-margem { margin-top: 34px; }
+}
+@media (max-width: 1100px) and (min-width: 861px) { .ad .ad-bz-ab { grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr); } .ad .ad-bz-pede { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 860px) {
+  .ad .ad-bz-ab { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 88px 18px 20px; }
+  .ad .ad-bz-pede { flex-direction: column; align-items: flex-start; margin-top: 22px; }
+}
+@media (max-width: 860px) and (max-height: 520px) { .ad .ad-bz-ab { padding-top: 76px; } }
+@media (prefers-reduced-motion: reduce) { .ad-bz-traco i, .ad .ad-bz-igual b::after { animation: none; } .ad-bz-folga, .ad-bz-m { transition: none; } }
+</style>
+</head>
+<body class="ad">
+
+<header class="ad-menu">
+  <a class="ad-marca" href="/" aria-label="Aportou, início"><svg viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path fill="#2563eb" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></a>
+  <nav><a href="#calcular">Calculadora</a><a href="#como-funciona-c">Como funciona</a><a href="#perguntas">Perguntas</a></nav>
+  <div class="ad-menu-acoes"><a class="ad-bt ad-bt--nada" href="/login">Entrar</a><a class="ad-bt ad-bt--tinta" href="/assinar?quiz=1&amp;de=topo">Criar conta</a></div>
+</header>
+
+<main>
+<!-- ============ o topo: papel e número. O teto gigante e, ao lado, a divisão de Bazin viva ============ -->
+<section class="ad-pt" id="topo">
+  <div class="ad-ab-palco ad-bz-ab">
+    <div class="ad-bz-texto">
+      <h1 class="ad-ab-h1 ad-serifa">Preço teto de Bazin: a conta do dividendo dividido por 6%</h1>
+      <p class="ad-ab-num ad-serifa" aria-live="polite"><small>R$</small><span id="pt-valor">30,00</span></p>
+      <p class="ad-ab-linha"><span>Hoje <b id="pt-hoje">R$ 28,00</b></span><span>Teto <b id="pt-teto">R$ 30,00</b></span></p>
+      <div class="ad-ab-pede ad-bz-pede">
+        <p class="ad-ab-pergunta ad-serifa">Até quanto pagar, por Bazin, por</p>
+        <div class="ad-ab-troca" id="pt-acoes" role="group" aria-label="Escolha a ação"><button type="button" data-v="ITUB4" aria-pressed="true">ITUB4</button><button type="button" data-v="PETR4" aria-pressed="false">PETR4</button></div>
+      </div>
+    </div>
+    <figure class="ad-bz-div" id="pt-graf" role="img" aria-label="Régua de Bazin">
+      <p class="ad-bz-cab"><span class="ad-mono">A divisão de Bazin</span><span class="ad-mono" id="bz-tk">ITUB4</span></p>
+      <div class="ad-bz-frac" aria-hidden="true">
+        <p class="ad-bz-cima"><b class="ad-serifa" id="bz-div">R$ 1,80</b><span>de dividendo por ação em 12 meses</span></p>
+        <p class="ad-bz-traco"><i></i><span class="ad-serifa">÷</span></p>
+        <p class="ad-bz-baixo"><b class="ad-serifa">6%</b><span>o rendimento mínimo, a régua clássica</span></p>
+        <p class="ad-bz-igual"><span>=</span><b class="ad-serifa" id="bz-teto">R$ 30,00</b></p>
+      </div>
+      <div class="ad-bz-regua" aria-hidden="true">
+        <div class="ad-bz-trilho"><i class="ad-bz-folga" id="bz-folga"></i><span class="ad-bz-m ad-bz-m--hoje" id="bz-m-hoje"><b>Hoje</b></span><span class="ad-bz-m ad-bz-m--teto" id="bz-m-teto"><b>Teto</b></span></div>
+        <p class="ad-bz-margem" id="bz-margem">O preço de hoje está 6,7% abaixo do teto</p>
+      </div>
+      <figcaption class="ad-mono ad-ab-ilus">Ilustração: números de exemplo, não são os dados de hoje da ação</figcaption>
+    </figure>
+  </div>
+
+  <div class="ad-pt-base">
+    <canvas class="ad-faixas" aria-hidden="true"></canvas>
+    <section id="calcular" class="ad-pt-cartao">
+      <h2 class="ad-serifa ad-conta-t">Calcular</h2>
+      <p class="ad-bz-lead">O preço teto de Bazin é o dividendo por ação dos últimos 12 meses dividido pelo dividend yield mínimo desejado. Na régua clássica de Décio Bazin, esse rendimento é 6% ao ano. Em um exemplo hipotético, R$ 1,20 de dividendos por ação levam a um preço teto de R$ 20,00, porque 1,20 ÷ 0,06 = 20. O número é uma estimativa educacional, não uma recomendação de compra ou venda.</p>
+      <p class="ad-frase">A ação custa <label class="ad-campo"><span class="ad-so-leitor">Preço atual (R$)</span><i>R$</i><input id="c-price" type="text" inputmode="decimal" autocomplete="off" value="28,00"></label> e pagou <label class="ad-campo"><span class="ad-so-leitor">Dividendo 12 meses (R$/ação)</span><i>R$</i><input id="c-div" type="text" inputmode="decimal" autocomplete="off" value="1,80"></label> de dividendo por ação em 12 meses.</p>
+      <p class="ad-dados"><span>Os dados desta conta:</span> <span>Preço atual (R$) <b id="d-price">R$ 28,00</b></span> <span>Dividendo 12 meses (R$/ação) <b id="d-div">R$ 1,80</b></span> <span id="d-ex">Valores de exemplo</span></p>
+      <div class="ad-res">
+        <p class="ad-res-leg">Preço teto</p>
+        <p class="ad-res-num" id="r-teto" aria-live="polite">R$ 30,00</p>
+        <div class="ad-res-lado"><span class="ad-selo" id="r-selo">Diferença</span><p class="ad-explica" id="r-dif">Diferença entre a cotação informada e o preço teto calculado: -6,7%.</p></div>
+      </div>
+      <ul class="ad-barras" aria-hidden="true"><li><span>Preço atual</span><i id="b-price" style="--w: 93%"></i><b id="b-price-v">R$ 28,00</b></li><li data-tom="luz"><span>Preço teto</span><i id="b-teto" style="--w: 100%"></i><b id="b-teto-v">R$ 30,00</b></li></ul>
+      <p class="ad-conta-pe">O resultado é uma estimativa educacional, não uma recomendação de compra ou venda.</p>
+      <p class="ad-conta-pe">Quer os quatro métodos lado a lado, com consenso e busca por ticker? <a href="/calculadora/preco-teto">Use a calculadora completa</a>. O passo a passo das cinco fórmulas está no <a href="/guias/como-calcular-preco-teto">guia de como calcular preço teto</a>.</p>
+    </section>
+  </div>
+</section>
+
+<!-- ============ os 2.000 cenários: o mesmo convite da página-mãe, uma ideia e um botão ============ -->
+<section class="ad-cen" aria-label="A sua carteira em 2.000 cenários">
+  <div class="ad-cen-quadro ad-painel--noite">
+    <canvas class="ad-cen-leque" id="cen-leque" aria-hidden="true"></canvas>
+    <span class="ad-grao"></span>
+    <div class="ad-cen-texto">
+      <p class="ad-mono ad-cen-rotulo">Os 2.000 cenários</p>
+      <p class="ad-serifa ad-cen-h">Você sabe até quanto pagar por uma ação. E a sua carteira, é boa?</p>
+      <p class="ad-cen-dek">A Aportou junta os seus bancos e testa a carteira inteira em 2.000 cenários para os próximos cinco anos. Você vê o caminho pessimista, o do meio e o otimista, em reais de hoje, e sabe se ela aguenta.</p>
+      <a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=preco-teto-bazin-cenarios">Testar a minha carteira</a>
+    </div>
+    <p class="ad-mono ad-cen-topo" aria-hidden="true">Daqui a 5 anos</p>
+    <p class="ad-mono ad-cen-pe">2.000 cenários possíveis · ilustração do método</p>
+  </div>
+</section>
+
+<!-- ============ a biblioteca: entender, o exemplo, as perguntas e os outros métodos ============ -->
+<section class="ad-cap ad-borda" id="como-funciona-c">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Entender</p>
+    <div class="ad-col">
+      <section class="ad-como">
+        <details class="ad-san" open><summary><h2 class="ad-serifa">Como funciona o método Bazin</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Preço teto = dividendos por ação dos últimos 12 meses ÷ dividend yield mínimo desejado</p>
+
+<p>Décio Bazin descreveu o método no livro "Faça Fortuna com Ações", publicado em 1992. A conta inverte o dividend yield. Se o rendimento mínimo fica fixo, o preço compatível com esse rendimento é o dividendo dividido por esse rendimento.</p>
+
+<p>A régua clássica usa 6% ao ano, escrito como 0,06. Não é uma constante de mercado nem uma dedução teórica. É o piso de dividend yield que Bazin adotou naquele livro, no contexto de juros em que escreveu, para comparar renda variável com renda fixa. A calculadora desta página aplica esse 6%. Trocar o percentual produz outra régua: deixa de ser o preço teto de Bazin e passa a ser o critério de quem escolheu o novo número.</p>
+
+<p>O 6% foi escolhido num contexto de juros. Quando a renda fixa paga bem mais ou bem menos do que esse piso, a mesma régua fica mais folgada ou mais estreita. A calculadora não ajusta o percentual ao juro do dia. Ela mantém os 6% de Bazin.</p></div></div></details>
+        <figure class="ad-formula" aria-live="polite">
+          <figcaption><span class="ad-mono">A fórmula de Bazin</span><span>Dividendo de 12 meses ÷ 0,06</span></figcaption>
+          <p class="ad-formula-ativo"><span class="ad-pt-logo ad-pt-logo--p" id="f-logo" aria-hidden="true">ITUB</span>Exemplo com <span id="f-ativo">ITUB4</span></p>
+          <div class="ad-formula-linha"><span>Dividendo por ação em 12 meses</span><b id="f-div">R$ 1,80</b></div>
+          <div class="ad-formula-linha"><span>Dividido pela régua de 6%</span><b>÷ 0,06</b></div>
+          <div class="ad-formula-linha ad-formula-linha--total"><span>Preço teto</span><b class="ad-serifa" id="f-teto">R$ 30,00</b></div>
+          <div class="ad-formula-linha"><span>Preço de hoje</span><b id="f-hoje">R$ 28,00</b></div>
+          <p class="ad-mono ad-formula-pe">Com os números da conta de cima</p>
+        </figure>
+        <details class="ad-san"><summary><h2 class="ad-serifa">Limitações do método</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>A conta depende dos dividendos já pagos. Ela olha para trás, para os últimos 12 meses, e não diz o que a empresa vai distribuir daqui para a frente nem se o pagamento desse ano se repete.</p>
+
+<p>O método ignora crescimento. Uma empresa que reinveste o lucro e distribui pouco, ou nada, sai com preço teto baixo ou zero. Isso não descreve o valor de um negócio em expansão. A fórmula não foi feita para esse perfil.</p>
+
+<p>O método ignora dívida. Duas empresas com o mesmo dividendo por ação recebem o mesmo preço teto, ainda que uma carregue um passivo alto e a outra não. Endividamento fica fora da equação.</p>
+
+<p>Dividendo extraordinário, típico de um evento que não se repete, entra na soma de 12 meses e eleva o preço teto. A fórmula não separa o pagamento recorrente do pagamento único.</p>
+
+<p>Juros sobre capital próprio não chegam integrais a quem recebe: há retenção na fonte. O dividendo de ação, para a pessoa física, segue outra regra. Somar o JCP bruto no lugar do valor líquido aumenta o numerador. A diferença está no glossário de juros sobre capital próprio.</p>
+
+<p>A fórmula também não lê mudança de controle, de estratégia ou de política de dividendos. Se o histórico deixa de descrever a empresa, a premissa da conta deixa de valer.</p></div></div></details>
+      </section>
+      <div class="ad-respiro"></div>
+      <div class="ad-ex-bloco">
+        <p class="ad-mono ad-ex-rot">Exemplo hipotético</p>
+        <h2 class="ad-serifa ad-h2 ad-ex-h2">R$ 1,20 de dividendos viram R$ 20,00</h2>
+        <ul class="ad-ex-linhas"><li>Números redondos de um exemplo hipotético. Não são dividendos, cotação nem preço-alvo de nenhum ativo.</li><li>Dividendos por ação dos últimos 12 meses: R$ 1,20</li><li>Dividend yield mínimo desejado: 6% ao ano (0,06), a régua clássica</li><li>Preço teto = 1,20 ÷ 0,06 = R$ 20,00</li><li>No mesmo exemplo, R$ 1,20 de dividendos sobre R$ 20,00 equivalem a 6% de dividend yield. A conta só fecha esses números. Não descreve nenhum papel.</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-cap--painel ad-borda" id="perguntas">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Tirar dúvidas</p>
+    <div class="ad-col">
+      <h2 class="ad-serifa ad-h2">Perguntas frequentes</h2>
+<div class="ad-faq-l ad-lista" id="lista-faq" data-visiveis="8"><details name="ad-faq" open><summary><div>O que é preço teto?</div></summary><p>Preço teto, neste método, é o preço em que os dividendos por ação dos últimos 12 meses ainda rendem o dividend yield mínimo escolhido. Não é uma previsão de para onde a cotação vai e não é preço-alvo. É o resultado de uma conta. Nesta página, a conta é uma estimativa educacional, não uma recomendação de compra ou venda.</p></details><details name="ad-faq"><summary><div>Por que o método Bazin usa 6%?</div></summary><p>O 6% é o dividend yield mínimo que Décio Bazin adotou em "Faça Fortuna com Ações" como piso para a renda variável. Não é uma lei de mercado. A calculadora desta página usa esse 6%. Quem substitui o percentual por outro número deixa de calcular o preço teto de Bazin e passa a usar o próprio critério. O resultado continua sendo uma estimativa, não uma recomendação.</p></details><details name="ad-faq"><summary><div>O preço teto de Bazin usa dividendos de quantos anos?</div></summary><p>A fórmula desta página usa os dividendos por ação dos últimos 12 meses, um ano, e não a média de vários anos. Um pagamento extraordinário entra nessa soma. Ver se houve distribuição em anos anteriores ajuda a ler se o número de 12 meses é recorrente, mas essa leitura não entra na divisão: a calculadora não faz média plurianual.</p></details><details name="ad-faq"><summary><div>O método de Bazin funciona para FIIs?</div></summary><p>A mesma divisão pode ser feita com o rendimento por cota de um fundo imobiliário nos últimos 12 meses. A Lei 8.668/1993 exige que o fundo distribua no mínimo 95% dos lucros auferidos, apurados pelo regime de caixa, então o fluxo tende a ser mais regular do que o de muitas empresas. O resultado segue sendo uma estimativa educacional, não uma recomendação de nenhuma cota. A fórmula de Graham, que usa lucro e valor patrimonial, não descreve um FII da mesma forma.</p></details><details name="ad-faq"><summary><div>Qual a diferença entre o preço teto de Bazin e a fórmula de Graham?</div></summary><p>Bazin divide os dividendos por ação dos últimos 12 meses pelo yield mínimo, clássico de 6%. A fórmula de Graham desta página é a raiz de 22,5 × LPA × VPA: usa lucro por ação e valor patrimonial, e não o dividendo. As duas contas podem divergir porque medem insumos diferentes. Nenhuma das duas é recomendação de compra ou venda. O passo a passo da outra conta está na <a href="/calculadora/preco-teto/graham">página do método de Graham</a>..</p></details><details name="ad-faq"><summary><div>O resultado da calculadora é uma recomendação?</div></summary><p>Não. O número é uma estimativa educacional feita com os dividendos informados e o yield de 6%. Não escolhe ativo e não é preço-alvo.</p></details><details name="ad-faq"><summary><div>Dividendo extraordinário muda o preço teto?</div></summary><p>Muda, porque entra na soma dos últimos 12 meses. Um pagamento único, ligado a um evento que não se repete, eleva o numerador e, com ele, o preço teto. A fórmula não identifica sozinha o que é recorrente e o que é pontual. O resultado precisa ser lido junto com o histórico de distribuição, e não como alvo de preço.</p></details></div>
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-borda" id="cap-alem">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Ir além</p>
+    <div class="ad-col">
+      <h2 class="ad-serifa ad-h2">Páginas relacionadas</h2>
+<ul class="ad-fios ad-fios--h3"><li><a href="/glossario/preco-teto-bazin"><div><span class="ad-t">Preço teto de Bazin</span><span class="ad-desc">O que é o método, a fórmula com 6% e um exemplo ilustrativo. Estimativa educacional.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/dividend-yield"><div><span class="ad-t">Dividend yield</span><span class="ad-desc">O rendimento que a fórmula de Bazin inverte: proventos de 12 meses divididos pelo preço.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/dividendos"><div><span class="ad-t">Dividendos</span><span class="ad-desc">O que é o provento em dinheiro que entra no numerador da conta.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/jscp"><div><span class="ad-t">Juros sobre capital próprio</span><span class="ad-desc">Provento com retenção na fonte, diferente do dividendo de ação.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/fii"><div><span class="ad-t">Fundo imobiliário</span><span class="ad-desc">O que é um FII, quando a mesma divisão é aplicada ao rendimento da cota.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/ranking/maiores-dividend-yield"><div><span class="ad-t">Ranking de dividend yield</span><span class="ad-desc">Ações e FIIs ordenados pelo dividend yield de 12 meses. O endereço /dividendos leva a este ranking.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield"><div><span class="ad-t">Calculadora de dividend yield</span><span class="ad-desc">A conta direta: proventos de 12 meses divididos pelo preço.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/graham"><div><span class="ad-t">Fórmula de Graham</span><span class="ad-desc">A outra régua clássica, com lucro por ação e valor patrimonial.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/guias/como-calcular-preco-teto"><div><span class="ad-t">Como calcular preço teto</span><span class="ad-desc">As cinco fórmulas do site, com exemplo numérico e os limites de cada uma.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul>
+      <h2 class="ad-serifa ad-h2 ad-h2--mais">Os outros métodos</h2>
+<ul class="ad-fios ad-fios--h3"><li><a href="/calculadora/preco-teto/graham"><div><span class="ad-t">Fórmula de Graham: o preço justo pela raiz de 22,5 × LPA × VPA</span><span class="ad-desc">Valor intrínseco = √(22,5 × LPA × VPA)</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/pl-setorial"><div><span class="ad-t">Preço teto por P/L setorial: LPA vezes o múltiplo dos pares</span><span class="ad-desc">Preço teto = LPA × P/L médio do setor</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/valor-patrimonial"><div><span class="ad-t">Preço teto pelo valor patrimonial: VPA vezes 1,5</span><span class="ad-desc">Preço teto = VPA × 1,5</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto/projetivo"><div><span class="ad-t">Preço teto projetivo: Bazin sobre o dividendo que ainda vai vir</span><span class="ad-desc">Preço teto = [Dividendo × (1 + crescimento)] ÷ Yield desejado</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul>
+<p class="ad-dek">Atualizado em 16/11/2026</p>
+      <p class="ad-fonte">Atualizado em 16/11/2026</p>
+      <nav class="ad-trilha ad-mono" aria-label="Trilha"><ol><li><a href="/">Home</a></li><li><a href="/calculadoras">Calculadoras</a></li><li><a href="/calculadora/preco-teto">← Calculadora de preço teto</a></li><li>Bazin</li></ol></nav>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ o fecho: o céu ao entardecer, um pedido só ============ -->
+<section class="ad-fecho">
+  <div class="ad-quadro">
+    <canvas class="ad-ceu" data-hora="1"></canvas><span class="ad-grao"></span>
+    <div class="ad-fecho-txt"><p class="ad-serifa ad-fecho-t">Durma sabendo como a sua carteira está</p><p>Junte os seus bancos pelo Open Finance, só leitura. Ela avisa, você não precisa vigiar.</p><a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=preco-teto-bazin">Conectar minha carteira</a><a class="ad-fecho-link" href="/calculadora/preco-teto">Os quatro métodos lado a lado</a></div>
+    <svg class="ad-fecho-logo" viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path class="ad-fecho-band" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg>
+  </div>
+</section>
+
+<script src="../_base/aportou.js"></script>
+<script>
+(() => {
+  const { $, $$, brl, pct, campo, grupo, numero, comecar } = AD;
+  // ——— a conta: bazinPrice e linhaDiferencaPrecoTeto do site (app/utils/preco-teto.ts e preco-teto-diferenca.ts) ———
+  const bazinPrice = (dividend, targetYield = 0.06) => (dividend > 0 && targetYield > 0 ? dividend / targetYield : 0);
+  const diferenca = (cotacao, teto) => (!(cotacao > 0) || !(teto > 0) ? null : (cotacao - teto) / teto);
+  const linhaDiferenca = (c, t) => { const x = diferenca(c, t); return x == null ? null : `Diferença entre a cotação informada e o preço teto calculado: ${(x * 100).toFixed(1).replace('.', ',')}%.`; };
+  // os mesmos exemplos da página-mãe, para os dois números baterem de uma página para a outra
+  const EXEMPLOS = { ITUB4: { price: 28, div: 1.8 }, PETR4: { price: 38, div: 5 } };
+  const e = { ticker: 'ITUB4', price: 28, div: 1.8 };
+  const cP = campo($('#c-price'), { moedaCampo: true, aoMudar: () => { e.price = cP.v; conta(false); } });
+  const cD = campo($('#c-div'), { moedaCampo: true, aoMudar: () => { e.div = cD.v; conta(false); } });
+  const grande = numero($('#pt-valor'), (v) => (v > 0 ? brl(v).replace(/^R\$\s*/, '') : 'Indisponível'));
+  const dv = numero($('#bz-div'), (v) => brl(v)), dt = numero($('#bz-teto'), (v) => (v > 0 ? brl(v) : 'sem teto'));
+  const marcar = grupo($('#pt-acoes'), (t) => escolher(t));
+  function escolher(t) { const x = EXEMPLOS[t]; if (!x) return; Object.assign(e, { ticker: t, price: x.price, div: x.div }); cP.v = x.price; cD.v = x.div; marcar(t); conta(true); }
+  function conta(entrada) {
+    const teto = bazinPrice(e.div), ex = EXEMPLOS[e.ticker], deExemplo = ex && Math.abs(ex.price - e.price) < .001 && Math.abs(ex.div - e.div) < .001;
+    grande(teto); $('#pt-valor').parentElement.querySelector('small').hidden = !(teto > 0);
+    $('#pt-hoje').textContent = brl(e.price); $('#pt-teto').textContent = teto > 0 ? brl(teto) : 'sem dividendo';
+    $('#d-price').textContent = brl(e.price); $('#d-div').textContent = brl(e.div); $('#d-ex').hidden = !deExemplo;
+    $('#r-teto').textContent = brl(teto);
+    const linha = linhaDiferenca(e.price, teto); $('#r-selo').hidden = !linha; $('#r-dif').textContent = linha || 'Sem dividendo em 12 meses, a conta de Bazin não tem número.';
+    const maior = Math.max(e.price, teto, .01), w = (v) => `${Math.max(2, Math.min(100, v / maior * 100)).toFixed(1)}%`;
+    $('#b-price').style.setProperty('--w', w(e.price)); $('#b-teto').style.setProperty('--w', teto > 0 ? w(teto) : '0%'); $('#b-price-v').textContent = brl(e.price); $('#b-teto-v').textContent = brl(teto);
+    $('#f-div').textContent = brl(e.div); $('#f-teto').textContent = teto > 0 ? brl(teto) : 'Indisponível'; $('#f-hoje').textContent = brl(e.price);
+    $('#f-ativo').textContent = deExemplo ? e.ticker : 'os seus números'; $('#f-logo').textContent = deExemplo ? e.ticker.replace(/\d+$/, '') : '—';
+    $('#pt-graf').setAttribute('aria-label', teto > 0 ? `Régua de Bazin: hoje ${brl(e.price)}, teto ${brl(teto)}.` : `Hoje ${brl(e.price)}.`);
+    // a peça ao lado: a divisão e a régua, de um pouco abaixo do menor a um pouco além do maior dos dois
+    dv(e.div); dt(teto); $('#bz-tk').textContent = deExemplo ? `${e.ticker} · exemplo` : 'Os seus números';
+    const vs = [e.price, teto].filter((v) => v > 0), lo = Math.min(...vs) * .8, topo = Math.max(...vs, .01) * 1.12, at = (v) => `${Math.max(0, Math.min(100, (v - lo) / ((topo - lo) || 1) * 100)).toFixed(2)}%`;
+    $('#bz-m-hoje').style.left = at(e.price); $('#bz-m-teto').style.left = at(teto); $('#bz-m-teto').hidden = !(teto > 0);
+    const a = Math.min(e.price, teto), b = Math.max(e.price, teto), folga = $('#bz-folga');
+    folga.style.left = at(a); folga.style.width = `${Math.max(0, (b - a) / ((topo - lo) || 1) * 100).toFixed(2)}%`; folga.toggleAttribute('data-acima', e.price > teto);
+    const x = diferenca(e.price, teto);
+    $('#bz-margem').textContent = x == null ? 'Sem dividendo em 12 meses, não há teto para comparar.' : Math.abs(x) < .0005 ? 'O preço de hoje está em cima do teto.' : `O preço de hoje está ${pct(Math.abs(x) * 100, 1)} ${x < 0 ? 'abaixo' : 'acima'} do teto.`;
+  }
+  comecar();
+  const pedido = (new URLSearchParams(location.search).get('ticker') || '').toUpperCase();
+  escolher(EXEMPLOS[pedido] ? pedido : 'ITUB4');
+})();
+</script>
+<script src="../_base/inteiro.js"></script>
+</body>
+</html>

@@ -17,7 +17,7 @@ const APP = join(ROOT, 'app')
 
 // A origem canônica é a mesma do site (nuxt.config: runtimeConfig.public.siteUrl):
 // na virada para aportou.com.br basta a env NUXT_PUBLIC_SITE_URL (auditoria, 12/11/2026).
-const ORIGIN = (process.env.NUXT_PUBLIC_SITE_URL || 'https://www.redentia.com.br').replace(/\/+$/, '')
+const ORIGIN = (process.env.NUXT_PUBLIC_SITE_URL || 'https://aportou.com.br').replace(/\/+$/, '')
 const BASE = process.env.NUXT_BACKEND_URL ?? 'https://redentia-api.saraivada.com/api'
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '../server/data/sitemap-semente.ts')
 
@@ -88,6 +88,7 @@ async function main() {
   for (const tipo of xml.SITEMAP_ORDEM) {
     const lista = xml.paginasDoGrupo(sections, tipo)
     const completo = xml.grupoEstaCompleto(tipo, lista.length, {
+      sections,
       quantoRende: pages.quantoRendeGeracaoCompleta(),
       dividendos: pages.dividendosGeracaoCompleta(),
     })

@@ -13,7 +13,7 @@
  * âncora se move), com Escape e com clique fora.
  */
 import type { NavChild, NavItem } from '~/utils/topo'
-import { grupoAtivo, mercadoDoTopo, navDoTopo, ordenarCotacoes, rotaAtiva } from '~/utils/topo'
+import { grupoAtivo, larguraDoPainel, mercadoDoTopo, navDoTopo, ordenarCotacoes, rotaAtiva } from '~/utils/topo'
 
 export type PainelDoTopo = { tipo: 'nav'; item: string } | { tipo: 'conta' }
 
@@ -62,7 +62,6 @@ export function useTopo(alturas: { normal: number; encolhido: number; celular?: 
   let tFecha: ReturnType<typeof setTimeout> | null = null
   let gatilho: HTMLElement | null = null
 
-  const MEGA_W = 700
   const itemAberto = computed(() => {
     const p = painel.value
     return p?.tipo === 'nav' ? nav.value.find((i) => i.label === p.item) ?? null : null
@@ -82,7 +81,7 @@ export function useTopo(alturas: { normal: number; encolhido: number; celular?: 
     pos.value = { left: Math.max(8, Math.min(left, vw - largura - 8)), top: r.bottom + 10, right: Math.max(8, vw - r.right) }
   }
   function abrirNav(item: NavItem, el: HTMLElement) {
-    ancorar(el, MEGA_W)
+    ancorar(el, larguraDoPainel(filhosDe(item)))
     gatilho = el
     painel.value = { tipo: 'nav', item: item.label }
     filhoQuente.value = filhosDe(item)[0] ?? null
@@ -159,12 +158,18 @@ export function useTopo(alturas: { normal: number; encolhido: number; celular?: 
   function naTecla(e: KeyboardEvent) {
     if (e.key === 'Escape' && painel.value) fecharPainel(true)
   }
+  function aoRedimensionar() {
+    limparTimers()
+    fecharPainel()
+  }
   watch(painel, (p) => {
     if (!import.meta.client) return
     if (p) {
+      window.addEventListener('resize', aoRedimensionar)
       document.addEventListener('click', noClique, true)
       document.addEventListener('keydown', naTecla)
     } else {
+      window.removeEventListener('resize', aoRedimensionar)
       document.removeEventListener('click', noClique, true)
       document.removeEventListener('keydown', naTecla)
     }
@@ -190,6 +195,7 @@ export function useTopo(alturas: { normal: number; encolhido: number; celular?: 
   onBeforeUnmount(() => {
     limparTimers()
     if (!import.meta.client) return
+    window.removeEventListener('resize', aoRedimensionar)
     document.removeEventListener('click', noClique, true)
     document.removeEventListener('keydown', naTecla)
     if (menuAberto.value) document.documentElement.style.overflow = ''

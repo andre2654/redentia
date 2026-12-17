@@ -14,6 +14,7 @@
  *  - O dia é o do /portfolio/today. O Tesouro não vem nele: fica sem dia, e
  *    não entra em "subiu" nem em "caiu".
  */
+import { cotacaoPendente } from './carteira-agora.ts'
 import type { PortfolioPositionApi, PortfolioTodayApi } from '~/types/home'
 
 export interface LinhaDoResultado {
@@ -56,6 +57,7 @@ export function montarResultado(
 ): ResultadoDaCarteira | null {
   const dia = new Map<string, { valor: number; pct: number }>()
   for (const p of today?.positions ?? []) {
+    if (cotacaoPendente(p.ticker, today?.flags, p.flags) || p.flags?.includes('pending_d1_' + p.ticker)) continue
     const v = num(p.day_change_amount), pct = num(p.day_change_pct)
     if (v != null && pct != null) dia.set(p.ticker.toUpperCase(), { valor: v, pct })
   }

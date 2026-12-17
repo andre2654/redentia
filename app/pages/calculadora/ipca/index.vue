@@ -13,7 +13,7 @@ import { pctRf, reaisRf } from '~/utils/rendaFixa'
 import { mesesPorExtensoCdi } from '~/utils/cdi'
 import { SERIE_IPCA_GUARDADA, corrigirPeloIpca, ipca12Meses, ipcaDoAno, mesPorExtenso, ultimoMesIpca } from '~/utils/ipca'
 
-const CONTENT_VERSION = '2026-12-14'
+const CONTENT_VERSION = '2026-12-17'
 const lastUpdated = new Date(`${CONTENT_VERSION}T12:00:00Z`)
 const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
@@ -113,75 +113,87 @@ usePageSeo({
 
 <template>
   <div>
-    <!-- ============ Topo e conta na primeira tela, no padrão das outras calculadoras ============ -->
-    <CalcTopo desc="Informe o valor, o mês de onde ele vem e o mês para onde quer levar. A conta aplica o IPCA de cada mês do período." :trilha="trilha">
-      Quanto vale hoje o seu dinheiro corrigido pelo IPCA?
-    </CalcTopo>
-
     <!-- ============ Calculadora na frase ============ -->
     <CalcIpcaSection section-id="ipca" />
 
-    <CalcMetaStrip
-      label="Calculadora · IPCA"
-      :chips="['100% gratuito', 'De 1994 até hoje', 'IPCA do Banco Central', 'Correção ano a ano']"
-      :updated="lastUpdatedText"
-    />
-
-    <CalcSplit v-revelar tone="cream">
-      <template #title>Como funciona a correção pelo IPCA</template>
-      <div class="ipp__prosa">
-        <p>
-          Corrigir um valor pelo IPCA é dizer quanto ele precisa ser hoje para comprar o mesmo que comprava antes.
-          A conta multiplica o valor pela inflação de cada mês do período.
-          {{ reaisRf(1_000) }} de {{ mesPorExtenso(exemplo10.de) }} corrigidos até {{ ateTexto }} são <strong>{{ reaisRf(exemplo10.corrigido) }}</strong>:
-          uma inflação de {{ pctRf(exemplo10.variacao) }} em {{ mesesPorExtensoCdi(exemplo10.meses) }}, ou {{ pctRf(exemplo10.mediaAnual) }} ao ano em média.
-        </p>
-        <p>
-          Nos 12 meses até {{ ateTexto }}, o IPCA acumulou {{ pctRf(doze) }}.
-        </p>
-      </div>
-    </CalcSplit>
-
-    <CalcBand v-revelar tone="white" :title="`Quanto valem R$ 1.000 de antes em ${ateTexto}`">
-      <template #dek>
-        <p>O mesmo valor, saindo de janeiro de cada ano e corrigido pelo IPCA até {{ ateTexto }}.</p>
+    <CalcGuia titulo="Guia do IPCA" :temas="['Como funciona', 'Valores e prazos', 'Leitura complementar']" :atualizado="lastUpdatedText">
+      <template #tema0>
+        <CalcSplit v-revelar tone="cream">
+          <template #title>Como funciona a correção pelo IPCA</template>
+          <div class="ipp__prosa">
+            <p>
+              Corrigir um valor pelo IPCA é dizer quanto ele precisa ser hoje para comprar o mesmo que comprava antes.
+              A conta multiplica o valor pela inflação de cada mês do período.
+              {{ reaisRf(1_000) }} de {{ mesPorExtenso(exemplo10.de) }} corrigidos até {{ ateTexto }} são <strong>{{ reaisRf(exemplo10.corrigido) }}</strong>:
+              uma inflação de {{ pctRf(exemplo10.variacao) }} em {{ mesesPorExtensoCdi(exemplo10.meses) }}, ou {{ pctRf(exemplo10.mediaAnual) }} ao ano em média.
+            </p>
+            <p>
+              Nos 12 meses até {{ ateTexto }}, o IPCA acumulou {{ pctRf(doze) }}.
+            </p>
+          </div>
+        </CalcSplit>
       </template>
-      <div class="ipp__corpo">
-        <CalcTableCard alinhar-numeros tone="cream"
-          :columns="['R$ 1.000 de', `Valor em ${ateTexto}`, 'Inflação no período', 'Média ao ano']"
-          :rows="linhasValor"
-          note="O mês inicial e o mês final entram na conta. Para outro valor ou outro mês, use a calculadora."
-        />
-      </div>
-    </CalcBand>
+      <template #tema1>
+        <CalcBand v-revelar tone="white" :title="`Quanto valem R$ 1.000 de antes em ${ateTexto}`">
+          <template #dek>
+            <p>O mesmo valor, saindo de janeiro de cada ano e corrigido pelo IPCA até {{ ateTexto }}.</p>
+          </template>
+          <div class="ipp__corpo">
+            <CalcTableCard alinhar-numeros tone="cream"
+              :columns="['R$ 1.000 de', `Valor em ${ateTexto}`, 'Inflação no período', 'Média ao ano']"
+              :rows="linhasValor"
+              note="O mês inicial e o mês final entram na conta. Para outro valor ou outro mês, use a calculadora."
+            />
+          </div>
+        </CalcBand>
 
-    <CalcBand v-revelar tone="cream" title="O IPCA de cada ano">
-      <template #dek>
-        <p>A inflação de janeiro a dezembro dos dez últimos anos fechados, e quanto R$ 1.000 do começo do ano precisavam ser no fim.</p>
+        <CalcBand v-revelar tone="cream" title="O IPCA de cada ano">
+          <template #dek>
+            <p>A inflação de janeiro a dezembro dos dez últimos anos fechados, e quanto R$ 1.000 do começo do ano precisavam ser no fim.</p>
+          </template>
+          <div class="ipp__corpo">
+            <CalcTableCard alinhar-numeros
+              :columns="['Ano', 'IPCA no ano', 'R$ 1.000 corrigidos']"
+              :rows="linhasAno"
+              note="Calculado com as variações mensais publicadas, de duas casas. Pode diferir 0,01 ponto do número anual do IBGE."
+            />
+            <div class="ipp__prosa ipp__prosa--mt">
+              <p>
+                Investimento que rende menos que o IPCA perde poder de compra, mesmo com o saldo subindo.
+                Para ver quanto a renda fixa entrega depois do imposto, use a <NuxtLink to="/calculadora/cdi">calculadora de CDI</NuxtLink> ou a <NuxtLink to="/calculadora/selic">calculadora da Selic</NuxtLink> e compare com a inflação do mesmo período.
+              </p>
+            </div>
+          </div>
+        </CalcBand>
       </template>
-      <div class="ipp__corpo">
-        <CalcTableCard alinhar-numeros
-          :columns="['Ano', 'IPCA no ano', 'R$ 1.000 corrigidos']"
-          :rows="linhasAno"
-          note="Calculado com as variações mensais publicadas, de duas casas. Pode diferir 0,01 ponto do número anual do IBGE."
-        />
-        <div class="ipp__prosa ipp__prosa--mt">
-          <p>
-            Investimento que rende menos que o IPCA perde poder de compra, mesmo com o saldo subindo.
-            Para ver quanto a renda fixa entrega depois do imposto, use a <NuxtLink to="/calculadora/cdi">calculadora de CDI</NuxtLink> ou a <NuxtLink to="/calculadora/selic">calculadora da Selic</NuxtLink> e compare com a inflação do mesmo período.
-          </p>
-        </div>
-      </div>
-    </CalcBand>
+      <template #tema2>
+        <CalcBand v-revelar tone="white" title="Continue a leitura">
+          <div class="ipp__links">
+            <NuxtLink to="/calculadora/cdi" class="ipp__link">
+              <h3 class="ipp__link-titulo">Calculadora de CDI</h3>
+              <p class="ipp__link-p">Quanto rende o seu dinheiro no CDI com aporte todo mês, já com o IR.</p>
+            </NuxtLink>
+            <NuxtLink to="/calculadora/selic" class="ipp__link">
+              <h3 class="ipp__link-titulo">Calculadora da Selic</h3>
+              <p class="ipp__link-p">Quanto rende o Tesouro Selic com aporte todo mês, com IR e custódia.</p>
+            </NuxtLink>
+            <NuxtLink to="/calculadora/juros-compostos" class="ipp__link">
+              <h3 class="ipp__link-titulo">Calculadora de juros compostos</h3>
+              <p class="ipp__link-p">Quanto um aporte mensal vira com o tempo, com a taxa que você escolher.</p>
+            </NuxtLink>
+          </div>
+          <aside class="ipp__fontes">
+            <p class="ipp__fontes-titulo">De onde vem a conta</p>
+            <p class="ipp__fontes-p">IPCA: <a href="https://www.ibge.gov.br/estatisticas/economicas/precos-e-custos/9256-indice-nacional-de-precos-ao-consumidor-amplo.html" target="_blank" rel="noopener nofollow">IBGE</a>, pela série 433 do SGS do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a> (variação mensal). A conta segue a convenção da <a href="https://www3.bcb.gov.br/CALCIDADAO/publico/exibirFormCorrecaoValores.do?method=exibirFormCorrecaoValores" target="_blank" rel="noopener nofollow">Calculadora do Cidadão</a>: o mês inicial e o mês final entram.</p>
+            <p class="ipp__fontes-p">Os exemplos do texto vão até {{ ateTexto }}. A calculadora usa o último mês publicado. Simulação educativa, não recomendação.</p>
+          </aside>
+        </CalcBand>
+      </template>
+    </CalcGuia>
 
-    <!-- o NuFaqAccordion emite o único FAQPage da página -->
-    <CalcSplit v-revelar tone="white" wide>
-      <template #title>Perguntas sobre o IPCA</template>
-      <template #left>
-        <CalcPerguntarIa />
-      </template>
-      <NuFaqAccordion :items="faqItems" />
-    </CalcSplit>
+    <CalcDuvidas :total="faqItems.length">
+      <NuFaqAccordion :items="faqItems" :default-open="-1" />
+    </CalcDuvidas>
 
     <CalcFaixaCta
       titulo="Quer saber se a sua carteira ganha da inflação?"
@@ -189,28 +201,6 @@ usePageSeo({
       :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=ipca' }"
       :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
     />
-
-    <CalcBand v-revelar tone="white" title="Continue a leitura">
-      <div class="ipp__links">
-        <NuxtLink to="/calculadora/cdi" class="ipp__link">
-          <h3 class="ipp__link-titulo">Calculadora de CDI</h3>
-          <p class="ipp__link-p">Quanto rende o seu dinheiro no CDI com aporte todo mês, já com o IR.</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/selic" class="ipp__link">
-          <h3 class="ipp__link-titulo">Calculadora da Selic</h3>
-          <p class="ipp__link-p">Quanto rende o Tesouro Selic com aporte todo mês, com IR e custódia.</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/juros-compostos" class="ipp__link">
-          <h3 class="ipp__link-titulo">Calculadora de juros compostos</h3>
-          <p class="ipp__link-p">Quanto um aporte mensal vira com o tempo, com a taxa que você escolher.</p>
-        </NuxtLink>
-      </div>
-      <aside class="ipp__fontes">
-        <p class="ipp__fontes-titulo">De onde vem a conta</p>
-        <p class="ipp__fontes-p">IPCA: <a href="https://www.ibge.gov.br/estatisticas/economicas/precos-e-custos/9256-indice-nacional-de-precos-ao-consumidor-amplo.html" target="_blank" rel="noopener nofollow">IBGE</a>, pela série 433 do SGS do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a> (variação mensal). A conta segue a convenção da <a href="https://www3.bcb.gov.br/CALCIDADAO/publico/exibirFormCorrecaoValores.do?method=exibirFormCorrecaoValores" target="_blank" rel="noopener nofollow">Calculadora do Cidadão</a>: o mês inicial e o mês final entram.</p>
-        <p class="ipp__fontes-p">Os exemplos do texto vão até {{ ateTexto }}. A calculadora usa o último mês publicado. Simulação educativa, não recomendação.</p>
-      </aside>
-    </CalcBand>
   </div>
 </template>
 

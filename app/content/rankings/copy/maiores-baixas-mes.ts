@@ -1,7 +1,7 @@
 /**
- * Copy do /ranking/maiores-baixas-mes — portada VERBATIM da página dedicada
+ * Copy do /ranking/maiores-baixas-mes — adaptada da página dedicada
  * da Redentia antiga (Frontend/app/pages/ranking/maiores-baixas-mes.vue),
- * na MESMA ordem de tags. Única alteração permitida: " — " → vírgula.
+ * A abertura usa um exemplo curto da métrica na Aportou.
  * Links re-mapeados: /ranking (hub) → /rankings · demais mantidos.
  * NOTA de flattening (limites do modelo RankingCopy):
  * h3 usa a variante { h3 } e a lista "Como usar este ranking" a variante
@@ -18,18 +18,10 @@ const copy: RankingCopy = {
 
   educationalSections: [
     {
-      h2: 'Oportunidade ou armadilha?',
+      h2: 'Como a queda é calculada?',
       paragraphs: [
-        'Ativos em baixa podem representar entradas a preços descontados, mas também podem estar refletindo deterioração de fundamentos. Antes de qualquer decisão, analise o motivo da queda: é setorial, macroeconômico ou específico da empresa?',
-        { h3: 'Como usar este ranking' },
-        {
-          ul: [
-            'Identifique setores com quedas generalizadas (pressão macro)',
-            'Pesquise notícias recentes sobre cada ativo',
-            'Compare a queda com pares do mesmo setor',
-            'Verifique se a tese de longo prazo continua intacta',
-          ],
-        },
+        'Se um ativo passou de R$ 25 para R$ 20 em 30 dias, a queda foi de 20%. A conta usa o preço inicial como base.',
+        'Para voltar de R$ 20 a R$ 25, seria necessária uma alta de 25%. O valor de partida mudou.',
       ],
     },
     {

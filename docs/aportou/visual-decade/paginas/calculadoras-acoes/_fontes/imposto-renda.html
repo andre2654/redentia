@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--@cabeca-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_base/aportou.css">
+<link rel="stylesheet" href="../_base/familia.css">
+<link rel="stylesheet" href="../_base/acabamento.css">
+<link rel="stylesheet" href="../_base/aberturas.css">
+<style>
+/* ——— desta página: o lucro do mês é a bandeira em faixas; a ponta quente de cada faixa é o imposto ——— */
+.ad .ad-ir-lead { margin-top: 6px; max-width: 60ch; font-size: 14px; color: var(--cinza); }
+.ad-campo select { color: var(--azul); }
+.ad-ir-prem { margin-top: 18px; border-top: 1px solid var(--fio); border-bottom: 1px solid var(--fio); }
+.ad-ir-prem summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-size: 14px; color: var(--cinza); cursor: pointer; list-style: none; }
+.ad-ir-prem summary::-webkit-details-marker { display: none; }
+.ad-ir-prem summary b { font-weight: 500; color: var(--tinta); }
+.ad-ir-prem summary::after { content: 'Ajustar premissas'; font-size: 13px; font-weight: 500; color: var(--tinta); }
+.ad-ir-prem[open] summary::after { content: 'Fechar'; }
+.ad-ir-prem-corpo { padding: 2px 0 16px; }
+.ad .ad-ir-prem-corpo p { margin-top: 8px; max-width: 60ch; font-size: 13px; line-height: 1.5; color: var(--cinza); }
+.ad-ir-prem-corpo label { display: grid; gap: 2px; font-size: 13px; color: var(--cinza); }
+.ad-ir-prem-corpo input { width: 180px; height: 40px; padding: 0; border: 0; border-bottom: 1px solid rgba(14,13,11,.28); border-radius: 0; background: none; font: inherit; font-size: 20px; color: var(--tinta); }
+.ad-ir-prem-corpo input:focus { outline: 0; border-color: var(--azul); box-shadow: 0 1px 0 var(--azul); }
+.ad .ad-ir-h3 { margin-top: 28px; font-size: 17px; font-weight: 500; }
+.ad-ir-darf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 12px; border-top: 1px solid var(--fio); }
+.ad-ir-darf > div { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--fio); }
+.ad-ir-darf > div + div { padding-left: 14px; border-left: 1px solid var(--fio); }
+.ad-ir-darf dt { font-size: 12px; color: var(--cinza); }
+.ad-ir-darf dd { margin-top: 2px; font-size: 20px; letter-spacing: -0.01em; white-space: nowrap; }
+.ad .ad-ir-como { margin-top: 12px; max-width: 70ch; font-size: 14px; line-height: 1.55; color: #45433f; }
+.ad-ir-como strong { font-weight: 500; color: var(--tinta); }
+.ad-ir-ese { list-style: none; margin-top: 18px; border-top: 1px solid var(--fio); }
+.ad-ir-ese li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--fio); font-size: 14px; color: var(--cinza); }
+.ad-ir-ese li:first-child { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.ad-ir-ese b { font-weight: 500; color: var(--tinta); }
+.ad-ir-regras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 12px; }
+.ad .ad-ir-regras p:first-child { font-size: 15px; font-weight: 500; }
+.ad .ad-ir-regras p + p { margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--cinza); }
+.ad .ad-ir-atencao { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--fio); font-size: 13px; line-height: 1.5; color: var(--cinza); }
+.ad-cen .ad-cen-h2 { margin-top: 14px; }
+@media (max-width: 860px) {
+  .ad-ir-darf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-ir-darf > div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .ad-ir-darf dd { font-size: 17px; }
+  .ad-ir-regras { grid-template-columns: minmax(0, 1fr); }
+}
+@media (hover: hover) and (pointer: fine) { .ad .ad-ir-prem summary:hover { color: var(--tinta); } }
+/* ——— a abertura: a noite em faixas. A bandeira da marca em barras grossas é o lucro do mês; a ponta quente de cada
+   barra é a parte que vai para o DARF (15% no swing, 20% no day trade). Isento, a ponta some ——— */
+.ad .ad-ir-ab { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(96px, 14vh, 150px) clamp(24px, 5vw, 96px) clamp(20px, 3.4vh, 36px); }
+.ad-ir-bandeira { position: absolute; inset: 0; }
+.ad-ir-bandeira canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ad .ad-ir-texto { position: relative; z-index: 2; max-width: 620px; pointer-events: none; }
+.ad .ad-ir-ab .ad-ab-num { font-size: clamp(60px, min(7.2vw, 15vh), 150px); }
+.ad-ir-texto .ad-ab-pede { pointer-events: auto; }
+.ad .ad-ir-pede { margin-top: clamp(20px, 4.4vh, 48px); }
+.ad .ad-ir-pe { position: relative; z-index: 2; display: flex; flex-wrap: wrap-reverse; justify-content: space-between; align-items: flex-end; gap: 12px 32px; margin-top: 28px; pointer-events: none; }
+.ad .ad-ir-pe .ad-ab-ilus { max-width: 46ch; }
+.ad .ad-ir-leg { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px; color: rgba(255,255,255,.84); }
+.ad-ir-leg span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.ad-ir-leg em { font-style: normal; }
+.ad-ir-leg b { font-weight: 500; color: #fff; }
+.ad-ir-leg i { width: 10px; height: 10px; border-radius: 2px; background: rgba(255,255,255,.9); }
+.ad-ir-leg i[data-tom="quente"] { background: linear-gradient(#ffd2a8, #f3a16a); }
+.ad-ir-leg span[hidden] { display: none; }
+@media (max-width: 860px) {
+  .ad .ad-ir-ab { min-height: 680px; padding: 88px 18px 18px; }
+  .ad .ad-ir-pede { flex-direction: column; align-items: flex-start; margin-top: 22px; }
+  .ad .ad-ir-pe { flex-direction: column-reverse; align-items: flex-start; }
+}
+@media (max-width: 860px) and (max-height: 520px) { .ad .ad-ir-ab { min-height: 0; padding-top: 76px; } .ad .ad-ir-pede { flex-direction: row; align-items: center; } }
+</style>
+</head>
+<body class="ad">
+
+<header class="ad-menu">
+  <a class="ad-marca" href="/" aria-label="Aportou, início"><!--@menu--></a>
+  <nav><a href="#ir">Calculadora</a><a href="#cap-entender">Como funciona</a><a href="#perguntas">Perguntas</a></nav>
+  <div class="ad-menu-acoes"><a class="ad-bt ad-bt--nada" href="/login">Entrar</a><a class="ad-bt ad-bt--tinta" href="/assinar?quiz=1&amp;de=topo">Criar conta</a></div>
+</header>
+
+<main>
+<!-- ============ o topo: a noite em faixas, o lucro como bandeira e o imposto na ponta quente ============ -->
+<section class="ad-pt" id="topo">
+  <div class="ad-ab-palco ad-ab-palco--noite ad-ir-ab">
+    <div class="ad-ir-bandeira" id="pt-graf" role="img" aria-label="O lucro do mês e a parte que vai para o imposto">
+      <canvas id="ir-tela" aria-hidden="true"></canvas>
+      <span class="ad-ab-dica" id="ir-dica" aria-hidden="true"></span>
+    </div>
+    <span class="ad-grao"></span>
+    <div class="ad-ir-texto">
+      <h1 class="ad-ab-h1 ad-serifa">Quanto de IR você paga em swing trade e day trade?</h1>
+      <p class="ad-ab-num ad-serifa" aria-live="polite"><small>R$</small><span id="pt-valor">750,00</span></p>
+      <p class="ad-ab-linha"><span>Imposto de renda devido</span><span id="pt-selo">DARF 6015 até 30/12/2026</span></p>
+      <div class="ad-ab-pede ad-ir-pede">
+        <p class="ad-ab-pergunta ad-serifa">No mês, eu fiz</p>
+        <div class="ad-ab-troca" id="pt-tipo" role="group" aria-label="Tipo de operação"><button type="button" data-v="swing" aria-pressed="true">Swing trade</button><button type="button" data-v="day" aria-pressed="false">Day trade</button></div>
+      </div>
+    </div>
+    <div class="ad-ir-pe">
+      <p class="ad-ir-leg" aria-hidden="true"><span><i data-tom="quente"></i>Imposto <b id="ir-leg-imp">R$ 750</b></span><span><i></i><em id="ir-leg-nome">Fica com você</em> <b id="ir-leg-fica">R$ 4.250</b></span></p>
+      <p class="ad-mono ad-ab-ilus">Ilustração: cada faixa é um pedaço do lucro do mês; a ponta quente é a parte do imposto</p>
+    </div>
+  </div>
+
+  <div class="ad-pt-base">
+    <canvas class="ad-faixas" aria-hidden="true"></canvas>
+    <section id="ir" class="ad-pt-cartao">
+      <h2 class="ad-serifa ad-conta-t">IR sobre ações</h2>
+      <p class="ad-ir-lead">Swing trade ou day trade: o imposto do mês, o DARF e o vencimento, em segundos.</p>
+      <div class="ad-abas" id="abas" role="group" aria-label="Tipo de operação"><button type="button" data-v="swing" aria-pressed="true">Swing trade</button><button type="button" data-v="day" aria-pressed="false">Day trade</button></div>
+      <p class="ad-frase">Em <label class="ad-campo"><span class="ad-so-leitor">Mês das operações</span><select id="c-mes"></select></label>, vendi <label class="ad-campo"><span class="ad-so-leitor">Total de vendas no mês</span><i>R$</i><input id="c-vendas" type="text" inputmode="decimal" autocomplete="off" value="50.000"></label> em ações, com <label class="ad-campo"><span class="ad-so-leitor">Lucro ou prejuízo no mês</span><i>R$</i><input id="c-res" type="text" inputmode="decimal" autocomplete="off" value="5.000"></label> <label class="ad-campo"><span class="ad-so-leitor">Lucro ou prejuízo</span><select id="c-sinal"><option value="1">de lucro</option><option value="-1">de prejuízo</option></select></label>.</p>
+      <div class="ad-atalhos" role="group" aria-label="Vendas no mês, atalhos"><button type="button" data-vendas="15000">R$ 15 mil</button><button type="button" data-vendas="20000">R$ 20 mil</button><button type="button" data-vendas="25000">R$ 25 mil</button><button type="button" data-vendas="50000">R$ 50 mil</button></div>
+      <details class="ad-ir-prem" id="prem"><summary><span>Premissas: prejuízo acumulado de meses anteriores: <b id="prem-v">R$ 0</b></span></summary>
+        <div class="ad-ir-prem-corpo"><label>Prejuízos Acumulados (R$)<input id="c-prej" type="text" inputmode="decimal" autocomplete="off" value="0"></label><p>Prejuízo de swing trade de meses anteriores abate o lucro deste mês antes do imposto. Ele não vence.</p></div>
+      </details>
+      <div class="ad-res">
+        <p class="ad-res-leg">Imposto de renda devido</p>
+        <p class="ad-res-num" id="r-num" aria-live="polite">R$ 750,00</p>
+        <div class="ad-res-lado"><span class="ad-selo" id="r-selo">DARF 6015 até 30/12/2026</span><p class="ad-explica" id="r-exp">15% sobre o lucro de R$ 5.000,00. As vendas passaram de R$ 20 mil no mês, então não há isenção.</p></div>
+      </div>
+      <h3 class="ad-ir-h3" id="darf-t">Informações do DARF</h3>
+      <dl class="ad-ir-darf"><div><dt>Código DARF</dt><dd id="d-cod">6015</dd></div><div><dt>Vencimento</dt><dd id="d-venc">30/12/2026</dd></div><div><dt>Valor a Pagar</dt><dd id="d-valor">R$ 750,00</dd></div><div><dt>Período de Apuração</dt><dd id="d-per">Novembro/2026</dd></div></dl>
+      <p class="ad-ir-como" id="d-como"><strong>Como pagar:</strong> Acesse o site da Receita Federal ou seu banco, gere o DARF com o código 6015, preencha o valor de R$ 750,00 e efetue o pagamento até 30/12/2026.</p>
+      <ul class="ad-ir-ese" id="ese"><li>E se…</li></ul>
+      <h3 class="ad-ir-h3">Como funciona o IR sobre ações</h3>
+      <div class="ad-ir-regras">
+        <div><p>Swing Trade (acima de 20k/mês)</p><p>Alíquota de 15% sobre o lucro. Isenção para vendas até R$ 20.000/mês. Prejuízos podem ser compensados nos meses seguintes.</p></div>
+        <div><p>Day Trade</p><p>Alíquota de 20% sobre o lucro, sem isenção. Todo lucro é tributado, independente do valor de vendas.</p></div>
+        <div><p>Vencimento</p><p>DARF deve ser pago até o último dia útil do mês seguinte ao das operações.</p></div>
+      </div>
+      <p class="ad-ir-atencao">Atenção: O não pagamento do IR resulta em multa de 0,33% por dia (até 20%) + juros Selic. Declare todas as operações no IRPF anual, mesmo as isentas.</p>
+    </section>
+  </div>
+</section>
+
+<!-- ============ o convite: uma ideia e um botão, sobre a noite ============ -->
+<section class="ad-cen" aria-labelledby="cen-titulo">
+  <div class="ad-cen-quadro ad-painel--noite">
+    <canvas class="ad-cen-leque" id="cen-leque" aria-hidden="true"></canvas>
+    <span class="ad-grao"></span>
+    <div class="ad-cen-texto">
+      <h2 class="ad-serifa ad-cen-h2" id="cen-titulo">Veja como essa conta se adapta à sua vida.</h2>
+      <p class="ad-cen-dek">Na Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade.</p>
+      <a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=imposto-renda">Criar conta</a><a class="ad-cen-mais" href="/calculadoras">Ver mais calculadoras</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ a biblioteca ============ -->
+<section class="ad-bib ad-borda" aria-label="Nesta página">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Nesta página</p>
+    <ul class="ad-fios ad-indice">
+      <li><a href="#cap-usar"><b>Usar</b><span>Os cenários mais comuns, prontos para abrir</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+      <li><a href="#cap-entender"><b>Entender</b><span>As regras, o DARF, a declaração, FIIs e criptomoedas</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+      <li><a href="#perguntas"><b>Tirar dúvidas</b><span>As 15 perguntas e os erros que caem na malha</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+      <li><a href="#cap-alem"><b>Ir além</b><span>Rankings e outras contas</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="ad-cap ad-borda" id="cap-usar">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Usar</p>
+    <div class="ad-col">
+      <!--@lista Cenários populares de IR sobre ações-->
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-cap--painel ad-borda" id="cap-entender">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Entender</p>
+    <div class="ad-col">
+      <!--@san Simulador de IR sobre ações grátis e online [aberto]-->
+      <!--@san Como Funciona o IR sobre Ações no Brasil-->
+      <!--@san Tributação de Dividendos: o que Mudou com a Lei 15.270/2025-->
+      <!--@san Passo a Passo para Pagar o DARF-->
+      <!--@san Como Declarar Suas Ações no IRPF 2026-->
+      <!--@san IR sobre FIIs (Fundos Imobiliários)-->
+      <!--@san IR sobre Criptomoedas-->
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-borda" id="perguntas">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Tirar dúvidas</p>
+    <div class="ad-col">
+      <!--@faq Perguntas Frequentes sobre IR de Ações-->
+      <div class="ad-respiro"></div>
+      <!--@san Evite Estes Erros-->
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-cap--painel ad-borda" id="cap-alem">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Ir além</p>
+    <div class="ad-col">
+      <!--@fios Rankings Relacionados-->
+      <!--@fios Outras Ferramentas [mais]-->
+      <!--@veja-->
+      <p class="ad-fonte"><!--@p Conteúdo revisado--></p>
+      <p class="ad-fonte"><!--@p Atualizado em--></p>
+      <nav class="ad-trilha ad-mono" aria-label="Trilha"><ol><li><a href="/">Home</a></li><li><a href="/calculadoras">Calculadoras</a></li><li>Imposto de Renda</li></ol></nav>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ o fecho: o céu ao entardecer, um pedido só ============ -->
+<section class="ad-fecho">
+  <div class="ad-quadro">
+    <canvas class="ad-ceu" data-hora="1"></canvas><span class="ad-grao"></span>
+    <div class="ad-fecho-txt"><h2 class="ad-serifa">Controle seus investimentos na Aportou</h2><p>Acompanhe sua carteira, receba alertas e tenha relatórios prontos para o IR.</p><a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=imposto-renda-fecho">Conectar minha carteira</a><a class="ad-fecho-link" href="/calculadoras">Ver mais calculadoras</a></div>
+    <!--@logo-->
+  </div>
+</section>
+
+<script src="../_base/aportou.js"></script>
+<script>
+(() => {
+  const { $, $$, brl, curto, ler, campo, grupo, numero, comecar, reduz } = AD;
+  // ——— a conta: app/utils/ir-acoes.ts do site, só sem os tipos ———
+  const ISENCAO = 20000, CODIGO = '6015';
+  function calcularIrAcoes(e) {
+    const accLoss = e.tipo === 'swing' ? e.prejuizoAcumulado : 0; let taxDue = 0, taxRate = 0, message = '', exempt = false, compensatedLoss = 0, newAccumulatedLoss = accLoss;
+    if (e.tipo === 'swing') { taxRate = 15;
+      if (e.vendas <= ISENCAO) { exempt = true; message = 'Isento de IR: vendas de até R$ 20.000 no mês'; }
+      else if (e.lucro <= 0) { newAccumulatedLoss += Math.abs(e.lucro); message = 'Prejuízo no mês - não há IR a pagar. Prejuízo pode ser compensado nos próximos meses.'; }
+      else { let tp = e.lucro; if (accLoss > 0) { const c = Math.min(accLoss, e.lucro); compensatedLoss = c; tp -= c; newAccumulatedLoss = accLoss - c; } taxDue = tp * .15; message = taxDue > 0 ? 'IR devido sobre o lucro do mês' : 'Lucro totalmente compensado por prejuízos acumulados'; }
+    } else { taxRate = 20; if (e.lucro <= 0) message = 'Prejuízo no mês - não há IR a pagar'; else { taxDue = e.lucro * .2; message = 'IR devido sobre o lucro de day trade'; } }
+    return { taxDue, taxRate, message, darfCode: CODIGO, exempt, compensatedLoss, newAccumulatedLoss };
+  }
+  const DIA = 86400000;
+  function pascoa(ano) { const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1; return Date.UTC(ano, mes - 1, dia); }
+  const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+  function semExpediente(ano) { const fixos = ['01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '12-25', '12-31']; if (ano >= 2024) fixos.push('11-20'); const p = pascoa(ano); return new Set([...fixos.map((md) => `${ano}-${md}`), iso(p - 48 * DIA), iso(p - 47 * DIA), iso(p - 2 * DIA), iso(p + 60 * DIA)]); }
+  const util = (ms) => { const s = new Date(ms).getUTCDay(); return s !== 0 && s !== 6 && !semExpediente(new Date(ms).getUTCFullYear()).has(iso(ms)); };
+  function vencimentoDarf(periodo) { const m = /^(\d{4})-(\d{2})$/.exec(periodo); if (!m) return null; let ms = Date.UTC(+m[1], +m[2] + 1, 0); while (!util(ms)) ms -= DIA; return iso(ms); }
+  const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  const dataBR = (s) => (s ? s.split('-').reverse().join('/') : '—'), mesBR = (p) => { const [y, m] = p.split('-'); return `${MESES[+m - 1]}/${y}`; };
+
+  // ——— o estado: o mês anterior ao de hoje, como no site ———
+  const hoje = new Date(), ant = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1);
+  const e = { tipo: 'swing', vendas: 50000, lucro: 5000, prej: 0, mes: `${ant.getFullYear()}-${String(ant.getMonth() + 1).padStart(2, '0')}` };
+  const sel = $('#c-mes');
+  for (let k = 0; k <= 24; k++) { const d = new Date(hoje.getFullYear(), hoje.getMonth() - k, 1), v = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; sel.add(new Option(`${MESES[d.getMonth()].toLowerCase()} de ${d.getFullYear()}`, v)); }
+  sel.value = e.mes; const largura = () => AD.larguraSelect(sel); largura();
+  sel.addEventListener('change', () => { e.mes = sel.value; largura(); conta(false); });
+  const sinal = $('#c-sinal'); AD.larguraSelect(sinal); sinal.addEventListener('change', () => { AD.larguraSelect(sinal); e.lucro = Math.abs(e.lucro) * +sinal.value; conta(true); });
+  const cV = campo($('#c-vendas'), { casas: 2, aoMudar: () => { e.vendas = cV.v; marcarAtalho(); conta(false); } });
+  const cR = campo($('#c-res'), { casas: 2, aoMudar: () => { e.lucro = Math.abs(cR.v) * +sinal.value; conta(false); } });
+  const cP = campo($('#c-prej'), { casas: 2, aoMudar: () => { e.prej = Math.max(0, cP.v); conta(false); } });
+  const marcarAtalho = () => $$('[data-vendas]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.vendas === e.vendas)));
+  $$('[data-vendas]').forEach((b) => b.addEventListener('click', () => { e.vendas = +b.dataset.vendas; cV.v = e.vendas; marcarAtalho(); conta(true); }));
+  const grande = numero($('#pt-valor'), (v) => brl(v).replace(/^R\$\s*/, ''));
+  const marcarPilula = grupo($('#pt-tipo'), (t) => tipo(t)), marcarAba = grupo($('#abas'), (t) => tipo(t));
+  function tipo(t) { e.tipo = t; marcarPilula(t); marcarAba(t); $('#prem').hidden = t !== 'swing'; conta(true); }
+
+  function conta(entrada) {
+    const r = calcularIrAcoes({ tipo: e.tipo, vendas: e.vendas, lucro: e.lucro, prejuizoAcumulado: e.prej }), venc = dataBR(vencimentoDarf(e.mes)), swing = e.tipo === 'swing';
+    let selo, tom = '', explica;
+    if (r.exempt) { selo = 'Isento de IR'; tom = 'ok'; explica = 'Vendas totais de até R$ 20.000 no mês. Você está isento de pagar imposto sobre este lucro, mas ainda precisa declarar no IRPF anual.'; }
+    else if (e.lucro <= 0) { selo = 'Nada a pagar este mês'; tom = 'ok'; explica = swing ? `${r.message} O prejuízo a compensar passa a ${brl(r.newAccumulatedLoss)}.` : `${r.message}.`; }
+    else if (r.taxDue === 0) { selo = 'Lucro compensado'; tom = 'ok'; explica = `${r.message}. Sobram ${brl(r.newAccumulatedLoss)} de prejuízo para os próximos meses.`; }
+    else { const comp = r.compensatedLoss > 0 ? `, depois de compensar ${brl(r.compensatedLoss)} de prejuízo` : ''; selo = `DARF ${r.darfCode} até ${venc}`; explica = swing ? `${r.taxRate}% sobre o lucro de ${brl(e.lucro)}${comp}. As vendas passaram de R$ 20 mil no mês, então não há isenção.` : `${r.taxRate}% sobre o lucro de ${brl(e.lucro)}. Em day trade não há isenção: todo lucro é tributado.`; }
+    grande(r.taxDue); $('#pt-selo').textContent = selo; $('#r-num').textContent = brl(r.taxDue); $('#r-selo').textContent = selo; $('#r-selo').dataset.tom = tom; $('#r-exp').textContent = explica;
+    const tem = r.taxDue > 0; $('#darf-t').textContent = tem ? 'Informações do DARF' : 'Sem DARF este mês';
+    $('#d-cod').textContent = tem ? r.darfCode : '—'; $('#d-venc').textContent = tem ? venc : '—'; $('#d-valor').textContent = brl(r.taxDue); $('#d-per').textContent = mesBR(e.mes);
+    $('#d-como').innerHTML = tem ? `<strong>Como pagar:</strong> Acesse o site da Receita Federal ou seu banco, gere o DARF com o código ${r.darfCode}, preencha o valor de ${brl(r.taxDue)} e efetue o pagamento até ${venc}.` : 'Declare todas as operações no IRPF anual, mesmo as isentas.';
+    $('#prem-v').textContent = brl(e.prej).replace(/,00$/, '');
+    // "e se": a outra modalidade e, no swing tributado, o limite da isenção
+    const itens = [];
+    if (e.lucro > 0) { const outro = calcularIrAcoes({ tipo: swing ? 'day' : 'swing', vendas: e.vendas, lucro: e.lucro, prejuizoAcumulado: swing ? 0 : e.prej }); if (swing && !r.exempt) itens.push(['Vendendo até R$ 20 mil no mês', 'isento']); itens.push([swing ? 'Se fosse day trade' : 'Se fosse swing trade', outro.exempt ? 'isento' : brl(outro.taxDue)]); }
+    $('#ese').hidden = !itens.length; $('#ese').innerHTML = '<li>E se…</li>' + itens.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('');
+    abertura(r, entrada);
+    $('#pt-graf').setAttribute('aria-label', `Vendas de ${brl(e.vendas)} com ${e.lucro >= 0 ? 'lucro' : 'prejuízo'} de ${brl(Math.abs(e.lucro))}: imposto de ${brl(r.taxDue)}.`);
+  }
+
+  // ——— a abertura: a bandeira em barras grossas é o lucro do mês, e a ponta quente de cada barra é o imposto.
+  // O contorno é o da bandeira do logo (o mesmo das faixas atrás do cartão); anda pelo relógio, só na tela ———
+  const BAND = (() => { const c = document.createElement('canvas').getContext('2d'), forma = new Path2D('M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z'), N = 200, topo = new Float32Array(N + 1), base = new Float32Array(N + 1);
+    for (let i = 0; i <= N; i++) { const x = 408.2 + i / N * 65.4; let a = -1, b = -1; for (let y = -8; y <= 44; y += .2) if (c.isPointInPath(forma, x, y)) { if (a < 0) a = y; b = y; } topo[i] = a < 0 ? 2 : (a + 8) / 52; base[i] = a < 0 ? 2 : (b + 8) / 52; }
+    return { N, topo, base }; })();
+  const tela = $('#ir-tela'), g = tela.getContext('2d'), bd = { taxa: .15, de: .15, t0: 0, isento: false, prejuizo: false, vivo: true, mouse: null }, G = {};
+  const medirBd = () => { const r = Math.min(2, devicePixelRatio || 1); G.W = tela.offsetWidth; G.H = tela.offsetHeight; tela.width = G.W * r; tela.height = G.H * r; g.setTransform(r, 0, 0, r, 0, 0); };
+  function caixa() { const { W, H } = G, fino = W < 860;
+    if (fino && innerHeight < 520) { const fw = W * .3, fh = fw * .8; return { fx: W * .66, fy: H * .42 - fh / 2, fw, fh, passo: 12, barra: 7 }; }
+    if (fino) { const fh = Math.min(W * .9 * .8, H * .26), fw = fh / .8; return { fx: (W - fw) / 2, fy: H * .6, fw, fh, passo: 12, barra: 7 }; }
+    const fw = Math.min(W * .42, H * .62 / .8), fh = fw * .8; return { fx: W * .95 - fw, fy: H * .47 - fh / 2, fw, fh, passo: 18, barra: 10 }; }
+  function bandeira() {
+    const agora = performance.now(); if (!G.W) return; const { W, H } = G, s = reduz ? 0 : agora / 1000, { fx, fy, fw, fh, passo, barra } = caixa();
+    const p = reduz ? 1 : AD.suave(AD.trava((agora - bd.t0) / 900)), taxa = bd.de + (bd.taxa - bd.de) * p, luz = ((s * .09) % 1.5) - .25;
+    g.clearRect(0, 0, W, H); bd.barras = [];
+    for (let x = fx; x <= fx + fw - barra; x += passo) {
+      const u = (x - fx) / fw, i = Math.round(u * BAND.N), t = BAND.topo[i]; if (t > 1) continue;
+      const onda = (Math.sin(u * 5.2 - s * 1.1) * .05 + Math.sin(u * 11 - s * 2) * .016) * fh * (.1 + u * 1.2);
+      const y1 = fy + t * fh + onda, y2 = fy + BAND.base[i] * fh + onda * 1.2, L = y2 - y1, cap = L * taxa, brilho = Math.exp(-Math.pow(u - luz, 2) / .008);
+      const foco = bd.mouse != null && Math.abs(bd.mouse - (x + barra / 2)) < passo / 2, apaga = bd.mouse != null && !foco ? .45 : 1;
+      bd.barras.push({ x: x + barra / 2, y: y1 });
+      const corpo = g.createLinearGradient(0, y1 + cap, 0, y2), a = bd.prejuizo ? .26 : .9;
+      corpo.addColorStop(0, `rgba(${255 - 40 * brilho | 0},${255 - 20 * brilho | 0},255,${(a + .1 * brilho) * apaga})`); corpo.addColorStop(1, `rgba(255,255,255,${.16 * apaga})`);
+      g.fillStyle = corpo; g.fillRect(x, y1 + cap, barra, Math.max(0, L - cap));
+      if (cap > .5) { const q = g.createLinearGradient(0, y1, 0, y1 + cap); q.addColorStop(0, `rgba(255,210,168,${apaga})`); q.addColorStop(1, `rgba(243,161,106,${apaga})`); g.fillStyle = q; g.fillRect(x, y1, barra, cap); }
+      // o reflexo na água escura, curto
+      const r = g.createLinearGradient(0, y2, 0, y2 + L * .35); r.addColorStop(0, `rgba(160,195,255,${.16 * apaga})`); r.addColorStop(1, 'rgba(160,195,255,0)'); g.fillStyle = r; g.fillRect(x, y2 + 4, barra, L * .35);
+    }
+  }
+  const lacoBd = () => { if (bd.vivo) bandeira(); setTimeout(lacoBd, reduz ? 500 : 16); };
+  new IntersectionObserver((es) => { bd.vivo = es[0].isIntersecting; }).observe(tela);
+  addEventListener('resize', () => { medirBd(); bandeira(); });
+  // o mouse numa faixa: ela acende, as outras recuam, e a dica diz a parte do imposto
+  const dica = $('#ir-dica');
+  $('#pt-graf').addEventListener('pointermove', (ev) => { const b = tela.getBoundingClientRect(), x = ev.clientX - b.left, { fx, fw } = caixa();
+    if (x < fx - 10 || x > fx + fw + 10 || !bd.barras) { bd.mouse = null; dica.removeAttribute('data-on'); return; }
+    bd.mouse = x; const perto = bd.barras.reduce((m, k) => (Math.abs(k.x - x) < Math.abs(m.x - x) ? k : m), bd.barras[0]);
+    dica.textContent = bd.texto; dica.style.left = `${Math.min(Math.max(perto.x, 120), b.width - 120)}px`; dica.style.top = `${perto.y - 10}px`; dica.setAttribute('data-on', ''); });
+  $('#pt-graf').addEventListener('pointerleave', () => { bd.mouse = null; dica.removeAttribute('data-on'); });
+  function abertura(r, entrada) {
+    const lucro = Math.max(0, e.lucro), taxa = lucro > 0 ? r.taxDue / lucro : 0;
+    bd.de = entrada && !reduz ? 0 : bd.taxa; bd.taxa = taxa; bd.t0 = performance.now(); bd.prejuizo = e.lucro <= 0; bd.isento = r.exempt;
+    bd.texto = r.exempt ? 'Isento: vendas de até R$ 20 mil no mês' : e.lucro <= 0 ? 'Prejuízo no mês: nada vai para o DARF' : `De cada R$ 100 de lucro, R$ ${(taxa * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} vão para o DARF`;
+    $('#ir-leg-imp').textContent = brl(r.taxDue).replace(/,00$/, ''); $('#ir-leg-imp').parentElement.hidden = !(r.taxDue > 0);
+    $('#ir-leg-nome').textContent = e.lucro <= 0 ? 'Prejuízo no mês' : 'Fica com você'; $('#ir-leg-fica').textContent = brl(e.lucro <= 0 ? Math.abs(e.lucro) : lucro - r.taxDue).replace(/,00$/, '');
+  }
+  medirBd(); lacoBd();
+
+  // ——— os cenários abrem a conta já preenchida, sem sair da página ———
+  function doEndereco(u) {
+    const q = new URL(u, location.href).searchParams, num = (k) => (q.get(k) != null && q.get(k) !== '' && Number.isFinite(+q.get(k)) ? +q.get(k) : null);
+    const t = q.get('type') || (q.get('day') === '1' ? 'day' : q.get('day') === '0' ? 'swing' : null), v = num('sales'), p = num('profit'), l = num('loss'), m = q.get('month');
+    if (!t && v == null && p == null) return false;
+    if (v != null) { e.vendas = v; cV.v = v; } if (p != null) { e.lucro = p; cR.v = Math.abs(p); sinal.value = p < 0 ? '-1' : '1'; } if (l != null) { e.prej = l; cP.v = l; }
+    if (m && /^\d{4}-\d{2}$/.test(m) && [...sel.options].some((o) => o.value === m)) { e.mes = m; sel.value = m; largura(); }
+    marcarAtalho(); tipo(t === 'day' ? 'day' : 'swing'); return true;
+  }
+  $$('a[href^="/calculadora/imposto-renda?"]').forEach((a) => a.addEventListener('click', (ev) => { if (doEndereco(a.getAttribute('href'))) { ev.preventDefault(); $('#ir').scrollIntoView({ behavior: reduz ? 'auto' : 'smooth', block: 'start' }); } }));
+
+  comecar(); marcarAtalho();
+  if (!doEndereco(location.href)) tipo('swing');
+})();
+</script>
+<script src="../_base/inteiro.js"></script>
+</body>
+</html>

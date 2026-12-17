@@ -22,7 +22,9 @@ const caixa = ref<HTMLElement | null>(null)
 const aberto = computed(() => props.aberto)
 useModalA11y(caixa, aberto)
 const grupo = ref<string | null>(null)
-watch(aberto, (a) => { if (!a) grupo.value = null })
+watch(aberto, (a) => {
+  grupo.value = a ? props.nav.find(item => item.children?.some(c => ativo(c.to)))?.label ?? null : null
+})
 
 function tecla(e: KeyboardEvent) { if (e.key === 'Escape') emit('fechar') }
 watch(aberto, (a) => {
@@ -36,7 +38,7 @@ onBeforeUnmount(() => { if (import.meta.client) document.removeEventListener('ke
 <template>
   <Teleport to="body">
     <Transition name="ntn">
-      <div v-if="aberto" ref="caixa" class="ntn ntn--ap" role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1">
+      <div v-if="aberto" ref="caixa" class="ntn ntn--ap" :class="{ 'ntn--pessoal': logado }" role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1">
         <div class="ntn__topo">
           <NuTopoMarca class="ntn__marca" @click="emit('fechar')" />
           <button type="button" class="ntn__fechar" aria-label="Fechar menu" @click="emit('fechar')">
@@ -70,7 +72,7 @@ onBeforeUnmount(() => { if (import.meta.client) document.removeEventListener('ke
                   <div class="ntn__sub-dentro">
                     <NuxtLink
                       v-for="c in item.children" :key="c.to" :to="c.to" class="ntn__subitem"
-                      :class="{ 'ntn__subitem--ativo': ativo(c.to) }" @click="emit('fechar')"
+                      :aria-current="ativo(c.to) ? 'page' : undefined" :class="{ 'ntn__subitem--ativo': ativo(c.to) }" @click="emit('fechar')"
                     >
                       {{ c.label }}<span v-if="c.tag" class="ntn__tag">{{ c.tag }}</span>
                     </NuxtLink>
@@ -85,7 +87,6 @@ onBeforeUnmount(() => { if (import.meta.client) document.removeEventListener('ke
 
         <div class="ntn__pe">
           <template v-if="logado">
-            <NuBotaoSeta to="/carteira" variante="carvao" tamanho="m" largo @click="emit('fechar')">Minha carteira</NuBotaoSeta>
             <div class="ntn__linha">
               <NuxtLink to="/conta" class="ntn__cta" @click="emit('fechar')">Configurações</NuxtLink>
               <button type="button" class="ntn__cta ntn__cta--sair" @click="emit('sair')">Sair</button>
@@ -215,11 +216,6 @@ onBeforeUnmount(() => { if (import.meta.client) document.removeEventListener('ke
 .ntn--ap .ntn__subitem:active { opacity: .7; }
 .ntn--ap .ntn__subitem--ativo { color: var(--nu-blue-text); font-weight: var(--nu-w-medio); }
 /* o grupo que abre: os itens chegam em cascata de 60ms */
-.ntn--ap .ntn__grupo--aberto .ntn__subitem { animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; }
-.ntn--ap .ntn__grupo--aberto .ntn__subitem:nth-child(2) { animation-delay: var(--nu-passo-cascata); }
-.ntn--ap .ntn__grupo--aberto .ntn__subitem:nth-child(3) { animation-delay: calc(var(--nu-passo-cascata) * 2); }
-.ntn--ap .ntn__grupo--aberto .ntn__subitem:nth-child(4) { animation-delay: calc(var(--nu-passo-cascata) * 3); }
-.ntn--ap .ntn__grupo--aberto .ntn__subitem:nth-child(n+5) { animation-delay: calc(var(--nu-passo-cascata) * 4); }
 .ntn--ap .ntn__tag { border-radius: var(--nu-r-tag-p); background: var(--nu-blue-bg); letter-spacing: 0.06em; }
 .ntn--ap .ntn__pe { border-top: 1px solid var(--nu-line-2); background: var(--nu-page); }
 .ntn--ap .ntn__cta {
@@ -231,21 +227,14 @@ onBeforeUnmount(() => { if (import.meta.client) document.removeEventListener('ke
 .ntn--ap .ntn__cta:active { transform: scale(.98); }
 .ntn--ap .ntn__cta--sair { box-shadow: inset 0 0 0 1px var(--nu-line); }
 .ntn--ap .ntn__cta--sair:hover { background: var(--nu-red-bg); color: var(--nu-red-text); }
-/* a entrada: o fundo surge, a lista sobe em cascata de 60ms e o pé sobe por último; sair é mais rápido */
-.ntn--ap.ntn-enter-active { transition: opacity var(--nu-dur-media) var(--nu-ease-cor); }
-.ntn--ap.ntn-enter-from { transform: none; }
-.ntn--ap.ntn-leave-active { transition: opacity var(--nu-dur-rapida) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-cor); }
-.ntn--ap.ntn-leave-to { transform: translateY(6px); }
-.ntn--ap .ntn__busca, .ntn--ap .ntn__lista > *, .ntn--ap .ntn__mercado { animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) both; }
-.ntn--ap .ntn__lista > :nth-child(1) { animation-delay: var(--nu-passo-cascata); }
-.ntn--ap .ntn__lista > :nth-child(2) { animation-delay: calc(var(--nu-passo-cascata) * 2); }
-.ntn--ap .ntn__lista > :nth-child(3) { animation-delay: calc(var(--nu-passo-cascata) * 3); }
-.ntn--ap .ntn__lista > :nth-child(4) { animation-delay: calc(var(--nu-passo-cascata) * 4); }
-.ntn--ap .ntn__lista > :nth-child(5) { animation-delay: calc(var(--nu-passo-cascata) * 5); }
-.ntn--ap .ntn__lista > :nth-child(n+6) { animation-delay: calc(var(--nu-passo-cascata) * 6); }
-.ntn--ap .ntn__mercado { animation-delay: calc(var(--nu-passo-cascata) * 7); }
-.ntn--ap .ntn__pe { animation: nu-subir var(--nu-dur-lenta) var(--nu-ease-saida) calc(var(--nu-passo-cascata) * 2) both; }
+.ntn--ap.ntn-enter-active, .ntn--ap.ntn-leave-active { transition: opacity .16s ease; }
+.ntn--ap.ntn-enter-from, .ntn--ap.ntn-leave-to { transform: none; }
+.ntn--ap .ntn__sub { transition-duration: .2s; }
+.ntn--ap .ntn__grupo--aberto .ntn__subitem { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .ntn--ap .ntn__busca, .ntn--ap .ntn__lista > *, .ntn--ap .ntn__mercado, .ntn--ap .ntn__pe, .ntn--ap .ntn__grupo--aberto .ntn__subitem { animation: none; }
+  .ntn--ap, .ntn--ap .ntn__sub { transition: none; }
+}
+@media (min-width: 760px) {
+  .ntn--pessoal :is(.ntn__topo,.ntn__rolo,.ntn__pe) { padding-inline: max(32px, calc(50% - 340px)); }
 }
 </style>

@@ -4,10 +4,10 @@ const copy: RankingCopy = {
   answerFirst: '',
   educationalSections: [
     {
-      h2: 'O que é CAGR de receita?',
+      h2: 'Como ler o crescimento anual?',
       paragraphs: [
-        'CAGR (Compound Annual Growth Rate) é a taxa anual composta de crescimento, métrica que mostra o ritmo médio de expansão de uma variável (receita, lucro, patrimônio) num período de vários anos. A fórmula é simples: pegue o valor final, divida pelo valor inicial, eleve à potência de 1 dividido pelo número de anos e subtraia 1.',
-        'No ranking, calculamos o CAGR da receita líquida dos últimos 5 anos a partir dos balanços anuais oficiais. Empresa que faturou R$ 10 bilhões em 2020 e R$ 20 bilhões em 2025 tem CAGR de aproximadamente 14,9 por cento ao ano. Isso suaviza ruídos de um ano específico e mostra tendência estrutural de expansão.',
+        'Uma empresa que dobrou a receita em cinco anos cresceu, em média, 14,9% ao ano. Essa taxa composta é o CAGR.',
+        'As vendas podem ter oscilado no caminho. O percentual mede a receita da empresa, e a ação pode ter seguido outra direção.',
       ],
     },
     {

@@ -23,7 +23,7 @@ import type { CarteiraPosicaoMundo } from '~/types/carteira'
 import { palavrasComDestaque } from '~/utils/fraseDestaque'
 import type { FatiaMundo } from '~/utils/exposicaoNoMundo'
 
-const props = defineProps<{ posicoes: CarteiraPosicaoMundo[] }>()
+const props = defineProps<{ posicoes: CarteiraPosicaoMundo[]; compacto?: boolean }>()
 
 const { vm } = useExposicaoNoMundo(() => props.posicoes)
 const { mask } = useHiddenValues()
@@ -74,8 +74,10 @@ const lugares = computed<LinhaMundo[]>(() => {
 const linhas = computed<LinhaMundo[]>(() => [...lugares.value, ...fora.value])
 
 const ativo = ref<string | null>(null)
+const destaque = ref<string | null>(null)
+const local = computed(() => linhas.value.find(f => f.chave === destaque.value) ?? linhas.value[0])
 // "Mais N lugares" junta vários: o hover nele não apaga o mapa
-function marcar(chave: string | null) { ativo.value = chave === 'outros-lugares' ? null : chave }
+function marcar(chave: string | null) { destaque.value = chave; ativo.value = chave === 'outros-lugares' ? null : chave }
 
 const pronto = computed(() => !vm.value.pendente && lista.value.length > 0)
 
@@ -162,7 +164,7 @@ const contexto = computed(() => ({
         </div>
       </template>
       <p v-if="pronto && vm.coberturaTxt" class="cmu__cobertura" :class="`cmu__cobertura--${modo}`">{{ vm.coberturaTxt }}</p>
-      <p class="cmu__nota">De onde vem a receita das empresas em que o seu dinheiro está, pelo formulário que elas entregam à CVM. BDR conta pelo país da empresa; ETF, pela região do índice.</p>
+
     </div>
 
     <div v-contexto-chat="contexto" class="cmu__corpo">
@@ -183,7 +185,7 @@ const contexto = computed(() => ({
             <span class="cmu__ponto" :class="{ 'cmu__ponto--sem': f.tipo === 'sem-dado' }" :style="{ '--c': f.cor }" aria-hidden="true" />
             <span class="cmu__nome">
               <span class="cmu__nome-txt">{{ f.nome }}</span>
-              <span class="cmu__sub">{{ subDe(f) }}</span>
+              <span v-if="!compacto" class="cmu__sub">{{ subDe(f) }}</span>
             </span>
             <span class="cmu__valores">
               <span class="cmu__pct">{{ f.pctTxt }}</span>
@@ -200,10 +202,18 @@ const contexto = computed(() => ({
         </div>
       </div>
     </div>
+    <p v-if="compacto && local" class="cmu__leitura"><b>{{ local.nome }}</b> · {{ subDe(local) }}</p>
+    <p v-if="compacto" class="cmu__leitura">Ações e fundos imobiliários seguem a origem da receita. BDRs seguem o país da empresa e ETFs, a região do índice.</p>
+    <details v-else class="cmu__metodo">
+      <summary>Como calculamos a exposição</summary>
+      <p class="cmu__nota">Para ações, usamos a origem das receitas declaradas à CVM. Para BDRs, o país da empresa. Para ETFs, a região do índice.</p>
+    </details>
   </section>
 </template>
 
 <style scoped>
+.cmu__leitura { margin: 12px 0 0; color: var(--nu-hn-cinza); font: 400 14px/1.4 var(--nu-font); }
+.cmu__leitura b { color: var(--nu-hn-tinta); font-weight: 500; }
 .cmu {
   background: var(--nu-band);
   padding: var(--cvi-v, clamp(64px, 7vw, 100px)) var(--cvi-g, clamp(20px, 5.5vw, 80px));
@@ -231,7 +241,9 @@ const contexto = computed(() => ({
 .cmu__cobertura { margin: 14px 0 0; color: var(--nu-ink-75); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-medio); line-height: 1.4; }
 .cmu__cobertura--esperando { opacity: 0; }
 .cmu__cobertura--revelando { animation: cmu-palavra var(--nu-dur-lenta) var(--nu-ease-saida) 520ms both; }
-.cmu__nota { margin: 16px 0 0; max-width: 620px; color: var(--nu-gray); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.5; }
+.cmu__metodo { margin-top: 16px; }
+.cmu__metodo summary { cursor: pointer; color: var(--nu-hn-cinza); font-size: 15px; padding-block: 12px; }
+.cmu__nota { margin: 0 0 0; max-width: 620px; color: var(--nu-gray); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.5; }
 
 .cmu__corpo { display: grid; gap: clamp(28px, 4vw, 64px); margin-top: clamp(28px, 4vw, 52px); align-items: center; }
 .cmu__corpo { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }

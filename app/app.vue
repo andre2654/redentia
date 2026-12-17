@@ -30,7 +30,7 @@ const AssumirSessao = defineComponent({
 const semLayout = computed(() => useRoute().meta.layout === false)
 // o link de conexão é uma tela de uma ação só, aberta de dentro do WhatsApp: sem o aviso de cookies
 // (sem escolha, nenhuma análise carrega ali)
-const semAvisoDeCookies = computed(() => useRoute().path.startsWith('/conectar/'))
+const semAvisoDeCookies = computed(() => /^\/(conectar\/|(?:verificar|checkout)-whatsapp$)/.test(useRoute().path))
 
 // A barra de progresso de toda navegação (12/11/2026, a abertura do ativo): a
 // do Nuxt, em cobalto e 2px no alto da tela, que só aparece passados 200 ms
@@ -54,7 +54,6 @@ function progressoEstimado(duracao: number, passou: number): number {
          embaixo. No default ele fica no layout, depois do header, no
          fluxo — não cobre o header nem títulos. -->
     <ConsentBanner v-if="semLayout && !semAvisoDeCookies" />
-    <AvisoWhatsApp />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

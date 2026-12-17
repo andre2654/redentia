@@ -1,0 +1,182 @@
+/* ——— o que a família tem a mais que a referência: o topo no céu já consolidado (os blocos da página do preço
+   teto juntos, na ordem em que valem), o cartão da conta com a frase de campos e as peças de resultado ——— */
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+.ad h4, .ad ol, .ad figure, .ad dl, .ad dd { margin: 0; padding: 0; }
+.ad button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.ad :focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; border-radius: 4px; }
+.ad-so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* 1. o topo: o céu ao amanhecer, a paisagem é a conta, o número gigante, uma linha e a pílula que só escolhe */
+.ad-pt { padding: 8px; }
+.ad .ad-pt-palco { position: relative; height: calc(100svh - 16px); min-height: 600px; }
+.ad-pt-graf { position: absolute; inset: 0; pointer-events: none; }
+.ad-pt-graf canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ad-pt-etq { position: absolute; padding: 3px 7px; border-radius: 5px; white-space: nowrap; transform: translateY(-50%); background: rgba(9,16,58,.5); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); transition: top .7s cubic-bezier(.2,.8,.2,1), left .7s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+.ad .ad-pt-etq--luz { background: #fff; color: var(--tinta); box-shadow: none; }
+.ad-pt-etq[hidden] { display: block; opacity: 0; }
+.ad .ad-pt-ilus { position: absolute; left: clamp(14px, 2vw, 28px); bottom: clamp(14px, 2vw, 28px); max-width: 30ch; color: rgba(255,255,255,.5); }
+.ad .ad-pt-texto { position: absolute; left: 50%; top: clamp(84px, 12vh, 150px); transform: translateX(-50%); width: min(92%, 980px); text-align: center; color: #fff; }
+.ad .ad-pt-h1 { max-width: 34ch; margin-inline: auto; font-size: clamp(18px, min(2.3vw, 3.3vh), 34px); line-height: 1.12; letter-spacing: -0.01em; font-weight: 400; color: rgba(255,255,255,.78); text-wrap: balance; }
+.ad .ad-pt-numero { display: flex; justify-content: center; align-items: flex-start; gap: .08em; margin-top: clamp(8px, 2.2vh, 44px); font-size: clamp(72px, min(14vw, 20vh), 220px); line-height: .92; letter-spacing: -0.045em; white-space: nowrap; color: #fff; text-shadow: 0 10px 60px rgba(8,20,80,.35); }
+.ad-pt-numero small { margin-top: .16em; font-size: .3em; letter-spacing: -0.01em; color: rgba(255,255,255,.74); }
+.ad-pt-numero small.ad-pt-sufixo { margin-top: auto; margin-bottom: .14em; }
+.ad .ad-pt-hoje { display: flex; flex-wrap: wrap; justify-content: center; margin-top: clamp(6px, 1.4vh, 26px); font-size: clamp(14px, min(1.3vw, 2.1vh), 19px); color: rgba(255,255,255,.84); text-shadow: 0 1px 14px rgba(8,20,80,.55); }
+.ad .ad-pt-hoje b { font-weight: 500; color: #fff; }
+.ad .ad-pt-hoje > span + span::before { content: '·'; margin: 0 12px; color: rgba(255,255,255,.55); }
+.ad-pt-vidro { position: absolute; left: 50%; bottom: clamp(12px, 2vw, 28px); transform: translateX(-50%); display: flex; align-items: center; gap: 18px; padding: 12px 14px 12px 24px; border-radius: 14px; white-space: nowrap; background: linear-gradient(160deg, rgba(14,24,72,.46), rgba(10,16,52,.6)); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.ad .ad-pt-pergunta { font-size: clamp(20px, 1.9vw, 28px); color: #fff; }
+.ad-pt-troca { display: flex; flex: none; padding: 4px; border-radius: 10px; background: rgba(255,255,255,.12); }
+.ad-pt-troca button { height: 40px; padding: 0 18px; border-radius: 7px; font-size: 15px; font-weight: 500; color: rgba(255,255,255,.84); white-space: nowrap; }
+.ad-pt-troca button[aria-pressed="true"] { background: #fff; color: var(--tinta); box-shadow: 0 6px 14px -8px rgba(14,13,11,.3); }
+@media (min-width: 861px) and (max-height: 700px) {
+  .ad .ad-pt-palco { min-height: 520px; }
+  .ad-pt-vidro { padding: 8px 10px 8px 18px; }
+  .ad .ad-pt-pergunta { font-size: 18px; }
+  .ad-pt-troca button { height: 34px; }
+  .ad .ad-pt-ilus { display: none; }
+}
+@media (max-width: 860px) {
+  .ad .ad-pt-palco { min-height: 560px; display: flex; flex-direction: column; justify-content: space-between; padding: 92px 12px 16px; }
+  .ad .ad-pt-texto { position: relative; left: auto; top: auto; transform: none; width: 100%; }
+  .ad .ad-pt-h1 { font-size: 17px; }
+  .ad .ad-pt-numero { font-size: clamp(64px, 21vw, 140px); }
+  .ad .ad-pt-hoje { flex-direction: column; align-items: center; gap: 2px; font-size: 15px; }
+  .ad .ad-pt-hoje > span + span::before { content: none; }
+  .ad-pt-vidro { position: relative; left: auto; bottom: auto; transform: none; align-self: center; flex-direction: column; gap: 12px; padding: 18px 16px 14px; white-space: normal; text-align: center; max-width: 100%; }
+  .ad-pt-troca { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .ad-pt-troca button { padding: 0 13px; font-size: 14px; }
+  .ad .ad-pt-ilus { display: none; }
+}
+@media (max-width: 860px) and (max-height: 520px) {
+  .ad .ad-pt-palco { height: auto; min-height: 0; gap: 22px; padding-top: 76px; }
+  .ad .ad-pt-graf { opacity: 0; }
+  .ad .ad-pt-numero { font-size: clamp(56px, 22vh, 110px); }
+  .ad .ad-pt-hoje { flex-direction: row; gap: 0; }
+  .ad .ad-pt-hoje > span + span::before { content: '·'; margin: 0 10px; }
+  .ad-pt-vidro { flex-direction: row; padding: 8px 10px 8px 18px; }
+}
+
+/* 2. a conta: um cartão branco sobre a bandeira de faixas, com a frase em que os números são campos */
+.ad-pt-base { position: relative; margin-top: 8px; padding: clamp(18px, 4vw, 64px); border-radius: 8px; overflow: hidden; background: var(--painel); }
+.ad-pt-cartao { position: relative; max-width: 980px; margin-inline: auto; padding: clamp(20px, 2.6vw, 36px); background: #fff; border-radius: 10px; box-shadow: 0 0 0 1px rgba(14,13,11,.05), 0 40px 80px -40px rgba(14,13,11,.3); }
+.ad .ad-conta-t { font-size: clamp(22px, 2.2vw, 30px); }
+.ad .ad-conta-dek { margin-top: 6px; max-width: 60ch; font-size: 14px; color: var(--cinza); }
+/* as abas do modo da conta */
+.ad-abas { display: flex; gap: 22px; margin-top: 14px; border-bottom: 1px solid var(--fio); overflow-x: auto; scrollbar-width: none; }
+.ad-abas::-webkit-scrollbar { display: none; }
+.ad-abas button { position: relative; height: 44px; font-size: 14px; font-weight: 500; color: var(--cinza); white-space: nowrap; transition: color .25s; }
+.ad-abas button::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--tinta); transform: scaleX(0); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.ad-abas button[aria-pressed="true"] { color: var(--tinta); }
+.ad-abas button[aria-pressed="true"]::after { transform: none; }
+/* a frase: o texto em serifa, os números são campos sublinhados que se editam no lugar */
+.ad .ad-frase { margin-top: 22px; max-width: 30em; font-family: var(--serifa); font-weight: 300; font-size: clamp(22px, 2.3vw, 32px); line-height: 1.55; letter-spacing: -0.01em; color: var(--tinta); text-wrap: pretty; }
+.ad-campo { display: inline-flex; align-items: baseline; white-space: nowrap; }
+.ad-campo input, .ad-campo select { min-width: 2ch; height: 1.3em; padding: 0 2px; border: 0; border-bottom: 1px solid rgba(14,13,11,.28); border-radius: 0; background: none; font: inherit; font-family: Figtree, system-ui, sans-serif; font-weight: 400; font-size: .86em; letter-spacing: -0.02em; color: var(--azul); font-variant-numeric: tabular-nums; text-align: center; }
+.ad-campo select { appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 4px; }
+.ad-campo input:focus, .ad-campo select:focus { outline: 0; border-color: var(--azul); box-shadow: 0 1px 0 var(--azul); }
+.ad-campo i { font-style: normal; font-family: Figtree, system-ui, sans-serif; font-size: .62em; color: var(--cinza); margin: 0 3px; }
+.ad-atalhos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.ad .ad-atalhos button { height: 32px; padding: 0 10px; border-radius: 6px; font-size: 13px; color: var(--cinza); box-shadow: inset 0 0 0 1px var(--fio); transition: background-color .25s, color .25s, box-shadow .25s; }
+.ad .ad-atalhos button[aria-pressed="true"] { background: var(--tinta); color: #fff; box-shadow: none; }
+/* o resultado: o número em serifa grande, ao lado o selo e a frase que explica */
+.ad-res { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 8px clamp(20px, 3vw, 44px); align-items: end; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--fio); }
+.ad .ad-res-leg { grid-column: 1 / -1; font-size: 14px; color: var(--cinza); }
+.ad .ad-res-num { font-family: var(--serifa); font-weight: 300; font-size: clamp(44px, 5.4vw, 76px); line-height: .95; letter-spacing: -0.035em; white-space: nowrap; }
+.ad-res-lado { padding-bottom: 6px; }
+.ad .ad-selo { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 500; box-shadow: inset 0 0 0 1px var(--fio); }
+.ad-selo::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--azul); }
+.ad-selo[data-tom="ok"]::before { background: #1faa59; }
+.ad-selo[data-tom="falta"]::before { background: var(--tinta); }
+.ad .ad-explica { margin-top: 8px; max-width: 58ch; font-size: 14px; line-height: 1.5; color: var(--cinza); }
+/* as barras de comparar: duas ou três linhas na mesma escala */
+.ad-barras { list-style: none; margin-top: 22px; display: grid; gap: 12px; }
+.ad-barras li { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 14px; align-items: center; font-size: 14px; color: var(--cinza); }
+.ad-barras li b { font-weight: 500; color: var(--tinta); text-align: right; min-width: 9ch; }
+.ad-barras i { position: relative; display: block; height: 6px; border-radius: 3px; background: var(--painel); overflow: hidden; }
+.ad-barras i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w, 0%); border-radius: 3px; background: var(--tinta); transition: width .7s cubic-bezier(.2,.8,.2,1); }
+.ad-barras li[data-tom="luz"] i::after { background: linear-gradient(90deg, #4a82f8, #2563eb 60%, #f3c39a); }
+/* a tabela de leitura: fios, números à direita */
+.ad-tab { width: 100%; margin-top: 18px; border-collapse: collapse; font-size: 15px; }
+.ad-tab th, .ad-tab td { padding: 11px 10px 11px 0; border-bottom: 1px solid var(--fio); text-align: right; font-weight: 400; }
+.ad-tab th:first-child, .ad-tab td:first-child { text-align: left; }
+.ad-tab thead th { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--cinza); }
+.ad-tab tbody th { color: var(--cinza); }
+.ad-tab tr.ad-tab-total td, .ad-tab tr.ad-tab-total th { color: var(--tinta); font-weight: 500; border-bottom: 0; }
+.ad-tab-rolo { overflow-x: auto; }
+/* o pé do cartão: a nota e o caminho para outra conta */
+.ad .ad-conta-pe { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--fio); font-size: 13px; line-height: 1.55; color: var(--cinza); }
+.ad .ad-conta-pe + .ad-conta-pe { margin-top: 0; border-top: 0; padding-top: 6px; }
+.ad .ad-conta-pe a { color: var(--tinta); font-weight: 500; text-decoration: underline; text-decoration-color: var(--claro); text-underline-offset: 3px; }
+.ad-dados { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 12px; font-size: 13px; color: var(--cinza); }
+.ad-dados b { font-weight: 500; color: var(--tinta); }
+
+/* 3. o convite no meio da página: a mesma banda escura dos 2.000, uma ideia e um botão */
+.ad-cen .ad-cen-mais { display: inline-flex; align-items: center; min-height: 40px; margin-left: 14px; font-size: 14px; color: rgba(255,255,255,.86); text-decoration: underline; text-decoration-color: rgba(255,255,255,.4); text-underline-offset: 4px; }
+
+/* 4. biblioteca: o que a família traz além da referência */
+.ad-ver-wrap { margin-top: 4px; }
+.ad .ad-fios--h3 h3, .ad .ad-fios--h3 .ad-t { display: block; font-size: 17px; font-weight: 500; line-height: 1.3; color: var(--tinta); }
+.ad .ad-fios--h3 a > div > span, .ad .ad-fios--h3 .ad-desc { display: block; margin-top: 3px; font-size: 14px; color: var(--cinza); }
+.ad .ad-san-corpo .ad-tab { margin-top: 8px; }
+.ad .ad-san-corpo ul.ad-pontos, .ad .ad-prosa ul, .ad .ad-prosa ol { margin-top: 12px; padding-left: 0; list-style: none; border-top: 1px solid var(--fio); }
+.ad .ad-prosa ul li, .ad .ad-prosa ol li { padding: 11px 0; border-bottom: 1px solid var(--fio); font-size: 15px; line-height: 1.55; color: #45433f; }
+.ad .ad-prosa ol { counter-reset: n; }
+.ad .ad-prosa ol li { counter-increment: n; padding-left: 34px; position: relative; }
+.ad .ad-prosa ol li::before { content: counter(n); position: absolute; left: 0; top: 11px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; color: var(--cinza); box-shadow: inset 0 0 0 1px rgba(14,13,11,.2); }
+.ad .ad-prosa h3 { margin-top: 26px; font-size: 18px; font-weight: 500; letter-spacing: -0.005em; }
+.ad .ad-prosa h4 { margin-top: 18px; font-size: 16px; font-weight: 500; }
+.ad .ad-prosa h3:first-child, .ad .ad-prosa h4:first-child { margin-top: 4px; }
+.ad .ad-prosa h3 + p, .ad .ad-prosa h4 + p, .ad .ad-prosa h4 + ul, .ad .ad-prosa h3 + ul { margin-top: 8px; }
+.ad .ad-prosa .ad-form { margin-block: 14px; }
+.ad .ad-prosa dl { display: grid; grid-template-columns: auto 1fr; gap: 0 18px; margin-top: 12px; border-top: 1px solid var(--fio); }
+.ad .ad-prosa dt, .ad .ad-prosa dd { padding: 10px 0; border-bottom: 1px solid var(--fio); font-size: 15px; }
+.ad .ad-prosa dt { color: var(--cinza); }
+.ad .ad-prosa dd { text-align: right; font-weight: 500; }
+.ad .ad-sub-h { margin-top: 4px; }
+.ad .ad-san > summary h3 { font-family: var(--serifa); font-weight: 300; font-size: clamp(20px, 1.8vw, 24px); letter-spacing: -0.015em; line-height: 1.15; }
+.ad .ad-san--sub > summary { padding-left: 22px; }
+.ad-faq-l summary > div { min-width: 0; }
+
+/* 5. o fecho com um título que não é H2 (onde a página atual não tem esse título) */
+.ad .ad-fecho .ad-fecho-t { margin: 0 auto; max-width: 16ch; font-size: clamp(36px, 4.4vw, 66px); color: #fff; text-wrap: balance; text-shadow: 0 2px 40px rgba(20,8,40,.4); }
+
+@media (max-width: 860px) {
+  .ad-pt-base { padding: 10px; margin-inline: 0; }
+  .ad-pt-cartao { padding: 20px 16px; }
+  .ad .ad-frase { font-size: 22px; line-height: 1.6; }
+  .ad-res { grid-template-columns: minmax(0, 1fr); }
+  .ad-barras li { grid-template-columns: 110px minmax(0, 1fr); }
+  .ad-barras li b { grid-column: 1 / -1; text-align: left; margin-top: -6px; }
+  .ad-tab { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad-pt-etq, .ad-barras i::after { transition: none; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .ad .ad-abas button:hover { color: var(--tinta); }
+  .ad .ad-abas button[aria-pressed="true"]:hover { color: var(--azul); }
+  .ad .ad-abas button[aria-pressed="true"]:hover::after { background: linear-gradient(90deg, #4a82f8, #2563eb 60%, #f3c39a); }
+  .ad .ad-atalhos button:hover { background: #fff; color: var(--tinta); box-shadow: inset 0 0 0 1px rgba(14,13,11,.3); }
+  .ad .ad-atalhos button[aria-pressed="true"]:hover { background: #2a2825; color: #fff; }
+  .ad .ad-campo input:hover, .ad .ad-campo select:hover { border-color: var(--azul); }
+  .ad .ad-conta-pe a:hover { text-underline-offset: 6px; color: var(--azul); }
+  .ad .ad-cen-mais:hover { color: #fff; text-underline-offset: 7px; }
+  .ad .ad-bt--claro:hover, .ad .ad-bt--tinta:hover { box-shadow: 0 14px 28px -14px rgba(14,13,11,.55); }
+  .ad .ad-bt--nada:hover { background: rgba(14,13,11,.06); }
+}
+
+/* 6. a trilha (Home / Calculadoras / página): no pé da biblioteca, miúda, com os links de sempre */
+.ad-trilha ol { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin-top: 18px; color: var(--cinza); }
+.ad-trilha li + li::before { content: '/'; margin-right: 8px; color: var(--cinza); }
+.ad .ad-trilha a { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; min-width: 40px; color: var(--tinta); transition: color .25s, text-underline-offset .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-trilha a:hover { color: var(--azul); text-decoration: underline; text-underline-offset: 4px; } }
+/* no celular, cada campo e cada atalho é um alvo de 40 px */
+@media (max-width: 760px) {
+  .ad .ad-frase { line-height: 1.9; }
+  .ad-campo input, .ad-campo select { height: 40px; min-width: 44px; }
+  .ad .ad-atalhos button { height: 40px; padding: 0 12px; }
+}
+
+/* 7. a conta viva ao lado do texto: o monograma do ativo e os valores que não se partem */
+.ad-pt-logo { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; background: #fff; color: var(--cinza); font-size: 12.5px; font-weight: 600; letter-spacing: .06em; box-shadow: 0 0 0 1px var(--fio), 0 14px 28px -18px rgba(14,13,11,.35); }
+.ad-formula-linha b, .ad-formula figcaption span:last-child { white-space: nowrap; }

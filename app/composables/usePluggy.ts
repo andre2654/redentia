@@ -22,7 +22,11 @@ export function usePluggy() {
   }
 
   function listConnections(): Promise<PluggyConnection[]> {
-    return authFetch<{ data: PluggyConnection[] }>('/pluggy/connections').then(r => r.data ?? [])
+    return authFetch<{ data?: PluggyConnection[]; connections?: PluggyConnection[] }>('/pluggy/connections', { timeout: 12000, retry: 0 }).then((r) => {
+      const lista = r?.data ?? r?.connections
+      if (!Array.isArray(lista)) throw new Error('Não foi possível conferir as conexões.')
+      return lista
+    })
   }
 
   function registerConnection(itemId: string, provider?: string): Promise<{ id: number; status: string }> {

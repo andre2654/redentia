@@ -1,21 +1,9 @@
 <script setup lang="ts">
-// Seção interativa da calculadora de juros compostos. Desde 21/10/2026 os
-// quatro sliders viraram uma frase ("Começo com R$ 1.000, guardo R$ 500 por
-// mês por 20 anos, rendendo 11% ao ano"), no cartão CalcConta, com o "Salvar
-// esta conta" à vista (sem conta, o convite na página: CadastroNaPagina; nada
-// sobe sozinho desde 07/12/2026).
-// 10/12/2026 (#246): o estado mora no useJurosCompostos (a página lê o mesmo
-// resultado no servidor para a tabela ano a ano); a matemática é
-// utils/juros-compostos.ts. Ganhou: taxa ao ano OU ao mês, prazo em anos OU
-// meses, inflação (padrão 3% ao ano, a meta do CMN) para o valor em dinheiro de
-// hoje, e a correção anual do aporte pela inflação. Convenção: juros mensais
-// compostos, aporte no fim do mês. Os ajustes ficam nas premissas do cartão.
-// Visual de antes (13/12/2026): o cartão CalcConta e o CalcNumero, como nas
-// outras calculadoras; o H1 fica no CalcTopo da página.
+// Mesmo estado e mesma série do guia, inclusive nas páginas de cenário.
 import { brl } from './compound-math'
 import type { JurosCompostosConta } from '~/composables/useJurosCompostos'
 import { INFLACAO_PADRAO } from '~/composables/useJurosCompostos'
-import { jcPct } from '~/utils/juros-compostos'
+import { jcCentavos, jcPct } from '~/utils/juros-compostos'
 
 const props = defineProps<{
   conta: JurosCompostosConta
@@ -69,14 +57,11 @@ const resumoAjustes = computed(() => [
 ].join(' · '))
 
 // ——— o número ———
-const legenda = computed(() => `Daqui a ${prazoTxt.value}, você terá`)
-const selo = computed(() => `${brl(r.value.juros)} só de juros`)
-const explicacao = computed(() => {
-  const base = `Você investe ${brl(r.value.investido)}.`
-  if (e.inflacao > 0) return `${base} Em dinheiro de hoje, com inflação de ${inflTxt.value}, o total vale ${brl(r.value.totalHoje)}.`
-  const parte = r.value.total > 0 ? (r.value.juros / r.value.total) * 100 : 0
-  return `${base} Os juros respondem por ${parte.toFixed(0)}% do total.`
-})
+const legenda = computed(() => `Saldo bruto estimado em ${prazoTxt.value}`)
+const comparar = computed(() => [
+  { nome: 'Investido', valor: jcCentavos(r.value.investido) },
+  { nome: 'Juros', valor: jcCentavos(r.value.juros) },
+])
 
 // ——— salvar, compartilhar e reabrir ———
 const simLabel = computed(() => {
@@ -99,32 +84,58 @@ const folhaConta = computed(() => ({
   anos: r.value.meses / 12,
 }))
 
-// ——— a curva: ano a ano; mês a mês até 24 meses ———
-const curta = computed(() => r.value.meses <= 24)
-const serie = computed(() => {
-  const linhas = curta.value ? r.value.porMes : r.value.porAno
-  return {
-    valores: [e.inicial, ...linhas.map((l) => l.saldo)],
-    investido: [e.inicial, ...linhas.map((l) => l.investido)],
-  }
+// Mantém o espaçamento entre meses inclusive em prazos como 25 meses.
+function rotuloMes(mes: number) {
+  const anos = Math.floor(mes / 12)
+  const resto = mes % 12
+  if (!anos) return mes + 'º mês'
+  if (!resto) return anos + 'º ano'
+  return anos + (anos === 1 ? ' ano e ' : ' anos e ') + resto + (resto === 1 ? ' mês' : ' meses')
+}
+const serie = computed(() => ({
+  valores: [e.inicial, ...r.value.porMes.map(l => l.saldo)],
+  investido: [e.inicial, ...r.value.porMes.map(l => l.investido)],
+  rotulos: ['Hoje', ...r.value.porMes.map(({ mes }) => rotuloMes(mes))],
+}))
+
+const inicio = { ...props.conta.params }
+const alterado = computed(() => Object.keys(inicio).length !== Object.keys(props.conta.params).length || Object.entries(inicio).some(([k, v]) => props.conta.params[k] !== v))
+const corrigido = computed(() => e.corrigirAporte && e.inflacao > 0 && r.value.meses > 12 && e.mensal > 0)
+const saldoValido = computed(() => Number.isFinite(r.value.total))
+const poderDeCompra = computed(() => {
+  if (r.value.investido === 0) return 'Informe um valor inicial ou um aporte mensal para começar.'
+  if (!saldoValido.value) return 'Reduza a taxa ou o valor investido para simular este prazo.'
+  const base = e.inflacao > 0
+    ? `Com inflação de ${inflTxt.value}, o saldo equivale a ${brl(r.value.totalHoje)} hoje.`
+    : 'Simulação sem desconto de inflação.'
+  return corrigido.value ? `${base} Aporte reajustado anualmente.` : base
+})
+const participacao = computed(() => {
+  if (!r.value.juros || !r.value.total) return 'O saldo vem do que você investiu'
+  const fracao = r.value.juros / r.value.total
+  return `Juros representam ${fracao < 0.001 ? 'menos de 0,1%' : jcPct(fracao, 1)} do saldo`
 })
 </script>
 
 <template>
-  <CalcConta :section-id="sectionId ?? 'juros'" :bg="bg">
-    <template #title><slot name="title">Calculadora de juros compostos</slot></template>
-    <template #topo>
-      <CalcSimSaves variant="history" calculator="juros-compostos" :format-value="brl" @apply="conta.aplicarParams" />
+  <CalcConta conversa="juros" :detalhes="saldoValido && r.investido > 0 ? 'Ver composição' : undefined" :section-id="sectionId ?? 'juros'" :bg="bg">
+    <template #title><slot name="title"><span class="nu-sr">Calculadora de </span>Juros compostos</slot></template>
+    <template v-if="saldoValido" #topo>
+      <CalcCompartilhar :link="link" titulo="A minha conta de juros compostos, na Aportou" />
+      <CalcSimSaves
+        variant="save" calculator="juros-compostos" :caminho="CAMINHO"
+        :params="conta.params" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
     </template>
     <template #frase>
       <CalcFrase>
         Começo com <CalcFraseCampo
           v-model="e.inicial" rotulo="Quanto você tem para começar" :min="0" :max="100000" :passo="500" livre
           :texto="brl(e.inicial)" prefixo="R$" :atalhos="inicialAtalho"
-        />, guardo <CalcFraseCampo
+        /> e invisto <CalcFraseCampo
           v-model="e.mensal" rotulo="Quanto você guarda por mês" :min="0" :max="10000" :passo="50" livre
           :texto="brl(e.mensal)" prefixo="R$" :atalhos="mensalAtalho"
-        /> por mês por <CalcFraseCampo
+        /> por mês durante <CalcFraseCampo
           v-if="ehMeses"
           v-model="e.prazo" rotulo="Por quantos meses" :min="1" :max="480" :passo="1"
           :texto="prazoTxt" sufixo="meses" :atalhos="prazoAtalhos"
@@ -132,7 +143,7 @@ const serie = computed(() => {
           v-else
           v-model="e.prazo" rotulo="Por quantos anos" :min="1" :max="40" :passo="1"
           :texto="prazoTxt" sufixo="anos" :atalhos="prazoAtalhos"
-        />, rendendo <CalcFraseCampo
+        /> a <CalcFraseCampo
           v-if="ehMes"
           v-model="e.taxa" rotulo="Rendimento por mês" :min="0" :max="3" :passo="0.05" :casas="2" livre
           :texto="taxaTxt" sufixo="% ao mês" :atalhos="taxaAtalhos"
@@ -145,62 +156,70 @@ const serie = computed(() => {
     </template>
 
     <template #resultado>
-      <CalcNumero :legenda="legenda" :valor="brl(r.total)" :selo="selo" :explica="explicacao" />
+      <CalcNumero :legenda="legenda" :valor="saldoValido ? jcCentavos(r.total) : '—'"
+        :comparar="saldoValido ? comparar : undefined" :explica="poderDeCompra" />
     </template>
 
     <template #acoes>
-      <CalcSimSaves
-        variant="save" calculator="juros-compostos" :caminho="CAMINHO"
-        :params="conta.params" :label="simLabel" :result="simResult" :folha="folhaConta"
-      >
-        <CalcCompartilhar :link="link" titulo="A minha conta de juros compostos, na Aportou" />
-      </CalcSimSaves>
+      <button v-if="$slots.title && alterado" class="csh-btn" type="button" @click="conta.aplicarParams(inicio)">Restaurar cenário</button>
+      <CalcSimSaves variant="history" calculator="juros-compostos" :format-value="brl" @apply="conta.aplicarParams" />
     </template>
 
     <template #grafico>
-      <CalcCurva
+      <CalcCurva v-if="saldoValido"
+        :rotulos-pontos="serie.rotulos"
+        legenda-principal="Saldo"
         :valores="serie.valores"
         :secundaria="serie.investido"
         :rotulo-fim="`${brlCurto(r.total)} em ${prazoTxt}`"
         :rotulos="['hoje', `daqui a ${prazoTxt}`]"
-        legenda-secundaria="o que você investiu"
+        legenda-secundaria="Investido"
       />
     </template>
 
-    <template #premissas>
-      <CalcPremissas nome="Ajustes" :resumo="resumoAjustes" abrir="Taxa ao mês, prazo em meses e inflação" fechar="Fechar ajustes" @restaurar="conta.restaurar">
+    <template #premissas="{ controles }">
+      <CalcPremissas v-bind="controles" nome="Ajustes" :resumo="resumoAjustes" abrir="Ajustes" fechar="Fechar" @restaurar="$slots.title ? conta.aplicarParams(inicio) : conta.restaurar()">
         <div class="cpr-item">
-          <p class="jcc__rotulo">A taxa é</p>
+          <p class="jcc__rotulo">Taxa de rendimento</p>
           <NuTrilho v-model="unidadeTaxa" :opcoes="opcoesTaxa" rotulo="A taxa é ao ano ou ao mês" tamanho="p" />
-          <p class="jcc__dica">{{ taxaTxt }} equivale a {{ equivalente }}.</p>
+          <p class="jcc__dica">Aproximadamente {{ equivalente }}. A conversão arredonda a taxa para duas casas.</p>
         </div>
         <div class="cpr-item">
-          <p class="jcc__rotulo">O prazo é</p>
+          <p class="jcc__rotulo">Prazo da aplicação</p>
           <NuTrilho v-model="unidadePrazo" :opcoes="opcoesPrazo" rotulo="O prazo é em anos ou em meses" tamanho="p" />
-          <p class="jcc__dica">Até 24 meses, a tabela mostra mês a mês.</p>
+          <p v-if="ehMeses && e.prazo % 12" class="jcc__dica">
+            Ao trocar para anos, o prazo passa para {{ Math.max(1, Math.round(e.prazo / 12)) }} {{ e.prazo < 18 ? 'ano' : 'anos' }}.
+          </p>
+          <p v-else class="jcc__dica">Até 24 meses, a tabela mostra mês a mês.</p>
         </div>
         <div class="cpr-item">
           <CalcSliderField v-model="e.inflacao" label="Inflação" :min="0" :max="15" :step="0.25" :value-text="inflTxt" />
-          <p class="jcc__dica">Padrão: {{ INFLACAO_PADRAO }}% ao ano, a meta de inflação do Conselho Monetário Nacional. Só muda o valor em dinheiro de hoje e a correção do aporte.</p>
+          <p class="jcc__dica">Usamos {{ INFLACAO_PADRAO }}% ao ano como referência inicial para estimar o poder de compra.</p>
         </div>
         <div class="cpr-item">
           <div class="jcc__linha">
             <p class="jcc__rotulo">Corrigir o aporte pela inflação</p>
             <NuToggle v-model="e.corrigirAporte" aria-label="Corrigir o aporte pela inflação uma vez por ano" />
           </div>
-          <p class="jcc__dica">O aporte sobe pela inflação uma vez por ano, do 13º mês em diante.</p>
+          <p class="jcc__dica">O primeiro reajuste é no 13º mês. Depois, a cada 12 meses.</p>
         </div>
       </CalcPremissas>
     </template>
 
     <template #depois>
-      <dl class="jcc__pares" aria-live="polite">
-        <div><dt>Valor final</dt><dd>{{ brl(r.total) }}</dd></div>
-        <div><dt>Total investido</dt><dd>{{ brl(r.investido) }}</dd></div>
-        <div><dt>Total em juros</dt><dd>{{ brl(r.juros) }}</dd></div>
-        <div><dt>Valor final em dinheiro de hoje</dt><dd>{{ e.inflacao > 0 ? brl(r.totalHoje) : 'sem inflação' }}</dd></div>
-      </dl>
-      <p class="jcc__nota">Juros compostos todo mês; o aporte entra no fim de cada mês. {{ taxaTxt }} equivale a {{ equivalente }}.</p>
+      <div v-if="saldoValido && r.investido > 0" class="jcc__detalhe">
+        <div>
+          <h2>{{ participacao }}</h2>
+          <p>O aporte entra no fim do mês. A taxa de {{ taxaTxt }} equivale a cerca de {{ equivalente }}.</p>
+          <p v-if="corrigido">Com o reajuste anual, o último aporte é de {{ jcCentavos(r.porMes[r.meses - 1]!.aportePeriodo) }}.</p>
+        </div>
+        <dl>
+          <div><dt>Valor inicial</dt><dd>{{ jcCentavos(e.inicial) }}</dd></div>
+          <div><dt>Aportes mensais somados</dt><dd>{{ jcCentavos(r.investido - e.inicial) }}</dd></div>
+          <div><dt>Juros acumulados</dt><dd>{{ jcCentavos(r.juros) }}</dd></div>
+          <div><dt>Saldo final</dt><dd>{{ jcCentavos(r.total) }}</dd></div>
+        </dl>
+      </div>
     </template>
   </CalcConta>
 </template>
@@ -210,13 +229,12 @@ const serie = computed(() => {
 .jcc__dica { margin: 10px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.5; }
 .jcc__linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
 .jcc__linha .jcc__rotulo { margin: 0; }
-/* os quatro números da conta, em dois por linha (um por linha no celular) */
-.jcc__pares { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
-.jcc__pares > div { padding: 14px 16px; border-radius: var(--nu-r-tile); background: var(--nu-white); box-shadow: var(--nu-shadow-branco); }
-.jcc__pares dt { color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); }
-.jcc__pares dd { margin: 4px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
-.jcc__nota { margin: 12px 0 0; color: var(--nu-gray); font-size: 13px; font-weight: var(--nu-w-texto); line-height: 1.5; }
-@media (max-width: 560px) {
-  .jcc__pares { grid-template-columns: minmax(0, 1fr); }
-}
+.jcc__detalhe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: clamp(16px, 5vw, 80px); color: var(--nu-hn-tinta); }
+.jcc__detalhe h2 { margin: 0; font: 300 clamp(26px, 2.5vw, 36px)/1.08 var(--nu-hn-serifa); letter-spacing: -.025em; text-wrap: balance; }
+.jcc__detalhe p { margin: 10px 0 0; color: var(--nu-hn-cinza-2); font: 400 15px/1.5 var(--nu-font); }
+.jcc__detalhe dl { margin: 0; font-size: clamp(14px, 1.2vw, 17px); }
+.jcc__detalhe dl div { display: flex; justify-content: space-between; gap: 2px 12px; flex-wrap: wrap; padding: 8px 0; }
+.jcc__detalhe dd { margin: 0 0 0 auto; font-weight: 550; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.jcc__detalhe dl div:last-child { border-top: 1px solid var(--nu-hn-fio); font-weight: 600; }
+@media (max-width: 720px) { .jcc__detalhe { grid-template-columns: minmax(0, 1fr); } }
 </style>

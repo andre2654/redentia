@@ -166,9 +166,15 @@ onBeforeUnmount(() => {
 <template>
   <span ref="raiz" class="cfa">
     <button
-      ref="botao" type="button" class="cfa__valor" :class="{ 'cfa__valor--on': aberto, 'cfa__valor--vazio': !modelValue.length }"
+      ref="botao" type="button" class="cfa__valor" :class="{ 'cfa__valor--unico': modelValue.length <= 1, 'cfa__valor--on': aberto, 'cfa__valor--vazio': !modelValue.length }"
       aria-haspopup="dialog" :aria-expanded="aberto" :aria-label="`${unico ? rotulo : 'Ativos'}: ${texto}. Mudar`" @click="alternar"
-    >{{ texto }}</button>
+    >
+      <CalcAtivoIcone v-if="modelValue.length === 1" :ticker="modelValue[0]!.id" />
+      {{ texto }}
+      <svg class="cfa__seta" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+        <path d="m5 8 5 5 5-5" />
+      </svg>
+    </button>
     <Teleport to="body">
       <Transition name="cfa-painel">
       <div
@@ -198,13 +204,14 @@ onBeforeUnmount(() => {
             v-for="a in achados" :key="a.id" type="button" class="cfa__item" :class="{ 'cfa__item--atual': a.id === atual }"
             :aria-current="a.id === atual || undefined" :disabled="cheio" @click="adicionar(a)"
           >
+            <CalcAtivoIcone :ticker="a.id" />
             <b>{{ a.label }}</b>
             <span v-if="a.suffix" class="cfa__nome">{{ a.suffix }}</span>
             <svg v-if="a.id === atual" class="cfa__check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
           </button>
           <p v-if="termo && !achados.length && !carregando" class="cfa__nota">Nenhum ativo com “{{ termo }}”.</p>
         </div>
-        <button type="button" class="cfa__pronto" @click="fechar(true)">Pronto</button>
+        <button type="button" class="cfa__pronto" @click="fechar(true)">{{ unico ? 'Fechar' : 'Pronto' }}</button>
       </div>
       </Transition>
     </Teleport>
@@ -224,6 +231,15 @@ onBeforeUnmount(() => {
   background-repeat: no-repeat; background-position: 50% 100%; background-size: var(--cfa-fio-l) var(--cfa-fio-e);
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), background-size var(--nu-dur-media) var(--nu-ease-saida);
+}
+.cfa__valor--unico {
+  display: inline-flex; align-items: center; gap: .32em; min-height: 44px;
+  padding: 0 .32em; line-height: 1.65; vertical-align: middle;
+}
+.cfa__seta { width: .82em; height: .82em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cfa__valor--on .cfa__seta { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .cfa__seta { transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
 }
 .cfa__valor:hover { --cfa-fundo: color-mix(in srgb, var(--nu-blue) 16%, var(--nu-white)); --cfa-fio: var(--nu-blue); --cfa-fio-e: 2px; }
 .cfa__valor:active { --cfa-fundo: color-mix(in srgb, var(--nu-blue) 24%, var(--nu-white)); transition-duration: var(--nu-dur-rapida); }

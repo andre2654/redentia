@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: calculadora-preco-teto
+expected_outcome: |
+  Um protótipo em HTML da página da calculadora de preço teto com a identidade da Aportou
+  (papel claro, serifa leve nos títulos, botões pretos de cantos quase retos, a bandeirinha
+  e o céu como motivos), uma ideia por tela, a calculadora funcionando, o conteúdo de busca
+  da página atual preservado e nenhuma menção a pagamento.

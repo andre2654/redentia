@@ -7,6 +7,7 @@ interface Historico {
   proventos: ReturnType<typeof cleanDividends>
   /** o `meta` do /prices: a base ('cru' quando o backend atendeu) e o primeiro pregão guardado */
   meta: SerieMeta
+  semProventos: boolean
 }
 
 // o histórico de cada ativo sai da B3 uma vez por visita: o valor, o aporte, o
@@ -26,10 +27,16 @@ function lerHistorico(ticker: string): Promise<Historico | null> {
       // sem proventos → a conta segue só com o preço
       $fetch<unknown>(`/api/backend/dividends/${ticker}?base=cru`, AO_BACKEND).catch(() => null),
     ])
-      .then(([precos, proventos]) => ({ precos: cleanChart(precos), proventos: proventos ? cleanDividends(proventos) : [], meta: metaDaSerie(precos) }))
+      .then(([precos, proventos]) => {
+        const serie = cleanChart(precos)
+        if (!serie.length) return null
+        const lista = proventos as Record<string, unknown> | null
+        const semProventos = ![lista, lista?.data, lista?.dividends, lista?.results].some(Array.isArray)
+        return { precos: serie, proventos: cleanDividends(proventos), meta: metaDaSerie(precos), semProventos }
+      })
       .catch(() => null)
       .then((h) => {
-        if (!h) historicos.delete(ticker)
+        if (!h || h.semProventos) historicos.delete(ticker)
         return h
       })
     historicos.set(ticker, pedido)
@@ -39,6 +46,7 @@ function lerHistorico(ticker: string): Promise<Historico | null> {
 </script>
 
 <script setup lang="ts">
+import { B3_TICKER_RE } from '~/utils/tickerClass'
 // Seção interativa do simulador de ações (/calculadora/acoes). Desde
 // 21/10/2026 (dono: "tem algumas que têm MUITA configuração, isso afasta
 // usuário") é uma frase: "Se eu tivesse investido [R$ 10.000] em [ITUB4] há
@@ -80,11 +88,13 @@ const ATIVO_INICIAL = 'ITUB4'
 const portfolioAssets = ref<AssetItem[]>([{ id: ATIVO_INICIAL, label: ATIVO_INICIAL }])
 
 /* ——— lista de ativos da busca (client-only; mesma fonte /tickers-full do app antigo) ——— */
-const { data: assetsData, pending: assetsLoading } = useAsyncData(
+const { data: assetsData, status: estadoBusca, refresh: atualizarLista } = useAsyncData(
   'calc-acoes-tickers-full',
   () => $fetch<unknown>('/api/backend/tickers-full', { headers: { Accept: 'application/json' } }),
   { server: false },
 )
+
+const assetsLoading = computed(() => estadoBusca.value === 'pending' || estadoBusca.value === 'idle')
 
 function unwrapArray(payload: unknown): Record<string, unknown>[] {
   if (Array.isArray(payload)) return payload
@@ -167,8 +177,8 @@ function applyQueryParams() {
   const reinvest = parseBoolParam(q.reinvest)
   const tickers = parseTickersParam(q.tickers)
 
-  if (initial !== null) initialInvestment.value = initial
-  if (monthly !== null) monthlyInvestment.value = monthly
+  if (initial !== null && initial >= 0) initialInvestment.value = initial
+  if (monthly !== null && monthly >= 0) monthlyInvestment.value = monthly
   if (years !== null && years > 0) periodYears.value = Math.max(1, Math.min(30, Math.round(years)))
   if (reinvest !== null) reinvestDividends.value = reinvest
   if (tickers.length) {
@@ -176,12 +186,12 @@ function applyQueryParams() {
     portfolioAssets.value = tickers.map((t) => porId.get(t) ?? { id: t, label: t })
   }
 }
-applyQueryParams()
+if (Object.keys(route.query).length) applyQueryParams()
 
 function scrollToCalc() {
   if (typeof window === 'undefined') return
   nextTick(() => {
-    document.getElementById('simulador')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document.getElementById('simulador')?.scrollIntoView({ block: 'start' })
   })
 }
 
@@ -197,7 +207,7 @@ onMounted(() => {
 })
 
 watch(
-  () => route.query,
+  [() => route.query, () => route.hash],
   () => {
     applyQueryParams()
     scrollToCalc()
@@ -258,6 +268,7 @@ function simular(ativos: AssetItem[], total: number, mensal: number, anos: numbe
 const calculo = computed(() => {
   const ativos = portfolioAssets.value
   if (!ativos.length) return { estado: 'vazio' as const }
+  if (!initialInvestment.value && !monthlyInvestment.value) return { estado: 'sem-aporte' as const }
   if (ativos.some((a) => !(a.id in lidos.value))) return { estado: 'lendo' as const }
   const conta = simular(ativos, Number(initialInvestment.value) || 0, Number(monthlyInvestment.value) || 0, Number(periodYears.value) || 1, reinvestDividends.value)
   if (!conta.validos.length) return { estado: 'sem-dados' as const, falhos: conta.falhos }
@@ -267,9 +278,36 @@ const calculo = computed(() => {
     const anos = Math.min(...travados.map((v) => anosDepoisDoEvento(v.fim, v.revisaoDesde!)))
     return { estado: 'revisao' as const, avisos: conta.revisao, anosSeguros: anos > 0 && anos < (Number(periodYears.value) || 1) ? anos : 0 }
   }
-  return { estado: 'pronto' as const, ...conta, curva: mergeChartData(conta.validos) }
+  const semProventos = conta.validos.filter(a => lidos.value[a.ticker]?.semProventos).map(a => a.ticker)
+  // Em séries amostradas em pregões diferentes, somar por data daria quedas fictícias.
+  const primeira = conta.validos[0]!.chartData
+  const mesmaBase = conta.validos.every(a => a.chartData.length === primeira.length
+    && a.chartData.every((p, i) => p.timestamp === primeira[i]?.timestamp))
+  return { estado: 'pronto' as const, ...conta, semProventos, curva: mesmaBase ? mergeChartData(conta.validos) : [] }
 })
 const pronto = computed(() => (calculo.value.estado === 'pronto' ? calculo.value : null))
+
+const falhas = computed(() => pronto.value ? [...pronto.value.falhos, ...pronto.value.semProventos] : [])
+function repetir() {
+  const falharam = calculo.value.estado === 'sem-dados' ? calculo.value.falhos : falhas.value
+  const restantes = { ...lidos.value }
+  for (const ticker of falharam) {
+    delete restantes[ticker]
+    historicos.delete(ticker)
+  }
+  lidos.value = restantes
+  carregar()
+}
+
+const porAtivo = computed(() => {
+  const ativos = pronto.value?.validos ?? []
+  const maior = Math.max(...ativos.map(a => a.finalValue), 1)
+  return ativos.map(a => ({
+    rotulo: a.ticker + ' · ' + dataBr(a.fim),
+    valor: reais.format(a.finalValue),
+    largura: (100 * a.finalValue / maior) + '%',
+  }))
+})
 
 /* ——— a frase (21/10/2026) ——— */
 const CAMINHO = '/calculadora/acoes'
@@ -286,6 +324,8 @@ const reinvestir = computed({
   get: () => (reinvestDividends.value ? 'reinvestindo' : 'sacando'),
   set: (v: string) => { reinvestDividends.value = v === 'reinvestindo' },
 })
+const papeisDoChat = computed(() => portfolioAssets.value.map(a => a.label.toUpperCase())
+  .filter(t => B3_TICKER_RE.test(t)).join(', '))
 const ativosTxt = computed(() => {
   const t = portfolioAssets.value.map((a) => a.label)
   if (t.length <= 1) return t[0] ?? ''
@@ -308,22 +348,22 @@ const numero = computed(() => {
   const c = pronto.value
   if (!c) return null
   const r = c.resumo
-  const divididos = r.assetCount > 1 ? ` Os aportes se dividem igualmente entre os ${r.assetCount} ativos.` : ''
-  const ignorados = c.falhos.length ? ` Sem dados de ${c.falhos.join(', ')}, que ficaram de fora.` : ''
-  const proventos = reinvestDividends.value
-    ? (r.totalDividends > 0 ? `, e ${brl(r.totalDividends)} em proventos voltaram para a carteira` : '')
-    : ''
-  const semReinvestir = reinvestDividends.value
-    ? ''
-    : (r.totalDividends > 0
-        ? ` Sem reinvestir, ${brl(r.totalDividends)} em proventos ficaram em dinheiro, fora desse valor.`
-        : ' Sem reinvestir, os proventos não entram nesta conta.')
+  const divididos = portfolioAssets.value.length > 1 ? ' Aportes divididos igualmente entre os ativos escolhidos.' : ''
+  const ignorados = c.falhos.length ? ' ' + c.falhos.join(', ') + ' e sua parte dos aportes ficaram de fora.' : ''
+  const proventos = c.semProventos.length
+    ? 'Faltam os proventos de ' + c.semProventos.join(', ') + '.'
+    : r.totalDividends === 0 ? 'Sem proventos registrados no período.'
+    : reinvestDividends.value ? reais.format(r.totalDividends) + ' em proventos reinvestidos.'
+    : reais.format(r.totalDividends) + ' em proventos sacados, fora do saldo e do retorno.'
+  const fechamentos = new Set(c.validos.map(a => a.fim))
+  const data = fechamentos.size === 1 ? ' em ' + dataBr(c.validos[0]!.fim) : ' nos últimos fechamentos'
   return {
-    legenda: 'Hoje você teria',
-    valor: brl(r.finalValue),
+    legenda: (falhas.value.length ? 'Saldo parcial' : 'Saldo simulado') + data,
+    valor: reais.format(r.finalValue),
+    comparar: [{ nome: 'Investido', valor: reais.format(r.totalInvested) }, { nome: 'Retorno', valor: pct(r.return) }],
     selo: `${pct(r.return)} sobre ${brl(r.totalInvested)} investidos`,
     tom: r.return >= 0 ? ('ok' as const) : ('falta' as const),
-    explica: `Você teria posto ${brl(r.totalInvested)}${proventos}.${semReinvestir}${divididos}${ignorados}${avisoDeHistoricoCurto(c.validos)}${c.serieMista ? AVISO_CONTA_EM_REVISAO : ''}`,
+    explica: `${proventos}${divididos}${ignorados}${avisoDeHistoricoCurto(c.validos)}${c.serieMista ? AVISO_CONTA_EM_REVISAO : ''}`,
   }
 })
 
@@ -332,7 +372,7 @@ const numero = computed(() => {
 // nos últimos 12 meses. Fato do histórico, sem projeção. Sai do `pronto`, que é null
 // em revisão (papel com evento: nenhum número). No HTML do servidor (estado "lendo")
 // o bloco leva o título e uma frase sem número, dizendo o que vai aparecer.
-const porMes = computed(() => (pronto.value ? proventosPorMes(pronto.value.validos) : null))
+const porMes = computed(() => (pronto.value && !pronto.value.semProventos.length ? proventosPorMes(pronto.value.validos) : null))
 const reais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 const dataBr = (iso: string) => iso.split('-').reverse().join('/')
 const PORMES_ESPERA = 'Com o histórico lido, aqui aparece a média de proventos que a carteira recebeu por mês no período escolhido e nos últimos 12 meses. É o que aconteceu, não uma previsão.'
@@ -353,8 +393,8 @@ let eseRelogio: ReturnType<typeof setTimeout> | null = null
 watch([pronto, initialInvestment, monthlyInvestment, periodYears, reinvestDividends], () => {
   if (import.meta.server) return
   if (eseRelogio) clearTimeout(eseRelogio)
-  if (!pronto.value) {
-    ese.value = []
+  ese.value = []
+  if (!pronto.value || falhas.value.length) {
     return
   }
   eseRelogio = setTimeout(() => {
@@ -365,7 +405,8 @@ watch([pronto, initialInvestment, monthlyInvestment, periodYears, reinvestDivide
     // conta que cairia num papel em revisão não vira número
     const final = (t: number, m: number, a: number, rv: boolean) => {
       const c = simular(ativos, t, m, a, rv)
-      return c.revisao.length ? null : brlCurto(c.resumo.finalValue)
+      if (c.revisao.length || c.falhos.length || (a > anos && avisoDeHistoricoCurto(c.validos))) return null
+      return brlCurto(c.resumo.finalValue)
     }
     const maisMensal = Math.max(mensal * 2, 500)
     const maisAnos = Math.min(30, anos + 3)
@@ -388,7 +429,7 @@ const simParams = computed<Record<string, number>>(() => ({
 }))
 // os ativos vão em texto ("ITUB4,VALE3"): o backend aceita só essa chave em texto, só aqui
 const simTextos = computed<Record<string, string>>(() => ({ tickers: portfolioAssets.value.map((a) => a.id).join(',') }))
-const simLabel = computed(() => `${ativosTxt.value || 'Sem ativo'} · ${brl(initialInvestment.value)} + ${brl(monthlyInvestment.value)}/mês · ${anosTxt(periodYears.value)}`)
+const simLabel = computed(() => (falhas.value.length ? 'Parcial · ' : '') + `${ativosTxt.value || 'Sem ativo'} · ${brl(initialInvestment.value)} + ${brl(monthlyInvestment.value)}/mês · ${anosTxt(periodYears.value)}`)
 const simResult = computed<Record<string, number> | undefined>(() => (pronto.value
   ? { total: Math.round(pronto.value.resumo.finalValue), investido: Math.round(pronto.value.resumo.totalInvested) }
   : undefined))
@@ -407,8 +448,8 @@ const folhaConta = computed(() => {
     valor: n.valor,
     selo: n.selo,
     seloFalta: n.tom === 'falta',
-    serie,
-    rotulos: [c.curva[0]?.date ?? '', 'hoje'] as [string, string],
+    serie: serie.length >= 2 ? serie : undefined,
+    rotulos: [c.curva[0]?.date ?? '', c.curva.at(-1)?.date ?? ''] as [string, string],
     pergunta: `“E se eu tivesse posto ${brl(Math.max(monthlyInvestment.value * 2, 500))} por mês?”`,
   }
 })
@@ -428,10 +469,14 @@ function aplicarTextos(t: Record<string, string>) {
 </script>
 
 <template>
-  <CalcConta section-id="simulador">
-    <template #title><slot name="title">Simulador de ações</slot></template>
+  <CalcConta conversa="acoes" :detalhes="numero ? 'Ver histórico' : undefined" :papeis="papeisDoChat" section-id="simulador">
+    <template #title><slot name="title"><span class="nu-sr">Simulador de </span>Ações e dividendos</slot></template>
     <template #topo>
-      <CalcSimSaves variant="history" calculator="acoes" :format-value="brl" @apply="aplicar" @apply-textos="aplicarTextos" />
+      <CalcCompartilhar :link="link" titulo="A minha simulação de ações, na Aportou" />
+      <CalcSimSaves v-if="numero"
+        variant="save" calculator="acoes" :caminho="CAMINHO"
+        :params="simParams" :textos="simTextos" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
     </template>
     <template #frase>
       <CalcFrase>
@@ -448,16 +493,20 @@ function aplicarTextos(t: Record<string, string>) {
           :texto="brl(monthlyInvestment)" prefixo="R$" :atalhos="mensalAtalho"
         /> por mês e <CalcFraseOpcao v-model="reinvestir" rotulo="Os proventos" :opcoes="reinvestirOpcoes" /> os proventos.
       </CalcFrase>
+      <button v-if="!assetsLoading && !normalizedAssets.length" class="cas__de-novo" type="button" @click="atualizarLista()">Recarregar lista de ativos</button>
     </template>
 
     <template #resultado>
       <!-- a troca entre carregando, vazio, erro e pronto é um fade curto, no mesmo lugar -->
       <Transition name="cas-chega">
-      <CalcNumero v-if="numero" v-bind="numero" />
+      <CalcNumero v-if="numero" v-bind="numero">
+        <button v-if="falhas.length" type="button" class="cas__de-novo" @click="repetir">Tentar completar os dados</button>
+      </CalcNumero>
+      <p v-else-if="calculo.estado === 'sem-aporte'" class="cas__aviso">Informe um valor inicial ou um aporte mensal maior que zero.</p>
       <p v-else-if="calculo.estado === 'vazio'" class="cas__aviso">Escolha pelo menos um ativo na frase para ver a conta.</p>
       <div v-else-if="calculo.estado === 'sem-dados'" class="cas__erro" role="alert">
-        <p class="cas__erro-texto">Não deu para ler o histórico de {{ calculo.falhos.join(', ') }} agora.</p>
-        <button type="button" class="cas__de-novo" @click="carregar">Tentar de novo</button>
+        <p class="cas__erro-texto">Histórico indisponível para {{ calculo.falhos.join(', ') }}.</p>
+        <button type="button" class="cas__de-novo" @click="repetir">Tentar novamente</button>
       </div>
       <!-- papel com evento societário antes de 08/05/2026: o histórico dele está sendo corrigido, sem número -->
       <div v-else-if="calculo.estado === 'revisao'" class="cas__erro" role="status">
@@ -469,22 +518,17 @@ function aplicarTextos(t: Record<string, string>) {
            então a linha diz o que a conta faz, e não "Lendo…". Sem número de retorno aqui: o número
            só sai da conta com o histórico lido no navegador. -->
       <div v-else class="cas__lendo" aria-busy="true">
-        <p class="cas__lendo-legenda">Hoje você teria</p>
+        <p class="cas__lendo-legenda">Consultando o histórico da B3…</p>
         <NuSkeleton class="cas__esq-numero" width="min(320px, 80%)" height="clamp(46px, 5.2vw, 68px)" radius="tile" />
         <NuSkeleton class="cas__esq-selo" width="190px" height="28px" radius="var(--nu-r-tag)" />
-        <p class="cas__lendo-texto"><span class="cas__pulso" aria-hidden="true" /> {{ comoContaTxt }}</p>
+        <p class="cas__lendo-texto">{{ comoContaTxt }}</p>
         <NuSkeleton class="cas__esq-linha" width="min(360px, 70%)" height="12px" radius="chip" />
       </div>
       </Transition>
     </template>
 
     <template #acoes>
-      <CalcSimSaves
-        variant="save" calculator="acoes" :caminho="CAMINHO"
-        :params="simParams" :textos="simTextos" :label="simLabel" :result="simResult" :folha="folhaConta"
-      >
-        <CalcCompartilhar :link="link" titulo="A minha simulação de ações, na Aportou" />
-      </CalcSimSaves>
+      <CalcSimSaves variant="history" calculator="acoes" :format-value="brl" @apply="aplicar" @apply-textos="aplicarTextos" />
     </template>
 
     <template #grafico>
@@ -492,8 +536,17 @@ function aplicarTextos(t: Record<string, string>) {
         v-if="pronto && pronto.curva.length >= 2"
         :valores="pronto.curva.map((p) => p.value)"
         :rotulo-fim="brlCurto(pronto.resumo.finalValue)"
-        :rotulos="[pronto.curva[0]!.date, 'hoje']"
+        :rotulos="[pronto.curva[0]!.date, pronto.curva.at(-1)!.date]"
+        :rotulos-pontos="pronto.curva.map(p => p.date)"
+        :posicoes="pronto.curva.map(p => p.timestamp)"
+        legenda-principal="Saldo simulado"
       />
+      <div v-else-if="pronto">
+        <p class="cas__nota">{{ porAtivo.length > 1 ? 'Datas diferentes no histórico. Veja o saldo por ativo.' : 'Apenas um pregão disponível.' }}</p>
+        <CalcBarras :itens="porAtivo" />
+      </div>
+      <div v-else-if="calculo.estado === 'lendo'" class="cas__linhas" aria-hidden="true"><i v-for="i in 3" :key="i" /></div>
+      <p v-else-if="calculo.estado === 'sem-dados'" class="cas__nota">Você também pode trocar o ativo na frase acima. Os valores e o período serão mantidos.</p>
     </template>
 
     <template #depois>
@@ -522,6 +575,7 @@ function aplicarTextos(t: Record<string, string>) {
             :key="result.ticker"
             :result="result"
             :reinvest="reinvestDividends"
+            :sem-proventos="pronto.semProventos.includes(result.ticker)"
             :resumido="pronto.validos.length === 1"
             branco
           />
@@ -532,34 +586,36 @@ function aplicarTextos(t: Record<string, string>) {
 </template>
 
 <style scoped>
-.cas__aviso { margin: 0; color: var(--nu-gray-2); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
-
-.cas-chega-enter-active { transition: opacity var(--nu-dur-media) var(--nu-ease-cor); }
-.cas-chega-enter-from { opacity: 0; }
-
-/* enquanto o dado sai da B3: o esqueleto do tamanho do resultado (o NuSkeleton da base) */
-.cas__lendo-legenda { margin: 0; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); }
-.cas__esq-numero { margin-top: 8px; }
-.cas__esq-selo { margin-top: 16px; }
-.cas__lendo-texto { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5; }
-.cas__esq-linha { margin-top: 8px; }
-.cas__pulso { width: 8px; height: 8px; border-radius: 50%; background: var(--nu-blue); animation: cas-pulsa 1.2s var(--nu-ease-cor) infinite; }
-@keyframes cas-pulsa { 50% { opacity: .3; } }
-
+.cas__aviso, .cas__erro-texto, .cas__lendo-legenda { margin: 0; color: #f3f6ff; font-size: 18px; line-height: 1.4; }
+.cas__nota, .cas__lendo-texto { color: #c8d6f8; font-size: 15px; line-height: 1.5; margin: 0 0 12px; }
+.cas__lendo-texto { margin: 12px 0 0; }
+.cas__esq-numero, .cas__esq-selo, .cas__esq-linha { margin-top: 10px; }
+.cas__lendo > :not(p), .cas__linhas i { background: #c4d6ff22; }
+.cas__linhas { display: grid; gap: 26px; }
+.cas__linhas i { height: 10px; border-radius: 6px; }
+.cas__linhas i:nth-child(2) { width: 75%; }
+.cas__linhas i:nth-child(3) { width: 85%; }
 .cas__erro-texto + .cas__erro-texto { margin-top: 10px; }
-.cas__erro-texto { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
 .cas__de-novo {
-  margin-top: 14px; min-height: 44px; padding: 0 20px; border-radius: var(--nu-r-pill); border: 1.5px solid var(--nu-ink);
-  background: var(--nu-white); color: var(--nu-ink); font-family: inherit; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
+  margin-top: 12px; min-height: 44px; padding: 0 15px; border-radius: 9px; border: 1px solid #dde6ff26;
+  background: #e6ecff19; color: #fff; font: 550 15px var(--nu-font); cursor: pointer;
 }
-.cas__de-novo:hover { background: var(--nu-ink); color: var(--nu-white); }
-.cas__de-novo:active { transform: scale(.98); }
+.cas__de-novo:hover { background: #e6ecff2b; }
+.cas__de-novo:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .cas-chega-enter-active { transition: opacity var(--nu-dur-media) var(--nu-ease-cor); }
+  .cas-chega-enter-from { opacity: .65; }
+}
 
 .cas__mes { margin-top: 24px; }
-.cas__mes-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); line-height: 1.3; }
+.cas__mes-titulo { margin: 0; color: var(--nu-ink); font: 300 clamp(26px, 2.5vw, 36px)/1.08 var(--nu-hn-serifa); letter-spacing: -.025em; }
 .cas__mes-apoio { margin: 6px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5; }
-.cas__mes-tabela { margin-top: 14px; }
+.cas__mes-tabela.ctc { margin-top: 14px; padding: 0; background: transparent; border-radius: 0; }
+.cas__mes-tabela :deep(.ctc__card) { border-top: 1px solid var(--nu-line-2); border-radius: 0; background: transparent; padding: 12px 0 0; }
+.cas__mes-tabela :deep(.ctc__card-kicker) { display: none; }
+.cas__mes-tabela :deep(.ctc__card-item dt) { text-transform: none; letter-spacing: normal; font-size: 14px; }
+.cas__mes-tabela :deep(.ctc__card-item dd) { overflow-wrap: anywhere; font-size: 16px; }
+.cas__detalhes :deep(.car:only-child) { border-radius: 0; border-top: 1px solid var(--nu-line-2); padding: 20px 0 0; box-shadow: none; background: transparent; }
+.cas__detalhes :deep(.car:only-child .car__sub) { margin-top: 18px; }
 .cas__detalhes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px; max-width: 1180px; margin: clamp(28px, 3.4vw, 40px) auto 0; }
 </style>

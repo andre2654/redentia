@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metodologia e fontes de dados · Aportou</title>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://aportou.com.br/#organization","name":"Aportou","slogan":"Investir fica mais claro.","parentOrganization":{"@type":"Organization","name":"Redentia","url":"https://www.redentia.com.br"},"legalName":"AVSJOBS LTDA","taxID":"54.565.008/0001-24","url":"https://aportou.com.br","logo":"https://aportou.com.br/icone-aportou.svg","description":"A Aportou explica ações, FIIs e a sua carteira em português claro, com uma IA do seu lado. Não é corretora. O mercado do dia, as calculadoras, os rankings e os guias são grátis e não pedem conta. A carteira conectada pelo Open Finance, os 2.000 cenários e a IA fazem parte da assinatura: R$ 19,99 por mês. Os 3 primeiros dias são grátis; o cartão é pedido no começo e a primeira cobrança vem no fim do teste.","sameAs":["https://www.instagram.com/aportou.app/","https://apps.apple.com/app/id6823992050"],"founder":{"@type":"Person","@id":"https://aportou.com.br/#andre-saraiva","name":"André Saraiva","sameAs":["https://x.com/andrevisaraiva","https://www.threads.com/@andrevsaraiva"]},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"relacionamento@redentia.com.br","url":"https://aportou.com.br/institucional/contact"}}</script>
+<meta name="description" content="Como o conteúdo da Aportou é produzido, quais fontes oficiais (B3, BCB, CVM, IBGE, ANBIMA) alimentam as calculadoras e quais limitações cada modelo tem.">
+<meta property="og:title" content="Metodologia e fontes de dados">
+<meta property="og:description" content="Como o conteúdo da Aportou é produzido, quais fontes oficiais (B3, BCB, CVM, IBGE, ANBIMA) alimentam as calculadoras e quais limitações cada modelo tem.">
+<meta property="og:url" content="https://aportou.com.br/metodologia">
+<meta property="og:image" content="https://aportou.com.br/og-aportou.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Aportou: investir fica mais claro">
+<meta name="twitter:image:alt" content="Aportou: investir fica mais claro">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Aportou">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Metodologia e fontes de dados">
+<meta name="twitter:description" content="Como o conteúdo da Aportou é produzido, quais fontes oficiais (B3, BCB, CVM, IBGE, ANBIMA) alimentam as calculadoras e quais limitações cada modelo tem.">
+<meta name="twitter:image" content="https://aportou.com.br/og-aportou.png">
+<link rel="canonical" href="https://aportou.com.br/metodologia">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Metodologia e fontes de dados","description":"Como o conteúdo da Aportou é produzido, quais fontes oficiais (B3, BCB, CVM, IBGE, ANBIMA) alimentam as calculadoras e quais limitações cada modelo tem.","inLanguage":"pt-BR","datePublished":"2026-10-15T00:00:00.000Z","dateModified":"2026-10-15T00:00:00.000Z","author":{"@type":"Organization","name":"Aportou","url":"https://aportou.com.br","logo":{"@type":"ImageObject","url":"https://aportou.com.br/icone-aportou.svg"}},"about":[{"@type":"Organization","name":"B3","url":"https://www.b3.com.br"},{"@type":"Organization","name":"Banco Central do Brasil","url":"https://www.bcb.gov.br"},{"@type":"Organization","name":"CVM","url":"https://www.gov.br/cvm"},{"@type":"Organization","name":"Receita Federal","url":"https://www.gov.br/receitafederal"},{"@type":"Organization","name":"IBGE","url":"https://www.ibge.gov.br"},{"@type":"Organization","name":"ANBIMA","url":"https://www.anbima.com.br"},{"@type":"Thing","name":"Metodologia de cálculo financeiro"},{"@type":"Thing","name":"Fontes de dados de mercado brasileiro"}],"image":"https://aportou.com.br/og-aportou.png","mainEntityOfPage":"https://aportou.com.br/metodologia","publisher":{"@type":"Organization","name":"Aportou","logo":{"@type":"ImageObject","url":"https://aportou.com.br/icone-aportou.svg"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aportou.com.br/"},{"@type":"ListItem","position":2,"name":"Metodologia","item":"https://aportou.com.br/metodologia"}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_base/base.css">
+<style>
+/* a abertura: a órbita, em papel. A bandeira da Aportou no centro e as seis fontes oficiais girando
+   em volta dela numa elipse de tinta fina (o desenho dos bancos da home, aqui com os nomes) */
+.mt-ab { min-height: min(100svh, 980px); display: flex; }
+.mt-ab-g { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ad .mt-ab h1 { font-size: clamp(40px, min(5.4vw, 8.4vh), 92px); max-width: 16ch; margin-inline: auto; }
+.mt-orbita { position: relative; flex: 1; width: min(100%, 1100px); min-height: clamp(260px, 42vh, 460px); }
+.mt-elipse { position: absolute; left: 50%; top: 50%; width: 78%; height: 46%; transform: translate(-50%, -50%) rotate(-6deg); border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(14,13,11,.22); }
+.mt-elipse--2 { width: 96%; height: 70%; transform: translate(-50%, -50%) rotate(5deg); box-shadow: inset 0 0 0 1px rgba(14,13,11,.08); }
+.mt-centro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; z-index: 2; width: clamp(84px, 9vw, 128px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, #fff, rgba(255,255,255,.7) 60%, rgba(255,255,255,0)); }
+.mt-centro .ad-rio { width: 46%; }
+.mt-astro { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; white-space: nowrap; color: var(--tinta); font-size: 12px; will-change: transform, opacity; }
+.mt-astro.mt-vira { flex-direction: row-reverse; }
+.mt-astro i { width: 9px; height: 9px; border-radius: 50%; background: var(--tinta); box-shadow: 0 0 0 5px var(--papel), 0 0 0 6px rgba(14,13,11,.14); }
+.ad .mt-ab-pe { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 24px; }
+.ad .mt-ab-pe .ad-serifa { font-size: clamp(22px, 1.8vw, 28px); line-height: 1.15; }
+@media (max-width: 860px) {
+  .mt-ab { min-height: 0; padding-top: 92px; }
+  .ad .mt-ab h1 { font-size: clamp(38px, 10.4vw, 54px); }
+  .mt-orbita { flex: none; height: 300px; min-height: 0; }
+  .mt-elipse { width: 92%; height: 50%; }
+  .mt-elipse--2 { width: 100%; height: 74%; }
+  .mt-astro { font-size: 11px; }
+  .ad .mt-ab-pe { flex-direction: column; }
+}
+@media (max-width: 860px) and (max-height: 520px) { .mt-orbita { height: 200px; } }
+.ad .ad-prosa > .mt-lede { font-family: var(--serifa); font-weight: 300; font-size: clamp(22px, 2vw, 28px); line-height: 1.32; letter-spacing: -0.012em; color: var(--tinta); }
+.ad .ad-prosa > .mt-lede + h2 { margin-top: clamp(56px, 8vh, 80px); }
+.mt-tab { margin-top: 22px; overflow-x: auto; }
+.mt-tab table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.mt-tab th, .mt-tab td { padding: 14px 16px 14px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--fio); line-height: 1.45; }
+.mt-tab thead th { font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--cinza); border-bottom-color: rgba(14,13,11,.2); }
+.mt-tab tbody th { font-weight: 500; color: var(--tinta); width: 36%; }
+.mt-tab td { color: var(--texto); }
+@media (max-width: 860px) {
+  .mt-tab thead { display: none; }
+  .mt-tab tr { display: grid; grid-template-columns: 1fr; padding: 12px 0; border-bottom: 1px solid var(--fio); }
+  .mt-tab th, .mt-tab td { padding: 2px 0; border: 0; width: auto; }
+  .mt-tab tbody th { width: auto; }
+  .mt-tab td:nth-of-type(1)::before { content: 'Frequência: '; color: var(--cinza); }
+  .mt-tab td:nth-of-type(2)::before { content: 'Origem: '; color: var(--cinza); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .mt-tab tbody tr { transition: opacity .3s; }
+  .mt-tab tbody:hover tr:not(:hover) { opacity: .5; }
+}
+</style>
+</head>
+<body class="ad">
+
+<header class="ad-menu">
+  <a class="ad-marca" href="/" aria-label="Aportou, início"><svg class="" viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path class="" fill="#2563eb" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></a>
+  <nav aria-label="Nesta página"><a href="#fontes">Fontes</a><a href="#calculadoras">Calculadoras</a><a href="#limitacoes">Limitações</a></nav>
+  <div class="ad-menu-acoes"><a class="ad-bt ad-bt--nada" href="/login">Entrar</a><a class="ad-bt ad-bt--tinta" href="/assinar?quiz=1&amp;de=metodologia">Criar conta</a></div>
+</header>
+
+<main>
+<section class="ad-ab mt-ab" id="topo" aria-labelledby="mt-h1">
+  <div class="ad-ab-g mt-ab-g">
+    <div class="mt-ab-txt">
+      <nav class="ad-so-leitor" aria-label="Você está em">Início › Metodologia</nav>
+      <p class="ad-mono ad-ab-sobre">Atualizado em 15 de outubro de 2026</p>
+      <h1 id="mt-h1">Metodologia e fontes de dados</h1>
+    </div>
+    <figure class="mt-orbita" id="mt-orbita" aria-label="As 6 fontes oficiais de onde vem cada número: B3, Banco Central, CVM, Receita Federal, IBGE, ANBIMA">
+      <span class="mt-elipse mt-elipse--2" aria-hidden="true"></span><span class="mt-elipse" aria-hidden="true"></span>
+      <span class="mt-centro" aria-hidden="true"><span class="ad-rio"></span></span>
+      <span class="mt-astro ad-mono" aria-hidden="true"><i></i>B3</span><span class="mt-astro ad-mono" aria-hidden="true"><i></i>Banco Central</span><span class="mt-astro ad-mono" aria-hidden="true"><i></i>CVM</span><span class="mt-astro ad-mono" aria-hidden="true"><i></i>Receita Federal</span><span class="mt-astro ad-mono" aria-hidden="true"><i></i>IBGE</span><span class="mt-astro ad-mono" aria-hidden="true"><i></i>ANBIMA</span>
+    </figure>
+    <p class="mt-ab-pe"><span class="ad-serifa">6 fontes oficiais por trás de cada número.</span><a class="ad-bt ad-bt--contorno" href="#fontes">Ver de onde vem cada número</a></p>
+  </div>
+</section>
+
+<section class="ad-cap ad-cap--colado ad-borda" aria-label="O documento">
+  <div class="ad-grade">
+    <nav class="ad-sumario" aria-label="Nesta página"><p class="ad-mono">Nesta página</p><ol><li><a href="#principios"><span class="ad-rio" aria-hidden="true"></span><span>1. Princípios editoriais</span></a></li><li><a href="#fontes"><span class="ad-rio" aria-hidden="true"></span><span>2. Fontes de dados</span></a></li><li><a href="#calculadoras"><span class="ad-rio" aria-hidden="true"></span><span>3. Metodologia das calculadoras</span></a></li><li><a href="#limitacoes"><span class="ad-rio" aria-hidden="true"></span><span>4. Limitações conhecidas</span></a></li><li><a href="#atualizacao"><span class="ad-rio" aria-hidden="true"></span><span>5. Atualização de dados</span></a></li><li><a href="#correcoes"><span class="ad-rio" aria-hidden="true"></span><span>6. Como reportar erro</span></a></li><li><a href="#disclaimer"><span class="ad-rio" aria-hidden="true"></span><span>7. Disclaimer educacional</span></a></li></ol></nav>
+    <article class="ad-col ad-prosa">
+      <details class="ad-sumario-m"><summary>Nesta página</summary><ol><li><a href="#principios">1. Princípios editoriais</a></li><li><a href="#fontes">2. Fontes de dados</a></li><li><a href="#calculadoras">3. Metodologia das calculadoras</a></li><li><a href="#limitacoes">4. Limitações conhecidas</a></li><li><a href="#atualizacao">5. Atualização de dados</a></li><li><a href="#correcoes">6. Como reportar erro</a></li><li><a href="#disclaimer">7. Disclaimer educacional</a></li></ol></details>
+      <p class="mt-lede">Esta página explica como o conteúdo da Aportou é produzido, quais fontes públicas alimentam as calculadoras e os rankings, quais fórmulas estão por trás de cada simulação e em que situações cada modelo deixa de funcionar bem. O objetivo é deixar visível tudo que sustenta o que você lê aqui, para que você possa replicar, contestar ou aprofundar qualquer cálculo.</p>
+      <h2 id="principios">1. Princípios editoriais</h2>
+<p>A Aportou produz conteúdo sob quatro princípios não-negociáveis. Eles existem porque YMYL (Your Money Your Life), conteúdo financeiro que pode afetar dinheiro, saúde ou bem-estar do leitor, exige um padrão editorial mais alto que conteúdo de entretenimento.</p>
+<h3>Independência editorial</h3>
+<p>Calculadoras, rankings e análises não são patrocinados. Quando há link de afiliado (ex: corretora parceira em um guia), ele é declarado de forma visível na própria página com o aviso "link patrocinado". Nenhum cálculo é alterado para favorecer um produto.</p>
+<h3>Fontes verificáveis</h3>
+<p>Todo dado citado em texto editorial vem de fonte primária pública (B3, Banco Central, CVM, IBGE, ANBIMA, Receita Federal). Quando o número é uma média histórica ou estimativa, isso é dito no próprio parágrafo, com janela temporal e provedor.</p>
+<h3>Atualização periódica</h3>
+<p>Páginas educacionais são revisadas em ciclo trimestral, ou imediatamente quando ocorre evento relevante (mudança da Selic, alteração de tributação, nova instrução CVM). O campo "Última atualização" no topo de cada página é a fonte da verdade sobre quando o conteúdo foi conferido.</p>
+<h3>Fact-checking interno</h3>
+<p>Cada conteúdo publicado passa por dois pares de olhos: redação e revisão de cálculo. Em peças que envolvem tributação, simulação previdenciária ou qualquer número que afete uma decisão financeira do leitor, exigimos checagem cruzada com a fonte oficial citada.</p>
+<h2 id="fontes">2. Fontes de dados</h2>
+<p>Toda informação numérica exibida nas páginas da Aportou pode ser rastreada até uma das seis fontes abaixo. Não usamos dados de terceiros sem origem rastreável, e quando consumimos um agregador (ComDinheiro, etc), explicitamos que o dado de base também vem destas fontes oficiais.</p>
+<h3>B3 (Brasil, Bolsa, Balcão)</h3>
+<p>Cotações de ações, FIIs, ETFs e BDRs (preço, volume, ticker), composição de índices (Ibovespa, IFIX, IBrX, Small Cap Index), eventos corporativos (dividendos, JCP, splits, grupamentos, bonificações), composição setorial e dados fundamentalistas reportados pelas companhias listadas. Frequência: dados de pregão em tempo real (com até 15 min de defasagem para feed gratuito), eventos diários, fundamentalistas trimestrais.</p>
+<h3>Banco Central do Brasil (BCB)</h3>
+<p>Taxa Selic Meta e Selic Over (overnight), CDI (Certificado de Depósito Interbancário), índices monetários (TR, TJLP, TLP), expectativas Focus (relatório semanal), boletim Focus (consenso de mercado para Selic, IPCA, PIB, câmbio), séries temporais via SGS (Sistema Gerenciador de Séries Temporais). Frequência: Selic atualizada a cada reunião do Copom (ciclo de ~45 dias), CDI diário, Focus semanal.</p>
+<h3>CVM (Comissão de Valores Mobiliários)</h3>
+<p>Regulação de fundos de investimento, FIIs, ofertas públicas, demonstrações financeiras padronizadas (DFP, ITR), comunicados a mercado, fato relevante, instruções normativas (CVM 555 para fundos abertos, CVM 472 para FIIs). Usamos a CVM como fonte de regras de tributação de fundos e dos prospectos exigidos por instrução. Frequência: instruções publicadas conforme calendário regulatório, dados de fundos diariamente.</p>
+<h3>Receita Federal do Brasil</h3>
+<p>Tabelas vigentes do IRPF, alíquotas de IR sobre ganho de capital em renda variável (15% swing trade, 20% day trade), código DARF 6015 para swing trade e day trade de pessoa física, regras de isenção (vendas mensais de até R$&nbsp;20.000 em ações), tributação de dividendos (desde 01/01/2026, pela Lei 15.270/2025, retenção de 10% na fonte quando uma mesma empresa paga mais de R$&nbsp;50.000 no mês à mesma pessoa física; abaixo disso, sem retenção), tributação regressiva de renda fixa (22,5% até 180d, 20% até 360d, 17,5% até 720d, 15% acima), instruções de declaração anual.</p>
+<h3>IBGE (Instituto Brasileiro de Geografia e Estatística)</h3>
+<p>IPCA (Índice Nacional de Preços ao Consumidor Amplo), IPCA-15, INPC, INCC e demais índices de inflação oficiais, PIB trimestral, indicadores demográficos, séries históricas via Sidra. Em qualquer simulação que considera inflação, IPCA é a referência usada. Para projeções futuras, usamos a meta de inflação (3% com banda de 1,5pp) ou o consenso Focus.</p>
+<h3>ANBIMA (Associação Brasileira das Entidades dos Mercados Financeiro e de Capitais)</h3>
+<p>Autorregulação do mercado de fundos, classificação ANBIMA de fundos (renda fixa, multimercado, ações, cambial, previdência), índices de renda fixa (IMA-B, IMA-S, IRF-M, IDA), curvas de juros futuras, rentabilidade média de tesouro direto, certificações profissionais (CPA-10, CPA-20, CEA, CGA). Frequência: índices ANBIMA atualizados diariamente, classificação revisada por instrução.</p>
+<p>Em adição, consumimos APIs públicas e parceiras (Brapi para preços B3 com latência reduzida) para reduzir o tempo entre publicação oficial e exibição na plataforma. Toda transformação aplicada (cálculo de DY, P/L, P/VP) parte de dados originados nas fontes acima.</p>
+<h2 id="calculadoras">3. Metodologia das calculadoras</h2>
+<p>As calculadoras da Aportou são determinísticas: dado o mesmo input, sempre retornam o mesmo output. Não há randomização, não há "machine learning sugerindo número diferente". Abaixo, a fórmula central de cada uma e os pressupostos adotados por padrão.</p>
+<h3>Juros compostos</h3>
+<p>Fórmula: <strong>M = C × (1 + i)ⁿ + P × [((1 + i)ⁿ − 1) ÷ i]</strong>, onde M é o montante final, C o capital inicial, i a taxa por período, n o número de períodos e P o aporte mensal. Capitalização mensal por padrão (taxa anual convertida para mensal pela fórmula equivalente i_m = (1 + i_a)^(1/12) − 1). Por padrão, não desconta IR nem inflação, ambos disponíveis como toggle. Aporte feito no início do período (antecipado).</p>
+<h3>Preço teto</h3>
+<p>Quatro metodologias exibidas em paralelo: <strong>Graham</strong> (PT = √(22,5 × LPA × VPA), válido para LPA e VPA positivos), <strong>Bazin</strong> (PT = Dividendo médio anual ÷ 0,06, equivalente a exigir DY mínimo de 6% a.a.), <strong>P/L setorial</strong> (PT = LPA × P/L mediano do setor), <strong>VPA × 1,5</strong> (apenas para bancos e financeiras, onde patrimônio é a métrica natural). LPA, VPA e dividendos vêm dos últimos 12 meses publicados na DFP/ITR.</p>
+<h3>Dividend yield</h3>
+<p><strong>DY = (Dividendos anuais por ação ÷ Preço da ação) × 100</strong>, expresso em percentual. DY de mercado usa preço atual; DY on cost (yield sobre custo) usa o preço médio de aquisição informado pelo usuário. Considera proventos pagos nos últimos 12 meses (TTM, trailing twelve months), incluindo dividendos e JCP líquido (17,5% de IR já descontado desde 2026; 15% até 2025).</p>
+<h3>IR sobre ações</h3>
+<p>Alíquotas vigentes da Receita Federal: <strong>15% de IR sobre swing trade</strong> (vendas em pregão diferente da compra), <strong>20% sobre day trade</strong> (compra e venda no mesmo pregão), isenção para vendas mensais somadas até R$&nbsp;20.000 em ações comuns, inclusive (não vale para day trade, FIIs, ETFs ou BDRs). Código DARF: <strong>6015</strong> para swing trade e day trade. Vencimento no último dia útil do mês seguinte: se o fim do mês cair em fim de semana ou feriado bancário, o prazo antecipa. Compensação de prejuízo permitida na mesma modalidade, sem prazo de validade.</p>
+<h3>Aposentadoria</h3>
+<p>Baseada na <strong>regra dos 4%</strong> (Trinity Study, Cooley/Hubbard/Walz, 1998), que sugere que uma carteira balanceada permite saque anual de 4% do patrimônio inicial corrigido por inflação, com alta probabilidade de durar 30 anos. INSS é opcional (usuário define se quer somar contribuição estimada do RGPS). Inflação ajustável (padrão IPCA esperado de 4% a.a.). A regra dos 4% é referencial, não garantia, taxas de retorno historicamente oscilaram entre 6% e 10% reais ao ano em carteiras 60/40.</p>
+<h3>Quanto investir</h3>
+<p>Cálculo do aporte mensal necessário pra atingir uma meta financeira em prazo definido, partindo do <strong>valor presente de uma série uniforme antecipada</strong>: P = (M − C × (1 + i)ⁿ) ÷ [((1 + i)ⁿ − 1) ÷ i]. Permite informar capital inicial, meta nominal ou ajustada por inflação, e taxa esperada. Não considera impostos automaticamente, recomendamos descontar 15-22,5% no caso de meta com retorno via renda fixa.</p>
+<h3>Planejamento patrimonial</h3>
+<p>Backtesting com as séries históricas de preços e proventos guardadas, que começam em abril de 2021, considerando reinvestimento de dividendos e JCP. Otimização por estratégia escolhida pelo usuário: <strong>rentabilidade</strong> (maximiza retorno esperado, aceitando volatilidade) ou <strong>segurança</strong> (minimiza desvio padrão, aceitando retorno menor). Não é recomendação de carteira, é simulação retroativa, performance passada não garante resultado futuro, especialmente em janelas curtas.</p>
+<h3>Simulador de ações</h3>
+<p>Backtest ticker a ticker com os preços de fechamento e os proventos guardados, que começam em abril de 2021; um período maior começa nessa data, e o resultado avisa. O valor inicial compra no primeiro pregão do período e o aporte no primeiro pregão de cada mês. Com a opção de <strong>dividendos e JCP reinvestidos</strong>, cada provento compra mais ações na data de pagamento. O resultado mostra o total investido, o valor final, a rentabilidade do período e os proventos recebidos. Não inclui custos de corretagem nem emolumentos da B3 (aproximadamente 0,03% por operação), valores brutos antes de qualquer custo transacional.</p>
+<h2 id="limitacoes">4. Limitações conhecidas</h2>
+<p>Toda calculadora opera sob pressupostos. Listamos abaixo o que cada uma não faz, para que você consiga calibrar o resultado mentalmente.</p>
+<h3>Não modelamos impostos automaticamente, exceto onde dito</h3>
+<p>Calculadoras de juros compostos, quanto investir e aposentadoria mostram montante bruto. Para chegar ao líquido em renda fixa, desconte a alíquota regressiva (15% após 720 dias). Em ações, considere 15% sobre ganho de capital se vendas mensais ultrapassarem R$&nbsp;20.000.</p>
+<h3>Não consideramos taxas de corretagem, emolumentos B3 e custódia</h3>
+<p>Hoje a maioria das corretoras oferece corretagem zero em ações e FIIs, mas emolumentos da B3 (~0,03% por trade) e ISS sobre corretagem (variável) ainda incidem. Para volume significativo, descontar ~0,05% por operação dá uma boa aproximação.</p>
+<h3>Rentabilidades passadas não garantem futuras</h3>
+<p>Backtests do simulador de ações e do planejamento patrimonial mostram o que aconteceu com aquela carteira na janela escolhida. Mudanças regulatórias, ciclos de juros, eventos macro e o próprio fato de o ativo ter performado bem alteram a probabilidade futura. Use o backtest como sanity check, não como projeção.</p>
+<h3>Preço teto Graham e Bazin assumem pressupostos não testados</h3>
+<p>A fórmula de Graham foi desenhada nos EUA dos anos 1940 e mistura crescimento (LPA) com patrimônio (VPA) sem ajuste setorial. Bazin exige DY mínimo de 6% a.a., uma régua arbitrária. Use como ponto de partida, não como resposta única. Setores cíclicos (commodities, montadoras) e high-growth (tecnologia) podem precisar de modelagem alternativa (DCF, múltiplos prospectivos).</p>
+<h3>Regra dos 4% pode ser conservadora ou otimista</h3>
+<p>O estudo Trinity foi calibrado em mercado americano com janela 1926-1995. No Brasil, com Selic alta histórica, taxa segura de saque pode ser maior; em janelas pós-Plano Real (1994-2026) com volatilidade alta, pode ser menor. Ajuste para sua realidade.</p>
+<h3>Dividend yield TTM olha pra trás, não pra frente</h3>
+<p>DY TTM (últimos 12 meses) é descritivo. Empresas que pagaram dividendo extraordinário recente exibem DY inflado que não se repetirá. Empresas em ciclo de investimento podem reduzir payout temporariamente. Sempre conferir o histórico de payout antes de decidir.</p>
+<h2 id="atualizacao">5. Atualização de dados</h2>
+<p>A camada de dados que alimenta cotações, fundamentalistas e calendários roda em serviços dedicados de notícias, fundamentalistas e conversa, com cron jobs específicos por tipo de dado.</p>
+<div class="mt-tab" role="region" aria-label="Atualização de dados" tabindex="0"><table><thead><tr><th scope="col">Tipo de dado</th><th scope="col">Frequência</th><th scope="col">Origem</th></tr></thead><tbody><tr><th scope="row">Cotações intraday durante pregão</th><td>Cron 10 a 30 min</td><td>Brapi (B3)</td></tr><tr><th scope="row">Cotações de fechamento</th><td>Diária após pregão</td><td>B3 oficial via API</td></tr><tr><th scope="row">Fundamentalistas (P/L, P/VP, ROE, margens)</th><td>Diária</td><td>Consolidado dos indicadores</td></tr><tr><th scope="row">Calendário de dividendos</th><td>Diária</td><td>B3 (avisos a acionistas)</td></tr><tr><th scope="row">Selic, CDI, IPCA</th><td>Diária (CDI), por reunião Copom (Selic), mensal (IPCA)</td><td>BCB SGS, IBGE Sidra</td></tr><tr><th scope="row">Tesouro Direto</th><td>Diária (preços), mensal (rentabilidade ANBIMA)</td><td>Tesouro Nacional, ANBIMA</td></tr><tr><th scope="row">Notícias e fato relevante</th><td>Cron 5 min</td><td>Feeds RSS oficiais (CVM, B3, releases corporativos)</td></tr></tbody></table></div>
+<p>Quando a janela do pregão fecha (após 18h em horário de Brasília), o preço exibido é o de fechamento e permanece até a abertura do pregão seguinte. Em finais de semana e feriados, todos os ativos B3 mostram o último fechamento conhecido.</p>
+<h2 id="correcoes">6. Como reportar erro</h2>
+<p>Se você identificou divergência entre um número exibido e a fonte oficial, ou um erro de fórmula, ou um conteúdo que precisa ser atualizado, escreva para <a href="mailto:relacionamento@redentia.com.br">relacionamento@redentia.com.br</a> com o link da página, o trecho em questão e a fonte que sustenta a correção. Resposta em até 5 dias úteis. Quando a correção for aplicada, atualizamos o campo "Última atualização" da página afetada.</p>
+<h2 id="disclaimer">7. Disclaimer educacional</h2>
+<p>Todo o conteúdo da Aportou é exclusivamente <strong>educacional e informativo</strong>. Não constitui recomendação de compra, venda ou manutenção de qualquer ativo, nem aconselhamento personalizado de investimento. Calculadoras, simuladores e análises servem para apoiar o seu processo de decisão, mas não substituem a avaliação do seu perfil, objetivos e tolerância a risco por um profissional certificado.</p>
+<p>Antes de tomar qualquer decisão financeira relevante, consulte um <strong>profissional certificado</strong>: assessor de investimentos credenciado pela CVM (AAI), planejador financeiro (CFP, certificado pela Planejar), gestor de carteiras (CGA, certificado pela ANBIMA), ou consultor de valores mobiliários autorizado pela CVM. A Aportou não é corretora, distribuidora, gestora ou agente autônomo, e não recebe ordens de compra ou venda.</p>
+    </article>
+  </div>
+</section>
+</main>
+
+<section class="ad-fecho" aria-label="Fecho">
+  <div class="ad-quadro"><canvas class="ad-ceu" data-hora="1" aria-hidden="true"></canvas><span class="ad-grao" aria-hidden="true"></span>
+    <div class="ad-fecho-txt"><p class="ad-serifa ad-fecho-t">Durma sabendo como a sua carteira está</p><p>Os mesmos dados, olhando a sua carteira. Junte os seus bancos num lugar só.</p><a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=metodologia">Conectar minha carteira</a><a class="ad-fecho-link" href="/calculadoras">Ou abra as calculadoras</a></div>
+    <svg class="ad-fecho-logo" viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path class="ad-fecho-band"  d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg>
+  </div>
+</section>
+
+<script src="../_base/base.js"></script>
+<script>
+(() => {
+  const { $, $$, reduz } = AD
+  const orb = $('#mt-orbita'), el = $('.mt-elipse:not(.mt-elipse--2)', orb), astros = $$('.mt-astro', orb)
+  let G = null
+  const medir = () => { const r = orb.getBoundingClientRect(); G = { cx: r.width / 2, cy: r.height / 2, rx: el.offsetWidth / 2, ry: el.offsetHeight / 2, rot: -6 * Math.PI / 180 } }
+  function pinta(s) {
+    if (!G) medir()
+    astros.forEach((a, i) => {
+      const t = (reduz ? 0 : s * .035) * Math.PI * 2 + i / astros.length * Math.PI * 2
+      const x0 = Math.cos(t) * G.rx, y0 = Math.sin(t) * G.ry, x = G.cx + x0 * Math.cos(G.rot) - y0 * Math.sin(G.rot), y = G.cy + x0 * Math.sin(G.rot) + y0 * Math.cos(G.rot)
+      const frente = Math.sin(t) // de trás do sol (em cima) mais apagado
+      const vira = x0 * Math.cos(G.rot) > 0; a.classList.toggle('mt-vira', vira); a.style.transform = 'translate(' + (vira ? x - a.offsetWidth + 4.5 : x - 4.5) + 'px,' + (y - 8) + 'px) scale(' + (.88 + .12 * (frente + 1) / 2) + ')'
+      a.style.opacity = (.72 + .28 * (frente + 1) / 2).toFixed(2); a.style.zIndex = frente > 0 ? 3 : 1
+    })
+  }
+  AD.aoQuadro.push(pinta); AD.aoMedir.push(() => { medir(); pinta(0) })
+  pinta(0)
+})();
+</script>
+</body>
+</html>

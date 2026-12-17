@@ -8,7 +8,7 @@ const visivel = ref(false)
 const link = linkDoWhatsapp(undefined, 'Quero receber avisos de pagamentos e novidades da minha carteira pelo WhatsApp.')
 watch(token, async (atual) => {
   visivel.value = false
-  if (!atual) return
+  if (!atual || !link) return
   const conta = (await load())?.user
   const aviso = conta?.whatsapp_aviso
   if (!conta || token.value !== atual || aviso?.versao !== VERSAO_ACEITE_WHATSAPP || aviso.texto !== TEXTO_ACEITE_WHATSAPP) return
@@ -24,14 +24,15 @@ watch(token, async (atual) => {
 <template>
   <aside v-if="visivel" class="aviso-wa" aria-label="Avisos pelo WhatsApp">
     <p>{{ TEXTO_ACEITE_WHATSAPP }}</p>
-    <a :href="link || undefined" target="_blank" rel="noopener noreferrer" @click="visivel = false">Pedir pelo WhatsApp</a>
+    <a :href="link || undefined" target="_blank" rel="noopener noreferrer" @click="visivel = false">Pedir avisos</a>
     <button type="button" @click="visivel = false">Agora não</button>
   </aside>
 </template>
 
 <style scoped>
-.aviso-wa { position: fixed; z-index: 50; bottom: calc(16px + env(safe-area-inset-bottom)); right: 16px; width: min(350px, calc(100vw - 32px)); box-sizing: border-box; padding: 16px; background: white; color: #121b33; box-shadow: 0 4px 28px #14264324; border: 1px solid #dae0ed; border-radius: 18px; font-size: 14px; line-height: 1.45; }
-.aviso-wa p { margin: 0 0 8px; }
-.aviso-wa a { color: #164cc7; font-weight: 600; }
-.aviso-wa button { margin-left: 16px; padding: 8px 0; border: 0; background: none; color: inherit; cursor: pointer; font: inherit; }
+.aviso-wa { padding:12px clamp(22px,5vw,80px); display:flex; flex-wrap:wrap; align-items:center; gap:4px 20px; background:var(--nu-blue-bg); color:var(--nu-hn-tinta); font:400 15px/1.45 var(--nu-font); }
+.aviso-wa p { flex:1 1 480px; margin:0; }
+.aviso-wa a, .aviso-wa button { display:inline-flex; align-items:center; min-height:44px; background:none; border:0; padding:0; cursor:pointer; font:inherit; color:inherit; }
+.aviso-wa a { font-weight:600; color:var(--nu-blue-text); text-underline-offset:3px; }
+@media (max-width:600px) { .aviso-wa { padding-block:14px 4px; } }
 </style>

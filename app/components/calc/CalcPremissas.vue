@@ -42,7 +42,7 @@ const id = useId()
       <div class="cpr__dentro">
         <div class="cpr__painel">
           <div class="cpr__cabeca">
-            <span class="cpr__nota">Cada uma já vem num valor de mercado. Mexa só se quiser.</span>
+            <span class="cpr__nota">Ajuste os valores da simulação.</span>
             <button type="button" class="cpr__restaurar" @click="emit('restaurar')">Restaurar padrão</button>
           </div>
           <div class="cpr__grade"><slot /></div>
@@ -98,5 +98,14 @@ const id = useId()
   .cpr__linha { flex-direction: column; align-items: flex-start; gap: 4px; }
   .cpr__painel { padding: 16px 14px 16px; border-radius: var(--nu-r-tile); }
   .cpr__grade { grid-template-columns: minmax(0, 1fr); }
+}
+.cpr__botao { color: var(--nu-ink); padding-inline: 12px; border: 1px solid var(--nu-hn-fio-2); border-radius: 9px; background: var(--nu-hn-papel); white-space: normal; }
+.cpr__botao:hover, .cpr__botao[aria-expanded="true"] { background: var(--nu-blue-bg); text-decoration: none; color: var(--nu-blue-text); }
+.cpr__botao .cpr__seta { transform: rotate(90deg); }
+.cpr__botao .cpr__seta--aberta { transform: rotate(-90deg); }
+.cpr__botao:hover .cpr__seta:not(.cpr__seta--aberta) { transform: rotate(90deg); }
+@media (max-width: 900px) {
+  .cpr__linha:has(.cpr__botao) { flex-direction: column-reverse; align-items: flex-start; gap: 6px; }
+  .cpr__linha:has([aria-expanded="false"]) .cpr__resumo { display: none; }
 }
 </style>

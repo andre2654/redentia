@@ -1,0 +1,156 @@
+<header class="ad-menu">
+  <a class="ad-marca" href="#topo">{{LOGO}}</a>
+  <nav><a href="#onde">Carteira</a><a href="#ativos">Ativos</a><a href="#renda">Proventos</a><a href="#correlacao">Correlação</a><a href="#futuro">Futuro</a></nav>
+  <div class="ad-menu-acoes"><a class="ad-bt ad-bt--nada" href="#pergunte">Perguntar</a><a class="ct-eu" href="#" aria-label="A sua conta">A</a></div>
+</header>
+
+<!-- a conversa mora na lateral, sempre à mão; no celular ela vira a seção "Pergunte", mais abaixo -->
+<aside class="ct-chat" id="ct-chat" aria-label="Conversa com a Aportou">
+  <canvas class="ad-faixas" aria-hidden="true"></canvas><span class="ad-grao"></span>
+  <header class="ct-chat-topo"><span class="ad-emb ad-emb--azul" style="--t: 30px">{{BAND}}</span><b class="ad-mono">Aportou</b><a class="ct-chat-zap" href="#" aria-label="Continuar no WhatsApp">{{ZAP}}<span>WhatsApp</span></a><button type="button" class="ct-chat-fechar" id="ct-chat-fechar">Fechar</button></header>
+  <div class="ct-chat-corpo" id="ct-chat-corpo" aria-live="polite"></div>
+  <div class="ct-chat-pe">
+    <div class="ct-chat-ctx" id="ct-chat-ctx"><span class="ad-rio ct-chat-olho" aria-hidden="true"></span><div><small class="ad-mono" id="ct-chat-ctx-r">A conversa está vendo</small><b id="ct-chat-sobre">A carteira hoje</b></div><button type="button" id="ct-chat-ctx-x" hidden>Voltar à tela</button></div>
+    <div class="ct-chat-sug" id="ct-chat-sug"></div>
+    <form class="ct-chat-campo" id="ct-chat-form"><input type="text" placeholder="Pergunte sobre a sua carteira" aria-label="Pergunte sobre a sua carteira" autocomplete="off"><button type="submit" aria-label="Enviar">{{SETA}}</button></form>
+  </div>
+</aside>
+<div class="ct-veu" id="ct-veu"></div>
+<button type="button" class="ct-doca" id="ct-doca" aria-controls="ct-chat"><span class="ad-emb ad-emb--azul" style="--t: 34px" aria-hidden="true">{{BAND}}</span><span class="ct-doca-txt" id="ct-doca-sobre">Pergunte sobre a carteira hoje</span><span class="ct-doca-ir" aria-hidden="true">{{SETA}}</span><span id="ct-doca-r" hidden></span></button>
+
+<main>
+<!-- 1. a abertura: o patrimônio em papel, e os quatro bancos como quatro rios que se juntam num só.
+     É a promessa da Aportou desenhada: o dinheiro espalhado vira uma carteira -->
+<section class="ct-topo" id="topo">
+  <div class="ct-topo-q">
+    <canvas class="ct-barras" id="ct-barras" role="img" aria-label="Patrimônio nos últimos 12 meses, de R$ 150.540,52 a R$ 163.480,52"></canvas>
+    <div class="ct-barras-dica" id="ct-barras-dica" aria-hidden="true"><b></b><span class="ad-mono"></span></div>
+    <p class="ct-barras-eixo ad-mono" aria-hidden="true"><span>dez 2025</span><span>hoje</span></p>
+    <canvas class="ct-rios" id="ct-rios" aria-hidden="true"></canvas>
+    <div class="ct-topo-txt">
+      <h1 class="ct-ola ad-serifa">A sua carteira, hoje</h1>
+      <p class="ct-total ad-serifa"><small>R$</small><span id="ct-total" data-total="163480.52">163.480,52</span></p>
+      <p class="ct-linha"><span><b>+R$ 412,30</b> hoje</span><span><b>+R$ 12.940,00</b> em 12 meses</span></p>
+      <p class="ct-calma-linha"><span class="ad-rio" aria-hidden="true"></span>Nada pediu a sua atenção hoje <span class="ad-mono">· 4 bancos conferidos às 9h12</span></p>
+    </div>
+    <ul class="ct-fontes" id="ct-fontes" aria-label="Os seus bancos">
+      <li><img src="logos/nubank.svg" alt=""><span>Nubank</span><b>R$ 61.240,18</b></li>
+      <li><img src="logos/inter.svg" alt=""><span>Inter</span><b>R$ 47.905,30</b></li>
+      <li><img src="logos/btg.svg" alt=""><span>BTG</span><b>R$ 38.114,92</b></li>
+      <li><img src="logos/rico.svg" alt=""><span>Rico</span><b>R$ 16.220,12</b></li>
+    </ul>
+    <ul class="ct-contas" aria-label="As suas contas">
+      <li><img src="logos/nubank.svg" alt=""><span class="ad-mono">Nubank</span><b>R$ 61.240,18</b><i style="--p: 37.5%"></i></li>
+      <li><img src="logos/inter.svg" alt=""><span class="ad-mono">Inter</span><b>R$ 47.905,30</b><i style="--p: 29.3%"></i></li>
+      <li><img src="logos/btg.svg" alt=""><span class="ad-mono">BTG</span><b>R$ 38.114,92</b><i style="--p: 23.3%"></i></li>
+      <li><img src="logos/rico.svg" alt=""><span class="ad-mono">Rico</span><b>R$ 16.220,12</b><i style="--p: 9.9%"></i></li>
+      <li class="ct-conta-nova"><a href="#"><span class="ct-mais" aria-hidden="true">+</span><span class="ad-mono">Nova conta</span><b>Conectar</b></a></li>
+    </ul>
+    <span class="ct-ilus ad-mono">Carteira de exemplo</span>
+  </div>
+</section>
+
+<!-- 2. onde está o dinheiro: o mapa das classes e os bancos -->
+<section class="ct-sec ad-borda" id="onde" data-chega>
+  <div class="ct-cab"><h2 class="ad-serifa">Onde está o seu dinheiro</h2><p>Quatro bancos, somados numa conta só.</p></div>
+  <div class="ct-painel">
+    <canvas class="ad-faixas" aria-hidden="true"></canvas>
+    <div class="ct-onde">
+      <div class="ct-mapa" role="img" aria-label="Ações 46%, renda fixa 27%, fundos imobiliários 22%, caixa 5%">
+        <i class="ct-m ct-m--acoes"><b>Ações</b><span>46%<em>R$ 75.201,04</em></span></i>
+        <div class="ct-mapa-d">
+          <div class="ct-mapa-c"><i class="ct-m ct-m--rf"><b>Renda fixa</b><span>27%<em>R$ 44.139,74</em></span></i><i class="ct-m ct-m--fii"><b>FIIs</b><span>22%<em>R$ 35.965,71</em></span></i></div>
+          <i class="ct-m ct-m--caixa"><b>Caixa</b><span>5%<em>R$ 8.174,03</em></span></i>
+        </div>
+      </div>
+      <ul class="ct-bancos">{{BANCOS}}</ul>
+    </div>
+  </div>
+</section>
+
+<!-- 3. os ativos: uma lista de fios, cada um com a sua serra -->
+<section class="ct-sec ad-borda" id="ativos" data-chega>
+  <div class="ct-cab"><h2 class="ad-serifa">Os seus ativos</h2><p>Do maior para o menor. São 23 ao todo.</p></div>
+  <ul class="ct-ativos">{{LINHAS}}</ul>
+  <a class="ct-ver" href="#">Ver os 23 ativos <span aria-hidden="true">→</span></a>
+</section>
+
+<!-- 4. os proventos: o ano mês a mês, o que ainda vai cair e o imposto -->
+<section class="ct-sec ct-sec--painel ad-borda" id="renda" data-chega>
+  <div class="ct-cab"><h2 class="ad-serifa">Os seus proventos</h2><p>Dividendos e rendimentos que caíram na conta em 2026, e o que já foi anunciado.</p></div>
+  <div class="ct-renda">
+    <div class="ct-prov">
+      <p class="ad-mono ct-prov-r">Recebido em 2026</p>
+      <p class="ct-renda-total ct-prov-total ad-serifa"><small>R$</small>3.172,70</p>
+      <ul class="ct-prov-barras" id="ct-prov-barras" aria-label="Proventos por mês em 2026"></ul>
+    </div>
+    <div>
+      <p class="ad-mono ct-prov-r">A cair em dezembro · R$ 254,70</p>
+      <ul class="ct-fios">
+        <li><span class="ad-mono">12 dez</span><b>Itaú Unibanco</b><span>R$ 86,40</span></li>
+        <li><span class="ad-mono">13 dez</span><b>CSHG Logística</b><span>R$ 96,80</span></li>
+        <li><span class="ad-mono">15 dez</span><b>Kinea Renda Imobiliária</b><span>R$ 71,50</span></li>
+      </ul>
+      <p class="ct-imposto"><b>Imposto de dezembro: nada a pagar.</b> Você vendeu R$ 8.200,00 em ações no mês, dentro da isenção de R$ 20 mil.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4b. a correlação: o que anda junto na carteira -->
+<section class="ct-sec ad-borda" id="correlacao" data-chega>
+  <div class="ct-cab"><h2 class="ad-serifa">O que anda junto</h2><p>Quando um ativo sobe ou cai, quais costumam ir com ele.</p></div>
+  <div class="ct-renda ct-corr-grade">
+    <div class="ct-corr" id="ct-corr"></div>
+    <div class="ct-corr-lado">
+      <p class="ct-corr-fala ad-serifa" id="ct-corr-fala"><b>BOVA11 e Itaú</b> andam juntos (0,82)</p>
+      <p class="ct-corr-dek">O Tesouro Selic quase não acompanha as suas ações: é o que segura a carteira quando a bolsa cai. Toque ou passe pelos pontos para ver cada par.</p>
+      <p class="ct-corr-leg"><span><i></i>anda junto</span><span><i class="ct-corr-leg-p"></i>pouco</span><span><i class="ct-corr-leg-n"></i>sentido oposto</span></p>
+      <p class="ad-mono ct-corr-pe">Correlação dos retornos em 12 meses · ilustração, carteira de exemplo</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. o futuro: os 2.000 caminhos saindo do valor de hoje -->
+<section class="ct-futuro" id="futuro" data-chega>
+  <div class="ct-futuro-q">
+    <canvas id="ct-leque" aria-hidden="true"></canvas>
+    <span class="ad-grao"></span>
+    <div class="ct-futuro-txt"><p class="ad-mono">Daqui a 5 anos</p><h2 class="ad-serifa">A sua carteira em 2.000 futuros</h2></div>
+    <ul class="ct-tres">
+      <li><small class="ad-mono">Otimista</small><b class="ad-serifa">R$ 318 mil</b></li>
+      <li class="ct-tres-meio"><small class="ad-mono">Do meio</small><b class="ad-serifa">R$ 236 mil</b></li>
+      <li><small class="ad-mono">Pessimista</small><b class="ad-serifa">R$ 171 mil</b></li>
+    </ul>
+    <p class="ad-mono ct-futuro-pe">Em reais de hoje · ilustração do método, não é promessa de retorno</p>
+  </div>
+</section>
+
+<!-- 6. a conversa -->
+<section class="ad-peca ad-borda" id="pergunte" data-chega data-conversa>
+  <div class="ad-peca-topo"><h3>Pergunte sobre a sua carteira</h3><p>Ela responde com os seus números, aqui ou no WhatsApp.</p><a class="ad-bt ad-bt--zap" href="#">{{ZAP}}Perguntar no WhatsApp</a></div>
+  <div class="ad-painel">
+    <canvas class="ad-faixas" aria-hidden="true"></canvas>
+    <div class="ad-fone" data-fone>
+      <header class="ad-fone-topo"><span class="ad-emb ad-emb--azul" style="--t: 40px">{{BAND}}</span><div><b>Aportou</b><small>responde com os seus números</small></div><span class="ad-fone-zap">{{ZAP}}</span></header>
+      <div class="ad-fone-corpo">
+        <p class="ad-msg ad-msg--eu" data-m="eu">Quanto eu ganhei este mês?</p>
+        <div class="ad-msg ad-msg--ela" data-m="ela"><small>Aportou</small>Em dezembro, até hoje, a carteira rendeu <b>R$ 1.184,20</b>, ou <b>0,73%</b>. O CDI do período ficou em 0,41%.
+          <div class="ad-msg-barra"><i style="--w: 100%"></i><u style="--x: 56.2%"></u></div><div class="ad-msg-leg"><span>Carteira: 0,73%</span><span>CDI: 0,41%</span></div></div>
+        <p class="ad-msg ad-msg--eu" data-m="eu">O que mais pesou?</p>
+        <div class="ad-msg ad-msg--ela" data-m="ela"><small>Aportou</small>A Vale. Ela subiu 6,2% no mês e é 10,6% da sua carteira. É uma leitura dos números, não uma recomendação.</div>
+      </div>
+      <footer class="ad-fone-pe"><span class="ad-fone-campo" data-campo>Pergunte o que quiser</span><span class="ad-fone-envia">{{SETA}}</span></footer>
+    </div>
+    <span class="ad-ilus ad-mono">Ilustração, carteira de exemplo</span>
+  </div>
+</section>
+
+<!-- 7. o fecho: a mesma água, no fim da tarde -->
+<section class="ad-fecho">
+  <div class="ad-quadro">
+    <canvas class="ad-ceu" data-hora="1"></canvas><span class="ad-grao"></span>
+    <div class="ad-fecho-txt"><h2 class="ad-serifa">Durma sabendo como a sua carteira está</h2><p>Se algo mudar de verdade, a Aportou avisa. No resto do tempo, silêncio.</p><a class="ad-bt ad-bt--claro" href="#">Receber avisos no WhatsApp</a></div>
+    {{LOGO_FECHO}}
+  </div>
+</section>
+</main>

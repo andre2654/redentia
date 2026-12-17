@@ -37,6 +37,11 @@ const valor = ref('')
 const isca = ref('')
 const feito = ref(false)
 const acaoFalhou = ref(false)
+const contatoRef = ref<HTMLInputElement>()
+function trocarContato() {
+  cad.trocarContato()
+  nextTick(() => contatoRef.value?.focus())
+}
 const codigoRef = ref<{ focar: () => void } | null>(null)
 const id = useId()
 
@@ -87,13 +92,10 @@ async function social() {
     <!-- 2 · o código, no lugar da pílula -->
     <div v-else-if="cad.etapa.value === 'codigo'" class="cnp__codigo">
       <p class="cnp__nota">Digite os 6 números que enviamos para <b>{{ cad.contato.value }}</b>.</p>
-      <LoginCodigo ref="codigoRef" :verifying="cad.enviando.value" :error="cad.erro.value" @submit="confirmar" />
+      <LoginCodigo ref="codigoRef" :key="Number(cad.reenviando.value)" @editar="cad.erro.value = null" :verifying="cad.enviando.value" :error="cad.erro.value" @submit="confirmar" />
       <p v-if="cad.erro.value" class="cnp__erro" role="alert">{{ cad.erro.value }}</p>
-      <div class="cnp__links">
-        <span v-if="cad.reenviarEm.value > 0" class="cnp__espera">Reenviar em {{ cad.reenviarEm.value }} s</span>
-        <NuLinkSeta v-else @click="cad.reenviar(voltar)">Reenviar código</NuLinkSeta>
-        <NuLinkSeta tom="tinta" seta="voltar" @click="cad.trocarContato()">Trocar o e-mail</NuLinkSeta>
-      </div>
+      <p v-else-if="cad.enviando.value" class="cnp__nota" role="status">{{ cad.reenviando.value ? 'Reenviando…' : 'Confirmando…' }}</p>
+      <LoginReenvio :espera="cad.reenviarEm.value" :ocupado="cad.enviando.value" @trocar="trocarContato" @reenviar="cad.reenviar(voltar)" />
     </div>
 
     <!-- 1 · a pílula: o sino, o e-mail e a ação -->
@@ -104,7 +106,7 @@ async function social() {
         </span>
         <label :for="`${id}-email`" class="cnp__rotulo">Seu e-mail</label>
         <input
-          :id="`${id}-email`" v-model="valor" class="cnp__campo" type="email" inputmode="email" autocomplete="email" required
+          :id="`${id}-email`" ref="contatoRef" v-model="valor" class="cnp__campo" :disabled="cad.enviando.value" @input="cad.erro.value = null" type="email" inputmode="email" autocomplete="email" required
           placeholder="Seu e-mail" :aria-invalid="!!cad.erro.value" :aria-describedby="cad.erro.value ? `${id}-erro` : undefined"
         >
         <input v-model="isca" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" class="cnp__isca">
@@ -161,8 +163,6 @@ async function social() {
 .cnp__codigo { display: flex; flex-direction: column; gap: 10px; }
 .cnp__nota { margin: 0; color: var(--nu-gray); font-size: 14px; line-height: 1.45; }
 .cnp__nota b { color: var(--nu-ink); font-weight: var(--nu-w-medio); overflow-wrap: anywhere; }
-.cnp__links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; min-height: 44px; font-size: 15px; }
-.cnp__espera { color: var(--nu-gray); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
 /* pronto */
 .cnp__pronto { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--nu-ink); font-size: 15px; font-weight: var(--nu-w-medio); line-height: 1.4; }
 .cnp__check { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--nu-green-bg); color: var(--nu-green-text); }

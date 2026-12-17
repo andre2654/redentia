@@ -9,6 +9,7 @@
  * em 26/10/2026, só o metaTitle/metaDescription de maiores-lucros e
  * maiores-baixas-mes (CTR no Search Console; o h1 visível não mudou).
  *
+ * Buy and hold descreve os cinco critérios efetivos de RankingService.
  * Endpoints validados ao vivo (19 GET /rankings/* + derivação /tesouro):
  * mapeamento tirado do service antigo (Frontend/app/services/assets.ts).
  */
@@ -47,14 +48,14 @@ export const RANKINGS: Record<string, RankingMeta> = {
 
   'buy-and-hold': {
     slug: 'buy-and-hold',
-    title: 'Buy and Hold (Score)',
+    title: 'Ações para buy and hold',
     endpoint: 'buy-and-hold',
     metaTitle: 'Melhores Ações Buy and Hold 2026 | Score 0-10',
     metaDescription:
-      'Score de 0 a 10 que combina ROE, dividend yield, dívida e consistência de lucros. Top 50 ações para estratégia de longo prazo na bolsa brasileira.',
+      'Score de 0 a 10 que combina ROE, dividend yield, margem líquida, P/L e endividamento. Top 50 ações para estratégia de longo prazo na bolsa brasileira.',
     h1: 'Melhores Ações para Buy and Hold',
     lead:
-      'Score proprietário de 0 a 10 que combina ROE consistente, dividend yield, baixo endividamento e regularidade de pagamentos. Pensado para o investidor de longo prazo que segue a filosofia buy and hold.',
+      'Score proprietário de 0 a 10 que combina ROE, dividend yield, margem líquida, P/L e endividamento. Pensado para o investidor de longo prazo que segue a filosofia buy and hold.',
     chips: ['Atualizado diariamente', 'Dados B3', 'Top 50', 'Score 0-10'],
     columns: ['buyHoldScore', 'dy', 'roe', 'marketCap'],
     primaryMetric: 'buyHoldScore',
@@ -65,7 +66,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
 
   'maiores-roe': {
     slug: 'maiores-roe',
-    title: 'Maiores ROEs',
+    title: 'Maiores retornos sobre o patrimônio',
     endpoint: 'top-roe',
     metaTitle: 'Maiores ROEs da Bolsa Brasileira 2026',
     metaDescription:
@@ -83,7 +84,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
 
   'maiores-margem-liquida': {
     slug: 'maiores-margem-liquida',
-    title: 'Maiores Margem Líquida',
+    title: 'Maiores margens líquidas',
     endpoint: 'top-net-margin',
     metaTitle: 'Maiores Margens Líquidas da B3 2026',
     metaDescription:
@@ -101,7 +102,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
 
   'nunca-tiveram-prejuizo': {
     slug: 'nunca-tiveram-prejuizo',
-    title: 'Nunca Tiveram Prejuízo',
+    title: 'Empresas com lucro por 5 anos ou mais',
     endpoint: 'never-loss',
     metaTitle: 'Empresas que Nunca Tiveram Prejuízo na B3 2026',
     metaDescription:
@@ -110,7 +111,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
     lead:
       'Ativos resilientes ao ciclo econômico que mantiveram lucro positivo em todos os balanços anuais dos últimos 5 anos ou mais.',
     chips: ['Resiliência', 'Dados B3', '5+ anos seguidos', 'Top 50'],
-    columns: ['netIncome', 'roe', 'marketCap', 'dy'],
+    columns: ['netIncome', 'profitYears', 'roe', 'marketCap'],
     primaryMetric: 'netIncome',
     types: SO_ACOES,
     classe: ['acoes'],
@@ -122,7 +123,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
   // ============================================================
   'maiores-dividend-yield': {
     slug: 'maiores-dividend-yield',
-    title: 'Maiores Dividend Yields',
+    title: 'Maiores dividend yields',
     endpoint: 'top-dividend-yield',
     reitMinCapZero: true,
     metaTitle: 'Maiores Dividend Yields da Bolsa 2026',
@@ -146,7 +147,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
   // ============================================================
   'mais-baratas-graham': {
     slug: 'mais-baratas-graham',
-    title: 'Mais Baratas (Graham)',
+    title: 'Preço pela fórmula de Graham',
     endpoint: 'graham-discount',
     metaTitle: 'Ações Mais Baratas pela Fórmula de Graham 2026',
     metaDescription:
@@ -164,7 +165,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
 
   'mais-baratas-bazin': {
     slug: 'mais-baratas-bazin',
-    title: 'Mais Baratas (Bazin)',
+    title: 'Preço pelo método Bazin',
     endpoint: 'bazin-discount',
     metaTitle: 'Ações Mais Baratas pela Fórmula de Bazin 2026',
     metaDescription:
@@ -182,7 +183,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
 
   'menores-pl': {
     slug: 'menores-pl',
-    title: 'Menores P/Ls',
+    title: 'Menores relações preço/lucro',
     endpoint: 'low-pe',
     metaTitle: 'Menores P/Ls da Bolsa Brasileira 2026',
     metaDescription:
@@ -200,7 +201,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
 
   'maior-potencial-upside': {
     slug: 'maior-potencial-upside',
-    title: 'Maior Potencial de Upside',
+    title: 'Potencial pela média de Graham e Bazin',
     endpoint: 'upside-potential',
     metaTitle: 'Maior Potencial de Upside da Bolsa B3 2026',
     metaDescription:
@@ -221,7 +222,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
   // ============================================================
   'maiores-valor-mercado': {
     slug: 'maiores-valor-mercado',
-    title: 'Maiores Valor de Mercado',
+    title: 'Maiores valores de mercado',
     endpoint: 'top-market-cap',
     metaTitle: 'Maiores Valor de Mercado da B3 2026',
     metaDescription:
@@ -239,7 +240,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
 
   'maiores-receitas': {
     slug: 'maiores-receitas',
-    title: 'Maiores Receitas',
+    title: 'Maiores receitas',
     endpoint: 'top-revenue',
     metaTitle: 'Maiores Receitas da Bolsa Brasileira 2026',
     metaDescription:
@@ -257,7 +258,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
 
   'maiores-lucros': {
     slug: 'maiores-lucros',
-    title: 'Maiores Lucros',
+    title: 'Maiores lucros',
     endpoint: 'top-net-income',
     metaTitle: 'Quem lucrou mais na B3 em 2026',
     metaDescription:
@@ -275,7 +276,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
 
   'maiores-caixa': {
     slug: 'maiores-caixa',
-    title: 'Maiores Caixa',
+    title: 'Maiores posições de caixa',
     endpoint: 'top-cash',
     metaTitle: 'Maiores Posições de Caixa da Bolsa B3 2026',
     metaDescription:
@@ -296,7 +297,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
   // ============================================================
   'crescimento-receita-5-anos': {
     slug: 'crescimento-receita-5-anos',
-    title: 'Crescimento Receita (5 anos)',
+    title: 'Crescimento da receita em 5 anos',
     endpoint: 'revenue-growth-5y',
     metaTitle: 'Maior Crescimento de Receita em 5 Anos na B3 2026',
     metaDescription:
@@ -314,7 +315,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
 
   'crescimento-lucro-5-anos': {
     slug: 'crescimento-lucro-5-anos',
-    title: 'Crescimento Lucro (5 anos)',
+    title: 'Crescimento do lucro em 5 anos',
     endpoint: 'net-income-growth-5y',
     metaTitle: 'Maior Crescimento de Lucro em 5 Anos na B3 2026',
     metaDescription:
@@ -335,7 +336,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
   // ============================================================
   'maiores-altas-mes': {
     slug: 'maiores-altas-mes',
-    title: 'Maiores Altas (30 dias)',
+    title: 'Maiores altas em 30 dias',
     endpoint: 'monthly-change',
     extraParams: { side: 'top' },
     metaTitle: 'Maiores Altas do Mês na Bolsa Brasileira 2026',
@@ -355,7 +356,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
 
   'maiores-baixas-mes': {
     slug: 'maiores-baixas-mes',
-    title: 'Maiores Baixas (30 dias)',
+    title: 'Maiores baixas em 30 dias',
     endpoint: 'monthly-change',
     extraParams: { side: 'bottom' },
     metaTitle: 'Ações que mais caíram no mês na B3',
@@ -378,7 +379,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
 
   'maiores-altas-12-meses': {
     slug: 'maiores-altas-12-meses',
-    title: 'Maiores Altas (12 meses)',
+    title: 'Maiores altas em 12 meses',
     endpoint: 'yearly-change',
     extraParams: { side: 'top' },
     metaTitle: 'Maiores Altas em 12 Meses da Bolsa B3 2026',
@@ -400,7 +401,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
 
   'maiores-baixas-12-meses': {
     slug: 'maiores-baixas-12-meses',
-    title: 'Maiores Baixas (12 meses)',
+    title: 'Maiores baixas em 12 meses',
     endpoint: 'yearly-change',
     extraParams: { side: 'bottom' },
     metaTitle: 'Maiores Baixas em 12 Meses da Bolsa B3 2026',
@@ -422,7 +423,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
 
   'mais-aparece-noticias': {
     slug: 'mais-aparece-noticias',
-    title: 'Mais Aparece em Notícias',
+    title: 'Mais citados nas notícias',
     endpoint: 'news-mentions',
     extraParams: { days: '30' },
     metaTitle: 'Ações Mais Citadas em Notícias da B3 2026',
@@ -444,7 +445,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
   // ============================================================
   'tesouro-direto': {
     slug: 'tesouro-direto',
-    title: 'Tesouro Direto',
+    title: 'Taxas do Tesouro Direto',
     endpoint: 'tesouro',
     metaTitle: 'Ranking do Tesouro Direto 2026: Melhores Taxas de Hoje',
     metaDescription:

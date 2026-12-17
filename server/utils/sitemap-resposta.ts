@@ -153,6 +153,7 @@ function gerarTodos(origin: string): Promise<Map<string, CopiaSitemap>> {
       for (const tipo of TIPOS) {
         const pages = paginasDoGrupo(sections, tipo)
         const completo = grupoEstaCompleto(tipo, pages.length, {
+          sections,
           quantoRende: quantoRendeGeracaoCompleta(),
           dividendos: dividendosGeracaoCompleta(),
         })

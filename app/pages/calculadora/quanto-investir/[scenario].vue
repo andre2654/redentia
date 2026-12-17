@@ -32,7 +32,7 @@ const baseBadges: ScenarioBadge[] = [
 
 const scenarios: Record<string, ScenarioConfig> = {
   'juntar-1-milhao': {
-    h1: 'Quanto Investir por Mês Pra Juntar R$ 1 Milhão?',
+    h1: 'Quanto investir por mês para juntar R$ 1 milhão?',
     title: 'Quanto Investir por Mês Pra Juntar R$ 1 Milhão?',
     metaDescription: 'Para juntar R$ 1 milhão em 20 anos a 10% a.a. invista R$ 1.321/mês. Em 30 anos, R$ 442/mês. Calcule grátis sem cadastro.',
     answerFirst:
@@ -83,7 +83,7 @@ const scenarios: Record<string, ScenarioConfig> = {
   },
 
   'juntar-100-mil': {
-    h1: 'Quanto Investir Pra Ter R$ 100 Mil em 5 Anos?',
+    h1: 'Como juntar R$ 100 mil em 5 anos?',
     title: 'Quanto Investir Pra Ter R$ 100 Mil em 5 Anos?',
     metaDescription: 'Para juntar R$ 100 mil em 5 anos a 10% a.a. invista R$ 1.288/mês. Em 10 anos, R$ 482/mês. Ideal para meta de curto prazo. Calcule.',
     answerFirst:
@@ -134,7 +134,7 @@ const scenarios: Record<string, ScenarioConfig> = {
   },
 
   'entrada-imovel': {
-    h1: 'Quanto Investir por Mês Pra Dar Entrada em Imóvel?',
+    h1: 'Quanto guardar para a entrada do imóvel?',
     title: 'Quanto Investir Pra Dar Entrada em Imóvel?',
     metaDescription: 'Para juntar R$ 80 mil de entrada em 4 anos com R$ 10 mil iniciais, invista R$ 1.300/mês a 10% a.a. Calcule grátis sua entrada.',
     answerFirst:
@@ -185,7 +185,7 @@ const scenarios: Record<string, ScenarioConfig> = {
   },
 
   'aposentadoria-2-milhoes': {
-    h1: 'Quanto Investir por Mês Pra Aposentar Com R$ 2 Milhões?',
+    h1: 'Quanto investir para me aposentar com R$ 2 milhões?',
     title: 'Quanto Investir Pra Aposentar Com R$ 2 Milhões?',
     metaDescription: 'Para acumular R$ 2 milhões em 25 anos a 10% a.a. invista R$ 1.514/mês. Gera R$ 6.667/mês de renda passiva. Calcule grátis.',
     answerFirst:
@@ -298,78 +298,55 @@ useHead({ link: [{ rel: 'prev', href: '/calculadora/quanto-investir' }] })
 
 <template>
   <div>
-    <!-- ============ Hero do cenário (texto verbatim, visual Nu) ============ -->
-    <section class="qis__hero">
-      <div class="qis__status">
-        <span class="qis__live"><span class="qis__live-dot" /> Simulador ao vivo</span>
-        <span aria-hidden>·</span>
-        <span>Atualizado {{ lastUpdatedText }}</span>
-        <span aria-hidden>·</span>
-        <NuxtLink to="/calculadora/quanto-investir" class="qis__back">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-          Calculadora de Aporte Mensal
-        </NuxtLink>
-      </div>
-      <p class="qis__eyebrow nu-eyebrow"><MarcaCorte /><span>Cenário · Quanto Investir</span></p>
-      <h1 class="qis__h1">{{ scenario.h1 }}</h1>
-      <p class="qis__lead">{{ scenario.answerFirst }}</p>
-      <ul class="qis__chips">
-        <li v-for="badge in scenario.badges" :key="badge.label">
-          <span class="qis__chip-dot" :style="badge.color ? { background: badge.color } : undefined" />
-          {{ badge.label }}
-        </li>
-      </ul>
-    </section>
-
     <!-- ============ Calculadora pré-preenchida (design) ============ -->
     <QuantoInvestirCalc :seed="seed" section-id="aporte">
-      <template #title>Aporte mensal.</template>
+      <template #title>{{ scenario.h1 }}</template>
     </QuantoInvestirCalc>
 
-    <!-- ============ Outros cenários populares (cross-link, banda do design) ============ -->
-    <CalcBand v-revelar tone="cream" title="Outros cenários populares">
-      <template #dek>
-        <p>Compare aporte mensal exigido para metas diferentes, basta clicar e a calculadora carrega já preenchida.</p>
+    <CalcGuia titulo="Guia de aportes" :temas="['Sobre este cenário', 'Outros cenários', 'Como calcular']" :atualizado="lastUpdatedText">
+      <template #tema0>
+        <h2 class="cgu__titulo">Sobre o cenário inicial</h2>
+        <p class="cgu__resumo">{{ scenario.answerFirst }}</p>
       </template>
-      <div class="qis__related">
-        <NuxtLink
-          v-for="rel in relatedScenarios"
-          :key="rel.slug"
-          :to="`/calculadora/quanto-investir/${rel.slug}`"
-          class="qis__rel-card"
-        >
-          <span class="qis__rel-title">{{ rel.h1 }}</span>
-          <span class="qis__rel-sub">{{ rel.preview }}</span>
-        </NuxtLink>
-      </div>
-    </CalcBand>
-
-    <!-- ============ Conteúdo educacional do cenário (verbatim, split do design) ============ -->
-    <CalcSplit v-revelar tone="white">
-      <template #title>{{ scenario.eduH2 }}</template>
-      <div>
-        <div v-for="block in scenario.eduBlocks" :key="block.h3" class="qis__block">
-          <h3 class="qis__sub">{{ block.h3 }}</h3>
-          <p v-for="(p, i) in block.paragraphs" :key="i" class="qis__prose-p">{{ p }}</p>
-        </div>
-      </div>
-    </CalcSplit>
-
-    <!-- ============ FAQ do cenário (anatomia EXATA do design: banda creme, cards brancos, pill IA) ============ -->
-    <CalcSplit v-revelar tone="cream" wide>
-      <template #title>Perguntas frequentes sobre este cenário</template>
-      <template #left>
-        <CalcPerguntarIa />
+      <template #tema1>
+        <CalcBand v-revelar tone="cream" title="Outros cenários populares">
+          <template #dek>
+            <p>Compare aporte mensal exigido para metas diferentes, basta clicar e a calculadora carrega já preenchida.</p>
+          </template>
+          <div class="qis__related">
+            <NuxtLink
+              v-for="rel in relatedScenarios"
+              :key="rel.slug"
+              :to="`/calculadora/quanto-investir/${rel.slug}`"
+              class="qis__rel-card"
+            >
+              <span class="qis__rel-title">{{ rel.h1 }}</span>
+              <span class="qis__rel-sub">{{ rel.preview }}</span>
+            </NuxtLink>
+          </div>
+        </CalcBand>
       </template>
-      <NuFaqAccordion :key="slug" :items="scenario.faq" surface="white" />
-    </CalcSplit>
+      <template #tema2>
+        <CalcSplit v-revelar tone="white">
+          <template #title>{{ scenario.eduH2 }}</template>
+          <div>
+            <div v-for="block in scenario.eduBlocks" :key="block.h3" class="qis__block">
+              <h3 class="qis__sub">{{ block.h3 }}</h3>
+              <p v-for="(p, i) in block.paragraphs" :key="i" class="qis__prose-p">{{ p }}</p>
+            </div>
+          </div>
+        </CalcSplit>
+      </template>
+    </CalcGuia>
 
-    <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
+    <CalcDuvidas :total="scenario.faq.length" :key="slug">
+      <NuFaqAccordion :items="scenario.faq" :default-open="-1" />
+    </CalcDuvidas>
+
+    <NuVejaTambem :links="[{ href: '/calculadora/quanto-investir', label: 'Voltar para a calculadora' }]" />
     <CalcFaixaCta
-      titulo="Acompanhe sua meta na Aportou"
-      texto="Cadastre-se para monitorar o progresso da sua meta com gráficos e análises em tempo real."
+      titulo="Guarde esta simulação"
       :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=quanto-investir-cenario' }"
-      :secundario="{ label: 'Voltar para a calculadora', to: '/calculadora/quanto-investir' }"
     />
   </div>
 </template>

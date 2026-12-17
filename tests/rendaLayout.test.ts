@@ -23,7 +23,7 @@ test('o mês a mês e o mês corrente moram em duas caixas dentro da coluna', ()
   const p2 = caixas[1]!.index!
   assert.ok(col.indexOf('vrd__classes') > p1 && col.indexOf('vrd__classes') < p2)
   assert.ok(col.indexOf('vrd__meses') > p1 && col.indexOf('vrd__meses') < p2)
-  assert.ok(col.indexOf('já marcados') > p2)
+  assert.ok(col.indexOf('Pagamentos de {{ mesMarcado }}') > p2)
 })
 
 test('o lado a lado não conta filhos: sem grid-auto-flow nem linhas fixas', () => {

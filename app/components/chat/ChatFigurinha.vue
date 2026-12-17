@@ -14,6 +14,7 @@ const props = withDefaults(defineProps<{
   /** onde ficam os arquivos (public/figurinhas) */
   base?: string
   tamanho?: number
+  breve?: boolean
 }>(), { alt: undefined, base: '/figurinhas', tamanho: 160 })
 
 /** o que cada uma mostra, para quem não vê a imagem */
@@ -44,6 +45,18 @@ const DESCRICAO: Record<Figurinha, string> = {
   ops: 'Figurinha: a bandeirinha tropeça, se assusta e volta ao lugar sem graça. "ops"',
 }
 
+// Na demonstração e no cadastro, a reação volta à imagem estática depois
+// de alguns segundos. A conversa normal mantém o repertório original.
+const imagem = ref<HTMLImageElement>()
+const terminou = ref(false)
+let pausa: ReturnType<typeof setTimeout> | undefined
+function aoCarregar() {
+  if (!props.breve || !imagem.value?.currentSrc.endsWith('.webp')) return
+  clearTimeout(pausa)
+  pausa = setTimeout(() => { terminou.value = true }, 4000)
+}
+onMounted(() => { if (imagem.value?.complete) aoCarregar() })
+onBeforeUnmount(() => clearTimeout(pausa))
 const raiz = computed(() => props.base.replace(/\/+$/, ''))
 const animada = computed(() => `${raiz.value}/${props.chave}.webp`)
 const parada = computed(() => `${raiz.value}/${props.chave}.png`)
@@ -53,7 +66,7 @@ const descricao = computed(() => props.alt?.trim() || DESCRICAO[props.chave])
 <template>
   <picture class="cfg" :style="{ '--cfg-lado': `${tamanho}px` }">
     <source :srcset="parada" media="(prefers-reduced-motion: reduce)" type="image/png">
-    <img class="cfg__img" :src="animada" :alt="descricao" :width="tamanho" :height="tamanho" loading="lazy" decoding="async">
+    <img ref="imagem" class="cfg__img" :src="terminou ? parada : animada" @load="aoCarregar" :alt="descricao" :width="tamanho" :height="tamanho" loading="lazy" decoding="async">
   </picture>
 </template>
 

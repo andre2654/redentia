@@ -41,3 +41,13 @@ test('funil na Vercel: o quiz, os convites, o checkout e a conta chamam medirNaV
     assert.match(ler(p), /medirNaVercel\(/, p)
   }
 })
+
+test('a medição da faixa de rankings envia só a rota pública e o tipo de conversa', () => {
+  const chamadas: unknown[][] = []
+  const alvo = { va: (...p: unknown[]) => { chamadas.push(p) } }
+  const dados = { origem: 'ranking-maiores-lucros', gesto: 'rank-retorno' }
+  for (const name of ['whatsapp_convite_visto', 'whatsapp_exemplo', 'whatsapp_abrir', 'whatsapp_contato_direto']) {
+    assert.ok(medirNaVercel(name, { ...dados, busca: 'ABC', mensagem: 'privada', valor: 100 }, alvo))
+    assert.deepEqual(chamadas.pop(), ['event', { name, data: dados }])
+  }
+})

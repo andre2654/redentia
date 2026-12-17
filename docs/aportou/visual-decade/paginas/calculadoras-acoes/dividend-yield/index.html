@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Dividend Yield 2026 - Grátis · Aportou</title>
+<meta name="description" content="Calcule o dividend yield atual, on cost e projetado de qualquer ação ou FII da B3, e quanto a carteira paga por mês em reais. Tributação 2026. Grátis.">
+<link rel="canonical" href="https://aportou.com.br/calculadora/dividend-yield">
+<meta property="og:title" content="Calculadora de Dividend Yield 2026 - Grátis">
+<meta property="og:description" content="Calcule o dividend yield atual, on cost e projetado de qualquer ação ou FII da B3, e quanto a carteira paga por mês em reais. Tributação 2026. Grátis.">
+<meta property="og:url" content="https://aportou.com.br/calculadora/dividend-yield">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Aportou">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Calculadora de Dividend Yield Aportou","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"pt-BR","dateModified":"2026-12-08T00:00:00.000Z","description":"Calculadora gratuita de dividend yield com 5 modos: renda mensal em reais, patrimônio necessário pra viver de dividendos, DY simples, DY on cost e projeção de DY. Cobre ações e FIIs da B3 com pré-seleção via URL.","featureList":["Renda mensal de dividendos em reais a partir do patrimônio e do DY","Patrimônio necessário pra viver de dividendos (conta inversa)","Projeção de renda com dividendos reinvestidos e aporte mensal","DY atual com preço e dividendos reais do ticker (deep-link)","DY on cost (rentabilidade sobre o preço de compra)","Projeção de DY em 1 e 3 anos via LPA + payout + crescimento","Régua que mostra em que faixa de DY o resultado cai","Cenários populares pré-preenchidos via URL (deep-link)","Compatível com BDRs, ETFs e REITs (input manual)","Dividend yield atual, on cost e projetado"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aportou.com.br/"},{"@type":"ListItem","position":2,"name":"Calculadoras","item":"https://aportou.com.br/calculadoras"},{"@type":"ListItem","position":3,"name":"Dividend Yield","item":"https://aportou.com.br/calculadora/dividend-yield"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Quanto rende R$ 100 mil em dividendos por mês?","acceptedAnswer":{"@type":"Answer","text":"Depende do dividend yield médio da carteira. A conta é Renda mensal = (Patrimônio × DY) ÷ 12. Com R$ 100.000 numa carteira a 8% de DY ao ano, são cerca de R$ 667 por mês. A 6%, R$ 500 por mês. A 10% (perfil mais carregado em FIIs), R$ 833 por mês. Esses números são ilustrativos: o DY de uma carteira real oscila conforme o payout das empresas e o preço das cotas, e dividendo não é contratual. Use o modo Renda mensal da calculadora acima pra rodar com o seu patrimônio e o seu yield."}},{"@type":"Question","name":"Quanto preciso investir pra viver de dividendos?","acceptedAnswer":{"@type":"Answer","text":"Divida a renda anual desejada pelo dividend yield médio esperado: Patrimônio = (Renda mensal × 12) ÷ DY. Pra R$ 5.000 por mês a 8% de DY, são R$ 750.000. A 6%, R$ 1 milhão. A 10%, R$ 600.000. Duas ressalvas: o DY usado é passado, e um corte de payout reduz a renda sem aviso; e quanto mais a renda depende de poucos pagadores, mais um corte isolado pesa no total. O modo Quanto preciso da calculadora mostra também em quanto tempo você chega lá com o seu aporte mensal."}},{"@type":"Question","name":"Quanto preciso investir para receber R$ 1.000 por mês em dividendos?","acceptedAnswer":{"@type":"Answer","text":"Multiplique a renda por 12 e divida pelo dividend yield: Patrimônio = (Renda mensal × 12) ÷ DY. Para R$ 1.000 por mês a 8% de DY, são R$ 12.000 ÷ 0,08 = R$ 150.000. A 6%, R$ 200.000; a 10%, R$ 120.000; a 12%, R$ 100.000. A conta é bruta e usa um DY passado, que não garante o dividendo dos próximos anos."}},{"@type":"Question","name":"Quanto preciso investir para receber R$ 5.000 por mês em dividendos?","acceptedAnswer":{"@type":"Answer","text":"Pela mesma conta, R$ 60.000 por ano divididos pelo DY: R$ 750.000 a 8%, R$ 1 milhão a 6%, R$ 600.000 a 10% e R$ 500.000 a 12%. Se parte da renda vier como JCP, ela chega com 17,5% de IR retido na fonte, e o patrimônio para a mesma renda líquida sobe. Dividendo oscila e pode ser cortado, então o número é uma estimativa, não uma renda garantida."}},{"@type":"Question","name":"A projeção considera a valorização das ações?","acceptedAnswer":{"@type":"Answer","text":"Não, e isso é proposital. A projeção aplica apenas o reinvestimento dos dividendos, usando a taxa mensal equivalente ao DY anual sobre o patrimônio acumulado mais os aportes. O preço da cota entra como constante. Projetar valorização transformaria a simulação em promessa de rendimento, e preço de ação não é previsível. O resultado deixa o preço de fora de propósito: no mundo real, a cota pode subir ou cair, e o dividendo pode ser cortado, e a conta não antecipa nenhum dos dois."}},{"@type":"Question","name":"Qual é um bom Dividend Yield?","acceptedAnswer":{"@type":"Answer","text":"O DY sozinho não diz se um ativo é bom. Ele mede quanto foi pago nos últimos 12 meses em relação ao preço de hoje. Um DY baixo é comum em empresas que reinvestem o lucro no próprio negócio. Um DY muito alto pode vir de uma queda forte do preço ou de um pagamento extraordinário que não se repete. Em FIIs, o número costuma ser maior porque a lei obriga a distribuir a maior parte do resultado. Para ler o DY, olhe também o payout, o lucro recorrente e o histórico de pagamentos."}},{"@type":"Question","name":"DY alto é sempre melhor?","acceptedAnswer":{"@type":"Answer","text":"Não. DY muito alto pode indicar três armadilhas: 1) Preço da ação caiu muito por algum problema na empresa (DY virou alto matematicamente, mas o ativo está em crise); 2) Dividendo extraordinário pontual que não vai se repetir (venda de ativo, distribuição de reserva); 3) Payout insustentável, empresa distribui mais do que deveria e vai cortar dividendo no próximo ciclo. Por isso o DY alto costuma ser lido junto com o payout ratio, o lucro recorrente e a dívida líquida."}},{"@type":"Question","name":"O que é Payout Ratio e qual o ideal?","acceptedAnswer":{"@type":"Answer","text":"Payout é a porcentagem do lucro líquido que a empresa distribui em dividendos. Payout = (Dividendos ÷ Lucro Líquido) × 100. Não existe um payout certo para todas as empresas. Um payout baixo indica que a empresa retém mais lucro para reinvestir; um payout alto deixa menos folga, e uma queda no lucro tende a reduzir o dividendo. Para FIIs, a lei manda distribuir ao menos 95% do resultado apurado em regime de caixa (Lei 8.668/93)."}},{"@type":"Question","name":"Como projetar o Dividend Yield futuro?","acceptedAnswer":{"@type":"Answer","text":"Use a fórmula: DY Futuro = (LPA × Payout × (1 + Crescimento)^n) ÷ Preço Atual. Exemplo: ação a R$ 25, LPA de R$ 3, payout 50%, crescimento de 10% a.a. DY ano 1 = (3 × 1,1 × 0,5) ÷ 25 = 6,6%. DY ano 3 = (3 × 1,1³ × 0,5) ÷ 25 = 8%. DY ano 5 = (3 × 1,1⁵ × 0,5) ÷ 25 = 9,67%. O resultado só vale se as premissas se confirmarem: lucro, payout e crescimento mudam, e a fórmula não antecipa isso."}},{"@type":"Question","name":"Dividendos têm imposto de renda no Brasil?","acceptedAnswer":{"@type":"Answer","text":"Desde 1º de janeiro de 2026, dividendos de ações seguem isentos de IR para a pessoa física até R$ 50.000 por mês pagos pela mesma empresa. Acima disso, a empresa retém 10% na fonte sobre o total pago no mês (Lei 15.270/2025). Rendimentos de FIIs continuam isentos nas condições da lei. Dois casos pagam imposto: 1) JCP (Juros sobre Capital Próprio) tem 17,5% de IR retido na fonte desde 2026 (eram 15% até 2025); 2) ganho de capital na venda de ações paga 15% sobre o lucro quando as vendas do mês passam de R$ 20 mil. Regra tributária muda: confira a legislação vigente antes de decidir."}},{"@type":"Question","name":"Como ficou a tributação de dividendos em 2026?","acceptedAnswer":{"@type":"Answer","text":"A Lei 15.270/2025 vale desde 1º de janeiro de 2026. Quando a mesma empresa paga mais de R$ 50.000 no mesmo mês à mesma pessoa física, ela retém 10% na fonte sobre o total pago. Quem recebe menos que isso de cada empresa não tem retenção. Lucros apurados até 2025 com distribuição aprovada até 31 de dezembro de 2025 ficam fora, nas condições de transição da lei. Rendimentos de FIIs seguem isentos. Quem soma mais de R$ 600.000 de rendimentos no ano entra na tributação mínima, apurada na declaração a partir de 2027."}},{"@type":"Question","name":"Qual a diferença entre FIIs de tijolo e FIIs de papel?","acceptedAnswer":{"@type":"Answer","text":"FIIs de tijolo investem em imóveis físicos (logística, lajes corporativas, shoppings, hospitais) e geram receita via aluguel. DY típico 8-10%, valor da cota oscila com o ciclo imobiliário. FIIs de papel investem em CRIs (Certificados de Recebíveis Imobiliários) e debêntures, recebem juros. DY típico 9-13%, mais correlacionado com Selic e CDI. Os dois respondem a riscos diferentes: vacância e ciclo imobiliário no tijolo, crédito e juros no papel."}},{"@type":"Question","name":"Qual a diferença entre DY atual e DY on cost?","acceptedAnswer":{"@type":"Answer","text":"DY atual usa o preço de mercado de hoje. DY on cost usa o seu preço de compra. Exemplo hipotético: uma ação comprada a R$ 18 hoje vale R$ 30 e paga R$ 1,80 por ano. DY atual = 1,80÷30 = 6%. DY on cost = 1,80÷18 = 10%. O DY on cost mostra o dividendo de hoje sobre o que você pagou; ele sobe se o dividendo subir e cai se o dividendo cair. Não inclui a variação do preço, que entra no retorno total."}},{"@type":"Question","name":"DY de FII e DY de ação são comparáveis?","acceptedAnswer":{"@type":"Answer","text":"Em parte. Ambos calculam dividendos sobre preço, mas são instrumentos diferentes. FIIs distribuem aluguéis ou juros recebidos (pago mensalmente, payout ~95%). Ações distribuem parte do lucro corporativo (frequência variável, payout 30-60% típico). FII de papel se compara mais com renda fixa indexada (CDI, IPCA+), enquanto FII de tijolo se compara com aluguel real. Ações que distribuem boa parte do lucro ficam mais perto dos FIIs nesse ponto, com mais oscilação de preço. Para comparar, use o DY líquido (após custos e imposto)."}},{"@type":"Question","name":"Quantas ações de dividendos preciso pra viver de renda?","acceptedAnswer":{"@type":"Answer","text":"Depende do gasto mensal e DY médio da carteira. Fórmula: Patrimônio = (Gasto Anual ÷ DY líquido). Exemplo: gasto de R$ 8.000/mês = R$ 96.000/ano. Carteira com DY médio de 8% líquido = R$ 1,2 milhão de patrimônio. Se for DY 6% = R$ 1,6 milhão. Se for 10% = R$ 960 mil. A conta não inclui inflação nem cortes de dividendo, e o DY usado é o passado. O número de ativos não sai da fórmula: depende do quanto a renda total oscila quando um pagador corta."}},{"@type":"Question","name":"Como o crescimento dos dividendos impacta o DY on cost no longo prazo?","acceptedAnswer":{"@type":"Answer","text":"O DY on cost acompanha o dividendo, porque o preço de compra fica fixo. Um dividendo que cresce 8% ao ano dobra em cerca de 9 anos; um que cresce 10% ao ano, em cerca de 7. Exemplo hipotético: uma ação comprada a R$ 18 que pagava R$ 1,08 por ano (6% sobre a compra) e hoje paga R$ 2,80 tem DY on cost de 15,5%. O mesmo vale ao contrário: se o dividendo cair, o DY on cost cai junto. Dividendo passado não garante o futuro."}},{"@type":"Question","name":"Posso usar essa calculadora para qualquer ativo?","acceptedAnswer":{"@type":"Answer","text":"Sim, a fórmula DY = Dividendos ÷ Preço funciona pra qualquer ativo gerador de renda: ações brasileiras, FIIs, ETFs (cuidado com reinvestimento automático), BDRs (cota de empresa estrangeira), até REITs americanos. Para ETFs que distribuem proventos, considere o yield distribuído líquido. Para investimentos no exterior, lembre da tributação local + tratado de bitributação. A calculadora cobre o caso brasileiro padrão; para outros mercados, ajuste o input manualmente."}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_base/aportou.css">
+<link rel="stylesheet" href="../_base/familia.css">
+<link rel="stylesheet" href="../_base/acabamento.css">
+<link rel="stylesheet" href="../_base/aberturas.css">
+<style>
+/* ——— desta página: cada pagamento é uma gota de luz que cai na água; o nível da água é a resposta ——— */
+.ad .ad-dy-lead { margin-top: 6px; max-width: 60ch; font-size: 14px; color: var(--cinza); }
+/* a régua do dividend yield: quatro faixas, a marca do número e, no on cost, a de hoje embaixo */
+.ad-dy-regua { margin-top: 24px; }
+.ad .ad-dy-regua-t { font-size: 13px; color: var(--cinza); }
+.ad .ad-dy-regua-f { margin-top: 2px; font-family: var(--serifa); font-weight: 300; font-size: 28px; letter-spacing: -0.02em; }
+.ad-dy-trilho { position: relative; margin-top: 10px; padding-top: 40px; }
+.ad-dy-marca { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; transition: left .7s cubic-bezier(.2,.8,.2,1); }
+.ad-dy-marca b { padding: 3px 8px; border-radius: 5px; background: var(--azul); color: #fff; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.ad-dy-marca::after { content: ''; width: 2px; height: 10px; margin-top: 3px; border-radius: 2px; background: var(--azul); }
+.ad-dy-marca[hidden] { display: none; }
+.ad-dy-marca--hoje { top: auto; bottom: -38px; flex-direction: column-reverse; }
+.ad-dy-marca--hoje::after { margin: 0 0 3px; background: var(--cinza); }
+.ad-dy-marca--hoje b { background: var(--painel); color: var(--tinta); }
+.ad-dy-faixas { display: flex; gap: 4px; height: 10px; }
+.ad-dy-faixas span { border-radius: 3px; background: var(--painel); transition: background-color .4s; }
+.ad-dy-faixas span[data-on] { background: var(--tinta); }
+.ad-dy-faixas span[data-on][data-tom="otimo"] { background: linear-gradient(90deg, #4a82f8, #2563eb); }
+.ad-dy-faixas span[data-on][data-tom="alto"] { background: linear-gradient(90deg, #2563eb, #f3c39a); }
+.ad-dy-nomes { display: flex; gap: 4px; margin-top: 8px; font-size: 13px; color: var(--cinza); }
+.ad-dy-nomes span[data-on] { color: var(--tinta); font-weight: 500; }
+.ad-dy-nomes small { display: block; font-size: 12px; font-weight: 400; color: var(--cinza); }
+.ad-dy-regua[data-duplo] .ad-dy-nomes { margin-top: 48px; }
+/* nos modos em reais: duas ou três linhas de conta, em fios */
+.ad-dy-linhas { margin-top: 22px; border-top: 1px solid var(--fio); }
+.ad-dy-linhas div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--fio); font-size: 15px; color: var(--cinza); }
+.ad-dy-linhas b { font-weight: 500; color: var(--tinta); white-space: nowrap; }
+.ad .ad-dy-ese { margin-top: 18px; font-size: 14px; color: var(--cinza); }
+.ad .ad-dy-aviso { margin-top: 14px; font-size: 13px; line-height: 1.5; color: var(--cinza); }
+.ad-cen .ad-cen-h2 { margin-top: 14px; }
+.ad #quanto-investir-renda .ad-prosa > a { display: inline-flex; text-decoration: none; align-items: center; height: 40px; margin-top: 22px; padding: 0 16px; border-radius: 6px; background: var(--tinta); color: #fff; font-size: 14px; font-weight: 500; transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
+@media (hover: hover) and (pointer: fine) { #quanto-investir-renda .ad-prosa > a:hover { transform: translateY(-1px); box-shadow: 0 14px 28px -14px rgba(14,13,11,.55); } }
+@media (max-width: 860px) { .ad-dy-nomes small { display: none; } }
+/* ——— a abertura: gotas de luz. A noite azul; cada pagamento é uma gota que cai e se junta à água, e o nível da
+   água é a resposta da pergunta escolhida (o DY contra as quatro faixas, a renda contra a de daqui a anos, o que
+   você tem contra a meta). As marcas são fios pontilhados com o nome na ponta ——— */
+.ad .ad-dy-ab { padding: clamp(96px, 14vh, 150px) clamp(24px, 5vw, 96px) clamp(24px, 4vh, 44px); }
+.ad-dy-gotas { position: absolute; inset: 0; }
+.ad-dy-gotas canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ad .ad-dy-texto { position: relative; z-index: 2; max-width: 640px; }
+.ad .ad-dy-pede { margin-top: clamp(20px, 4.4vh, 48px); }
+.ad .ad-dy-ilus { position: relative; z-index: 2; margin-top: 18px; max-width: 44ch; }
+.ad-dy-etq { position: absolute; z-index: 1; right: clamp(16px, 3vw, 44px); padding: 3px 8px; border-radius: 5px; transform: translateY(-50%); white-space: nowrap; background: rgba(9,16,58,.62); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: top .8s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+.ad-dy-etq[data-on] { background: #fff; color: var(--tinta); box-shadow: none; }
+@media (max-width: 860px) {
+  .ad .ad-dy-ab { display: flex; flex-direction: column; min-height: 640px; padding: 88px 18px 18px; }
+  .ad .ad-dy-pede { flex-direction: column; align-items: flex-start; margin-top: 22px; }
+}
+@media (min-width: 600px) and (max-width: 860px) and (min-height: 521px) { .ad .ad-dy-ab { min-height: 760px; } }
+@media (max-width: 860px) and (max-height: 520px) { .ad .ad-dy-ab { min-height: 0; padding-top: 76px; padding-bottom: 110px; } .ad .ad-dy-pede { flex-direction: row; align-items: center; } }
+@media (prefers-reduced-motion: reduce) { .ad-dy-etq { transition: none; } }
+</style>
+</head>
+<body class="ad">
+
+<header class="ad-menu">
+  <a class="ad-marca" href="/" aria-label="Aportou, início"><svg viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path fill="#2563eb" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></a>
+  <nav><a href="#dy">Calculadora</a><a href="#cap-entender">Como funciona</a><a href="#perguntas">Perguntas</a></nav>
+  <div class="ad-menu-acoes"><a class="ad-bt ad-bt--nada" href="/login">Entrar</a><a class="ad-bt ad-bt--tinta" href="/assinar?quiz=1&amp;de=topo">Criar conta</a></div>
+</header>
+
+<main>
+<!-- ============ o topo: gotas de luz na noite; o nível da água é a resposta, a pílula só escolhe a pergunta ============ -->
+<section class="ad-pt" id="topo">
+  <div class="ad-ab-palco ad-ab-palco--noite ad-dy-ab">
+    <div class="ad-dy-gotas" id="pt-graf" role="img" aria-label="A conta do dividend yield">
+      <canvas id="dy-tela" aria-hidden="true"></canvas>
+    </div>
+    <span class="ad-grao"></span>
+    <div class="ad-dy-texto">
+      <h1 class="ad-ab-h1 ad-serifa">Calculadora de dividend yield de ações e FIIs</h1>
+      <p class="ad-ab-num ad-serifa" aria-live="polite"><small id="pt-pre" hidden>R$</small><span id="pt-valor">6,00</span><small class="ad-ab-suf" id="pt-suf">%</small></p>
+      <p class="ad-ab-linha"><span id="pt-leg">O dividend yield é de</span><span id="pt-selo">R$ 0,13 por mês, por ação</span></p>
+      <div class="ad-ab-pede ad-dy-pede">
+        <p class="ad-ab-pergunta ad-serifa">Quanto rende em dividendos</p>
+        <div class="ad-ab-troca" id="pt-modos" role="group" aria-label="Escolha a pergunta"><button type="button" data-v="simple" aria-pressed="true">Em %</button><button type="button" data-v="income" aria-pressed="false">Por mês</button><button type="button" data-v="target" aria-pressed="false">Quanto preciso</button></div>
+      </div>
+    </div>
+    <p class="ad-mono ad-ab-ilus ad-dy-ilus" id="pt-ilus">Ilustração: cada gota de luz é um pagamento; o nível da água é o dividend yield</p>
+  </div>
+
+  <div class="ad-pt-base">
+    <canvas class="ad-faixas" aria-hidden="true"></canvas>
+    <section id="dy" class="ad-pt-cartao">
+      <h2 class="ad-serifa ad-conta-t">Calculadora de dividend yield</h2>
+      <p class="ad-dy-lead">Escolha a conta e mude os números na frase. Em reais ou em percentual, de qualquer ação ou FII.</p>
+      <div class="ad-abas" id="abas" role="group" aria-label="O que você quer calcular"><button type="button" data-v="simple" aria-pressed="true">DY simples</button><button type="button" data-v="onCost" aria-pressed="false">DY on cost</button><button type="button" data-v="projection" aria-pressed="false">Projeção</button><button type="button" data-v="income" aria-pressed="false">Renda mensal</button><button type="button" data-v="target" aria-pressed="false">Quanto preciso</button></div>
+      <p class="ad-frase" id="frase"></p>
+      <div class="ad-res">
+        <p class="ad-res-leg" id="r-leg">O dividend yield é de</p>
+        <p class="ad-res-num" id="r-num" aria-live="polite">6,00%</p>
+        <div class="ad-res-lado"><span class="ad-selo" id="r-selo">R$ 0,13 por mês, por ação</span><p class="ad-explica" id="r-exp">DY entre 6-10% é excelente! Típico de boas pagadoras de dividendos ou FIIs.</p></div>
+      </div>
+      <div class="ad-dy-regua" id="regua" aria-hidden="true">
+        <p class="ad-dy-regua-t">Na régua do dividend yield</p>
+        <p class="ad-dy-regua-f" id="regua-f">Excelente</p>
+        <div class="ad-dy-trilho"><span class="ad-dy-marca" id="m-1"><b>6,00%</b></span><span class="ad-dy-marca ad-dy-marca--hoje" id="m-2" hidden><b></b></span>
+          <div class="ad-dy-faixas"><span data-tom="baixo" style="flex-grow: 3"></span><span data-tom="bom" style="flex-grow: 3"></span><span data-tom="otimo" style="flex-grow: 4"></span><span data-tom="alto" style="flex-grow: 5"></span></div></div>
+        <div class="ad-dy-nomes"><span data-tom="baixo" style="flex: 3 0 0">Baixo <small>0–3%</small></span><span data-tom="bom" style="flex: 3 0 0">Bom <small>3–6%</small></span><span data-tom="otimo" style="flex: 4 0 0">Excelente <small>6–10%</small></span><span data-tom="alto" style="flex: 5 0 0">Investigue <small>10–15%+</small></span></div>
+      </div>
+      <div class="ad-dy-linhas" id="linhas" hidden></div>
+      <p class="ad-dy-ese" id="ese" hidden></p>
+      <p class="ad-dy-aviso">Dividend yield alto não é sempre bom. Verifique se os dividendos são sustentáveis pelo payout ratio (ideal de 40-60% para ações, 95%+ para FIIs).</p>
+    </section>
+  </div>
+</section>
+
+<!-- ============ o convite: uma ideia e um botão, sobre a noite ============ -->
+<section class="ad-cen" aria-labelledby="cen-titulo">
+  <div class="ad-cen-quadro ad-painel--noite">
+    <canvas class="ad-cen-leque" id="cen-leque" aria-hidden="true"></canvas>
+    <span class="ad-grao"></span>
+    <div class="ad-cen-texto">
+      <h2 class="ad-serifa ad-cen-h2" id="cen-titulo">Veja como essa conta se adapta à sua vida.</h2>
+      <p class="ad-cen-dek">Na Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade.</p>
+      <a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=dividend-yield">Criar conta</a><a class="ad-cen-mais" href="/calculadoras">Ver mais calculadoras</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ a biblioteca ============ -->
+<section class="ad-bib ad-borda" aria-label="Nesta página">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Nesta página</p>
+    <ul class="ad-fios ad-indice">
+      <li><a href="#cap-usar"><b>Usar</b><span>Os cenários prontos e quanto investir para ter renda</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+      <li><a href="#cap-entender"><b>Entender</b><span>O que é o DY, on cost, a tabela por tipo de ativo e o imposto</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+      <li><a href="#perguntas"><b>Tirar dúvidas</b><span>As 17 perguntas</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+      <li><a href="#cap-alem"><b>Ir além</b><span>Termos, rankings e outras contas</span><i class="ad-seta" aria-hidden="true">→</i></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="ad-cap ad-borda" id="cap-usar">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Usar</p>
+    <div class="ad-col">
+      <h2 class="ad-serifa ad-h2">Cenários populares de dividend yield</h2>
+<p class="ad-dek">Veja na hora o DY dos ativos mais buscados e os cenários on cost mais comuns. Basta clicar e a calculadora carrega já preenchida.</p>
+<ul class="ad-fios ad-fios--h3 ad-lista" id="lista-cenários-populares-de-di" data-visiveis="8"><li><a href="/calculadora/dividend-yield?mode=income&amp;patrimonio=100000&amp;dy=8&amp;aporte=1000&amp;anos=10"><div><span class="ad-t">Quanto rende R$ 100 mil em dividendos</span><span class="ad-desc">Carteira mista a 8% de DY</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?mode=target&amp;renda=5000&amp;dy=8&amp;inicial=50000&amp;aporte=1000"><div><span class="ad-t">Quanto preciso pra viver de dividendos</span><span class="ad-desc">Meta de R$ 5.000 por mês</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?mode=income&amp;patrimonio=1000000&amp;dy=8&amp;aporte=0&amp;anos=10"><div><span class="ad-t">Quanto rende R$ 1 milhão em dividendos</span><span class="ad-desc">Renda mensal a 8% de DY</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?mode=target&amp;renda=10000&amp;dy=8&amp;inicial=100000&amp;aporte=3000"><div><span class="ad-t">Renda de R$ 10 mil por mês</span><span class="ad-desc">Patrimônio necessário e prazo</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?mode=income&amp;patrimonio=100000&amp;dy=10&amp;aporte=1000&amp;anos=10"><div><span class="ad-t">Dividendos mensais com FIIs</span><span class="ad-desc">R$ 100 mil a 10% de DY</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?mode=target&amp;renda=1000&amp;dy=8&amp;inicial=0&amp;aporte=1000"><div><span class="ad-t">Primeira renda: R$ 1.000 por mês</span><span class="ad-desc">Começando do zero</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?mode=income&amp;patrimonio=50000&amp;dy=8&amp;aporte=1000&amp;anos=20"><div><span class="ad-t">Dividendos reinvestidos por 20 anos</span><span class="ad-desc">R$ 50 mil + R$ 1.000/mês</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?mode=target&amp;renda=15000&amp;dy=8&amp;inicial=200000&amp;aporte=5000"><div><span class="ad-t">Aposentar com R$ 15 mil de dividendos</span><span class="ad-desc">Meta de longo prazo</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?ticker=ITUB4"><div><span class="ad-t">DY de ITUB4</span><span class="ad-desc">Banco Itaú</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?ticker=PETR4"><div><span class="ad-t">DY de PETR4</span><span class="ad-desc">Petrobras</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?ticker=BBAS3"><div><span class="ad-t">DY de BBAS3</span><span class="ad-desc">Banco do Brasil</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?ticker=TAEE11"><div><span class="ad-t">DY de TAEE11</span><span class="ad-desc">Taesa, transmissão</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?ticker=KLBN11"><div><span class="ad-t">DY de KLBN11</span><span class="ad-desc">Klabin, papel &amp; celulose</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?ticker=ALOS3"><div><span class="ad-t">DY de ALOS3</span><span class="ad-desc">Allos, shoppings</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?ticker=VALE3"><div><span class="ad-t">DY de VALE3</span><span class="ad-desc">Vale, mineradora</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?ticker=BBDC4"><div><span class="ad-t">DY de BBDC4</span><span class="ad-desc">Bradesco</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?ticker=CMIG4"><div><span class="ad-t">DY de CMIG4</span><span class="ad-desc">Cemig, energia</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?ticker=TRPL4"><div><span class="ad-t">DY de TRPL4</span><span class="ad-desc">ISA Cteep, transmissão</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?ticker=BRSR6"><div><span class="ad-t">DY de BRSR6</span><span class="ad-desc">Banrisul</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?purchase=20&amp;current=30&amp;div=1.50"><div><span class="ad-t">DY on cost, comprou a R$ 20, vale R$ 30</span><span class="ad-desc">Exemplo clássico</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?ticker=HGLG11"><div><span class="ad-t">DY de HGLG11</span><span class="ad-desc">CSHG Logística (FII tijolo)</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?ticker=KNCR11"><div><span class="ad-t">DY de KNCR11</span><span class="ad-desc">Kinea Rendimentos (FII papel)</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?ticker=SNLG11"><div><span class="ad-t">DY de SNLG11</span><span class="ad-desc">Suno Logística (FII high-yield)</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?ticker=GGRC11"><div><span class="ad-t">DY de GGRC11</span><span class="ad-desc">GGR Covepi (FII logística)</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/dividend-yield?ticker=DIVD11"><div><span class="ad-t">DY de DIVD11</span><span class="ad-desc">Maxi Renda (FII alto yield)</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul>
+<button type="button" class="ad-ver" data-lista="lista-cenários-populares-de-di" data-mais="Ver os 25" data-menos="Ver menos" hidden>Ver os 25</button>
+      <div id="quanto-investir-renda">
+      <h2 class="ad-serifa ad-h2 ad-h2--mais">Quanto investir para receber R$ 1.000 por mês de dividendos</h2>
+<div class="ad-prosa "><p>Divida a renda que você quer por ano pelo dividend yield (DY) que espera. Para receber R$ 1.000 por mês com DY de 8% ao ano, você precisa de R$ 12.000 ÷ 0,08 = <strong>R$ 150.000</strong> investidos. Quanto menor o DY, maior o patrimônio para a mesma renda.</p>
+
+<p><strong>Patrimônio = (Renda mensal × 12) ÷ DY anual</strong>, com o DY em decimal (8% = 0,08). A tabela faz a conta para quatro rendas e quatro DYs.</p>
+
+<div class="ad-tab-rolo"><table id="v-0-1" class="ad-tab">
+<thead>
+<tr><th>Renda por mês</th><th>DY de 6%</th><th>DY de 8%</th><th>DY de 10%</th><th>DY de 12%</th>
+</tr>
+</thead>
+<tbody>
+<tr><th>R$ 500</th><td>R$ 100.000</td><td>R$ 75.000</td><td>R$ 60.000</td><td>R$ 50.000</td>
+</tr>
+<tr><th>R$ 1.000</th><td>R$ 200.000</td><td>R$ 150.000</td><td>R$ 120.000</td><td>R$ 100.000</td>
+</tr>
+<tr><th>R$ 2.000</th><td>R$ 400.000</td><td>R$ 300.000</td><td>R$ 240.000</td><td>R$ 200.000</td>
+</tr>
+<tr><th>R$ 5.000</th><td>R$ 1.000.000</td><td>R$ 750.000</td><td>R$ 600.000</td><td>R$ 500.000</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Patrimônio necessário, em reais, antes de imposto. Conta: renda mensal × 12 ÷ DY.</p>
+
+<p>O que a conta não diz:</p>
+
+<ul>
+<li><strong>DY passado não garante o futuro.</strong> Ele mostra o que um ativo pagou nos últimos 12 meses; os próximos 12 podem pagar mais, menos ou nada.</li>
+<li><strong>Dividendo oscila e pode ser cortado.</strong> A empresa decide quanto distribui conforme o lucro de cada ano, e um corte reduz a renda sem aviso.</li>
+<li><strong>A conta é bruta.</strong> O JCP chega com 17,5% de IR retido na fonte: se a renda viesse toda em JCP, R$ 1.000 líquidos por mês a 8% pediriam R$ 181.818, e não R$ 150.000. Dividendo de ações tem 10% retido sobre o total do mês quando a mesma empresa paga mais de R$ 50 mil por mês à mesma pessoa.</li>
+<li><strong>A média mensal não é o depósito do mês.</strong> A conta divide a renda do ano por 12; ações costumam pagar algumas vezes por ano.</li>
+</ul>
+
+<p>No modo <strong>Quanto preciso</strong> da calculadora, você põe a renda, o DY, quanto já tem investido e quanto guarda por mês, e a conta mostra o patrimônio que falta e em quanto tempo você chega lá, com os dividendos reinvestidos.</p>
+
+<p>Para a conta de viver de renda com a inflação, o INSS e a idade de parar, use a <a href="/calculadora/aposentadoria">calculadora de viver de renda e aposentadoria</a>.</p><a href="/calculadora/dividend-yield?mode=target&amp;renda=1000&amp;dy=8&amp;inicial=0&amp;aporte=1000">Fazer a conta com os seus números</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-cap--painel ad-borda" id="cap-entender">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Entender</p>
+    <div class="ad-col">
+      <details class="ad-san" open><summary><h2 class="ad-serifa">Simulador de dividend yield grátis e online</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Dividend Yield (DY) é o percentual de dividendos pagos em relação ao preço da ação: <strong>DY = (Dividendos Anuais ÷ Preço) × 100</strong>. Exemplo: ITUB4 a R$ 28,00 com R$ 1,80 anual tem DY de 6,4%. O número mostra quanto foi pago sobre o preço de hoje, não se o pagamento vai se repetir. Esta calculadora mostra DY atual, projetado e on cost (no seu preço de compra).</p>
+
+<p>Use a calculadora acima para simular o DY de qualquer ação ou FII da B3 em segundos. Serve para ver, lado a lado, quanto cada ativo pagou em relação ao preço.</p></div></div></details>
+      <details class="ad-san"><summary><h2 class="ad-serifa">Quanto você recebe de dividendos por mês</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>O dividend yield responde em percentual, mas a pergunta de quem investe pra renda é em reais: quanto cai na conta todo mês. Os modos <strong>Renda mensal</strong> e <strong>Quanto preciso</strong> da calculadora fazem as duas pontas dessa conta.</p>
+
+<div class="ad-form"><p class="ad-form-f ad-serifa">Renda mensal = (Patrimônio × DY) ÷ 12</p><p class="ad-form-t"><b>Patrimônio</b> <span>=</span> total investido em ações e FIIs pagadores</p><p class="ad-form-t"><b>DY médio</b> <span>=</span> dividend yield ponderado da carteira, ao ano</p></div>
+
+<p><strong>Exemplo ilustrativo:</strong> R$ 100.000 numa carteira com DY médio de 8% ao ano</p>
+
+<p>Renda = (100.000 × 0,08) ÷ 12 = R$ 666,67 por mês</p>
+
+<p>A conta inversa é a que responde "quanto preciso pra viver de dividendos": divida a renda anual que você quer pelo DY médio esperado. Pra R$ 5.000 por mês (R$ 60.000 por ano) a 8% de DY, o patrimônio necessário é de R$ 750.000. A 6%, sobe pra R$ 1 milhão. A 10%, cai pra R$ 600.000. O yield que você assume muda a meta em centenas de milhares de reais, e é por isso que ele é um slider e não um número fixo.</p></div></div></details>
+      <details class="ad-san ad-san--sub"><summary><h3 class="ad-serifa">Dividendos reinvestidos: como a projeção é feita</h3></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Quando você reinveste os dividendos, cada pagamento compra mais cotas, que passam a pagar dividendos também. A projeção da calculadora aplica a taxa mensal equivalente ao DY anual, <strong>(1 + DY)<sup>1/12</sup> − 1</strong>, sobre o patrimônio acumulado mais os aportes do período.</p>
+
+<p>Uma escolha deliberada: a projeção considera <strong>apenas o reinvestimento dos dividendos</strong>. A valorização da cota não entra na conta. Projetar valorização transformaria a simulação em promessa de rendimento, e o preço de uma ação não é previsível. O número deixa o preço de fora de propósito: no mundo real, a cota pode subir ou cair, e o dividendo pode ser cortado, e a conta não antecipa nenhum dos dois.</p>
+
+<p>Duas coisas que a calculadora não desconta e você deve considerar: JCP tem 17,5% de imposto retido na fonte desde 2026 (dividendos de ações são isentos pra pessoa física até R$ 50 mil por mês da mesma empresa, e rendimentos de FII seguem isentos nas condições da lei), e o DY médio de uma carteira real oscila ano a ano conforme o payout das empresas.</p></div></div></details>
+      <details class="ad-san"><summary><h2 class="ad-serifa">O que é Dividend Yield?</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Dividend Yield (DY) é um indicador que mostra quanto uma empresa paga em dividendos em relação ao preço da ação. É expresso em porcentagem anual e é fundamental para quem investe buscando renda passiva.</p>
+
+<div class="ad-form"><p class="ad-form-f ad-serifa">Dividend Yield = (Dividendos Anuais ÷ Preço da Ação) × 100</p></div>
+
+<p><strong>Exemplo:</strong> Ação custa R$ 25 e paga R$ 1,50/ano em dividendos</p>
+
+<p>DY = (1,50 ÷ 25) × 100 = 6% ao ano</p></div></div></details>
+      <details class="ad-san ad-san--sub"><summary><h3 class="ad-serifa">DY On Cost, O Verdadeiro Retorno</h3></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>DY on cost é o dividend yield calculado sobre o seu preço de compra, não o preço atual. Se você comprou uma ação por R$ 20 e ela vale R$ 30 hoje, mas continua pagando R$ 1,50 de dividendo, seu DY on cost é 7,5% (1,50÷20), não 5% (1,50÷30).</p>
+
+<p>O preço de compra fica fixo, então o DY on cost sobe quando o dividendo sobe e cai quando o dividendo cai. Ele não mede o retorno total, porque deixa de fora a variação do preço, e um DY on cost alto não diz nada sobre o que o ativo vai pagar daqui para frente.</p></div></div></details>
+      <details class="ad-san"><summary><h2 class="ad-serifa">Média de DY por Tipo de Ativo</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><div class="ad-tab-rolo"><table id="v-0-2" class="ad-tab">
+<thead>
+<tr><th>Tipo de Ativo</th><th>DY Típico</th><th>Observações</th>
+</tr>
+</thead>
+<tbody>
+<tr><th>Ações Blue Chips</th><td>4-8%</td><td>Bancos, energia, saneamento</td>
+</tr>
+<tr><th>Ações Growth</th><td>0-3%</td><td>Reinvestem lucro no crescimento</td>
+</tr>
+<tr><th>FIIs Tijolo</th><td>8-12%</td><td>Logística, lajes corporativas, shoppings</td>
+</tr>
+<tr><th>FIIs Papel</th><td>9-13%</td><td>CRIs, debêntures</td>
+</tr>
+<tr><th>Small Caps</th><td>2-6%</td><td>Foco em crescimento, DY menor</td>
+</tr>
+<tr><th>ETFs de Dividendos</th><td>6-9%</td><td>Repassam os proventos das ações da carteira do fundo</td>
+</tr>
+</tbody>
+</table>
+</div></div></div></details>
+      <details class="ad-san"><summary><h2 class="ad-serifa">Tributação de Dividendos no Brasil (Lei e Mudanças 2026)</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Até 2025, dividendos pagos por empresas a pessoa física eram isentos de Imposto de Renda, sem limite. Desde 1º de janeiro de 2026 vale a Lei 15.270/2025: a isenção continua até R$ 50.000 por mês pagos pela mesma empresa, e acima disso há retenção de 10% na fonte. O JCP passou de 15% para 17,5%. Veja como a regra ficou para ações, JCP e FIIs.</p>
+
+<h3>Como funciona em 2026</h3>
+
+<ul>
+<li><strong>Dividendos de ações:</strong> isentos de IR pra pessoa física até R$ 50.000 por mês pagos pela mesma empresa. Acima disso, desde 1º de janeiro de 2026, a empresa retém 10% na fonte sobre o total pago no mês (Lei 15.270/2025).</li>
+<li><strong>JCP (Juros sobre Capital Próprio):</strong> 17,5% retidos na fonte desde 1º de janeiro de 2026 (Lei Complementar 224/2025; eram 15% até 2025). A empresa abate o JCP como despesa e paga menos IR corporativo.</li>
+<li><strong>FIIs (Fundos Imobiliários):</strong> rendimentos isentos pra pessoa física desde que o FII tenha 100 cotistas ou mais, seja negociado em bolsa e o investidor possua menos de 10% das cotas (Lei 11.033/2004).</li>
+<li><strong>Ganho de capital (vender mais caro do que comprou):</strong> 15% sobre o lucro acima de R$ 20.000/mês de vendas (ações). 20% pra FIIs, sem isenção.</li>
+</ul></div></div></details>
+      <details class="ad-san ad-san--sub"><summary><h3 class="ad-serifa">O que mudou em 2026 (Lei 15.270/2025)</h3></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>O Projeto de Lei 1.087/2025 virou a Lei 15.270/2025, em vigor desde 1º de janeiro de 2026. Dividendos pagos a pessoa física acima de R$ 50.000 por mês pela mesma empresa têm 10% retidos na fonte. Quem recebe de R$ 5.000 a R$ 10.000 por mês em dividendos fica longe do limite, que é contado empresa por empresa.</p>
+
+<h4>O que a lei diz</h4>
+
+<ul>
+<li>A retenção é de 10% na fonte quando a mesma empresa paga mais de R$ 50.000 no mesmo mês à mesma pessoa física. A alíquota incide sobre o total pago no mês, não só sobre o que passa do limite.</li>
+<li>Vários pagamentos da mesma empresa no mesmo mês são somados. O limite é por empresa: receber de várias empresas não soma.</li>
+<li>Ficam fora da retenção os lucros apurados até 2025 com distribuição aprovada até 31 de dezembro de 2025, nas condições de transição da lei.</li>
+<li>Quem soma mais de R$ 600.000 de rendimentos no ano entra na tributação mínima, apurada na declaração a partir de 2027. Rendimento de FII, poupança, LCI e LCA não entram nessa base.</li>
+</ul>
+
+<p>Na prática: some o que cada empresa paga a você por mês e compare com R$ 50.000. Abaixo disso, nada muda no dividendo. O JCP tem 17,5% retidos em qualquer valor. A compensação do imposto retido e a tributação mínima são apuradas na declaração anual: quem está perto dos limites precisa de conta individual, com contador.</p></div></div></details>
+      <details class="ad-san ad-san--sub"><summary><h3 class="ad-serifa">FIIs com Dividendos Mensais</h3></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>FIIs (Fundos de Investimento Imobiliário) costumam pagar rendimentos todo mês, isentos de IR para a pessoa física nas condições da lei. Por lei, distribuem 95% ou mais do lucro do fundo, geralmente todo mês (até o dia 25). Existem dois grandes blocos com perfis distintos.</p>
+
+<ul>
+<li><strong>FIIs de tijolo:</strong> investem em imóveis físicos (logística, lajes corporativas, shoppings, hospitais). DY típico 8-10%, valor da cota oscila com o ciclo imobiliário.</li>
+<li><strong>FIIs de papel:</strong> investem em CRIs (Certificados de Recebíveis Imobiliários) e debêntures, recebem juros. DY típico 9-13%, mais correlacionado com Selic e CDI.</li>
+</ul>
+
+<p>Os dois tipos reagem a coisas diferentes. No tijolo, o rendimento depende de aluguel e vacância, e a cota acompanha o ciclo imobiliário. No papel, depende dos juros e da inflação dos títulos da carteira e do risco de crédito de quem os emitiu. O rendimento de um mês não garante o do mês seguinte.</p></div></div></details>
+      <details class="ad-san"><summary><h2 class="ad-serifa">Como Usar a Calculadora de Dividend Yield</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><ol>
+<li><h4>Escolha o Ativo (ou Insira Valores Manualmente)</h4>
+<p>Busque por ticker (PETR4, ITUB4, TAEE11) na lista. A calculadora também aceita valores manuais, útil pra ações fora da B3 ou simulações hipotéticas.</p></li>
+<li><h4>Veja o DY Atual</h4>
+<p>Modo Simples mostra o DY anual com base no preço atual e dividendos dos últimos 12 meses. É o mesmo número que aparece nos rankings de dividend yield.</p></li>
+<li><h4>Calcule o DY On Cost</h4>
+<p>Modo On Cost compara o DY atual com o DY no seu preço de compra original. Mostra quanto o dividendo de hoje representa sobre o que você pagou, separado da variação do preço.</p></li>
+<li><h4>Projete o DY Futuro</h4>
+<p>Modo Projeção usa LPA, payout ratio e crescimento estimado do lucro pra prever o DY em 1 e 3 anos. O resultado depende das premissas que você põe, e não é previsão.</p></li>
+<li><h4>Compare com a Média do Setor</h4>
+<p>Use a tabela de DY típico por categoria (blue chips, FIIs, growth) pra contextualizar o resultado. DY de 12% num blue chip pode ser sinal de risco, num FII de papel é normal.</p></li>
+</ol></div></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-borda" id="perguntas">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Tirar dúvidas</p>
+    <div class="ad-col">
+      <h2 class="ad-serifa ad-h2">Perguntas Frequentes sobre Dividend Yield</h2>
+<div class="ad-faq-l ad-lista" id="lista-faq" data-visiveis="8"><details name="ad-faq" open><summary><div>Quanto rende R$ 100 mil em dividendos por mês?</div></summary><p>Depende do dividend yield médio da carteira. A conta é Renda mensal = (Patrimônio × DY) ÷ 12. Com R$ 100.000 numa carteira a 8% de DY ao ano, são cerca de R$ 667 por mês. A 6%, R$ 500 por mês. A 10% (perfil mais carregado em FIIs), R$ 833 por mês. Esses números são ilustrativos: o DY de uma carteira real oscila conforme o payout das empresas e o preço das cotas, e dividendo não é contratual. Use o modo Renda mensal da calculadora acima pra rodar com o seu patrimônio e o seu yield.</p></details><details name="ad-faq"><summary><div>Quanto preciso investir pra viver de dividendos?</div></summary><p>Divida a renda anual desejada pelo dividend yield médio esperado: Patrimônio = (Renda mensal × 12) ÷ DY. Pra R$ 5.000 por mês a 8% de DY, são R$ 750.000. A 6%, R$ 1 milhão. A 10%, R$ 600.000. Duas ressalvas: o DY usado é passado, e um corte de payout reduz a renda sem aviso; e quanto mais a renda depende de poucos pagadores, mais um corte isolado pesa no total. O modo Quanto preciso da calculadora mostra também em quanto tempo você chega lá com o seu aporte mensal.</p></details><details name="ad-faq"><summary><div>Quanto preciso investir para receber R$ 1.000 por mês em dividendos?</div></summary><p>Multiplique a renda por 12 e divida pelo dividend yield: Patrimônio = (Renda mensal × 12) ÷ DY. Para R$ 1.000 por mês a 8% de DY, são R$ 12.000 ÷ 0,08 = R$ 150.000. A 6%, R$ 200.000; a 10%, R$ 120.000; a 12%, R$ 100.000. A conta é bruta e usa um DY passado, que não garante o dividendo dos próximos anos.</p></details><details name="ad-faq"><summary><div>Quanto preciso investir para receber R$ 5.000 por mês em dividendos?</div></summary><p>Pela mesma conta, R$ 60.000 por ano divididos pelo DY: R$ 750.000 a 8%, R$ 1 milhão a 6%, R$ 600.000 a 10% e R$ 500.000 a 12%. Se parte da renda vier como JCP, ela chega com 17,5% de IR retido na fonte, e o patrimônio para a mesma renda líquida sobe. Dividendo oscila e pode ser cortado, então o número é uma estimativa, não uma renda garantida.</p></details><details name="ad-faq"><summary><div>A projeção considera a valorização das ações?</div></summary><p>Não, e isso é proposital. A projeção aplica apenas o reinvestimento dos dividendos, usando a taxa mensal equivalente ao DY anual sobre o patrimônio acumulado mais os aportes. O preço da cota entra como constante. Projetar valorização transformaria a simulação em promessa de rendimento, e preço de ação não é previsível. O resultado deixa o preço de fora de propósito: no mundo real, a cota pode subir ou cair, e o dividendo pode ser cortado, e a conta não antecipa nenhum dos dois.</p></details><details name="ad-faq"><summary><div>Qual é um bom Dividend Yield?</div></summary><p>O DY sozinho não diz se um ativo é bom. Ele mede quanto foi pago nos últimos 12 meses em relação ao preço de hoje. Um DY baixo é comum em empresas que reinvestem o lucro no próprio negócio. Um DY muito alto pode vir de uma queda forte do preço ou de um pagamento extraordinário que não se repete. Em FIIs, o número costuma ser maior porque a lei obriga a distribuir a maior parte do resultado. Para ler o DY, olhe também o payout, o lucro recorrente e o histórico de pagamentos.</p></details><details name="ad-faq"><summary><div>DY alto é sempre melhor?</div></summary><p>Não. DY muito alto pode indicar três armadilhas: 1) Preço da ação caiu muito por algum problema na empresa (DY virou alto matematicamente, mas o ativo está em crise); 2) Dividendo extraordinário pontual que não vai se repetir (venda de ativo, distribuição de reserva); 3) Payout insustentável, empresa distribui mais do que deveria e vai cortar dividendo no próximo ciclo. Por isso o DY alto costuma ser lido junto com o payout ratio, o lucro recorrente e a dívida líquida.</p></details><details name="ad-faq"><summary><div>O que é Payout Ratio e qual o ideal?</div></summary><p>Payout é a porcentagem do lucro líquido que a empresa distribui em dividendos. Payout = (Dividendos ÷ Lucro Líquido) × 100. Não existe um payout certo para todas as empresas. Um payout baixo indica que a empresa retém mais lucro para reinvestir; um payout alto deixa menos folga, e uma queda no lucro tende a reduzir o dividendo. Para FIIs, a lei manda distribuir ao menos 95% do resultado apurado em regime de caixa (Lei 8.668/93).</p></details><details name="ad-faq"><summary><div>Como projetar o Dividend Yield futuro?</div></summary><p>Use a fórmula: DY Futuro = (LPA × Payout × (1 + Crescimento)^n) ÷ Preço Atual. Exemplo: ação a R$ 25, LPA de R$ 3, payout 50%, crescimento de 10% a.a. DY ano 1 = (3 × 1,1 × 0,5) ÷ 25 = 6,6%. DY ano 3 = (3 × 1,1³ × 0,5) ÷ 25 = 8%. DY ano 5 = (3 × 1,1⁵ × 0,5) ÷ 25 = 9,67%. O resultado só vale se as premissas se confirmarem: lucro, payout e crescimento mudam, e a fórmula não antecipa isso.</p></details><details name="ad-faq"><summary><div>Dividendos têm imposto de renda no Brasil?</div></summary><p>Desde 1º de janeiro de 2026, dividendos de ações seguem isentos de IR para a pessoa física até R$ 50.000 por mês pagos pela mesma empresa. Acima disso, a empresa retém 10% na fonte sobre o total pago no mês (Lei 15.270/2025). Rendimentos de FIIs continuam isentos nas condições da lei. Dois casos pagam imposto: 1) JCP (Juros sobre Capital Próprio) tem 17,5% de IR retido na fonte desde 2026 (eram 15% até 2025); 2) ganho de capital na venda de ações paga 15% sobre o lucro quando as vendas do mês passam de R$ 20 mil. Regra tributária muda: confira a legislação vigente antes de decidir.</p></details><details name="ad-faq"><summary><div>Como ficou a tributação de dividendos em 2026?</div></summary><p>A Lei 15.270/2025 vale desde 1º de janeiro de 2026. Quando a mesma empresa paga mais de R$ 50.000 no mesmo mês à mesma pessoa física, ela retém 10% na fonte sobre o total pago. Quem recebe menos que isso de cada empresa não tem retenção. Lucros apurados até 2025 com distribuição aprovada até 31 de dezembro de 2025 ficam fora, nas condições de transição da lei. Rendimentos de FIIs seguem isentos. Quem soma mais de R$ 600.000 de rendimentos no ano entra na tributação mínima, apurada na declaração a partir de 2027.</p></details><details name="ad-faq"><summary><div>Qual a diferença entre FIIs de tijolo e FIIs de papel?</div></summary><p>FIIs de tijolo investem em imóveis físicos (logística, lajes corporativas, shoppings, hospitais) e geram receita via aluguel. DY típico 8-10%, valor da cota oscila com o ciclo imobiliário. FIIs de papel investem em CRIs (Certificados de Recebíveis Imobiliários) e debêntures, recebem juros. DY típico 9-13%, mais correlacionado com Selic e CDI. Os dois respondem a riscos diferentes: vacância e ciclo imobiliário no tijolo, crédito e juros no papel.</p></details><details name="ad-faq"><summary><div>Qual a diferença entre DY atual e DY on cost?</div></summary><p>DY atual usa o preço de mercado de hoje. DY on cost usa o seu preço de compra. Exemplo hipotético: uma ação comprada a R$ 18 hoje vale R$ 30 e paga R$ 1,80 por ano. DY atual = 1,80÷30 = 6%. DY on cost = 1,80÷18 = 10%. O DY on cost mostra o dividendo de hoje sobre o que você pagou; ele sobe se o dividendo subir e cai se o dividendo cair. Não inclui a variação do preço, que entra no retorno total.</p></details><details name="ad-faq"><summary><div>DY de FII e DY de ação são comparáveis?</div></summary><p>Em parte. Ambos calculam dividendos sobre preço, mas são instrumentos diferentes. FIIs distribuem aluguéis ou juros recebidos (pago mensalmente, payout ~95%). Ações distribuem parte do lucro corporativo (frequência variável, payout 30-60% típico). FII de papel se compara mais com renda fixa indexada (CDI, IPCA+), enquanto FII de tijolo se compara com aluguel real. Ações que distribuem boa parte do lucro ficam mais perto dos FIIs nesse ponto, com mais oscilação de preço. Para comparar, use o DY líquido (após custos e imposto).</p></details><details name="ad-faq"><summary><div>Quantas ações de dividendos preciso pra viver de renda?</div></summary><p>Depende do gasto mensal e DY médio da carteira. Fórmula: Patrimônio = (Gasto Anual ÷ DY líquido). Exemplo: gasto de R$ 8.000/mês = R$ 96.000/ano. Carteira com DY médio de 8% líquido = R$ 1,2 milhão de patrimônio. Se for DY 6% = R$ 1,6 milhão. Se for 10% = R$ 960 mil. A conta não inclui inflação nem cortes de dividendo, e o DY usado é o passado. O número de ativos não sai da fórmula: depende do quanto a renda total oscila quando um pagador corta.</p></details><details name="ad-faq"><summary><div>Como o crescimento dos dividendos impacta o DY on cost no longo prazo?</div></summary><p>O DY on cost acompanha o dividendo, porque o preço de compra fica fixo. Um dividendo que cresce 8% ao ano dobra em cerca de 9 anos; um que cresce 10% ao ano, em cerca de 7. Exemplo hipotético: uma ação comprada a R$ 18 que pagava R$ 1,08 por ano (6% sobre a compra) e hoje paga R$ 2,80 tem DY on cost de 15,5%. O mesmo vale ao contrário: se o dividendo cair, o DY on cost cai junto. Dividendo passado não garante o futuro.</p></details><details name="ad-faq"><summary><div>Posso usar essa calculadora para qualquer ativo?</div></summary><p>Sim, a fórmula DY = Dividendos ÷ Preço funciona pra qualquer ativo gerador de renda: ações brasileiras, FIIs, ETFs (cuidado com reinvestimento automático), BDRs (cota de empresa estrangeira), até REITs americanos. Para ETFs que distribuem proventos, considere o yield distribuído líquido. Para investimentos no exterior, lembre da tributação local + tratado de bitributação. A calculadora cobre o caso brasileiro padrão; para outros mercados, ajuste o input manualmente.</p></details></div>
+<button type="button" class="ad-ver" data-lista="lista-faq" data-mais="Ver as 17 perguntas" data-menos="Ver menos perguntas" hidden>Ver as 17 perguntas</button>
+    </div>
+  </div>
+</section>
+
+<section class="ad-cap ad-cap--painel ad-borda" id="cap-alem">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Ir além</p>
+    <div class="ad-col">
+      <details class="ad-san"><summary><h2 class="ad-serifa">Termos usados neste cálculo</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>O que cada conceito da calculadora significa, explicado em uma página só.</p></div><ul class="ad-fios ad-fios--h3"><li><a href="/glossario/dividend-yield"><div><span class="ad-t">Dividend Yield</span><span class="ad-desc">Dividend yield (DY) é o percentual dos proventos dos últimos 12 meses sobre o preço atual. A fórmula, um exemplo ilustrativo e o que o número não mede.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/proventos"><div><span class="ad-t">Proventos</span><span class="ad-desc">Proventos são todas as formas de remuneração que o acionista recebe de uma empresa: dividendos, juros sobre capital próprio, bonificações e direitos de subscrição. É o termo guarda-chuva da distribuição ao investidor.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/payout"><div><span class="ad-t">Payout</span><span class="ad-desc">Payout é a fatia do lucro líquido que a empresa distribui aos acionistas como proventos, o percentual do resultado que vira dividendo em vez de ser reinvestido.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/jscp"><div><span class="ad-t">Juros sobre Capital Próprio (JCP)</span><span class="ad-desc">JCP é a remuneração do acionista dedutível para a empresa, com 17,5% de IR retido na fonte. Veja a conta do líquido, um exemplo e os limites.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/fii"><div><span class="ad-t">Fundos Imobiliários</span><span class="ad-desc">Fundos Imobiliários (FIIs) reúnem investidores pra aplicar em imóveis e títulos do setor, com renda mensal e liquidez de bolsa, sem precisar comprar um imóvel físico.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/fundos-tijolo"><div><span class="ad-t">Fundos de Tijolo</span><span class="ad-desc">Fundos de Tijolo são FIIs que investem em imóveis físicos, como galpões logísticos, shoppings e lajes corporativas, e distribuem aos cotistas a renda gerada pelos aluguéis.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/fundos-papel"><div><span class="ad-t">Fundos de Papel</span><span class="ad-desc">Fundos de Papel são FIIs que investem em títulos de dívida do setor imobiliário, como CRIs, em vez de imóveis físicos, e distribuem os juros desses papéis aos cotistas.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/glossario/come-cotas"><div><span class="ad-t">Come-Cotas</span><span class="ad-desc">Come-cotas é a antecipação semestral de imposto de renda em alguns fundos de investimento, que reduz automaticamente a quantidade de cotas do investidor sem que ele precise resgatar.</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul></div></details>
+      <h2 class="ad-serifa ad-h2 ad-h2--mais">Rankings Relacionados</h2>
+<p class="ad-dek">Listas atualizadas diariamente com os ativos da B3 ordenados por indicador.</p>
+<ul class="ad-fios ad-fios--h3"><li><a href="/ranking/maiores-dividend-yield"><div><h3>Maiores DY da B3</h3><span class="ad-desc">Top 50 ações e FIIs por dividend yield</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/ranking/buy-and-hold"><div><h3>Buy and Hold (score 10)</h3><span class="ad-desc">A nota de longo prazo, da maior para a menor</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/ranking/mais-baratas-bazin"><div><h3>Mais baratas pelo Bazin</h3><span class="ad-desc">Desconto pelo método de Décio Bazin</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul>
+      <h2 class="ad-serifa ad-h2 ad-h2--mais">Outras Ferramentas</h2>
+<ul class="ad-fios ad-fios--h3"><li><a href="/calculadora/acoes"><div><h3>Simulador de Dividendos</h3><span class="ad-desc">Quanto uma ação teria rendido com dividendos reinvestidos</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/planejamento"><div><h3>Planejamento Patrimonial</h3><span class="ad-desc">Tempo até a meta com aporte mensal</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/preco-teto"><div><h3>Preço Teto</h3><span class="ad-desc">Veja se a ação está barata</span></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul>
+      <nav class="ad-veja"><p>Veja também</p><a href="/dividendos/VALE3">Dividendos de VALE3</a><a href="/dividendos/EMBJ3">Dividendos de EMBJ3</a><a href="/dividendos/PETR4">Dividendos de PETR4</a><a href="/dividendos/ITUB4">Dividendos de ITUB4</a><a href="/dividendos/agenda">Agenda de dividendos</a><a href="/fiis">Fundos imobiliários</a><a href="/rankings">Rankings da B3</a></nav>
+      <p class="ad-fonte">Metodologia revisada pela equipe de análise da AportouCálculos baseados nas fórmulas clássicas de avaliação por dividendos (DY = Dividendos ÷ Preço, DY on cost = Dividendos ÷ Preço de Compra) e referenciam a metodologia de Décio Bazin e Luiz Barsi para análise de pagadoras de dividendos no mercado brasileiro. Os tickers exibidos vêm da B3 em tempo real via API oficial.Fontes: <a href="https://www.b3.com.br">B3 (Brasil, Bolsa, Balcão)</a>, , <a href="https://www.cvm.gov.br">CVM</a>, , <a href="https://www.bcb.gov.br">Banco Central do Brasil</a>..</p>
+      <p class="ad-fonte">Atualizado em 08/12/2026</p>
+      <nav class="ad-trilha ad-mono" aria-label="Trilha"><ol><li><a href="/">Home</a></li><li><a href="/calculadoras">Calculadoras</a></li><li>Dividend Yield</li></ol></nav>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ o fecho: o céu ao entardecer, um pedido só ============ -->
+<section class="ad-fecho">
+  <div class="ad-quadro">
+    <canvas class="ad-ceu" data-hora="1"></canvas><span class="ad-grao"></span>
+    <div class="ad-fecho-txt"><h2 class="ad-serifa">Compare o dividend yield da B3</h2><p>Compare dividend yield de todas as ações e FIIs da B3 em tempo real.</p><a class="ad-bt ad-bt--claro" href="/ranking/maiores-dividend-yield">Ver ranking de dividendos</a><a class="ad-fecho-link" href="/assinar?quiz=1&amp;de=dividend-yield-fecho">Criar conta</a></div>
+    <svg class="ad-fecho-logo" viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path class="ad-fecho-band" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg>
+  </div>
+</section>
+
+<script src="../_base/aportou.js"></script>
+<script>
+(() => {
+  const { $, $$, brl, curto, pct, ler, campo, ajustar, grupo, numero, comecar, reduz } = AD;
+  const brl0 = (v) => brl(v).replace(/,00$/, '');
+  // ——— a conta: o porte exato do CalcDividendYieldSection.vue do site ———
+  const v = { sPrice: 25, sDiv: 1.5, ocPurchase: 20, ocCurrent: 30, ocDiv: 1.5, pPrice: 25, pLpa: 3, pPayout: 50, pGrowth: 10, iPatrimonio: 100000, iDy: 8, iAporte: 1000, iAnos: 10, tRenda: 5000, tDy: 8, tAporte: 1000, tInicial: 50000 };
+  let mode = 'simple';
+  const simple = () => ({ dy: (v.sDiv / v.sPrice) * 100 });
+  const onCost = () => { const dyOnCost = (v.ocDiv / v.ocPurchase) * 100, dyCurrent = (v.ocDiv / v.ocCurrent) * 100, appreciation = ((v.ocCurrent - v.ocPurchase) / v.ocPurchase) * 100; return { dyOnCost, dyCurrent, appreciation, totalReturn: dyOnCost + appreciation }; };
+  const projection = () => { const cd = v.pLpa * (v.pPayout / 100), currentDY = (cd / v.pPrice) * 100, d1 = v.pLpa * (1 + v.pGrowth / 100) * (v.pPayout / 100), d3 = v.pLpa * Math.pow(1 + v.pGrowth / 100, 3) * (v.pPayout / 100); return { currentDY, projectedDY1y: (d1 / v.pPrice) * 100, projectedDY3y: (d3 / v.pPrice) * 100 }; };
+  const PROJ_YEARS = 6, projSeries = () => Array.from({ length: PROJ_YEARS + 1 }, (_, n) => ((v.pLpa * Math.pow(1 + v.pGrowth / 100, n) * (v.pPayout / 100)) / v.pPrice) * 100);
+  const monthlyRate = (a) => Math.pow(1 + a / 100, 1 / 12) - 1;
+  const futureValue = (p0, pmt, i, m) => (m <= 0 ? p0 : i <= 0 ? p0 + pmt * m : p0 * Math.pow(1 + i, m) + pmt * ((Math.pow(1 + i, m) - 1) / i));
+  function rendaDaCarteira(patrimonio, dyPct, aporte, anos) { const dy = dyPct / 100, rendaMensal = patrimonio * dy / 12, i = monthlyRate(dyPct), meses = Math.round(anos * 12), pf = futureValue(patrimonio, aporte, i, meses); return { rendaMensal, patrimonioFuturo: pf, rendaMensalFutura: pf * dy / 12, totalAportado: patrimonio + aporte * meses }; }
+  function metaDeRenda(renda, dyPct, inicial, aporte) {
+    const dy = dyPct / 100, pn = dy > 0 ? (renda * 12) / dy : Infinity, i = monthlyRate(dyPct), faltam = Math.max(0, pn - inicial); let meses = null;
+    if (!Number.isFinite(pn)) meses = null; else if (faltam <= 0) meses = 0; else if (i <= 0) meses = aporte > 0 ? faltam / aporte : null; else { const num = pn * i + aporte, den = inicial * i + aporte; meses = den > 0 && num > 0 ? Math.log(num / den) / Math.log(1 + i) : null; }
+    if (meses !== null && (!Number.isFinite(meses) || meses > 1200)) meses = null; return { patrimonioNecessario: pn, faltam, meses };
+  }
+  const pctCampo = (x) => `${String(x).replace('.', ',')}%`, anosTxt = (n) => `${n} ${n === 1 ? 'ano' : 'anos'}`;
+  function anosMeses(m) { const t = Math.max(0, Math.round(m)), a = Math.floor(t / 12), r = t % 12; if (a === 0) return `${r} ${r === 1 ? 'mês' : 'meses'}`; if (r === 0) return `${a} ${a === 1 ? 'ano' : 'anos'}`; return `${a} ${a === 1 ? 'ano' : 'anos'} e ${r} ${r === 1 ? 'mês' : 'meses'}`; }
+  const heroDy = () => (mode === 'onCost' ? onCost().dyOnCost : mode === 'projection' ? projection().currentDY : simple().dy);
+  function analysisText() {
+    if (mode === 'income') { const r = rendaDaCarteira(v.iPatrimonio, v.iDy, v.iAporte, v.iAnos), mult = r.rendaMensal > 0 ? r.rendaMensalFutura / r.rendaMensal : 0; return v.iAporte === 0 ? `Sem aportes novos, só reinvestindo os dividendos, a renda mensal multiplica por ${mult.toFixed(1).replace('.', ',')}x em ${v.iAnos} anos. É o efeito da bola de neve sobre o preço de compra travado.` : `Aportando ${brl(v.iAporte)} por mês e reinvestindo tudo, a renda sai de ${brl(r.rendaMensal)} para ${brl(r.rendaMensalFutura)} por mês em ${v.iAnos} anos. A projeção considera só o reinvestimento dos dividendos, sem valorização da cota.`; }
+    if (mode === 'target') { const t = metaDeRenda(v.tRenda, v.tDy, v.tInicial, v.tAporte); if (!Number.isFinite(t.patrimonioNecessario)) return 'Com DY zero não há renda de dividendos. Ajuste o yield médio da carteira pra ver a conta.'; if (t.meses === 0) return 'Seu patrimônio atual já cobre essa meta de renda no DY informado. Vale checar a sustentabilidade do payout das pagadoras antes de contar com ela.'; if (t.meses === null) return 'Com o aporte atual a meta não é alcançada em prazo razoável. Aumente o aporte mensal ou reveja a renda desejada.'; return 'Reserve uma margem de 15-20% acima disso: dividendo não é contratual, e corte de payout numa pagadora derruba a renda sem aviso. Diversificar em 10-15 pagadoras reduz esse risco específico.'; }
+    const dy = heroDy(); if (dy < 3) return 'DY abaixo de 3% é considerado baixo. Pode indicar empresa de crescimento ou ação cara.'; if (dy < 6) return 'DY entre 3-6% é considerado bom para ações. Equilibra dividendos e crescimento.'; if (dy < 10) return 'DY entre 6-10% é excelente! Típico de boas pagadoras de dividendos ou FIIs.'; return 'DY muito alto (>10%) pode indicar: ação em queda, dividendo extraordinário ou risco elevado. Investigue!';
+  }
+  function numeroDoModo() {
+    if (mode === 'simple') return { legenda: 'O dividend yield é de', valor: simple().dy, tipo: '%', selo: `${brl(v.sDiv / 12)} por mês, por ação`, explica: analysisText() };
+    if (mode === 'onCost') { const r = onCost(), subiu = r.appreciation >= 0; return { legenda: 'O seu DY on cost é de', valor: r.dyOnCost, tipo: '%', selo: `${pct(r.dyCurrent)} no preço de hoje`, explica: `A ação ${subiu ? 'subiu' : 'caiu'} ${Math.abs(r.appreciation).toFixed(1).replace('.', ',')}% desde a compra. Somando a valorização ao DY on cost, o ganho é de ${pct(r.totalReturn)}.` }; }
+    if (mode === 'projection') { const r = projection(); return { legenda: 'O DY de hoje é de', valor: r.currentDY, tipo: '%', selo: `${pct(r.projectedDY3y)} em 3 anos`, explica: `Com o lucro crescendo ${pctCampo(v.pGrowth)} ao ano e ${pctCampo(v.pPayout)} dele em dividendos, o DY sobre o preço de hoje vai a ${pct(r.projectedDY1y)} em 1 ano e ${pct(r.projectedDY3y)} em 3.` }; }
+    if (mode === 'income') { const r = rendaDaCarteira(v.iPatrimonio, v.iDy, v.iAporte, v.iAnos); return { legenda: 'Você recebe por mês', valor: r.rendaMensal, tipo: 'R$', selo: `${brl(r.rendaMensalFutura)}/mês em ${anosTxt(v.iAnos)}`, explica: analysisText() }; }
+    const t = metaDeRenda(v.tRenda, v.tDy, v.tInicial, v.tAporte);
+    const selo = t.meses === 0 ? 'O que você tem já paga essa renda' : t.meses === null ? 'Com esse aporte, não chega' : `Chega lá em ${anosMeses(t.meses)}`;
+    return { legenda: 'Você precisa de', valor: t.patrimonioNecessario, tipo: 'R$', selo, tom: t.meses === null ? 'falta' : t.meses === 0 ? 'ok' : '', explica: `${t.faltam > 0 && Number.isFinite(t.faltam) ? `Faltam ${brl(t.faltam)}. ` : ''}${analysisText()}` };
+  }
+
+  // ——— a frase de cada modo: os números são campos ———
+  const F = (k, rot, pre, suf, casas = 2) => `<label class="ad-campo"><span class="ad-so-leitor">${rot}</span>${pre ? `<i>${pre}</i>` : ''}<input data-k="${k}" data-casas="${casas}" type="text" inputmode="decimal" autocomplete="off">${suf ? `<i>${suf}</i>` : ''}</label>`;
+  const FRASES = {
+    simple: () => `Uma ação a ${F('sPrice', 'Preço da ação', 'R$')} paga ${F('sDiv', 'Dividendos por ano', 'R$')} de dividendos por ano.`,
+    onCost: () => `Comprei a ${F('ocPurchase', 'Preço de compra', 'R$')}. Hoje ela vale ${F('ocCurrent', 'Preço de hoje', 'R$')} e paga ${F('ocDiv', 'Dividendos por ano', 'R$')} por ano.`,
+    projection: () => `A ação está a ${F('pPrice', 'Preço da ação', 'R$')} e lucra ${F('pLpa', 'Lucro por ação (LPA)', 'R$')} por ação. Paga ${F('pPayout', 'Payout ratio', '', '%', 0)} do lucro, e o lucro cresce ${F('pGrowth', 'Crescimento do lucro por ano', '', '% a.a.', 1)} ao ano.`,
+    income: () => `Tenho ${F('iPatrimonio', 'Patrimônio investido', 'R$', '', 0)} investidos, com ${F('iDy', 'Dividend yield médio da carteira', '', '%', 2)} de dividend yield. Guardo ${F('iAporte', 'Quanto você guarda por mês', 'R$', '', 0)} por mês por ${F('iAnos', 'Por quanto tempo', '', 'anos', 0)}.`,
+    target: () => `Quero receber ${F('tRenda', 'Renda por mês', 'R$', '', 0)} por mês de dividendos, com ${F('tDy', 'Dividend yield médio da carteira', '', '%', 2)} de dividend yield. Já tenho ${F('tInicial', 'Patrimônio que você já tem', 'R$', '', 0)} e guardo ${F('tAporte', 'Quanto você guarda por mês', 'R$', '', 0)} por mês.`,
+  };
+  const MOEDA = new Set(['sPrice', 'sDiv', 'ocPurchase', 'ocCurrent', 'ocDiv', 'pPrice', 'pLpa']);
+  function montarFrase() {
+    $('#frase').innerHTML = FRASES[mode]();
+    for (const inp of $$('#frase input')) { const k = inp.dataset.k; const c = campo(inp, { casas: +inp.dataset.casas, moedaCampo: MOEDA.has(k), aoMudar: () => { v[k] = Math.max(k === 'pGrowth' ? -50 : 0, c.v); conta(false); } }); c.v = v[k]; }
+  }
+  const grande = numero($('#pt-valor'), (x) => (Number.isFinite(x) ? (grande.tipo === '%' ? x.toFixed(2).replace('.', ',') : brl0(x).replace(/^R\$\s*/, '')) : '—'));
+  const marcarPilula = grupo($('#pt-modos'), (m) => trocar(m));
+  const marcarAba = grupo($('#abas'), (m) => trocar(m));
+  function trocar(m) { mode = m; marcarAba(m); marcarPilula(m); montarFrase(); conta(true); }
+
+  const FAIXAS = [{ ate: 3, nome: 'Baixo', tom: 'baixo' }, { ate: 6, nome: 'Bom', tom: 'bom' }, { ate: 10, nome: 'Excelente', tom: 'otimo' }, { ate: 15, nome: 'Investigue', tom: 'alto' }];
+  const faixaDe = (x) => (FAIXAS.find((f) => x < f.ate) || FAIXAS[3]);
+  const naRegua = (x) => `${Math.max(0, Math.min(100, (x / 15) * 100))}%`;
+  function conta(entrada) {
+    const n = numeroDoModo(); grande.tipo = n.tipo;
+    $('#pt-pre').hidden = n.tipo !== 'R$'; $('#pt-suf').hidden = n.tipo !== '%'; grande(n.valor);
+    $('#pt-leg').textContent = n.legenda; $('#pt-selo').textContent = n.selo;
+    $('#r-leg').textContent = n.legenda; $('#r-num').textContent = Number.isFinite(n.valor) ? (n.tipo === '%' ? pct(n.valor) : brl(n.valor)) : '—';
+    $('#r-selo').textContent = n.selo; $('#r-selo').dataset.tom = n.tom || ''; $('#r-exp').textContent = n.explica;
+    // a régua (simples e on cost) ou as linhas da conta (os outros modos)
+    const regua = mode === 'simple' || mode === 'onCost'; $('#regua').hidden = !regua;
+    if (regua) {
+      const dy = heroDy(), f = faixaDe(dy); $('#regua-f').textContent = f.nome;
+      $('#m-1').style.left = naRegua(dy); $('#m-1 b').textContent = mode === 'onCost' ? `${pct(dy)} on cost` : pct(dy);
+      const oc = mode === 'onCost' ? onCost() : null; $('#m-2').hidden = !oc; $('#regua').toggleAttribute('data-duplo', !!oc);
+      if (oc) { $('#m-2').style.left = naRegua(oc.dyCurrent); $('#m-2 b').textContent = `${pct(oc.dyCurrent)} hoje`; }
+      $$('#regua [data-tom]').forEach((el) => el.toggleAttribute('data-on', el.dataset.tom === f.tom));
+    }
+    const linhas = $('#linhas'), ese = $('#ese'); linhas.hidden = regua; ese.hidden = true;
+    if (mode === 'projection') { const r = projection(); linhas.innerHTML = `<div><span>DY de hoje</span><b>${pct(r.currentDY)}</b></div><div><span>Em 1 ano</span><b>${pct(r.projectedDY1y)}</b></div><div><span>Em 3 anos</span><b>${pct(r.projectedDY3y)}</b></div>`; }
+    if (mode === 'income') { const r = rendaDaCarteira(v.iPatrimonio, v.iDy, v.iAporte, v.iAnos), r2 = rendaDaCarteira(v.iPatrimonio, v.iDy, Math.max(v.iAporte * 2, 500), v.iAnos); linhas.innerHTML = `<div><span>Renda por mês hoje</span><b>${brl(r.rendaMensal)}</b></div><div><span>Renda por mês em ${anosTxt(v.iAnos)}</span><b>${brl(r.rendaMensalFutura)}</b></div><div><span>Patrimônio em ${anosTxt(v.iAnos)}</span><b>${brl(r.patrimonioFuturo)}</b></div><div><span>Total aportado</span><b>${brl(r.totalAportado)}</b></div>`; ese.hidden = false; ese.textContent = `E se você guardar ${brl(Math.max(v.iAporte * 2, 500))} por mês: ${brl(r2.rendaMensalFutura)}/mês em ${anosTxt(v.iAnos)}.`; }
+    if (mode === 'target') { const t = metaDeRenda(v.tRenda, v.tDy, v.tInicial, v.tAporte), t2 = metaDeRenda(v.tRenda, v.tDy, v.tInicial, Math.max(v.tAporte * 2, 500)); linhas.innerHTML = `<div><span>Patrimônio que paga essa renda</span><b>${Number.isFinite(t.patrimonioNecessario) ? brl(t.patrimonioNecessario) : '—'}</b></div><div><span>Já tem</span><b>${brl(v.tInicial)}</b></div><div><span>Faltam</span><b>${Number.isFinite(t.faltam) ? brl(t.faltam) : '—'}</b></div><div><span>Tempo, com os dividendos reinvestidos</span><b>${t.meses === null ? 'não chega' : t.meses === 0 ? 'já chegou' : anosMeses(t.meses)}</b></div>`; ese.hidden = false; ese.textContent = `E se você guardar ${brl(Math.max(v.tAporte * 2, 500))} por mês: ${t2.meses === null ? 'ainda não chega' : t2.meses === 0 ? 'já chegou' : `chega em ${anosMeses(t2.meses)}`}.`; }
+    paisagem(entrada);
+  }
+
+  // ——— a abertura de cada pergunta: o nível da água e as marcas ———
+  function paisagem(entrada) {
+    let d, ilus = 'Ilustração: cada gota de luz é um pagamento; o nível da água é o dividend yield';
+    if (mode === 'simple' || mode === 'onCost' || mode === 'projection') {
+      const dy = heroDy(), marcas = [{ v: 3, rotulo: '3% · baixo' }, { v: 6, rotulo: '6% · bom' }, { v: 10, rotulo: '10% · excelente' }];
+      if (mode === 'onCost') marcas.push({ v: onCost().dyCurrent, rotulo: `Hoje ${pct(onCost().dyCurrent)}`, on: true });
+      if (mode === 'projection') marcas.push({ v: projection().projectedDY3y, rotulo: `Em 3 anos ${pct(projection().projectedDY3y)}`, on: true });
+      d = { v: dy, max: 15, marcas };
+    } else if (mode === 'income') {
+      const r = rendaDaCarteira(v.iPatrimonio, v.iDy, v.iAporte, v.iAnos);
+      d = { v: r.rendaMensal, max: Math.max(r.rendaMensalFutura, r.rendaMensal, 1) * 1.12, marcas: [{ v: r.rendaMensalFutura, rotulo: `Em ${anosTxt(v.iAnos)} ${curto(r.rendaMensalFutura)}/mês`, on: true }] };
+      ilus = 'Ilustração: cada gota é um mês de dividendos; o nível é a renda de hoje, o fio é a de daqui a anos';
+    } else {
+      const t = metaDeRenda(v.tRenda, v.tDy, v.tInicial, v.tAporte), meta = Number.isFinite(t.patrimonioNecessario) ? t.patrimonioNecessario : 0;
+      d = { v: v.tInicial, max: Math.max(meta, v.tInicial, 1) * 1.1, marcas: meta ? [{ v: meta, rotulo: `Meta ${curto(meta)}`, on: true }] : [] };
+      ilus = 'Ilustração: o nível é o que você já tem; o fio é o patrimônio que paga a renda';
+    }
+    $('#pt-ilus').textContent = ilus; $('#pt-graf').setAttribute('aria-label', `${$('#pt-leg').textContent} ${$('#r-num').textContent}. ${$('#pt-selo').textContent}.`);
+    agua.alvo = d; if (entrada && !reduz) agua.de = 0; agua.t0 = performance.now(); etiquetas();
+  }
+
+  // ——— as gotas: caem do alto, entram na água e abrem um anel; o nível sobe até a resposta. O desenho anda pelo
+  // relógio num laço de setTimeout, só enquanto a abertura está na tela ———
+  const tela = $('#dy-tela'), g = tela.getContext('2d'), palcoDy = $('.ad-dy-ab'), agua = { alvo: null, de: 0, nivel: 0, t0: 0, vivo: true }, G = {}, gotas = [], aneis = [];
+  const medirAgua = () => { const r = Math.min(2, devicePixelRatio || 1); G.W = tela.offsetWidth; G.H = tela.offsetHeight; tela.width = G.W * r; tela.height = G.H * r; g.setTransform(r, 0, 0, r, 0, 0); etiquetas(); };
+  const alturaMax = () => Math.min(G.H * (G.H < 520 ? .2 : G.W < 860 ? .34 : .52), G.H - ($('#pt-ilus').offsetTop + $('#pt-ilus').offsetHeight) - 46);
+  // no celular o texto ocupa a largura toda: as gotas nascem embaixo dele, nunca por cima do número
+  const nasce = () => (G.W < 860 ? $('#pt-ilus').offsetTop + $('#pt-ilus').offsetHeight + 8 : -10);
+  // a meta e as faixas nunca sobem além da legenda: a água cabe embaixo do texto
+  const yDe = (x) => G.H - Math.max(0, Math.min(1.05, x / agua.alvo.max)) * alturaMax();
+  const rotulos = [];
+  function etiquetas() {
+    if (!agua.alvo || !G.H) return;
+    // em tela baixa a água é rasa: só fica o rótulo da marca que é a resposta, para nada encostar
+    agua.alvo.marcas.forEach((m, i) => { let el = rotulos[i]; if (!el) { el = rotulos[i] = document.createElement('span'); el.className = 'ad-dy-etq ad-mono'; el.ariaHidden = 'true'; palcoDy.appendChild(el); } el.hidden = G.H < 560 && !m.on; el.textContent = m.rotulo; el.toggleAttribute('data-on', !!m.on); el.style.top = `${yDe(m.v)}px`; });
+    rotulos.slice(agua.alvo.marcas.length).forEach((el) => { el.hidden = true; });
+  }
+  let ultimo = performance.now(), proxima = 0, semente = 20261212;
+  const acaso = () => (semente = (semente * 1664525 + 1013904223) >>> 0) / 4294967296;
+  function quadro() {
+    const agora = performance.now(), dt = Math.min(.05, (agora - ultimo) / 1000); ultimo = agora;
+    if (!agua.alvo || !G.W) return; const { W, H } = G, fino = W < 860;
+    const p = reduz ? 1 : AD.suave(AD.trava((agora - agua.t0) / 1400)); agua.nivel = agua.de + (agua.alvo.v - agua.de) * p; if (p >= 1) agua.de = agua.alvo.v;
+    const ys = yDe(agua.nivel), s = agora / 1000, xa = fino ? W * .08 : W * .52, xb = W * .96;
+    if (!reduz && agora > proxima) { const y0 = nasce(); gotas.push({ x: xa + acaso() * (xb - xa), y: y0, y0, v: 120 + acaso() * 80, r: 1.8 + acaso() * 1.8 }); proxima = agora + 220 + acaso() * 360; }
+    g.clearRect(0, 0, W, H);
+    // as marcas: fios pontilhados atravessando
+    for (const m of agua.alvo.marcas) { const y = yDe(m.v); g.strokeStyle = m.on ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.32)'; g.lineWidth = 1; g.setLineDash([2, 6]); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.setLineDash([]); }
+    // a água: o corpo em azul que escurece para o fundo e a superfície que ondula
+    const onda = (x) => Math.sin(x / 90 + s * 1.3) * 2.2 + Math.sin(x / 37 - s * 2.1) * 1.1;
+    g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 8) g.lineTo(x, ys + onda(x)); g.lineTo(W, H); g.closePath();
+    const corpo = g.createLinearGradient(0, ys, 0, H); corpo.addColorStop(0, 'rgba(110,160,255,.38)'); corpo.addColorStop(.35, 'rgba(37,99,235,.22)'); corpo.addColorStop(1, 'rgba(10,20,70,.1)'); g.fillStyle = corpo; g.fill();
+    g.beginPath(); for (let x = 0; x <= W; x += 8) { if (x) g.lineTo(x, ys + onda(x)); else g.moveTo(x, ys + onda(x)); } g.strokeStyle = 'rgba(255,255,255,.82)'; g.lineWidth = 1.2; g.shadowColor = 'rgba(160,195,255,.9)'; g.shadowBlur = 10; g.stroke(); g.shadowBlur = 0;
+    // as gotas: um ponto quente com um rastro, e o anel quando tocam a água
+    for (let i = gotas.length - 1; i >= 0; i--) { const k = gotas[i]; k.v += 420 * dt; k.y += k.v * dt; const sup = ys + onda(k.x);
+      if (k.y >= sup) { aneis.push({ x: k.x, y: sup, t: 0 }); gotas.splice(i, 1); continue; }
+      const cauda = Math.min(46, k.y - k.y0); if (cauda > 1) { const rastro = g.createLinearGradient(0, k.y - cauda, 0, k.y); rastro.addColorStop(0, 'rgba(255,226,196,0)'); rastro.addColorStop(1, 'rgba(255,226,196,.7)'); g.fillStyle = rastro; g.fillRect(k.x - .6, k.y - cauda, 1.2, cauda); }
+      g.fillStyle = '#ffe2c4'; g.shadowColor = 'rgba(255,210,168,.9)'; g.shadowBlur = 12; g.beginPath(); g.arc(k.x, k.y, k.r, 0, 6.3); g.fill(); g.shadowBlur = 0; }
+    for (let i = aneis.length - 1; i >= 0; i--) { const a = aneis[i]; a.t += dt; if (a.t > 1.3) { aneis.splice(i, 1); continue; } const q = a.t / 1.3; g.strokeStyle = `rgba(255,226,196,${(1 - q) * .7})`; g.lineWidth = 1; g.beginPath(); g.ellipse(a.x, a.y, 4 + q * 34, 1.5 + q * 6, 0, 0, 6.3); g.stroke(); }
+    // com menos movimento: as gotas paradas no ar, o nível já no lugar
+    if (reduz) for (let k = 0; k < 7; k++) { const x = xa + (k + .5) / 7 * (xb - xa), y = ys - 40 - (k * 53 % 170); if (y > 120) { g.fillStyle = '#ffe2c4'; g.beginPath(); g.arc(x, y, 2.2, 0, 6.3); g.fill(); } }
+  }
+  const laco = () => { if (agua.vivo) quadro(); setTimeout(laco, reduz ? 400 : 16); };
+  new IntersectionObserver((es) => { agua.vivo = es[0].isIntersecting; ultimo = performance.now(); }).observe(tela);
+  addEventListener('resize', medirAgua);
+  medirAgua(); laco();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(medirAgua);
+
+  // ——— os cenários e o "fazer a conta" abrem a conta já preenchida, sem sair da página ———
+  const MODOS = { simple: 1, onCost: 1, projection: 1, income: 1, target: 1 };
+  function doEndereco(u) {
+    const q = new URL(u, location.href).searchParams, num = (k) => (q.get(k) != null && q.get(k) !== '' && Number.isFinite(+q.get(k)) ? +q.get(k) : null);
+    const m = q.get('mode'); let alvo = MODOS[m] ? m : null;
+    const mapa = { simple: { price: 'sPrice', dividend: 'sDiv' }, onCost: { purchase: 'ocPurchase', current: 'ocCurrent', div: 'ocDiv' }, projection: { price: 'pPrice', lpa: 'pLpa', payout: 'pPayout', growth: 'pGrowth' }, income: { patrimonio: 'iPatrimonio', dy: 'iDy', aporte: 'iAporte', anos: 'iAnos' }, target: { renda: 'tRenda', dy: 'tDy', inicial: 'tInicial', aporte: 'tAporte' } };
+    if (!alvo) alvo = num('renda') != null ? 'target' : num('patrimonio') != null ? 'income' : num('purchase') != null ? 'onCost' : num('lpa') != null ? 'projection' : num('price') != null ? 'simple' : null;
+    if (!alvo) return false;
+    for (const [p, k] of Object.entries(mapa[alvo])) { const x = num(p); if (x != null) v[k] = x; }
+    trocar(alvo); return true;
+  }
+  $$('a[href^="/calculadora/dividend-yield?"]').forEach((a) => a.addEventListener('click', (ev) => { if (doEndereco(a.getAttribute('href'))) { ev.preventDefault(); $('#dy').scrollIntoView({ behavior: reduz ? 'auto' : 'smooth', block: 'start' }); } }));
+
+  comecar();
+  if (!doEndereco(location.href)) trocar('simple');
+})();
+</script>
+<script src="../_base/inteiro.js"></script>
+</body>
+</html>

@@ -161,7 +161,7 @@ test('as páginas linkam dividendos, quanto rende e o ativo, e entram no sitemap
   assert.equal(destinoSemBarra('/rankings/fiis/'), FIIS_RANK_PATH)
   assert.equal(destinoSemBarra('/rankings/small-caps/'), SMALL_CAPS_PATH)
   assert.equal(destinoSemBarra('/small-caps/'), SMALL_CAPS_PATH)
-  assert.equal(RANKINGS['mais-baratas-graham']!.title, 'Mais Baratas (Graham)')
+  assert.equal(RANKINGS['mais-baratas-graham']!.title, 'Preço pela fórmula de Graham')
   assert.equal(existsSync(new URL('../tests/cvm-textos-neutros.test.ts', import.meta.url)), false)
   const seo = ler('app/content/seo/rankings-fiis.ts') + ler('app/content/seo/rankings-small-caps.ts')
   assert.doesNotMatch(seo, /barat|descont|as menores|menor P\/VP/i)

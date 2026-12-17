@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de juros compostos com aporte mensal · Aportou</title>
+<meta name="description" content="Simule juros compostos com aporte mensal, taxa ao mês ou ao ano e inflação. Exemplo: R$ 1.000 a 1% ao mês por 12 meses viram R$ 1.126,83. Tabela ano a ano.">
+<meta property="og:title" content="Calculadora de juros compostos com aporte mensal">
+<meta property="og:description" content="Simule juros compostos com aporte mensal, taxa ao mês ou ao ano e inflação. Exemplo: R$ 1.000 a 1% ao mês por 12 meses viram R$ 1.126,83. Tabela ano a ano.">
+<meta property="og:url" content="https://aportou.com.br/calculadora/juros-compostos">
+<meta property="og:image" content="https://aportou.com.br/og-aportou.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Aportou: investir fica mais claro">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Aportou">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Calculadora de juros compostos com aporte mensal">
+<meta name="twitter:description" content="Simule juros compostos com aporte mensal, taxa ao mês ou ao ano e inflação. Exemplo: R$ 1.000 a 1% ao mês por 12 meses viram R$ 1.126,83. Tabela ano a ano.">
+<meta name="twitter:image" content="https://aportou.com.br/og-aportou.png">
+<link rel="canonical" href="https://aportou.com.br/calculadora/juros-compostos">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://aportou.com.br/#organization","name":"Aportou","slogan":"Investir fica mais claro.","parentOrganization":{"@type":"Organization","name":"Redentia","url":"https://www.redentia.com.br"},"legalName":"AVSJOBS LTDA","taxID":"54.565.008/0001-24","url":"https://aportou.com.br","logo":"https://aportou.com.br/icone-aportou.svg","description":"A Aportou explica ações, FIIs e a sua carteira em português claro, com uma IA do seu lado. Não é corretora. O mercado do dia, as calculadoras, os rankings e os guias são grátis e não pedem conta. A carteira conectada pelo Open Finance, os 2.000 cenários e a IA fazem parte da assinatura: R$ 19,99 por mês. Os 3 primeiros dias são grátis; o cartão é pedido no começo e a primeira cobrança vem no fim do teste.","sameAs":["https://www.instagram.com/aportou.app/","https://apps.apple.com/app/id6823992050"],"founder":{"@type":"Person","@id":"https://aportou.com.br/#andre-saraiva","name":"André Saraiva","sameAs":["https://x.com/andrevisaraiva","https://www.threads.com/@andrevsaraiva"]},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"relacionamento@redentia.com.br","url":"https://aportou.com.br/institucional/contact"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Calculadora de Juros Compostos Aportou","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"pt-BR","dateModified":"2026-12-10T00:00:00.000Z","description":"Calculadora gratuita de juros compostos com aporte mensal: taxa ao mês ou ao ano, prazo em meses ou anos, valor final em dinheiro de hoje e tabela ano a ano.","featureList":["Juros compostos com aporte mensal","Taxa ao mês ou ao ano, com a taxa equivalente","Prazo em meses ou em anos, até 40 anos","Total investido, total em juros e valor final","Valor final descontada a inflação","Correção anual do aporte pela inflação","Tabela ano a ano e mês a mês","Link compartilhável com a simulação preenchida"],"about":[{"@type":"Thing","name":"Juros compostos"},{"@type":"Thing","name":"Regra do 72"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aportou.com.br/"},{"@type":"ListItem","position":2,"name":"Calculadoras","item":"https://aportou.com.br/calculadoras"},{"@type":"ListItem","position":3,"name":"Juros Compostos","item":"https://aportou.com.br/calculadora/juros-compostos"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"O que é juros compostos?","acceptedAnswer":{"@type":"Answer","text":"Juros compostos são juros calculados sobre o valor aplicado e também sobre os juros já acumulados. Por isso o saldo cresce cada vez mais rápido. A seção O que são juros compostos e como calcular, acima, traz a fórmula e um exemplo."}},{"@type":"Question","name":"Como calcular juros compostos?","acceptedAnswer":{"@type":"Answer","text":"Multiplique o valor inicial por (1 + taxa) elevado ao número de períodos: M = C × (1 + i)ⁿ, com a taxa e o prazo na mesma unidade. Exemplo: R$ 1.000 a 1% ao mês por 12 meses dão R$ 1.126,83. Com aportes, some o termo dos aportes ou use a calculadora acima."}},{"@type":"Question","name":"Qual a fórmula de juros compostos?","acceptedAnswer":{"@type":"Answer","text":"M = C × (1 + i)ⁿ. M é o montante, C o capital inicial, i a taxa do período e n o número de períodos. Com aporte mensal P, a fórmula ganha um termo: M = C × (1 + i)ⁿ + P × [((1 + i)ⁿ − 1) / i]."}},{"@type":"Question","name":"Como calcular juros compostos com aportes mensais?","acceptedAnswer":{"@type":"Answer","text":"Some dois pedaços. O valor inicial cresce com C × (1 + i)ⁿ. Os aportes entram em P × [((1 + i)ⁿ − 1) / i]. C é o valor inicial, P o aporte mensal, i a taxa mensal equivalente e n o número de meses. Nesta calculadora o aporte entra no fim de cada mês. Exemplo: R$ 1.000 mais R$ 500 por mês a 1% ao mês, por 12 meses, dão R$ 7.468,08."}},{"@type":"Question","name":"Qual a diferença entre juros simples e compostos?","acceptedAnswer":{"@type":"Answer","text":"Juros simples incidem só sobre o capital inicial, e o saldo cresce em linha reta. Juros compostos incidem sobre o capital e os juros acumulados. R$ 1.000 a 10% ao ano por 10 anos dão R$ 2.000 com juros simples e R$ 2.594 com juros compostos."}},{"@type":"Question","name":"Como converter taxa anual em taxa mensal?","acceptedAnswer":{"@type":"Answer","text":"Use a taxa equivalente: taxa mensal = (1 + taxa anual)^(1/12) − 1. Dividir por 12 exagera a taxa do mês: 12% ao ano equivalem a 0,95% ao mês, e 1% ao mês equivale a 12,68% ao ano. A calculadora faz a conversão sozinha."}},{"@type":"Question","name":"Quanto tempo leva para dobrar meu dinheiro? (Regra de 72)","acceptedAnswer":{"@type":"Answer","text":"Divida 72 pela taxa anual: a 8% ao ano, cerca de 9 anos; a 12% ao ano, cerca de 6. A conta exata é ln 2 ÷ ln(1 + taxa), que dá 6,1 anos a 12% ao ano. A regra acerta mais perto de 8% ao ano."}},{"@type":"Question","name":"Como funciona a Regra de 72?","acceptedAnswer":{"@type":"Answer","text":"É um atalho para o prazo em que um valor dobra: 72 dividido pela taxa anual. A 10% ao ano, 7,2 anos; a conta exata dá 7,27. Para triplicar, use cerca de 115 (11,5 anos a 10% ao ano); para quadruplicar, 144, que é dobrar duas vezes."}},{"@type":"Question","name":"Como calcular juros compostos e juros simples?","acceptedAnswer":{"@type":"Answer","text":"Juros simples: M = C × (1 + i × n). Juros compostos: M = C × (1 + i)ⁿ. Com R$ 1.000 a 10% ao ano por 10 anos, o primeiro dá R$ 2.000 e o segundo R$ 2.594. A seção Juros simples × juros compostos, acima, compara outros prazos."}},{"@type":"Question","name":"Como calcular juros compostos no Excel?","acceptedAnswer":{"@type":"Answer","text":"No Excel em português, use a função VF(taxa; nper; pgto; vp; tipo). A taxa é a do mês: se você tem a taxa ao ano, use a taxa mensal equivalente, (1 + taxa anual)^(1/12) − 1, e não a taxa anual dividida por 12. Nper é o número de meses, pgto o aporte mensal e vp o valor inicial, os dois com sinal negativo. Tipo 0 põe o aporte no fim do mês, como esta calculadora."}},{"@type":"Question","name":"Como calcular juros compostos na HP 12C?","acceptedAnswer":{"@type":"Answer","text":"Na HP 12C, digite n (meses), i (taxa do mês em %), PV (valor inicial) e PMT (aporte mensal), os dois com sinal negativo (CHS), e aperte FV. Com a taxa ao ano, use a taxa mensal equivalente, (1 + taxa anual)^(1/12) − 1, e não a anual dividida por 12. O modo END (g 8) põe o aporte no fim do mês, como esta calculadora; o BEG (g 7), no começo."}},{"@type":"Question","name":"Devo considerar a inflação no cálculo dos juros compostos?","acceptedAnswer":{"@type":"Answer","text":"Sim, para saber o poder de compra do total. A calculadora divide o valor final por (1 + inflação) elevado ao número de anos; o padrão é 3% ao ano, a meta do Conselho Monetário Nacional. R$ 1.000 mais R$ 500 por mês a 11% ao ano, por 20 anos, dão R$ 412.335, que com inflação de 3% ao ano valem R$ 228.300 de hoje."}},{"@type":"Question","name":"Os impostos afetam os juros compostos? Quanto?","acceptedAnswer":{"@type":"Answer","text":"Sim: a calculadora mostra o valor bruto, antes do imposto. No CDB e no Tesouro Direto, o imposto de renda segue a tabela regressiva sobre o rendimento: 22,5% até 180 dias, 20% até 360 dias, 17,5% até 720 dias e 15% depois disso. LCI e LCA são isentas de imposto de renda para pessoa física hoje; a calculadora de CDB, LCI e LCA faz a conta com o imposto."}},{"@type":"Question","name":"É melhor investir tudo no início ou fazer aportes mensais?","acceptedAnswer":{"@type":"Answer","text":"Com a mesma taxa, o valor aplicado no início rende mais, porque fica mais tempo investido. A 10% ao ano por 10 anos, R$ 60.000 de uma vez viram R$ 155.625; R$ 500 por mês, que somam os mesmos R$ 60.000, viram R$ 99.932. O aporte mensal é o caminho de quem guarda parte da renda todo mês."}},{"@type":"Question","name":"Qual o impacto de aumentar o aporte mensal em 20%?","acceptedAnswer":{"@type":"Answer","text":"O valor final sobe os mesmos 20%, porque a conta é proporcional ao aporte. A 10% ao ano por 20 anos, R$ 500 por mês dão R$ 359.130 e R$ 600 por mês dão R$ 430.956: R$ 71.826 a mais. Em 30 anos, a diferença é de R$ 206.284."}},{"@type":"Question","name":"Qual a importância de começar a investir cedo?","acceptedAnswer":{"@type":"Answer","text":"O prazo é o que mais pesa nos juros compostos. R$ 300 por mês a 10% ao ano dão R$ 215.478 em 20 anos, R$ 618.853 em 30 anos e R$ 1.665.104 em 40 anos. Cada década a mais multiplica o valor final por quase três."}},{"@type":"Question","name":"Posso usar essa calculadora para qualquer tipo de investimento?","acceptedAnswer":{"@type":"Answer","text":"A conta vale para qualquer taxa que você informar. Em renda fixa com taxa contratada, o resultado bruto segue a taxa. Em ações e fundos imobiliários não há taxa contratada, então o resultado é só uma hipótese com o número escolhido."}},{"@type":"Question","name":"Como compartilhar uma simulação específica?","acceptedAnswer":{"@type":"Answer","text":"Use o botão Compartilhar, abaixo da conta. Ele copia o endereço com os números da simulação, como /calculadora/juros-compostos?initial=10000&monthly=500&rate=10&years=20, que abre a calculadora já preenchida."}},{"@type":"Question","name":"Onde investir com juros compostos?","acceptedAnswer":{"@type":"Answer","text":"A calculadora não escolhe o produto e não indica compra nem venda. Juro composto aparece em qualquer aplicação que reinveste o rendimento: o que muda é a taxa, o prazo, o risco e o imposto de cada uma. Você informa a taxa e a conta mostra o efeito dela no tempo. A taxa da simulação é uma hipótese, não um resultado certo."}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
+<style>
+/* ——— a base, copiada da página de referência da identidade (assets/calculadora, que copiou a home) ——— */
+.ad { --papel: #f7f5f1; --painel: #efece6; --tinta: #0e0d0b; --cinza: #6e6c69; --claro: #a39f98; --fio: rgba(14,13,11,.1); --azul: #2563eb; --noite: #0c0b0a;
+  --serifa: Newsreader, Georgia, serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+  margin: 0; background: var(--papel); color: var(--tinta); font-family: Figtree, system-ui, sans-serif; font-size: 16px; line-height: 1.4; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+.ad *, .ad *::before, .ad *::after { box-sizing: border-box; }
+.ad h1, .ad h2, .ad h3, .ad h4, .ad p, .ad ul, .ad ol, .ad figure, .ad dl, .ad dd { margin: 0; padding: 0; }
+.ad a { color: inherit; text-decoration: none; }
+.ad button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.ad :focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; border-radius: 4px; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+.ad-so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ad-serifa { font-family: var(--serifa); font-weight: 300; letter-spacing: -0.02em; line-height: 1.02; font-optical-sizing: auto; }
+.ad-mono { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.ad-borda { padding-inline: clamp(16px, 2.4vw, 36px); }
+@keyframes ad-tremula { 0%, 100% { transform: skewY(0) scaleX(1); } 50% { transform: skewY(-5deg) scaleX(1.04); } }
+@keyframes ad-sobe { from { opacity: 0; transform: translateY(14px); } }
+
+/* os botões: 40px, cantos quase retos; o brilho azul e quente segue o mouse por dentro */
+.ad-bt { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 6px; font-size: 14px; font-weight: 500; white-space: nowrap; transition: transform .25s cubic-bezier(.2,.8,.2,1), background-color .25s, box-shadow .25s; isolation: isolate; }
+.ad-bt::after { content: ''; position: absolute; z-index: -1; left: var(--mx, 50%); top: var(--my, 50%); width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: radial-gradient(circle, rgba(74,130,248,.42), rgba(255,210,168,.22) 45%, transparent 70%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.ad .ad-bt--tinta { background: var(--tinta); color: #fff; }
+.ad .ad-bt--claro { background: #fff; color: var(--tinta); }
+.ad .ad-bt--nada { color: var(--tinta); }
+@media (hover: hover) and (pointer: fine) {
+  .ad-bt:hover { transform: translateY(-1px); }
+  .ad-bt:hover::after { opacity: 1; }
+  .ad .ad-bt--nada:hover { background: rgba(14,13,11,.05); }
+  .ad .ad-bt--tinta:hover { background: #24221f; box-shadow: 0 10px 24px -12px rgba(37,99,235,.55); }
+}
+
+/* o menu: uma pílula branca pequena no centro do topo, com o logo real */
+.ad-menu { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: clamp(8px, 2vw, 28px); height: 48px; padding: 0 6px 0 16px; border-radius: 10px; background: rgba(255,255,255,.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 18px 40px -22px rgba(14,13,11,.35); }
+.ad-marca { display: flex; align-items: center; color: var(--tinta); }
+.ad-marca svg { display: block; height: 19px; width: auto; }
+.ad-menu nav { display: flex; gap: 22px; font-size: 14px; color: var(--cinza); white-space: nowrap; }
+.ad-menu nav a { position: relative; padding: 6px 0; transition: color .25s; }
+.ad-menu nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; border-radius: 2px; background: linear-gradient(90deg, #4a82f8, #ffd2a8); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.ad-menu nav a:hover { color: var(--tinta); }
+.ad-menu nav a:hover::after { transform: none; }
+.ad-menu-acoes { display: flex; gap: 4px; }
+.ad-menu .ad-bt { height: 36px; }
+
+/* o céu: a atmosfera numa moldura de cantos redondos, com grão por cima */
+.ad-quadro { position: relative; height: 100%; border-radius: 14px; overflow: hidden; background: linear-gradient(#0d1a4d, #2f5fd0 52%, #f3c39a 56%, #24418f 60%, #0b153e); color: #fff; }
+.ad-ceu { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ad-grao { position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.ad-painel--noite { background: radial-gradient(90% 120% at 4% 60%, #2a56d6 0%, #12297c 26%, #0a1338 54%, #04060f 86%); color: #fff; }
+.ad-painel--noite::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(130% 100% at 50% 58%, transparent 58%, rgba(2,3,10,.6)); }
+.ad-faixas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ad-seta { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--fio); display: grid; place-items: center; font-style: normal; transition: transform .35s cubic-bezier(.2,.8,.2,1), background-color .3s, color .3s, box-shadow .3s; }
+
+/* ——— 1. o topo no céu, calmo: o título, o número, uma linha; o sol livre; a escolha numa pílula de vidro escuro ——— */
+.ad-pt { padding: 8px; }
+.ad .ad-pt-palco { position: relative; height: calc(100svh - 16px); min-height: 600px; }
+.ad .ad-pt-texto { position: absolute; left: 50%; top: clamp(84px, 12vh, 150px); transform: translateX(-50%); width: min(92%, 980px); text-align: center; color: #fff; z-index: 1; }
+.ad .ad-pt-h1 { margin-inline: auto; max-width: 34ch; font-size: clamp(18px, min(2.3vw, 3.3vh), 34px); line-height: 1.12; letter-spacing: -0.01em; font-weight: 400; color: rgba(255,255,255,.74); text-wrap: balance; }
+.ad .ad-pt-numero { display: flex; justify-content: center; align-items: flex-start; gap: .08em; margin-top: clamp(8px, 2.2vh, 44px); font-size: clamp(72px, min(14vw, 20vh), 220px); line-height: .92; letter-spacing: -0.045em; white-space: nowrap; color: #fff; text-shadow: 0 10px 60px rgba(8,20,80,.35); }
+.ad-pt-numero small { margin-top: .16em; font-size: .3em; letter-spacing: -0.01em; color: rgba(255,255,255,.72); }
+.ad-pt-numero small.ad-pt-suf { align-self: flex-end; margin: 0 0 .12em .06em; }
+.ad .ad-pt-hoje { display: flex; flex-wrap: wrap; justify-content: center; margin-top: clamp(6px, 1.4vh, 26px); font-size: clamp(14px, min(1.3vw, 2.1vh), 19px); color: rgba(255,255,255,.82); text-shadow: 0 1px 14px rgba(8,20,80,.55); }
+.ad-pt-hoje b { font-weight: 500; color: #fff; }
+.ad .ad-pt-hoje span + span::before { content: '·'; margin: 0 12px; color: rgba(255,255,255,.5); }
+/* a paisagem: a conta da página vira a serra no horizonte; o fio de luz é a referência */
+.ad .ad-pt-graf { position: absolute; inset: 0; pointer-events: none; }
+.ad-pt-graf canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ad .ad-pt-etq { position: absolute; padding: 3px 7px; border-radius: 5px; white-space: nowrap; transform: translateY(-50%); background: rgba(9,16,58,.5); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); transition: top .7s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+.ad .ad-pt-etq--forte { background: #fff; color: var(--tinta); box-shadow: none; }
+.ad-pt-etq[hidden] { display: block; opacity: 0; }
+.ad .ad-pt-ilus { position: absolute; left: clamp(14px, 2vw, 28px); bottom: clamp(14px, 2vw, 28px); max-width: 30ch; color: rgba(255,255,255,.5); }
+.ad-pt-vidro { position: absolute; z-index: 2; left: 50%; bottom: clamp(12px, 2vw, 28px); transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 24px; border-radius: 14px; white-space: nowrap; background: linear-gradient(160deg, rgba(14,24,72,.46), rgba(10,16,52,.6)); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.ad .ad-pt-pergunta { font-size: clamp(20px, 1.9vw, 28px); color: #fff; }
+.ad-pt-troca { display: flex; padding: 4px; border-radius: 10px; background: rgba(255,255,255,.12); }
+.ad-pt-troca button { height: 40px; padding: 0 16px; border-radius: 7px; font-size: 15px; font-weight: 500; color: rgba(255,255,255,.84); white-space: nowrap; transition: background-color .25s, color .25s; }
+.ad-pt-troca button[aria-pressed="true"] { background: #fff; color: var(--tinta); }
+@media (hover: hover) and (pointer: fine) { .ad-pt-troca button[aria-pressed="false"]:hover { background: rgba(255,255,255,.16); color: #fff; } }
+.ad-pt-vidro .ad-bt { height: 48px; }
+
+/* a base do topo: a bandeira de faixas atrás do cartão branco da conta */
+.ad-pt-base { position: relative; margin-top: 8px; padding: clamp(18px, 4vw, 64px); border-radius: 8px; overflow: hidden; background: var(--painel); }
+.ad-pt-cartao { position: relative; max-width: 980px; margin-inline: auto; padding: clamp(20px, 2.6vw, 36px); background: #fff; border-radius: 10px; box-shadow: 0 0 0 1px rgba(14,13,11,.05), 0 40px 80px -40px rgba(14,13,11,.3); }
+.ad .ad-pt-cartao-t { font-size: clamp(22px, 2.2vw, 30px); }
+.ad .ad-pt-cartao-d { margin-top: 8px; max-width: 62ch; font-size: 14px; color: var(--cinza); }
+/* os números da conta, em colunas com fio entre elas */
+.ad-cn { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); margin-top: 18px; border-top: 1px solid var(--fio); }
+.ad-cn > div { padding: 16px 16px 12px 0; }
+.ad-cn > div + div { padding-left: 16px; border-left: 1px solid var(--fio); }
+.ad-cn dt { font-size: 13px; color: var(--cinza); }
+.ad-cn dd { margin-top: 4px; font-size: clamp(20px, 1.8vw, 24px); letter-spacing: -0.02em; white-space: nowrap; }
+.ad-cn dd.ad-cn-forte { font-family: var(--serifa); font-weight: 300; font-size: clamp(26px, 2.4vw, 34px); line-height: 1; letter-spacing: -0.03em; }
+.ad-cn small { display: block; margin-top: 4px; font-size: 12px; color: var(--cinza); white-space: normal; }
+/* a barra que reparte o total: do bolso em tinta, os juros na cor da bandeira-rio */
+.ad-reparte { position: relative; display: flex; height: 8px; margin-top: 18px; border-radius: 4px; overflow: hidden; background: var(--painel); }
+.ad-reparte i { display: block; height: 100%; transition: width .7s cubic-bezier(.2,.8,.2,1); }
+.ad-reparte i:first-child { background: var(--tinta); }
+.ad-reparte i:nth-child(2) { background: linear-gradient(90deg, #4a82f8, #ffd2a8 50%, #4a82f8); background-size: 200% 100%; animation: ad-rio 11s linear infinite; }
+.ad-reparte i:nth-child(3) { background: #d9d4ca; }
+@keyframes ad-rio { to { background-position: -200% 0; } }
+.ad-reparte-leg { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; font-size: 12px; color: var(--cinza); }
+.ad-reparte-leg span::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 2px; background: var(--tinta); vertical-align: 0; }
+.ad-reparte-leg span:nth-child(2)::before { background: linear-gradient(90deg, #4a82f8, #ffd2a8); }
+.ad-reparte-leg span:nth-child(3)::before { background: #d9d4ca; }
+.ad .ad-pt-explica { margin-top: 14px; max-width: 70ch; font-size: 14px; line-height: 1.55; color: var(--cinza); }
+.ad-pt-explica b { font-weight: 500; color: var(--tinta); }
+/* usar os meus números: fechado, para quem quiser */
+.ad-pt-meus { margin-top: 18px; border-top: 1px solid var(--fio); }
+.ad-pt-meus > summary { display: flex; align-items: center; justify-content: space-between; height: 52px; font-size: 14px; font-weight: 500; cursor: pointer; list-style: none; transition: color .25s; }
+.ad-pt-meus > summary::-webkit-details-marker { display: none; }
+.ad-pt-meus > summary::after { content: '+'; font-size: 20px; font-weight: 300; color: var(--cinza); transition: transform .3s; }
+.ad-pt-meus[open] > summary::after { transform: rotate(45deg); }
+@media (hover: hover) and (pointer: fine) { .ad-pt-meus > summary:hover { color: var(--azul); } }
+.ad-campos { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 16px clamp(12px, 1.6vw, 26px); padding: 4px 0 22px; }
+.ad-campos label, .ad-campo { display: block; min-width: 0; }
+.ad-campos .ad-campo-r { display: block; font-size: 12px; color: var(--cinza); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-campos input[type="text"] { width: 100%; height: 40px; margin-top: 2px; padding: 0; border: 0; border-bottom: 1px solid rgba(14,13,11,.22); border-radius: 0; background: none; font: inherit; font-size: 22px; letter-spacing: -0.02em; color: var(--tinta); font-variant-numeric: tabular-nums; transition: border-color .25s; }
+.ad-campos input[type="text"]:hover { border-color: var(--tinta); }
+.ad-campos input[type="text"]:focus { outline: 0; border-color: var(--azul); box-shadow: 0 1px 0 var(--azul); }
+.ad-campos input[aria-invalid="true"] { border-color: #b4532a; }
+.ad-campo-dica { display: block; margin-top: 6px; font-size: 12px; line-height: 1.4; color: var(--claro); }
+.ad-seg { display: inline-flex; margin-top: 6px; padding: 3px; border-radius: 8px; background: var(--painel); }
+.ad-seg button { height: 34px; padding: 0 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--cinza); white-space: nowrap; transition: background-color .25s, color .25s; }
+.ad-seg button[aria-pressed="true"] { background: #fff; color: var(--tinta); box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 6px 14px -8px rgba(14,13,11,.3); }
+@media (hover: hover) and (pointer: fine) { .ad-seg button[aria-pressed="false"]:hover { color: var(--tinta); background: rgba(255,255,255,.6); } }
+.ad-liga { display: flex; align-items: center; gap: 10px; height: 40px; margin-top: 2px; font-size: 14px; cursor: pointer; }
+.ad-liga input { appearance: none; -webkit-appearance: none; position: relative; width: 36px; height: 22px; margin: 0; border-radius: 11px; background: #d9d4ca; cursor: pointer; transition: background-color .25s; }
+.ad-liga input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(14,13,11,.3); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.ad-liga input:checked { background: var(--azul); }
+.ad-liga input:checked::after { transform: translateX(14px); }
+@media (hover: hover) and (pointer: fine) { .ad-liga:hover input:not(:checked) { background: #c9c3b7; } }
+.ad-pt-pe { display: flex; justify-content: space-between; align-items: center; gap: 12px 20px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--fio); font-size: 12px; color: var(--claro); }
+.ad .ad-pt-pe a, .ad .ad-pt-pe button { color: var(--tinta); font-size: 13px; font-weight: 500; white-space: nowrap; transition: color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-pt-pe a:hover, .ad .ad-pt-pe button:hover { color: var(--azul); } }
+/* a tabela da conta e as tabelas do texto: fios, números à direita, a coluna forte em tinta */
+.ad-tab { margin-top: 18px; overflow-x: auto; border-top: 1px solid var(--fio); scrollbar-width: thin; }
+.ad-tab table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ad-tab th, .ad-tab td { padding: 11px 14px 11px 0; border-bottom: 1px solid var(--fio); text-align: left; font-weight: 400; color: #45433f; vertical-align: top; }
+.ad-tab thead th { padding-top: 12px; font-size: 12px; color: var(--cinza); white-space: nowrap; }
+.ad-tab tbody th { color: var(--tinta); font-weight: 500; }
+.ad-tab .num { text-align: right; white-space: nowrap; }
+.ad-tab th:last-child, .ad-tab td:last-child { padding-right: 0; }
+.ad-tab .forte, .ad-tab tr.total td, .ad-tab tr.total th { color: var(--tinta); font-weight: 500; }
+.ad-tab small { display: block; font-size: 12px; color: var(--claro); }
+.ad-tab caption { text-align: left; }
+@media (hover: hover) and (pointer: fine) { .ad-tab tbody tr { transition: background-color .25s; } .ad-tab tbody tr:hover { background: linear-gradient(90deg, rgba(255,210,168,.16), rgba(74,130,248,.06)); } }
+.ad-tab.ad-curta tbody tr:nth-child(n+9) { display: none; }
+.ad .ad-ver { display: inline-flex; align-items: center; height: 40px; margin-top: 16px; padding: 0 16px; border-radius: 6px; background: #fff; font-size: 14px; font-weight: 500; box-shadow: 0 0 0 1px var(--fio); transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-ver:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(14,13,11,.2), 0 10px 20px -14px rgba(14,13,11,.4); } }
+.ad .ad-ver[hidden] { display: none; }
+.ad-san-tab { margin-top: 22px; border-top: 1px solid var(--fio); }
+.ad-san-tab > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0 4px; }
+.ad-san-tab > summary::-webkit-details-marker { display: none; }
+.ad-san-tab > summary::after { content: '+'; flex: none; font-weight: 300; font-size: 24px; line-height: 1; color: var(--cinza); transition: transform .3s; }
+.ad-san-tab[open] > summary::after { transform: rotate(45deg); }
+.ad .ad-san-tab > summary h2, .ad .ad-pt-cartao h3.ad-pt-sub { font-size: clamp(20px, 1.8vw, 24px); line-height: 1.15; }
+.ad .ad-pt-cartao h3.ad-pt-sub { margin-top: 30px; }
+@media (hover: hover) and (pointer: fine) { .ad-san-tab > summary:hover h2 { color: var(--azul); } }
+.ad .ad-san-tab .ad-nota, .ad .ad-pt-cartao .ad-nota { margin-top: 8px; max-width: 66ch; font-size: 14px; line-height: 1.55; color: var(--cinza); }
+
+/* ——— 2. a banda escura: os 2.000 cenários, uma ideia e um pedido ——— */
+.ad-cen { padding: clamp(40px, 8vh, 90px) 8px; }
+.ad-cen-quadro { position: relative; min-height: min(78svh, 640px); border-radius: 14px; overflow: hidden; display: flex; align-items: flex-end; }
+.ad-cen-leque { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ad-cen-texto { position: relative; z-index: 1; width: min(100%, 620px); padding: clamp(22px, 4vw, 64px); }
+.ad .ad-cen-rotulo { color: rgba(255,255,255,.62); }
+.ad .ad-cen h2 { margin-top: 14px; font-size: clamp(28px, 3vw, 44px); text-wrap: balance; text-shadow: 0 2px 40px rgba(2,4,20,.7); }
+.ad .ad-cen-dek { margin-top: 14px; max-width: 44ch; color: rgba(255,255,255,.78); }
+.ad-cen .ad-bt { margin-top: 20px; }
+.ad .ad-cen-link { display: inline-block; margin: 20px 0 0 18px; font-size: 14px; color: rgba(255,255,255,.86); text-decoration: underline; text-decoration-color: rgba(255,255,255,.4); text-underline-offset: 4px; transition: text-decoration-color .25s, color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-cen-link:hover { color: #fff; text-decoration-color: #fff; } }
+.ad .ad-cen-topo, .ad .ad-cen-pe { position: absolute; z-index: 1; right: 14px; color: rgba(255,255,255,.55); }
+.ad .ad-cen-topo { top: 14px; } .ad .ad-cen-pe { bottom: 12px; }
+
+/* ——— 3. a biblioteca: uma coluna de leitura, capítulos com respiro, texto longo em sanfona ——— */
+.ad-bib { padding-block: clamp(70px, 12vh, 140px) 0; }
+.ad-cap { padding-block: clamp(70px, 12vh, 140px); }
+.ad-cap--painel { background: var(--painel); }
+.ad-cap-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); align-items: start; }
+.ad .ad-cap-rotulo { position: sticky; top: 84px; padding-top: 10px; color: var(--cinza); }
+.ad-col { min-width: 0; }
+.ad .ad-h2 { font-size: clamp(28px, 3vw, 44px); text-wrap: balance; }
+.ad .ad-h2--mais { margin-top: clamp(56px, 9vh, 96px); }
+.ad .ad-dek { margin-top: 12px; max-width: 56ch; color: var(--cinza); line-height: 1.5; }
+.ad-respiro { height: clamp(40px, 7vh, 72px); }
+/* a lista de fios */
+.ad-fios { list-style: none; border-top: 1px solid var(--fio); }
+.ad .ad-h2 + .ad-fios, .ad .ad-dek + .ad-fios, .ad .ad-dek + .ad-faq-l, .ad .ad-h2 + .ad-faq-l, .ad .ad-prosa + .ad-fios { margin-top: 24px; }
+.ad-fios li { border-bottom: 1px solid var(--fio); }
+.ad-fios li a { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 16px 0; transition: padding .35s cubic-bezier(.2,.8,.2,1), background-color .35s; }
+.ad-fios li b { font-weight: 500; font-size: 17px; }
+.ad-fios li span { color: var(--cinza); font-size: 14px; }
+.ad-indice li a { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; padding: 18px 0; }
+.ad-fios--h3 li a { grid-template-columns: minmax(0, 1fr) auto; }
+.ad .ad-fios--h3 h3, .ad-fios--h3 .ad-t { display: block; font-size: 17px; font-weight: 500; line-height: 1.3; color: var(--tinta); }
+.ad .ad-fios--h3 p { margin-top: 3px; font-size: 14px; color: var(--cinza); }
+@media (hover: hover) and (pointer: fine) {
+  .ad-fios li a:hover { padding-left: 10px; background: linear-gradient(90deg, rgba(255,210,168,.2), rgba(74,130,248,.05) 60%, transparent); }
+  .ad-fios li a:hover .ad-seta { transform: translateX(4px); background: var(--tinta); color: #fff; box-shadow: none; }
+  .ad-fios:hover li a:not(:hover) { opacity: .62; }
+  .ad-fios li a { transition: padding .35s cubic-bezier(.2,.8,.2,1), background-color .35s, opacity .35s; }
+}
+.ad-lista.ad-curta > :nth-child(n+9) { display: none; }
+/* a serrinha: a curva de cada conta, em miniatura, o mesmo motivo do topo */
+.ad-serrinha { width: 132px; height: 30px; overflow: visible; opacity: .55; transition: opacity .3s; }
+.ad-serrinha path { fill: none; stroke: var(--tinta); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ad-serrinha path:first-child { fill: url(#ad-serrinha-g); stroke: none; }
+.ad-serrinha path.ad-serrinha-fio { stroke: var(--azul); stroke-dasharray: 2 3; opacity: .7; }
+.ad-fios--serra li a { grid-template-columns: minmax(0, 1fr) 132px auto; }
+@media (hover: hover) and (pointer: fine) { .ad-fios li a:hover .ad-serrinha { opacity: 1; } .ad-fios li a:hover .ad-serrinha path:nth-child(2) { stroke: var(--azul); } }
+/* a sanfona: o título continua sendo o H2 de sempre */
+.ad-san, .ad-sub { border-bottom: 1px solid var(--fio); }
+.ad-col > .ad-san:first-child, .ad-respiro + .ad-san, .ad-h2 + .ad-san, .ad-dek + .ad-san, .ad-viva + .ad-san { border-top: 1px solid var(--fio); }
+.ad-san summary, .ad-sub summary, .ad-faq-l summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.ad-san summary::-webkit-details-marker, .ad-sub summary::-webkit-details-marker, .ad-faq-l summary::-webkit-details-marker { display: none; }
+.ad-san summary::after, .ad-sub summary::after, .ad-faq-l summary::after { content: '+'; flex: none; font-weight: 300; font-size: 24px; line-height: 1; color: var(--cinza); transition: transform .3s, color .3s; }
+.ad-san[open] > summary::after, .ad-sub[open] > summary::after, .ad-faq-l details[open] summary::after { transform: rotate(45deg); }
+.ad-san summary { padding: 22px 0; }
+.ad .ad-san summary h2, .ad .ad-san summary h3.ad-san-h { font-size: clamp(22px, 2vw, 28px); line-height: 1.12; letter-spacing: -0.015em; transition: color .3s; }
+@media (hover: hover) and (pointer: fine) { .ad-san summary:hover h2, .ad-san summary:hover h3, .ad-sub summary:hover, .ad-faq-l summary:hover { color: var(--azul); } .ad-san summary:hover::after, .ad-sub summary:hover::after, .ad-faq-l summary:hover::after { color: var(--azul); } }
+.ad-san-corpo { padding: 0 0 30px; }
+.ad-sub { margin-top: 22px; border-top: 1px solid var(--fio); }
+.ad-sub summary { padding: 18px 0; font-size: 17px; font-weight: 500; transition: color .3s; }
+.ad .ad-sub summary h2, .ad .ad-sub summary h3 { font: inherit; letter-spacing: 0; }
+/* o texto corrido da biblioteca */
+.ad .ad-prosa p, .ad .ad-prosa li { max-width: 68ch; font-size: 16px; line-height: 1.62; color: #45433f; }
+.ad .ad-prosa > * + * { margin-top: 14px; }
+.ad .ad-prosa strong { font-weight: 500; color: var(--tinta); }
+.ad .ad-prosa a, .ad .ad-dek a, .ad .ad-faq-l a { text-decoration: underline; text-decoration-color: var(--claro); text-underline-offset: 3px; color: var(--tinta); transition: text-decoration-color .25s, color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-prosa a:hover, .ad .ad-dek a:hover, .ad .ad-faq-l a:hover { text-decoration-color: var(--azul); color: var(--azul); } }
+.ad .ad-prosa h3 { margin-top: 32px; font-size: 19px; font-weight: 500; line-height: 1.3; color: var(--tinta); }
+.ad .ad-prosa h4 { margin-top: 22px; font-size: 16px; font-weight: 500; color: var(--tinta); }
+.ad .ad-prosa > h3:first-child, .ad .ad-prosa > h4:first-child { margin-top: 4px; }
+.ad .ad-prosa ul, .ad .ad-prosa ol:not(.ad-passos-l) { padding-left: 20px; }
+.ad .ad-prosa li + li { margin-top: 6px; }
+.ad .ad-prosa .ad-nota, .ad .ad-prosa small { font-size: 14px; color: var(--cinza); }
+.ad .ad-prosa dl { border-top: 1px solid var(--fio); }
+.ad .ad-prosa dl dt { padding-top: 11px; font-size: 13px; color: var(--cinza); }
+.ad .ad-prosa dl dd { padding-bottom: 11px; border-bottom: 1px solid var(--fio); font-size: 15px; color: var(--tinta); }
+.ad .ad-prosa .ad-tab { margin-top: 18px; }
+.ad .ad-prosa .ad-fios { margin-top: 18px; }
+.ad-form { margin-top: 16px; padding: 18px 20px 12px; border-radius: 8px; background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px var(--fio); }
+.ad-cap--painel .ad-form { background: #fff; }
+.ad .ad-form-f { font-size: clamp(20px, 2vw, 26px); line-height: 1.25; padding-bottom: 12px; overflow-wrap: anywhere; }
+.ad .ad-prosa .ad-form-t, .ad .ad-form-t { max-width: none; padding: 9px 0; border-top: 1px solid var(--fio); font-size: 14px; line-height: 1.45; color: var(--cinza); }
+.ad-form-t b { font-weight: 500; color: var(--tinta); }
+.ad-passos-l { list-style: none; counter-reset: passo; }
+.ad .ad-prosa .ad-passos-l { padding-left: 0; }
+.ad-passos-l li { position: relative; padding: 16px 0 16px 44px; border-top: 1px solid var(--fio); counter-increment: passo; }
+.ad .ad-prosa .ad-passos-l li + li { margin-top: 0; }
+.ad-passos-l li:first-child { border-top: 0; padding-top: 4px; }
+.ad-passos-l li::before { content: counter(passo); position: absolute; left: 0; top: 16px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: var(--cinza); box-shadow: inset 0 0 0 1px rgba(14,13,11,.2); }
+.ad-passos-l li:first-child::before { top: 4px; }
+.ad .ad-passos-l h4 { margin: 0; font-size: 16px; font-weight: 500; }
+.ad .ad-passos-l p { margin-top: 4px; max-width: 64ch; font-size: 15px; line-height: 1.58; color: #45433f; }
+.ad .ad-q { padding: 14px 0; border-top: 1px solid var(--fio); }
+.ad .ad-q-t { font-weight: 500; color: var(--tinta); }
+/* as perguntas */
+.ad-faq-l { border-top: 1px solid var(--fio); }
+.ad-faq-l details { border-bottom: 1px solid var(--fio); }
+.ad-faq-l summary { padding: 18px 0; font-size: 17px; font-weight: 500; transition: color .3s; }
+.ad-faq-l .ad-faq-r { padding: 0 0 20px; }
+.ad .ad-faq-l .ad-faq-r p { max-width: 62ch; line-height: 1.6; color: #45433f; }
+.ad .ad-faq-l .ad-faq-r p + p { margin-top: 10px; }
+.ad-veja { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: clamp(56px, 9vh, 96px); padding-top: 18px; border-top: 1px solid var(--fio); font-size: 14px; }
+.ad .ad-veja p { color: var(--cinza); }
+.ad .ad-veja a { font-weight: 500; transition: color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-veja a:hover { color: var(--azul); text-decoration: underline; text-underline-offset: 3px; } }
+.ad .ad-fonte { margin-top: 22px; max-width: 68ch; font-size: 13px; line-height: 1.55; color: var(--cinza); }
+.ad .ad-fonte > * { display: block; }
+.ad .ad-fonte > * + * { margin-top: 6px; }
+.ad-fonte strong { font-weight: 500; color: var(--tinta); }
+.ad .ad-fonte a { text-decoration: underline; text-decoration-color: var(--claro); text-underline-offset: 3px; transition: color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-fonte a:hover { color: var(--azul); } }
+/* a peça viva do capítulo: a fórmula com os números da conta de cima */
+.ad .ad-viva { margin: 28px 0; padding: 20px 22px 14px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px rgba(14,13,11,.05), 0 40px 80px -40px rgba(14,13,11,.3); }
+.ad-viva figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fio); font-size: 14px; color: var(--cinza); }
+.ad-viva-linha { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-top: 1px solid var(--fio); font-size: 15px; color: var(--cinza); }
+.ad-viva figcaption + .ad-viva-linha { border-top: 0; }
+.ad-viva-linha b { font-weight: 500; color: var(--tinta); white-space: nowrap; }
+.ad-viva-linha--total b { font-family: var(--serifa); font-weight: 300; font-size: 34px; letter-spacing: -0.03em; line-height: 1; }
+.ad .ad-viva-pe { padding-top: 12px; border-top: 1px solid var(--fio); color: var(--cinza); }
+
+/* ——— o fecho: o céu ao entardecer, um pedido só, o logo grande no pé ——— */
+.ad-fecho { padding: 8px; height: 100svh; min-height: 600px; }
+.ad-fecho-logo { position: absolute; left: 50%; bottom: clamp(18px, 4.5vh, 48px); transform: translateX(-50%); width: min(calc(100% - clamp(36px, 8vw, 140px)), 1500px); height: auto; color: #fff; opacity: .96; filter: drop-shadow(0 10px 50px rgba(20,8,40,.45)); pointer-events: none; }
+.ad-fecho-band { fill: #ffd2a8; }
+.ad-fecho .ad-quadro { display: grid; place-items: start center; text-align: center; padding-top: clamp(84px, 11vh, 120px); background: linear-gradient(#1a1440, #8a4a6a 50%, #f7a777 56%, #4a2c5a 62%, #120d2c); }
+.ad-fecho-txt { position: relative; padding: 0 20px; }
+.ad .ad-fecho h2 { font-size: clamp(36px, 4.4vw, 66px); max-width: 16ch; margin: 0 auto; text-wrap: balance; text-shadow: 0 2px 40px rgba(20,8,40,.4); }
+.ad .ad-fecho p { margin: 16px auto 22px; max-width: 36ch; color: rgba(255,255,255,.94); text-shadow: 0 1px 14px rgba(30,10,40,.6); }
+.ad .ad-fecho-link { display: block; width: fit-content; margin: 14px auto 0; font-size: 14px; color: rgba(255,255,255,.88); text-decoration: underline; text-decoration-color: rgba(255,255,255,.4); text-underline-offset: 4px; transition: text-decoration-color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-fecho-link:hover { text-decoration-color: #fff; } }
+
+/* ——— responsividade ——— */
+@media (max-width: 1100px) {
+  .ad-cap-grade { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .ad .ad-cap-rotulo { position: static; padding-top: 0; }
+  .ad-cap-grade > .ad-col, .ad-cap-grade > .ad-cap-rotulo, .ad-cap-grade > .ad-indice { max-width: 720px; width: 100%; margin-inline: auto; }
+}
+@media (min-width: 861px) and (max-height: 700px) {
+  .ad .ad-pt-palco { min-height: 520px; }
+  .ad-pt-vidro { padding: 8px 10px 8px 18px; }
+  .ad .ad-pt-pergunta { font-size: 18px; }
+  .ad-pt-troca button { height: 34px; }
+  .ad .ad-pt-ilus { display: none; }
+}
+@media (max-width: 860px) {
+  .ad-menu { max-width: calc(100% - 16px); gap: 6px; padding-left: 12px; }
+  .ad-menu nav { display: none; }
+  .ad-menu .ad-bt { padding: 0 11px; }
+  .ad .ad-pt-palco { height: calc(100svh - 16px); min-height: 600px; display: flex; flex-direction: column; justify-content: space-between; padding: 88px 12px 14px; }
+  .ad .ad-pt-texto { position: relative; left: auto; top: auto; transform: none; width: 100%; }
+  .ad .ad-pt-h1 { font-size: 17px; }
+  .ad .ad-pt-numero { margin-top: 14px; font-size: clamp(60px, 19vw, 120px); }
+  .ad .ad-pt-hoje { flex-direction: column; align-items: center; gap: 2px; font-size: 14px; }
+  .ad .ad-pt-hoje span + span::before { content: none; }
+  .ad .ad-pt-ilus { display: none; }
+  .ad-pt-vidro { position: relative; left: auto; bottom: auto; transform: none; align-self: center; flex-direction: column; align-items: center; gap: 10px; width: 100%; padding: 16px 12px 12px; white-space: normal; text-align: center; }
+  .ad .ad-pt-pergunta { font-size: 20px; }
+  .ad-pt-troca { max-width: 100%; }
+  .ad-pt-troca button { padding: 0 10px; font-size: 14px; flex: 1; }
+  .ad-pt-base { padding: 8px; }
+  .ad-pt-cartao { padding: 18px 16px 14px; }
+  .ad-cn { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-cn > div, .ad-cn > div + div { padding: 12px 12px 10px 0; border-left: 0; border-bottom: 1px solid var(--fio); }
+  .ad-cn > div:nth-child(even) { padding-left: 12px; padding-right: 0; border-left: 1px solid var(--fio); }
+  .ad-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+  .ad-campos .ad-largo { grid-column: 1 / -1; }
+  .ad-cen-quadro { min-height: 0; display: block; padding-top: 220px; }
+  .ad .ad-cen-pe { position: relative; right: auto; bottom: auto; padding: 0 22px 16px; font-size: 10px; }
+  .ad .ad-cen-link { display: block; margin: 14px 0 0; }
+  .ad-indice li a, .ad-fios li a { grid-template-columns: minmax(0, 1fr) auto; }
+  .ad-indice li span { display: none; }
+  .ad-fios--serra li a { grid-template-columns: minmax(0, 1fr) 76px auto; gap: 12px; }
+  .ad-fios--serra .ad-serrinha { width: 76px; }
+  .ad-fios li a .ad-seta { width: 40px; height: 40px; }
+  .ad-viva figcaption { flex-direction: column; gap: 4px; }
+  .ad .ad-fecho h2 { font-size: clamp(32px, 9vw, 44px); }
+  .ad-tab table { font-size: 13px; }
+  .ad-tab th, .ad-tab td { padding-right: 10px; }
+}
+@media (max-width: 860px) and (max-height: 520px) {
+  .ad .ad-pt-palco { height: auto; min-height: 0; gap: 18px; padding-top: 74px; }
+  .ad .ad-pt-graf { opacity: 0; }
+  .ad .ad-pt-numero { font-size: clamp(56px, 22vh, 110px); }
+  .ad .ad-pt-hoje { flex-direction: row; }
+  .ad .ad-pt-hoje span + span::before { content: '·'; margin: 0 10px; }
+  .ad-pt-vidro { flex-direction: row; flex-wrap: wrap; justify-content: center; width: auto; padding: 8px 10px 8px 18px; }
+  .ad-fecho { height: auto; }
+  .ad-fecho .ad-quadro { min-height: 420px; padding-bottom: 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ad-pt-etq, .ad-reparte i { transition: none; }
+  .ad-reparte i:nth-child(2) { animation: none; }
+}
+.ad .ad-fonte strong, .ad .ad-fonte p > span { display: block; }
+.ad .ad-fonte p > span + span, .ad .ad-fonte strong + span { margin-top: 6px; }
+.ad .ad-san--h3 summary { padding: 18px 0; }
+.ad .ad-san--h3 summary h3.ad-san-h { font-family: Figtree, system-ui, sans-serif; font-size: 17px; font-weight: 500; letter-spacing: 0; }
+.ad .ad-prosa .ad-fios { padding-left: 0; }
+.ad .ad-prosa .ad-fios li { max-width: none; margin-top: 0; }
+.ad .ad-prosa .ad-fios a { text-decoration: none; }
+.ad .ad-prosa .ad-form-f { max-width: none; font-family: var(--serifa); font-weight: 300; font-size: clamp(20px, 2vw, 26px); line-height: 1.25; color: var(--tinta); }
+@media (max-width: 600px) { .ad-tab .so-largo { display: none; } .ad-tab table { font-size: 12.5px; } }
+.ad .ad-prosa .ad-viva-pe { max-width: none; font-family: var(--mono); font-size: 11px; line-height: 1.4; color: var(--cinza); }
+.ad .ad-prosa .ad-viva { max-width: none; }
+.ad-tab td small { display: none; }
+.ad .ad-pt-numero small.ad-pt-suf { font-size: .22em; margin-bottom: .16em; }
+.ad-pt-numero small[hidden] { display: none; }
+@media (max-width: 600px) { .ad-tab th, .ad-tab td, .ad-tab .num, .ad-tab thead th { white-space: normal; } .ad-tab table { table-layout: auto; } }
+/* ——— revisão pelo validador ——— */
+.ad-so-leitor { opacity: 0; pointer-events: none; }
+.ad-cap--painel, .ad-pt-base { --cinza: #64625e; }
+.ad-marca { transition: opacity .25s; }
+@media (hover: hover) and (pointer: fine) {
+  .ad-marca:hover { opacity: .7; }
+  .ad-pt-troca button[aria-pressed="true"]:hover { box-shadow: 0 0 0 2px rgba(255,255,255,.45); }
+  .ad .ad-fecho-link:hover { color: #fff; }
+  .ad .ad-cen-link:hover { color: #fff; }
+}
+@media (max-width: 860px) {
+  .ad-menu { height: 52px; }
+  .ad-menu .ad-bt { height: 40px; }
+  .ad-marca { min-height: 40px; }
+  .ad .ad-veja a, .ad .ad-fecho-link, .ad .ad-cen-link, .ad .ad-pt-pe a, .ad .ad-pt-pe button { display: inline-flex; align-items: center; min-height: 40px; }
+  .ad .ad-fecho-link { display: flex; width: fit-content; }
+  .ad .ad-veja { gap: 0 18px; }
+}
+.ad details:not([open]) > :not(summary) { display: none; }
+.ad-pt-pe { color: var(--cinza); }
+@media (hover: hover) and (pointer: fine) {
+  .ad-campos input[type="text"]:hover { box-shadow: 0 1px 0 var(--tinta); }
+  .ad-seg button[aria-pressed="true"]:hover { box-shadow: 0 0 0 1px rgba(37,99,235,.35), 0 6px 14px -8px rgba(14,13,11,.3); }
+}
+@media (max-width: 600px) { .ad-tab table { font-size: 13px; } }
+.ad a.nw { white-space: nowrap; }
+.ad-pt-troca button { min-width: 48px; }
+@media (hover: hover) and (pointer: fine) { .ad-so-leitor a:hover { color: var(--azul); } }
+@media (max-width: 860px) { .ad .ad-pt-pe p { font-size: 13px; } }
+@media (max-width: 860px) { .ad .ad-cen-link { display: flex; width: fit-content; margin: 10px 0 0; } }
+/* ——— as aberturas próprias (12/12): o céu saiu do topo; cada página abre com uma cena tirada do assunto ——— */
+.ad .ab-palco { position: relative; height: calc(100svh - 16px); min-height: 600px; border-radius: 14px; overflow: hidden; }
+.ab-palco--papel { background: radial-gradient(70% 60% at 50% 100%, rgba(246,201,162,.22), transparent 70%), linear-gradient(#f7f5f1, #f1ede6); color: var(--tinta); }
+.ab-palco--noite { background: radial-gradient(90% 80% at 50% 108%, #2a56d6 0%, #12297c 30%, #0a1338 60%, #04060f 92%); color: #fff; }
+/* a escolha em papel: a mesma pílula, em tinta sobre o painel */
+.ad .ab-pergunta { font-family: var(--serifa); font-weight: 300; letter-spacing: -0.02em; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.1; color: var(--tinta); }
+.ab-troca { display: inline-flex; padding: 4px; border-radius: 10px; background: rgba(14,13,11,.06); }
+.ab-troca button { height: 40px; min-width: 48px; padding: 0 16px; border-radius: 7px; font-size: 15px; font-weight: 500; color: #57554f; white-space: nowrap; transition: background-color .25s, color .25s, box-shadow .25s; }
+.ab-troca button[aria-pressed="true"] { background: #fff; color: var(--tinta); box-shadow: 0 1px 2px rgba(14,13,11,.08), 0 8px 18px -10px rgba(14,13,11,.45); }
+@media (hover: hover) and (pointer: fine) {
+  .ab-troca button[aria-pressed="false"]:hover { background: rgba(255,255,255,.7); color: var(--tinta); }
+  .ab-troca button[aria-pressed="true"]:hover { box-shadow: 0 0 0 1px rgba(37,99,235,.4), 0 8px 18px -10px rgba(37,99,235,.5); }
+}
+.ab-escolha { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.ad .ab-legenda { color: var(--cinza); }
+.ab-palco--noite .ab-legenda { color: rgba(255,255,255,.62); }
+@media (max-width: 860px) {
+  .ad .ab-palco { height: auto; min-height: calc(100svh - 16px); }
+  .ab-troca { max-width: 100%; }
+  .ab-troca button { flex: 1; padding: 0 10px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .ab-palco * { transition: none !important; animation: none !important; } }
+
+/* ——— o que é desta página ——— */
+
+
+/* a abertura: a noite em faixas. Cada faixa é um ano do saldo; embaixo, o que saiu do bolso; em cima, os juros,
+   na cor da bandeira-rio. A bola de neve aparece sozinha: as faixas do fim são quase só juros */
+.ad .jc-palco .ad-pt-texto { top: clamp(78px, 11vh, 132px); }
+.jc-faixas { position: absolute; left: clamp(16px, 4vw, 64px); right: clamp(16px, 4vw, 64px); top: 52%; bottom: clamp(116px, 15vh, 140px); margin: 0; }
+.ad .jc-leg { position: absolute; left: 0; top: -26px; display: flex; gap: 18px; }
+.jc-leg span { display: inline-flex; align-items: center; gap: 7px; }
+.jc-leg i { width: 10px; height: 10px; border-radius: 2px; }
+.jc-leg-j { background: linear-gradient(0deg, #4a82f8, #ffd2a8); }
+.jc-leg-b { background: rgba(255,255,255,.3); }
+.jc-barras { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: clamp(2px, .5vw, 8px); }
+.jc-barra { position: relative; flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; transition: opacity .3s; }
+.jc-barra i { display: block; width: 100%; transform-origin: bottom; transition: height .8s cubic-bezier(.2,.8,.2,1); }
+.jc-barra .jc-j { border-radius: 3px 3px 0 0; background: linear-gradient(0deg, #3b6ff0, #8fb0fb 55%, #ffd2a8); box-shadow: 0 0 24px -6px rgba(120,160,255,.6); }
+.jc-barra .jc-b { background: rgba(255,255,255,.26); }
+.jc-barra .jc-b:first-child { border-radius: 3px 3px 0 0; }
+.jc-barras.jc-entra .jc-barra { animation: jc-sobe .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k) * 28ms); }
+@keyframes jc-sobe { from { transform: scaleY(0); } }
+.jc-barra { transform-origin: bottom; }
+/* um pulso de luz passa pelas faixas, da primeira à última, como na bandeira */
+.jc-barra .jc-j { animation: jc-brilho 7s ease-in-out infinite; animation-delay: calc(var(--k) * 70ms); }
+@keyframes jc-brilho { 0%, 8%, 100% { filter: none; } 4% { filter: brightness(1.28) saturate(1.1); } }
+.ad .jc-eixo { position: absolute; left: 0; right: 0; top: calc(100% + 8px); display: flex; justify-content: space-between; color: rgba(255,255,255,.62); }
+.ad .jc-dica { position: absolute; top: 0; padding: 6px 9px; border-radius: 6px; white-space: nowrap; background: #fff; color: var(--tinta); text-transform: none; letter-spacing: 0; font-family: Figtree, system-ui, sans-serif; font-size: 13px; transform: translate(-50%, calc(-100% - 10px)); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.jc-dica b { font-weight: 500; }
+@media (hover: hover) and (pointer: fine) {
+  .jc-barras:hover .jc-barra:not(:hover) { opacity: .42; }
+  .jc-barra { cursor: crosshair; }
+}
+@media (min-width: 861px) and (max-height: 700px) { .jc-faixas { top: 54%; bottom: 112px; } .ad .jc-eixo span:nth-child(2) { visibility: hidden; } .ad .jc-leg-cada { display: none; } }
+@media (max-width: 860px) {
+  .ad .jc-palco { display: flex; flex-direction: column; gap: 14px; padding: 88px 12px 14px; }
+  .ad .jc-palco .ad-pt-texto { position: relative; left: auto; top: auto; transform: none; width: 100%; }
+  .ad .jc-faixas { position: relative; inset: auto; flex: 1; min-height: 170px; margin: 34px 4px 26px; }
+  .ad .jc-leg-cada { display: none; }
+  .jc-palco .ad-pt-vidro { position: relative; left: auto; bottom: auto; transform: none; }
+}
+@media (max-width: 860px) and (max-height: 520px) { .ad .jc-faixas { order: 3; min-height: 130px; } .jc-palco .ad-pt-vidro { order: 2; } }
+.ad-pt-vidro .ad-pt-pergunta + .ad-pt-troca { margin-left: -2px; }
+.jc-vidro-e { font-size: clamp(20px, 1.9vw, 28px); }
+@media (max-width: 860px) { .jc-vidro-e { display: none; } }
+
+</style>
+</head>
+<body class="ad">
+<header class="ad-menu">
+  <a class="ad-marca" href="/" aria-label="Aportou, início"><svg viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path fill="#2563eb" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></a>
+  <nav><a href="#juros">Calculadora</a><a href="#cap-entender">Como calcular</a><a href="#cap-duvidas">Perguntas</a></nav>
+  <div class="ad-menu-acoes"><a class="ad-bt ad-bt--nada" href="/login">Entrar</a><a class="ad-bt ad-bt--tinta" href="/assinar?quiz=1&amp;de=topo">Criar conta</a></div>
+</header>
+<main>
+<section class="ad-pt" id="topo">
+  <div class="ab-palco ab-palco--noite jc-palco"><span class="ad-grao"></span>
+    <div class="ad-pt-texto">
+      <nav class="ad-so-leitor" aria-label="Trilha"><ol><li>Home</li><li>Calculadoras</li><li aria-current="page">Juros Compostos</li></ol></nav>
+      <h1 class="ad-pt-h1 ad-serifa">Calculadora de juros compostos</h1>
+      <p class="ad-pt-numero ad-serifa" aria-live="polite"><small>R$</small><span id="pt-valor">412.335</span></p>
+      <p class="ad-pt-hoje"><span id="pt-prazo">Daqui a 20 anos</span><span>Você investe <b id="pt-investe">R$&nbsp;121.000</b></span><span><b id="pt-juros">R$&nbsp;291.335</b> só de juros</span></p>
+    </div>
+    <figure class="jc-faixas" id="jc-faixas" role="img" aria-label="O saldo ano a ano">
+      <figcaption class="ad-mono ab-legenda jc-leg"><span><i class="jc-leg-j"></i>Juros</span><span><i class="jc-leg-b"></i>Do seu bolso</span><span class="jc-leg-cada" id="jc-cada">Cada faixa é um ano</span></figcaption>
+      <div class="jc-barras" id="jc-barras"></div>
+      <div class="jc-eixo ad-mono" id="jc-eixo" aria-hidden="true"></div>
+      <p class="jc-dica ad-mono" id="jc-dica" aria-hidden="true"></p>
+    </figure>
+    <div class="ad-pt-vidro">
+      <p class="ad-pt-pergunta ad-serifa">Guardando</p>
+      <div class="ad-pt-troca" role="group" aria-label="Quanto guardar por mês"><button type="button" data-g="mensal" data-v="200" aria-pressed="false">R$&nbsp;200</button><button type="button" data-g="mensal" data-v="500" aria-pressed="true">R$&nbsp;500</button><button type="button" data-g="mensal" data-v="1000" aria-pressed="false">R$&nbsp;1.000</button></div>
+      <p class="ad-pt-pergunta ad-serifa">por mês, por</p>
+      <div class="ad-pt-troca" role="group" aria-label="Por quanto tempo"><button type="button" data-g="prazo" data-v="10" aria-pressed="false">10 anos</button><button type="button" data-g="prazo" data-v="20" aria-pressed="true">20 anos</button><button type="button" data-g="prazo" data-v="30" aria-pressed="false">30 anos</button></div>
+    </div>
+  </div>
+
+  <div class="ad-pt-base">
+    <canvas class="ad-faixas" aria-hidden="true"></canvas>
+    <section id="juros" class="ad-pt-cartao" aria-labelledby="jc-t">
+      <h2 class="ad-serifa ad-pt-cartao-t" id="jc-t">Calculadora de juros compostos</h2>
+      <p class="ad-pt-cartao-d">Com aporte mensal, taxa ao mês ou ao ano, inflação e tabela ano a ano.</p>
+      <dl class="ad-cn" style="--cols: 4">
+        <div><dt>Valor final</dt><dd class="ad-cn-forte" id="c-total">R$&nbsp;412.335</dd></div>
+        <div><dt>Total investido</dt><dd id="c-investido">R$&nbsp;121.000</dd></div>
+        <div><dt>Total em juros</dt><dd id="c-juros">R$&nbsp;291.335</dd></div>
+        <div><dt>Valor final em dinheiro de hoje</dt><dd id="c-hoje">R$&nbsp;228.300</dd></div>
+      </dl>
+      <div class="ad-reparte" aria-hidden="true"><i id="r-bolso" style="width: 29%"></i><i id="r-juros" style="width: 71%"></i></div>
+      <p class="ad-reparte-leg"><span id="r-bolso-t">Do seu bolso, 29%</span><span id="r-juros-t">Juros, 71%</span></p>
+      <p class="ad-pt-explica" id="c-nota">Juros compostos todo mês; o aporte entra no fim de cada mês. 11% ao ano equivale a 0,87% ao mês.</p>
+      <details class="ad-pt-meus" id="meus"><summary>Usar os meus números</summary>
+        <div class="ad-campos" style="--cols: 3">
+          <label><span class="ad-campo-r">Valor inicial (R$)</span><input type="text" id="f-inicial" inputmode="decimal" autocomplete="off" value="1.000"></label>
+          <label><span class="ad-campo-r">Aporte mensal (R$)</span><input type="text" id="f-mensal" inputmode="decimal" autocomplete="off" value="500"></label>
+          <label><span class="ad-campo-r">Inflação (% ao ano)</span><input type="text" id="f-inflacao" inputmode="decimal" autocomplete="off" value="3"><span class="ad-campo-dica">Padrão: 3% ao ano, a meta do Conselho Monetário Nacional.</span></label>
+          <div class="ad-campo"><label><span class="ad-campo-r">Taxa (%)</span><input type="text" id="f-taxa" inputmode="decimal" autocomplete="off" value="11"></label><div class="ad-seg" role="group" aria-label="A taxa é"><button type="button" data-ut="ano" aria-pressed="true">Ao ano</button><button type="button" data-ut="mes" aria-pressed="false">Ao mês</button></div><span class="ad-campo-dica" id="f-taxa-eq">11% ao ano equivale a 0,87% ao mês.</span></div>
+          <div class="ad-campo"><label><span class="ad-campo-r">Prazo</span><input type="text" id="f-prazo" inputmode="numeric" autocomplete="off" value="20"></label><div class="ad-seg" role="group" aria-label="O prazo é"><button type="button" data-up="anos" aria-pressed="true">Em anos</button><button type="button" data-up="meses" aria-pressed="false">Em meses</button></div><span class="ad-campo-dica">Até 40 anos. Até 24 meses, a tabela mostra mês a mês.</span></div>
+          <div class="ad-campo"><span class="ad-campo-r">Corrigir o aporte pela inflação</span><label class="ad-liga"><input type="checkbox" id="f-corrige"> <span>Uma vez por ano</span></label><span class="ad-campo-dica">O aporte sobe pela inflação do 13º mês em diante.</span></div>
+        </div>
+      </details>
+      <details class="ad-san-tab" open><summary><h2 class="ad-serifa">Tabela de juros compostos ano a ano</h2></summary>
+        <p class="ad-nota" id="tab-d"></p>
+        <div class="ad-tab" id="jc-tab"><table><thead><tr><th id="tab-c1">Ano</th><th class="num so-largo">Total investido</th><th class="num">Juros acumulados</th><th class="num">Saldo</th><th class="num">Em dinheiro de hoje</th></tr></thead><tbody id="tab-l"></tbody></table></div>
+        <button type="button" class="ad-ver" data-lista="jc-tab" data-mais="Ver os 20 períodos" data-menos="Ver menos" hidden>Ver os 20 períodos</button>
+      </details>
+      <div class="ad-pt-pe"><p>A taxa é a que você informa: é uma simulação, não recomendação nem promessa de retorno.</p><button type="button" id="c-link">Copiar o link desta conta</button></div>
+    </section>
+  </div>
+</section>
+<section class="ad-bib ad-borda" aria-label="Nesta página">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Nesta página</p>
+    <ul class="ad-fios ad-indice"><li><a href="#cap-entender"><b>Entender</b><span>A fórmula, o aporte, a taxa ao mês e a regra do 72</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="#cap-cenarios"><b>Por cenário</b><span>As contas prontas mais buscadas, já preenchidas</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="#cap-duvidas"><b>Tirar dúvidas</b><span>As 19 perguntas mais feitas</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="#cap-alem"><b>Ir além</b><span>Outras calculadoras e de onde vem a conta</span><i class="ad-seta" aria-hidden="true">→</i></a></li></ul>
+  </div>
+</section>
+<section class="ad-cap ad-borda" id="cap-entender">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Entender</p>
+    <div class="ad-col"><details class="ad-san" open><summary><h2 class="ad-serifa">O que são juros compostos e como calcular</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Juro composto é o juro que incide sobre o valor aplicado e também sobre os juros já ganhos. A cada mês, o rendimento entra no saldo e passa a render junto.</p><div class="ad-form"><p class="ad-form-f ad-serifa">M = C × (1 + i)ᵗ</p><p class="ad-form-t"><b>M</b> <span>=</span> Montante: o valor no fim do prazo</p><p class="ad-form-t"><b>C</b> <span>=</span> Capital: o valor aplicado no começo</p><p class="ad-form-t"><b>i</b> <span>=</span> Taxa por período, em decimal (1% = 0,01)</p><p class="ad-form-t"><b>t</b> <span>=</span> Número de períodos, na mesma unidade da taxa</p></div><p>Exemplo: R$&nbsp;1.000 a 1% ao mês por 12 meses. M = 1.000 × 1,01¹² = <strong>R$&nbsp;1.126,83</strong>. São R$&nbsp;126,83 de juros, mais do que os R$&nbsp;120,00 que 1% ao mês daria em juros simples.</p></div></div></details><figure class="ad-viva" aria-live="polite">
+  <figcaption><span class="ad-mono">A fórmula com a conta de cima</span><span>M = C × (1 + i)ⁿ + P × [((1 + i)ⁿ − 1) / i]</span></figcaption>
+  <div class="ad-viva-linha"><span>C, o valor inicial</span><b id="v-c">R$&nbsp;1.000</b></div>
+  <div class="ad-viva-linha"><span>P, o aporte mensal</span><b id="v-p">R$&nbsp;500</b></div>
+  <div class="ad-viva-linha"><span>i, a taxa do mês</span><b id="v-i">0,87%</b></div>
+  <div class="ad-viva-linha"><span>n, os meses</span><b id="v-n">240</b></div>
+  <div class="ad-viva-linha"><span>C × (1 + i)ⁿ</span><b id="v-a">R$&nbsp;8.062</b></div>
+  <div class="ad-viva-linha"><span>P × [((1 + i)ⁿ − 1) / i]</span><b id="v-b">R$&nbsp;404.273</b></div>
+  <div class="ad-viva-linha ad-viva-linha--total"><span>M, o montante</span><b id="v-m">R$&nbsp;412.335</b></div>
+  <p class="ad-mono ad-viva-pe" id="v-pe">Com os números da conta de cima</p>
+</figure><details class="ad-san"><summary><h2 class="ad-serifa">Juros compostos com aporte mensal</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Quando você guarda um valor todo mês, cada aporte rende a partir do mês seguinte. A fórmula soma o valor inicial e os aportes:</p><div class="ad-form"><p class="ad-form-f ad-serifa">M = C × (1 + i)ⁿ + P × [((1 + i)ⁿ − 1) / i]</p><p class="ad-form-t"><b>P</b> <span>=</span> Aporte mensal</p><p class="ad-form-t"><b>i</b> <span>=</span> Taxa mensal (a anual vira a mensal equivalente)</p><p class="ad-form-t"><b>n</b> <span>=</span> Número de meses</p></div><p>Esta calculadora põe o aporte no fim de cada mês, como a fórmula acima. A Calculadora do Cidadão, do Banco Central, considera o depósito no começo do mês; com os mesmos números, o resultado dela sai um pouco maior.</p><p>Exemplo: R$&nbsp;1.000 no começo e R$&nbsp;500 por mês, a 1% ao mês, por 12 meses. Você investe R$&nbsp;7.000,00 e termina com <strong>R$&nbsp;7.468,08</strong>, dos quais R$&nbsp;468,08 são juros.</p><h3>Quanto rende R$&nbsp;500 por mês em juros compostos (5, 10, 20 e 30 anos)</h3><p>R$&nbsp;500 por mês, sem valor inicial, a 10% ao ano. A taxa é um exemplo para mostrar o efeito do prazo, não uma previsão.</p><div class="ad-tab"><table><thead><tr><th>Prazo</th><th class="num">Total investido</th><th class="num">Juros</th><th class="num">Valor final</th></tr></thead><tbody><tr><th>5 anos</th><td class="num">R$&nbsp;30.000</td><td class="num">R$&nbsp;8.281</td><td class="num forte">R$&nbsp;38.281</td></tr><tr><th>10 anos</th><td class="num">R$&nbsp;60.000</td><td class="num">R$&nbsp;39.932</td><td class="num forte">R$&nbsp;99.932</td></tr><tr><th>20 anos</th><td class="num">R$&nbsp;120.000</td><td class="num">R$&nbsp;239.130</td><td class="num forte">R$&nbsp;359.130</td></tr><tr><th>30 anos</th><td class="num">R$&nbsp;180.000</td><td class="num">R$&nbsp;851.422</td><td class="num forte">R$&nbsp;1.031.422</td></tr></tbody></table></div><ul class="ad-fios ad-fios--h3"><li><a href="/calculadora/juros-compostos/500-reais-por-mes"><div><span class="ad-t">Quanto rende R$&nbsp;500 por mês</span><p>A conta em 5, 10, 20 e 30 anos</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/juros-compostos/1000-reais-por-mes"><div><span class="ad-t">Quanto rende R$&nbsp;1.000 por mês</span><p>A conta em 10, 20 e 30 anos</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul></div></div></details><details class="ad-san"><summary><h2 class="ad-serifa">Taxa ao mês ou ao ano: como converter</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Taxa ao ano não se divide por 12. Como os juros do mês também rendem, 1% ao mês dá 12,68% ao ano, e não 12%. As duas fórmulas de equivalência:</p><div class="ad-form"><p class="ad-form-f ad-serifa">iₘ = (1 + iₐ)^(1/12) − 1 · iₐ = (1 + iₘ)¹² − 1</p><p class="ad-form-t"><b>iₘ</b> <span>=</span> Taxa ao mês, em decimal</p><p class="ad-form-t"><b>iₐ</b> <span>=</span> Taxa ao ano, em decimal</p></div><div class="ad-tab"><table><thead><tr><th>Ao mês</th><th class="num">Equivale ao ano</th></tr></thead><tbody><tr><th>0,5% ao mês</th><td class="num forte">6,17% ao ano</td></tr><tr><th>0,75% ao mês</th><td class="num forte">9,38% ao ano</td></tr><tr><th>1% ao mês</th><td class="num forte">12,68% ao ano</td></tr><tr><th>1,5% ao mês</th><td class="num forte">19,56% ao ano</td></tr></tbody></table></div><div class="ad-tab"><table><thead><tr><th>Ao ano</th><th class="num">Equivale ao mês</th></tr></thead><tbody><tr><th>6% ao ano</th><td class="num forte">0,49% ao mês</td></tr><tr><th>8% ao ano</th><td class="num forte">0,64% ao mês</td></tr><tr><th>10% ao ano</th><td class="num forte">0,80% ao mês</td></tr><tr><th>12% ao ano</th><td class="num forte">0,95% ao mês</td></tr></tbody></table></div><p>A calculadora faz a conversão sozinha: escolha "ao mês" ou "ao ano" em Ajustes, logo abaixo da conta.</p></div></div></details><details class="ad-san"><summary><h2 class="ad-serifa">Juros simples × juros compostos</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>No juro simples, a taxa incide só sobre o valor aplicado: M = C × (1 + i × t). No composto, incide sobre o saldo, que já inclui os juros. No começo a diferença é pequena; com o tempo, ela cresce. R$&nbsp;10.000 a 10% ao ano:</p><div class="ad-tab"><table><thead><tr><th>Prazo</th><th class="num">Juros simples</th><th class="num">Juros compostos</th><th class="num">Diferença</th></tr></thead><tbody><tr><th>1 ano</th><td class="num">R$&nbsp;11.000</td><td class="num forte">R$&nbsp;11.000</td><td class="num">R$&nbsp;0</td></tr><tr><th>5 anos</th><td class="num">R$&nbsp;15.000</td><td class="num forte">R$&nbsp;16.105</td><td class="num">R$&nbsp;1.105</td></tr><tr><th>10 anos</th><td class="num">R$&nbsp;20.000</td><td class="num forte">R$&nbsp;25.937</td><td class="num">R$&nbsp;5.937</td></tr><tr><th>20 anos</th><td class="num">R$&nbsp;30.000</td><td class="num forte">R$&nbsp;67.275</td><td class="num">R$&nbsp;37.275</td></tr></tbody></table></div></div></div></details><details class="ad-san"><summary><h2 class="ad-serifa">Regra do 72</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Para estimar em quantos anos um valor dobra, divida 72 pela taxa anual. A conta exata é ln 2 ÷ ln(1 + taxa). A regra acerta mais perto de 8% ao ano.</p><div class="ad-tab"><table><thead><tr><th>Taxa</th><th class="num">Regra do 72</th><th class="num">Conta exata</th></tr></thead><tbody><tr><th>6% ao ano</th><td class="num">12 anos</td><td class="num forte">11,9 anos</td></tr><tr><th>8% ao ano</th><td class="num">9 anos</td><td class="num forte">9 anos</td></tr><tr><th>10% ao ano</th><td class="num">7,2 anos</td><td class="num forte">7,3 anos</td></tr><tr><th>12% ao ano</th><td class="num">6 anos</td><td class="num forte">6,1 anos</td></tr><tr><th>15% ao ano</th><td class="num">4,8 anos</td><td class="num forte">5 anos</td></tr></tbody></table></div><ul class="ad-fios ad-fios--h3"><li><a href="/calculadora/juros-compostos/dobrar-dinheiro-regra-72"><div><span class="ad-t">Em quantos anos meu dinheiro dobra</span><p>A regra do 72 com exemplos</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul></div></div></details><details class="ad-san"><summary><h2 class="ad-serifa">Como escolher a taxa da simulação</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>A calculadora não escolhe a taxa: você informa. Em renda fixa, use a taxa que a aplicação oferece. Em aplicação pós-fixada, a taxa futura não é conhecida, então qualquer número é uma hipótese. Em ações e fundos imobiliários não há taxa contratada: o resultado é só uma conta com o número que você escolheu.</p><p>O resultado é bruto, antes do imposto. No CDB e no Tesouro Direto, o imposto de renda sobre o rendimento vai de 22,5% (até 180 dias) a 15% (depois de 720 dias). LCI e LCA são isentas de imposto de renda para pessoa física hoje. Para comparar as três já com o imposto, use a <a class="nw" href="/calculadora/cdb">calculadora de CDB, LCI e LCA</a>.</p><p>A Selic e o IPCA de hoje estão no site do <a class="nw" href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a>. Para um objetivo com data, a <a class="nw" href="/calculadora/quanto-investir">calculadora de quanto investir por mês</a> faz a conta ao contrário, e a <a class="nw" href="/calculadora/aposentadoria">calculadora de aposentadoria</a> mostra quanto juntar até parar.</p></div></div></details></div>
+  </div>
+</section>
+<section class="ad-cen" aria-labelledby="cen-titulo">
+  <div class="ad-cen-quadro ad-painel--noite">
+    <canvas class="ad-cen-leque" id="cen-leque" aria-hidden="true"></canvas>
+    <span class="ad-grao"></span>
+    <div class="ad-cen-texto">
+      <p class="ad-mono ad-cen-rotulo">Os 2.000 cenários</p>
+      <h2 class="ad-serifa" id="cen-titulo">Veja como essa conta se adapta à sua vida.</h2>
+      <p class="ad-cen-dek">Com uma conta na Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade, testado em 2.000 cenários.</p>
+      <a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=juros">Conectar minha carteira</a><a class="ad-cen-link" href="/calculadoras">Ver mais calculadoras</a>
+    </div>
+    <p class="ad-mono ad-cen-topo" aria-hidden="true">Daqui a 5 anos</p>
+    <p class="ad-mono ad-cen-pe">2.000 cenários possíveis · ilustração do método</p>
+  </div>
+</section>
+<section class="ad-cap ad-cap--painel ad-borda" id="cap-cenarios">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Por cenário</p>
+    <div class="ad-col"><h2 class="ad-serifa ad-h2">Cenários populares de juros compostos</h2><p class="ad-dek">Clique e a calculadora abre já preenchida. As taxas são exemplos, não previsão.</p><ul class="ad-fios ad-fios--h3"><li><a href="/calculadora/juros-compostos/500-reais-por-mes"><div><span class="ad-t">Quanto rende R$&nbsp;500 por mês</span><p>Em 5, 10, 20 e 30 anos</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/juros-compostos/1000-reais-por-mes"><div><span class="ad-t">Quanto rende R$&nbsp;1.000 por mês</span><p>Em 10, 20 e 30 anos</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/juros-compostos/aposentar-com-1-milhao"><div><span class="ad-t">Como juntar R$&nbsp;1 milhão</span><p>Aporte por prazo</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/juros-compostos/100-mil-em-5-anos"><div><span class="ad-t">Como juntar R$&nbsp;100 mil em 5 anos</span><p>Meta de curto prazo</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/juros-compostos/dobrar-dinheiro-regra-72"><div><span class="ad-t">Em quantos anos meu dinheiro dobra</span><p>Regra do 72</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/juros-compostos?initial=1000&monthly=0&rate=1&rateMonthly=1&months=24"><div><span class="ad-t">R$&nbsp;1.000 a 1% ao mês por 24 meses</span><p>Taxa ao mês, mês a mês</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/juros-compostos?initial=0&monthly=100&rate=10&years=30"><div><span class="ad-t">R$&nbsp;100 por mês por 30 anos</span><p>A 10% ao ano, do zero</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/juros-compostos?initial=0&monthly=2000&rate=10&years=15"><div><span class="ad-t">R$&nbsp;2.000 por mês por 15 anos</span><p>A 10% ao ano</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/juros-compostos?initial=10000&monthly=500&rate=10&years=20"><div><span class="ad-t">R$&nbsp;10.000 + R$&nbsp;500 por mês</span><p>A 10% ao ano por 20 anos</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/juros-compostos?initial=50000&monthly=0&rate=10&years=20"><div><span class="ad-t">R$&nbsp;50.000 sem aporte</span><p>A 10% ao ano por 20 anos</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/juros-compostos?initial=0&monthly=300&rate=0.8&rateMonthly=1&months=24"><div><span class="ad-t">R$&nbsp;300 por mês por 2 anos</span><p>A 0,8% ao mês, mês a mês</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul></div>
+  </div>
+</section>
+<section class="ad-cap ad-borda" id="cap-duvidas">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Tirar dúvidas</p>
+    <div class="ad-col"><h2 class="ad-serifa ad-h2">Perguntas frequentes sobre juros compostos</h2><div class="ad-faq-l ad-lista" id="lista-faq"><details name="ad-faq" open><summary><div>O que é juros compostos?</div></summary><div class="ad-faq-r"><p>Juros compostos são juros calculados sobre o valor aplicado e também sobre os juros já acumulados. Por isso o saldo cresce cada vez mais rápido. A seção O que são juros compostos e como calcular, acima, traz a fórmula e um exemplo.</p></div></details><details name="ad-faq"><summary><div>Como calcular juros compostos?</div></summary><div class="ad-faq-r"><p>Multiplique o valor inicial por (1 + taxa) elevado ao número de períodos: M = C × (1 + i)ⁿ, com a taxa e o prazo na mesma unidade. Exemplo: R$&nbsp;1.000 a 1% ao mês por 12 meses dão R$&nbsp;1.126,83. Com aportes, some o termo dos aportes ou use a calculadora acima.</p></div></details><details name="ad-faq"><summary><div>Qual a fórmula de juros compostos?</div></summary><div class="ad-faq-r"><p>M = C × (1 + i)ⁿ. M é o montante, C o capital inicial, i a taxa do período e n o número de períodos. Com aporte mensal P, a fórmula ganha um termo: M = C × (1 + i)ⁿ + P × [((1 + i)ⁿ − 1) / i].</p></div></details><details name="ad-faq"><summary><div>Como calcular juros compostos com aportes mensais?</div></summary><div class="ad-faq-r"><p>Some dois pedaços. O valor inicial cresce com C × (1 + i)ⁿ. Os aportes entram em P × [((1 + i)ⁿ − 1) / i]. C é o valor inicial, P o aporte mensal, i a taxa mensal equivalente e n o número de meses. Nesta calculadora o aporte entra no fim de cada mês. Exemplo: R$&nbsp;1.000 mais R$&nbsp;500 por mês a 1% ao mês, por 12 meses, dão R$&nbsp;7.468,08.</p></div></details><details name="ad-faq"><summary><div>Qual a diferença entre juros simples e compostos?</div></summary><div class="ad-faq-r"><p>Juros simples incidem só sobre o capital inicial, e o saldo cresce em linha reta. Juros compostos incidem sobre o capital e os juros acumulados. R$&nbsp;1.000 a 10% ao ano por 10 anos dão R$&nbsp;2.000 com juros simples e R$&nbsp;2.594 com juros compostos.</p></div></details><details name="ad-faq"><summary><div>Como converter taxa anual em taxa mensal?</div></summary><div class="ad-faq-r"><p>Use a taxa equivalente: taxa mensal = (1 + taxa anual)^(1/12) − 1. Dividir por 12 exagera a taxa do mês: 12% ao ano equivalem a 0,95% ao mês, e 1% ao mês equivale a 12,68% ao ano. A calculadora faz a conversão sozinha.</p></div></details><details name="ad-faq"><summary><div>Quanto tempo leva para dobrar meu dinheiro? (Regra de 72)</div></summary><div class="ad-faq-r"><p>Divida 72 pela taxa anual: a 8% ao ano, cerca de 9 anos; a 12% ao ano, cerca de 6. A conta exata é ln 2 ÷ ln(1 + taxa), que dá 6,1 anos a 12% ao ano. A regra acerta mais perto de 8% ao ano.</p></div></details><details name="ad-faq"><summary><div>Como funciona a Regra de 72?</div></summary><div class="ad-faq-r"><p>É um atalho para o prazo em que um valor dobra: 72 dividido pela taxa anual. A 10% ao ano, 7,2 anos; a conta exata dá 7,27. Para triplicar, use cerca de 115 (11,5 anos a 10% ao ano); para quadruplicar, 144, que é dobrar duas vezes.</p></div></details><details name="ad-faq"><summary><div>Como calcular juros compostos e juros simples?</div></summary><div class="ad-faq-r"><p>Juros simples: M = C × (1 + i × n). Juros compostos: M = C × (1 + i)ⁿ. Com R$&nbsp;1.000 a 10% ao ano por 10 anos, o primeiro dá R$&nbsp;2.000 e o segundo R$&nbsp;2.594. A seção Juros simples × juros compostos, acima, compara outros prazos.</p></div></details><details name="ad-faq"><summary><div>Como calcular juros compostos no Excel?</div></summary><div class="ad-faq-r"><p>No Excel em português, use a função VF(taxa; nper; pgto; vp; tipo). A taxa é a do mês: se você tem a taxa ao ano, use a taxa mensal equivalente, (1 + taxa anual)^(1/12) − 1, e não a taxa anual dividida por 12. Nper é o número de meses, pgto o aporte mensal e vp o valor inicial, os dois com sinal negativo. Tipo 0 põe o aporte no fim do mês, como esta calculadora.</p></div></details><details name="ad-faq"><summary><div>Como calcular juros compostos na HP 12C?</div></summary><div class="ad-faq-r"><p>Na HP 12C, digite n (meses), i (taxa do mês em %), PV (valor inicial) e PMT (aporte mensal), os dois com sinal negativo (CHS), e aperte FV. Com a taxa ao ano, use a taxa mensal equivalente, (1 + taxa anual)^(1/12) − 1, e não a anual dividida por 12. O modo END (g 8) põe o aporte no fim do mês, como esta calculadora; o BEG (g 7), no começo.</p></div></details><details name="ad-faq"><summary><div>Devo considerar a inflação no cálculo dos juros compostos?</div></summary><div class="ad-faq-r"><p>Sim, para saber o poder de compra do total. A calculadora divide o valor final por (1 + inflação) elevado ao número de anos; o padrão é 3% ao ano, a meta do Conselho Monetário Nacional. R$&nbsp;1.000 mais R$&nbsp;500 por mês a 11% ao ano, por 20 anos, dão R$&nbsp;412.335, que com inflação de 3% ao ano valem R$&nbsp;228.300 de hoje.</p></div></details><details name="ad-faq"><summary><div>Os impostos afetam os juros compostos? Quanto?</div></summary><div class="ad-faq-r"><p>Sim: a calculadora mostra o valor bruto, antes do imposto. No CDB e no Tesouro Direto, o imposto de renda segue a tabela regressiva sobre o rendimento: 22,5% até 180 dias, 20% até 360 dias, 17,5% até 720 dias e 15% depois disso. LCI e LCA são isentas de imposto de renda para pessoa física hoje; a <a class="nw" href="/calculadora/cdb">calculadora de CDB, LCI e LCA</a> faz a conta com o imposto.</p></div></details><details name="ad-faq"><summary><div>É melhor investir tudo no início ou fazer aportes mensais?</div></summary><div class="ad-faq-r"><p>Com a mesma taxa, o valor aplicado no início rende mais, porque fica mais tempo investido. A 10% ao ano por 10 anos, R$&nbsp;60.000 de uma vez viram R$&nbsp;155.625; R$&nbsp;500 por mês, que somam os mesmos R$&nbsp;60.000, viram R$&nbsp;99.932. O aporte mensal é o caminho de quem guarda parte da renda todo mês.</p></div></details><details name="ad-faq"><summary><div>Qual o impacto de aumentar o aporte mensal em 20%?</div></summary><div class="ad-faq-r"><p>O valor final sobe os mesmos 20%, porque a conta é proporcional ao aporte. A 10% ao ano por 20 anos, R$&nbsp;500 por mês dão R$&nbsp;359.130 e R$&nbsp;600 por mês dão R$&nbsp;430.956: R$&nbsp;71.826 a mais. Em 30 anos, a diferença é de R$&nbsp;206.284.</p></div></details><details name="ad-faq"><summary><div>Qual a importância de começar a investir cedo?</div></summary><div class="ad-faq-r"><p>O prazo é o que mais pesa nos juros compostos. R$&nbsp;300 por mês a 10% ao ano dão R$&nbsp;215.478 em 20 anos, R$&nbsp;618.853 em 30 anos e R$&nbsp;1.665.104 em 40 anos. Cada década a mais multiplica o valor final por quase três.</p></div></details><details name="ad-faq"><summary><div>Posso usar essa calculadora para qualquer tipo de investimento?</div></summary><div class="ad-faq-r"><p>A conta vale para qualquer taxa que você informar. Em renda fixa com taxa contratada, o resultado bruto segue a taxa. Em ações e fundos imobiliários não há taxa contratada, então o resultado é só uma hipótese com o número escolhido.</p></div></details><details name="ad-faq"><summary><div>Como compartilhar uma simulação específica?</div></summary><div class="ad-faq-r"><p>Use o botão Compartilhar, abaixo da conta. Ele copia o endereço com os números da simulação, como /calculadora/juros-compostos?initial=10000&amp;monthly=500&amp;rate=10&amp;years=20, que abre a calculadora já preenchida.</p></div></details><details name="ad-faq"><summary><div>Onde investir com juros compostos?</div></summary><div class="ad-faq-r"><p>A calculadora não escolhe o produto e não indica compra nem venda. Juro composto aparece em qualquer aplicação que reinveste o rendimento: o que muda é a taxa, o prazo, o risco e o imposto de cada uma. Você informa a taxa e a conta mostra o efeito dela no tempo. A taxa da simulação é uma hipótese, não um resultado certo.</p></div></details></div><button type="button" class="ad-ver" data-lista="lista-faq" data-mais="Ver as 19 perguntas" data-menos="Ver menos perguntas" hidden>Ver as 19 perguntas</button></div>
+  </div>
+</section>
+<section class="ad-cap ad-cap--painel ad-borda" id="cap-alem">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Ir além</p>
+    <div class="ad-col"><h2 class="ad-serifa ad-h2">Outras calculadoras</h2><ul class="ad-fios ad-fios--h3"><li><a href="/calculadora/cdb"><div><h3>Calculadora de CDB, LCI e LCA</h3><p>O rendimento com o imposto de renda</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/quanto-investir"><div><h3>Quanto investir por mês</h3><p>O aporte para chegar à sua meta</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/aposentadoria"><div><h3>Calculadora de aposentadoria</h3><p>Quanto juntar até parar de trabalhar</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/acoes"><div><h3>Simulador de ações</h3><p>Ações da B3 com dividendos reinvestidos</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul><nav class="ad-veja" aria-label="Veja também"><p>Veja também</p><a class="nw" href="/dividendos/VALE3">Dividendos de VALE3</a><a class="nw" href="/dividendos/EMBJ3">Dividendos de EMBJ3</a><a class="nw" href="/dividendos/PETR4">Dividendos de PETR4</a><a class="nw" href="/dividendos/ITUB4">Dividendos de ITUB4</a><a class="nw" href="/dividendos/agenda">Agenda de dividendos</a><a class="nw" href="/fiis">Fundos imobiliários</a><a class="nw" href="/rankings">Rankings da B3</a></nav><div class="ad-fonte"><p><strong>Como a conta é feita</strong><span>Juros compostos todo mês, sobre o saldo; o aporte entra no fim de cada mês. Taxa ao ano vira a taxa mensal equivalente, (1 + taxa)^(1/12) − 1. O valor em dinheiro de hoje desconta a inflação informada (padrão de 3% ao ano, a meta do Conselho Monetário Nacional). Valores brutos, antes do imposto. A taxa é a que você informa: é uma simulação, não recomendação de compra ou venda nem promessa de retorno.</span><span>Fonte da meta de inflação: <a class="nw" href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central do Brasil</a>.</span></p><p>Atualizado em <time datetime="2026-12-10">10/12/2026</time></p></div></div>
+  </div>
+</section>
+</main>
+<section class="ad-fecho">
+  <div class="ad-quadro">
+    <canvas class="ad-ceu" data-hora="1"></canvas><span class="ad-grao"></span>
+    <div class="ad-fecho-txt"><h2 class="ad-serifa">Quer acompanhar seus investimentos reais?</h2><p>Cadastre-se na Aportou e monitore sua carteira com análises em tempo real e IA.</p><a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=juros">Criar conta</a><a class="ad-fecho-link" href="/guias">Ver mais guias</a></div>
+    <svg class="ad-fecho-logo" viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path class="ad-fecho-band" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg>
+  </div>
+</section>
+
+<script>
+// ——— a base das páginas: céu, faixas, serra, leque dos 2.000, listas, botões. Copiada da calculadora de
+// preço teto da identidade (assets/calculadora), juntando os blocos e deixando a serra genérica ———
+const AD = (() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const trava = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const suave = (p) => 1 - Math.pow(1 - p, 3);
+
+  // ——— números no formato brasileiro ———
+  const nf = (v, min = 0, max = min) => (Number.isFinite(v) ? v : 0).toLocaleString('pt-BR', { minimumFractionDigits: min, maximumFractionDigits: max });
+  const reais = (v) => 'R$\u00a0' + nf(Math.round(v));
+  const centavos = (v) => 'R$\u00a0' + nf(Math.round(v * 100) / 100, 2);
+  const pct = (fr, c = 2) => nf(fr * 100, c) + '%';
+  const curto = (v) => { const a = Math.abs(v); if (a >= 1e6) return 'R$\u00a0' + nf(v / 1e6, 0, 2) + '\u00a0mi'; if (a >= 1e4) return 'R$\u00a0' + nf(v / 1e3, 0, 1) + '\u00a0mil'; return reais(v); };
+  // "13,65" ou "13.65" ou "10.000" (milhar) → número; vazio ou lixo → NaN
+  const ler = (texto, milhar = false) => { let s = String(texto ?? '').trim().replace(/\s|R\$|%/g, ''); if (!s) return NaN; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if (milhar) s = s.replace(/\./g, ''); return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : NaN; };
+
+  // ——— o número grande gira até o novo valor ———
+  const giros = new WeakMap();
+  function girar(el, alvo, fmt) {
+    const antes = giros.get(el); if (antes) cancelAnimationFrame(antes.raf);
+    const de = antes ? antes.v : NaN, t0 = performance.now();
+    if (reduz || !Number.isFinite(de) || !Number.isFinite(alvo)) { el.textContent = fmt(alvo); giros.set(el, { v: alvo, raf: 0 }); return; }
+    const st = { v: de, raf: 0 }; giros.set(el, st);
+    const passo = (agora) => { const p = trava((agora - t0) / 450); st.v = de + (alvo - de) * suave(p); el.textContent = fmt(st.v); if (p < 1) st.raf = requestAnimationFrame(passo); else { st.v = alvo; el.textContent = fmt(alvo); } };
+    st.raf = requestAnimationFrame(passo);
+  }
+
+  // ——— a serra: a conta da página vira o contorno no horizonte, na frente do sol; o fio de luz é a referência.
+  // cfg = { pts: [valores], fio: número (fio reto) ou [valores] (fio que anda), etqA: texto (na ponta da serra),
+  //         etqB: texto (na ponta do fio), aria, marco: índice do ponto de luz (padrão: o último) } ———
+  const serra = { tela: null, g: null, W: 0, H: 0, cfg: null, p: 1, t0: 0 };
+  function medirSerra() { const t = serra.tela; if (!t) return; const d = Math.min(2, devicePixelRatio || 1); serra.W = t.offsetWidth; serra.H = t.offsetHeight; t.width = serra.W * d; t.height = serra.H * d; serra.g.setTransform(d, 0, 0, d, 0, 0); }
+  // a abertura própria de cada página: recebe a mesma conta que a serra recebia e desenha a sua cena
+  let gancho = null, ultimo = null
+  const abertura = (fn) => { gancho = fn }
+  function desenharSerra(cfg, entrada) {
+    if (gancho) { if (cfg) ultimo = cfg; if (ultimo) gancho(ultimo, !!(cfg && entrada)); return }
+    if (!serra.tela) { serra.tela = $('#pt-linha'); if (!serra.tela) return; serra.g = serra.tela.getContext('2d'); }
+    if (cfg) { serra.cfg = cfg; if (entrada) { serra.p = reduz ? 1 : 0; serra.t0 = performance.now(); } }
+    const c = serra.cfg; if (!c) return;
+    if (!serra.W) medirSerra(); const { W, H, g } = serra; if (!W) return;
+    const pts = c.pts, n = pts.length - 1, fio = Array.isArray(c.fio) ? c.fio : c.fio != null ? pts.map(() => c.fio) : null;
+    const estreito = serra.tela.offsetWidth < 620, tA = (estreito && c.etqAc) || c.etqA || '', tB = (estreito && c.etqBc) || c.etqB || '';
+    const ea0 = $('#pt-etq-a'), eb0 = $('#pt-etq-b'); if (ea0) ea0.textContent = tA; if (eb0) eb0.textContent = tB;
+    const larg = Math.max(ea0?.offsetWidth || 0, eb0?.offsetWidth || 0);
+    const fino = W < 620, xEt0 = W - 12 - larg, xf = fino ? xEt0 - 22 : Math.min(W * .8, W - larg - 34), topo = H * .5, pe = H * (fino ? .3 : .26), chao = H * (fino ? .86 : .9);
+    let lo = Math.min(...pts), hi = Math.max(...pts); if (fio) { lo = Math.min(lo, ...fio); hi = Math.max(hi, ...fio); }
+    if (c.zero) lo = Math.min(lo, 0);
+    if (hi - lo < 1e-9) { hi += 1; lo -= 1; }
+    const X = (i) => i / n * xf, Y = (v) => topo + (1 - (v - lo) / (hi - lo)) * (H - topo - pe);
+    const ate = Math.max(1, Math.round(suave(serra.p) * n)), marco = Math.min(ate, c.marco ?? n);
+    g.clearRect(0, 0, W, H);
+    // o fio de luz pontilhado: reto atravessa a tela; o que anda vai até a ponta da serra
+    if (fio) {
+      g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1; g.setLineDash([2, 6]); g.beginPath();
+      if (!Array.isArray(c.fio)) { g.moveTo(0, Y(c.fio)); g.lineTo(W, Y(c.fio)); }
+      else { g.moveTo(X(0), Y(fio[0])); for (let i = 1; i <= ate; i++) g.lineTo(X(i), Y(fio[i])); }
+      g.stroke(); g.setLineDash([]);
+    }
+    // a serra: o contorno é a conta; o corpo é sombra azul que se desfaz na água
+    const contorno = () => { g.beginPath(); g.moveTo(X(0), Y(pts[0])); for (let i = 1; i <= ate; i++) g.lineTo(X(i), Y(pts[i])); };
+    contorno(); g.lineTo(X(ate), chao); g.lineTo(0, chao); g.closePath();
+    const corpo = g.createLinearGradient(0, topo, 0, chao); corpo.addColorStop(0, 'rgba(9,16,58,.82)'); corpo.addColorStop(.45, 'rgba(9,16,58,.5)'); corpo.addColorStop(1, 'rgba(9,16,58,0)'); g.fillStyle = corpo; g.fill();
+    // o corpo se desfaz antes da ponta, para não acabar num corte reto
+    g.save(); g.globalCompositeOperation = 'destination-out'; const some = g.createLinearGradient(X(ate) - W * .16, 0, X(ate), 0); some.addColorStop(0, 'rgba(0,0,0,0)'); some.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = some; g.fillRect(X(ate) - W * .16, 0, W * .16 + 2, H); g.restore();
+    contorno(); g.strokeStyle = 'rgba(255,255,255,.72)'; g.lineWidth = 1.2; g.lineJoin = 'round'; g.stroke();
+    const xm = X(marco), ym = Y(pts[marco]);
+    // a distância entre a serra e o fio, na ponta: é o que a conta responde
+    if (fio && ate === n) { const yf = Y(fio[marco]); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(xm, ym); g.lineTo(xm, yf); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(xm, yf, 3, 0, 6.3); g.fill(); }
+    g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.arc(xm, ym, 8, 0, 6.3); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(xm, ym, 3.5, 0, 6.3); g.fill();
+    // as etiquetas, em HTML para a letra sair nítida; se encostarem, afastam
+    const ea = $('#pt-etq-a'), eb = $('#pt-etq-b');
+    let ya = ym, yb = fio ? Y(fio[marco]) : -99;
+    if (fio && tB && Math.abs(ya - yb) < 26) { const meio = (ya + yb) / 2, s = ya <= yb ? -1 : 1; ya = meio + s * 13; yb = meio - s * 13; }
+    const xEt = fino ? xEt0 : Math.min(xm + 14, xEt0);
+    if (ea) { ea.hidden = !tA; ea.textContent = tA; ea.style.top = `${ya}px`; ea.style.left = `${xEt}px`; }
+    if (eb) { eb.hidden = !(fio && tB); eb.textContent = tB; eb.style.top = `${yb}px`; eb.style.left = `${xEt}px`; }
+    const graf = $('#pt-graf'); if (graf && c.aria) graf.setAttribute('aria-label', c.aria);
+    if (serra.p < 1) setTimeout(() => { serra.p = trava((performance.now() - serra.t0) / 1100); desenharSerra(); }, 16);
+  }
+
+  // ——— o céu (o sombreador da página de referência) ———
+  const FRAG = `precision highp float; uniform vec2 r; uniform float t; uniform float m;
+  float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float ru(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+  float fbm(vec2 p){ float a = .5, s = 0.; for(int i=0;i<5;i++){ s += a*ru(p); p = p*2.03 + 11.7; a *= .5; } return s; }
+  void main(){ vec2 uv = gl_FragCoord.xy / r; float asp = r.x / r.y; float hz = .43; vec2 sol = vec2(.5, hz + .03);
+    vec3 alto = mix(vec3(.035,.075,.27), vec3(.07,.05,.19), m), meio = mix(vec3(.16,.33,.80), vec3(.46,.24,.44), m), luz = mix(vec3(1.,.80,.62), vec3(1.,.60,.40), m);
+    vec3 c;
+    if(uv.y > hz){ float y = (uv.y - hz) / (1. - hz);
+      c = mix(luz, meio, smoothstep(0., .34, y)); c = mix(c, alto, smoothstep(.26, 1., y));
+      float nu = fbm(vec2(uv.x * asp * 1.6 + t * .012, y * 5. + 3.)); c += luz * .22 * smoothstep(.5, .85, nu) * (1. - y) * (1. - y);
+      float d = distance(vec2(uv.x * asp, uv.y), vec2(sol.x * asp, sol.y)); c += luz * exp(-d * 7.) * .75; c = mix(c, vec3(1., .97, .92), smoothstep(.02, .014, d));
+    } else { float y = (hz - uv.y) / hz; float fundo = 1. / (y + .035);
+      float on = fbm(vec2((uv.x - .5) * asp * fundo * .9, fundo * 1.6 + t * .22));
+      c = mix(luz * .82, meio * .62, smoothstep(0., .42, y)); c = mix(c, alto * .7, smoothstep(.3, 1., y));
+      float dx = (uv.x - sol.x) * asp + (on - .5) * .09 * (y + .08); float rastro = exp(-dx * dx / (.0006 + y * y * .05));
+      c += luz * rastro * (.25 + .75 * smoothstep(.42, .78, on)) * (1. - y * .55); c += (on - .5) * .05 * (1. - y);
+      c = mix(c, luz, smoothstep(.012, 0., y) * .5);
+    }
+    vec2 q = uv - .5; c *= 1. - dot(q, q) * .55; gl_FragColor = vec4(c, 1.); }`;
+  const ceus = [];
+  function ligarCeu(tela) {
+    const gl = tela.getContext('webgl', { antialias: false, alpha: false }); if (!gl) return;
+    const sh = (tipo, src) => { const s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { tela.style.display = 'none'; return; }
+    gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    const c = { tela, gl, r: gl.getUniformLocation(pr, 'r'), t: gl.getUniformLocation(pr, 't'), m: gl.getUniformLocation(pr, 'm'), hora: +tela.dataset.hora, vivo: false };
+    c.mede = () => { const b = tela.getBoundingClientRect(), d = Math.min(1.5, devicePixelRatio || 1); tela.width = Math.max(2, b.width * d); tela.height = Math.max(2, b.height * d); gl.viewport(0, 0, tela.width, tela.height); };
+    c.pinta = (s) => { gl.uniform2f(c.r, tela.width, tela.height); gl.uniform1f(c.t, s); gl.uniform1f(c.m, c.hora); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+    c.mede(); c.pinta(8); ceus.push(c);
+    new IntersectionObserver((es) => { c.vivo = es[0].isIntersecting; }).observe(tela);
+  }
+
+  // ——— a bandeira de faixas atrás do cartão (da página de referência) ———
+  const BAND = (() => {
+    const c = document.createElement('canvas').getContext('2d'), forma = new Path2D('M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z'), N = 200, topo = new Float32Array(N + 1), base = new Float32Array(N + 1);
+    for (let i = 0; i <= N; i++) { const x = 408.2 + i / N * 65.4; let a = -1, b = -1; for (let y = -8; y <= 44; y += .2) if (c.isPointInPath(forma, x, y)) { if (a < 0) a = y; b = y; } topo[i] = a < 0 ? 2 : (a + 8) / 52; base[i] = a < 0 ? 2 : (b + 8) / 52; }
+    return { N, topo, base };
+  })();
+  let faixas = [];
+  function medirFaixas() { for (const f of faixas) { const d = Math.min(2, devicePixelRatio || 1); f.W = f.tela.offsetWidth; f.H = f.tela.offsetHeight; f.tela.width = f.W * d; f.tela.height = f.H * d; f.g.setTransform(d, 0, 0, d, 0, 0); } }
+  function camada(f, s, o) {
+    const { g, W, H } = f, fw = W * o.larg, fh = H * o.alt, fx = (W - fw) * o.px, fy = (H - fh) * o.py, luz = ((s * .09 + o.atraso) % 1.5) - .25;
+    for (let x = (fx % o.passo + o.passo) % o.passo - o.passo; x < W; x += o.passo) {
+      const u = (x - fx) / fw; if (u < 0 || u > 1) continue; const i = Math.round(u * BAND.N), t = BAND.topo[i]; if (t > 1) continue;
+      const onda = (Math.sin(u * 5.2 - s * 1.1 + f.fase + o.atraso * 6) * .05 + Math.sin(u * 11 - s * 2 + f.fase) * .016) * H * (.1 + u * 1.2);
+      const y1 = fy + t * fh + onda, y2 = fy + BAND.base[i] * fh + onda * 1.2, brilho = Math.exp(-Math.pow(u - luz, 2) / .008);
+      const cor = g.createLinearGradient(0, y1, 0, y2); cor.addColorStop(0, `rgba(${14 + 23 * brilho | 0},${13 + 86 * brilho | 0},${11 + 224 * brilho | 0},${(.13 + .34 * brilho) * o.forca})`); cor.addColorStop(1, `rgba(14,13,11,${.035 * o.forca})`);
+      g.fillStyle = cor; g.fillRect(x, y1, o.barra, Math.max(0, y2 - y1));
+    }
+  }
+  function pintarFaixas(s, forcar) { for (const f of faixas) { if (!f.vivo && !forcar) continue; f.g.clearRect(0, 0, f.W, f.H); camada(f, s, { larg: .9, alt: 1.05, px: -.9, py: 1.9, passo: 11, barra: 3, forca: .45, atraso: .45 }); camada(f, s, { larg: 1.04, alt: 1.12, px: .5, py: .3, passo: 17, barra: 5, forca: 1, atraso: 0 }); } }
+
+  // ——— os 2.000: o leque que se abre de um ponto de luz, ao chegar ———
+  function leque(lq, parado) {
+    const d = Math.min(2, devicePixelRatio || 1), W = lq.offsetWidth, H = lq.offsetHeight; if (!W) return;
+    lq.width = W * d; lq.height = H * d; const c = lq.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
+    let s = 20261211; const acaso = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296, normal = () => (acaso() + acaso() + acaso() + acaso() - 2) * 1.2;
+    const fino = W < 700, x0 = fino ? 22 : W * .44, y0 = fino ? 110 : H * .44, alt = fino ? 190 : H, n = 64, larg = W - x0, caminhos = [];
+    for (let k = 0; k < 420; k++) { const ys = new Float32Array(n + 1); let y = y0; ys[0] = y0; for (let i = 1; i <= n; i++) { y += normal() * alt * .024 - alt * .0018; ys[i] = y; } ys.f = .55 + acaso() * .45; caminhos.push(ys); }
+    const x = (i) => x0 + i / n * larg, t0 = performance.now();
+    const pintar = (p) => {
+      c.clearRect(0, 0, W, H); c.globalCompositeOperation = 'lighter'; c.lineWidth = .8;
+      for (const ys of caminhos) { const ate = Math.round(trava(p / ys.f) * n); if (!ate) continue; c.strokeStyle = 'rgba(120,165,255,.085)'; c.beginPath(); c.moveTo(x0, y0); for (let i = 1; i <= ate; i++) c.lineTo(x(i), ys[i]); c.stroke(); }
+      c.globalCompositeOperation = 'source-over'; const ate = Math.round(trava(p / .8) * n);
+      c.shadowColor = 'rgba(160,195,255,.95)'; c.shadowBlur = 14; c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x0, y0);
+      for (let i = 1; i <= ate; i++) c.lineTo(x(i), y0 - i * alt * .0018 + Math.sin(i * .2) * 3); c.stroke(); c.shadowBlur = 0;
+      const luz = c.createRadialGradient(x0, y0, 0, x0, y0, 70); luz.addColorStop(0, 'rgba(255,255,255,.95)'); luz.addColorStop(.12, 'rgba(160,195,255,.5)'); luz.addColorStop(1, 'rgba(60,110,255,0)'); c.fillStyle = luz; c.beginPath(); c.arc(x0, y0, 70, 0, 6.3); c.fill();
+    };
+    if (reduz || parado) return pintar(1);
+    const passo = () => { const p = trava((performance.now() - t0) / 2200); pintar(suave(p)); if (p < 1) setTimeout(passo, 16); };
+    passo();
+  }
+
+  // ——— a serrinha: a curva de uma conta em miniatura (SVG 132×30), com o fio opcional ———
+  function serrinha(vals, fio) {
+    const NS = 'http://www.w3.org/2000/svg';
+    if (!document.getElementById('ad-serrinha-g')) { const defs = document.createElementNS(NS, 'svg'); defs.setAttribute('width', 0); defs.setAttribute('height', 0); defs.style.position = 'absolute'; defs.setAttribute('aria-hidden', 'true'); defs.innerHTML = '<defs><linearGradient id="ad-serrinha-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(14,13,11,.1)"/><stop offset="1" stop-color="rgba(14,13,11,0)"/></linearGradient></defs>'; document.body.appendChild(defs); }
+    const todos = fio ? vals.concat(fio) : vals, lo = Math.min(...todos), hi = Math.max(...todos), n = vals.length - 1;
+    const p = (arr) => 'M' + arr.map((v, i) => `${(i / n * 132).toFixed(1)} ${(27 - (v - lo) / (hi - lo || 1) * 24).toFixed(1)}`).join(' L');
+    const d = p(vals), svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'ad-serrinha'); svg.setAttribute('viewBox', '0 0 132 30'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = `<path d="${d} L132 30 L0 30 Z"/><path d="${d}"/>${fio ? `<path class="ad-serrinha-fio" d="${p(fio)}"/>` : ''}`;
+    return svg;
+  }
+
+  // ——— listas grandes: oito à vista e o "ver todas" (sem script, tudo aparece) ———
+  function verMais() {
+    $$('.ad-ver[data-lista]').forEach((b) => { const l = document.getElementById(b.dataset.lista); if (!l) return; l.classList.add('ad-curta'); b.hidden = false; b.setAttribute('aria-expanded', 'false');
+      b.addEventListener('click', () => { const curta = l.classList.toggle('ad-curta'); b.textContent = curta ? b.dataset.mais : b.dataset.menos; b.setAttribute('aria-expanded', String(!curta)); }); });
+  }
+
+  // ——— o brilho que segue o mouse dentro dos botões ———
+  function brilho() { document.addEventListener('pointermove', (e) => { const b = e.target.closest && e.target.closest('.ad-bt'); if (!b) return; const r = b.getBoundingClientRect(); b.style.setProperty('--mx', `${e.clientX - r.left}px`); b.style.setProperty('--my', `${e.clientY - r.top}px`); }, { passive: true }); }
+
+  // ——— a escolha da pílula: botões com aria-pressed num grupo ———
+  function grupo(sel, aoEscolher) {
+    const bs = $$(sel); bs.forEach((b) => b.addEventListener('click', () => { bs.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); aoEscolher(b.dataset.v, b); }));
+    return (v) => bs.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === String(v))));
+  }
+
+  function iniciar() {
+    $$('.ad-ceu').forEach(ligarCeu);
+    faixas = $$('.ad-faixas').map((tela) => ({ tela, g: tela.getContext('2d'), vivo: false, fase: Math.random() * 6 }));
+    faixas.forEach((f) => new IntersectionObserver((es) => { f.vivo = es[0].isIntersecting; }).observe(f.tela));
+    medirFaixas(); pintarFaixas(4, true);
+    const lq = $('#cen-leque'), L = { feito: false };
+    if (lq) new IntersectionObserver((es, o) => { if (es[0].isIntersecting && !L.feito) { L.feito = true; o.disconnect(); leque(lq); } }, { threshold: .3 }).observe(lq);
+    verMais(); brilho();
+    // o que se mexe: as faixas e o céu, só enquanto estão na tela; pelo relógio, para não parar em segundo plano
+    const t0 = performance.now();
+    const quadro = () => { const s = (performance.now() - t0) / 1000; pintarFaixas(s); for (const c of ceus) if (c.vivo) c.pinta(s); };
+    if (!reduz) { const laco = () => { quadro(); setTimeout(laco, 33); }; laco(); }
+    let espera = 0;
+    addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { medirFaixas(); pintarFaixas((performance.now() - t0) / 1000, true); ceus.forEach((c) => { c.mede(); c.pinta(8); }); medirSerra(); desenharSerra(); if (L.feito) leque(lq, true); }, 120); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { medirSerra(); desenharSerra(); });
+  }
+
+  return { $, $$, trava, reduz, suave, abertura, nf, reais, centavos, pct, curto, ler, girar, desenharSerra, medirSerra, serrinha, grupo, iniciar };
+})();
+
+</script>
+<script>
+(() => {
+  const { $, $$, nf, reais, centavos, pct, curto, ler } = AD;
+
+  // ——— a abertura: a noite em faixas. Uma faixa por ano (por mês, até 24 meses): embaixo o bolso, em cima os juros ———
+  AD.abertura((cfg, entrou) => {
+    const n = cfg.pts.length - 1, porMes = n <= 24, idx = []
+    if (porMes) for (let k = 1; k <= n; k++) idx.push(k); else { for (let k = 12; k <= n; k += 12) idx.push(k); if (idx[idx.length - 1] !== n) idx.push(n) }
+    const caixa = $('#jc-barras'), max = Math.max(...idx.map((k) => cfg.pts[k]), 1)
+    if (caixa.children.length !== idx.length) caixa.innerHTML = idx.map((_, j) => `<div class="jc-barra" style="--k:${j}"><i class="jc-j"></i><i class="jc-b"></i></div>`).join('')
+    const barras = [...caixa.children]
+    idx.forEach((k, j) => { const saldo = cfg.pts[k], bolso = Math.min(saldo, cfg.fio[k]), b = barras[j]
+      b.children[0].style.height = `${Math.max(0, saldo - bolso) / max * 100}%`; b.children[1].style.height = `${bolso / max * 100}%`
+      b.dataset.t = porMes ? `${k}º mês` : (k % 12 === 0 ? `${k / 12}º ano` : `${k} meses`); b.dataset.s = AD.reais(saldo); b.dataset.j = AD.reais(saldo - bolso) })
+    if (entrou && !AD.reduz) { caixa.classList.remove('jc-entra'); void caixa.offsetWidth; caixa.classList.add('jc-entra') }
+    const ult = idx[idx.length - 1], meio = idx[Math.floor((idx.length - 1) / 2)], rot = (k) => porMes ? `${k}º mês` : (k % 12 === 0 ? `${k / 12}º ano` : `${k} meses`)
+    $('#jc-eixo').innerHTML = `<span>${rot(idx[0])}</span><span>${rot(meio)}</span><span>${rot(ult)}</span>`
+    $('#jc-cada').textContent = porMes ? 'Cada faixa é um mês' : 'Cada faixa é um ano'
+    $('#jc-faixas').setAttribute('aria-label', cfg.aria)
+  })
+  // o mouse numa faixa: o ano, o saldo e os juros daquele ponto
+  { const dica = $('#jc-dica'), fig = $('#jc-faixas')
+    fig.addEventListener('pointerover', (ev) => { const b = ev.target.closest('.jc-barra'); if (!b) return; const r = b.getBoundingClientRect(), f = fig.getBoundingClientRect()
+      dica.innerHTML = `${b.dataset.t} · <b>${b.dataset.s}</b> · ${b.dataset.j} de juros`; const top = b.children[0].getBoundingClientRect().top
+      dica.style.left = `${Math.min(f.width - dica.offsetWidth / 2, Math.max(dica.offsetWidth / 2, r.left + r.width / 2 - f.left))}px`; dica.style.top = `${top - f.top}px`; dica.style.opacity = 1 })
+    fig.addEventListener('pointerleave', () => { dica.style.opacity = 0 }) }
+
+  // ——— a conta: app/utils/juros-compostos.ts do site, só sem os tipos ———
+  function mensalDeAnual(pctAno) { return Math.pow(1 + pctAno / 100, 1 / 12) - 1 }
+  function anualDeMensal(pctMes) { return Math.pow(1 + pctMes / 100, 12) - 1 }
+  function mesesDoPrazo(prazo, unidade = 'anos') { const n = unidade === 'meses' ? prazo : prazo * 12; return Math.max(0, Math.round(n)) }
+  function simularJuros(e) {
+    const unidadeTaxa = e.unidadeTaxa ?? 'ano'
+    const i = unidadeTaxa === 'mes' ? e.taxa / 100 : mensalDeAnual(e.taxa)
+    const taxaAnual = Math.pow(1 + i, 12) - 1
+    const n = mesesDoPrazo(e.prazo, e.unidadePrazo ?? 'anos')
+    const infl = Math.max(0, e.inflacao ?? 0) / 100
+    const inflMes = Math.pow(1 + infl, 1 / 12) - 1
+    const porMes = [], porAno = []
+    let saldo = e.inicial, investido = e.inicial, aporteAno = 0, jurosAno = 0
+    for (let k = 1; k <= n; k++) {
+      const jurosMes = saldo * i
+      const aporte = e.corrigirAporte ? e.mensal * Math.pow(1 + infl, Math.floor((k - 1) / 12)) : e.mensal
+      saldo += jurosMes + aporte; investido += aporte; aporteAno += aporte; jurosAno += jurosMes
+      const linha = { mes: k, aportePeriodo: aporte, jurosPeriodo: jurosMes, investido, juros: saldo - investido, saldo, saldoHoje: saldo / Math.pow(1 + inflMes, k) }
+      porMes.push(linha)
+      if (k % 12 === 0 || k === n) { porAno.push({ ...linha, aportePeriodo: aporteAno, jurosPeriodo: jurosAno }); aporteAno = 0; jurosAno = 0 }
+    }
+    return { meses: n, taxaMensal: i, taxaAnual, total: saldo, investido, juros: saldo - investido, totalHoje: saldo / Math.pow(1 + inflMes, n), porMes, porAno }
+  }
+  const jcPct = (fr, casas = 2) => (fr * 100).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas }) + '%'
+  // useJurosCompostos: o padrão e os limites
+  const PADRAO = { inicial: 1000, mensal: 500, taxa: 11, unidadeTaxa: 'ano', prazo: 20, unidadePrazo: 'anos', inflacao: 3, corrigirAporte: false }
+  const PRAZO_MAX_ANOS = 40, PRAZO_MAX_MESES = 480
+  const arred = (v, c) => Number(v.toFixed(c))
+
+  const e = { ...PADRAO }
+  // os links de sempre: ?initial=&monthly=&rate=&years= (e months, rateMonthly, inflation, correct)
+  const q = new URLSearchParams(location.search), num = (k) => { const v = q.get(k); if (v == null || v.trim() === '') return undefined; const n = Number(v.replace(',', '.')); return Number.isFinite(n) ? n : undefined }
+  if (num('initial') !== undefined) e.inicial = Math.max(0, num('initial'))
+  if (num('monthly') !== undefined) e.mensal = Math.max(0, num('monthly'))
+  if (num('rate') !== undefined) { e.taxa = Math.max(0, num('rate')); e.unidadeTaxa = q.get('rateMonthly') === '1' || q.get('rateUnit') === 'mes' ? 'mes' : 'ano' }
+  if (num('months') !== undefined && num('years') === undefined) { e.unidadePrazo = 'meses'; e.prazo = Math.max(1, Math.min(PRAZO_MAX_MESES, Math.round(num('months')))) }
+  else if (num('years') !== undefined) { e.prazo = Math.max(1, Math.min(PRAZO_MAX_ANOS, Math.round(num('years')))) }
+  if (num('inflation') !== undefined) e.inflacao = Math.max(0, num('inflation'))
+  if (q.get('correct') === '1' || q.get('correct') === 'true') e.corrigirAporte = true
+
+  const F = { inicial: $('#f-inicial'), mensal: $('#f-mensal'), taxa: $('#f-taxa'), prazo: $('#f-prazo'), inflacao: $('#f-inflacao') }
+  const prazoTxt = () => e.unidadePrazo === 'meses' ? `${e.prazo} ${e.prazo === 1 ? 'mês' : 'meses'}` : `${e.prazo} ${e.prazo === 1 ? 'ano' : 'anos'}`
+  const escrever = () => { F.inicial.value = nf(e.inicial, 0, 2); F.mensal.value = nf(e.mensal, 0, 2); F.taxa.value = nf(e.taxa, 0, 2); F.prazo.value = String(e.prazo); F.inflacao.value = nf(e.inflacao, 0, 2); $('#f-corrige').checked = e.corrigirAporte;
+    $$('[data-ut]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ut === e.unidadeTaxa))); $$('[data-up]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.up === e.unidadePrazo))) }
+
+  function marcarPilula() {
+    $$('[data-g="mensal"]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === e.mensal)))
+    $$('[data-g="prazo"]').forEach((b) => b.setAttribute('aria-pressed', String(e.unidadePrazo === 'anos' && +b.dataset.v === e.prazo)))
+  }
+
+  function render(entrada) {
+    const r = simularJuros(e)
+    AD.girar($('#pt-valor'), r.total, (v) => nf(Math.round(v)))
+    $('#pt-prazo').textContent = `Daqui a ${prazoTxt()}`
+    $('#pt-investe').textContent = reais(r.investido); $('#pt-juros').textContent = reais(r.juros)
+    $('#c-total').textContent = reais(r.total); $('#c-investido').textContent = reais(r.investido); $('#c-juros').textContent = reais(r.juros)
+    $('#c-hoje').textContent = e.inflacao > 0 ? reais(r.totalHoje) : 'Sem inflação'
+    const bolso = r.total > 0 ? r.investido / r.total : 1
+    $('#r-bolso').style.width = `${bolso * 100}%`; $('#r-juros').style.width = `${(1 - bolso) * 100}%`
+    $('#r-bolso-t').textContent = `Do seu bolso, ${Math.round(bolso * 100)}%`; $('#r-juros-t').textContent = `Juros, ${Math.round((1 - bolso) * 100)}%`
+    const eq = e.unidadeTaxa === 'mes' ? `${nf(e.taxa, 0, 2)}% ao mês equivale a ${jcPct(r.taxaAnual)} ao ano` : `${nf(e.taxa, 0, 2)}% ao ano equivale a ${jcPct(r.taxaMensal)} ao mês`
+    $('#c-nota').textContent = `Juros compostos todo mês; o aporte entra no fim de cada mês. ${eq}.${e.corrigirAporte ? ' O aporte sobe pela inflação uma vez por ano.' : ''}`
+    $('#f-taxa-eq').textContent = `${eq}.`
+    // a tabela: ano a ano; mês a mês até 24 meses
+    const curta = r.meses <= 24, linhas = curta ? r.porMes : r.porAno
+    $('#tab-c1').textContent = curta ? 'Mês' : 'Ano'
+    $('#tab-l').innerHTML = linhas.map((l, k) => `<tr><th>${curta ? `${l.mes}º mês` : (l.mes % 12 === 0 ? `${l.mes / 12}º ano` : `${l.mes} meses`)}</th><td class="num so-largo">${reais(l.investido)}</td><td class="num">${reais(l.juros)}</td><td class="num forte">${reais(l.saldo)}</td><td class="num">${reais(l.saldoHoje)}</td></tr>`).join('')
+    const ver = $('[data-lista="jc-tab"]'); ver.dataset.mais = `Ver os ${linhas.length} períodos`; if ($('#jc-tab').classList.contains('ad-curta')) ver.textContent = ver.dataset.mais; ver.hidden = linhas.length <= 8
+    const comeco = e.inicial > 0 ? `Começando com ${reais(e.inicial)} e guardando` : 'Guardando'
+    $('#tab-d').textContent = `${comeco} ${reais(e.mensal)} por mês a ${nf(e.taxa, 0, 2)}% ao ${e.unidadeTaxa === 'mes' ? 'mês' : 'ano'}, com o aporte no fim de cada mês. ${e.inflacao > 0 ? `A última coluna desconta a inflação de ${nf(e.inflacao, 0, 2)}% ao ano. ` : ''}Mude a conta acima e a tabela acompanha.`
+    // a fórmula viva
+    const f = Math.pow(1 + r.taxaMensal, r.meses), parteC = e.inicial * f, parteP = r.taxaMensal !== 0 ? e.mensal * (f - 1) / r.taxaMensal : e.mensal * r.meses
+    $('#v-c').textContent = reais(e.inicial); $('#v-p').textContent = reais(e.mensal); $('#v-i').textContent = jcPct(r.taxaMensal); $('#v-n').textContent = nf(r.meses)
+    $('#v-a').textContent = reais(parteC); $('#v-b').textContent = e.corrigirAporte ? 'mês a mês' : reais(parteP); $('#v-m').textContent = reais(r.total)
+    $('#v-pe').textContent = e.corrigirAporte ? 'Com o aporte corrigido, a conta é feita mês a mês' : 'Com os números da conta de cima'
+    // a serra: o saldo mês a mês; o fio, o que saiu do bolso
+    const pts = [e.inicial, ...r.porMes.map((l) => l.saldo)], fio = [e.inicial, ...r.porMes.map((l) => l.investido)]
+    AD.desenharSerra({ pts, fio, zero: true, etqA: reais(r.total), etqB: `Investido ${reais(r.investido)}`, aria: `Em ${prazoTxt()}, ${reais(r.total)}, dos quais ${reais(r.investido)} investidos e ${reais(r.juros)} de juros.` }, entrada)
+    marcarPilula()
+  }
+
+  // a pílula: só escolher; os números próprios ficam no cartão
+  $$('[data-g]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.g === 'mensal') e.mensal = +b.dataset.v
+    else { e.unidadePrazo = 'anos'; e.prazo = +b.dataset.v }
+    escrever(); render(true)
+  }))
+  const lerCampo = (k, el) => { const v = ler(el.value, k !== 'taxa' && k !== 'inflacao'); const ok = Number.isFinite(v) && v >= 0; el.setAttribute('aria-invalid', String(!ok)); return ok ? v : null }
+  for (const k in F) {
+    F[k].addEventListener('input', () => {
+      let v = lerCampo(k, F[k]); if (v == null) return
+      if (k === 'prazo') { v = Math.round(v); const max = e.unidadePrazo === 'meses' ? PRAZO_MAX_MESES : PRAZO_MAX_ANOS; if (v < 1 || v > max) { F[k].setAttribute('aria-invalid', 'true'); return } }
+      e[k] = v; render(false)
+    })
+    F[k].addEventListener('change', escrever)
+    F[k].addEventListener('focus', () => F[k].select())
+  }
+  // trocar a unidade da taxa leva o valor para a taxa equivalente; a do prazo mantém o tempo
+  $$('[data-ut]').forEach((b) => b.addEventListener('click', () => { const u = b.dataset.ut; if (u === e.unidadeTaxa) return; e.taxa = u === 'mes' ? arred(mensalDeAnual(e.taxa) * 100, 2) : arred(anualDeMensal(e.taxa) * 100, 2); e.unidadeTaxa = u; escrever(); render(false) }))
+  $$('[data-up]').forEach((b) => b.addEventListener('click', () => { const u = b.dataset.up; if (u === e.unidadePrazo) return; e.prazo = u === 'meses' ? Math.min(PRAZO_MAX_MESES, e.prazo * 12) : Math.max(1, Math.min(PRAZO_MAX_ANOS, Math.round(e.prazo / 12))); e.unidadePrazo = u; escrever(); render(true) }))
+  $('#f-corrige').addEventListener('change', (ev) => { e.corrigirAporte = ev.target.checked; render(false) })
+  // o link da conta, no mesmo vocabulário de sempre
+  $('#c-link').addEventListener('click', async () => {
+    const p = { initial: e.inicial, monthly: e.mensal, rate: e.taxa }; if (e.unidadeTaxa === 'mes') p.rateMonthly = 1; if (e.unidadePrazo === 'meses') p.months = e.prazo; else p.years = e.prazo; if (e.inflacao !== 3) p.inflation = e.inflacao; if (e.corrigirAporte) p.correct = 1
+    const url = `${location.origin}/calculadora/juros-compostos?${new URLSearchParams(p)}`, b = $('#c-link')
+    try { await navigator.clipboard.writeText(url); b.textContent = 'Link copiado' } catch { b.textContent = 'Não deu para copiar' }
+    setTimeout(() => { b.textContent = 'Copiar o link desta conta' }, 2200)
+  })
+
+  // a serrinha de cada cenário popular: a curva daquela conta, em miniatura (os cenários sem número no link usam o que o título diz)
+  const CEN = { '500-reais-por-mes': { initial: 0, monthly: 500, rate: 10, years: 30 }, '1000-reais-por-mes': { initial: 0, monthly: 1000, rate: 10, years: 30 }, 'aposentar-com-1-milhao': { initial: 0, monthly: 1100, rate: 10, years: 25 }, '100-mil-em-5-anos': { initial: 0, monthly: 1300, rate: 10, years: 5 }, 'dobrar-dinheiro-regra-72': { initial: 10000, monthly: 0, rate: 10, years: 8 } }
+  const lista = $('#cap-cenarios .ad-fios')
+  if (lista) {
+    lista.classList.add('ad-fios--serra', 'ad-lista'); lista.id = 'lista-cenarios'
+    for (const a of $$('li a', lista)) {
+      const u = new URL(a.getAttribute('href'), location.origin), slug = u.pathname.split('/').pop(), p = CEN[slug] || Object.fromEntries(u.searchParams)
+      const x = simularJuros({ inicial: +p.initial || 0, mensal: +p.monthly || 0, taxa: +p.rate || 10, unidadeTaxa: p.rateMonthly === '1' ? 'mes' : 'ano', prazo: +(p.months || p.years || 10), unidadePrazo: p.months ? 'meses' : 'anos' })
+      const passo = Math.max(1, Math.round(x.porMes.length / 60)), pick = (f) => x.porMes.filter((_, k) => k % passo === 0 || k === x.porMes.length - 1).map(f)
+      a.insertBefore(AD.serrinha(pick((l) => l.saldo), pick((l) => l.investido)), a.querySelector('.ad-seta'))
+    }
+  }
+
+  AD.iniciar(); escrever(); render(true)
+})();
+
+</script>
+</body>
+</html>

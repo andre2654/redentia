@@ -1,7 +1,7 @@
 /**
- * Copy do /ranking/maiores-dividend-yield — portada VERBATIM da página
+ * Copy do /ranking/maiores-dividend-yield — adaptada da página
  * dedicada da Redentia antiga (Frontend/app/pages/ranking/maiores-dividend-yield.vue),
- * na MESMA ordem de tags. Única alteração permitida: " — " → vírgula.
+ * A abertura usa um exemplo curto da métrica na Aportou.
  * Links re-mapeados: /ranking (hub) → /rankings · /asset/<t> mantém (URL canônica)
  *
  * TICKER EM MAIÚSCULA (20/08/2026): os 19 hrefs deste arquivo estavam em
@@ -24,14 +24,10 @@ const copy: RankingCopy = {
 
   educationalSections: [
     {
-      h2: 'O que é Dividend Yield?',
+      h2: 'O que significa o DY?',
       paragraphs: [
-        'Dividend Yield (DY) é o indicador que mostra quanto uma empresa pagou em dividendos nos últimos 12 meses em relação ao preço atual da ação. Um DY de 10% significa que, para cada R$ 100 investidos, o acionista recebeu R$ 10 em proventos no período. É o principal termômetro de renda passiva no Brasil, usado tanto pra ações de setores maduros (bancos, energia, saneamento, transmissão, seguradoras) quanto pra fundos imobiliários, onde o fluxo de dividendos é mais estável e previsível mês a mês.',
-        'A fórmula do DY considera dividendos + JCP (Juros sobre Capital Próprio) pagos nos últimos 12 meses dividido pelo preço da cota hoje. Como o numerador é histórico e o denominador é atual, o indicador sobe quando o preço cai e desce quando o preço sobe, mesmo sem mudança nos pagamentos. Por isso usar DY isolado pode enganar, sempre cruze com payout, geração de caixa, dívida líquida e consistência de pagamento dos últimos 5 anos.',
-        { h3: 'Como o ranking é calculado?' },
-        'O ranking considera o dividend yield nos últimos 12 meses (TTM), cruzando os dividendos pagos com o preço atual de cada ativo. Aplicamos filtros de qualidade para evitar distorções: excluímos DY acima de 50% (tipicamente erros de dados) e ativos sem histórico recente de pagamentos. Os dados vêm direto do feed oficial da B3 + filtros internos de saneamento (anti split/subscrição mal classificada).',
-        { h3: 'Atenção ao "DY alto demais"' },
-        'Um DY muito elevado pode indicar tanto uma oportunidade quanto uma armadilha de valor (value trap). Quando o preço da ação cai muito por problemas fundamentais, o DY histórico sobe artificialmente, mas dividendos futuros podem ser cortados. Use o ranking como ponto de partida e sempre analise o histórico de 5 anos, payout (acima de 80% pra ações é arriscado), geração de caixa operacional e endividamento.',
+        'Se uma ação de R$ 20 pagou R$ 2 por ação em 12 meses, o dividend yield (DY) é de 10%.',
+        'Com os mesmos pagamentos e uma cotação de R$ 25, o DY seria de 8%. A posição pode mudar apenas porque o preço mudou.',
       ],
     },
     {

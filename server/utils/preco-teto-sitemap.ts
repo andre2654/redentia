@@ -5,35 +5,12 @@
  * Ticker sem página não entra: a rota responde 404 (ou 410, se deslistado).
  * A ordem em PRECO_TETO_ORDEM não muda: cada lote aberto segue com 100.
  */
-import { PRECO_TETO_COM_CLIQUE, PRECO_TETO_INDEXAVEIS, precoTetoIndexavel } from '../../app/content/seo/preco-teto-indexaveis.ts'
+import { PRECO_TETO_COM_CLIQUE, PRECO_TETO_INDEXAVEIS, modificacaoPrecoTeto, precoTetoPublicavel } from '../../app/content/seo/preco-teto-indexaveis.ts'
 import { PRECO_TETO_ELEGIVEIS } from '../data/preco-teto-elegiveis.ts'
 import { PRECO_TETO_LOTE_LASTMOD } from '../data/preco-teto-lotes.ts'
 
-/**
- * Indexáveis cuja rota não responde 200. Conferido na API em 27/11/2026.
- * Ficam na ordem dos lotes (e PRSN11, na allowlist) para não deslocar o corte.
- *
- * 404 com LPA não positivo e sem dividendo de renda em 12 meses: VVEO3.
- * 404 porque GET /tickers/{T} não encontra o papel: PRSN11, RZZI11, VGII11, FZDB11.
- * 410 deslistado: JPPA11, APXM11.
- */
-export const PRECO_TETO_FORA_DO_SITEMAP = [
-  'APXM11',
-  'FZDB11',
-  'JPPA11',
-  'PRSN11',
-  'RZZI11',
-  'VGII11',
-  'VVEO3',
-] as const
-
-const FORA_DO_SITEMAP = new Set<string>(PRECO_TETO_FORA_DO_SITEMAP)
-
-/** True quando o ticker indexável tem página e portanto entra no sitemap. */
-export function precoTetoNoSitemap(ticker: string): boolean {
-  const t = String(ticker ?? '').trim().toUpperCase()
-  return precoTetoIndexavel(t) && !FORA_DO_SITEMAP.has(t)
-}
+export { PRECO_TETO_FORA_DO_SITEMAP } from '../../app/content/seo/preco-teto-indexaveis.ts'
+export const precoTetoNoSitemap = precoTetoPublicavel
 
 export interface PaginaPrecoTetoIndexavel {
   path: string
@@ -55,7 +32,7 @@ export function paginasPrecoTetoIndexaveis(): PaginaPrecoTetoIndexavel[] {
         path: `/calculadora/preco-teto/${ticker}`,
         title: `Preço Teto ${ticker} hoje`,
         description: 'Estimativa educacional, não é recomendação.',
-        ...(data ? { lastmod: data } : {}),
+        lastmod: modificacaoPrecoTeto(data),
       }
     })
 }

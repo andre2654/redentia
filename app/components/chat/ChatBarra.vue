@@ -37,14 +37,27 @@
 // cápsula estreita no centro, com a pergunta se escrevendo sozinha no
 // placeholder. O toque cai no próprio campo (o foco é nativo, o teclado abre
 // no mesmo gesto) e a cápsula se abre em mola até a largura toda.
-import { barraVisivel, sugestoesDaRota, tickerDaRota } from '~/utils/chat-painel'
+import { barraVisivel, rotaDeConversa, sugestoesDaRota, tickerDaRota } from '~/utils/chat-painel'
 
 const route = useRoute()
+const rotaChat = computed(() => rotaDeConversa(route.path, route.query.ticker))
 const painel = useChatPainel()
 const { isAuthenticated } = useAuthState()
 
 const visivel = computed(() => barraVisivel(route.path, painel.aberto.value))
-const sugestoes = computed(() => sugestoesDaRota(route.path).slice(0, 4))
+const { assunto, grafico, secao } = useAssuntoCarteira()
+const graficoAtual = computed(() => route.path === '/carteira' && secao.value === 'hoje' ? grafico.value : null)
+const simular = computed(() => route.path === '/simulacao')
+const teto = computed(() => rotaChat.value.startsWith('/calculadora/preco-teto/') && tickerDaRota(rotaChat.value))
+const leitura = computed(() => teto.value
+  ? { convite: 'Pergunte sobre ' + teto.value, perguntas: sugestoesDaRota(rotaChat.value) }
+  : simular.value
+  ? { convite: 'Sobre a simulação', perguntas: sugestoesDaRota(rotaChat.value) }
+  : route.path === '/carteira' ? assunto.value : undefined)
+const sugestoes = computed(() => leitura.value?.perguntas ?? sugestoesDaRota(rotaChat.value).slice(0, 4))
+
+// Estas duas telas têm controles até a última linha, inclusive no meio da leitura.
+const comBase = computed(() => !!teto.value || isAuthenticated.value && (route.path === '/' || route.path === '/carteira' || simular.value))
 
 const PADRAO = 'Pergunte à Aportou'
 
@@ -58,7 +71,7 @@ const estiloAoLado = computed(() => {
   const g = espiar.geometria.value
   return aoLado.value && g ? { left: `calc(100% - ${g.direita}px - ${g.largura}px)`, width: `${g.largura}px`, transform: 'none' } : undefined
 })
-const rotulo = computed(() => (aoLado.value ? `Pergunte sobre ${espiar.ticker.value}` : PADRAO))
+const rotulo = computed(() => (aoLado.value ? `Pergunte sobre ${espiar.ticker.value}` : leitura.value?.convite ?? PADRAO))
 
 const texto = ref('')
 const focado = ref(false)
@@ -67,12 +80,32 @@ const campo = ref<HTMLInputElement | null>(null)
 const raiz = ref<HTMLElement | null>(null)
 const listaId = useId()
 
-// ao lado do cartão, sem sugestões: elas subiriam por cima do cartão
-const mostrarSugestoes = computed(() => !aoLado.value && focado.value && !texto.value.trim() && sugestoes.value.length > 0)
-
 /* ——— a cápsula do celular ——— */
 const movel = ref(false)
+// Nas duas telas da conta, o campo mantém a mesma altura ao digitar.
+// As perguntas contextuais ficam no painel, sem uma segunda linha sobre a leitura.
+const baseMovel = computed(() => movel.value && comBase.value)
+const mostrarSugestoes = computed(() => !aoLado.value && !baseMovel.value && focado.value && !texto.value.trim() && sugestoes.value.length > 0)
 const recolhida = computed(() => movel.value && !focado.value && !texto.value)
+// Em navegadores que mantêm o layout ao abrir o teclado, só a janela visual encolhe.
+// Se o navegador já redimensionou a página, a diferença é zero.
+const teclado = ref(0)
+watch(() => focado.value && movel.value && visivel.value && !simular.value, (ativo, _, limpar) => {
+  if (!ativo || !window.visualViewport) return
+  const vv = window.visualViewport
+  function ajustar() {
+    teclado.value = vv.scale === 1 ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0
+  }
+  ajustar()
+  vv.addEventListener('resize', ajustar)
+  vv.addEventListener('scroll', ajustar)
+  limpar(() => {
+    vv.removeEventListener('resize', ajustar)
+    vv.removeEventListener('scroll', ajustar)
+    teclado.value = 0
+  })
+})
+
 const dica = ref(PADRAO)
 let relogio: ReturnType<typeof setTimeout> | null = null
 let mq: MediaQueryList | null = null
@@ -86,10 +119,10 @@ function pararDica() {
 // escreve e apaga, uma frase por vez: o padrão, depois as sugestões da página
 function rodarDica() {
   pararDica()
-  if (!recolhida.value || semMovimento) return
+  if (!recolhida.value || semMovimento || baseMovel.value) return
   // só frase que cabe inteira na cápsula (medida na fonte do campo): cortada
   // no meio, a frase não convida
-  const t = tickerDaRota(route.path)
+  const t = tickerDaRota(rotaChat.value)
   const candidatas = [...(t ? [`E a ${t}, hoje?`, `Fale da ${t}`] : []), ...sugestoes.value, 'Como foi a bolsa?', 'Pergunte de um ativo']
   const frases = [PADRAO, ...[...new Set(candidatas.filter(cabeNoCampo))].slice(0, 2)]
   let f = 0
@@ -125,6 +158,7 @@ function cabeNoCampo(s: string): boolean {
   regua.font = `600 ${cs.fontSize} ${cs.fontFamily}`
   return regua.measureText(s).width <= el.clientWidth - 6
 }
+// A posição na página não altera a visibilidade do campo.
 function lerTela() { movel.value = !!mq?.matches }
 onMounted(() => {
   mq = window.matchMedia('(max-width: 760px)')
@@ -132,8 +166,11 @@ onMounted(() => {
   lerTela()
   mq.addEventListener('change', lerTela)
 })
-onBeforeUnmount(() => { mq?.removeEventListener('change', lerTela); pararDica() })
-watch([recolhida, () => route.path], ([r]) => { if (r) rodarDica(); else pararDica() })
+onBeforeUnmount(() => {
+  mq?.removeEventListener('change', lerTela)
+  pararDica()
+})
+watch([recolhida, baseMovel, rotaChat], ([r]) => { if (r) rodarDica(); else pararDica() })
 
 function perguntar(q?: string) {
   const t = (q ?? texto.value).trim()
@@ -143,7 +180,7 @@ function perguntar(q?: string) {
   campo.value?.blur()
   // ao lado do cartão de um ativo, a pergunta leva o ativo anexado (sem texto, a
   // seta abre o painel já com ele, como o "Perguntar sobre X" do cartão fazia)
-  const ativo = aoLado.value ? espiar.contextoParaChat(route.path) : null
+  const ativo = aoLado.value ? espiar.contextoParaChat(route.path) : graficoAtual.value
   if (ativo && !t) { painel.abrir(undefined, [ativo]); return }
   // sem texto, a seta abre o painel vazio (com as sugestões dele); sem conta,
   // a pergunta abre a folha de cadastro (useChatPainel.perguntar)
@@ -157,10 +194,18 @@ function sairDaBarra() {
   campo.value?.blur()
 }
 function expandir() {
+  const alvo = aoLado.value ? espiar.contextoParaChat(route.path) : graficoAtual.value
+  if (alvo) painel.anexar(alvo)
+  if (texto.value.trim()) {
+    painel.preencher(texto.value)
+    sairDaBarra()
+    return
+  }
   sairDaBarra()
   painel.abrir()
 }
 function abrirConversas() {
+  if (texto.value.trim()) painel.preencher(texto.value)
   sairDaBarra()
   painel.abrirConversas()
 }
@@ -191,7 +236,7 @@ useHead(() => ({ htmlAttrs: { class: visivel.value ? 'nu-chat-barra' : '' } }))
 
 <template>
   <Transition name="cba">
-    <div v-if="visivel" ref="raiz" class="cba" :class="{ 'cba--capsula': recolhida, 'cba--foco': focado, 'cba--ao-lado': aoLado }" :style="estiloAoLado" @focusout="onFocusOut">
+    <div v-if="visivel" ref="raiz" class="cba" :class="{ 'cba--base': comBase, 'cba--capsula': recolhida, 'cba--foco': focado, 'cba--ao-lado': aoLado }" :style="[estiloAoLado, teclado ? { bottom: (teclado + 8) + 'px' } : undefined]" @focusout="onFocusOut">
       <Transition name="cba-sug">
         <ul v-if="mostrarSugestoes" :id="listaId" class="cba__sugs" role="listbox" aria-label="Sugestões de pergunta">
           <li v-for="(s, k) in sugestoes" :key="s" role="presentation" :style="{ '--k': k }">
@@ -224,12 +269,12 @@ useHead(() => ({ htmlAttrs: { class: visivel.value ? 'nu-chat-barra' : '' } }))
             </span>
             <input
               ref="campo" v-model="texto" class="cba__campo" type="text" enterkeyhint="send" autocomplete="off"
-              :placeholder="movel ? dica : rotulo" :aria-label="rotulo"
+              :placeholder="baseMovel && focado ? 'Pergunte…' : movel && !leitura ? dica : rotulo" :aria-label="rotulo"
               role="combobox" :aria-expanded="mostrarSugestoes" :aria-controls="listaId" aria-autocomplete="list"
               :aria-activedescendant="mostrarSugestoes && ativa >= 0 ? `${listaId}-${ativa}` : undefined"
               @focus="focado = true" @keydown="onKey"
             >
-            <button type="submit" class="cba__enviar" aria-label="Perguntar">
+            <button type="submit" class="cba__enviar" :tabindex="recolhida ? -1 : 0" aria-label="Perguntar">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5" /><path d="M6 11l6-6 6 6" /></svg>
             </button>
           </div>
@@ -359,6 +404,21 @@ useHead(() => ({ htmlAttrs: { class: visivel.value ? 'nu-chat-barra' : '' } }))
   .cba--capsula .cba__linha { height: 48px; padding-right: 16px; }
   .cba--capsula .cba__campo::placeholder { color: var(--nu-ink); }
   .cba--capsula .cba__enviar { width: 0; opacity: 0; transform: scale(.3); pointer-events: none; }
+
+  /* Só o campo ocupa a área de toque. As laterais continuam livres para a página. */
+  .cba.cba--base {
+    --margem: max(14px, env(safe-area-inset-left), env(safe-area-inset-right));
+    width: min(520px, 100% - 2 * var(--margem));
+  }
+  .cba--base :deep(.cpi) { --cpi-fio: 2px; }
+  .cba--base :deep(.cpi__brilho) { display: none; }
+  .cba--base .cba__linha { height: 48px; padding: 0 4px 0 16px; gap: 8px; }
+  .cba--base .cba__marca { top: 11px; }
+  .cba--base .cba__lado { height: 44px; }
+  .cba--base .cba__lado--dois { width: 90px; }
+  .cba--base .cba__acao { width: 44px; height: 44px; left: calc(var(--i) * 46px); }
+  .cba--base .cba__enviar { width: 44px; height: 44px; }
+  .cba--base.cba--capsula .cba__enviar { display: none; }
 }
 @media (max-width: 760px) and (prefers-reduced-motion: reduce) {
   .cba, .cba__enviar { transition: none; }
@@ -371,6 +431,30 @@ useHead(() => ({ htmlAttrs: { class: visivel.value ? 'nu-chat-barra' : '' } }))
    nunca fica escondido atrás da barra. */
 html.nu-chat-barra .nu-shell > footer { padding-bottom: calc(98px + env(safe-area-inset-bottom)); }
 html.nu-chat-barra .nu-shell:not(:has(> footer)) { padding-bottom: calc(98px + env(safe-area-inset-bottom)); }
+/* 48px de campo + 4px de anel + 12px até a área de gesto + 4px de folga.
+   A mesma reserva orienta o gráfico e o deslocamento de foco/âncoras. */
+@media (max-width: 760px) {
+  html:has(.cba--base) {
+    --nu-base-pergunta: calc(68px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(var(--nu-base-pergunta) + 12px);
+  }
+}
+/* O foco do próprio chat e o cartão lateral de ativo continuam válidos.
+   Recolher sem desmontar mantém o rascunho e remove os controles da tabulação. */
+html.nu-chat-barra { scroll-padding-bottom: calc(98px + env(safe-area-inset-bottom)); }
+/* No formulário, a conversa vem logo após os ajustes, sem cobrir a régua. */
+.nu-shell:has(.sim__wiz) > .cba:not(.cba--ao-lado) {
+  position: relative; left: auto; bottom: auto; transform: none; align-self: center;
+  margin: 0 auto 36px;
+}
+.nu-shell:has(.sim__wiz) > footer { order: 1; }
+html.nu-chat-barra .nu-shell:has(.sim__wiz) > footer { padding-bottom: env(safe-area-inset-bottom); }
+
+body:has(.sim__wiz--film, dialog[open], [aria-modal="true"], [role="dialog"]:not([aria-modal]), [data-topo-painel]) .cba,
+body:has(:is(input, textarea, select, [contenteditable="true"]):focus:not(.cba *)) .cba,
+body:has(.esp) .cba:not(.cba--ao-lado) {
+  visibility: hidden; opacity: 0; pointer-events: none;
+}
 /* Fora da frente de um herói que precisa da dobra inteira (o filme da home do visitante): a barra desce e some, e
    volta quando a página rola. Com o foco dentro ela fica (o teclado chega nela de qualquer jeito). Fica neste bloco
    sem escopo de propósito: o `:global(html[...]) .cba` do Vue descartaria o resto do seletor */

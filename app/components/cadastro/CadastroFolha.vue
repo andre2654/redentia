@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { TEXTO_ACEITE_WHATSAPP } from '~/utils/assinatura'
-
 // A folha de conta (C1Folha, 07/12/2026). Uma folha só para todos os gatilhos:
 // mudam o selo, o título, as duas linhas e o botão (C1FolhaVariantes); Google,
 // Apple e o e-mail ficam sempre no mesmo lugar, e o rodapé é "Grátis, sem
@@ -33,8 +32,14 @@ const ticker = computed(() => (ctx.value?.gesto === 'seguir' ? ctx.value.ticker.
 // contato e código são do cadastro (useCadastroInline); "pronto" é da folha
 const finalizado = ref(false)
 const etapa = computed(() => (finalizado.value ? 'pronto' : cad.etapa.value))
-const valor = ref('')
-const codigo = ref('')
+const contatos = reactive({ whatsapp: '', email: '' })
+const valor = computed({
+  get: () => contatos[cad.canal.value],
+  set: (v: string) => {
+    contatos[cad.canal.value] = v
+    cad.erro.value = null
+  },
+})
 /** isca para robô: gente não vê nem preenche */
 const isca = ref('')
 const feito = ref<CadastroFeito | null>(null)
@@ -58,7 +63,10 @@ const texto = computed(() => {
     ...(c?.gesto === 'tese' ? { tese: c.nome, ativos: c.ativos } : {}),
   })
 })
+const titulo = computed(() => texto.value.titulo.replace(/R\$ (?=\d)/g, 'R$\u00a0'))
 const ehWhats = computed(() => cad.canal.value === 'whatsapp')
+// O seletor já mostra os canais disponíveis para o resumo.
+const linhas = computed(() => gesto.value === 'resumo' ? texto.value.linhas.slice(0, 1) : texto.value.linhas)
 // de onde veio o erro: só o do contato pinta o campo de vermelho (o da Apple ou
 // do Google aparece só na frase)
 const erroDoSocial = ref(false)
@@ -66,27 +74,25 @@ const campoComErro = computed(() => !!cad.erro.value && !erroDoSocial.value)
 
 /* ——— abrir: zera a folha e busca o dado do selo ——— */
 const cardRef = ref<HTMLElement | null>(null)
-const campoRef = ref<HTMLInputElement | null>(null)
+const campoRef = ref<{ focar: () => void }>()
 const codigoRef = ref<{ focar: () => void } | null>(null)
 useModalA11y(cardRef, aberto)
-const CANAIS = [{ valor: 'whatsapp', rotulo: 'WhatsApp' }, { valor: 'email', rotulo: 'E-mail' }] as const
 
 watch(() => aberta.value?.id, async (id) => {
   if (import.meta.server) return
   document.documentElement.style.overflow = id ? 'hidden' : ''
   if (!id) return
   finalizado.value = false
-  valor.value = ''
-  codigo.value = ''
+  contatos.whatsapp = contatos.email = ''
   isca.value = ''
   feito.value = null
   acaoFalhou.value = false
   cad.trocarContato()
-  cad.canal.value = gesto.value === 'resumo' ? 'whatsapp' : 'email'
+  cad.canal.value = gesto.value === 'resumo' && !cad.whatsappFora.value ? 'whatsapp' : 'email'
   ativo.value = null
   resumo.value = null
   await nextTick()
-  campoRef.value?.focus()
+  campoRef.value?.focar()
   const c = aberta.value?.contexto
   if (!c) return
   if (c.gesto === 'resumo') void cad.conferirCanais()
@@ -123,11 +129,10 @@ function fechar() {
 }
 
 function trocarCanal(c: 'email' | 'whatsapp') {
-  if (cad.canal.value === c) return
+  if (cad.enviando.value || cad.canal.value === c) return
   cad.canal.value = c
-  valor.value = ''
   cad.erro.value = null
-  void nextTick(() => campoRef.value?.focus())
+  void nextTick(() => campoRef.value?.focar())
 }
 
 /* ——— contato → código ——— */
@@ -135,25 +140,18 @@ async function enviarContato() {
   erroDoSocial.value = false
   const ok = await cad.pedirCodigo(valor.value, voltar.value, isca.value)
   if (!ok) return
-  codigo.value = ''
   await nextTick()
   codigoRef.value?.focar()
 }
 
-// o sexto número confere sozinho (LoginCodigo emite o código inteiro)
-function aoCompletarCodigo(v: string) {
-  codigo.value = v
-  void confirmarCodigo()
+function trocarContato() {
+  cad.trocarContato()
+  nextTick(() => campoRef.value?.focar())
 }
 
-/* ——— código → conta → ação ——— */
-async function confirmarCodigo() {
-  const f = await cad.confirmar(codigo.value)
-  if (!f) {
-    codigo.value = ''
-    return
-  }
-  await contaFeita(f)
+async function aoCompletarCodigo(codigo: string) {
+  const f = await cad.confirmar(codigo)
+  if (f) await contaFeita(f)
 }
 
 // Google ou Apple: a conta nasce sem código e segue o mesmo fim
@@ -184,7 +182,7 @@ async function concluir() {
 /* ——— textos do código e do fim ——— */
 const fimDoCodigo = computed(() => ({
   seguir: `${ticker.value} fica seguida`,
-  resumo: 'o resumo fica ligado',
+  resumo: 'você ativa o resumo diário',
   simulacao: 'a conta fica guardada',
   aposentadoria: 'a conta fica guardada',
   conta: 'a conta fica guardada',
@@ -242,33 +240,28 @@ const linkLogin = computed(() => `/login?redirect=${encodeURIComponent(voltar.va
           <div :key="etapa" class="ncf__corpo">
             <!-- 1 · o contato -->
             <template v-if="etapa === 'contato'">
-              <h2 id="ncf-titulo" class="ncf__titulo">{{ texto.titulo }}</h2>
+              <h2 id="ncf-titulo" class="ncf__titulo">{{ titulo }}</h2>
               <ul class="ncf__linhas">
-                <li v-for="l in texto.linhas" :key="l.titulo" class="ncf__linha">
+                <li v-for="l in linhas" :key="l.titulo" class="ncf__linha">
                   <span class="ncf__icone" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path v-for="d in ICONES[l.icone]" :key="d" :d="d" /></svg></span>
                   <span class="ncf__linha-texto">{{ l.titulo }}<span>{{ l.texto }}</span></span>
                 </li>
               </ul>
 
-              <NuTrilho
-                v-if="gesto === 'resumo' && !cad.whatsappFora.value" class="ncf__canais" :model-value="cad.canal.value" :opcoes="CANAIS"
-                rotulo="Onde receber" largo @update:model-value="trocarCanal"
+              <LoginCanais
+                v-if="gesto === 'resumo' && !cad.whatsappFora.value" class="ncf__canais" :model-value="cad.canal.value" :disabled="cad.enviando.value"
+                @update:model-value="trocarCanal"
               />
+              <p v-if="gesto === 'resumo' && cad.whatsappFora.value" class="ncf__apoio">WhatsApp indisponível. Use o e-mail.</p>
               <LoginSocial
                 v-if="!ehWhats" class="ncf__social" divisor="ou com o seu e-mail" :disabled="cad.enviando.value"
                 @google="entrarSocial('google', $event)" @apple="entrarSocial('apple', $event)" @error="erroDoSocial = true; cad.erro.value = $event"
               />
               <form class="ncf__form" @submit.prevent="enviarContato">
-                <label class="ncf__rotulo" for="ncf-contato">{{ ehWhats ? 'Seu celular com DDD' : 'Seu e-mail' }}</label>
-                <input
-                  id="ncf-contato" ref="campoRef" v-model="valor" class="ncf__campo" :class="{ 'ncf__campo--erro': campoComErro }" required
-                  :type="ehWhats ? 'tel' : 'email'" :inputmode="ehWhats ? 'tel' : 'email'"
-                  :autocomplete="ehWhats ? 'tel-national' : 'email'"
-                  :placeholder="ehWhats ? '(11) 90000-0000' : 'seu@email.com'"
-                  :aria-invalid="campoComErro" :aria-describedby="cad.erro.value ? 'ncf-erro' : undefined"
-                >
+                <LoginContato id="ncf-contato" ref="campoRef" v-model="valor" :celular="ehWhats" :erro="campoComErro"
+                  :disabled="cad.enviando.value" :aria-describedby="cad.erro.value ? 'ncf-erro' : ehWhats ? 'ncf-canal' : undefined" />
+                <p v-if="ehWhats" class="ncf__apoio" id="ncf-canal">{{ TEXTO_ACEITE_WHATSAPP }}</p>
                 <input v-model="isca" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" class="ncf__isca">
-                <p v-if="ehWhats" class="ncf__apoio">{{ TEXTO_ACEITE_WHATSAPP }}</p>
                 <NuBotaoSeta type="submit" variante="carvao" tamanho="m" largo class="ncf__botao" :loading="cad.enviando.value">{{ cad.enviando.value ? 'Enviando…' : texto.botao }}</NuBotaoSeta>
               </form>
               <Transition name="ncf-erro">
@@ -287,9 +280,9 @@ const linkLogin = computed(() => `/login?redirect=${encodeURIComponent(voltar.va
 
             <!-- 2 · o código, na mesma folha -->
             <template v-else-if="etapa === 'codigo'">
-              <h2 id="ncf-titulo" class="ncf__titulo">Digite o código.</h2>
-              <p class="ncf__apoio">Enviamos 6 números {{ ehWhats ? 'pelo WhatsApp para' : 'para' }} <b>{{ cad.contato.value }}</b>. Eles valem 10 minutos.</p>
-              <LoginCodigo ref="codigoRef" class="ncf__codigo" :verifying="cad.enviando.value" :error="cad.erro.value" @submit="aoCompletarCodigo" />
+              <h2 id="ncf-titulo" class="ncf__titulo">Digite o código</h2>
+              <p class="ncf__apoio">Enviado {{ ehWhats ? 'pelo WhatsApp para' : 'para' }} <b>{{ cad.contato.value }}</b>. Válido por {{ ehWhats ? 5 : 10 }} minutos.</p>
+              <LoginCodigo ref="codigoRef" :key="Number(cad.reenviando.value)" @editar="cad.erro.value = null" class="ncf__codigo" :verifying="cad.enviando.value" :error="cad.erro.value" @submit="aoCompletarCodigo" />
               <!-- a ajuda, o "confirmando" e o erro moram na mesma linha: nada pula -->
               <p class="ncf__nota" aria-live="polite">
                 <Transition name="ncf-troca" mode="out-in">
@@ -297,15 +290,12 @@ const linkLogin = computed(() => `/login?redirect=${encodeURIComponent(voltar.va
                     <svg class="ncf__erro-icone" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg>
                     <span>{{ cad.erro.value }}</span>
                   </span>
-                  <span v-else-if="cad.enviando.value" key="confirmando" class="ncf__nota-in">Confirmando…</span>
-                  <span v-else key="ajuda" class="ncf__nota-in">Com os 6 números, a conta é criada e {{ fimDoCodigo }}. Não precisa apertar nada.</span>
+                  <span v-else-if="cad.enviando.value" key="confirmando" class="ncf__nota-in">{{ cad.reenviando.value ? 'Reenviando…' : 'Confirmando…' }}</span>
+                  <span v-else key="ajuda" class="ncf__nota-in">Ao confirmar, {{ fimDoCodigo }}.</span>
                 </Transition>
               </p>
-              <div class="ncf__links">
-                <span v-if="cad.reenviarEm.value > 0" class="ncf__espera">Reenviar em {{ cad.reenviarEm.value }} s</span>
-                <NuLinkSeta v-else @click="cad.reenviar(voltar)">Reenviar código</NuLinkSeta>
-                <NuLinkSeta tom="tinta" seta="voltar" @click="cad.trocarContato()">{{ ehWhats ? 'Trocar o número' : 'Trocar o e-mail' }}</NuLinkSeta>
-              </div>
+              <LoginReenvio class="ncf__links" :espera="cad.reenviarEm.value" :ocupado="cad.enviando.value" :celular="ehWhats"
+                @trocar="trocarContato" @reenviar="cad.reenviar(voltar)" />
             </template>
 
             <!-- 3 · pronto: o check se desenha, uma vez -->
@@ -332,11 +322,11 @@ const linkLogin = computed(() => `/login?redirect=${encodeURIComponent(voltar.va
   background: var(--nu-veu);
   animation: nu-surgir var(--nu-dur-media) var(--nu-ease-cor) backwards;
 }
-/* o cartão branco de 400px, raio 24, padding 24/24/20 */
+
 .ncf__card {
   position: relative; width: min(400px, 100%); max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain;
   box-sizing: border-box; padding: 24px 24px 20px;
-  background: var(--nu-white); color: var(--nu-ink); border-radius: 24px; box-shadow: var(--nu-shadow-float); outline: none;
+  background: var(--nu-hn-papel); color: var(--nu-hn-tinta); border-radius: 24px; box-shadow: var(--nu-shadow-float); outline: none;
   animation: nu-subir var(--nu-dur-lenta) var(--nu-ease-saida) backwards;
 }
 .ncf__alca { display: none; }
@@ -362,7 +352,7 @@ const linkLogin = computed(() => `/login?redirect=${encodeURIComponent(voltar.va
 
 /* o corpo: a troca de etapa sobe com fade */
 .ncf__corpo { display: flex; flex-direction: column; animation: nu-fade var(--nu-dur-lenta) var(--nu-ease-saida) backwards; }
-.ncf__titulo { margin: 18px 0 0; color: var(--nu-ink); font-size: 23px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.16; text-wrap: balance; }
+.ncf__titulo { margin: 18px 0 0; color: var(--nu-hn-tinta); font: 300 clamp(32px, 9vw, 38px)/1.06 var(--nu-hn-serifa); letter-spacing: -.035em; text-wrap: balance; overflow-wrap: anywhere; }
 .ncf__apoio { margin: 10px 0 0; color: var(--nu-gray); font-size: 15px; font-weight: var(--nu-w-texto); line-height: 1.45; }
 .ncf__apoio b { color: var(--nu-ink); font-weight: var(--nu-w-medio); overflow-wrap: anywhere; }
 
@@ -379,22 +369,8 @@ const linkLogin = computed(() => `/login?redirect=${encodeURIComponent(voltar.va
 .ncf__social { margin-top: 18px; }
 .ncf__social :deep(.lab__pilula), .ncf__social :deep(.lgb__pilula) { min-height: 46px; font-size: 15px; }
 .ncf__social :deep(.lso__ou) { font-size: 13px; font-weight: var(--nu-w-texto); }
-.ncf__form { position: relative; display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
-/* o rótulo existe para o leitor de tela; na tela o placeholder diz o campo */
-.ncf__rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* o campo em pílula: hover escurece a borda; o foco acende o anel de 3px, que aperta de 4 para 1px */
-.ncf__campo {
-  width: 100%; height: 48px; box-sizing: border-box; padding: 0 20px; border: 1px solid var(--nu-line); border-radius: var(--nu-r-pill);
-  background: var(--nu-white); color: var(--nu-ink); font: inherit; font-size: 16px; font-weight: var(--nu-w-texto);
-  outline: 3px solid transparent; outline-offset: 4px;
-  transition: border-color var(--nu-dur-media) var(--nu-ease-cor), outline-color var(--nu-dur-rapida) var(--nu-ease-cor), outline-offset var(--nu-dur-media) var(--nu-ease-saida);
-}
-.ncf__campo::placeholder { color: var(--nu-placeholder); }
-.ncf__campo:hover { border-color: var(--nu-borda-campo-hover); }
-.ncf__campo:focus { outline-color: var(--nu-blue); outline-offset: 1px; border-color: var(--nu-blue); }
-.ncf__campo--erro, .ncf__campo--erro:hover { border-color: var(--nu-red); }
-.ncf__campo--erro:focus { border-color: var(--nu-red); outline-color: var(--nu-red); }
-.ncf__botao { margin-top: 0; }
+.ncf__form { position: relative; display: flex; flex-direction: column; gap: 14px; margin-top: 18px; }
+.ncf__botao { margin-top: 0; border-radius: 8px; }
 .ncf__botao--fim { margin-top: 20px; }
 .ncf__isca { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 /* o erro: a frase com o ícone, no vermelho, logo abaixo do botão */
@@ -429,8 +405,7 @@ const linkLogin = computed(() => `/login?redirect=${encodeURIComponent(voltar.va
 .ncf-troca-leave-active { transition: opacity var(--nu-dur-rapida) var(--nu-ease-cor); }
 .ncf-troca-enter-from { opacity: 0; transform: translateY(-3px); }
 .ncf-troca-leave-to { opacity: 0; }
-.ncf__links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; min-height: 44px; margin-top: 12px; font-size: 15px; }
-.ncf__espera { color: var(--nu-gray); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
+.ncf__links { margin-top: 12px; }
 
 /* pronto: o check verde se desenha (uma vez) */
 .ncf__check {

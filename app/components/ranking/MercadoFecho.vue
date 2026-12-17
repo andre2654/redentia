@@ -15,6 +15,7 @@ import type { GestoDaPagina } from '~/composables/useCadastroFolha'
 
 type Chamada = { label: string; to: string } | { label: string; gesto: GestoDaPagina; comConta?: string }
 withDefaults(defineProps<{
+  integrado?: boolean
   eyebrow?: string
   primary: Chamada
   secondary?: Chamada
@@ -29,7 +30,11 @@ function clicar(c: Chamada) {
 </script>
 
 <template>
-  <section class="mfe" :class="{ 'mfe--faixa': fundo === 'faixa' }">
+  <NuFecho v-if="integrado" titulo="Receba o resumo da manhã">
+    <NuxtLink v-if="'to' in primary" :to="primary.to">{{ primary.label }} <HomeNovaSeta /></NuxtLink>
+    <button v-else type="button" @click="clicar(primary)">{{ primary.label }} <HomeNovaSeta /></button>
+  </NuFecho>
+  <section v-else class="mfe" :class="{ 'mfe--faixa': fundo === 'faixa' }">
     <div v-revelar class="mfe__painel">
       <MarcaCorte class="mfe__corte nu-corte-fundo" :largura="520" cor="var(--nu-white)" />
       <div class="mfe__texto">

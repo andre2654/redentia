@@ -1,0 +1,1434 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A sua carteira · Aportou (protótipo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
+<style>
+/* Home da Aportou no espírito da Decade: papel claro, tinta quase preta, serifa
+   leve nos títulos, rótulos pequenos em mono, muito vazio e uma peça viva por
+   seção. A cor fica na atmosfera (o amanhecer sobre a água parada) e no ponto
+   azul da marca. Tudo sob .ad para nada colidir. */
+.ad { --papel: #f7f5f1; --painel: #efece6; --tinta: #0e0d0b; --cinza: #6e6c69; --claro: #a39f98; --fio: rgba(14,13,11,.1); --azul: #2563eb; --noite: #0c0b0a;
+  --serifa: Newsreader, Georgia, serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+  margin: 0; background: var(--papel); color: var(--tinta); font-family: Figtree, system-ui, sans-serif; font-size: 16px; line-height: 1.4; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+.ad *, .ad *::before, .ad *::after { box-sizing: border-box; }
+.ad h1, .ad h2, .ad h3, .ad p, .ad ul { margin: 0; padding: 0; }
+.ad a { color: inherit; text-decoration: none; }
+.ad-serifa { font-family: var(--serifa); font-weight: 300; letter-spacing: -0.02em; line-height: 1.02; font-optical-sizing: auto; }
+.ad-mono { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.ad-borda { padding-inline: clamp(16px, 2.4vw, 36px); }
+
+/* o emblema: a bandeirinha do logo sozinha. Em vidro sobre o céu; no claro, a bandeira azul num ladrilho branco */
+.ad-emb { display: grid; place-items: center; width: var(--t, 72px); height: var(--t, 72px); flex: none; border-radius: 28%; background: #fff; box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 22px 44px -20px rgba(14,13,11,.38); }
+.ad-emb svg { width: 50%; margin: 6% 0 0 8%; fill: var(--azul); transform-origin: 6% 60%; animation: ad-tremula 5.5s ease-in-out infinite; }
+.ad-emb--vidro { background: linear-gradient(160deg, rgba(255,255,255,.3), rgba(255,255,255,.08)); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), 0 20px 50px -20px rgba(6,14,60,.6); }
+.ad-emb--vidro svg { fill: #fff; filter: drop-shadow(0 4px 10px rgba(8,24,90,.35)); }
+.ad-emb--azul { background: linear-gradient(160deg, #4a82f8, #1d4ed8); box-shadow: 0 12px 24px -12px rgba(37,99,235,.7), inset 0 1px 0 rgba(255,255,255,.4); }
+.ad-emb--azul svg { fill: #fff; }
+@keyframes ad-tremula { 0%, 100% { transform: skewY(0) scaleX(1); } 50% { transform: skewY(-5deg) scaleX(1.04); } }
+/* botões: preto cheio e claro, cantos quase retos, como a referência */
+.ad-bt { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 6px; font-size: 14px; font-weight: 500; white-space: nowrap; transition: transform .25s cubic-bezier(.2,.8,.2,1), background-color .25s; }
+.ad .ad-bt--tinta { background: var(--tinta); color: #fff; }
+.ad .ad-bt--claro { background: #fff; color: var(--tinta); }
+.ad .ad-bt--vidro { background: rgba(255,255,255,.14); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.ad-bt:hover { transform: translateY(-1px); }
+
+/* o menu: uma pílula pequena no centro, que flutua */
+.ad-menu { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: clamp(8px, 2vw, 28px); height: 48px; padding: 0 6px 0 16px; border-radius: 10px; background: rgba(255,255,255,.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 18px 40px -22px rgba(14,13,11,.35); }
+.ad-marca { display: flex; align-items: center; color: var(--tinta); }
+.ad-marca svg { display: block; height: 19px; width: auto; }
+.ad-menu nav { display: flex; gap: 22px; font-size: 14px; color: var(--cinza); white-space: nowrap; }
+.ad-menu nav a:hover { color: var(--tinta); }
+.ad-menu-acoes { display: flex; gap: 4px; }
+.ad-menu .ad-bt { height: 36px; }
+.ad .ad-bt--nada { color: var(--tinta); }
+
+/* ——— 1. a abertura: a atmosfera viva dentro de uma moldura ——— */
+.ad-abre { padding: 8px; height: 100svh; min-height: 620px; }
+.ad-quadro { position: relative; height: 100%; border-radius: 14px; overflow: hidden; background: linear-gradient(#0d1a4d, #2f5fd0 52%, #f3c39a 56%, #24418f 60%, #0b153e); color: #fff; }
+.ad-ceu { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ad-grao { position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.ad-orbita { position: absolute; left: 50%; top: 36%; width: min(62vw, 880px); aspect-ratio: 2.3; transform: translate(-50%, -50%) rotate(-9deg); border: 1px solid rgba(255,255,255,.22); border-radius: 50%; pointer-events: none; }
+.ad-orbita--2 { width: min(86vw, 1240px); aspect-ratio: 2.7; transform: translate(-50%, -50%) rotate(6deg); border-color: rgba(255,255,255,.1); }
+.ad-astro { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,.72); white-space: nowrap; will-change: transform; }
+.ad-astro img { width: 26px; height: 26px; margin: -13px 0 -13px -13px; border-radius: 50%; background: #fff; object-fit: cover; filter: grayscale(1) contrast(1.05); opacity: .92; box-shadow: 0 0 0 1px rgba(255,255,255,.5), 0 6px 18px -6px rgba(6,14,60,.5); }
+.ad-abre-meio { position: absolute; left: 50%; top: 33%; transform: translate(-50%, -50%); width: min(92%, 900px); text-align: center; }
+.ad-emb-abre { margin: 0 auto clamp(18px, 3vh, 30px); opacity: 0; animation: ad-entra 1.1s cubic-bezier(.2,.8,.2,1) .05s forwards; }
+.ad-abre h1 { width: min(100%, 15ch); margin: 0 auto; font-size: clamp(38px, 5vw, 76px); text-wrap: balance; text-shadow: 0 2px 40px rgba(8,16,60,.35); }
+.ad-abre h1 span { display: inline-block; opacity: 0; filter: blur(10px); transform: translateY(12px); animation: ad-entra 1.1s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: calc(var(--i) * 90ms + 250ms); }
+@keyframes ad-entra { to { opacity: 1; filter: none; transform: none; } }
+.ad-abre-pe { position: absolute; left: clamp(16px, 2.2vw, 30px); right: clamp(16px, 2.2vw, 30px); bottom: clamp(16px, 2.2vw, 30px); display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.ad-abre-esq { display: flex; align-items: flex-end; gap: 18px; }
+.ad-mini { flex: none; width: 168px; padding: 12px; border-radius: 8px; background: rgba(12,14,30,.42); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.ad-mini small { display: block; font-size: 10px; color: rgba(255,255,255,.62); }
+.ad-mini b { display: block; font-size: 15px; font-weight: 500; margin-top: 2px; }
+.ad-mini-barra { display: flex; gap: 2px; height: 5px; margin-top: 10px; border-radius: 3px; overflow: hidden; }
+.ad-mini-barra i { background: #fff; opacity: .9; } .ad-mini-barra i:nth-child(2) { opacity: .6; } .ad-mini-barra i:nth-child(3) { opacity: .38; } .ad-mini-barra i:nth-child(4) { opacity: .2; }
+.ad-mini-linha { display: flex; justify-content: space-between; margin-top: 8px; font-size: 10px; color: rgba(255,255,255,.62); }
+.ad-abre-txt { max-width: 300px; font-size: 14px; line-height: 1.4; color: rgba(255,255,255,.86); }
+.ad-abre-bts { display: flex; gap: 6px; margin-top: 14px; }
+.ad-selo { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,.7); }
+.ad-selo i { width: 6px; height: 6px; border-radius: 50%; background: #7ee2a8; }
+
+/* ——— 2. a frase que acende, sobre o escuro ——— */
+.ad-diz { position: relative; height: 230svh; margin: 0 8px; background: var(--noite); color: #fff; border-radius: 14px 14px 46px 46px; }
+.ad-diz-palco { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; grid-template-rows: auto 1fr; padding: clamp(84px, 12vh, 120px) clamp(18px, 2.6vw, 40px) clamp(24px, 5vh, 56px); }
+.ad-frase { max-width: 22ch; font-size: clamp(26px, 3.3vw, 54px); line-height: 1.1; }
+.ad-frase span { color: rgba(255,255,255,.2); transition: color .5s; }
+.ad-frase span.ad-on { color: #fff; }
+.ad-tres { position: relative; align-self: end; height: min(46vh, 420px); }
+.ad-aro { position: absolute; top: 50%; aspect-ratio: 1; height: 100%; transform: translate(-50%, -50%); border-radius: 50%; border: 1px solid rgba(255,255,255,.16); display: grid; place-items: center; text-align: center; opacity: var(--o, 0); transition: opacity .8s; }
+.ad-aro:nth-child(1) { left: 29%; } .ad-aro:nth-child(2) { left: 50%; } .ad-aro:nth-child(3) { left: 71%; }
+.ad-aro div { max-width: 15ch; }
+.ad-aro b { display: block; font-family: var(--serifa); font-weight: 300; font-size: clamp(20px, 2.2vw, 34px); letter-spacing: -0.02em; }
+.ad-aro span { display: block; margin-top: 8px; font-size: clamp(12px, 1vw, 14px); color: var(--claro); line-height: 1.35; }
+
+/* ——— 3. a virada para o claro ——— */
+.ad-clareza { padding: clamp(110px, 20vh, 220px) 20px clamp(60px, 10vh, 120px); text-align: center; }
+.ad-rio { display: block; width: clamp(84px, 8vw, 128px); aspect-ratio: 74 / 60; margin: 0 auto clamp(22px, 4vh, 40px); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='404 -12 74 60'%3E%3Cpath d='M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='404 -12 74 60'%3E%3Cpath d='M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z'/%3E%3C/svg%3E") center / contain no-repeat; background: linear-gradient(100deg, #1039bd, #2563eb 14%, #6fa0ff 28%, #f6c9a2 42%, #ff9f7a 50%, #f6c9a2 58%, #6fa0ff 72%, #2563eb 86%, #1039bd); background-size: 320% 100%; animation: ad-rio 11s linear infinite, ad-tremula 5.5s ease-in-out infinite; transform-origin: 6% 60%; filter: drop-shadow(0 18px 26px rgba(37,99,235,.28)); }
+@keyframes ad-rio { from { background-position: 0% 0; } to { background-position: -320% 0; } }
+.ad-clareza h2 { font-size: clamp(38px, 5vw, 72px); color: var(--cinza); }
+
+/* ——— 4. as quatro peças: uma linha de texto em cima, um painel grande embaixo ——— */
+.ad-peca { height: 100svh; min-height: 560px; display: grid; grid-template-rows: auto minmax(0, 1fr); padding-top: 76px; padding-bottom: 16px; }
+.ad-peca-topo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto; gap: clamp(16px, 3vw, 48px); align-items: start; padding-block: 18px 20px; border-top: 1px solid var(--fio); }
+.ad-peca-topo h3 { font-size: clamp(20px, 1.9vw, 26px); font-weight: 400; letter-spacing: -0.015em; line-height: 1.15; max-width: 16ch; }
+.ad-peca-topo p { color: var(--cinza); max-width: 38ch; }
+.ad-painel { position: relative; height: 100%; min-height: 0; border-radius: 8px; overflow: hidden; background: var(--painel); display: grid; place-items: center; }
+.ad-painel--noite { background: radial-gradient(90% 120% at 4% 60%, #2a56d6 0%, #12297c 26%, #0a1338 54%, #04060f 86%); color: #fff; }
+.ad-painel--noite::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(130% 100% at 50% 58%, transparent 58%, rgba(2,3,10,.6)); }
+.ad-faixas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ad-cartao { position: relative; width: min(560px, calc(100% - 32px)); background: #fff; border-radius: 10px; padding: clamp(18px, 2vw, 28px); box-shadow: 0 0 0 1px rgba(14,13,11,.05), 0 40px 80px -40px rgba(14,13,11,.3); transform: translateY(calc((1 - var(--v, 0)) * 34px)); opacity: var(--v, 0); transition: transform 1s cubic-bezier(.2,.8,.2,1), opacity .8s; }
+.ad-cartao h4 { margin: 0; font-family: var(--serifa); font-weight: 400; font-size: 20px; letter-spacing: -0.01em; }
+.ad-cartao .ad-valor { font-size: clamp(30px, 3.4vw, 46px); font-weight: 400; letter-spacing: -0.03em; margin-top: 2px; }
+.ad-cartao .ad-nota { font-size: 13px; color: var(--cinza); }
+.ad-ilus { position: absolute; left: 12px; bottom: 12px; color: rgba(14,13,11,.42); }
+.ad-painel--noite .ad-ilus { color: rgba(255,255,255,.5); }
+/* a carteira: o mapa das classes cresce ao chegar */
+.ad-mapa { display: grid; grid-template-columns: 46fr 27fr 27fr; grid-template-rows: 3fr 1fr; gap: 3px; height: clamp(150px, 22vh, 210px); margin-top: 18px; }
+.ad-mapa i { position: relative; border-radius: 3px; font-style: normal; font-size: 11px; padding: 8px; color: rgba(14,13,11,.7); transform: scale(var(--v, 0)); transform-origin: 0 100%; transition: transform 1s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i) * 110ms + 200ms); }
+.ad-mapa i:nth-child(1) { grid-row: 1 / 3; background: #b9c9f3; } .ad-mapa i:nth-child(2) { background: #cfdaf7; } .ad-mapa i:nth-child(3) { background: #dfe6fa; } .ad-mapa i:nth-child(4) { grid-column: 2 / 4; background: #ecefe6; }
+.ad-bancos { margin-top: 14px; }
+.ad-bancos div { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--fio); font-size: 14px; }
+.ad-bancos img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; filter: grayscale(1) contrast(1.05); box-shadow: 0 0 0 1px var(--fio); }
+.ad-bancos span { margin-left: auto; }
+/* o celular da conversa: alto, com cabeçalho, mensagens que chegam e o campo embaixo */
+.ad .ad-bt--zap { background: #1faa59; color: #fff; box-shadow: 0 12px 26px -12px rgba(31,170,89,.8); }
+.ad-fone { position: relative; width: min(420px, calc(100% - 32px)); height: min(calc(100% - 44px), 680px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: #fff; border-radius: 38px; overflow: hidden; box-shadow: 0 0 0 1px rgba(14,13,11,.07), 0 0 0 9px rgba(255,255,255,.55), 0 60px 110px -50px rgba(14,13,11,.5), 0 30px 50px -34px rgba(14,13,11,.3); transform: translateY(calc((1 - var(--v, 0)) * 40px)) scale(calc(.96 + var(--v, 0) * .04)); opacity: var(--v, 0); transition: transform 1.1s cubic-bezier(.2,.8,.2,1), opacity .8s; }
+.ad-fone-topo { display: flex; align-items: center; gap: 12px; padding: 18px 20px 16px; }
+.ad-fone-topo b { display: block; font-weight: 500; font-size: 17px; letter-spacing: -0.01em; }
+.ad-fone-topo small { display: block; font-size: 13px; color: var(--cinza); }
+.ad-fone-zap { margin-left: auto; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #e7f6ec; color: #1f8a4a; }
+.ad-fone-corpo { display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 16px 16px 14px; background: #f1efeb; overflow: hidden; }
+.ad .ad-msg { max-width: 86%; padding: 12px 14px; border-radius: 20px; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.38; display: none; }
+.ad .ad-msg.ad-on { display: block; animation: ad-msg-entra .55s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes ad-msg-entra { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+.ad-msg--ela { align-self: flex-start; background: #fff; border-bottom-left-radius: 6px; box-shadow: 0 1px 0 rgba(14,13,11,.04); }
+.ad-msg--ela small { display: block; margin-bottom: 3px; font-size: 12px; color: var(--claro); }
+.ad .ad-msg--eu { align-self: flex-end; background: var(--tinta); color: #fff; border-bottom-right-radius: 6px; }
+.ad .ad-msg--dia { align-self: center; max-width: 100%; padding: 5px 12px; border-radius: 999px; background: rgba(14,13,11,.06); color: var(--cinza); font-size: 12.5px; }
+.ad-msg-barra { position: relative; height: 8px; margin-top: 12px; border-radius: 999px; background: #eceae5; }
+.ad-msg-barra i { position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 999px; background: var(--azul); animation: ad-barra-enche 1.1s cubic-bezier(.2,.8,.2,1) .35s both; }
+@keyframes ad-barra-enche { from { width: 0; } }
+.ad-msg-barra u { position: absolute; left: var(--x); top: -4px; width: 2px; height: 16px; margin-left: -1px; border-radius: 2px; background: var(--tinta); }
+.ad-msg-leg { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--cinza); }
+.ad-digita { align-self: flex-start; display: flex; gap: 5px; padding: 14px 16px; border-radius: 20px 20px 20px 6px; background: #fff; }
+.ad-digita i { width: 7px; height: 7px; border-radius: 50%; background: #c9c6bf; animation: ad-pula 1s ease-in-out infinite; }
+.ad-digita i:nth-child(2) { animation-delay: .15s; } .ad-digita i:nth-child(3) { animation-delay: .3s; }
+@keyframes ad-pula { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+.ad-fone-pe { display: flex; align-items: center; gap: 10px; padding: 12px 14px 16px; }
+.ad-fone-campo { flex: 1; min-height: 46px; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; background: #f1efeb; color: var(--claro); font-size: 15px; white-space: nowrap; overflow: hidden; }
+.ad-fone-campo.ad-escrevendo { color: var(--tinta); }
+.ad-fone-campo.ad-escrevendo::after { content: ''; width: 2px; height: 18px; margin-left: 2px; background: var(--azul); animation: ad-pisca 1s steps(2) infinite; }
+@keyframes ad-pisca { 50% { opacity: 0; } }
+.ad-fone-envia { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #1faa59; color: #fff; box-shadow: 0 10px 20px -10px rgba(31,170,89,.9); }
+/* o aviso: dias calmos e uma mensagem que se escreve */
+.ad-dias div { display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--fio); font-size: 14px; color: var(--cinza); }
+.ad-dias div:first-child { border-top: 0; }
+.ad-dias b { font-weight: 500; color: var(--tinta); }
+.ad-aviso { display: flex; gap: 12px; margin-top: 6px; padding: 16px; border-radius: 8px; background: var(--papel); box-shadow: inset 0 0 0 1px var(--fio); }
+.ad-aviso-ic { flex: none; width: 36px; height: 36px; border-radius: 8px; background: var(--tinta); display: grid; place-items: center; }
+.ad-aviso-ic i { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.ad-aviso-t { display: flex; justify-content: space-between; font-size: 12px; color: var(--cinza); }
+.ad-aviso-t b { color: var(--tinta); font-weight: 500; }
+.ad-aviso-m { margin-top: 3px; font-size: clamp(15px, 1.3vw, 18px); line-height: 1.38; min-height: 4.2em; }
+/* os 2.000 */
+/* a cena dos 2.000: quatro telas de altura, um palco preso; a rolagem dirige (--p vem do script) */
+.ad-c2k { position: relative; height: 400svh; padding: 0 8px; }
+.ad-c2k-palco { position: sticky; top: 8px; height: calc(100svh - 16px); border-radius: 14px; overflow: hidden; color: #fff; background: radial-gradient(90% 120% at 5% 46%, #2a56d6 0%, #12297c 24%, #0a1338 52%, #04060f 84%); }
+.ad-c2k-palco::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(130% 100% at 50% 58%, transparent 56%, rgba(2,3,10,.62)); }
+.ad-camera { position: absolute; inset: 0; transform-origin: 5% 46%; transform: translateX(var(--cx, 0%)) scale(var(--zoom, 1.2)); will-change: transform; }
+/* a explosão do início: a câmera mergulha na luz, a tela clareia e uma onda sai do ponto junto com os caminhos */
+.ad-flash { position: absolute; inset: 0; pointer-events: none; opacity: var(--flash, 0); background: radial-gradient(circle at 30% 46%, #fff 0%, rgba(214,228,255,.92) 28%, rgba(120,165,255,.5) 58%, rgba(40,80,220,.12) 86%); mix-blend-mode: screen; }
+.ad-onda { position: absolute; left: clamp(20px, 5vw, 80px); top: 46%; width: 480px; height: 480px; margin: -240px; border-radius: 50%; border: 1.5px solid rgba(224,235,255,.85); box-shadow: 0 0 26px 2px rgba(140,180,255,.45), inset 0 0 26px 2px rgba(140,180,255,.3); transform: scale(var(--onda, 0)); opacity: var(--onda-o, 0); pointer-events: none; }
+#ad-leque { opacity: var(--leque, 1); }
+#ad-meio { opacity: var(--meio, 0); }
+/* a janela: o "2.000" gigante recortado no escuro; o leque só aparece por dentro dos números. Depois o ponto cresce e abre a tela */
+.ad-janela { position: absolute; inset: 0; display: grid; place-items: center; background: #000; mix-blend-mode: multiply; opacity: var(--janela, 0); pointer-events: none; }
+.ad-janela strong { color: #fff; font-size: clamp(120px, 31vw, 560px); line-height: 1; letter-spacing: -0.05em; white-space: nowrap; }
+.ad-iris { position: absolute; border-radius: 50%; background: #fff; transform: translate(-50%, -50%) scale(var(--abre, 1)); }
+.ad-janela i { display: inline-block; width: .13em; height: .13em; margin: 0 .035em; border-radius: 50%; background: #fff; }
+.ad-c2k-fala { position: absolute; z-index: 3; left: clamp(22px, 5vw, 80px); right: clamp(22px, 5vw, 80px); bottom: clamp(30px, 8vh, 84px); opacity: 0; pointer-events: none; }
+.ad-c2k-fala h2 { font-size: clamp(32px, 4.4vw, 72px); max-width: 16ch; text-wrap: balance; text-shadow: 0 2px 40px rgba(2,4,20,.7); }
+.ad-c2k-fala p { margin-top: 14px; max-width: 34ch; font-size: clamp(15px, 1.4vw, 20px); color: rgba(255,255,255,.76); }
+.ad-c2k-fala .ad-bt { margin-top: 22px; pointer-events: auto; }
+.ad-c2k-fala--meio { text-align: center; bottom: clamp(40px, 12vh, 130px); }
+.ad-c2k-fala--meio p { margin: 0 auto; max-width: none; font-size: clamp(15px, 1.7vw, 24px); color: rgba(255,255,255,.86); }
+#ad-conta2000 { font-variant-numeric: tabular-nums; }
+.ad-leque { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ad-faiscas { mix-blend-mode: screen; }
+/* a luz na origem: o clarão que pulsa e o risco de lente */
+.ad-clarao { position: absolute; left: clamp(20px, 5vw, 80px); top: 46%; width: 46vmin; aspect-ratio: 1; transform: translate(-50%, -50%) scale(var(--luz, .2)); border-radius: 50%; pointer-events: none; opacity: var(--luz-o, .5); background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(140,180,255,.5) 22%, rgba(60,110,255,.16) 52%, transparent 72%); mix-blend-mode: screen; }
+.ad-risco { position: absolute; left: 0; right: 0; top: 46%; height: 2px; transform: translateY(-50%) scaleX(var(--risco, 0)); transform-origin: 5% 50%; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(190,215,255,.95) 5%, rgba(120,165,255,.35) 26%, transparent 62%); filter: blur(1px); mix-blend-mode: screen; }
+.ad-doismil { position: relative; z-index: 2; text-align: right; justify-self: end; padding-right: clamp(20px, 5vw, 80px); }
+.ad-doismil strong { text-shadow: 0 0 60px rgba(120,165,255,.45), 0 10px 60px rgba(2,4,20,.6); }
+.ad-doismil span { opacity: 0; transform: translateY(10px); transition: opacity 1s 3.2s, transform 1s cubic-bezier(.2,.8,.2,1) 3.2s; }
+.ad-roda .ad-doismil span { opacity: 1; transform: none; }
+.ad-doismil strong { display: block; font-family: var(--serifa); font-weight: 300; font-size: clamp(96px, 17vw, 300px); line-height: .82; letter-spacing: -0.04em; }
+.ad-doismil span { display: block; margin-top: 14px; font-size: clamp(15px, 1.5vw, 22px); color: rgba(255,255,255,.7); }
+.ad-ponto { z-index: 2; opacity: var(--ponto, 1); position: absolute; top: 46%; left: clamp(20px, 5vw, 80px); width: 9px; height: 9px; margin: -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 6px rgba(255,255,255,.16), 0 0 30px 6px rgba(255,255,255,.5); }
+/* a conversa */
+.ad-fala { display: grid; gap: 12px; }
+.ad .ad-voce { justify-self: end; max-width: 80%; padding: 10px 14px; border-radius: 14px 14px 4px 14px; background: var(--tinta); color: #fff; font-size: 15px; line-height: 20px; min-height: 40px; white-space: nowrap; }
+.ad-resp { font-size: clamp(15px, 1.3vw, 18px); line-height: 1.5; color: var(--cinza); min-height: 6em; }
+.ad-resp b { color: var(--tinta); font-weight: 500; }
+.ad-resp span { display: inline-block; opacity: 0; filter: blur(6px); transform: translateY(5px); transition: opacity .5s, filter .5s, transform .5s cubic-bezier(.22,1,.36,1); }
+.ad-resp span.ad-on { opacity: 1; filter: none; transform: none; }
+.ad-campo { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; padding: 12px 14px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--fio); font-size: 14px; color: var(--claro); }
+.ad-zap { display: inline-flex; align-items: center; gap: 6px; color: #1f7a45; font-weight: 500; }
+
+/* ——— 5. comece em instantes ——— */
+.ad-comece { padding-block: clamp(40px, 8vh, 100px) clamp(70px, 12vh, 150px); }
+.ad-comece-topo { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 22px 26px; border-top: 1px solid var(--fio); }
+.ad-comece-topo h2 { font-size: clamp(28px, 3vw, 44px); color: var(--cinza); }
+.ad-passos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ad-passo-img { position: relative; height: clamp(260px, 42vh, 420px); border-radius: 8px; overflow: hidden; display: grid; place-items: center; }
+.ad-passo:nth-child(1) .ad-passo-img { background: linear-gradient(170deg, #0f1f55, #2f5fd0 60%, #f0c39c); }
+.ad-passo:nth-child(2) .ad-passo-img { background: radial-gradient(130% 90% at 70% 100%, #f4d3b4, #5278d8 45%, #101c4c); }
+.ad-passo:nth-child(3) .ad-passo-img { background: linear-gradient(200deg, #f1cdae, #476fd6 40%, #0c1740); }
+.ad-vidro { width: min(72%, 260px); padding: 14px; border-radius: 10px; background: rgba(255,255,255,.16); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.26), 0 30px 60px -30px rgba(6,10,40,.6); color: #fff; font-size: 13px; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.ad-passo:hover .ad-vidro { transform: translateY(-6px); }
+.ad-vidro div { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.18); }
+.ad-vidro div:first-of-type { border-top: 0; }
+.ad-vidro u { text-decoration: none; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.7); }
+.ad-vidro u.ad-sim { background: #fff; }
+.ad-vidro big { display: block; font-size: 26px; letter-spacing: -0.03em; margin: 2px 0 4px; }
+.ad-passo h3 { margin-top: 14px; font-size: 16px; font-weight: 500; }
+.ad-passo p { margin-top: 4px; color: var(--cinza); font-size: 14px; max-width: 34ch; }
+
+/* ——— 6. o que não pede conta, numa lista de fios ——— */
+.ad-estudo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(20px, 5vw, 90px); padding-block: clamp(40px, 8vh, 90px); border-top: 1px solid var(--fio); }
+.ad-estudo h2 { font-size: clamp(28px, 3vw, 44px); color: var(--cinza); max-width: 12ch; }
+.ad-estudo li { list-style: none; border-bottom: 1px solid var(--fio); }
+.ad-estudo li a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 16px; align-items: center; padding: 18px 0; transition: padding .35s cubic-bezier(.2,.8,.2,1); }
+.ad-estudo li a:hover { padding-left: 10px; }
+.ad-estudo li b { font-weight: 500; font-size: 17px; }
+.ad-estudo li span { color: var(--cinza); font-size: 14px; }
+.ad-seta { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--fio); display: grid; place-items: center; }
+
+/* ——— 7. perguntas ——— */
+.ad-faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(20px, 5vw, 90px); padding-block: clamp(40px, 8vh, 90px); border-top: 1px solid var(--fio); }
+.ad-faq h2 { font-size: clamp(28px, 3vw, 44px); color: var(--cinza); }
+.ad-faq details { border-bottom: 1px solid var(--fio); }
+.ad-faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; font-size: 17px; font-weight: 500; }
+.ad-faq summary::-webkit-details-marker { display: none; }
+.ad-faq summary::after { content: '+'; font-weight: 300; font-size: 22px; color: var(--cinza); transition: transform .3s; }
+.ad-faq details[open] summary::after { transform: rotate(45deg); }
+.ad-faq details p { padding: 0 0 20px; color: var(--cinza); max-width: 56ch; }
+
+/* ——— 8. o fecho: a mesma água, agora no fim da tarde ——— */
+.ad-fecho { padding: 8px; height: 100svh; min-height: 600px; }
+.ad-fecho-logo { position: absolute; left: 50%; bottom: clamp(18px, 4.5vh, 48px); transform: translateX(-50%); width: min(calc(100% - clamp(36px, 8vw, 140px)), 1500px); height: auto; color: #fff; opacity: .96; filter: drop-shadow(0 10px 50px rgba(20,8,40,.45)); pointer-events: none; }
+.ad-fecho-band { fill: #ffd2a8; }
+.ad-fecho .ad-quadro { display: grid; place-items: start center; text-align: center; padding-top: clamp(84px, 11vh, 120px); background: linear-gradient(#1a1440, #8a4a6a 50%, #f7a777 56%, #4a2c5a 62%, #120d2c); }
+.ad-fecho-txt { position: relative; padding: 0 20px; }
+.ad-fecho h2 { font-size: clamp(36px, 4.4vw, 66px); max-width: 16ch; margin: 0 auto; text-wrap: balance; text-shadow: 0 2px 40px rgba(20,8,40,.4); }
+.ad-fecho p { margin: 16px auto 22px; max-width: 34ch; color: rgba(255,255,255,.94); text-shadow: 0 1px 14px rgba(30,10,40,.6); }
+.ad-rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-block: 22px 30px; font-size: 13px; color: var(--cinza); }
+.ad-rodape p { max-width: 70ch; }
+
+@media (max-height: 800px) {
+  .ad-fone { height: calc(100% - 28px); border-radius: 30px; } .ad-fone-topo { padding: 12px 16px; } .ad .ad-msg { padding: 9px 12px; font-size: 14.5px; }
+  .ad-mapa { height: clamp(96px, 16vh, 150px); margin-top: 12px; }
+  .ad-bancos div:nth-child(n+3) { display: none; }
+  .ad-dias div:first-child { display: none; }
+  .ad-cartao { padding: 18px 22px; }
+}
+@media (max-height: 640px) {
+  .ad-bancos div:nth-child(n+2) { display: none; }
+  .ad-mapa { height: 84px; }
+  .ad-resp { min-height: 0; }
+}
+@media (max-width: 860px) {
+  .ad-peca { height: auto; min-height: 100svh; padding-top: 72px; }
+  .ad-peca .ad-painel { min-height: 460px; }
+  .ad-peca .ad-painel:has(.ad-fone) { min-height: 720px; }
+  .ad-fone { height: 672px; }
+  .ad-menu nav { display: none; }
+  .ad-peca-topo { grid-template-columns: 1fr; gap: 10px; }
+  .ad-peca-topo .ad-bt { justify-self: start; }
+  .ad-passos { grid-template-columns: 1fr; gap: 28px; }
+  .ad-estudo, .ad-faq { grid-template-columns: 1fr; }
+  .ad-estudo li a { grid-template-columns: 1fr auto; } .ad-estudo li span { display: none; }
+  .ad-abre-pe { flex-direction: column; align-items: flex-start; }
+  .ad-mini, .ad-selo, .ad-orbita--2 { display: none; }
+  .ad-orbita { width: 150vw; }
+  .ad-tres { height: 46vh; }
+  .ad-aro { height: auto; width: 62vw; }
+  .ad-aro:nth-child(1) { left: 50%; top: 18%; } .ad-aro:nth-child(2) { top: 50%; } .ad-aro:nth-child(3) { left: 50%; top: 82%; }
+  .ad-aro span { display: none; }
+  .ad-doismil { justify-self: center; text-align: center; padding: 0; align-self: start; margin-top: 12%; }
+  .ad-comece-topo { align-items: flex-start; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad-emb svg { animation: none; }
+  .ad .ad-msg.ad-on, .ad-msg-barra i { animation: none; } .ad-fone { transition: none; } .ad-digita i { animation: none; }
+  .ad-c2k { height: 100svh; }
+  .ad-rio { animation: none; background-position: 40% 0; }
+  .ad-abre h1 span { animation: none; opacity: 1; filter: none; transform: none; }
+  .ad-cartao, .ad-mapa i, .ad-leque, .ad-resp span, .ad-frase span, .ad-aro { transition: none; }
+}
+
+/* ——— a tela de carteira, na identidade da home: o céu com o patrimônio, e telas calmas em papel ——— */
+.ct-eu { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; background: var(--tinta); color: #fff !important; font-size: 14px; font-weight: 500; }
+
+/* 1. a abertura */
+.ct-topo { padding: 8px; height: 100svh; min-height: 600px; }
+.ct-topo .ad-quadro { height: 100%; }
+.ct-serra { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ct-topo-txt { position: absolute; left: 50%; top: clamp(84px, 12vh, 150px); transform: translateX(-50%); width: min(92%, 980px); text-align: center; color: #fff; }
+.ad .ct-ola { font-size: clamp(18px, min(2.3vw, 3.3vh), 34px); font-weight: 300; color: rgba(255,255,255,.74); }
+.ad .ct-total { display: flex; justify-content: center; align-items: flex-start; gap: .12em; margin-top: clamp(8px, 2.2vh, 40px); font-size: clamp(64px, min(11.5vw, 19vh), 190px); line-height: .92; letter-spacing: -0.035em; text-shadow: 0 10px 60px rgba(8,20,80,.35); }
+.ct-total small { margin-top: .16em; font-size: .3em; letter-spacing: -0.01em; color: rgba(255,255,255,.7); }
+.ad .ct-linha { display: flex; justify-content: center; flex-wrap: wrap; margin-top: clamp(8px, 1.6vh, 26px); font-size: clamp(14px, min(1.3vw, 2.1vh), 19px); color: rgba(255,255,255,.8); text-shadow: 0 1px 14px rgba(8,20,80,.55); }
+.ct-linha b { font-weight: 500; color: #fff; }
+.ct-linha span + span::before { content: '·'; margin: 0 12px; color: rgba(255,255,255,.5); }
+.ct-etq { position: absolute; padding: 3px 7px; border-radius: 5px; background: rgba(9,16,58,.5); color: rgba(255,255,255,.86); white-space: nowrap; transform: translate(-50%, 14px); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); opacity: 0; transition: opacity .6s .9s; }
+.ct-etq.ct-on { opacity: 1; }
+.ct-etq--hoje { background: #fff; color: var(--tinta); box-shadow: none; transform: translate(14px, -50%); }
+.ct-calma { position: absolute; left: 50%; bottom: clamp(14px, 2.2vw, 30px); transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 12px 22px 12px 12px; border-radius: 14px; background: linear-gradient(160deg, rgba(14,24,72,.46), rgba(10,16,52,.6)); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); color: #fff; white-space: nowrap; }
+.ct-calma b { display: block; font-weight: 500; font-size: clamp(15px, 1.25vw, 18px); }
+.ct-calma small { display: block; font-size: 13px; color: rgba(255,255,255,.68); }
+.ct-ilus { position: absolute; left: clamp(14px, 2vw, 28px); bottom: clamp(14px, 2vw, 28px); color: rgba(255,255,255,.42); }
+
+/* as telas calmas */
+.ct-sec { padding-block: clamp(80px, 13vh, 150px); }
+.ct-sec--painel { background: var(--painel); }
+.ct-cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; max-width: 1180px; margin: 0 auto clamp(28px, 5vh, 52px); }
+.ct-cab h2 { font-size: clamp(30px, 3.4vw, 52px); }
+.ct-cab p { color: var(--cinza); max-width: 34ch; }
+.ct-sec > :not(.ct-cab) { max-width: 1180px; margin-inline: auto; }
+[data-chega] .ct-cab, [data-chega] .ct-painel, [data-chega] .ct-ativos, [data-chega] .ct-renda { opacity: 0; transform: translateY(26px); transition: opacity .8s, transform 1s cubic-bezier(.2,.8,.2,1); }
+[data-chega].ct-chegou .ct-cab, [data-chega].ct-chegou .ct-painel, [data-chega].ct-chegou .ct-ativos, [data-chega].ct-chegou .ct-renda { opacity: 1; transform: none; }
+[data-chega] .ct-painel, [data-chega] .ct-ativos, [data-chega] .ct-renda { transition-delay: .12s; }
+
+/* 2. onde está o dinheiro */
+.ct-painel { position: relative; border-radius: 8px; overflow: hidden; background: var(--painel); padding: clamp(18px, 4vw, 64px); }
+.ct-onde { position: relative; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 44px); padding: clamp(16px, 2.2vw, 30px); border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px rgba(14,13,11,.05), 0 40px 80px -40px rgba(14,13,11,.3); }
+.ct-mapa { display: grid; grid-template-columns: 46fr 54fr; gap: 4px; height: clamp(260px, 38vh, 380px); }
+.ct-mapa-d { display: grid; grid-template-rows: 84fr 16fr; gap: 4px; min-height: 0; }
+.ct-mapa-c { display: grid; grid-template-columns: 27fr 22fr; gap: 4px; min-height: 0; }
+.ct-m { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: 12px 14px; border-radius: 6px; font-style: normal; transform-origin: 0 100%; transform: scale(.9); opacity: 0; transition: transform .9s cubic-bezier(.2,.8,.2,1), opacity .6s; }
+.ct-chegou .ct-m { transform: none; opacity: 1; }
+.ct-mapa-c .ct-m:nth-child(1) { transition-delay: .12s; } .ct-mapa-c .ct-m:nth-child(2) { transition-delay: .22s; } .ct-m--caixa { transition-delay: .32s; }
+.ct-m b { font-weight: 500; font-size: clamp(15px, 1.4vw, 20px); letter-spacing: -0.01em; }
+.ct-m span { font-size: 13px; opacity: .78; }
+.ct-m em { font-style: normal; }
+.ct-m--acoes { background: linear-gradient(165deg, #3b74f2, #1d4ed8); color: #fff; }
+.ct-m--rf { background: #d9e2fb; } .ct-m--fii { background: #e9eefc; }
+.ct-m--caixa { flex-direction: row; align-items: center; background: var(--painel); }
+.ct-bancos { list-style: none; align-self: center; }
+.ct-bancos li { display: flex; align-items: center; gap: 12px; padding: 15px 0; border-bottom: 1px solid var(--fio); font-size: 16px; }
+.ct-bancos li:first-child { border-top: 1px solid var(--fio); }
+.ct-bancos img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; filter: grayscale(1) contrast(1.05); box-shadow: 0 0 0 1px var(--fio); }
+.ct-bancos b { margin-left: auto; font-weight: 500; }
+
+/* 3. os ativos */
+.ct-ativos { list-style: none; border-top: 1px solid var(--fio); }
+.ct-ativos li { display: grid; grid-template-columns: minmax(0, 1.6fr) 132px 64px minmax(120px, auto); gap: clamp(14px, 2.4vw, 40px); align-items: center; padding: 16px 0; border-bottom: 1px solid var(--fio); transition: padding .35s cubic-bezier(.2,.8,.2,1); }
+.ct-ativos li:hover { padding-left: 10px; }
+.ct-at-n b { display: block; font-weight: 500; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct-at-n small { display: block; margin-top: 2px; color: var(--claro); font-size: 10.5px; }
+.ct-serrinha { width: 132px; height: 30px; overflow: visible; opacity: .6; }
+.ct-serrinha path { fill: none; stroke: var(--tinta); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ct-serrinha path:first-child { fill: url(#ct-serrinha-g); stroke: none; }
+.ct-ativos li:hover .ct-serrinha { opacity: 1; } .ct-ativos li:hover .ct-serrinha path:last-child { stroke: var(--azul); }
+.ct-at-p { text-align: right; color: var(--cinza); }
+.ct-at-v { text-align: right; }
+.ct-at-v b { display: block; font-weight: 500; font-size: 17px; }
+.ct-at-v small { display: block; margin-top: 2px; font-size: 13px; color: var(--cinza); }
+.ct-at-v small[data-dir="sobe"] { color: var(--azul); }
+.ad .ct-ver { display: block; margin-top: 22px; font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+
+/* 4. a renda */
+.ct-renda { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); align-items: center; }
+.ad .ct-renda-total { display: flex; align-items: flex-start; gap: .12em; font-size: clamp(72px, 11vw, 170px); line-height: .92; letter-spacing: -0.035em; }
+.ct-renda-total small { margin-top: .16em; font-size: .3em; color: var(--cinza); letter-spacing: -0.01em; }
+.ct-fios { list-style: none; border-top: 1px solid rgba(14,13,11,.14); }
+.ct-fios li { display: grid; grid-template-columns: 68px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid rgba(14,13,11,.14); }
+.ct-fios li span.ad-mono { color: var(--cinza); }
+.ct-fios li b { font-weight: 500; font-size: 17px; }
+.ad .ct-imposto { margin-top: 26px; color: var(--cinza); max-width: 46ch; }
+.ct-imposto b { font-weight: 500; color: var(--tinta); }
+
+/* 5. o futuro */
+.ct-futuro { padding: 8px; }
+.ct-futuro-q { position: relative; height: min(86svh, 760px); min-height: 520px; border-radius: 14px; overflow: hidden; color: #fff; background: radial-gradient(90% 120% at 4% 58%, #2a56d6 0%, #12297c 26%, #0a1338 54%, #04060f 86%); }
+#ct-leque { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ct-futuro-txt { position: absolute; left: clamp(22px, 4vw, 64px); top: clamp(86px, 12vh, 120px); max-width: 520px; }
+.ct-futuro-txt p { color: rgba(255,255,255,.6); margin-bottom: 14px; }
+.ct-futuro-txt h2 { font-size: clamp(30px, 3.6vw, 56px); text-wrap: balance; }
+.ct-tres { list-style: none; position: absolute; right: clamp(22px, 4vw, 64px); top: 0; bottom: 0; }
+.ct-tres li { position: absolute; right: 0; text-align: right; transform: translateY(-50%); opacity: 0; transition: opacity .8s 1.6s, top .6s; white-space: nowrap; }
+.ct-chegou .ct-tres li { opacity: .7; } .ct-chegou .ct-tres .ct-tres-meio { opacity: 1; }
+.ct-tres small { display: block; color: rgba(255,255,255,.6); margin-bottom: 4px; }
+.ct-tres b { font-weight: 300; font-size: clamp(22px, 2.4vw, 36px); }
+.ct-tres .ct-tres-meio b { font-size: clamp(34px, 4.2vw, 64px); }
+.ct-futuro-pe { position: absolute; left: clamp(22px, 4vw, 64px); bottom: clamp(14px, 2vw, 26px); color: rgba(255,255,255,.45); }
+
+@media (max-width: 860px) {
+  .ct-topo-txt { top: 92px; }
+  .ad .ct-total { font-size: clamp(50px, 14.5vw, 110px); }
+  .ad .ct-linha { flex-direction: column; align-items: center; gap: 2px; }
+  .ct-linha span + span::before { content: none; }
+  .ct-etq { display: none; }
+  .ct-ilus { display: none; }
+  .ct-calma { width: calc(100% - 28px); justify-content: flex-start; white-space: normal; }
+  .ct-cab { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .ct-painel { padding: 12px; }
+  .ct-onde { grid-template-columns: 1fr; }
+  .ct-mapa { height: 280px; }
+  .ct-m em { display: none; }
+  .ct-m { padding: 10px 12px; }
+  .ct-ativos li { grid-template-columns: minmax(0, 1fr) 72px auto; gap: 12px; }
+  .ct-serrinha { width: 72px; } .ct-at-p { display: none; }
+  .ct-renda { grid-template-columns: 1fr; }
+  .ct-futuro-q { height: auto; min-height: 640px; }
+  .ct-futuro-txt { position: relative; left: auto; top: auto; padding: 96px 20px 0; }
+  .ct-tres li { right: 0; }
+  .ct-tres { right: 16px; }
+  .ct-futuro-pe { right: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-chega] .ct-cab, [data-chega] .ct-painel, [data-chega] .ct-ativos, [data-chega] .ct-renda, .ct-m, .ct-tres li, .ct-etq { transition: none; opacity: 1; transform: none; }
+  .ct-etq { transform: translate(-50%, 14px); } .ct-etq--hoje { transform: translate(14px, -50%); } .ct-tres li { transform: translateY(-50%); }
+}
+
+/* ——— a conversa: um quadro de noite que faz parte da página.
+   Tela larga (a partir de 1100 px): fica fixa na lateral. Abaixo disso não há largura para ela e para a
+   carteira ao mesmo tempo, então vira uma doca no pé da tela que abre a conversa por cima. ——— */
+.ad #pergunte { display: none; }
+.ct-chat { position: fixed; z-index: 40; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; border-radius: 14px; color: #fff; background: radial-gradient(120% 70% at 100% 0%, #2a56d6 0%, #12297c 28%, #0a1338 58%, #04060f 100%); }
+.ct-chat .ad-faixas { filter: invert(1) hue-rotate(180deg); opacity: .5; mix-blend-mode: screen; }
+.ct-chat .ad-grao { opacity: .2; }
+.ct-chat-topo, .ct-chat-corpo, .ct-chat-pe { position: relative; min-width: 0; }
+.ct-chat-topo { display: flex; align-items: center; gap: 10px; padding: 18px 18px 10px; }
+.ad .ct-chat-topo b { font-weight: 400; font-size: 11px; color: rgba(255,255,255,.7); }
+.ct-chat-zap, .ct-chat-fechar { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 0; border-radius: 6px; background: rgba(255,255,255,.1); font: inherit; font-size: 13px; color: rgba(255,255,255,.86) !important; cursor: pointer; white-space: nowrap; }
+.ct-chat-zap { margin-left: auto; } .ct-chat-zap svg { width: 15px; height: 15px; }
+.ct-chat-fechar { display: none; }
+.ct-chat-corpo { display: flex; flex-direction: column; gap: 18px; padding: 8px 20px 18px; overflow-y: auto; scrollbar-width: none; -webkit-mask: linear-gradient(transparent, #000 44px); mask: linear-gradient(transparent, #000 44px); }
+.ct-chat-corpo::-webkit-scrollbar { display: none; }
+.ct-chat-corpo > :first-child { margin-top: auto; }
+.ad .ct-chat .ad-msg { max-width: 100%; padding: 0; border-radius: 0; background: none; box-shadow: none; color: rgba(255,255,255,.84); font-size: 15.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.ad .ct-chat .ad-msg--ela small { display: none; }
+.ad .ct-chat .ad-msg--ela b { font-weight: 500; color: #fff; }
+.ad .ct-chat .ad-msg--abre { font-family: var(--serifa); font-weight: 300; font-size: clamp(22px, 2.1vw, 32px); line-height: 1.12; letter-spacing: -0.02em; color: #fff; }
+.ad .ct-chat .ad-msg--abre b { font-weight: 300; }
+.ad .ct-chat .ad-msg--abre em { display: block; margin-top: 12px; font-family: Figtree, system-ui, sans-serif; font-style: normal; font-weight: 400; font-size: 15px; letter-spacing: 0; line-height: 1.45; color: rgba(255,255,255,.7); }
+.ad .ct-chat .ad-msg--eu { align-self: flex-end; max-width: 86%; padding: 9px 14px; border-radius: 16px 16px 4px 16px; background: #fff; color: var(--tinta); font-size: 15px; }
+.ct-chat .ad-msg-barra { background: rgba(255,255,255,.16); } .ct-chat .ad-msg-barra i { background: #fff; } .ct-chat .ad-msg-barra u { background: #ffd2a8; }
+.ct-chat .ad-msg-leg { color: rgba(255,255,255,.6); }
+.ct-chat .ad-digita { background: rgba(255,255,255,.12); } .ct-chat .ad-digita i { background: rgba(255,255,255,.8); }
+.ct-chat-ver { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 0; border: 0; background: none; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #ffd2a8; cursor: pointer; }
+.ct-chat-pe { padding: 0 14px 14px; }
+.ct-chat-sug { margin: 0 0 12px; }
+.ct-chat-sug button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 11px 6px; border: 0; border-bottom: 1px solid rgba(255,255,255,.12); background: none; color: #fff; font: inherit; font-size: 15px; text-align: left; cursor: pointer; transition: padding .3s cubic-bezier(.2,.8,.2,1), background-color .3s; animation: ct-sug-entra .5s cubic-bezier(.2,.8,.2,1) both; }
+.ct-chat-sug button:nth-child(2) { animation-delay: .06s; } .ct-chat-sug button:nth-child(3) { animation-delay: .12s; }
+.ct-chat-sug button::after { content: '→'; flex: none; color: rgba(255,255,255,.5); }
+.ct-chat-sug button:hover { padding-left: 12px; background: rgba(255,255,255,.06); }
+@keyframes ct-sug-entra { from { opacity: 0; transform: translateY(8px); } }
+.ct-chat-campo { display: flex; align-items: center; gap: 8px; }
+.ct-chat-campo input { flex: 1; min-width: 0; height: 46px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); font: inherit; font-size: 16px; color: #fff; text-overflow: ellipsis; }
+.ct-chat-campo input::placeholder { color: rgba(255,255,255,.5); }
+.ct-chat-campo input:focus { outline: 2px solid #fff; outline-offset: 1px; }
+.ct-chat-campo button { flex: none; width: 46px; height: 46px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--tinta); cursor: pointer; }
+
+/* o que a conversa está vendo */
+.ct-chat-ctx { display: flex; align-items: center; gap: 12px; margin: 0 0 4px; padding: 11px 12px; border-radius: 10px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.ct-chat-ctx > div { min-width: 0; }
+.ct-chat-ctx.ct-pisca, .ct-doca.ct-pisca { animation: ct-ctx-pisca 1.1s cubic-bezier(.2,.8,.2,1); }
+@keyframes ct-ctx-pisca { 0% { background-color: rgba(255,210,168,.34); box-shadow: inset 0 0 0 1px rgba(255,210,168,.9); } }
+.ct-chat-ctx small, .ct-doca small { display: block; color: rgba(255,255,255,.55); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct-chat-ctx b, .ct-doca b { display: block; margin-top: 2px; font-family: var(--serifa); font-weight: 300; font-size: 19px; letter-spacing: -0.01em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct-chat-ctx button { margin-left: auto; flex: none; height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: rgba(255,255,255,.12); color: #fff; font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.ct-chat-olho, .ct-aqui i { position: relative; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #ffd2a8; }
+.ct-chat-olho { margin: 0 4px; }
+.ct-chat-olho::after, .ct-aqui i::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid #ffd2a8; opacity: 0; animation: ct-olho 2.4s ease-out infinite; }
+@keyframes ct-olho { 0% { transform: scale(.5); opacity: .9; } 100% { transform: scale(1.7); opacity: 0; } }
+/* a mesma marca na página, ao lado do título da parte que a conversa está vendo */
+.ct-aqui { display: inline-flex; align-items: center; gap: 8px; margin-left: 14px; padding: 4px 9px 4px 8px; border-radius: 6px; background: var(--tinta); color: #fff; vertical-align: middle; font-family: var(--mono); font-size: 10px; font-weight: 400; letter-spacing: .08em; line-height: 1; text-transform: uppercase; opacity: 0; transform: translateY(4px); transition: opacity .4s, transform .5s cubic-bezier(.2,.8,.2,1); white-space: nowrap; }
+.ct-aqui i { width: 7px; height: 7px; }
+.ct-foco .ct-aqui { opacity: 1; transform: none; }
+.ct-futuro-txt .ct-aqui { margin-left: 12px; background: rgba(255,255,255,.14); }
+.ct-topo .ct-aqui { margin: 0 0 14px; background: rgba(9,16,58,.5); }
+/* quando a conversa fala de algo que está na página, a página acende esse pedaço */
+.ct-luz { position: relative; z-index: 1; animation: ct-luz 2.6s cubic-bezier(.2,.8,.2,1); }
+@keyframes ct-luz { 0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,0); background-color: transparent; } 18%, 70% { box-shadow: 0 0 0 10px rgba(37,99,235,.07); background-color: rgba(37,99,235,.07); border-radius: 4px; } }
+.ct-m.ct-luz { animation-name: ct-luz-m; }
+@keyframes ct-luz-m { 0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,0); } 18%, 70% { box-shadow: 0 0 0 4px #fff, 0 0 0 6px var(--azul); } }
+/* um ativo em foco: a conversa passa a falar dele */
+.ct-ativos li { cursor: pointer; }
+.ct-at-n em { display: none; margin-top: 2px; font-family: var(--mono); font-style: normal; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--azul); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (hover: hover) { .ct-ativos li:hover .ct-at-n em { display: block; } .ct-ativos li:hover .ct-at-n small { display: none; } }
+.ct-ativos li.ct-na-conversa { padding-left: 14px; box-shadow: inset 3px 0 0 var(--tinta); background: rgba(14,13,11,.035); }
+.ct-ativos li.ct-na-conversa .ct-at-n small { display: none; } .ct-ativos li.ct-na-conversa .ct-at-n em { display: block; color: var(--tinta); }
+
+/* a doca e o véu só existem quando a conversa não está na lateral */
+.ct-doca, .ct-veu { display: none; }
+
+/* ——— tela larga: a conversa na lateral ——— */
+@media (min-width: 1100px) {
+  .ad { --lado: clamp(360px, 27vw, 430px); }
+  .ad main { margin-right: var(--lado); }
+  .ad .ad-menu { left: calc((100% - var(--lado)) / 2); }
+  .ct-topo, .ct-futuro, .ad .ad-fecho { padding-right: 0; }
+  .ct-chat { top: 8px; right: 8px; bottom: 8px; width: calc(var(--lado) - 16px); }
+  .ad .ct-total { font-size: clamp(64px, min(8.6vw, 19vh), 170px); }
+  .ct-onde { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .ad .ct-renda-total { font-size: clamp(64px, 8vw, 150px); }
+}
+@media (min-width: 1100px) and (max-width: 1400px) {
+  .ct-ativos li { grid-template-columns: minmax(0, 1.5fr) 96px 56px minmax(110px, auto); gap: 18px; } .ct-serrinha { width: 96px; }
+  .ct-renda { grid-template-columns: 1fr; gap: 28px; }
+  .ct-onde { grid-template-columns: 1fr; }
+  .ad .ad-menu nav { gap: 14px; }
+}
+/* lateral em tela baixa (notebook pequeno): a abertura encolhe e ficam duas sugestões, para a conversa respirar */
+@media (min-width: 1100px) and (max-height: 760px) {
+  .ct-chat-topo { padding: 12px 16px 6px; }
+  .ad .ct-chat .ad-msg--abre { font-size: 22px; } .ad .ct-chat .ad-msg--abre em { margin-top: 8px; font-size: 14px; }
+  .ct-chat-corpo { gap: 14px; padding: 6px 16px 12px; }
+  .ct-chat-sug button { padding-block: 8px; font-size: 14px; } .ct-chat-sug button:nth-child(n+3) { display: none; }
+  .ct-chat-ctx { padding: 8px 10px; } .ct-chat-ctx b { font-size: 17px; }
+  .ct-chat-campo input, .ct-chat-campo button { height: 40px; } .ct-chat-campo button { width: 40px; }
+}
+@media (min-width: 1100px) and (max-height: 560px) { .ct-chat-sug { display: none; } .ad .ct-chat .ad-msg--abre em { display: none; } }
+
+/* ——— tela média e celular: a doca no pé, e a conversa abre por cima ——— */
+@media (max-width: 1099px) {
+  .ct-doca { position: fixed; z-index: 35; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; width: min(calc(100% - 20px), 520px); padding: 9px 9px 9px 14px; border: 0; border-radius: 14px; color: #fff; font: inherit; text-align: left; cursor: pointer; background: linear-gradient(160deg, rgba(20,36,110,.94), rgba(8,13,44,.96)); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 18px 40px -16px rgba(6,10,40,.7); transition: transform .5s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+  .ct-doca > span:nth-child(2) { flex: 1; min-width: 0; }
+  .ct-doca b { font-size: 17px; }
+  .ct-doca-ir { flex: none; display: grid; place-items: center; height: 40px; padding: 0 14px; border-radius: 9px; background: #fff; color: var(--tinta); font-size: 14px; font-weight: 500; }
+  .ct-aberta .ct-doca { transform: translate(-50%, 140%); opacity: 0; pointer-events: none; }
+  .ct-veu { display: block; position: fixed; z-index: 38; inset: 0; background: rgba(6,8,24,.5); opacity: 0; pointer-events: none; transition: opacity .4s; }
+  .ct-aberta .ct-veu { opacity: 1; pointer-events: auto; }
+  .ct-chat { left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); width: min(calc(100% - 16px), 560px); height: min(calc(100svh - 72px), 680px); transform: translate(-50%, calc(100% + 24px)); visibility: hidden; transition: transform .55s cubic-bezier(.2,.8,.2,1), visibility 0s .55s; box-shadow: 0 30px 80px -20px rgba(4,6,20,.8); }
+  .ct-aberta .ct-chat { transform: translateX(-50%); visibility: visible; transition: transform .55s cubic-bezier(.2,.8,.2,1); }
+  .ct-chat-fechar { display: flex; } .ct-chat-zap span { display: none; } .ct-chat-zap { padding: 0 8px; }
+  .ad .ct-chat .ad-msg--abre { font-size: clamp(22px, 5.4vw, 28px); }
+  /* a página deixa lugar para a doca */
+  .ct-calma { bottom: 78px; }
+  .ct-ilus { display: none; }
+  .ad .ad-fecho { margin-bottom: 70px; }
+}
+@media (max-width: 1099px) and (max-height: 520px) { .ct-chat { height: calc(100svh - 16px); } .ct-chat-sug button:nth-child(n+3) { display: none; } .ad .ct-chat .ad-msg--abre em { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ct-chat-sug button, .ct-chat-olho::after, .ct-aqui i::after, .ct-chat-ctx.ct-pisca, .ct-doca.ct-pisca { animation: none; } .ct-chat, .ct-doca, .ct-veu { transition: none; } }
+
+/* ——— os proventos mês a mês ——— */
+.ct-renda { align-items: start; }
+.ad .ct-prov-r { color: var(--cinza); margin-bottom: 12px; }
+.ad .ct-prov .ct-renda-total { font-size: clamp(54px, 6.4vw, 112px); }
+.ct-prov-barras { list-style: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(4px, .8vw, 10px); align-items: end; height: clamp(130px, 22vh, 190px); margin-top: clamp(40px, 7vh, 64px); }
+.ct-prov-barras li { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; }
+.ct-prov-barras i { display: block; width: 100%; height: var(--h); border-radius: 3px 3px 0 0; background: var(--tinta); transform-origin: 50% 100%; transform: scaleY(0); transition: transform .8s cubic-bezier(.2,.8,.2,1) var(--d), background-color .25s; }
+.ct-chegou .ct-prov-barras i { transform: none; }
+.ct-prov-barras .ct-prov-vem i { background: repeating-linear-gradient(135deg, var(--azul) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1px var(--azul); }
+.ct-prov-barras small { color: var(--claro); font-size: 9.5px; }
+.ct-prov-barras span { position: absolute; left: 50%; bottom: calc(var(--h) * .82 + 30px); transform: translateX(-50%); padding: 3px 6px; border-radius: 5px; background: var(--tinta); color: #fff; font-size: 12px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 2; }
+.ct-prov-barras li:hover span, .ct-prov-barras li.ct-luz span { opacity: 1; }
+.ct-prov-barras li:hover i { background-color: var(--azul); }
+.ct-prov-barras li.ct-luz { animation: none; } .ct-prov-barras li.ct-luz i { background: var(--azul); }
+.ct-prov-total.ct-luz { animation-name: ct-luz; }
+
+/* ——— a correlação ——— */
+.ct-corr-grade { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; }
+.ct-corr { display: grid; grid-template-columns: minmax(64px, auto) repeat(6, minmax(0, 1fr)); gap: 4px; align-items: center; max-width: 560px; }
+.ct-corr-n { font-size: 13px; color: var(--cinza); white-space: nowrap; padding-right: 10px; }
+.ct-corr-n--pe { padding: 8px 0 0; text-align: center; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; }
+.ct-corr-c { aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: rgba(14,13,11,.03); cursor: default; transition: background-color .2s; }
+.ct-corr-c i { display: block; width: calc(var(--t) * 78%); aspect-ratio: 1; border-radius: 50%; background: var(--azul); opacity: var(--o); transform: scale(0); transition: transform .7s cubic-bezier(.2,.8,.2,1) var(--d); }
+.ct-corr-c[data-neg] i { background: #d98a4e; opacity: .85; }
+.ct-chegou .ct-corr-c i { transform: none; }
+.ct-corr-c:hover, .ct-corr-c:focus-visible { background: rgba(14,13,11,.08); outline: 0; }
+.ct-corr-c.ct-luz { animation: none; background: rgba(37,99,235,.14); box-shadow: inset 0 0 0 1.5px var(--azul); }
+.ad .ct-corr-fala { font-size: clamp(26px, 2.8vw, 42px); line-height: 1.08; min-height: 2.2em; text-wrap: balance; }
+.ct-corr-fala b { font-weight: 300; }
+.ad .ct-corr-dek { margin-top: 18px; color: var(--cinza); max-width: 40ch; }
+.ad .ct-corr-leg { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 22px; font-size: 13px; color: var(--cinza); }
+.ct-corr-leg span { display: inline-flex; align-items: center; gap: 7px; }
+.ct-corr-leg i { width: 12px; height: 12px; border-radius: 50%; background: var(--azul); } .ct-corr-leg .ct-corr-leg-p { width: 7px; height: 7px; opacity: .35; } .ct-corr-leg .ct-corr-leg-n { background: #d98a4e; }
+.ad .ct-corr-pe { margin-top: 22px; color: var(--claro); }
+@media (max-width: 860px), (min-width: 1100px) and (max-width: 1400px) { .ct-corr-grade { grid-template-columns: 1fr; } .ct-corr { max-width: 480px; } .ad .ct-corr-fala { min-height: 0; } }
+@media (max-width: 480px) { .ct-corr { grid-template-columns: minmax(52px, auto) repeat(6, minmax(0, 1fr)); gap: 3px; } .ct-corr-n { font-size: 11.5px; padding-right: 6px; } .ct-corr-n--pe { font-size: 8px; } .ct-prov-barras small { font-size: 8px; } }
+@media (prefers-reduced-motion: reduce) { .ct-prov-barras i, .ct-corr-c i { transition: none; transform: none; } }
+[data-chega] .ct-corr-grade { opacity: 0; transform: translateY(26px); transition: opacity .8s .12s, transform 1s cubic-bezier(.2,.8,.2,1) .12s; } [data-chega].ct-chegou .ct-corr-grade { opacity: 1; transform: none; }
+
+/* ——— a doca, refeita: irmã do menu de cima. Uma pílula branca, pequena, que parece o campo da conversa:
+   a bandeirinha, a frase "Pergunte sobre…" (que muda com a tela) e o botão preto de enviar ——— */
+@media (max-width: 1099px) {
+  .ct-doca { gap: 10px; width: min(calc(100% - 24px), 420px); height: 52px; padding: 0 6px 0 9px; border-radius: 12px; color: var(--cinza); background: rgba(255,255,255,.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(14,13,11,.07), 0 18px 40px -20px rgba(14,13,11,.45); }
+  .ct-doca .ad-emb { border-radius: 9px; }
+  .ct-doca-txt { flex: 1; min-width: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ct-doca-ir { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 8px; background: var(--tinta); color: #fff; }
+  .ct-doca.ct-pisca { animation: none; }
+  .ct-doca.ct-pisca .ct-doca-txt { animation: ct-doca-troca .6s cubic-bezier(.2,.8,.2,1); }
+  @keyframes ct-doca-troca { from { opacity: 0; transform: translateY(8px); color: var(--azul); } }
+  .ct-calma { bottom: 74px; }
+}
+
+/* ——— a marca "a conversa está olhando para cá", refeita: no lugar da etiqueta preta "NA CONVERSA",
+   a bandeirinha num ladrilho azul (o avatar da conversa) entra à esquerda do título da parte em foco,
+   e o título abre espaço para ela. Na conversa, o cartão de contexto usa o mesmo ladrilho ——— */
+.ad .ct-aqui { font-size: inherit; letter-spacing: 0; line-height: 1; display: inline-grid; place-items: center; width: 0; height: .78em; margin: 0; padding: 0; border-radius: 22%; vertical-align: .02em; overflow: hidden; background: linear-gradient(160deg, #4a82f8, #1d4ed8); box-shadow: 0 10px 22px -12px rgba(37,99,235,.8), inset 0 1px 0 rgba(255,255,255,.4); opacity: 0; transform: scale(.6) rotate(-8deg); transition: width .55s cubic-bezier(.2,.8,.2,1), margin .55s cubic-bezier(.2,.8,.2,1), opacity .35s, transform .6s cubic-bezier(.2,.8,.2,1); }
+.ad .ct-aqui svg { width: 52%; margin: 6% 0 0 8%; fill: #fff; transform-origin: 6% 60%; animation: ad-tremula 5.5s ease-in-out infinite; }
+.ad .ct-foco .ct-aqui { width: .78em; margin-right: .32em; opacity: 1; transform: none; }
+.ad .ct-futuro-txt .ct-aqui { margin-left: 0; background: linear-gradient(160deg, rgba(255,255,255,.3), rgba(255,255,255,.1)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+.ad .ct-chat-olho { flex: none; width: var(--t); height: var(--t); margin: 0; border-radius: 9px; background: linear-gradient(160deg, #4a82f8, #1d4ed8); }
+.ad .ct-chat-olho::after { content: none; }
+@media (prefers-reduced-motion: reduce) { .ad .ct-aqui { transition: none; } .ad .ct-aqui svg { animation: none; } }
+
+/* ——— a marca de foco é a bandeira-rio da landing: a bandeirinha sozinha, sem ladrilho, com o degradê
+   que corre por dentro. Entra antes do título da seção em foco e no cartão da conversa ——— */
+.ad .ct-aqui.ad-rio { display: inline-block; width: 0; height: .66em; margin: 0; padding: 0; border-radius: 0; box-shadow: none; vertical-align: .02em; aspect-ratio: auto; background-size: 320% 100%; filter: none; opacity: 0; transform: scale(.6); transition: width .55s cubic-bezier(.2,.8,.2,1), margin .55s cubic-bezier(.2,.8,.2,1), opacity .35s, transform .6s cubic-bezier(.2,.8,.2,1); }
+.ad .ct-foco .ct-aqui.ad-rio { width: calc(.66em * 74 / 60); margin-right: .3em; opacity: 1; transform: none; }
+.ad .ct-chat-olho.ad-rio { width: 30px; height: auto; aspect-ratio: 74 / 60; margin: 0 2px; border-radius: 0; background-size: 320% 100%; filter: drop-shadow(0 6px 12px rgba(255,160,120,.25)); }
+
+/* ——— o passar do mouse, em toda a tela. Três ideias da identidade guiam tudo:
+   a luz (um fio que desce do céu, um brilho que segue o mouse), a bandeira-rio (o degradê azul→sol que
+   corre) e o recuo (o que não está sendo olhado se apaga um pouco, para o que está ganhar foco) ——— */
+@media (hover: hover) and (pointer: fine) {
+  /* o menu: os links ganham um fio com o degradê da bandeira-rio, que se desenha da esquerda */
+  .ad .ad-menu nav a { position: relative; transition: color .25s; }
+  .ad .ad-menu nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #2563eb, #6fa0ff, #f6c9a2, #ff9f7a); transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+  .ad .ad-menu nav a:hover::after { transform: none; }
+  .ad .ad-marca svg path, .ad .ad-marca svg rect { transition: fill .4s; }
+  .ad .ad-marca:hover svg { filter: drop-shadow(0 4px 10px rgba(37,99,235,.25)); }
+  .ad .ct-eu { transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s; } .ad .ct-eu:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -8px rgba(14,13,11,.6); }
+
+  /* os botões: um brilho que segue o mouse por dentro, e uma leve subida */
+  .ad .ad-bt, .ct-chat-campo button, .ct-doca-ir { position: relative; overflow: hidden; isolation: isolate; }
+  .ad .ad-bt::before, .ct-chat-campo button::before, .ct-doca-ir::before { content: ''; position: absolute; z-index: -1; left: var(--mx, 50%); top: var(--my, 50%); width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; background: radial-gradient(circle, rgba(111,160,255,.55), rgba(246,201,162,.25) 45%, transparent 70%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .ad .ad-bt--claro::before, .ct-chat-campo button::before { background: radial-gradient(circle, rgba(37,99,235,.28), rgba(255,159,122,.18) 45%, transparent 70%); }
+  .ad .ad-bt:hover::before, .ct-chat-campo button:hover::before, .ct-doca-ir:hover::before { opacity: 1; }
+  .ct-chat-campo button, .ct-doca-ir { transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .ct-chat-campo button:hover, .ct-doca:hover .ct-doca-ir { transform: translateY(-2px) rotate(-8deg); }
+
+  /* o topo: o fio de luz que desce até a serra */
+  .ct-fio { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s; }
+  .ct-fio.ct-on { opacity: 1; }
+  .ct-fio > i { position: absolute; left: var(--x); top: 0; height: var(--y); width: 1px; background: linear-gradient(transparent 30%, rgba(255,255,255,.75)); }
+  .ct-fio > i::after { content: ''; position: absolute; left: -5px; bottom: -5px; width: 11px; height: 11px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 6px rgba(255,255,255,.22), 0 0 24px 6px rgba(255,210,168,.6); }
+  .ct-fio > b, .ct-fio > span { position: absolute; left: var(--x); white-space: nowrap; transform: translateX(-50%); }
+  .ct-fio > b { top: calc(var(--y) - 54px); font-family: var(--serifa); font-weight: 300; font-size: 24px; letter-spacing: -0.02em; color: #fff; text-shadow: 0 2px 18px rgba(8,20,80,.6); }
+  .ct-fio > span { top: calc(var(--y) - 72px); color: rgba(255,255,255,.7); }
+  #topo .ad-quadro { cursor: crosshair; }
+  .ct-calma { transition: transform .4s cubic-bezier(.2,.8,.2,1), background-color .3s; }
+  .ct-calma:hover { transform: translateX(-50%) translateY(-3px); background: rgba(14,24,72,.62); }
+  .ct-calma:hover .ad-emb svg { animation-duration: 1.4s; }
+
+  /* onde está o dinheiro: a fatia apontada cresce e as outras recuam; o banco ganha cor */
+  .ct-m { cursor: default; transition: transform .5s cubic-bezier(.2,.8,.2,1), opacity .35s, filter .35s; }
+  .ct-mapa.ct-mirando .ct-m { opacity: .45; filter: saturate(.6); }
+  .ct-mapa.ct-mirando .ct-m.ct-sob { opacity: 1; filter: none; transform: scale(1.025); box-shadow: 0 18px 30px -18px rgba(14,13,11,.45); z-index: 1; }
+  .ct-bancos li { transition: padding .4s cubic-bezier(.2,.8,.2,1); }
+  .ct-bancos li:hover { padding-left: 8px; }
+  .ct-bancos img { transition: filter .4s, transform .4s cubic-bezier(.2,.8,.2,1); }
+  .ct-bancos li:hover img { filter: none; transform: scale(1.12); }
+  .ct-bancos ul:hover li:not(:hover), .ct-bancos:hover li:not(:hover) { opacity: .55; }
+  .ct-bancos li { transition: padding .4s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+  .ct-onde { transition: box-shadow .5s; } .ct-onde:hover { box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 50px 90px -40px rgba(14,13,11,.38); }
+
+  /* os ativos: a linha recebe um véu da cor do amanhecer, a serrinha se redesenha e as outras recuam */
+  .ct-ativos li { position: relative; transition: padding .35s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+  .ct-ativos li::before { content: ''; position: absolute; inset: 0 -12px; z-index: -1; border-radius: 6px; background: linear-gradient(90deg, rgba(37,99,235,.06), rgba(246,201,162,.18)); opacity: 0; transition: opacity .35s; }
+  .ct-ativos li:hover::before { opacity: 1; }
+  .ct-ativos:hover li:not(:hover):not(.ct-na-conversa) { opacity: .5; }
+  .ct-ativos li:hover .ct-serrinha path:last-child { stroke-dasharray: 400; animation: ct-redesenha .9s cubic-bezier(.2,.8,.2,1); }
+  @keyframes ct-redesenha { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+  .ct-ativos li:hover .ct-at-v b { color: var(--azul); }
+  .ad .ct-ver { transition: text-underline-offset .3s, color .3s; } .ad .ct-ver:hover { color: var(--azul); text-underline-offset: 9px; }
+
+  /* os proventos: a barra apontada vira bandeira-rio e as outras recuam */
+  .ct-prov-barras:hover li:not(:hover) i { opacity: .28; }
+  .ct-prov-barras i { transition: transform .8s cubic-bezier(.2,.8,.2,1) var(--d), opacity .3s, background-color .25s; }
+  .ct-prov-barras li:hover i { background: linear-gradient(0deg, #1039bd, #2563eb 35%, #6fa0ff 65%, #f6c9a2); }
+  .ct-prov-barras li:hover small { color: var(--tinta); }
+  .ct-fios li { transition: padding .35s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+  .ct-fios:hover li:not(:hover) { opacity: .5; }
+  .ct-fios li:hover { padding-left: 8px; } .ct-fios li:hover span.ad-mono { color: var(--azul); }
+
+  /* a correlação: o ponto acende a sua linha, a sua coluna e os dois nomes */
+  .ct-corr-c { cursor: crosshair; transition: background-color .2s, opacity .25s; }
+  .ct-corr.ct-mirando .ct-corr-c:not(.ct-cruz) { opacity: .28; }
+  .ct-corr.ct-mirando .ct-corr-c.ct-cruz { background: rgba(37,99,235,.06); }
+  .ct-corr-c:hover { background: rgba(37,99,235,.14) !important; opacity: 1 !important; }
+  .ct-corr-c:hover i { transform: scale(1.25); transition-delay: 0s; }
+  .ct-corr-n { transition: color .2s; } .ct-corr-n.ct-cruz { color: var(--tinta); font-weight: 500; }
+
+  /* o futuro: o fio vertical do ano, com os três valores do ponto; o rótulo apontado acende a sua linha */
+  .ct-futuro-q { cursor: crosshair; }
+  .ct-fio--futuro > i { top: 8%; bottom: 8%; height: auto; background: linear-gradient(transparent, rgba(255,255,255,.55) 20%, rgba(255,255,255,.55) 80%, transparent); }
+  .ct-fio--futuro > i::after { content: none; }
+  .ct-fio--futuro > span { top: 8%; transform: translateX(-50%); color: #ffd2a8; }
+  .ct-fio--futuro ol { list-style: none; }
+  .ct-fio--futuro li { position: absolute; left: calc(var(--x) + 10px); transform: translateY(-50%); padding: 2px 7px; border-radius: 5px; background: rgba(9,16,58,.6); color: #fff; font-size: 12.5px; white-space: nowrap; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .ct-fio--futuro li:nth-child(2) { background: #fff; color: var(--tinta); font-weight: 500; }
+  .ct-tres li { pointer-events: auto; cursor: default; transition: opacity .3s, transform .4s cubic-bezier(.2,.8,.2,1); }
+  .ct-chegou .ct-tres li:hover { opacity: 1; transform: translateY(-50%) translateX(-6px); }
+
+  /* a conversa: as sugestões ganham a seta que corre e a bandeira-rio na borda */
+  .ct-chat-sug button { position: relative; }
+  .ct-chat-sug button::before { content: ''; position: absolute; left: 0; top: 18%; bottom: 18%; width: 2px; border-radius: 2px; background: linear-gradient(180deg, #6fa0ff, #f6c9a2); transform: scaleY(0); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+  .ct-chat-sug button:hover::before { transform: none; }
+  .ct-chat-sug button::after { transition: transform .35s cubic-bezier(.2,.8,.2,1), color .3s; }
+  .ct-chat-sug button:hover::after { transform: translateX(4px); color: #ffd2a8; }
+  .ct-chat-zap { transition: background-color .3s, color .3s; } .ct-chat-zap:hover { background: #1faa59; color: #fff !important; }
+  .ct-chat-ctx button:hover { background: rgba(255,255,255,.22); }
+  .ct-chat-ver { transition: letter-spacing .35s, color .3s; } .ct-chat-ver:hover { letter-spacing: .14em; color: #fff; }
+  .ct-chat-campo input { transition: box-shadow .3s, background-color .3s; } .ct-chat-campo input:hover { background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+  .ad .ct-chat .ad-msg--eu { transition: transform .3s cubic-bezier(.2,.8,.2,1); } .ad .ct-chat .ad-msg--eu:hover { transform: translateX(-3px); }
+
+  /* a doca */
+  .ct-doca:hover { box-shadow: 0 0 0 1px rgba(37,99,235,.25), 0 22px 44px -18px rgba(14,13,11,.5); }
+  .ct-doca:hover .ct-doca-txt { color: var(--tinta); }
+
+  /* o fecho: a bandeira do logo grande corre como a bandeira-rio */
+  .ad-fecho-logo { pointer-events: auto; }
+  .ad-fecho-logo .ad-fecho-band { transition: fill .6s; }
+  .ad-fecho:hover .ad-fecho-band { fill: #6fa0ff; }
+}
+@media (prefers-reduced-motion: reduce) { .ct-ativos li:hover .ct-serrinha path:last-child { animation: none; } }
+@media (hover: hover) and (pointer: fine) {
+  /* com o fio do futuro aceso, os três rótulos grandes recuam para não brigar com os valores do ponto */
+  .ct-futuro-q:has(.ct-fio--futuro.ct-on) .ct-tres li { opacity: .12 !important; }
+  .ct-fio--futuro > span { top: 16%; }
+  .ct-fio--futuro > i { top: 20%; }
+}
+
+/* ——— o topo novo: papel, o total em tinta e os quatro rios ——— */
+.ct-topo-q { position: relative; height: 100%; border-radius: 14px; overflow: hidden; background: radial-gradient(70% 60% at 50% 72%, rgba(246,201,162,.3), transparent 70%), linear-gradient(#f7f5f1, #f0ebe3); }
+.ct-rios { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ct-topo-q .ct-topo-txt { color: var(--tinta); }
+.ad .ct-topo-q .ct-ola { color: var(--cinza); }
+.ad .ct-topo-q .ct-total { text-shadow: none; }
+.ct-topo-q .ct-total small { color: var(--claro); }
+.ad .ct-topo-q .ct-linha { color: var(--cinza); text-shadow: none; }
+.ct-topo-q .ct-linha b { color: var(--tinta); }
+.ct-topo-q .ct-linha span + span::before { color: var(--claro); }
+.ct-topo-q .ct-ilus { color: rgba(14,13,11,.4); }
+.ct-topo-q .ct-calma { background: rgba(255,255,255,.86); color: var(--tinta); box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 18px 40px -22px rgba(14,13,11,.4); }
+.ct-topo-q .ct-calma small { color: var(--cinza); }
+.ct-topo-q .ct-calma:hover { background: #fff; }
+.ct-calma .ad-rio { width: 30px; height: auto; margin: 0 2px 0 6px; aspect-ratio: 74 / 60; filter: none; }
+/* as fontes: o nome de cada banco na boca do seu rio */
+.ct-fontes { list-style: none; position: absolute; inset: 0; pointer-events: none; }
+.ct-fontes li { position: absolute; display: flex; align-items: center; gap: 9px; transform: translate(-100%, -50%); white-space: nowrap; font-size: 14px; color: var(--cinza); pointer-events: auto; cursor: default; opacity: 0; animation: ct-fonte .8s cubic-bezier(.2,.8,.2,1) .4s forwards; transition: opacity .3s, color .3s; }
+.ct-fontes li:nth-child(2) { animation-delay: .5s; } .ct-fontes li:nth-child(3) { animation-delay: .6s; } .ct-fontes li:nth-child(4) { animation-delay: .7s; }
+@keyframes ct-fonte { from { opacity: 0; translate: -12px 0; } to { opacity: 1; translate: 0 0; } }
+.ct-fontes img { width: 24px; height: 24px; border-radius: 50%; filter: grayscale(1); box-shadow: 0 0 0 1px var(--fio); transition: filter .3s, transform .3s; }
+.ct-fontes b { font-weight: 500; color: var(--tinta); }
+.ct-fontes.ct-mirando li { opacity: .3; animation: none; } .ct-fontes.ct-mirando li.ct-sob { opacity: 1; color: var(--tinta); } .ct-fontes li.ct-sob img { filter: none; transform: scale(1.1); }
+@media (max-width: 1099px) { .ct-fontes { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ct-fontes li { animation: none; opacity: 1; } }
+
+/* ——— os rios ocupam o topo inteiro ——— */
+.ct-topo-q { background: #f1ede6; }
+/* um véu de papel atrás do total, para o número ler sobre a água */
+.ct-topo-q .ct-topo-txt { z-index: 1; padding: 26px 40px 30px; }
+.ct-topo-q .ct-topo-txt::before { content: ''; position: absolute; z-index: -1; inset: -40px -90px -60px; background: radial-gradient(closest-side, rgba(247,245,241,.96), rgba(247,245,241,.86) 55%, rgba(247,245,241,0)); }
+/* os nomes dos bancos dentro dos rios, em branco, na borda esquerda */
+.ct-fontes li { transform: translateY(-50%); color: rgba(255,255,255,.86); text-shadow: 0 1px 10px rgba(8,20,80,.35); }
+.ct-fontes b { color: #fff; }
+.ct-fontes img { filter: grayscale(1) brightness(1.1); box-shadow: 0 0 0 1px rgba(255,255,255,.5); }
+.ct-fontes.ct-mirando li.ct-sob { color: #fff; }
+.ct-topo-q .ct-ilus { color: rgba(255,255,255,.6); z-index: 1; }
+.ct-topo-q .ct-calma { z-index: 1; }
+/* os nomes dos bancos numa pílula de vidro escuro, para ler sobre qualquer cor do rio */
+.ct-fontes li { padding: 5px 12px 5px 5px; border-radius: 999px; background: rgba(9,16,58,.34); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); color: rgba(255,255,255,.88); text-shadow: none; }
+.ct-fontes.ct-mirando li.ct-sob { background: rgba(9,16,58,.6); }
+.ct-topo-q .ct-ilus { left: auto; right: clamp(14px, 2vw, 28px); }
+
+/* ——— o topo na mesma noite da conversa: o fundo, o véu e o texto passam ao escuro ——— */
+.ct-topo-q { background: radial-gradient(120% 90% at 85% 0%, #2a56d6 0%, #12297c 28%, #0a1338 58%, #04060f 100%); }
+.ct-topo-q::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .2; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.ct-topo-q .ct-topo-txt { color: #fff; }
+.ct-topo-q .ct-topo-txt::before { background: radial-gradient(closest-side, rgba(6,10,36,.82), rgba(6,10,36,.6) 55%, rgba(6,10,36,0)); }
+.ad .ct-topo-q .ct-ola { color: rgba(255,255,255,.7); }
+.ct-topo-q .ct-total small { color: rgba(255,255,255,.6); }
+.ad .ct-topo-q .ct-linha { color: rgba(255,255,255,.72); }
+.ct-topo-q .ct-linha b { color: #fff; }
+.ct-topo-q .ct-linha span + span::before { color: rgba(255,255,255,.4); }
+.ct-topo-q .ct-ilus { color: rgba(255,255,255,.45); }
+.ct-topo-q .ct-calma { background: rgba(9,16,58,.55); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 18px 40px -22px rgba(0,0,0,.6); }
+.ct-topo-q .ct-calma small { color: rgba(255,255,255,.65); }
+.ct-topo-q .ct-calma:hover { background: rgba(9,16,58,.75); }
+.ct-fontes li { background: rgba(4,6,15,.45); }
+
+/* ——— o topo mais Decade: fios em vez de cor, rótulos discretos, nada de pílula ——— */
+.ct-fontes li { padding: 0; border-radius: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; gap: 10px; color: rgba(255,255,255,.55); font-size: 13px; }
+.ct-fontes li span { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
+.ct-fontes b { font-weight: 400; color: rgba(255,255,255,.9); font-variant-numeric: tabular-nums; }
+.ct-fontes img { width: 20px; height: 20px; filter: grayscale(1) brightness(1.3) contrast(.9); opacity: .8; box-shadow: none; }
+.ct-fontes.ct-mirando li.ct-sob { background: none; color: #fff; } .ct-fontes.ct-mirando li.ct-sob b { color: #fff; }
+.ct-fontes li::before { content: ''; width: 18px; height: 1px; margin-right: 2px; background: rgba(255,255,255,.4); order: 9; }
+.ct-topo-q .ct-topo-txt::before { background: radial-gradient(closest-side, rgba(4,6,15,.88), rgba(4,6,15,.65) 55%, rgba(4,6,15,0)); }
+.ct-topo-q .ct-calma { padding: 10px 18px 10px 12px; border-radius: 10px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.ct-topo-q .ct-calma b { font-weight: 400; }
+/* os nomes dos bancos aparecem sem depender de animação (o painel em segundo plano pausa animações) */
+.ct-fontes li { animation: none; opacity: 1; }
+
+/* ——— o topo com as faixas da conversa: a bandeira em barras grossas, tremulando, com a luz azul que
+   passa. Os fios e os nomes dos bancos saem: o topo e a conversa ficam o mesmo ambiente ——— */
+.ct-topo-q .ct-rios, .ct-topo-q .ct-fontes { display: none; }
+.ct-topo-q .ct-topo-faixas { position: absolute; inset: 0; width: 100%; height: 100%; filter: invert(1) hue-rotate(180deg); opacity: .8; mix-blend-mode: screen; }
+
+/* ——— o topo com o que importa: o total, o gráfico do ano (as faixas grossas, agora com dado) e as contas ——— */
+.ct-topo-q .ct-topo-faixas { display: none; }
+.ct-barras { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ct-barras-dica { position: absolute; z-index: 2; transform: translate(-50%, calc(-100% - 22px)); text-align: center; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.ct-barras-dica.ct-on { opacity: 1; }
+.ct-barras-dica b { display: block; font-family: var(--serifa); font-weight: 300; font-size: 24px; letter-spacing: -0.02em; color: #fff; }
+.ct-barras-dica span { display: block; color: rgba(255,255,255,.6); }
+.ad .ct-barras-eixo { position: absolute; left: 50%; transform: translateX(-50%); top: 81%; width: calc(100% - 48px); display: flex; justify-content: space-between; color: rgba(255,255,255,.4); }
+.ad .ct-topo-q .ct-topo-txt { top: clamp(84px, 11vh, 130px); }
+.ad .ct-topo-q .ct-total { font-size: clamp(56px, min(8vw, 15vh), 150px); }
+.ad .ct-calma-linha { position: absolute; left: 50%; transform: translateX(-50%); top: calc(clamp(84px, 11vh, 130px) + clamp(56px, min(8vw, 15vh), 150px) + 100px); display: flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 15px; color: rgba(255,255,255,.85); }
+.ct-calma-linha .ad-mono { color: rgba(255,255,255,.45); }
+.ct-calma-linha .ad-rio { width: 22px; height: auto; margin: 0; aspect-ratio: 74 / 60; filter: none; }
+.ct-topo-q .ct-topo-txt::before { inset: -30px -80px -30px; }
+/* as contas, no pé do topo, numa régua de quatro colunas com a parte de cada banco */
+.ct-contas { list-style: none; position: absolute; left: clamp(16px, 2.4vw, 32px); right: clamp(16px, 2.4vw, 32px); bottom: clamp(14px, 2.2vw, 26px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid rgba(255,255,255,.14); }
+.ct-contas li { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 16px 16px 8px 0; color: #fff; cursor: default; transition: opacity .3s; }
+.ct-contas li + li { padding-left: 16px; border-left: 1px solid rgba(255,255,255,.1); }
+.ct-contas img { grid-row: 1 / 3; width: 28px; height: 28px; border-radius: 50%; filter: grayscale(1) brightness(1.25); opacity: .85; transition: filter .3s, opacity .3s; }
+.ct-contas span { color: rgba(255,255,255,.5); }
+.ct-contas b { font-weight: 400; font-size: clamp(15px, 1.25vw, 19px); font-variant-numeric: tabular-nums; }
+.ct-contas i { position: absolute; left: 0; top: -1px; height: 2px; width: var(--p); background: rgba(255,255,255,.7); transition: background-color .3s; }
+.ct-contas li + li i { left: 16px; }
+.ct-topo-q .ct-ilus { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .ct-contas:hover li:not(:hover) { opacity: .4; }
+  .ct-contas li:hover img { filter: none; opacity: 1; }
+  .ct-contas li:hover i { background: linear-gradient(90deg, #6fa0ff, #f6c9a2); }
+  .ct-topo-q { cursor: default; }
+}
+@media (max-width: 860px) {
+  .ct-contas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ct-contas li:nth-child(3) { padding-left: 0; border-left: 0; } .ct-contas li:nth-child(3) i { left: 0; }
+  .ct-contas li:nth-child(n+3) { border-top: 1px solid rgba(255,255,255,.1); }
+  .ad .ct-calma-linha { font-size: 13.5px; } .ct-calma-linha .ad-mono { display: none; }
+  .ad .ct-barras-eixo { top: 87%; }
+  .ad .ct-topo-q .ct-total { font-size: clamp(48px, 14vw, 90px); }
+}
+
+.ad .ct-calma-linha { position: static; transform: none; justify-content: center; margin-top: 14px; }
+
+.ad .ct-barras-eixo { top: auto; }
+@media (max-width: 860px) {
+  .ct-topo { height: auto; min-height: 0; }
+  .ct-topo-q { height: auto; display: flex; flex-direction: column; padding-bottom: 84px; }
+  .ad .ct-topo-q .ct-topo-txt { position: relative; left: auto; top: auto; transform: none; width: 100%; margin: 96px 0 0; padding-inline: 12px; }
+  .ct-contas { position: relative; left: auto; right: auto; bottom: auto; margin: 300px 12px 0; }
+  .ct-contas li { padding: 14px 10px 6px 0; column-gap: 8px; }
+  .ct-contas li + li { padding-left: 10px; } .ct-contas li + li i { left: 10px; }
+  .ct-contas li:nth-child(3) { padding-left: 0; }
+  .ct-contas img { width: 22px; height: 22px; }
+  .ct-contas b { font-size: 14.5px; white-space: nowrap; }
+}
+/* o zerador `.ad ul { margin: 0 }` vence `.ct-contas`: a margem do celular precisa da raiz */
+@media (max-width: 860px) { .ad .ct-contas { margin: 300px 12px 0; } }
+
+/* o lugar de uma conta nova: a quinta coluna da régua, vazia e convidando */
+.ad .ct-contas { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, .9fr); }
+.ct-conta-nova a { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; color: #fff; }
+.ct-mais { grid-row: 1 / 3; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px dashed rgba(255,255,255,.45); font-size: 17px; line-height: 1; color: rgba(255,255,255,.8); transition: transform .4s cubic-bezier(.2,.8,.2,1), background-color .3s, border-color .3s; }
+.ct-conta-nova span.ad-mono { color: rgba(255,255,255,.5); }
+.ct-conta-nova b { font-weight: 400; font-size: clamp(15px, 1.25vw, 19px); color: rgba(255,255,255,.75); transition: color .3s; }
+.ct-conta-nova::after { content: ''; position: absolute; left: 16px; right: 16px; top: -1px; height: 2px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.4) 0 4px, transparent 4px 8px); }
+@media (hover: hover) and (pointer: fine) {
+  .ct-conta-nova a:hover .ct-mais { transform: rotate(90deg); background: #fff; border-color: #fff; color: var(--tinta); }
+  .ct-conta-nova a:hover b { color: #fff; }
+  .ct-contas:hover li.ct-conta-nova:not(:hover) { opacity: .6; }
+}
+@media (max-width: 860px) {
+  .ad .ct-contas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ct-conta-nova { grid-column: 1 / -1; padding-left: 0 !important; border-left: 0 !important; border-top: 1px solid rgba(255,255,255,.1); }
+  .ct-conta-nova::after { left: 0; right: auto; width: 40%; }
+}
+
+/* a conversa de ponta a ponta: colada no topo, no pé e na borda direita, sem cantos redondos nem respiro */
+@media (min-width: 1100px) {
+  .ct-chat { top: 0; right: 0; bottom: 0; width: var(--lado); border-radius: 0; }
+  .ct-topo, .ct-futuro, .ad .ad-fecho { padding-right: 8px; }
+}
+
+.ct-conta-nova b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* o cartão "A conversa está vendo" saiu: a bandeira-rio ao lado do título da seção já diz isso */
+.ad .ct-chat-ctx { display: none; }
+
+/* o cabeçalho da conversa fica só com o WhatsApp (e o fechar, na tela estreita) */
+.ad .ct-chat-topo > .ad-emb, .ad .ct-chat-topo > b { display: none; }
+
+/* ——— correções do validador ——— */
+/* contraste: o cinza e o cinza-claro do papel escurecem um pouco, para ler em 4,5:1 (o claro fica perto) */
+.ad { --cinza: #63615c; --claro: #76726b; }
+/* letra: nada abaixo de 9,5 px no celular */
+@media (max-width: 480px) {
+  .ct-prov-barras small { font-size: 9.5px; letter-spacing: 0; }
+  .ct-corr-n--pe { font-size: 9.5px; letter-spacing: 0; }
+}
+/* o botão "Perguntar" do menu não corta no celular; "Conectar banco" cabe entre 1100 e 1400 */
+.ad .ad-menu .ad-bt { overflow: visible; }
+@media (min-width: 1100px) and (max-width: 1400px) { .ct-conta-nova b { font-size: 14px; } .ct-contas li + li { padding-left: 12px; } }
+/* alvos de toque de pelo menos 44 px no celular */
+@media (max-width: 760px) {
+  .ad .ad-menu .ad-bt, .ad .ct-eu { min-height: 44px; } .ad .ct-eu { min-width: 44px; }
+  .ad .ad-marca { padding-block: 12px; }
+  .ct-conta-nova a { min-height: 48px; }
+  .ad .ct-ver { padding-block: 12px; }
+}
+.ad { --claro: #6b6761; }
+.ad .ct-contas { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 860px) { .ad .ct-contas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .ct-at-n b { white-space: normal; overflow: visible; line-height: 1.25; } }
+/* valor nunca quebra: em tela média a régua das contas encolhe a letra em vez de partir o número */
+.ct-contas b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 1100px) and (max-width: 1400px) { .ct-contas b { font-size: 14px; } .ct-contas img { width: 22px; height: 22px; } .ct-contas li { column-gap: 8px; } }
+/* no mapa, a porcentagem e o valor ficam em linhas próprias: o valor nunca parte no meio */
+.ct-m span { white-space: nowrap; } .ct-m span em { display: block; } .ct-m span em { font-style: normal; }
+/* na conversa, valores não partem no meio */
+.ad .ct-chat .ad-msg b, .ad .ct-chat .ad-msg em b { white-space: nowrap; }
+</style>
+</head>
+<body class="ad">
+<header class="ad-menu">
+  <a class="ad-marca" href="#topo"><svg viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path fill="#2563eb" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></a>
+  <nav><a href="#onde">Carteira</a><a href="#ativos">Ativos</a><a href="#renda">Proventos</a><a href="#correlacao">Correlação</a><a href="#futuro">Futuro</a></nav>
+  <div class="ad-menu-acoes"><a class="ad-bt ad-bt--nada" href="#pergunte">Perguntar</a><a class="ct-eu" href="#" aria-label="A sua conta">A</a></div>
+</header>
+
+<!-- a conversa mora na lateral, sempre à mão; no celular ela vira a seção "Pergunte", mais abaixo -->
+<aside class="ct-chat" id="ct-chat" aria-label="Conversa com a Aportou">
+  <canvas class="ad-faixas" aria-hidden="true"></canvas><span class="ad-grao"></span>
+  <header class="ct-chat-topo"><span class="ad-emb ad-emb--azul" style="--t: 30px"><svg viewBox="404 -12 74 60" aria-hidden="true"><path d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></span><b class="ad-mono">Aportou</b><a class="ct-chat-zap" href="#" aria-label="Continuar no WhatsApp"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.2 15.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 0 1 12 3.8Zm-3 3.9c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.300s.9 2.600 1.100 2.800c.1.2 1.900 3 4.700 4.100 2.300.9 2.800.7 3.300.7.500-.1 1.600-.7 1.800-1.300.2-.600.2-1.200.2-1.300-.1-.1-.3-.2-.6-.3l-1.900-.9c-.3-.1-.5-.2-.6.100l-.900 1.100c-.2.2-.3.2-.6.100-.3-.2-1.200-.4-2.200-1.400-.8-.7-1.400-1.600-1.500-1.900-.2-.3 0-.4.100-.6l.400-.5.300-.5v-.5l-.9-2.100c-.2-.5-.4-.5-.6-.5H9Z"/></svg><span>WhatsApp</span></a><button type="button" class="ct-chat-fechar" id="ct-chat-fechar">Fechar</button></header>
+  <div class="ct-chat-corpo" id="ct-chat-corpo" aria-live="polite"></div>
+  <div class="ct-chat-pe">
+    <div class="ct-chat-ctx" id="ct-chat-ctx"><span class="ad-rio ct-chat-olho" aria-hidden="true"></span><div><small class="ad-mono" id="ct-chat-ctx-r">A conversa está vendo</small><b id="ct-chat-sobre">A carteira hoje</b></div><button type="button" id="ct-chat-ctx-x" hidden>Voltar à tela</button></div>
+    <div class="ct-chat-sug" id="ct-chat-sug"></div>
+    <form class="ct-chat-campo" id="ct-chat-form"><input type="text" placeholder="Pergunte sobre a sua carteira" aria-label="Pergunte sobre a sua carteira" autocomplete="off"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
+  </div>
+</aside>
+<div class="ct-veu" id="ct-veu"></div>
+<button type="button" class="ct-doca" id="ct-doca" aria-controls="ct-chat"><span class="ad-emb ad-emb--azul" style="--t: 34px" aria-hidden="true"><svg viewBox="404 -12 74 60" aria-hidden="true"><path d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></span><span class="ct-doca-txt" id="ct-doca-sobre">Pergunte sobre a carteira hoje</span><span class="ct-doca-ir" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span id="ct-doca-r" hidden></span></button>
+
+<main>
+<!-- 1. a abertura: o patrimônio em papel, e os quatro bancos como quatro rios que se juntam num só.
+     É a promessa da Aportou desenhada: o dinheiro espalhado vira uma carteira -->
+<section class="ct-topo" id="topo">
+  <div class="ct-topo-q">
+    <canvas class="ct-barras" id="ct-barras" role="img" aria-label="Patrimônio nos últimos 12 meses, de R$ 150.540,52 a R$ 163.480,52"></canvas>
+    <div class="ct-barras-dica" id="ct-barras-dica" aria-hidden="true"><b></b><span class="ad-mono"></span></div>
+    <p class="ct-barras-eixo ad-mono" aria-hidden="true"><span>dez 2025</span><span>hoje</span></p>
+    <canvas class="ct-rios" id="ct-rios" aria-hidden="true"></canvas>
+    <div class="ct-topo-txt">
+      <h1 class="ct-ola ad-serifa">A sua carteira, hoje</h1>
+      <p class="ct-total ad-serifa"><small>R$</small><span id="ct-total" data-total="163480.52">163.480,52</span></p>
+      <p class="ct-linha"><span><b>+R$ 412,30</b> hoje</span><span><b>+R$ 12.940,00</b> em 12 meses</span></p>
+      <p class="ct-calma-linha"><span class="ad-rio" aria-hidden="true"></span>Nada pediu a sua atenção hoje <span class="ad-mono">· 4 bancos conferidos às 9h12</span></p>
+    </div>
+    <ul class="ct-fontes" id="ct-fontes" aria-label="Os seus bancos">
+      <li><img src="logos/nubank.svg" alt=""><span>Nubank</span><b>R$ 61.240,18</b></li>
+      <li><img src="logos/inter.svg" alt=""><span>Inter</span><b>R$ 47.905,30</b></li>
+      <li><img src="logos/btg.svg" alt=""><span>BTG</span><b>R$ 38.114,92</b></li>
+      <li><img src="logos/rico.svg" alt=""><span>Rico</span><b>R$ 16.220,12</b></li>
+    </ul>
+    <ul class="ct-contas" aria-label="As suas contas">
+      <li><img src="logos/nubank.svg" alt=""><span class="ad-mono">Nubank</span><b>R$ 61.240,18</b><i style="--p: 37.5%"></i></li>
+      <li><img src="logos/inter.svg" alt=""><span class="ad-mono">Inter</span><b>R$ 47.905,30</b><i style="--p: 29.3%"></i></li>
+      <li><img src="logos/btg.svg" alt=""><span class="ad-mono">BTG</span><b>R$ 38.114,92</b><i style="--p: 23.3%"></i></li>
+      <li><img src="logos/rico.svg" alt=""><span class="ad-mono">Rico</span><b>R$ 16.220,12</b><i style="--p: 9.9%"></i></li>
+      <li class="ct-conta-nova"><a href="#"><span class="ct-mais" aria-hidden="true">+</span><span class="ad-mono">Nova conta</span><b>Conectar</b></a></li>
+    </ul>
+    <span class="ct-ilus ad-mono">Carteira de exemplo</span>
+  </div>
+</section>
+
+<!-- 2. onde está o dinheiro: o mapa das classes e os bancos -->
+<section class="ct-sec ad-borda" id="onde" data-chega>
+  <div class="ct-cab"><h2 class="ad-serifa">Onde está o seu dinheiro</h2><p>Quatro bancos, somados numa conta só.</p></div>
+  <div class="ct-painel">
+    <canvas class="ad-faixas" aria-hidden="true"></canvas>
+    <div class="ct-onde">
+      <div class="ct-mapa" role="img" aria-label="Ações 46%, renda fixa 27%, fundos imobiliários 22%, caixa 5%">
+        <i class="ct-m ct-m--acoes"><b>Ações</b><span>46%<em>R$ 75.201,04</em></span></i>
+        <div class="ct-mapa-d">
+          <div class="ct-mapa-c"><i class="ct-m ct-m--rf"><b>Renda fixa</b><span>27%<em>R$ 44.139,74</em></span></i><i class="ct-m ct-m--fii"><b>FIIs</b><span>22%<em>R$ 35.965,71</em></span></i></div>
+          <i class="ct-m ct-m--caixa"><b>Caixa</b><span>5%<em>R$ 8.174,03</em></span></i>
+        </div>
+      </div>
+      <ul class="ct-bancos"><li><img src="logos/nubank.svg" alt=""><span>Nubank</span><b>R$ 61.240,18</b></li><li><img src="logos/inter.svg" alt=""><span>Inter</span><b>R$ 47.905,30</b></li><li><img src="logos/btg.svg" alt=""><span>BTG</span><b>R$ 38.114,92</b></li><li><img src="logos/rico.svg" alt=""><span>Rico</span><b>R$ 16.220,12</b></li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 3. os ativos: uma lista de fios, cada um com a sua serra -->
+<section class="ct-sec ad-borda" id="ativos" data-chega>
+  <div class="ct-cab"><h2 class="ad-serifa">Os seus ativos</h2><p>Do maior para o menor. São 23 ao todo.</p></div>
+  <ul class="ct-ativos"><li data-cod="TESOURO"><span class="ct-at-n"><b>Tesouro Selic 2029</b><small class="ad-mono">TESOURO · Renda fixa</small></span><svg class="ct-serrinha" data-serra="TESOURO" viewBox="0 0 132 30" preserveAspectRatio="none" aria-hidden="true"></svg><span class="ct-at-p">15,0%</span><span class="ct-at-v"><b>R$ 24.522,08</b><small data-dir="sobe">+0,04% hoje</small></span></li><li data-cod="BOVA11"><span class="ct-at-n"><b>iShares Ibovespa</b><small class="ad-mono">BOVA11 · Ações</small></span><svg class="ct-serrinha" data-serra="BOVA11" viewBox="0 0 132 30" preserveAspectRatio="none" aria-hidden="true"></svg><span class="ct-at-p">12,0%</span><span class="ct-at-v"><b>R$ 19.617,66</b><small data-dir="sobe">+0,31% hoje</small></span></li><li data-cod="CDB"><span class="ct-at-n"><b>CDB Inter 120% do CDI</b><small class="ad-mono">CDB · Renda fixa</small></span><svg class="ct-serrinha" data-serra="CDB" viewBox="0 0 132 30" preserveAspectRatio="none" aria-hidden="true"></svg><span class="ct-at-p">12,0%</span><span class="ct-at-v"><b>R$ 19.617,66</b><small data-dir="sobe">+0,05% hoje</small></span></li><li data-cod="VALE3"><span class="ct-at-n"><b>Vale</b><small class="ad-mono">VALE3 · Ações</small></span><svg class="ct-serrinha" data-serra="VALE3" viewBox="0 0 132 30" preserveAspectRatio="none" aria-hidden="true"></svg><span class="ct-at-p">10,6%</span><span class="ct-at-v"><b>R$ 17.328,94</b><small data-dir="sobe">+1,12% hoje</small></span></li><li data-cod="ITUB4"><span class="ct-at-n"><b>Itaú Unibanco</b><small class="ad-mono">ITUB4 · Ações</small></span><svg class="ct-serrinha" data-serra="ITUB4" viewBox="0 0 132 30" preserveAspectRatio="none" aria-hidden="true"></svg><span class="ct-at-p">9,2%</span><span class="ct-at-v"><b>R$ 15.040,21</b><small data-dir="cai">−0,38% hoje</small></span></li><li data-cod="HGLG11"><span class="ct-at-n"><b>CSHG Logística</b><small class="ad-mono">HGLG11 · FIIs</small></span><svg class="ct-serrinha" data-serra="HGLG11" viewBox="0 0 132 30" preserveAspectRatio="none" aria-hidden="true"></svg><span class="ct-at-p">7,4%</span><span class="ct-at-v"><b>R$ 12.097,56</b><small data-dir="sobe">+0,22% hoje</small></span></li><li data-cod="KNRI11"><span class="ct-at-n"><b>Kinea Renda Imobiliária</b><small class="ad-mono">KNRI11 · FIIs</small></span><svg class="ct-serrinha" data-serra="KNRI11" viewBox="0 0 132 30" preserveAspectRatio="none" aria-hidden="true"></svg><span class="ct-at-p">6,1%</span><span class="ct-at-v"><b>R$ 9.972,31</b><small data-dir="cai">−0,15% hoje</small></span></li><li data-cod="WEGE3"><span class="ct-at-n"><b>WEG</b><small class="ad-mono">WEGE3 · Ações</small></span><svg class="ct-serrinha" data-serra="WEGE3" viewBox="0 0 132 30" preserveAspectRatio="none" aria-hidden="true"></svg><span class="ct-at-p">5,3%</span><span class="ct-at-v"><b>R$ 8.664,47</b><small data-dir="sobe">+0,84% hoje</small></span></li></ul>
+  <a class="ct-ver" href="#">Ver os 23 ativos <span aria-hidden="true">→</span></a>
+</section>
+
+<!-- 4. os proventos: o ano mês a mês, o que ainda vai cair e o imposto -->
+<section class="ct-sec ct-sec--painel ad-borda" id="renda" data-chega>
+  <div class="ct-cab"><h2 class="ad-serifa">Os seus proventos</h2><p>Dividendos e rendimentos que caíram na conta em 2026, e o que já foi anunciado.</p></div>
+  <div class="ct-renda">
+    <div class="ct-prov">
+      <p class="ad-mono ct-prov-r">Recebido em 2026</p>
+      <p class="ct-renda-total ct-prov-total ad-serifa"><small>R$</small>3.172,70</p>
+      <ul class="ct-prov-barras" id="ct-prov-barras" aria-label="Proventos por mês em 2026"></ul>
+    </div>
+    <div>
+      <p class="ad-mono ct-prov-r">A cair em dezembro · R$ 254,70</p>
+      <ul class="ct-fios">
+        <li><span class="ad-mono">12 dez</span><b>Itaú Unibanco</b><span>R$ 86,40</span></li>
+        <li><span class="ad-mono">13 dez</span><b>CSHG Logística</b><span>R$ 96,80</span></li>
+        <li><span class="ad-mono">15 dez</span><b>Kinea Renda Imobiliária</b><span>R$ 71,50</span></li>
+      </ul>
+      <p class="ct-imposto"><b>Imposto de dezembro: nada a pagar.</b> Você vendeu R$ 8.200,00 em ações no mês, dentro da isenção de R$ 20 mil.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4b. a correlação: o que anda junto na carteira -->
+<section class="ct-sec ad-borda" id="correlacao" data-chega>
+  <div class="ct-cab"><h2 class="ad-serifa">O que anda junto</h2><p>Quando um ativo sobe ou cai, quais costumam ir com ele.</p></div>
+  <div class="ct-renda ct-corr-grade">
+    <div class="ct-corr" id="ct-corr"></div>
+    <div class="ct-corr-lado">
+      <p class="ct-corr-fala ad-serifa" id="ct-corr-fala"><b>BOVA11 e Itaú</b> andam juntos (0,82)</p>
+      <p class="ct-corr-dek">O Tesouro Selic quase não acompanha as suas ações: é o que segura a carteira quando a bolsa cai. Toque ou passe pelos pontos para ver cada par.</p>
+      <p class="ct-corr-leg"><span><i></i>anda junto</span><span><i class="ct-corr-leg-p"></i>pouco</span><span><i class="ct-corr-leg-n"></i>sentido oposto</span></p>
+      <p class="ad-mono ct-corr-pe">Correlação dos retornos em 12 meses · ilustração, carteira de exemplo</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. o futuro: os 2.000 caminhos saindo do valor de hoje -->
+<section class="ct-futuro" id="futuro" data-chega>
+  <div class="ct-futuro-q">
+    <canvas id="ct-leque" aria-hidden="true"></canvas>
+    <span class="ad-grao"></span>
+    <div class="ct-futuro-txt"><p class="ad-mono">Daqui a 5 anos</p><h2 class="ad-serifa">A sua carteira em 2.000 futuros</h2></div>
+    <ul class="ct-tres">
+      <li><small class="ad-mono">Otimista</small><b class="ad-serifa">R$ 318 mil</b></li>
+      <li class="ct-tres-meio"><small class="ad-mono">Do meio</small><b class="ad-serifa">R$ 236 mil</b></li>
+      <li><small class="ad-mono">Pessimista</small><b class="ad-serifa">R$ 171 mil</b></li>
+    </ul>
+    <p class="ad-mono ct-futuro-pe">Em reais de hoje · ilustração do método, não é promessa de retorno</p>
+  </div>
+</section>
+
+<!-- 6. a conversa -->
+<section class="ad-peca ad-borda" id="pergunte" data-chega data-conversa>
+  <div class="ad-peca-topo"><h3>Pergunte sobre a sua carteira</h3><p>Ela responde com os seus números, aqui ou no WhatsApp.</p><a class="ad-bt ad-bt--zap" href="#"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.2 15.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 0 1 12 3.8Zm-3 3.9c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.300s.9 2.600 1.100 2.800c.1.2 1.900 3 4.700 4.100 2.300.9 2.800.7 3.300.7.500-.1 1.600-.7 1.800-1.300.2-.600.2-1.200.2-1.300-.1-.1-.3-.2-.6-.3l-1.900-.9c-.3-.1-.5-.2-.6.100l-.900 1.100c-.2.2-.3.2-.6.100-.3-.2-1.200-.4-2.200-1.400-.8-.7-1.400-1.600-1.500-1.900-.2-.3 0-.4.100-.6l.400-.5.300-.5v-.5l-.9-2.100c-.2-.5-.4-.5-.6-.5H9Z"/></svg>Perguntar no WhatsApp</a></div>
+  <div class="ad-painel">
+    <canvas class="ad-faixas" aria-hidden="true"></canvas>
+    <div class="ad-fone" data-fone>
+      <header class="ad-fone-topo"><span class="ad-emb ad-emb--azul" style="--t: 40px"><svg viewBox="404 -12 74 60" aria-hidden="true"><path d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></span><div><b>Aportou</b><small>responde com os seus números</small></div><span class="ad-fone-zap"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.2 15.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 0 1 12 3.8Zm-3 3.9c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.300s.9 2.600 1.100 2.800c.1.2 1.900 3 4.700 4.100 2.300.9 2.800.7 3.300.7.500-.1 1.600-.7 1.800-1.300.2-.600.2-1.200.2-1.300-.1-.1-.3-.2-.6-.3l-1.900-.9c-.3-.1-.5-.2-.6.100l-.900 1.100c-.2.2-.3.2-.6.100-.3-.2-1.200-.4-2.200-1.400-.8-.7-1.400-1.600-1.500-1.900-.2-.3 0-.4.100-.6l.400-.5.300-.5v-.5l-.9-2.100c-.2-.5-.4-.5-.6-.5H9Z"/></svg></span></header>
+      <div class="ad-fone-corpo">
+        <p class="ad-msg ad-msg--eu" data-m="eu">Quanto eu ganhei este mês?</p>
+        <div class="ad-msg ad-msg--ela" data-m="ela"><small>Aportou</small>Em dezembro, até hoje, a carteira rendeu <b>R$ 1.184,20</b>, ou <b>0,73%</b>. O CDI do período ficou em 0,41%.
+          <div class="ad-msg-barra"><i style="--w: 100%"></i><u style="--x: 56.2%"></u></div><div class="ad-msg-leg"><span>Carteira: 0,73%</span><span>CDI: 0,41%</span></div></div>
+        <p class="ad-msg ad-msg--eu" data-m="eu">O que mais pesou?</p>
+        <div class="ad-msg ad-msg--ela" data-m="ela"><small>Aportou</small>A Vale. Ela subiu 6,2% no mês e é 10,6% da sua carteira. É uma leitura dos números, não uma recomendação.</div>
+      </div>
+      <footer class="ad-fone-pe"><span class="ad-fone-campo" data-campo>Pergunte o que quiser</span><span class="ad-fone-envia"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></footer>
+    </div>
+    <span class="ad-ilus ad-mono">Ilustração, carteira de exemplo</span>
+  </div>
+</section>
+
+<!-- 7. o fecho: a mesma água, no fim da tarde -->
+<section class="ad-fecho">
+  <div class="ad-quadro">
+    <canvas class="ad-ceu" data-hora="1"></canvas><span class="ad-grao"></span>
+    <div class="ad-fecho-txt"><h2 class="ad-serifa">Durma sabendo como a sua carteira está</h2><p>Se algo mudar de verdade, a Aportou avisa. No resto do tempo, silêncio.</p><a class="ad-bt ad-bt--claro" href="#">Receber avisos no WhatsApp</a></div>
+    <svg class="ad-fecho-logo" viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path class="ad-fecho-band" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg>
+  </div>
+</section>
+</main>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const trava = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const suave = (k) => 1 - Math.pow(1 - k, 3);
+
+  // ——— o céu (copiado da página de referência) ———
+  const FRAG = `precision highp float; uniform vec2 r; uniform float t; uniform float m;
+  float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float ru(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+  float fbm(vec2 p){ float a = .5, s = 0.; for(int i=0;i<5;i++){ s += a*ru(p); p = p*2.03 + 11.7; a *= .5; } return s; }
+  void main(){ vec2 uv = gl_FragCoord.xy / r; float asp = r.x / r.y; float hz = .43; vec2 sol = vec2(.5, hz + .03);
+    vec3 alto = mix(vec3(.035,.075,.27), vec3(.07,.05,.19), m), meio = mix(vec3(.16,.33,.80), vec3(.46,.24,.44), m), luz = mix(vec3(1.,.80,.62), vec3(1.,.60,.40), m);
+    vec3 c;
+    if(uv.y > hz){ float y = (uv.y - hz) / (1. - hz);
+      c = mix(luz, meio, smoothstep(0., .34, y)); c = mix(c, alto, smoothstep(.26, 1., y));
+      float nu = fbm(vec2(uv.x * asp * 1.6 + t * .012, y * 5. + 3.)); c += luz * .22 * smoothstep(.5, .85, nu) * (1. - y) * (1. - y);
+      float d = distance(vec2(uv.x * asp, uv.y), vec2(sol.x * asp, sol.y)); c += luz * exp(-d * 7.) * .75; c = mix(c, vec3(1., .97, .92), smoothstep(.02, .014, d));
+    } else { float y = (hz - uv.y) / hz; float fundo = 1. / (y + .035);
+      float on = fbm(vec2((uv.x - .5) * asp * fundo * .9, fundo * 1.6 + t * .22));
+      c = mix(luz * .82, meio * .62, smoothstep(0., .42, y)); c = mix(c, alto * .7, smoothstep(.3, 1., y));
+      float dx = (uv.x - sol.x) * asp + (on - .5) * .09 * (y + .08); float rastro = exp(-dx * dx / (.0006 + y * y * .05));
+      c += luz * rastro * (.25 + .75 * smoothstep(.42, .78, on)) * (1. - y * .55); c += (on - .5) * .05 * (1. - y);
+      c = mix(c, luz, smoothstep(.012, 0., y) * .5);
+    }
+    vec2 q = uv - .5; c *= 1. - dot(q, q) * .55; gl_FragColor = vec4(c, 1.); }`;
+  const ceus = [];
+  function ligarCeu(tela) {
+    const gl = tela.getContext('webgl', { antialias: false, alpha: false }); if (!gl) return;
+    const sh = (tipo, src) => { const s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error('céu: ' + gl.getProgramInfoLog(pr)); tela.style.display = 'none'; return; }
+    gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    const c = { tela, gl, r: gl.getUniformLocation(pr, 'r'), t: gl.getUniformLocation(pr, 't'), m: gl.getUniformLocation(pr, 'm'), hora: +tela.dataset.hora, vivo: false };
+    c.mede = () => { const b = tela.getBoundingClientRect(), d = Math.min(1.5, devicePixelRatio || 1); tela.width = Math.max(2, b.width * d); tela.height = Math.max(2, b.height * d); gl.viewport(0, 0, tela.width, tela.height); };
+    c.pinta = (s) => { gl.uniform2f(c.r, tela.width, tela.height); gl.uniform1f(c.t, s); gl.uniform1f(c.m, c.hora); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+    c.mede(); c.pinta(8); ceus.push(c);
+    new IntersectionObserver((es) => { c.vivo = es[0].isIntersecting; }).observe(tela);
+  }
+  $$('.ad-ceu').forEach(ligarCeu);
+
+
+  // ——— a bandeira de faixas atrás dos painéis claros: barras verticais que desenham a bandeirinha
+  // da Aportou e tremulam, presas no mastro (à esquerda) e soltas na ponta ———
+  const BAND = (() => { // o contorno da bandeira, lido uma vez: para cada coluna, onde ela começa e acaba
+    const c = document.createElement('canvas').getContext('2d'), forma = new Path2D('M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z'), N = 200, topo = new Float32Array(N + 1), base = new Float32Array(N + 1);
+    for (let i = 0; i <= N; i++) { const x = 408.2 + i / N * 65.4; let a = -1, b = -1; for (let y = -8; y <= 44; y += .2) if (c.isPointInPath(forma, x, y)) { if (a < 0) a = y; b = y; } topo[i] = a < 0 ? 2 : (a + 8) / 52; base[i] = a < 0 ? 2 : (b + 8) / 52; }
+    return { N, topo, base };
+  })();
+  const faixas = $$('.ad-faixas').map((tela) => ({ tela, g: tela.getContext('2d'), vivo: false, fase: Math.random() * 6, escala: +(tela.dataset.escala || 1) }));
+  function medirFaixas() { for (const f of faixas) { const d = Math.min(2, devicePixelRatio || 1); f.W = f.tela.offsetWidth; f.H = f.tela.offsetHeight; f.tela.width = f.W * d; f.tela.height = f.H * d; f.g.setTransform(d, 0, 0, d, 0, 0); } }
+  function camada(f, s, o) {
+    if (f.escala !== 1) o = { ...o, passo: o.passo * f.escala, barra: o.barra * f.escala };
+    const { g, W, H } = f, fw = W * o.larg, fh = H * o.alt, fx = (W - fw) * o.px, fy = (H - fh) * o.py, luz = ((s * .09 + o.atraso) % 1.5) - .25;
+    for (let x = (fx % o.passo + o.passo) % o.passo - o.passo; x < W; x += o.passo) {
+      const u = (x - fx) / fw; if (u < 0 || u > 1) continue; const i = Math.round(u * BAND.N), t = BAND.topo[i]; if (t > 1) continue;
+      // a onda cresce do mastro para a ponta; duas ondas somadas dão o tremular
+      const onda = (Math.sin(u * 5.2 - s * 1.1 + f.fase + o.atraso * 6) * .05 + Math.sin(u * 11 - s * 2 + f.fase) * .016) * H * (.1 + u * 1.2);
+      const y1 = fy + t * fh + onda, y2 = fy + BAND.base[i] * fh + onda * 1.2, brilho = Math.exp(-Math.pow(u - luz, 2) / .008);
+      const cor = g.createLinearGradient(0, y1, 0, y2); cor.addColorStop(0, `rgba(${14 + 23 * brilho | 0},${13 + 86 * brilho | 0},${11 + 224 * brilho | 0},${(.13 + .34 * brilho) * o.forca})`); cor.addColorStop(1, `rgba(14,13,11,${.035 * o.forca})`);
+      g.fillStyle = cor; g.fillRect(x, y1, o.barra, Math.max(0, y2 - y1));
+    }
+  }
+  function pintarFaixas(s) { for (const f of faixas) { if (!f.vivo && s) continue; f.g.clearRect(0, 0, f.W, f.H); camada(f, s, { larg: .9, alt: 1.05, px: -.9, py: 1.9, passo: 11, barra: 3, forca: .45, atraso: .45 }); camada(f, s, { larg: 1.04, alt: 1.12, px: .5, py: .3, passo: 17, barra: 5, forca: 1, atraso: 0 }); } }
+  faixas.forEach((f) => new IntersectionObserver((es) => { f.vivo = es[0].isIntersecting; }).observe(f.tela));
+
+
+  // ——— a conversa no celular: cada mensagem entra na sua vez (quem escreve, digita; a Aportou pensa e responde) ———
+  const espera = (ms) => new Promise((r) => setTimeout(r, reduz ? 0 : ms));
+  async function tocarFone(fone) {
+    fone.style.setProperty('--v', 1); const corpo = $('.ad-fone-corpo', fone), campo = $('[data-campo]', fone), dica = campo.textContent;
+    await espera(700);
+    for (const m of $$('.ad-msg', fone)) {
+      const tipo = m.dataset.m;
+      if (tipo === 'eu' && !reduz) { // a pergunta é escrita no campo, letra a letra, e depois sobe como balão
+        const txt = m.textContent; campo.classList.add('ad-escrevendo'); campo.textContent = '';
+        for (let i = 1; i <= txt.length; i++) { campo.textContent = txt.slice(0, i); await espera(34); }
+        await espera(260); campo.classList.remove('ad-escrevendo'); campo.textContent = dica;
+      } else if (tipo === 'ela' && !reduz) { // os três pontinhos, e então a resposta
+        const pts = document.createElement('div'); pts.className = 'ad-digita'; pts.innerHTML = '<i></i><i></i><i></i>'; corpo.insertBefore(pts, m); await espera(950); pts.remove();
+      }
+      m.classList.add('ad-on'); await espera(tipo === 'dia' ? 380 : tipo === 'ela' ? 1300 : 420);
+    }
+  }
+
+
+
+  // um passeio de semente fixa: o mesmo nome dá sempre a mesma serra
+  function passeio(nome, n, vol, tend) {
+    let s = [...nome].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const acaso = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296, normal = () => (acaso() + acaso() + acaso() + acaso() - 2) * 1.2;
+    const w = [1]; for (let i = 1; i <= n; i++) w.push(w[i - 1] * (1 + normal() * vol + tend)); return w;
+  }
+
+  // ——— os rios do topo: cada banco é um rio da largura do que tem lá; os quatro descem da esquerda,
+  // se juntam embaixo do total e seguem juntos para a direita, subindo de leve. Por dentro, a cor da
+  // bandeira-rio corre devagar ———
+  const tela = $('#ct-rios'), g = tela.getContext('2d'), RIOS = [61240.18, 47905.30, 38114.92, 16220.12], TOTAL = RIOS.reduce((a, b) => a + b, 0);
+  const R = { W: 0, H: 0, p: reduz ? 1 : 0, t0: performance.now(), vivo: true, foco: -1, caminhos: [] };
+  const PALETA = ['#1039bd', '#2563eb', '#6fa0ff', '#f6c9a2', '#ff9f7a', '#f6c9a2', '#6fa0ff', '#2563eb', '#1039bd'];
+  function medirSerra() { const d = Math.min(2, devicePixelRatio || 1); R.W = tela.offsetWidth; R.H = tela.offsetHeight; tela.width = R.W * d; tela.height = R.H * d; g.setTransform(d, 0, 0, d, 0, 0); posicionarFontes(); }
+  // os rios ocupam o topo inteiro: nascem na borda esquerda, de cima a baixo, ficam largos, se juntam
+  // atrás do total e saem juntos pela direita. Eles balançam devagar, como água
+  function geometria(t = 0) {
+    const { W, H } = R, fino = W < 700, T = H * (fino ? .5 : .62), cx = W * (fino ? .62 : .56), cy = H * (fino ? .56 : .5), saida = H * (fino ? .04 : .1);
+    const ys = [.06, .36, .66, .96], onda = (k) => Math.sin(t * .45 + k * 1.7) * H * .02;
+    let acc = -T / 2;
+    return RIOS.map((v, k) => { const w = v / TOTAL * T, y0 = H * ys[k] + onda(k), ym = cy + acc + w / 2 + onda(k + 4) * .4; acc += w; return { k, w, x0: -30, y0, cx, ym, x1: W + 30, y1: ym - saida + onda(k + 8) * .6 }; });
+  }
+  function caminho(r, lado) {
+    const meia = r.w / 2 * lado, c1 = (r.cx - r.x0) * .5, c2 = (r.x1 - r.cx) * .5;
+    return [[r.x0, r.y0 + meia * 1.15], [r.x0 + c1, r.y0 + meia * 1.15], [r.cx - c1 * .75, r.ym + meia], [r.cx, r.ym + meia], [r.cx + c2 * .8, r.ym + meia], [r.x1 - c2, r.y1 + meia * 1.1], [r.x1, r.y1 + meia * 1.1]];
+  }
+  // os rios em linha: cada rio é um feixe de fios finos (um fio a cada ~R$ 1.500), como cabos. Juntos,
+  // depois da foz, viram um cabo só. Um pulso de luz percorre os fios da esquerda para a direita.
+  // Moderno, simples e firme: sem cor de enfeite, só a luz e a quantidade de fios
+  function desenharSerra() {
+    const { W, H } = R; if (!W) return;
+    const s = (performance.now() - R.t0) / 1000, ate = suave(R.p); g.clearRect(0, 0, W, H); R.caminhos = [];
+    g.save(); g.beginPath(); g.rect(0, 0, W * ate + 2, H); g.clip();
+    const geo = geometria(reduz ? 0 : s * .6), pulso = reduz ? .62 : ((s * .07) % 1.4) - .2;
+    g.lineCap = 'round';
+    for (const r of geo) {
+      // a área do rio, para o mouse
+      const cima = caminho(r, -1), baixo = caminho(r, 1).reverse(), forma = new Path2D();
+      forma.moveTo(...cima[0]); forma.bezierCurveTo(...cima[1], ...cima[2], ...cima[3]); forma.bezierCurveTo(...cima[4], ...cima[5], ...cima[6]);
+      forma.lineTo(...baixo[0]); forma.bezierCurveTo(...baixo[1], ...baixo[2], ...baixo[3]); forma.bezierCurveTo(...baixo[4], ...baixo[5], ...baixo[6]); forma.closePath();
+      R.caminhos.push(forma);
+      const aceso = R.foco === r.k, apagado = R.foco >= 0 && !aceso;
+      // a luz ao longo do rio: fios a meia-luz, com um pulso branco que passa
+      const cor = g.createLinearGradient(0, 0, W, 0), base = apagado ? .07 : aceso ? .62 : .34, pico = apagado ? .14 : aceso ? 1 : .95, azul = aceso ? '120,165,255' : '255,255,255';
+      cor.addColorStop(0, `rgba(${azul},0)`); cor.addColorStop(.12, `rgba(${azul},${base})`);
+      const pc = Math.min(.97, Math.max(.15, pulso));
+      cor.addColorStop(Math.max(.13, pc - .18), `rgba(${azul},${base})`); cor.addColorStop(pc, `rgba(255,255,255,${pico})`); cor.addColorStop(Math.min(.99, pc + .18), `rgba(${azul},${base})`);
+      cor.addColorStop(1, `rgba(${azul},${base * .8})`);
+      g.strokeStyle = cor; g.lineWidth = aceso ? 1.3 : 1;
+      const fios = Math.max(3, Math.round(RIOS[r.k] / 1500));
+      for (let n = 0; n < fios; n++) {
+        const f = fios === 1 ? 0 : -1 + 2 * n / (fios - 1), c = caminho(r, f);
+        g.beginPath(); g.moveTo(...c[0]); g.bezierCurveTo(...c[1], ...c[2], ...c[3]); g.bezierCurveTo(...c[4], ...c[5], ...c[6]); g.stroke();
+      }
+    }
+    g.restore();
+  }
+  function posicionarFontes() { if (!R.W) return; const geo = geometria(0); $$('#ct-fontes li').forEach((li, k) => { const y = geo[k].y0 + (geo[k].ym - geo[k].y0) * .06; li.style.top = Math.min(R.H - 74, Math.max(96, y)) + 'px'; li.style.left = '28px'; }); }
+  new IntersectionObserver((es) => { R.vivo = es[0].isIntersecting; }).observe(tela);
+  (function correr() { const agora = performance.now(); R.ini = R.ini || agora; if (R.p < 1) R.p = reduz ? 1 : trava((agora - R.ini) / 1800); if (R.vivo || R.p < 1) desenharSerra(); setTimeout(() => requestAnimationFrame(correr), reduz && R.p >= 1 ? 1000 : 40); })();
+  // passar o mouse num rio, ou no nome do banco, acende aquele banco e recua os outros
+  const fontes = $$('#ct-fontes li');
+  const focar = (k) => { if (k === R.foco) return; R.foco = k; fontes.forEach((li, n) => li.classList.toggle('ct-sob', n === k)); $('#ct-fontes').classList.toggle('ct-mirando', k >= 0); desenharSerra(); };
+  fontes.forEach((li, k) => { li.addEventListener('pointerenter', () => focar(k)); li.addEventListener('pointerleave', () => focar(-1)); });
+  tela.parentElement.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || e.target.closest('#ct-fontes, .ct-calma, .ct-topo-txt')) return;
+    const r = tela.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let k = -1;
+    R.caminhos.forEach((f, n) => { if (g.isPointInPath(f, x * (tela.width / R.W), y * (tela.height / R.H))) k = n; });
+    focar(k);
+  });
+  tela.parentElement.addEventListener('pointerleave', () => focar(-1));
+
+  const brl0 = (v) => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // ——— o gráfico do topo: barras grossas, como as faixas da conversa, cada uma um ponto do patrimônio nos
+  // últimos 12 meses. Crescem do pé ao abrir, ondulam de leve e uma luz azul passa por elas. A última,
+  // branca, é hoje. Passar o mouse mostra o valor daquela semana ———
+  const BR = { tela: $('#ct-barras'), p: reduz ? 1 : 0, ini: 0, foco: -1, W: 0, H: 0 };
+  BR.g = BR.tela.getContext('2d');
+  BR.serie = (() => { const w = passeio('CARTEIRA-12M', 400, .006, .00022), a = w[0], b = w[w.length - 1], ini = 150540.52, fim = 163480.52; return w.map((v, i) => { const k = i / (w.length - 1); return v * ((ini / a) * (1 - k) + (fim / b) * k); }); })();
+  function medirBarras() { const d = Math.min(2, devicePixelRatio || 1); BR.W = BR.tela.offsetWidth; BR.H = BR.tela.offsetHeight; BR.tela.width = BR.W * d; BR.tela.height = BR.H * d; BR.g.setTransform(d, 0, 0, d, 0, 0); }
+  function barrasGeo() { const { W, H } = BR, fino = W < 700, passo = fino ? 14 : 22, larg = fino ? 6 : 10, n = Math.floor((W - 24) / passo), x0 = (W - (n - 1) * passo - larg) / 2;
+    const lo = Math.min(...BR.serie), hi = Math.max(...BR.serie), q = BR.tela.getBoundingClientRect(), contas = $('.ct-contas').getBoundingClientRect(), texto = $('.ct-calma-linha').getBoundingClientRect();
+    const base = contas.top - q.top - (fino ? 34 : 40), alto = texto.bottom - q.top + (fino ? 40 : 56), baixo = alto + (base - alto) * .5;
+    const eixo = $('.ct-barras-eixo'); if (eixo) eixo.style.top = (base + 8) + 'px';
+    return { n, passo, larg, x0, base, v: (i) => BR.serie[Math.round(i / (n - 1) * (BR.serie.length - 1))], y: (v) => baixo - (v - lo) / (hi - lo) * (baixo - alto) }; }
+  function desenharBarras() {
+    const { W, H, g } = BR; if (!W) return; const geo = barrasGeo(), s = (performance.now() - BR.t0) / 1000, cresce = suave(BR.p), luz = reduz ? -1 : ((s * .08) % 1.6) - .3;
+    g.clearRect(0, 0, W, H);
+    for (let i = 0; i < geo.n; i++) {
+      const x = geo.x0 + i * geo.passo, u = i / (geo.n - 1), atraso = trava(cresce * 1.6 - u * .6), onda = reduz ? 0 : Math.sin(s * 1.1 - u * 9) * 3 * (.3 + u);
+      const topo = geo.base - (geo.base - geo.y(geo.v(i)) + onda) * atraso, hoje = i === geo.n - 1, foco = BR.foco === i;
+      const brilho = Math.exp(-Math.pow(u - luz, 2) / .006), apagado = BR.foco >= 0 && !foco;
+      const cor = g.createLinearGradient(0, topo, 0, geo.base + 30);
+      if (hoje || foco) { cor.addColorStop(0, 'rgba(255,255,255,.95)'); cor.addColorStop(1, 'rgba(255,255,255,.05)'); }
+      else { const a = (apagado ? .1 : .3) + brilho * .45; cor.addColorStop(0, `rgba(${150 + 105 * brilho | 0},${180 + 75 * brilho | 0},255,${a})`); cor.addColorStop(1, 'rgba(120,160,255,0)'); }
+      g.fillStyle = cor; g.fillRect(x, topo, geo.larg, geo.base + 30 - topo);
+    }
+    // a linha de hoje: um fio fino da última barra até a borda
+    const xh = geo.x0 + (geo.n - 1) * geo.passo + geo.larg / 2, yh = geo.base - (geo.base - geo.y(geo.v(geo.n - 1))) * trava(cresce * 1.6 - .6);
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(xh, yh - 8, 3.5, 0, 6.3); g.fill();
+  }
+  BR.t0 = performance.now();
+  new IntersectionObserver((es) => { BR.vivo = es[0].isIntersecting; }).observe(BR.tela);
+  (function anda() { const agora = performance.now(); BR.ini = BR.ini || agora; if (BR.p < 1) BR.p = reduz ? 1 : trava((agora - BR.ini) / 1600); if (BR.vivo !== false || BR.p < 1) desenharBarras(); setTimeout(() => requestAnimationFrame(anda), reduz && BR.p >= 1 ? 1000 : 40); })();
+  // o mouse sobre as barras: a barra apontada acende e o valor daquela semana aparece em cima dela
+  const dica = $('#ct-barras-dica'), NOMES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  BR.tela.parentElement.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || e.target.closest('.ct-contas, .ct-topo-txt, .ct-calma-linha')) { return; } const r = BR.tela.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, geo = barrasGeo();
+    const i = Math.round((x - geo.x0 - geo.larg / 2) / geo.passo); if (i < 0 || i >= geo.n || y < geo.y(geo.v(i)) - 60 || y > geo.base + 30) { BR.foco = -1; dica.classList.remove('ct-on'); return; }
+    BR.foco = i; const v = geo.v(i), semanas = Math.round((1 - i / (geo.n - 1)) * 52), m = Math.round(semanas / 4.33);
+    $('b', dica).textContent = brl0(v); $('span', dica).textContent = semanas === 0 ? 'hoje' : `${NOMES[(11 - m + 12) % 12]} · há ${semanas} ${semanas > 1 ? 'semanas' : 'semana'}`;
+    dica.style.left = (geo.x0 + i * geo.passo + geo.larg / 2) + 'px'; dica.style.top = geo.y(v) + 'px'; dica.classList.add('ct-on'); });
+  BR.tela.parentElement.addEventListener('pointerleave', () => { BR.foco = -1; dica.classList.remove('ct-on'); });
+
+  // o total conta até o valor ao abrir
+  (() => { const el = $('#ct-total'), fim = +el.dataset.total, ini = performance.now(); if (reduz) return;
+    const fmt = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const anda = (a) => { const k = trava((a - ini) / 1500); el.textContent = fmt(fim * (.9 + .1 * suave(k))); if (k < 1) requestAnimationFrame(anda); }; requestAnimationFrame(anda); })();
+
+  // ——— a serrinha de cada ativo ———
+  (() => { const NS = 'http://www.w3.org/2000/svg', defs = document.createElementNS(NS, 'svg'); defs.setAttribute('width', 0); defs.setAttribute('height', 0); defs.style.position = 'absolute';
+    defs.innerHTML = '<defs><linearGradient id="ct-serrinha-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(14,13,11,.1)"/><stop offset="1" stop-color="rgba(14,13,11,0)"/></linearGradient></defs>'; document.body.appendChild(defs);
+    for (const svg of $$('[data-serra]')) { const fixa = /TESOURO|CDB/.test(svg.dataset.serra), w = passeio(svg.dataset.serra, 60, fixa ? .0015 : .024, fixa ? .0022 : .0008), lo = Math.min(...w), hi = Math.max(...w);
+      const d = 'M' + w.map((v, i) => `${(i / 60 * 132).toFixed(1)} ${(27 - (v - lo) / (hi - lo || 1) * 24).toFixed(1)}`).join(' L'); svg.innerHTML = `<path d="${d} L132 30 L0 30 Z"/><path d="${d}"/>`; } })();
+
+  // ——— os proventos mês a mês: doze barras; dezembro, que ainda vai cair, fica vazado ———
+  (() => { const el = $('#ct-prov-barras'); if (!el) return; const M = [['jan', 212], ['fev', 198], ['mar', 305], ['abr', 240], ['mai', 268], ['jun', 331], ['jul', 226], ['ago', 259], ['set', 342], ['out', 247], ['nov', 290], ['dez', 254.7]], teto = 342;
+    el.innerHTML = M.map(([m, v], i) => `<li data-mes="${m}"${i === 11 ? ' class="ct-prov-vem"' : ''} style="--h: ${(v / teto * 100).toFixed(1)}%; --d: ${i * 45}ms"><span>R$ ${v.toFixed(2).replace('.', ',')}</span><i></i><small class="ad-mono">${m}</small></li>`).join(''); })();
+
+  // ——— a correlação: uma meia matriz de pontos. Quanto maior e mais azul, mais os dois andam juntos ———
+  (() => { const el = $('#ct-corr'); if (!el) return; const A = ['BOVA11', 'VALE3', 'ITUB4', 'WEGE3', 'HGLG11', 'KNRI11', 'TESOURO'], N = { BOVA11: 'BOVA11', VALE3: 'Vale', ITUB4: 'Itaú', WEGE3: 'WEG', HGLG11: 'HGLG11', KNRI11: 'KNRI11', TESOURO: 'Tesouro Selic' };
+    const C = { 'BOVA11-VALE3': .71, 'BOVA11-ITUB4': .82, 'BOVA11-WEGE3': .58, 'BOVA11-HGLG11': .31, 'BOVA11-KNRI11': .28, 'BOVA11-TESOURO': -.04, 'VALE3-ITUB4': .38, 'VALE3-WEGE3': .22, 'VALE3-HGLG11': .12, 'VALE3-KNRI11': .10, 'VALE3-TESOURO': -.06, 'ITUB4-WEGE3': .41, 'ITUB4-HGLG11': .29, 'ITUB4-KNRI11': .27, 'ITUB4-TESOURO': .02, 'WEGE3-HGLG11': .18, 'WEGE3-KNRI11': .16, 'WEGE3-TESOURO': -.03, 'HGLG11-KNRI11': .64, 'HGLG11-TESOURO': .08, 'KNRI11-TESOURO': .07 };
+    const fala = $('#ct-corr-fala'), padrao = fala.innerHTML, num = (v) => v.toFixed(2).replace('.', ',').replace('-', '−');
+    const ler = (v) => v >= .6 ? 'andam juntos' : v >= .3 ? 'andam um pouco juntos' : v > -.1 ? 'quase não se acompanham' : 'andam em sentidos opostos';
+    let h = ''; for (let l = 1; l < A.length; l++) { h += `<span class="ct-corr-n" data-ativo="${A[l]}">${N[A[l]]}</span>`; for (let c = 0; c < A.length - 1; c++) { if (c >= l) { h += '<span></span>'; continue; } const par = `${A[c]}-${A[l]}`, v = C[par];
+        h += `<button type="button" class="ct-corr-c" data-par="${par}" data-v="${num(v)}" data-fala="<b>${N[A[c]]} e ${N[A[l]]}</b> ${ler(v)} (${num(v)})" style="--t: ${(.2 + Math.abs(v) * .8).toFixed(2)}; --o: ${(.16 + Math.abs(v) * .84).toFixed(2)}; --d: ${(l + c) * 40}ms"${v < 0 ? ' data-neg' : ''} aria-label="${N[A[c]]} e ${N[A[l]]}: ${num(v)}"><i></i></button>`; } }
+    h += '<span></span>' + A.slice(0, -1).map((a) => `<span class="ct-corr-n ct-corr-n--pe" data-ativo="${a}">${N[a]}</span>`).join(''); el.innerHTML = h;
+    el.addEventListener('pointerover', (e) => { const c = e.target.closest('.ct-corr-c'); if (c) fala.innerHTML = c.dataset.fala; }); el.addEventListener('pointerleave', () => { fala.innerHTML = padrao; }); el.addEventListener('focusin', (e) => { const c = e.target.closest('.ct-corr-c'); if (c) fala.innerHTML = c.dataset.fala; }); })();
+
+  // ——— o leque do futuro: os caminhos saem do valor de hoje e abrem até daqui a cinco anos ———
+  const lq = $('#ct-leque'), gl2 = lq.getContext('2d'), L = { W: 0, H: 0, p: reduz ? 1 : 0, t0: 0, vivo: false, caminhos: null };
+  const FIM = { oti: 318, meio: 236, pes: 171, hoje: 163.48 };
+  function prepararLeque() {
+    const d = Math.min(2, devicePixelRatio || 1); L.W = lq.offsetWidth; L.H = lq.offsetHeight; if (!L.W) return; lq.width = L.W * d; lq.height = L.H * d; gl2.setTransform(d, 0, 0, d, 0, 0);
+    let s = 20261211; const acaso = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296, normal = () => (acaso() + acaso() + acaso() + acaso() - 2) * 1.2;
+    const n = 64, fino = L.W < 620; L.n = n; L.x0 = fino ? 20 : Math.min(L.W * .08, 110); L.x1 = L.W * (fino ? .48 : .74); L.yTopo = L.H * (fino ? .44 : .2); L.yBase = L.H * (fino ? .9 : .86);
+    // a escala vertical: do pessimista folgado ao otimista folgado
+    const lo = 140, hi = 350; L.Y = (v) => L.yBase - (v - lo) / (hi - lo) * (L.yBase - L.yTopo); L.X = (i) => L.x0 + i / n * (L.x1 - L.x0);
+    L.caminhos = Array.from({ length: 420 }, () => { const alvo = Math.exp(Math.log(FIM.meio) + normal() * .2), ys = [FIM.hoje]; let ruido = 0; for (let i = 1; i <= n; i++) { const k = i / n; ruido = ruido * .9 + normal() * 3.2; ys.push(FIM.hoje + (alvo - FIM.hoje) * Math.pow(k, 1.15) + ruido * Math.sin(k * Math.PI) * 1.4); } return { ys, alvo }; });
+    L.guias = ['oti', 'meio', 'pes'].map((q) => ({ q, ys: Array.from({ length: n + 1 }, (_, i) => FIM.hoje + (FIM[q] - FIM.hoje) * Math.pow(i / n, 1.15)) }));
+    $$('.ct-tres li').forEach((li, i) => { li.style.top = `${L.Y(FIM[['oti', 'meio', 'pes'][i]])}px`; });
+  }
+  function desenharLeque() {
+    if (!L.caminhos) return; const { W, H, n } = L, ate = Math.max(1, Math.round(suave(L.p) * n)); gl2.clearRect(0, 0, W, H);
+    gl2.globalCompositeOperation = 'lighter'; gl2.lineWidth = .7;
+    for (const c of L.caminhos) { const frio = c.alvo < FIM.meio; gl2.strokeStyle = frio ? 'rgba(120,160,255,.07)' : 'rgba(190,210,255,.075)'; gl2.beginPath(); gl2.moveTo(L.X(0), L.Y(c.ys[0])); for (let i = 1; i <= ate; i++) gl2.lineTo(L.X(i), L.Y(c.ys[i])); gl2.stroke(); }
+    gl2.globalCompositeOperation = 'source-over';
+    for (const gu of L.guias) { const forte = L.realce ? gu.q === L.realce : gu.q === 'meio'; gl2.strokeStyle = forte ? (L.realce && L.realce !== 'meio' ? '#ffd2a8' : 'rgba(255,255,255,.95)') : (L.realce ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.4)'); gl2.lineWidth = forte ? 1.8 : 1; gl2.setLineDash(gu.q === 'meio' ? [] : [3, 5]); gl2.beginPath(); gl2.moveTo(L.X(0), L.Y(gu.ys[0])); for (let i = 1; i <= ate; i++) gl2.lineTo(L.X(i), L.Y(gu.ys[i])); gl2.stroke(); }
+    gl2.setLineDash([]);
+    const x0 = L.X(0), y0 = L.Y(FIM.hoje), luz = gl2.createRadialGradient(x0, y0, 0, x0, y0, 90); luz.addColorStop(0, 'rgba(200,220,255,.75)'); luz.addColorStop(.25, 'rgba(120,160,255,.28)'); luz.addColorStop(1, 'rgba(120,160,255,0)'); gl2.fillStyle = luz; gl2.fillRect(x0 - 90, y0 - 90, 180, 180);
+    gl2.fillStyle = '#fff'; gl2.beginPath(); gl2.arc(x0, y0, 3.5, 0, 6.3); gl2.fill();
+    if (L.vivo && L.p < 1) requestAnimationFrame((agora) => { L.t0 = L.t0 || agora; L.p = trava((agora - L.t0) / 2200); desenharLeque(); });
+  }
+
+  // ——— a conversa da lateral: integrada à página. As perguntas sugeridas mudam conforme a tela que
+  // está à vista, e a resposta acende na página o pedaço de que ela fala ———
+  (() => { const corpo = $('#ct-chat-corpo'), sug = $('#ct-chat-sug'), form = $('#ct-chat-form'), sobre = $('#ct-chat-sobre'); if (!corpo) return;
+    const BARRA = (w, x, a, b) => `<div class="ad-msg-barra"><i style="--w: ${w}%"></i><u style="--x: ${x}%"></u></div><div class="ad-msg-leg"><span>${a}</span><span>${b}</span></div>`;
+    const P = { // pergunta: [resposta, o que acende na página]
+      'Quanto eu ganhei este mês?': ['Em dezembro, até hoje, a carteira rendeu <b>R$ 1.184,20</b>, ou <b>0,73%</b>. O CDI do período ficou em 0,41%.' + BARRA(100, 56.2, 'Carteira: 0,73%', 'CDI: 0,41%')],
+      'Como foi o último ano?': ['A carteira saiu de R$ 150.540,52 para <b>R$ 163.480,52</b>: são <b>+R$ 12.940,00</b> em 12 meses, somando o que você aportou e o que rendeu.'],
+      'Estou concentrado demais?': ['A Vale soma <b>12% da carteira</b>: 10,6% em VALE3 e mais 1,4% dentro do BOVA11. Passa da linha de 10% que a Aportou acompanha.' + BARRA(100, 83.3, 'Vale: 12%', 'linha: 10%'), '[data-cod="VALE3"], [data-cod="BOVA11"]'],
+      'Quanto tenho em renda fixa?': ['<b>R$ 44.139,74</b>, ou 27% da carteira. O Tesouro Selic 2029 e o CDB do Inter são as duas maiores posições.', '.ct-m--rf'],
+      'O que mais pesou no mês?': ['A Vale. Ela subiu 6,2% em dezembro e é 10,6% da sua carteira. É uma leitura dos números, não uma recomendação.', '[data-cod="VALE3"]'],
+      'Qual ativo mais rendeu hoje?': ['A Vale, com <b>+1,12%</b>. Depois vem a WEG, com +0,84%.', '[data-cod="VALE3"], [data-cod="WEGE3"]'],
+      'Quanto cai na conta em dezembro?': ['<b>R$ 254,70</b>, em três datas: Itaú no dia 12, CSHG Logística no dia 13 e Kinea Renda no dia 15.', '.ct-fios'],
+      'Quanto recebi de proventos no ano?': ['<b>R$ 3.172,70</b> em 2026, contando os R$ 254,70 já anunciados para dezembro. Dá uma média de R$ 264,39 por mês.', '.ct-prov-total'],
+      'Qual foi o melhor mês?': ['Setembro, com <b>R$ 342,00</b>. Foi quando Itaú e Vale pagaram no mesmo mês.', '[data-mes="set"]'],
+      'O que anda mais junto na carteira?': ['O BOVA11 e o Itaú: correlação de <b>0,82</b>. Quando um sobe ou cai, o outro costuma ir junto. Os dois fundos imobiliários também andam próximos (0,64).', '[data-par="BOVA11-ITUB4"], [data-par="HGLG11-KNRI11"]'],
+      'O que me protege numa queda?': ['O Tesouro Selic. A correlação dele com as suas ações fica perto de zero, então ele não acompanha a bolsa quando ela cai. É uma leitura do histórico, não uma garantia.', '[data-par$="-TESOURO"]'],
+      'Vou pagar imposto este mês?': ['Não. Você vendeu R$ 8.200,00 em ações em dezembro, abaixo dos R$ 20 mil que ficam isentos no mês.', '.ct-imposto'],
+      'E se a bolsa cair 20%?': ['Com 46% em ações, uma queda de 20% na bolsa tiraria perto de <b>R$ 15 mil</b> da carteira, uns 9%. É uma conta de proporção, não uma previsão.', '.ct-m--acoes'],
+      'De onde vêm os 2.000 futuros?': ['Do histórico de cada ativo da sua carteira. A Aportou sorteia 2.000 combinações possíveis para os próximos cinco anos e mostra o caminho do meio e os extremos. É uma ilustração do método, não uma promessa.'],
+    };
+    const TELAS = { topo: ['Quanto eu ganhei este mês?', 'Como foi o último ano?'], onde: ['Estou concentrado demais?', 'Quanto tenho em renda fixa?', 'E se a bolsa cair 20%?'], ativos: ['O que mais pesou no mês?', 'Qual ativo mais rendeu hoje?', 'Estou concentrado demais?'], renda: ['Quanto recebi de proventos no ano?', 'Quanto cai na conta em dezembro?', 'Qual foi o melhor mês?', 'Vou pagar imposto este mês?'], correlacao: ['O que anda mais junto na carteira?', 'O que me protege numa queda?', 'Estou concentrado demais?'], futuro: ['De onde vêm os 2.000 futuros?', 'E se a bolsa cair 20%?'] };
+    const ROTULO = { topo: 'A carteira hoje', onde: 'Onde está o seu dinheiro', ativos: 'Os seus ativos', renda: 'Os seus proventos', correlacao: 'O que anda junto', futuro: 'Os 2.000 futuros' };
+    const ctx = $('#ct-chat-ctx'), ctxR = $('#ct-chat-ctx-r'), ctxX = $('#ct-chat-ctx-x'), campo = $('input', form); let ativo = null;
+    // a mesma marca "na conversa" ao lado do título de cada parte da página
+    // a marca de que a conversa está olhando para cá: a própria bandeirinha da Aportou, a mesma do avatar
+    // da conversa, aparece ao lado do título da parte em foco e some das outras. Sem texto: o símbolo basta.
+    const BAND = $('#ct-doca .ad-emb svg').outerHTML, MARCA = '<span class="ct-aqui ad-rio" aria-hidden="true"></span>';
+    ['onde', 'ativos', 'renda', 'correlacao'].forEach((id) => $('#' + id + ' .ct-cab h2').insertAdjacentHTML('afterbegin', MARCA)); $('#futuro .ct-futuro-txt h2').insertAdjacentHTML('afterbegin', MARCA);
+    // em tela estreita a conversa mora numa doca no pé e abre por cima da página
+    const doca = $('#ct-doca'), docaSobre = $('#ct-doca-sobre'), docaR = $('#ct-doca-r'), estreita = matchMedia('(max-width: 1099px)');
+    const abrir = () => { if (estreita.matches) { document.body.classList.add('ct-aberta'); setTimeout(fim, 60); } }, fechar = () => document.body.classList.remove('ct-aberta');
+    doca.addEventListener('click', abrir); $('#ct-chat-fechar').addEventListener('click', fechar); $('#ct-veu').addEventListener('click', fechar); addEventListener('keydown', (e) => { if (e.key === 'Escape') fechar(); }); estreita.addEventListener('change', fechar);
+    const piscar = () => { for (const e of [ctx, doca]) { e.classList.remove('ct-pisca'); void e.offsetWidth; e.classList.add('ct-pisca'); } };
+    // um ativo clicado vira o assunto: as perguntas e as respostas passam a ser sobre ele
+    const lerLinha = (li) => ({ li, cod: li.dataset.cod, nome: $('.ct-at-n b', li).textContent, pct: $('.ct-at-p', li).textContent, valor: $('.ct-at-v b', li).textContent, dia: $('.ct-at-v small', li).textContent.replace(' hoje', '') });
+    const doAtivo = (a) => ({ [`Quanto ${a.nome} pesa na carteira?`]: [`${a.nome} é <b>${a.pct} da carteira</b>: ${a.valor}.`, `[data-cod="${a.cod}"]`], [`Como ${a.nome} foi hoje?`]: [`${a.nome} variou <b>${a.dia}</b> hoje. Na carteira, ela vale ${a.valor}.`, `[data-cod="${a.cod}"]`] });
+    $$('.ct-ativos li').forEach((li) => { $('.ct-at-n', li).insertAdjacentHTML('beforeend', '<em>Perguntar sobre este ativo →</em>'); li.addEventListener('click', () => { ativo = ativo && ativo.li === li ? null : lerLinha(li); sugerir(true); if (ativo) abrir(); }); });
+    ctxX.addEventListener('click', () => { ativo = null; sugerir(true); });
+    const feitas = new Set(); let tela = 'topo', ocupada = false;
+    const fim = () => corpo.scrollTo({ top: corpo.scrollHeight, behavior: reduz ? 'auto' : 'smooth' });
+    function sugerir(mudou) { const qs = (ativo ? Object.keys(doAtivo(ativo)) : TELAS[tela]).filter((q) => !feitas.has(q));
+      sobre.textContent = ativo ? `${ativo.nome} · ${ativo.cod}` : ROTULO[tela]; ctxR.textContent = docaR.textContent = ativo ? 'A conversa está falando de' : 'A conversa está vendo'; docaSobre.textContent = sobre.textContent; ctxX.hidden = !ativo;
+      campo.placeholder = ativo ? `Pergunte sobre ${ativo.nome}` : 'Pergunte sobre ' + ROTULO[tela][0].toLowerCase() + ROTULO[tela].slice(1); docaSobre.textContent = campo.placeholder;
+      $$('.ct-foco').forEach((e) => e.classList.remove('ct-foco')); if (!ativo) $('#' + tela).classList.add('ct-foco');
+      $$('.ct-na-conversa').forEach((e) => e.classList.remove('ct-na-conversa')); if (ativo) ativo.li.classList.add('ct-na-conversa');
+      if (mudou) piscar();
+      sug.innerHTML = ''; for (const q of qs) { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; sug.appendChild(b); } }
+    function acender(sel) { const alvos = $$(sel); if (!alvos.length) return; const tinha = document.body.classList.contains('ct-aberta'); if (tinha) { fechar(); } alvos[0].scrollIntoView({ block: 'center', behavior: reduz ? 'auto' : 'smooth' }); setTimeout(() => alvos.forEach((a) => { a.classList.remove('ct-luz'); void a.offsetWidth; a.classList.add('ct-luz'); }), reduz ? 0 : 450); }
+    const pôr = (classe, conteudo, texto) => { const m = document.createElement('div'); m.className = `ad-msg ${classe} ad-on`; if (texto) m.textContent = conteudo; else m.innerHTML = conteudo; corpo.appendChild(m); fim(); return m; };
+    async function perguntar(q) { q = q.trim(); if (!q || ocupada) return; ocupada = true; feitas.add(q); sugerir(); pôr('ad-msg--eu', q, true);
+      const pts = document.createElement('div'); pts.className = 'ad-digita'; pts.innerHTML = '<i></i><i></i><i></i>'; corpo.appendChild(pts); fim(); await espera(900); pts.remove();
+      const r = P[q] || (ativo && doAtivo(ativo)[q]); const m = pôr('ad-msg--ela', r ? r[0] : 'Neste protótipo eu só tenho resposta para as perguntas sugeridas. No site, a resposta sai dos seus números.');
+      if (r && r[1]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ct-chat-ver'; b.textContent = 'Ver na carteira →'; b.addEventListener('click', () => acender(r[1])); m.appendChild(b); if (!estreita.matches) acender(r[1]); fim(); }
+      ocupada = false; }
+    sug.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) perguntar(b.textContent); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); const i = $('input', form), q = i.value; i.value = ''; perguntar(q); });
+    // a tela que ocupa o meio da janela decide as sugestões
+    new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && TELAS[e.target.id] && e.target.id !== tela) { tela = e.target.id; if (!ativo) sugerir(true); } }), { rootMargin: '-45% 0px -45% 0px' }).observe($('#topo'));
+    const olho = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && e.target.id !== tela) { tela = e.target.id; if (!ativo || tela !== 'ativos') { ativo = null; sugerir(true); } } }), { rootMargin: '-45% 0px -45% 0px' });
+    ['onde', 'ativos', 'renda', 'correlacao', 'futuro'].forEach((id) => olho.observe($('#' + id)));
+    setTimeout(() => { pôr('ad-msg--ela ad-msg--abre', 'Bom dia. Nada pediu a sua atenção hoje.<em>A carteira está em <b>R$ 163.480,52</b>, com <b>+R$ 412,30</b> no dia. Conferi os quatro bancos às 9h12.</em>'); sugerir(); }, reduz ? 0 : 700);
+  })();
+
+  // ——— o passar do mouse: cada coisa responde, e o que responde usa os motivos da marca ———
+  const temMouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const MESES = ['dez', 'jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  if (temMouse) {
+    // 2. o leque do futuro: um fio vertical marca o ano, e os três valores daquele ponto aparecem nele
+    const fq = $('.ct-futuro-q'), fiof = document.createElement('div'); fiof.className = 'ct-fio ct-fio--futuro'; fiof.innerHTML = '<i></i><span class="ad-mono"></span><ol><li></li><li></li><li></li></ol>'; fq.appendChild(fiof);
+    fq.addEventListener('pointermove', (e) => { if (!L.caminhos || L.p < 1) return; const r = fq.getBoundingClientRect(), x = e.clientX - r.left; if (x < L.X(0) || x > L.X(L.n)) { fiof.classList.remove('ct-on'); return; }
+      const i = Math.round((x - L.X(0)) / (L.X(L.n) - L.X(0)) * L.n), anos = i / L.n * 5; fiof.style.setProperty('--x', L.X(i) + 'px'); $('span', fiof).textContent = anos < .25 ? 'hoje' : `daqui a ${anos.toFixed(1).replace('.0', '').replace('.', ',')} ${anos >= 1.95 ? 'anos' : 'ano'}`;
+      $$('li', fiof).forEach((li, k) => { const v = L.guias[k].ys[i]; li.style.top = L.Y(v) + 'px'; li.textContent = `R$ ${Math.round(v)} mil`; }); fiof.classList.add('ct-on'); });
+    fq.addEventListener('pointerleave', () => fiof.classList.remove('ct-on'));
+    // os três rótulos: passar num deles acende a sua linha no leque
+    $$('.ct-tres li').forEach((li, k) => { li.addEventListener('pointerenter', () => { L.realce = ['oti', 'meio', 'pes'][k]; desenharLeque(); }); li.addEventListener('pointerleave', () => { L.realce = null; desenharLeque(); }); });
+
+    // 3. a correlação: o ponto acende a sua linha e a sua coluna, e os nomes dos dois ativos
+    const corr = $('#ct-corr');
+    corr.addEventListener('pointerover', (e) => { const c = e.target.closest('.ct-corr-c'); $$('.ct-cruz', corr).forEach((x) => x.classList.remove('ct-cruz')); if (!c) return; corr.classList.add('ct-mirando'); const [a, b] = c.dataset.par.split('-'); $$('.ct-corr-c', corr).forEach((x) => { const [p, q] = x.dataset.par.split('-'); if (p === a || q === b) x.classList.add('ct-cruz'); }); $$('[data-ativo]', corr).forEach((n) => { if (n.dataset.ativo === a || n.dataset.ativo === b) n.classList.add('ct-cruz'); }); });
+    corr.addEventListener('pointerleave', () => { corr.classList.remove('ct-mirando'); $$('.ct-cruz', corr).forEach((x) => x.classList.remove('ct-cruz')); });
+
+    // 4. o mapa das classes: a fatia apontada cresce um pouco e as outras recuam
+    const mapa = $('.ct-mapa'); mapa.addEventListener('pointerover', (e) => { const m = e.target.closest('.ct-m'); mapa.classList.toggle('ct-mirando', !!m); $$('.ct-m', mapa).forEach((x) => x.classList.toggle('ct-sob', x === m)); }); mapa.addEventListener('pointerleave', () => { mapa.classList.remove('ct-mirando'); $$('.ct-sob', mapa).forEach((x) => x.classList.remove('ct-sob')); });
+
+    // 5. os botões principais: a luz segue o mouse por dentro
+    $$('.ad-bt, .ct-chat-campo button, .ct-doca-ir').forEach((b) => b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); b.style.setProperty('--mx', (e.clientX - r.left) + 'px'); b.style.setProperty('--my', (e.clientY - r.top) + 'px'); }));
+  }
+
+  // ——— cada tela toca ao chegar ———
+  const visto = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; visto.unobserve(e.target); const sec = e.target; sec.classList.add('ct-chegou'); sec.style.setProperty('--v', 1);
+    if (sec.id === 'futuro') { L.vivo = true; desenharLeque(); }
+    const fone = $('[data-fone]', sec); if (fone) tocarFone(fone); }), { threshold: 0.25 });
+  $$('[data-chega]').forEach((s) => visto.observe(s));
+
+  // ——— o relógio da página ———
+  const t0 = performance.now();
+  function quadroAQuadro(agora) { const s = (agora - t0) / 1000; pintarFaixas(s); for (const c of ceus) if (c.vivo) c.pinta(s); if (!reduz) requestAnimationFrame(quadroAQuadro); }
+  requestAnimationFrame(quadroAQuadro);
+  function medir() { medirBarras(); medirFaixas(); pintarFaixas(0); ceus.forEach((c) => { c.mede(); c.pinta((performance.now() - t0) / 1000); }); medirSerra(); desenharSerra(); prepararLeque(); desenharLeque(); }
+  addEventListener('resize', medir); (document.fonts ? document.fonts.ready : Promise.resolve()).then(medir); medir();
+})();
+
+</script>
+</body>
+</html>

@@ -45,21 +45,24 @@ export function usePluggyConnect() {
    * agregador chega pelo webhook alguns segundos depois do fecho do widget:
    * `esperas` são as tentativas (ms) antes de desistir.
    */
+  let tentativa = 0
   let conferindo = false
   async function conferirFalha(esperas: number[] = [0]) {
     if (!token.value || conferindo) return
+    const atual = tentativa
     conferindo = true
     try {
       for (const ms of esperas) {
         if (ms) await new Promise((r) => setTimeout(r, ms))
-        if (registering.value) return
+        if (atual !== tentativa || registering.value) return
         try {
           const r = await pluggyFetchFalhaRecente(base, authHeaders())
+          if (atual !== tentativa || registering.value) return
           if (r.falha) { falha.value = r.falha; error.value = r.falha.frase; return }
         } catch { /* sem a falha, fica a mensagem que já havia */ }
       }
     } finally {
-      conferindo = false
+      if (atual === tentativa) conferindo = false
     }
   }
 
@@ -69,7 +72,10 @@ export function usePluggyConnect() {
     void conferirFalha()
     document.addEventListener('visibilitychange', aoVoltar)
   })
-  onBeforeUnmount(() => document.removeEventListener('visibilitychange', aoVoltar))
+  onBeforeUnmount(() => {
+    tentativa++
+    document.removeEventListener('visibilitychange', aoVoltar)
+  })
 
   /**
    * Abre o widget. `onConnected` roda depois do POST /pluggy/connections
@@ -90,6 +96,9 @@ export function usePluggyConnect() {
   }
 
   async function openWidget(opts: { onConnected: (item: PluggyItem) => void; onClose?: () => void }) {
+    if (opening.value || registering.value) return
+    tentativa++
+    conferindo = false
     error.value = null
     falha.value = null
     opening.value = true
@@ -100,6 +109,9 @@ export function usePluggyConnect() {
         connectToken: accessToken,
         provider,
         onSuccess: async (item) => {
+          if (registering.value) return
+          tentativa++
+          conferindo = false
           registering.value = true
           try {
             await pluggyRegisterConnection(base, authHeaders(), item.id, provider)
@@ -113,7 +125,7 @@ export function usePluggyConnect() {
           }
         },
         onError: () => {
-          error.value = 'O widget de conexão encontrou um erro. Tente de novo em instantes.'
+          error.value = 'Não foi possível concluir a conexão. Tente de novo em instantes.'
           void conferirFalha([0, 2500, 6000])
         },
         onClose: () => {

@@ -11,6 +11,7 @@
 // corrigida em 15/10/2026 contra a fonte oficial: isenção ATÉ R$ 20 mil
 // (inclusive), DARF 6015 para swing e day trade, vencimento no último dia
 // ÚTIL do mês seguinte.
+import { spISODate } from '~/utils/format'
 import { brl } from '~/components/calc/compound-math'
 import { calcularIrAcoes, vencimentoDarf } from '~/utils/ir-acoes'
 
@@ -63,8 +64,8 @@ function parseStringParam(value: unknown): string | null {
 function mesDoParam(m: string | number | null): string | null {
   if (m === null) return null
   const s = String(m)
-  if (/^\d{4}-\d{2}$/.test(s)) return s
-  if (/^\d{6}$/.test(s)) return `${s.slice(0, 4)}-${s.slice(4)}`
+  if (/^\d{4}-(0[1-9]|1[0-2])$/.test(s)) return s
+  if (/^\d{4}(0[1-9]|1[0-2])$/.test(s)) return `${s.slice(0, 4)}-${s.slice(4)}`
   return null
 }
 
@@ -79,9 +80,9 @@ function applyQueryParams() {
 
   if (type === 'swing' || type === 'day') operationType.value = type
   else if (day !== null) operationType.value = day ? 'day' : 'swing'
-  if (sales !== null) totalSales.value = sales
+  if (sales !== null && sales >= 0) totalSales.value = sales
   if (profit !== null) profitLoss.value = profit
-  if (loss !== null) accumulatedLoss.value = loss
+  if (loss !== null && loss >= 0) accumulatedLoss.value = loss
   if (m) month.value = m
 }
 
@@ -136,8 +137,8 @@ function formatCurrency(value: number): string {
 /* ——— a frase (21/10/2026) ——— */
 const CAMINHO = '/calculadora/imposto-renda'
 const tipoOpcoes = [
-  { value: 'swing' as const, label: 'Swing trade' },
-  { value: 'day' as const, label: 'Day trade' },
+  { value: 'swing' as const, label: 'swing trade' },
+  { value: 'day' as const, label: 'day trade' },
 ]
 const salesPresets = [
   { label: 'R$ 15 mil', value: 15000 },
@@ -165,33 +166,39 @@ const mesesOpcoes = computed(() => {
   return lista
 })
 
+const prazoPassou = computed(() => {
+  const vencimento = vencimentoDarf(month.value)
+  return vencimento != null && vencimento < spISODate()
+})
 const numero = computed(() => {
   const r = results.value
   const swing = operationType.value === 'swing'
-  if (r.exempt) {
-    return {
-      selo: '✓ Isento de IR',
-      tom: 'ok' as const,
-      explica: 'Vendas totais de até R$ 20.000 no mês. Você está isento de pagar imposto sobre este lucro, mas ainda precisa declarar no IRPF anual.',
-    }
-  }
   if (profitLoss.value <= 0) {
     return {
-      selo: '✓ Nada a pagar este mês',
-      tom: 'ok' as const,
-      explica: swing ? `${r.message} O prejuízo a compensar passa a ${formatCurrency(r.newAccumulatedLoss)}.` : `${r.message}.`,
+      selo: 'Sem imposto no mês',
+      tom: 'azul' as const,
+      explica: profitLoss.value === 0
+        ? 'As operações fecharam o mês sem lucro ou prejuízo.'
+        : 'O resultado do mês foi negativo.',
     }
   }
-  if (r.taxDue === 0) {
-    return { selo: '✓ Lucro compensado', tom: 'ok' as const, explica: `${r.message}. Sobram ${formatCurrency(r.newAccumulatedLoss)} de prejuízo para os próximos meses.` }
+  if (r.exempt) {
+    return {
+      selo: 'Lucro isento',
+      tom: 'ok' as const,
+      explica: 'As vendas ficaram dentro do limite mensal de R$ 20 mil para swing trade.',
+    }
   }
-  const compensou = r.compensatedLoss > 0 ? `, depois de compensar ${formatCurrency(r.compensatedLoss)} de prejuízo` : ''
+
+  if (r.taxDue === 0) {
+    return { selo: 'Lucro compensado', tom: 'azul' as const, explica: 'O prejuízo de meses anteriores cobriu todo o lucro deste mês.' }
+  }
   return {
-    selo: `DARF ${r.darfCode} até ${r.dueDate}`,
+    selo: `DARF ${r.darfCode} · ${prazoPassou.value ? 'vencimento em' : 'até'} ${r.dueDate}`,
     tom: 'azul' as const,
     explica: swing
-      ? `${r.taxRate}% sobre o lucro de ${formatCurrency(profitLoss.value)}${compensou}. As vendas passaram de R$ 20 mil no mês, então não há isenção.`
-      : `${r.taxRate}% sobre o lucro de ${formatCurrency(profitLoss.value)}. Em day trade não há isenção: todo lucro é tributado.`,
+      ? 'As vendas passaram de R$ 20 mil no mês. O imposto incide sobre o lucro após compensações.'
+      : 'No day trade, a tributação do lucro independe do total de vendas.',
   }
 })
 
@@ -243,18 +250,21 @@ const lossTxt = computed(() => brl(accumulatedLoss.value))
 </script>
 
 <template>
-  <CalcConta :section-id="sectionId ?? 'ir'">
+  <CalcConta conversa="ir" detalhes="Ver cálculo" :papeis="operationType === 'day' ? 'as operações de day trade' : 'as operações de swing trade'" :section-id="sectionId ?? 'ir'">
     <template #title><slot name="title">IR sobre ações</slot></template>
     <template #topo>
-      <CalcSimSaves variant="history" calculator="imposto-renda" :format-value="formatCurrency" @apply="aplicar" />
+      <CalcCompartilhar :link="link" titulo="O meu IR do mês, na Aportou" />
+      <CalcSimSaves
+        variant="save" calculator="imposto-renda" :caminho="CAMINHO"
+        :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
     </template>
     <template #frase>
-      <CalcEscolha v-model="operationType" rotulo="Tipo de operação" :opcoes="tipoOpcoes" class="irs__tipo" />
       <CalcFrase>
         Em <CalcFraseOpcao v-model="month" rotulo="Mês de referência" :opcoes="mesesOpcoes" />, vendi <CalcFraseCampo
           v-model="totalSales" rotulo="Total de vendas no mês" :min="0" :max="200000" :passo="500"
           :texto="brl(totalSales)" prefixo="R$" :atalhos="salesPresets"
-        /> em ações, com <CalcFraseCampo
+        /> em <CalcFraseOpcao v-model="operationType" rotulo="Tipo de operação" :opcoes="tipoOpcoes" />, com <CalcFraseCampo
           v-model="profitLoss" rotulo="Lucro ou prejuízo no mês (prejuízo é negativo)" :min="-20000" :max="50000" :passo="250"
           :texto="resultadoTxt" prefixo="R$" :atalhos="resultadoAtalho"
         />.
@@ -262,59 +272,41 @@ const lossTxt = computed(() => brl(accumulatedLoss.value))
     </template>
 
     <template #resultado>
-      <CalcNumero legenda="Imposto de renda devido" :valor="formatCurrency(results.taxDue)" v-bind="numero" />
+      <CalcNumero legenda="Imposto de renda estimado" :valor="formatCurrency(results.taxDue)" v-bind="numero" />
     </template>
 
     <template #acoes>
-      <CalcSimSaves
-        variant="save" calculator="imposto-renda" :caminho="CAMINHO"
-        :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
-      >
-        <CalcCompartilhar :link="link" titulo="O meu IR do mês, na Aportou" />
-      </CalcSimSaves>
+      <CalcSimSaves variant="history" calculator="imposto-renda" :format-value="formatCurrency" @apply="aplicar" />
     </template>
 
     <template #grafico>
-      <!-- o DARF ao lado do número; sem imposto, o lembrete da declaração -->
-      <div class="irs__darf" :class="{ 'irs__darf--zero': results.taxDue === 0 }">
-        <h3 class="irs__darf-titulo">{{ results.taxDue > 0 ? 'Informações do DARF' : 'Sem DARF este mês' }}</h3>
+      <div>
+        <h2 class="irs__darf-titulo">{{ formatMonth(month) }}</h2>
         <dl class="irs__campos">
-          <div class="irs__campo">
-            <dt>Código DARF</dt>
-            <dd>{{ results.taxDue > 0 ? results.darfCode : '—' }}</dd>
+          <div><dt>{{ profitLoss < 0 ? 'Prejuízo' : 'Lucro' }} do mês</dt><dd>{{ formatCurrency(Math.abs(profitLoss)) }}</dd></div>
+          <div v-if="results.compensatedLoss > 0">
+            <dt>Prejuízo compensado</dt><dd>− {{ formatCurrency(results.compensatedLoss) }}</dd>
           </div>
-          <div class="irs__campo">
-            <dt>Vencimento</dt>
-            <dd>{{ results.taxDue > 0 ? results.dueDate : '—' }}</dd>
+          <div v-if="operationType === 'swing' && results.newAccumulatedLoss > 0">
+            <dt>Prejuízo a compensar</dt><dd>{{ formatCurrency(results.newAccumulatedLoss) }}</dd>
           </div>
-          <div class="irs__campo">
-            <dt>Valor a Pagar</dt>
-            <dd class="irs__campo-valor">{{ formatCurrency(results.taxDue) }}</dd>
+          <div v-if="results.taxDue > 0">
+            <dt>Lucro tributável</dt><dd>{{ formatCurrency(profitLoss - results.compensatedLoss) }}</dd>
           </div>
-          <div class="irs__campo">
-            <dt>Período de Apuração</dt>
-            <dd>{{ formatMonth(month) }}</dd>
+          <div><dt>Alíquota aplicada</dt><dd>{{ results.taxDue > 0 ? results.taxRate + '%' : 'Não se aplica' }}</dd></div>
+          <div class="irs__total">
+            <dt>{{ results.taxDue > 0 ? 'Valor do DARF' : 'Sem DARF neste cálculo' }}</dt><dd>{{ formatCurrency(results.taxDue) }}</dd>
           </div>
-          <template v-if="operationType === 'swing' && results.compensatedLoss > 0">
-            <div class="irs__campo">
-              <dt>Prejuízo compensado</dt>
-              <dd>{{ formatCurrency(results.compensatedLoss) }}</dd>
-            </div>
-            <div class="irs__campo">
-              <dt>Novo saldo de prejuízo</dt>
-              <dd>{{ formatCurrency(results.newAccumulatedLoss) }}</dd>
-            </div>
-          </template>
         </dl>
         <p v-if="results.taxDue > 0" class="irs__como">
-          <strong>Como pagar:</strong> Acesse o site da Receita Federal ou seu banco, gere o DARF com o código {{ results.darfCode }}, preencha o valor de {{ formatCurrency(results.taxDue) }} e efetue o pagamento até {{ results.dueDate }}.
+          {{ prazoPassou ? 'O prazo original já passou. A simulação não inclui acréscimos por atraso.' : 'Para emitir o DARF, consulte a Receita Federal ou seu banco.' }}
         </p>
-        <p v-else class="irs__como">Declare todas as operações no IRPF anual, mesmo as isentas.</p>
+        <p v-else class="irs__como">Declare as operações no IRPF anual, mesmo as isentas.</p>
       </div>
     </template>
 
-    <template v-if="operationType === 'swing'" #premissas>
-      <CalcPremissas :resumo="`prejuízo acumulado de meses anteriores: ${lossTxt}`" @restaurar="accumulatedLoss = 0">
+    <template v-if="operationType === 'swing'" #premissas="{ controles }">
+      <CalcPremissas v-bind="controles" abrir="Prejuízo anterior" fechar="Fechar" :resumo="`prejuízo acumulado de meses anteriores: ${lossTxt}`" @restaurar="accumulatedLoss = 0">
         <div class="cpr-item">
           <CalcSliderField v-model="accumulatedLoss" label="Prejuízos Acumulados (R$)" :min="0" :max="30000" :step="250" :value-text="lossTxt" />
           <p class="irs__dica">Prejuízo de swing trade de meses anteriores abate o lucro deste mês antes do imposto. Ele não vence.</p>
@@ -331,11 +323,11 @@ const lossTxt = computed(() => brl(accumulatedLoss.value))
           <h3 class="irs__regras-titulo">Como funciona o IR sobre ações</h3>
           <div class="irs__regras-grade">
             <div>
-              <p class="irs__regra-titulo">Swing Trade (acima de 20k/mês)</p>
+              <p class="irs__regra-titulo">Swing trade</p>
               <p class="irs__regra-texto">Alíquota de 15% sobre o lucro. Isenção para vendas até R$ 20.000/mês. Prejuízos podem ser compensados nos meses seguintes.</p>
             </div>
             <div>
-              <p class="irs__regra-titulo">Day Trade</p>
+              <p class="irs__regra-titulo">Day trade</p>
               <p class="irs__regra-texto">Alíquota de 20% sobre o lucro, sem isenção. Todo lucro é tributado, independente do valor de vendas.</p>
             </div>
             <div>
@@ -350,28 +342,22 @@ const lossTxt = computed(() => brl(accumulatedLoss.value))
 </template>
 
 <style scoped>
-.irs__tipo { margin-bottom: 18px; }
 .irs__dica { margin: 10px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.5; }
 
-/* o DARF, como um comprovante, na coluna do gráfico: rótulo à esquerda, valor à direita */
-.irs__darf { padding: 20px 22px; border-radius: var(--nu-r-panel); background: var(--nu-band); }
-.irs__darf-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -0.02em; }
-.irs__darf--zero .irs__darf-titulo { color: var(--nu-green-text); }
-.irs__campos { margin: 12px 0 0; padding: 2px 16px; border-radius: var(--nu-r-tile); background: var(--nu-white); }
-.irs__campo { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px dashed var(--nu-line); }
-.irs__campo:first-child { border-top: 0; }
-.irs__campo dt { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); }
-.irs__campo dd { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); text-align: right; font-variant-numeric: tabular-nums; }
-/* o valor a pagar: o número que importa no comprovante, em carvão (azul é o que se mexe na frase) */
-.irs__campo-valor { font-size: var(--nu-fs-lg) !important; }
-.irs__como { margin: 12px 0 0; color: var(--nu-gray-2); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.55; }
-.irs__como strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
+.irs__darf-titulo { color: #e8efff; font: 500 16px var(--nu-font); margin: 0; }
+.irs__campos { margin: 10px 0 0; line-height: 1.4; font-size: clamp(14px, 1.26vw, 17px); }
+.irs__campos div { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding: 8px 0; }
+.irs__campos dt { color: #c9d7f5; }
+.irs__campos dd { margin: 0 0 0 auto; color: #fff; text-align: end; font-weight: 550; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.irs__total { margin-top: 4px; border-top: 1px solid #e5eeff40; }
+.irs__total dt { color: #fff; }
+.irs__como { margin: 8px 0 0; color: #c9d7f5; font-size: 14px; line-height: 1.5; }
 
 /* as regras, embaixo das cápsulas */
 .irs__regras { max-width: 1080px; margin: clamp(28px, 3.4vw, 40px) auto 0; }
 .irs__regras-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: -0.02em; text-align: center; }
 .irs__regras-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px; margin-top: 18px; }
-.irs__regras-grade > div { padding: 18px 20px; border-radius: var(--nu-r-tile); background: var(--nu-white); box-shadow: var(--nu-shadow-quente); }
+.irs__regras-grade > div { padding: 12px 0; }
 .irs__regra-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); }
 .irs__regra-texto { margin: 6px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55; }
 </style>

@@ -5,6 +5,7 @@
 // toques). Modal no padrão da casa: Teleport + useModalA11y + Esc/scrim/X.
 import { ASSET_CATALOG, EXAMPLE_PORTFOLIO, fmtBRLFull, type SimAsset, type SimPortfolioInput } from './simMock'
 
+const example = defineModel<boolean>('example', { default: false })
 const model = defineModel<SimPortfolioInput[]>({ required: true })
 
 /**
@@ -26,7 +27,7 @@ const model = defineModel<SimPortfolioInput[]>({ required: true })
  *
  * Falhou o fetch → fica o catálogo local. A busca nunca fica vazia.
  */
-const remoteAssets = ref<SimAsset[] | null>(null)
+const remoteAssets = useState<SimAsset[] | null>('simulacao:catalogo', () => null)
 const loadingAssets = ref(false)
 const { publicFetch } = useApi()
 
@@ -51,7 +52,7 @@ async function loadUniverse() {
     // `/tickers` (sem -full) devolve 10 itens fixos e IGNORA limit, per_page,
     // search e q — verificado contra produção. Só `/tickers-full` traz o
     // universo inteiro (1.881 ativos, com PETR4/BOVA11/HGLG11).
-    const r = await publicFetch<{ data: { ticker: string, name: string, type?: string }[] }>('/tickers-full')
+    const r = await publicFetch<{ data: { ticker: string, name: string, type?: string }[] }>('/tickers-full', { timeout: 12000, retry: 0 })
     const rf = ASSET_CATALOG.filter((a) => a.rf)
     const mapped: SimAsset[] = (r?.data ?? [])
       .filter((t) => t?.ticker && t?.name)
@@ -96,17 +97,31 @@ function toggle(ticker: string) {
   if (held.value.has(ticker)) model.value = model.value.filter((p) => p.ticker !== ticker)
   else model.value = [...model.value, { ticker, value: DEFAULT_VALUE }]
 }
+const ordemAoEditar = ref<string[]>([])
+const editando = ref('')
+const digitado = ref('')
+function editar(ticker: string, input: HTMLInputElement) {
+  ordemAoEditar.value = grouped.value.map(g => g.klass)
+  editando.value = ticker
+  digitado.value = input.value
+  input.select()
+}
 function setValue(ticker: string, raw: string) {
-  const v = Number(raw.replace(/\D/g, ''))
+  digitado.value = raw
+  const entrada = raw.trim().replace(/^R\$\s*/, '')
+  const valor = /^\d+\.\d{1,2}$/.test(entrada) ? entrada : entrada.replaceAll('.', '').replace(',', '.')
+  const v = /^\d+(?:\.\d{0,2})?$/.test(valor) ? Number(valor) : 0
   model.value = model.value.map((p) => (p.ticker === ticker ? { ...p, value: Number.isFinite(v) ? v : 0 } : p))
 }
 function remove(ticker: string) {
   model.value = model.value.filter((p) => p.ticker !== ticker)
 }
 function loadExample() {
-  model.value = [...EXAMPLE_PORTFOLIO]
+  example.value = true
+  model.value = EXAMPLE_PORTFOLIO.map(p => ({ ...p }))
 }
 
+watch(() => model.value.length, n => { if (!n) example.value = false })
 const total = computed(() => model.value.reduce((s, p) => s + p.value, 0))
 function meta(ticker: string) {
   return universe.value.find((a) => a.ticker === ticker)
@@ -172,15 +187,18 @@ const grouped = computed(() => {
       value: items.reduce((s, p) => s + p.value, 0),
       items,
     }))
-    .sort((a, b) => b.value - a.value)
+    .sort((a, b) => editando.value
+      ? ordemAoEditar.value.indexOf(a.klass) - ordemAoEditar.value.indexOf(b.klass)
+      : b.value - a.value)
 })
-const fmt = fmtBRLFull
+const fmt = (n: number) => Number.isInteger(n) ? fmtBRLFull(n) : n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
 /* ——— modal de busca (padrão da casa) ——— */
 const open = ref(false)
 const cardRef = ref<HTMLElement | null>(null)
 const searchRef = ref<HTMLInputElement | null>(null)
 useModalA11y(cardRef, open)
+const janelaVisivel = useJanelaVisivel(open)
 function onKey(e: KeyboardEvent) {
   if (e.key === 'Escape') open.value = false
 }
@@ -205,7 +223,7 @@ onBeforeUnmount(() => {
 })
 // Enter adiciona o primeiro resultado e limpa a busca — montar no teclado
 function onSearchEnter() {
-  const first = filtered.value.find((a) => !held.value.has(a.ticker)) ?? filtered.value[0]
+  const first = filtered.value.find(a => !held.value.has(a.ticker))
   if (!first) return
   toggle(first.ticker)
   search.value = ''
@@ -223,13 +241,14 @@ function onSearchEnter() {
     </button>
 
     <!-- a carteira montada -->
-    <div v-if="model.length" class="spb__cart">
+    <div v-if="model.length" class="spb__cart" data-clarity-mask="true">
       <div class="spb__cart-head">
-        <span class="spb__cart-title">Sua carteira</span>
+        <span class="spb__cart-title">{{ example ? 'Carteira de exemplo' : 'Carteira simulada' }}</span>
         <span class="spb__cart-total">{{ fmt(total) }}</span>
       </div>
 
-      <div class="spb__alloc" aria-hidden="true">
+      <p v-if="!example" class="spb__ajuste">Cada novo ativo começa com {{ fmt(DEFAULT_VALUE) }}. Selecione o valor para ajustar.</p>
+      <div v-if="total > 0" class="spb__alloc" aria-hidden="true">
         <i v-for="a in allocation" :key="a.klass" :style="{ flexGrow: a.pct, background: a.color }" :title="`${a.klass} ${Math.round(a.pct)}%`" />
       </div>
 
@@ -238,11 +257,10 @@ function onSearchEnter() {
       <div class="spb__groups">
         <div
           v-for="g in grouped" :key="g.klass" class="spb__group"
-          :style="{ background: `color-mix(in srgb, ${g.color} 10%, var(--nu-white))` }"
         >
           <div class="spb__group-head">
             <span class="spb__group-name"><i class="spb__group-dot" :style="{ background: g.color }" aria-hidden="true" />{{ g.label }}</span>
-            <span class="spb__group-pct">{{ Math.round((g.value / total) * 100) }}%</span>
+            <span class="spb__group-pct">{{ total > 0 ? Math.round((g.value / total) * 100) + '%' : '—' }}</span>
           </div>
           <div v-for="p in g.items" :key="p.ticker" class="spb__prow">
             <NuAssetLogo :ticker="p.ticker" :letter="p.ticker[0]!" :tile-bg="g.color" :tile-fg="fgDe(g.klass)" :size="26" :radius="8" />
@@ -257,14 +275,17 @@ function onSearchEnter() {
             <label class="spb__prow-val" :title="`Editar o valor em ${p.ticker}`">
               <span class="spb__prow-rs">R$</span>
               <input
-                class="spb__prow-input" type="text" inputmode="numeric"
-                :value="p.value.toLocaleString('pt-BR')"
+                class="spb__prow-input" type="text" inputmode="decimal"
+                :value="editando === p.ticker ? digitado : p.value.toLocaleString('pt-BR')"
+                @focus="editar(p.ticker, $event.target as HTMLInputElement)"
+                @blur="editando = ''"
+                @keydown.enter.prevent="($event.target as HTMLInputElement).blur()"
                 :aria-label="`Valor em ${p.ticker}`"
-                @change="setValue(p.ticker, ($event.target as HTMLInputElement).value)"
+                @input="setValue(p.ticker, ($event.target as HTMLInputElement).value)"
               >
               <svg class="spb__prow-pen" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /></svg>
             </label>
-            <button type="button" class="spb__prow-del" aria-label="Remover" @click="remove(p.ticker)">
+            <button type="button" class="spb__prow-del" :aria-label="`Remover ${p.ticker}`" @click="remove(p.ticker)">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           </div>
@@ -278,13 +299,13 @@ function onSearchEnter() {
 
     <!-- ——— modal de busca ——— -->
     <Teleport to="body">
-      <div v-if="open" class="spbm" role="presentation" @click.self="open = false">
+      <div v-if="open" class="spbm" :style="janelaVisivel" role="presentation" @click.self="open = false">
         <div ref="cardRef" class="spbm__card" role="dialog" aria-modal="true" aria-label="Buscar ativo" tabindex="-1">
           <div class="spbm__search">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.2-3.2" /></svg>
             <input
               ref="searchRef" v-model="search" type="text" class="spbm__search-input"
-              placeholder="Buscar por ticker ou nome…" @keydown.enter.prevent="onSearchEnter"
+              aria-label="Buscar por código ou nome" placeholder="Código ou nome…" @keydown.enter.prevent="onSearchEnter"
             >
             <button type="button" class="spbm__close" aria-label="Fechar" @click="open = false">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -294,15 +315,19 @@ function onSearchEnter() {
           <div class="spbm__filters">
             <button
               v-for="c in CLASSES" :key="c" type="button"
-              class="spbm__filter" :class="{ 'spbm__filter--on': klass === c }"
+              class="spbm__filter" :aria-pressed="klass === c" :class="{ 'spbm__filter--on': klass === c }"
               @click="klass = c"
             >{{ c === 'Todos' ? c : PLURAL[c] ?? c }}</button>
           </div>
 
+          <p v-if="loadingAssets" class="spbm__info" role="status">Carregando a lista completa…</p>
+          <p v-else-if="!remoteAssets" class="spbm__info" role="status">
+            Lista parcial. <button type="button" @click="loadUniverse">Tentar de novo</button>
+          </p>
           <div class="spbm__list">
             <button
               v-for="a in filtered" :key="a.ticker" type="button"
-              class="spbm__asset" :class="{ 'spbm__asset--held': held.has(a.ticker) }"
+              class="spbm__asset" :aria-pressed="held.has(a.ticker)" :class="{ 'spbm__asset--held': held.has(a.ticker) }"
               @click="toggle(a.ticker)"
             >
               <NuAssetLogo :ticker="a.ticker" :letter="a.ticker[0]!" :tile-bg="CLASS_COLOR[a.klass] ?? 'var(--nu-sand)'" :tile-fg="fgDe(a.klass)" :size="36" :radius="8" />
@@ -318,7 +343,10 @@ function onSearchEnter() {
                 <svg v-else width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
               </span>
             </button>
-            <p v-if="!filtered.length" class="spbm__empty">Nada com "{{ search }}" neste protótipo.</p>
+            <p v-if="!loadingAssets && !filtered.length" class="spbm__empty" role="status">
+              Nenhum ativo encontrado{{ klass !== 'Todos' ? ' nesta categoria' : '' }}.
+              <button type="button" @click="search = ''; klass = 'Todos'; searchRef?.focus()">Limpar busca e filtros</button>
+            </p>
           </div>
 
           <div class="spbm__foot">
@@ -368,8 +396,8 @@ function onSearchEnter() {
 /* containers horizontais por classe, fundo tingido na cor do tipo */
 .spb__groups { margin-top: 16px; display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
 .spb__group {
-  flex: 1 1 0; min-width: 244px;
-  border-radius: var(--nu-r-tile); padding: 12px;
+  flex: 1 1 274px; min-width: min(100%, 274px);
+  padding: 0;
 }
 .spb__group-head { display: flex; align-items: center; justify-content: space-between; gap: 7px; padding: 2px 4px 10px; }
 .spb__group-name { display: inline-flex; align-items: center; gap: 8px; color: var(--nu-ink); font-size: 13px; font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
@@ -396,13 +424,13 @@ function onSearchEnter() {
 .spb__prow-val:hover .spb__prow-pen, .spb__prow-val:focus-within .spb__prow-pen { color: var(--nu-blue); }
 .spb__prow-rs { color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); }
 .spb__prow-input {
-  width: 58px; border: none; background: transparent; outline: none; text-align: right;
+  width: 78px; border: none; background: transparent; outline: none; text-align: right;
   color: var(--nu-ink); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); font-family: inherit; font-variant-numeric: tabular-nums;
 }
 .spb__prow-pen { color: var(--nu-borda-campo); flex-shrink: 0; align-self: center; transition: color var(--nu-dur-media) var(--nu-ease-cor); }
 /* o X: alvo de 44px num desenho pequeno */
 .spb__prow-del {
-  width: 30px; height: 44px; margin: -7px 0; flex-shrink: 0; border: none; border-radius: var(--nu-r-chip);
+  width: 44px; height: 44px; margin: -7px 0; flex-shrink: 0; border: none; border-radius: var(--nu-r-chip);
   background: transparent; color: var(--nu-gray); cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
   transition: background var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor);
@@ -442,7 +470,7 @@ function onSearchEnter() {
   padding: 0 6px 0 16px; color: var(--nu-gray);
   transition: border-color var(--nu-dur-media) var(--nu-ease-cor);
 }
-.spbm__search:focus-within { border-color: var(--nu-blue); outline: 3px solid var(--nu-blue); outline-offset: 1px; }
+.spbm__search:focus-within { border-color: var(--nu-blue); box-shadow: 0 0 0 1px var(--nu-blue); }
 .spbm__search-input {
   flex: 1; min-width: 0; border: none; background: transparent; outline: none;
   color: var(--nu-ink); font-size: 17px; font-weight: var(--nu-w-texto); font-family: inherit;
@@ -493,4 +521,32 @@ function onSearchEnter() {
 @media (max-width: 480px) {
   .spb__group { min-width: 100%; }
 }
+.spb__cart { box-shadow: none; background: var(--nu-hn-painel); border-radius: 14px; }
+.spb__cart-head { flex-wrap: wrap; }
+.spb__cart-title, .spb__group-name { font: 500 16px var(--nu-font); text-transform: none; letter-spacing: 0; }
+.spb__cart-total { font: 300 36px/1 var(--nu-hn-serifa); }
+.spb__prow { background: none; margin: 0; padding-left: 0; gap: 6px; }
+.spb__prow-input { font-size: 16px; }
+.spb__alloc { height: 16px; mask-image: repeating-linear-gradient(90deg,black 0 5px,transparent 5px 8px); }
+.spbm { align-items: center; padding: 12px; }
+.spbm__card { max-height: min(660px,100%); border-radius: 18px; }
+.spbm__info { font-size: 14px; margin: 10px 0 0; color: var(--nu-hn-cinza); }
+.spbm__info button, .spbm__empty button { color: var(--nu-blue-text); background: none; border: none; font: inherit; cursor: pointer; min-height: 40px; }
+.spbm__asset { flex-shrink: 0; }
+.spbm__list { overscroll-behavior: contain; }
+@media(max-width:600px), (max-height:560px) {
+  .spbm { padding: 0; align-items: end; }
+  .spbm__card { height: min(660px,100%); padding: 12px 14px calc(10px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; }
+  .spbm__filters { flex-wrap: nowrap; overflow-x: auto; flex: none; }
+  .spbm__filter { white-space: nowrap; min-height: 44px; }
+  .spbm__foot { margin-top: 4px; padding-top: 6px; }
+  .spbm__info { margin: 0; }
+  .spbm__list { margin-top: 4px; }
+  .spb__prow-pen { display: none; }
+  .spb__prow-val { min-height: 36px; align-items: center; }
+  .spb__prow { gap: 4px; }
+  .spb__cart { padding: 14px 10px; }
+}
+@media(max-height:420px) { .spbm__filters { margin-top: 4px; } .spbm__card { overflow: auto; } .spbm__list { min-height: 74px; } }
+.spb__ajuste { margin: 6px 0 0; color: var(--nu-hn-cinza); font: 400 14px/1.4 var(--nu-font); }
 </style>

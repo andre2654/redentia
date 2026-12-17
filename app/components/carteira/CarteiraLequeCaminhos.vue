@@ -67,6 +67,7 @@ import {
 } from '~/utils/futuro'
 
 const props = withDefaults(defineProps<{
+  mascarado?: boolean
   dados: FuturoDadosApi
   caminhos: CaminhosDoLeque
   fins: { otimista: string; meio: string; pessimista: string }
@@ -480,8 +481,8 @@ const leitura = computed(() => {
     perto: t >= P - 4,
     itens: PAPEIS.map((p, k) => ({
       papel: p,
-      valor: brlDoLeque(noMes(p)),
-      fim: brlDoLeque(fimDe(p)),
+      valor: props.mascarado ? 'R$ ••••' : brlDoLeque(noMes(p)),
+      fim: props.mascarado ? 'R$ ••••' : brlDoLeque(fimDe(p)),
       yPonto: yDe(noMes(p)),
       yGuia: yGuia[k]!,
       yFimPonto: yDe(fimDe(p)),

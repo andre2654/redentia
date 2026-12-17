@@ -5,10 +5,10 @@ const copy: RankingCopy = {
     'Preço Bazin é a fórmula brasileira de Décio Bazin baseada em dividendos: preço justo = dividendos dos últimos 12 meses ÷ 0,06, assumindo dividend yield mínimo aceitável de 6%. Ações cotadas abaixo do Bazin oferecem DY esperado acima de 6% no preço atual. Este ranking lista as 50 ações com maior desconto pelo método Bazin na B3, ideal para quem busca renda passiva consistente.',
   educationalSections: [
     {
-      h2: 'O que é a Fórmula de Bazin?',
+      h2: 'Como funciona o método Bazin?',
       paragraphs: [
-        'A Fórmula de Bazin, criada por Décio Bazin no clássico "Faça Fortuna com Ações, Antes que Seja Tarde", calcula o preço justo de uma ação como o dividendo médio dos últimos 5 anos dividido por 6 por cento (a taxa mínima de retorno em dividendos que ele considerava razoável).',
-        'A lógica é direta: se você quer pelo menos 6 por cento ao ano em dividendos sobre o capital investido, basta dividir o dividendo pago pelo retorno desejado pra saber o preço máximo que você pode pagar. Empresa que paga R$ 3 ao ano em dividendos vale no máximo R$ 50 (3 dividido por 0,06).',
+        'A conta divide os dividendos por ação em um ano pela taxa de referência de 6%. Com R$ 1,80 em dividendos, a referência é R$ 30.',
+        'Se a ação custa R$ 25, a diferença é de 20% sobre a cotação. O próximo pagamento pode mudar.',
       ],
     },
     {

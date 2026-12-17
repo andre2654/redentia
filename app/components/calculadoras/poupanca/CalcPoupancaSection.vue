@@ -117,11 +117,6 @@ const aplicadoEscrito = computed(() => {
   return partes.join(' mais ')
 })
 
-const opcoesUnidade = [
-  { valor: 'meses' as const, rotulo: 'Meses' },
-  { valor: 'anos' as const, rotulo: 'Anos' },
-]
-
 // o número do azul
 const numeroDoAzul = computed(() => {
   const c = conta.value
@@ -164,7 +159,10 @@ const inicialNum = campoNum(inicialTxt, true)
 const mensalNum = campoNum(mensalTxt, true)
 const prazoNum = campoNum(prazoTxt)
 const taxaNum = campoNum(taxaTxt, false, 4)
-const OPCOES_UNIDADE = opcoesUnidade.map((o) => ({ value: o.valor, label: o.rotulo.toLowerCase() }))
+const opcoesPrazo = computed(() => [
+  { value: 'meses' as const, label: prazoNum.value === 1 ? 'mês' : 'meses' },
+  { value: 'anos' as const, label: prazoNum.value === 1 ? 'ano' : 'anos' },
+])
 const inicialAtalhos = [0, 1000, 10000, 50000].map((v) => ({ label: reaisRf(v).replace(',00', ''), value: v }))
 const mensalAtalhos = [0, 100, 200, 500].map((v) => ({ label: reaisRf(v).replace(',00', ''), value: v }))
 const prazoAtalhos = computed(() => (unidade.value === 'meses'
@@ -213,7 +211,14 @@ function aplicarTextos(t: Record<string, string>) {
 <template>
   <CalcConta :section-id="sectionId ?? 'poupanca'">
     <template #title>Calculadora da poupança</template>
-    <template #topo>
+    <template v-if="conta" #topo>
+      <CalcCompartilhar :link="link" titulo="A minha conta da poupança, na Aportou" />
+      <CalcSimSaves
+        variant="save" calculator="poupanca" :caminho="CAMINHO"
+        :params="simParams" :textos="simTextos" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
+    </template>
+    <template #acoes>
       <CalcSimSaves variant="history" calculator="poupanca" :format-value="reaisRf" @apply="aplicar" @apply-textos="aplicarTextos" />
     </template>
     <template #frase>
@@ -227,9 +232,9 @@ function aplicarTextos(t: Record<string, string>) {
         /> por mês e deixo na poupança por <CalcFraseCampo
           v-model="prazoNum" rotulo="Prazo" :min="1" :max="unidade === 'anos' ? MESES_MAX_POUPANCA / 12 : MESES_MAX_POUPANCA" :passo="1" livre
           :texto="nf(prazoNum)" :atalhos="prazoAtalhos"
-        /> <CalcFraseOpcao v-model="unidade" rotulo="Unidade do prazo" :opcoes="OPCOES_UNIDADE" />.
+        /> <CalcFraseOpcao v-model="unidade" rotulo="Unidade do prazo" :opcoes="opcoesPrazo" />.
       </CalcFrase>
-      <p class="pou__porque">O depósito entra no fim de cada mês; deixe 0 para só o valor inicial. A poupança rende uma vez por mês, no aniversário do depósito.</p>
+      <p class="pou__porque pou__ajuda">O depósito entra no fim de cada mês; deixe 0 para só o valor inicial. A poupança rende uma vez por mês, no aniversário do depósito.</p>
     </template>
 
     <template #resultado>
@@ -237,14 +242,6 @@ function aplicarTextos(t: Record<string, string>) {
       <p v-else class="pou__vazio" role="alert">Informe um valor inicial ou um depósito mensal e um prazo de 1 mês a {{ MESES_MAX_POUPANCA / 12 }} anos para ver o saldo.</p>
     </template>
 
-    <template v-if="conta" #acoes>
-      <CalcSimSaves
-        variant="save" calculator="poupanca" :caminho="CAMINHO"
-        :params="simParams" :textos="simTextos" :label="simLabel" :result="simResult" :folha="folhaConta"
-      >
-        <CalcCompartilhar :link="link" titulo="A minha conta da poupança, na Aportou" />
-      </CalcSimSaves>
-    </template>
 
     <template #grafico>
       <div class="pou__quadro">
@@ -319,4 +316,11 @@ function aplicarTextos(t: Record<string, string>) {
 .pou__evolucao { margin-top: 24px; }
 .pou__evolucao-tabela { margin-top: 14px; }
 .pou__nota { margin: 14px 0 0; color: var(--nu-gray-2); font-size: 13.5px; font-weight: var(--nu-w-texto); line-height: 1.55; }
+.pou__quadro, .pou__ajuda, .pou__vazio {
+  --nu-ink: #fff;
+  --nu-gray: #dae3ff;
+  --nu-gray-2: #d1ddff;
+  --nu-gray-3: #e3ebff;
+  --nu-line: rgb(255 255 255 / 20%);
+}
 </style>

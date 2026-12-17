@@ -31,8 +31,14 @@ export interface MacroNow {
   dolar: number | null
   selic: number | null
   ipca: number | null
+  dolarEm: string | null
+  selicEm: string | null
   asOf: string | null
   source: string | null
+}
+
+function dataDaFonte(data?: string | null) {
+  return typeof data === 'string' && /^\d{4}-\d{2}-\d{2}/.test(data) && Number.isFinite(Date.parse(data)) ? data : null
 }
 
 export function useMacroNow() {
@@ -44,13 +50,15 @@ export function useMacroNow() {
     if (macro.value || loading.value) return macro.value
     loading.value = true
     try {
-      const r = await publicFetch<MacroSnapshotApi>('/macro/snapshot')
+      const r = await publicFetch<MacroSnapshotApi>('/macro/snapshot', { timeout: 8000, retry: 0 })
       macro.value = {
-        dolar: typeof r?.usd_brl?.value === 'number' ? r.usd_brl.value : null,
+        dolarEm: dataDaFonte(r?.usd_brl?.as_of_date),
+        selicEm: dataDaFonte(r?.selic_meta?.as_of_date),
+        dolar: typeof r?.usd_brl?.value === 'number' && r.usd_brl.value > 0 ? r.usd_brl.value : null,
         selic: typeof r?.selic_meta?.value === 'number' ? r.selic_meta.value : null,
         ipca: typeof r?.ipca_12m?.value === 'number' ? r.ipca_12m.value : null,
         // a data do dado, não a do fetch: é ela que vai no painel de premissas
-        asOf: r?.usd_brl?.as_of_date ?? r?.as_of ?? null,
+        asOf: dataDaFonte(r?.usd_brl?.as_of_date) ?? dataDaFonte(r?.as_of),
         source: r?.source ?? null,
       }
     }

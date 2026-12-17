@@ -53,6 +53,7 @@ const props = withDefaults(defineProps<{
   carregando?: boolean
   /** sem as marcas de preço */
   semMarcas?: boolean
+  barras?: boolean
   /** 'PETR4 em 12 meses', para o leitor de tela */
   rotulo?: string
   /**
@@ -77,7 +78,10 @@ const props = withDefaults(defineProps<{
 
 const W = 1000
 const H = 300
-const c = computed(() => caminhosDoGrafico(props.ativo, props.ibov, W, H))
+// O pé esmaecido dá continuidade ao histórico, com a mesma escala
+// para barras, mira e índice. A linha do ativo conserva o seu enquadramento.
+const c = computed(() => caminhosDoGrafico(props.ativo, props.ibov, W, H,
+  props.barras ? { cima: .22, baixo: 1.12 } : undefined))
 const marcas = computed(() => (props.semMarcas ? [] : marcasDePreco(c.value.lo, c.value.hi).map((v) => ({ v, top: (c.value.y(v) / H) * 100 }))))
 const nf2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
@@ -151,6 +155,18 @@ const ponto = (i: number) => {
   return p ? { x: (xs.value[i] ?? 0) * 100, y: (c.value.y(p.v) / H) * 100, p } : null
 }
 
+// Uma amostra real por intervalo visual. A mira continua percorrendo
+// a série completa, inclusive entre duas barras e nos dias sem pregão.
+const barras = computed(() => {
+  if (!props.barras || !ultimo.value) return []
+  const passos = Math.min(44, ultimo.value)
+  const indices = new Set(Array.from({ length: passos + 1 }, (_, i) => indiceDoX(i / passos)))
+  return [...indices].map((i) => {
+    const pontoAtual = ponto(i)!
+    return { i, x: pontoAtual.x, y: pontoAtual.y, largura: Math.min(3, 48 / passos) }
+  })
+})
+
 /* ——— o estado: a mira e a medida ——— */
 const cursor = ref<number | null>(null)
 const medida = ref<{ a: number; b: number } | null>(null)
@@ -159,8 +175,11 @@ const caixa = ref<HTMLElement | null>(null)
 const plot = ref<HTMLElement | null>(null)
 
 const leitura = computed(() => {
-  const i = cursor.value
-  if (i == null || medida.value) return null
+  // Ao iniciar uma medida ou cruzar sua origem, ainda há um dia sob a mira.
+  const m = medida.value
+  if (m && (!props.barras || m.a !== m.b)) return null
+  const i = m?.a ?? cursor.value
+  if (i == null) return null
   const q = ponto(i)
   const a0 = props.ativo[0]
   if (!q || !a0) return null
@@ -198,8 +217,8 @@ const medicao = computed(() => {
  */
 const emit = defineEmits<{ leitura: [LeituraDoGrafico | null] }>()
 watch([leitura, medicao], ([l, m]) => {
-  if (m) emit('leitura', { preco: valor(m.fim.p.v), data: m.ate, var: m.var, dir: m.dir as 'up' | 'down', delta: m.delta, de: m.de, medida: true })
-  else if (l) emit('leitura', { preco: l.preco, data: l.data, var: l.var, dir: l.dir as 'up' | 'down', medida: false })
+  if (m) emit('leitura', { comparacao: m.ibov, preco: valor(m.fim.p.v), data: m.ate, var: m.var, dir: m.dir as 'up' | 'down', delta: m.delta, de: m.de, medida: true })
+  else if (l) emit('leitura', { comparacao: l.ibov, preco: l.preco, data: l.data, var: l.var, dir: l.dir as 'up' | 'down', medida: false })
   else emit('leitura', null)
 })
 
@@ -216,7 +235,20 @@ const falado = computed(() => {
   return ''
 })
 
+// Vários eventos podem chegar antes da próxima pintura. Nas barras, leia
+// apenas a posição mais recente e descarte-a ao sair ou mudar o período.
+let quadro: number | null = null
+let ultimoX = 0
+function cancelarQuadro() {
+  if (quadro != null) cancelAnimationFrame(quadro)
+  quadro = null
+}
+function seguirMira() {
+  quadro = null
+  cursor.value = indiceDoEvento({ clientX: ultimoX })
+}
 function limpar() {
+  cancelarQuadro()
   cursor.value = null
   medida.value = null
 }
@@ -241,6 +273,7 @@ function pararLongo() {
 }
 
 function aoApertar(e: PointerEvent) {
+  cancelarQuadro()
   if (props.ativo.length < 2) return
   const i = indiceDoEvento(e)
   if (e.pointerType === 'touch') {
@@ -273,6 +306,11 @@ function aoApertar(e: PointerEvent) {
 }
 function aoMover(e: PointerEvent) {
   if (props.ativo.length < 2) return
+  if (props.barras && e.pointerType !== 'touch' && !arrastando) {
+    ultimoX = e.clientX
+    if (quadro == null) quadro = requestAnimationFrame(seguirMira)
+    return
+  }
   const i = indiceDoEvento(e)
   if (e.pointerType === 'touch') {
     if (!dedos.has(e.pointerId)) return
@@ -320,6 +358,7 @@ function toqueFora(e: PointerEvent) {
 }
 onMounted(() => document.addEventListener('pointerdown', toqueFora, { passive: true }))
 onBeforeUnmount(() => {
+  cancelarQuadro()
   document.removeEventListener('pointerdown', toqueFora)
   pararLongo()
 })
@@ -329,6 +368,7 @@ function aoFocar() {
   if (cursor.value == null && caixa.value?.matches(':focus-visible')) cursor.value = ultimo.value
 }
 function aoTeclar(e: KeyboardEvent) {
+  cancelarQuadro()
   if (props.ativo.length < 2) return
   const P = ultimo.value
   if (e.key === 'Escape') { limpar(); return }
@@ -365,6 +405,9 @@ function aoTeclar(e: KeyboardEvent) {
   >
     <span v-for="m in marcas" :key="m.v" class="agr__marca" :style="{ top: `${m.top}%` }" aria-hidden="true"><span v-if="!mascarado" class="agr__marca-t">{{ fmtMarca(m.v) }}</span></span>
     <div ref="plot" class="agr__plot">
+    <div v-if="barras.length" v-memo="[barras]" class="agr__barras" aria-hidden="true">
+      <i v-for="(b, k) in barras" :key="b.i" :style="{ left: b.x + '%', top: b.y + '%', width: b.largura + '%', '--ordem': k }" />
+    </div>
     <svg class="agr__svg" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient :id="`${uid}-area`" x1="0" y1="0" x2="0" y2="1">
@@ -377,10 +420,10 @@ function aoTeclar(e: KeyboardEvent) {
           <stop offset="1" class="agr__luz-c" />
         </linearGradient>
       </defs>
-      <path v-if="tom !== 'luz'" :d="c.area" :fill="`url(#${uid}-area)`" class="agr__area" />
+      <path v-if="!props.barras && tom !== 'luz'" :d="c.area" :fill="`url(#${uid}-area)`" class="agr__area" />
       <path v-if="c.ibov" :d="c.ibov" class="agr__ibov" />
-      <path v-if="tom === 'luz'" :d="c.linha" class="agr__halo" />
-      <path :d="c.linha" class="agr__linha" :stroke="tom === 'luz' ? `url(#${uid}-luz)` : undefined" />
+      <path v-if="!props.barras && tom === 'luz'" :d="c.linha" class="agr__halo" />
+      <path v-if="!props.barras" :d="c.linha" class="agr__linha" :stroke="tom === 'luz' ? `url(#${uid}-luz)` : undefined" />
     </svg>
     <template v-if="fimPct">
       <span class="agr__fim" :style="{ left: `${fimPct.x}%`, top: `${fimPct.y}%` }" aria-hidden="true" />
@@ -436,6 +479,17 @@ function aoTeclar(e: KeyboardEvent) {
 .agr:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: -3px; }
 .agr--escuro:focus-visible, .agr--luz:focus-visible { outline-color: var(--nu-blue-on-dark); }
 .agr--carregando { opacity: .45; }
+.agr__barras { position: absolute; inset: 0; pointer-events: none; }
+.agr__barras i {
+  position: absolute; bottom: 0; transform: translateX(-50%); transform-origin: bottom;
+  background: linear-gradient(#9db8ff88, #7793e442 55%, transparent);
+}
+.agr__barras i:last-child { background: linear-gradient(#fff, #cadbff66 70%, transparent); }
+.agr--lendo .agr__barras { opacity: .65; }
+@media (prefers-reduced-motion: no-preference) {
+  .agr__barras i { animation: subir-barras .62s var(--nu-ease-saida) calc(var(--ordem) * 11ms) backwards; }
+  @keyframes subir-barras { from { transform: translateX(-50%) scaleY(.04); opacity: 0; } }
+}
 .agr__plot { position: absolute; top: 0; bottom: 0; left: var(--agr-esq, 0px); right: var(--agr-dir, 0px); pointer-events: none; }
 .agr__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .agr__linha { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }

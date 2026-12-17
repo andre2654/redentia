@@ -39,7 +39,6 @@ const monthly = ref(1500)
 const strategy = ref<PlanningStrategy>('rentabilidade')
 
 const carteira = shallowRef<PlanningCarteira | null>(null)
-const carregando = ref(false)
 const erro = ref(false)
 
 function lerCarteira(s: PlanningStrategy) {
@@ -59,19 +58,24 @@ async function carregar() {
   if (import.meta.server) return
   const s = strategy.value
   const este = ++ultimo
-  carregando.value = true
   erro.value = false
+  carteira.value = null
   const c = await lerCarteira(s)
   if (este !== ultimo) return
-  carregando.value = false
   if (c) carteira.value = c
   else erro.value = true
 }
 
 // a conta da frase: só com a carteira da estratégia escolhida já lida
+const foraDeAlcance = computed(() => {
+  const c = carteira.value
+  // Limite máximo representável pelos controles, sem juros, em meses.
+  return c && c.strategy === strategy.value && computeMonthsToGoal(goal.value, monthly.value, c.monthlyReturnRate) > 3000000 / 100
+})
 const result = computed(() => {
   const c = carteira.value
   if (!c || c.strategy !== strategy.value || goal.value <= 0 || monthly.value <= 0) return null
+  if (foraDeAlcance.value) return null
   return projetarPlanejamento(goal.value, monthly.value, c)
 })
 
@@ -115,16 +119,13 @@ function scrollToCalc() {
   if (typeof window === 'undefined') return
   nextTick(() => {
     document.getElementById(props.sectionId ?? 'planejamento')?.scrollIntoView({
-      behavior: 'smooth',
       block: 'start',
     })
   })
 }
 
-onMounted(() => {
-  applyQueryParams()
-  void carregar()
-})
+applyQueryParams()
+onMounted(carregar)
 watch(strategy, () => void carregar())
 
 watch(
@@ -149,9 +150,21 @@ const strategyOptions: { value: PlanningStrategy; label: string }[] = [
   { value: 'rentabilidade', label: 'Rentabilidade' },
   { value: 'seguranca', label: 'Segurança' },
 ]
-const dicaDaCarteira = computed(() => (strategy.value === 'rentabilidade'
-  ? 'Ações de alta performance de três setores: PRIO3, VALE3 e WEGE3.'
-  : 'Setores defensivos, FIIs consolidados e renda fixa: TAEE11, ITUB4, HGLG11 e VISC11.'))
+const taxaFixa = computed(() => result.value?.recommendedAssets.find(a => a.ticker === 'Renda Fixa')?.cagr)
+const aviso = computed(() => {
+  const r = result.value
+  if (!r) return ''
+  const total = r.strategy === 'seguranca' ? 5 : 3
+  const itens = r.recommendedAssets
+  const faltam = itens.filter(a => a.semProventos).map(a => a.ticker)
+  return [itens.length < total ? 'Histórico disponível para ' + itens.length + ' de ' + total + ' componentes.' : '',
+    faltam.length ? 'Proventos indisponíveis para ' + faltam.join(', ') + '.' : ''].filter(Boolean).join(' ')
+})
+function repetir() {
+  carteiras.delete(strategy.value)
+  void carregar()
+}
+const dataPonto = new Intl.DateTimeFormat('pt-BR', { month: 'short', year: 'numeric' })
 
 const pct1 = (v: number) => (v * 100).toFixed(1).replace('.', ',') + '%'
 const pct2 = (v: number) => (v * 100).toFixed(2).replace('.', ',') + '%'
@@ -164,12 +177,12 @@ function tempoPartido(meses: number): { valor: string; unidade: string } {
 }
 const numero = computed(() => {
   const r = result.value
-  if (!r) return null
+  if (!r || r.estimatedFinalValue + 0.01 < goal.value) return null
   return {
-    legenda: 'Você chega lá em',
+    legenda: 'Prazo estimado até ' + brlCurto(goal.value),
     ...tempoPartido(r.monthsToGoal),
     selo: `Em ${r.targetDateLabel}`,
-    explica: `Guardando ${brl(monthly.value)} por mês numa carteira que rendeu em média ${pct2(r.monthlyReturnRate)} ao mês nos últimos 5 anos, você põe ${brl(r.totalInvestedUntilGoal)} e a carteira faz os outros ${brl(r.estimatedProfit)}.`,
+    explica: `Com uma taxa simulada de ${pct2(r.monthlyReturnRate)} ao mês, seriam ${brl(r.totalInvestedUntilGoal)} em aportes e ${brl(r.estimatedProfit)} em rendimentos.`,
   }
 })
 
@@ -180,7 +193,7 @@ const ese = computed(() => {
   return [
     { texto: `Guardar ${brl(monthly.value * 1.2)}/mês`, valor: tempo(monthly.value * 1.2) },
     { texto: `Guardar ${brl(monthly.value * 2)}/mês`, valor: tempo(monthly.value * 2) },
-    { texto: `Nos últimos ${r.historicalYears} anos`, valor: `${brlCurto(r.historicalInvested)} viraram ${brlCurto(r.historicalFinalValue)}` },
+    { texto: `Em ${r.historicalYears} anos`, valor: `${brlCurto(r.historicalInvested)} virariam ${brlCurto(r.historicalFinalValue)}` },
   ]
 })
 
@@ -220,10 +233,14 @@ function aplicar(p: Record<string, number>) {
 </script>
 
 <template>
-  <CalcConta :section-id="sectionId ?? 'planejamento'">
-    <template #title><slot name="title">Planejamento patrimonial</slot></template>
+  <CalcConta conversa="plano" :detalhes="numero ? 'Ver carteira' : undefined" :section-id="sectionId ?? 'planejamento'">
+    <template #title><slot name="title">Quando alcanço minha meta?</slot></template>
     <template #topo>
-      <CalcSimSaves variant="history" calculator="planejamento" :format-value="formatTimeLabel" @apply="aplicar" />
+      <CalcCompartilhar :link="link" titulo="O meu planejamento, na Aportou" />
+      <CalcSimSaves v-if="numero"
+        variant="save" calculator="planejamento" :caminho="CAMINHO"
+        :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
     </template>
     <template #frase>
       <CalcFrase>
@@ -237,46 +254,52 @@ function aplicar(p: Record<string, number>) {
       </CalcFrase>
       <div class="pcs__carteira-escolha">
         <CalcEscolha v-model="strategy" rotulo="Prioridade" mostrar-rotulo :opcoes="strategyOptions" />
-        <p class="pcs__dica">{{ dicaDaCarteira }}</p>
+
       </div>
     </template>
 
     <template #resultado>
       <!-- a troca entre carregando, erro e pronto é um fade curto, no mesmo lugar -->
       <Transition name="pcs-chega">
-      <CalcNumero v-if="numero" v-bind="numero" />
+      <div v-if="foraDeAlcance || (result && result.estimatedFinalValue + 0.01 < goal)" class="pcs__erro" role="status">
+        <p class="pcs__erro-texto">Sem prazo estimado para essa meta. Ajuste o valor, o aporte ou a estratégia.</p>
+      </div>
+      <CalcNumero v-else-if="numero" v-bind="numero">
+        <p v-if="taxaFixa != null" class="pcs__dica">A parcela de renda fixa usa uma hipótese de {{ pct1(taxaFixa) }} ao ano.</p>
+        <p v-if="aviso" class="pcs__dica">{{ aviso }}</p>
+        <button v-if="aviso" type="button" class="pcs__de-novo" @click="repetir">Tentar completar os dados</button>
+      </CalcNumero>
       <div v-else-if="erro" class="pcs__erro" role="alert">
-        <p class="pcs__erro-texto">Não deu para ler os dados da B3 agora.</p>
-        <button type="button" class="pcs__de-novo" @click="carregar">Tentar de novo</button>
+        <p class="pcs__erro-texto">Histórico indisponível para esta estratégia.</p>
+        <button type="button" class="pcs__de-novo" @click="carregar">Tentar novamente</button>
       </div>
       <!-- carregando: o esqueleto no tamanho do resultado (número, selo e a linha que explica), sem pulo quando ele chega -->
       <div v-else class="pcs__lendo" aria-busy="true">
-        <p class="pcs__lendo-legenda">Você chega lá em</p>
+        <p class="pcs__lendo-legenda">Estimando o prazo…</p>
         <NuSkeleton class="pcs__esq-numero" width="min(320px, 80%)" height="clamp(46px, 5.2vw, 68px)" radius="tile" />
         <NuSkeleton class="pcs__esq-selo" width="190px" height="28px" radius="var(--nu-r-tag)" />
-        <p class="pcs__lendo-texto"><span class="pcs__pulso" aria-hidden="true" /> Lendo 5 anos de preços e dividendos da B3…</p>
+        <p class="pcs__lendo-texto"><span class="pcs__pulso" aria-hidden="true" /> Consultando até 5 anos de preços e dividendos da B3…</p>
         <NuSkeleton class="pcs__esq-linha" width="min(360px, 70%)" height="12px" radius="chip" />
       </div>
       </Transition>
     </template>
 
     <template #acoes>
-      <CalcSimSaves
-        variant="save" calculator="planejamento" :caminho="CAMINHO"
-        :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
-      >
-        <CalcCompartilhar :link="link" titulo="O meu planejamento, na Aportou" />
-      </CalcSimSaves>
+      <CalcSimSaves variant="history" calculator="planejamento" :format-value="formatTimeLabel" @apply="aplicar" />
     </template>
 
     <template #grafico>
       <CalcCurva
         v-if="result"
         :valores="result.chartData.map((p) => p.value)"
+        :posicoes="result.chartData.map(p => p.timestamp - result!.chartData[0]!.timestamp)"
+        :rotulos-pontos="result.chartData.map(p => dataPonto.format(p.timestamp))"
+        legenda-principal="Patrimônio projetado"
         :meta="goal"
         :rotulo-meta="`a meta, ${brlCurto(goal)}`"
         :rotulos="['hoje', result.targetDateLabel]"
       />
+      <p v-else-if="erro" class="pcs__dica">Você pode tentar a outra estratégia sem perder sua meta e o aporte mensal.</p>
     </template>
 
     <template #depois>
@@ -286,8 +309,8 @@ function aplicar(p: Record<string, number>) {
       >
         <!-- a carteira sugerida: o que esta calculadora tem de próprio -->
         <div v-if="result" class="pcs__carteira">
-          <h3 class="pcs__carteira-titulo">Carteira sugerida</h3>
-          <p class="pcs__carteira-desc">Distribuição baseada no desempenho histórico e nos critérios da estratégia escolhida, com os dividendos reinvestidos.</p>
+          <h3 class="pcs__carteira-titulo">Composição da simulação</h3>
+          <p class="pcs__carteira-desc">Pesos iguais entre os componentes disponíveis. A projeção usa a média das taxas mensais e considera o reinvestimento dos proventos disponíveis.</p>
           <ul class="pcs__ativos">
             <li v-for="a in result.recommendedAssets" :key="`${a.ticker}-${a.category}`">
               <component
@@ -295,11 +318,11 @@ function aplicar(p: Record<string, number>) {
                 :to="a.ticker === 'Renda Fixa' ? undefined : `/asset/${a.ticker}`"
                 class="pcs__ativo"
               >
-                <span class="pcs__ativo-cat">{{ a.category }}</span>
-                <span class="pcs__ativo-ticker">{{ a.ticker }}</span>
+                <span class="pcs__ativo-cat">{{ a.ticker === 'Renda Fixa' ? 'Hipótese' : a.category === 'FII' ? 'FII' : 'Ação' }}</span>
+                <span class="pcs__ativo-ticker"><CalcAtivoIcone v-if="a.ticker !== 'Renda Fixa'" :ticker="a.ticker" />{{ a.ticker }}</span>
                 <span class="pcs__ativo-peso">{{ (a.weight * 100).toFixed(0) }}%</span>
                 <span class="pcs__ativo-ret" :class="a.totalReturn >= 0 ? 'pcs__ativo-ret--alta' : 'pcs__ativo-ret--queda'">
-                  {{ a.totalReturn >= 0 ? '+' : '' }}{{ pct1(a.totalReturn) }} em {{ result.historicalYears }} anos · {{ pct1(a.cagr) }} a.a.
+                  {{ a.totalReturn >= 0 ? '+' : '' }}{{ pct1(a.totalReturn) }} em {{ a.periodYears.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) }} anos · {{ pct1(a.cagr) }} a.a.
                 </span>
               </component>
             </li>
@@ -311,52 +334,51 @@ function aplicar(p: Record<string, number>) {
 </template>
 
 <style scoped>
-.pcs__carteira-escolha { margin-top: 18px; }
-.pcs__dica { margin: 10px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.5; }
+.pcs__carteira-escolha { margin-top: 12px; }
+.pcs__carteira-escolha :deep(.ces__rotulo) { color: #e6ecff; }
+.pcs__dica { margin: 10px 0 0; color: #c6d7ff; font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.5; }
 
 .pcs-chega-enter-active { transition: opacity var(--nu-dur-media) var(--nu-ease-cor); }
-.pcs-chega-enter-from { opacity: 0; }
+.pcs-chega-enter-from { opacity: .65; }
 
 /* enquanto o dado sai da B3: o esqueleto do tamanho do resultado (o NuSkeleton da base) */
-.pcs__lendo-legenda { margin: 0; color: var(--nu-gray-3); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); }
+.pcs__lendo-legenda { margin: 0; color: #e6ecff; font-size: var(--nu-fs-lg); font-weight: var(--nu-w-texto); }
 .pcs__esq-numero { margin-top: 8px; }
 .pcs__esq-selo { margin-top: 16px; }
-.pcs__lendo-texto { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5; }
+.pcs__lendo-texto { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; color: #c6d7ff; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5; }
 .pcs__esq-linha { margin-top: 8px; }
 .pcs__pulso { width: 8px; height: 8px; border-radius: 50%; background: var(--nu-blue); animation: pcs-pulsa 1.2s var(--nu-ease-cor) infinite; }
 @keyframes pcs-pulsa { 50% { opacity: .3; } }
 
-.pcs__erro-texto { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
+.pcs__erro-texto { margin: 0; color: #f3f6ff; font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio); }
 .pcs__de-novo {
-  margin-top: 14px; min-height: 44px; padding: 0 20px; border-radius: var(--nu-r-pill); border: 1.5px solid var(--nu-ink);
-  background: var(--nu-white); color: var(--nu-ink); font-family: inherit; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); cursor: pointer;
+  margin-top: 14px; min-height: 44px; padding: 0 20px; border-radius: 9px; border: 1px solid #dde6ff26;
+  background: #e6ecff19; color: #fff; font-family: inherit; font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--nu-dur-media) var(--nu-ease-cor), color var(--nu-dur-media) var(--nu-ease-cor), transform var(--nu-dur-rapida) var(--nu-ease-saida);
 }
-.pcs__de-novo:hover { background: var(--nu-ink); color: var(--nu-white); }
+.pcs__de-novo:hover { background: #e6ecff2b; color: #fff; }
 .pcs__de-novo:active { transform: scale(.98); }
 
 /* a carteira sugerida, embaixo das cápsulas */
 .pcs__carteira { max-width: 1080px; margin: clamp(28px, 3.4vw, 40px) auto 0; }
-.pcs__carteira-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte); letter-spacing: -0.02em; text-align: center; }
-.pcs__carteira-desc { margin: 6px auto 0; max-width: 560px; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.55; text-align: center; }
-.pcs__ativos {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 10px;
-  margin: 20px 0 0; padding: 0; list-style: none;
+.pcs__carteira-titulo { margin: 0; color: var(--nu-ink); font: 350 clamp(25px, 3vw, 35px)/1.15 var(--nu-hn-serifa); }
+.pcs__carteira-desc { max-width: 630px; line-height: 1.5; color: var(--nu-gray-3); margin: 6px 0 20px; }
+.pcs__ativos { margin: 0; padding: 0; list-style: none; }
+.pcs__ativo { display: grid; grid-template-columns: 1.2fr 1fr 2fr auto; align-items: center; gap: 8px; padding: 15px 0; border-top: 1px solid var(--nu-line-2); font-variant-numeric: tabular-nums; color: var(--nu-ink); }
+.pcs__ativo-ticker { display: flex; align-items: center; gap: 8px; grid-area: 1 / 1; font-weight: 600; }
+a.pcs__ativo:hover .pcs__ativo-ticker { color: var(--nu-blue-text); }
+.pcs__ativo-cat, .pcs__ativo-ret { color: var(--nu-gray-3); font-size: 14px; }
+.pcs__ativo-peso { grid-column: 4; grid-row: 1; font-weight: 600; }
+.pcs__lendo > :not(p) { background: #c4d6ff22; }
+@media (max-width: 780px) {
+  .pcs__ativo { grid-template-columns: 1fr auto; }
+  .pcs__ativo-peso { grid-column: 2; }
+  .pcs__ativo-cat { grid-column: 1; }
+  .pcs__ativo-ret { grid-column: 1 / -1; }
 }
-.pcs__ativo {
-  display: grid; grid-template-columns: 1fr auto; grid-template-areas: "cat peso" "ticker peso" "ret ret";
-  row-gap: 2px; column-gap: 12px; height: 100%; padding: 16px 18px; border-radius: var(--nu-r-tile);
-  background: var(--nu-white); color: inherit; box-shadow: var(--nu-shadow-quente);
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
+@media (prefers-reduced-motion: reduce) {
+  .pcs__pulso { animation: none; }
+  .pcs-chega-enter-active { transition: none; }
 }
-a.pcs__ativo:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); }
-a.pcs__ativo:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-a.pcs__ativo:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.pcs__ativo-cat { grid-area: cat; color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: 0.14em; text-transform: uppercase; }
-.pcs__ativo-ticker { grid-area: ticker; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -0.02em; }
-.pcs__ativo-peso { grid-area: peso; align-self: center; color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
-.pcs__ativo-ret { grid-area: ret; margin-top: 8px; font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); font-variant-numeric: tabular-nums; }
-.pcs__ativo-ret--alta { color: var(--nu-green-text); }
-.pcs__ativo-ret--queda { color: var(--nu-red-text); }
 </style>

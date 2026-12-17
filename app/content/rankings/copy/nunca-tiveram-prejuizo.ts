@@ -4,10 +4,10 @@ const copy: RankingCopy = {
   answerFirst: '',
   educationalSections: [
     {
-      h2: 'Por que ausência de prejuízo importa?',
+      h2: 'O que significa a sequência de lucros?',
       paragraphs: [
-        'Empresa que mantém lucro positivo por 5+ anos seguidos atravessou pelo menos um ciclo econômico difícil sem ficar no vermelho. Isso é um filtro de qualidade poderoso: separa negócios resilientes (modelo de receita previsível, baixa alavancagem operacional, gestão prudente) de negócios voláteis que oscilam entre lucro e prejuízo conforme o vento muda.',
-        'Pra investidor de buy and hold, essa consistência reduz drasticamente o risco. Quando uma empresa nunca teve prejuízo nos últimos 5-10 anos, a chance de ter prejuízo no próximo é estatisticamente menor que de uma empresa cíclica. Não elimina o risco (qualquer empresa pode ter ano ruim), mas inclina a probabilidade pro lado favorável.',
+        'Entram empresas com pelo menos cinco balanços anuais disponíveis e resultado positivo em todos os anos analisados.',
+        'A ordem segue o lucro do último balanço anual. O número de anos mostra a extensão do histórico disponível.',
       ],
     },
     {

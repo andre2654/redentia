@@ -70,8 +70,8 @@ onMounted(() => medir('muro_visto', { origem: origem('muro'), pendente: String(!
       <div class="amu__brilho amu__brilho--b" aria-hidden="true" />
       <div class="amu__topo-in">
         <p class="amu__onde">Carteira</p>
-        <h1 id="amu-titulo" class="amu__h1">Sua carteira inteira, numa tela só.</h1>
-        <p class="amu__dek">Todos os seus bancos somados. A Aportou vigia e avisa quando algo pede atenção.</p>
+        <h1 id="amu-titulo" class="amu__h1">Sua carteira, banco por banco.</h1>
+        <p class="amu__dek">Veja o saldo total e pergunte no WhatsApp o que mudou.</p>
       </div>
     </section>
 
@@ -87,7 +87,7 @@ onMounted(() => medir('muro_visto', { origem: origem('muro'), pendente: String(!
             </span>
             <h2 class="amu__h2">
               <template v-if="pendente">A cobrança não passou. Atualize o cartão e a sua carteira volta na hora.</template>
-              <template v-else>Veja os detalhes da sua carteira.</template>
+              <template v-else>Conecte seus bancos com a assinatura.</template>
             </h2>
             <span v-if="!pendente" class="amu__bancos">
               <span class="amu__avas" aria-hidden="true">
@@ -101,7 +101,7 @@ onMounted(() => medir('muro_visto', { origem: origem('muro'), pendente: String(!
             <NuBotaoSeta v-if="pendente" tamanho="g" largo :loading="abrindoPortal" @click="atualizarPagamento">
               {{ abrindoPortal ? 'Abrindo o portal' : 'Atualizar o pagamento' }}
             </NuBotaoSeta>
-            <NuBotaoSeta v-else tamanho="g" largo @click="verCarteira">Conectar minha carteira</NuBotaoSeta>
+            <NuBotaoSeta v-else variante="carvao" tamanho="g" largo @click="verCarteira">Conectar minha carteira</NuBotaoSeta>
             <p v-if="pendente && erroPortal" class="amu__erro" role="alert">{{ erroPortal }}</p>
             <!-- a frase sob o botão de quem não assina saiu (pedido do dono, 10/12/2026) -->
             <p v-if="pendente" class="amu__nota">O cartão é trocado no portal seguro da Stripe.</p>
@@ -153,7 +153,7 @@ onMounted(() => medir('muro_visto', { origem: origem('muro'), pendente: String(!
 
 /* o topo cobalto, com o respiro de baixo que o cartão sobe para cobrir */
 .amu__topo {
-  position: relative; overflow: hidden; background: var(--nu-grad-cobalto); color: var(--nu-white);
+  position: relative; overflow: hidden; text-align: center; margin: 8px; border-radius: 14px; background: radial-gradient(ellipse 90% 130% at 95% -22%, #335ee8, #101e52 50%, transparent), #050712; color: var(--nu-white);
   padding: clamp(28px, 3vw, 40px) var(--nu-coluna) calc(112px + clamp(40px, 5vw, 72px));
 }
 .amu__brilho {
@@ -165,14 +165,14 @@ onMounted(() => medir('muro_visto', { origem: origem('muro'), pendente: String(!
 .amu__brilho--b { left: -160px; bottom: -240px; width: 560px; height: 400px; animation-delay: -3s; }
 @keyframes amu-brilho { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: .95; transform: scale(1.06); } }
 .amu__topo-in { position: relative; max-width: 1080px; margin: 0 auto; }
-.amu__onde { margin: 0; display: flex; align-items: center; height: 40px; font-size: 15px; font-weight: var(--nu-w-medio); }
+.amu__onde { margin: 0; padding-top: 12px; text-transform: uppercase; font: 11px/1.5 ui-monospace, monospace; letter-spacing: .14em; }
 .amu__h1 {
-  margin: clamp(24px, 3.4vw, 44px) 0 0; max-width: 980px;
-  font-size: clamp(40px, 5vw, 68px); font-weight: var(--nu-w-display); letter-spacing: -0.045em; line-height: 1;
+  margin: clamp(24px, 3.4vw, 44px) auto 0; max-width: 980px;
+  font: 300 clamp(44px, 5vw, 74px)/1.04 var(--nu-hn-serifa); letter-spacing: -0.045em; line-height: 1;
   text-shadow: 0 18px 50px color-mix(in srgb, var(--nu-navy) 35%, transparent); text-wrap: balance;
   animation: amu-entra .9s var(--nu-ease-saida) both;
 }
-.amu__dek { margin: 16px 0 0; max-width: 980px; color: var(--nu-blue-pale); font-size: clamp(15.5px, 1.5vw, 20px); font-weight: var(--nu-w-texto); line-height: 1.4; }
+.amu__dek { margin: 16px auto 0; max-width: 980px; color: var(--nu-blue-pale); font-size: clamp(15.5px, 1.5vw, 20px); font-weight: var(--nu-w-texto); line-height: 1.4; }
 @keyframes amu-entra { from { opacity: 0; transform: translateY(8px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 
 /* a coluna de 1.080 do esboço, que sobe 112 px sobre o topo */
@@ -180,15 +180,14 @@ onMounted(() => medir('muro_visto', { origem: origem('muro'), pendente: String(!
 @media (max-width: 1160px) { .amu__coluna { padding-inline: var(--nu-coluna); } }
 
 .amu__cartao {
-  overflow: hidden; border-radius: 24px; background: var(--nu-white);
-  box-shadow: 0 0 0 1px var(--nu-ink-04), 0 14px 30px -14px color-mix(in srgb, var(--nu-navy) 26%, transparent), 0 46px 80px -40px color-mix(in srgb, var(--nu-blue-deep) 45%, transparent);
+  overflow: hidden; border-radius: 14px; background: var(--nu-white); border: 1px solid var(--nu-hn-fio);
   animation: amu-entra .9s var(--nu-ease-saida) .3s both;
 }
 .amu__corpo { display: flex; align-items: stretch; gap: 36px; padding: 28px 28px 26px; }
 .amu__texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .amu__selo { display: flex; align-items: center; gap: 8px; color: var(--nu-blue); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
 .amu__selo svg { flex: none; }
-.amu__h2 { margin: 0; font-size: 27px; font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.16; text-wrap: balance; }
+.amu__h2 { margin: 0; font-size: 24px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.16; text-wrap: balance; }
 .amu__bancos { display: flex; align-items: center; gap: 12px; color: var(--nu-gray); font-size: var(--nu-fs-sm); }
 .amu__avas { display: flex; flex: none; }
 .amu__ava {
@@ -214,10 +213,7 @@ a.amu__garantia:focus-visible { outline: 2px solid var(--nu-blue); outline-offse
 .amu__so-cel { display: none; }
 
 /* os números: quatro no esboço, três que o produto cumpre hoje */
-.amu__faz {
-  margin-top: 28px; padding: 30px 2px; border-radius: 24px; background: var(--nu-white);
-  box-shadow: 0 0 0 1px var(--nu-ink-04), 0 12px 32px -18px color-mix(in srgb, var(--nu-navy) 18%, transparent);
-}
+.amu__faz { margin-top: 24px; padding: 30px 0; }
 .amu__faz-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .amu__nums { display: flex; }
 .amu__num { flex: 1; min-width: 0; padding: 6px 28px; display: flex; flex-direction: column; gap: 10px; }
@@ -228,14 +224,14 @@ a.amu__garantia:focus-visible { outline: 2px solid var(--nu-blue); outline-offse
 }
 .amu__num-txt { display: flex; flex-direction: column; gap: 10px; }
 .amu__num-cab { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
-.amu__numero { font-size: 44px; line-height: 1; font-weight: var(--nu-w-display); letter-spacing: -0.04em; }
+.amu__numero { font: 300 52px/1.05 var(--nu-hn-serifa); letter-spacing: -0.04em; }
 .amu__rotulo { font-size: 14.5px; font-weight: var(--nu-w-medio); }
 .amu__num-d { color: var(--nu-gray); font-size: 14.5px; line-height: 1.45; }
 
 
 /* o celular (C1Muro_cel): o cartão em coluna, o botão de ponta a ponta e os números em linhas */
 @media (max-width: 760px) {
-  .amu__topo { padding: 10px 20px 84px; }
+  .amu__topo { padding: 18px 16px 84px; }
   .amu__onde { height: auto; }
   .amu__h1 { margin-top: 12px; font-size: 40px; line-height: 1.02; letter-spacing: -0.04em; }
   .amu__dek { margin-top: 12px; font-size: 15.5px; }
@@ -278,4 +274,5 @@ a.amu__garantia:focus-visible { outline: 2px solid var(--nu-blue); outline-offse
 @media (prefers-reduced-motion: reduce) {
   .amu__brilho, .amu__h1, .amu__cartao { animation: none; }
 }
+.amu__acao :deep(.nbs) { border-radius: 8px; }
 </style>

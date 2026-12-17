@@ -15,7 +15,7 @@
 import { FAIXAS_IR_RENDA_FIXA, reaisRf } from '~/utils/rendaFixa'
 import { compararRendaFixa, lciQueEmpata, type EntradaComparar, type ProdutoRf } from '~/utils/rendaFixaComparar'
 
-const CONTENT_VERSION = '2026-12-15'
+const CONTENT_VERSION = '2026-12-17'
 const lastUpdated = new Date(`${CONTENT_VERSION}T12:00:00Z`)
 const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
@@ -133,84 +133,96 @@ usePageSeo({
 
 <template>
   <div>
-    <!-- ============ Topo e conta na primeira tela, no padrão das outras calculadoras ============ -->
-    <CalcTopo desc="Informe o valor, o aporte mensal, o prazo e os percentuais das ofertas. A conta desconta o imposto de cada um e põe os quatro lado a lado." :trilha="trilha">
-      Onde o seu dinheiro rende mais na renda fixa?
-    </CalcTopo>
-
     <!-- ============ Calculadora na frase ============ -->
     <CalcRendaFixaSection section-id="renda-fixa" />
 
-    <CalcMetaStrip
-      label="Simulador · Renda fixa"
-      :chips="['100% gratuito', 'IR e IOF na conta', 'Taxas do Banco Central', 'Aporte mensal']"
-      :updated="lastUpdatedText"
-    />
-
-    <CalcSplit v-revelar tone="cream">
-      <template #title>Como comparar renda fixa</template>
-      <div class="rfp__prosa">
-        <p>
-          Taxa maior não quer dizer mais dinheiro no bolso: o que conta é o líquido, depois do imposto, no prazo em que o dinheiro vai ficar.
-          Num exemplo com CDI e Selic a {{ fmt(CDI_EXEMPLO, 0) }}% ao ano, R$ 10.000 por 1 ano chegam a <strong>{{ reaisRf(umAno[0]!.liquido) }}</strong> no maior saldo e a {{ reaisRf(umAno.at(-1)!.liquido) }} no menor.
-          São {{ reaisRf(diferencaUmAno) }} de diferença com o mesmo dinheiro.
-        </p>
-      </div>
-    </CalcSplit>
-
-    <CalcBand v-revelar tone="white" title="R$ 10.000 em cada um, por prazo">
-      <template #dek>
-        <p>Saldo líquido de um valor parado. Exemplo com CDI e Selic a {{ fmt(CDI_EXEMPLO, 0) }}% ao ano e poupança a {{ fmt(POUPANCA_EXEMPLO) }}% ao mês. Para as taxas de hoje, use o simulador.</p>
+    <CalcGuia titulo="Guia de renda fixa" :temas="['Como funciona', 'Valores e prazos', 'Leitura complementar']" :atualizado="lastUpdatedText">
+      <template #tema0>
+        <CalcSplit v-revelar tone="cream">
+          <template #title>Como comparar renda fixa</template>
+          <div class="rfp__prosa">
+            <p>
+              Taxa maior não quer dizer mais dinheiro no bolso: o que conta é o líquido, depois do imposto, no prazo em que o dinheiro vai ficar.
+              Num exemplo com CDI e Selic a {{ fmt(CDI_EXEMPLO, 0) }}% ao ano, R$ 10.000 por 1 ano chegam a <strong>{{ reaisRf(umAno[0]!.liquido) }}</strong> no maior saldo e a {{ reaisRf(umAno.at(-1)!.liquido) }} no menor.
+              São {{ reaisRf(diferencaUmAno) }} de diferença com o mesmo dinheiro.
+            </p>
+          </div>
+        </CalcSplit>
       </template>
-      <div class="rfp__corpo">
-        <CalcTableCard alinhar-numeros tone="cream"
-          :columns="['Prazo', `CDB a ${fmt(CDB_EXEMPLO, 0)}% do CDI`, `LCI ou LCA a ${fmt(LCI_EXEMPLO, 0)}% do CDI`, 'Tesouro Selic', 'Poupança']"
-          :rows="linhasPrazo"
-          note="CDB e Tesouro Selic já com o IR do prazo. LCI, LCA e poupança isentas para pessoa física. Simulação, não promessa de rendimento."
-        />
-      </div>
-    </CalcBand>
+      <template #tema1>
+        <CalcBand v-revelar tone="white" title="R$ 10.000 em cada um, por prazo">
+          <template #dek>
+            <p>Saldo líquido de um valor parado. Exemplo com CDI e Selic a {{ fmt(CDI_EXEMPLO, 0) }}% ao ano e poupança a {{ fmt(POUPANCA_EXEMPLO) }}% ao mês. Para as taxas de hoje, use o simulador.</p>
+          </template>
+          <div class="rfp__corpo">
+            <CalcTableCard alinhar-numeros tone="cream"
+              :columns="['Prazo', `CDB a ${fmt(CDB_EXEMPLO, 0)}% do CDI`, `LCI ou LCA a ${fmt(LCI_EXEMPLO, 0)}% do CDI`, 'Tesouro Selic', 'Poupança']"
+              :rows="linhasPrazo"
+              note="CDB e Tesouro Selic já com o IR do prazo. LCI, LCA e poupança isentas para pessoa física. Simulação, não promessa de rendimento."
+            />
+          </div>
+        </CalcBand>
 
-    <CalcBand v-revelar tone="cream" title="R$ 500 por mês em cada um">
-      <template #dek>
-        <p>Quem começa do zero e aporta no fim de cada mês, com as mesmas taxas de exemplo.</p>
-      </template>
-      <div class="rfp__corpo">
-        <CalcTableCard alinhar-numeros
-          :columns="['Prazo', 'Investido', `CDB a ${fmt(CDB_EXEMPLO, 0)}% do CDI`, `LCI ou LCA a ${fmt(LCI_EXEMPLO, 0)}% do CDI`, 'Tesouro Selic', 'Poupança']"
-          :rows="linhasAporte"
-          note="No CDB e no Tesouro Selic, o IR de cada aporte vai pela idade dele no resgate. O Tesouro Selic paga custódia sobre o que passa de R$ 10.000."
-        />
-      </div>
-    </CalcBand>
+        <CalcBand v-revelar tone="cream" title="R$ 500 por mês em cada um">
+          <template #dek>
+            <p>Quem começa do zero e aporta no fim de cada mês, com as mesmas taxas de exemplo.</p>
+          </template>
+          <div class="rfp__corpo">
+            <CalcTableCard alinhar-numeros
+              :columns="['Prazo', 'Investido', `CDB a ${fmt(CDB_EXEMPLO, 0)}% do CDI`, `LCI ou LCA a ${fmt(LCI_EXEMPLO, 0)}% do CDI`, 'Tesouro Selic', 'Poupança']"
+              :rows="linhasAporte"
+              note="No CDB e no Tesouro Selic, o IR de cada aporte vai pela idade dele no resgate. O Tesouro Selic paga custódia sobre o que passa de R$ 10.000."
+            />
+          </div>
+        </CalcBand>
 
-    <CalcBand v-revelar tone="white" title="Quanto a LCI precisa pagar para empatar com o CDB">
-      <template #dek>
-        <p>A LCI e a LCA não pagam IR, então empatam com um CDB de {{ fmt(CDB_EXEMPLO, 0) }}% do CDI pagando menos. Quanto menos depende do prazo, porque o IR do CDB cai com o tempo.</p>
+        <CalcBand v-revelar tone="white" title="Quanto a LCI precisa pagar para empatar com o CDB">
+          <template #dek>
+            <p>A LCI e a LCA não pagam IR, então empatam com um CDB de {{ fmt(CDB_EXEMPLO, 0) }}% do CDI pagando menos. Quanto menos depende do prazo, porque o IR do CDB cai com o tempo.</p>
+          </template>
+          <div class="rfp__corpo">
+            <CalcTableCard alinhar-numeros tone="cream"
+              :columns="['Prazo', 'IR do CDB', 'LCI ou LCA que empata']"
+              :rows="linhasEmpate"
+              :note="`Valor único, com o CDI de exemplo de ${fmt(CDI_EXEMPLO, 0)}% ao ano. Uma LCI acima do percentual da linha rende mais que o CDB de ${fmt(CDB_EXEMPLO, 0)}% do CDI naquele prazo; abaixo, rende menos.`"
+            />
+            <div class="rfp__prosa rfp__prosa--mt">
+              <p>
+                O simulador faz essa conta com o seu valor, o seu aporte e o seu prazo, e mostra o percentual de empate embaixo do resultado.
+                Para um título prefixado ou IPCA +, use a <NuxtLink to="/calculadora/cdb">calculadora de CDB, LCI e LCA</NuxtLink>.
+              </p>
+            </div>
+          </div>
+        </CalcBand>
       </template>
-      <div class="rfp__corpo">
-        <CalcTableCard alinhar-numeros tone="cream"
-          :columns="['Prazo', 'IR do CDB', 'LCI ou LCA que empata']"
-          :rows="linhasEmpate"
-          :note="`Valor único, com o CDI de exemplo de ${fmt(CDI_EXEMPLO, 0)}% ao ano. Uma LCI acima do percentual da linha rende mais que o CDB de ${fmt(CDB_EXEMPLO, 0)}% do CDI naquele prazo; abaixo, rende menos.`"
-        />
-        <div class="rfp__prosa rfp__prosa--mt">
-          <p>
-            O simulador faz essa conta com o seu valor, o seu aporte e o seu prazo, e mostra o percentual de empate embaixo do resultado.
-            Para um título prefixado ou IPCA +, use a <NuxtLink to="/calculadora/cdb">calculadora de CDB, LCI e LCA</NuxtLink>.
-          </p>
-        </div>
-      </div>
-    </CalcBand>
+      <template #tema2>
+        <CalcBand v-revelar tone="white" title="Continue a leitura">
+          <div class="rfp__links">
+            <NuxtLink to="/calculadora/cdb" class="rfp__link">
+              <h3 class="rfp__link-titulo">Calculadora de CDB, LCI e LCA</h3>
+              <p class="rfp__link-p">O líquido de um valor único, em % do CDI, prefixado ou IPCA +, com IR e IOF.</p>
+            </NuxtLink>
+            <NuxtLink to="/calculadora/selic" class="rfp__link">
+              <h3 class="rfp__link-titulo">Calculadora da Selic</h3>
+              <p class="rfp__link-p">Quanto rende o Tesouro Selic com aporte todo mês, com IR e custódia.</p>
+            </NuxtLink>
+            <NuxtLink to="/calculadora/poupanca" class="rfp__link">
+              <h3 class="rfp__link-titulo">Calculadora da poupança</h3>
+              <p class="rfp__link-p">Quanto rende a poupança hoje, com depósito mensal e sem imposto de renda.</p>
+            </NuxtLink>
+          </div>
+          <aside class="rfp__fontes">
+            <p class="rfp__fontes-titulo">De onde vem a conta</p>
+            <p class="rfp__fontes-p">IR: <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033compilado.htm" target="_blank" rel="noopener nofollow">Lei 11.033/2004</a>, art. 1º. IOF: <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener nofollow">Decreto 6.306/2007</a>, anexo. Poupança: <a href="https://www.planalto.gov.br/ccivil_03/leis/l8177.htm" target="_blank" rel="noopener nofollow">Lei 8.177/1991</a>, art. 12. Custódia: <a href="https://www.b3.com.br/pt_br/produtos-e-servicos/tarifas/tarifas-de-tesouro-direto/" target="_blank" rel="noopener nofollow">tarifas do Tesouro Direto na B3</a>.</p>
+            <p class="rfp__fontes-p">Taxas: SGS do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a>. Os exemplos do texto usam CDI e Selic de {{ fmt(CDI_EXEMPLO, 0) }}% ao ano e poupança de {{ fmt(POUPANCA_EXEMPLO) }}% ao mês. Simulação educativa, não recomendação.</p>
+          </aside>
+        </CalcBand>
+      </template>
+    </CalcGuia>
 
-    <!-- o NuFaqAccordion emite o único FAQPage da página -->
-    <CalcSplit v-revelar tone="cream" wide>
-      <template #title>Perguntas sobre renda fixa</template>
-      <template #left>
-        <CalcPerguntarIa />
-      </template>
-      <NuFaqAccordion :items="faqItems" surface="white" />
-    </CalcSplit>
+    <CalcDuvidas :total="faqItems.length">
+      <NuFaqAccordion :items="faqItems" :default-open="-1" />
+    </CalcDuvidas>
 
     <CalcFaixaCta
       titulo="Quer ver os seus investimentos num lugar só?"
@@ -218,28 +230,6 @@ usePageSeo({
       :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=renda-fixa' }"
       :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
     />
-
-    <CalcBand v-revelar tone="white" title="Continue a leitura">
-      <div class="rfp__links">
-        <NuxtLink to="/calculadora/cdb" class="rfp__link">
-          <h3 class="rfp__link-titulo">Calculadora de CDB, LCI e LCA</h3>
-          <p class="rfp__link-p">O líquido de um valor único, em % do CDI, prefixado ou IPCA +, com IR e IOF.</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/selic" class="rfp__link">
-          <h3 class="rfp__link-titulo">Calculadora da Selic</h3>
-          <p class="rfp__link-p">Quanto rende o Tesouro Selic com aporte todo mês, com IR e custódia.</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/poupanca" class="rfp__link">
-          <h3 class="rfp__link-titulo">Calculadora da poupança</h3>
-          <p class="rfp__link-p">Quanto rende a poupança hoje, com depósito mensal e sem imposto de renda.</p>
-        </NuxtLink>
-      </div>
-      <aside class="rfp__fontes">
-        <p class="rfp__fontes-titulo">De onde vem a conta</p>
-        <p class="rfp__fontes-p">IR: <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033compilado.htm" target="_blank" rel="noopener nofollow">Lei 11.033/2004</a>, art. 1º. IOF: <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener nofollow">Decreto 6.306/2007</a>, anexo. Poupança: <a href="https://www.planalto.gov.br/ccivil_03/leis/l8177.htm" target="_blank" rel="noopener nofollow">Lei 8.177/1991</a>, art. 12. Custódia: <a href="https://www.b3.com.br/pt_br/produtos-e-servicos/tarifas/tarifas-de-tesouro-direto/" target="_blank" rel="noopener nofollow">tarifas do Tesouro Direto na B3</a>.</p>
-        <p class="rfp__fontes-p">Taxas: SGS do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a>. Os exemplos do texto usam CDI e Selic de {{ fmt(CDI_EXEMPLO, 0) }}% ao ano e poupança de {{ fmt(POUPANCA_EXEMPLO) }}% ao mês. Simulação educativa, não recomendação.</p>
-      </aside>
-    </CalcBand>
   </div>
 </template>
 

@@ -21,3 +21,22 @@
   src: url('/fonts/caveat-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+
+/* Newsreader (a serifa leve da home nova, 14/12/2026): o corte de título (eixo
+   óptico em 72) no peso 300, um arquivo estático de 22 KB; a variável com os
+   dois eixos pesa 133 KB e a home só usa este peso. Só baixa onde a família é
+   usada (a home nova faz o preload). Licença OFL, como a Figtree. A reserva é a
+   Georgia encolhida para a largura dela, para a linha não mudar na troca. */
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/newsreader-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Newsreader Reserva'; font-weight: 300;
+  src: local('Georgia');
+  size-adjust: 88%; ascent-override: 92%; descent-override: 26%; line-gap-override: 0%;
+}

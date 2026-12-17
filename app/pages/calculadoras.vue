@@ -1,160 +1,136 @@
 <script setup lang="ts">
-// /calculadoras — hub das calculadoras (PR10). Contrato de UX:
-// docs/redentia-nu/designs/Redentia Calculadoras Nu.dc.html (hero creme com
-// eyebrow + H1 gigante + grid de cards-CTA). Contrato de SEO (regra nº1):
-// TODO o texto do hub antigo (Frontend/app/pages/calculadora/index.vue)
-// portado verbatim, na mesma ordem de tags (p lead → 8 cards com h2+p →
-// h2 "Por que usar" + 4 h3/p → h2 "Qual calculadora usar" + 3 h3+li →
-// h2 "Boas práticas" + 4 h3/p → CTA). Muda o visual, não o conteúdo.
-//
-// DECISÃO DE ARQUITETURA: as calculadoras individuais MANTÊM o path antigo
-// /calculadora/<slug> (preserva URL equity pra migração de domínio); só o hub
-// muda de /calculadora pra /calculadoras, com redirect 301 no nuxt.config.
-//
-// APORTOU (11/11/2026): mesma página, mesmo texto, mesma ordem. Muda a cara:
-// o eyebrow com o corte, o cartão do quadro Home (ícone cobalto de traço,
-// título 24px em 800, a chamada em azul com a seta que anda), o destaque no
-// painel azul com o corte gigante, e as faixas em creme (sem faixa branca).
-// O rótulo de cada cartão ("Simulação", "Valuation"…) e a chamada ("Usar
-// calculadora"…) ficam: são texto de âncora dos links internos.
-//
-// ROBUSTEZ (11/11/2026, docs/aportou/robustez.md): mesma página, mesmo texto.
-// O herói e os cartões entram em cascata de 60ms nas curvas dos tokens; as
-// faixas abaixo da dobra entram com o v-revelar (nada fica escondido no HTML);
-// o cartão clicável sobe 2px no hover, afunda ao apertar e tem o anel de foco;
-// o selo "Dica" é o NuSelo; o painel do fim tem uma chamada só (a pílula com a
-// seta) e a segunda vira o link com seta da base.
-
+const categorias = ['Todas', 'Metas', 'Bolsa', 'Renda fixa', 'Impostos'] as const
+const categoria = useState<typeof categorias[number]>('calculadoras:categoria', () => 'Todas')
 const calculators = [
   {
     to: '/calculadora/juros-compostos',
     icon: ['M3 20c5 0 9-3 11-8s4-8 7-8', 'M3 20h18'],
-    featured: true,
-    eyebrow: 'Simulação',
-    title: 'Juros Compostos',
-    body: 'Simule rendimento de investimentos ao longo do tempo. Inclui aportes mensais e gráfico de evolução.',
-    cta: 'Usar calculadora',
+    grupo: 'Metas',
+    title: 'Juros compostos',
+    body: 'Quanto vou acumular com aportes mensais?',
   },
   {
     to: '/calculadora/aposentadoria',
     icon: ['M6 3h12M6 21h12', 'M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9', 'M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9'],
-    eyebrow: 'Long-term',
-    title: 'Aposentadoria e viver de renda',
-    body: 'Calcule quanto ter investido para parar de trabalhar. Considera INSS, inflação, expectativa de vida e a regra dos 4%.',
-    cta: 'Planejar aposentadoria',
+    grupo: 'Metas',
+    title: 'Aposentadoria',
+    body: 'Quanto preciso para viver de renda?',
   },
   {
     to: '/calculadora/quanto-investir',
     icon: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z', 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', 'M12 12v.01'],
-    eyebrow: 'Aporte',
-    title: 'Quanto Investir',
-    body: 'Descubra quanto investir mensalmente pra atingir uma meta financeira. Aportes precisos, sem chute.',
-    cta: 'Calcular aportes',
+    grupo: 'Metas',
+    title: 'Quanto investir',
+    body: 'Quanto guardar por mês para atingir minha meta?',
   },
   {
     to: '/calculadora/planejamento',
     icon: ['M5 21V4', 'M5 4h12l-2.5 4 2.5 4H5'],
-    eyebrow: 'Estratégia',
-    title: 'Planejamento Patrimonial',
-    body: 'Calcule quanto tempo e quanto investir pra atingir metas. Estratégias com dados reais da B3.',
-    cta: 'Começar planejamento',
+    grupo: 'Metas',
+    title: 'Planejamento patrimonial',
+    body: 'Quando vou alcançar meu objetivo?',
   },
   {
     to: '/calculadora/acoes',
     icon: ['M3 17l5.5-5.5 4 3.5L20 7.5', 'M15 7h5.5v5.5', 'M3 21h18'],
-    eyebrow: 'Backtest',
+    grupo: 'Bolsa',
     // nome da ferramenta = title/H1 dela (bloco DONO DO CLUSTER em calculadora/acoes.vue)
-    title: 'Simulador de Ações e Dividendos',
-    body: 'Quanto teria ganho investindo em ações específicas? Análise com dados históricos reais e dividendos reinvestidos.',
-    cta: 'Usar simulador',
+    title: 'Simulador de ações',
+    body: 'E se eu tivesse reinvestido os dividendos?',
   },
   {
     to: '/calculadora/preco-teto',
     icon: ['M4 20V10M10 20V4M16 20v-7M21 20H3', 'M14 7h7'],
-    eyebrow: 'Valuation',
-    title: 'Preço Teto',
-    body: 'Calcule o preço justo de ações usando Graham, Bazin, P/L setorial e valor patrimonial. Saiba se está barata ou cara.',
-    cta: 'Usar calculadora',
+    grupo: 'Bolsa',
+    title: 'Preço teto',
+    body: 'Qual é o preço teto estimado da ação?',
+  },
+  {
+    to: '/calculadora/preco-teto/fii',
+    icon: ['M3 21h18M5 21V5l9-2v18M14 9h5v12M9 9h1M9 13h1M9 17h1'],
+    grupo: 'Bolsa',
+    title: 'Preço teto de FII',
+    body: 'Quanto pagar por cota para o rendimento que busco?',
   },
   {
     to: '/calculadora/imposto-renda',
     icon: ['M6 3h12v18l-3-2-3 2-3-2-3 2z', 'M14.5 9l-5 6', 'M9.5 9.5v.01M14.5 14.5v.01'],
-    eyebrow: 'Tributação',
-    title: 'Imposto de Renda',
-    body: 'Calcule IR sobre day trade e swing trade. Gera DARF automático, compensa prejuízos e fica em dia com a Receita.',
-    cta: 'Calcular IR',
+    grupo: 'Impostos',
+    title: 'Imposto de renda',
+    body: 'Quanto devo pagar pelas operações em bolsa?',
   },
   {
     to: '/calculadora/ir-dividendos-jcp',
     icon: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z', 'M8 16l8-8', 'M9.5 9.5v.01M14.5 14.5v.01'],
-    eyebrow: 'Proventos',
-    title: 'IR dividendos e JCP',
-    body: 'Calcule o líquido de dividendos e de JCP. 10% acima de R$ 50 mil no mês e 17,5% no JCP.',
-    cta: 'Calcular líquido',
+    grupo: 'Impostos',
+    title: 'IR sobre dividendos e JCP',
+    body: 'Quanto vou receber depois dos impostos?',
   },
   {
     to: '/calculadora/renda-fixa',
-    icon: ['M4 19h16', 'M5 15h3', 'M5 11h7', 'M5 7h11', 'M19 5v10'],
-    eyebrow: 'Renda fixa',
+    icon: ['M3 20h18', 'M6 16V8h4v8M14 16V4h4v12'],
+    grupo: 'Renda fixa',
     title: 'Simulador de renda fixa',
-    body: 'Compare o mesmo dinheiro em CDB, LCI ou LCA, Tesouro Selic e poupança, com aporte mensal e o imposto de cada um, e veja quanto a LCI precisa pagar para empatar com o CDB.',
-    cta: 'Comparar renda fixa',
+    body: 'Quanto recebo em CDB, LCI, LCA, Tesouro Selic ou poupança?',
+  },
+  {
+    to: '/calculadora/ipca',
+    icon: ['M3 12a9 9 0 1 0 3-6.7L3 8', 'M3 3v5h5M12 7v5l3 2'],
+    grupo: 'Renda fixa',
+    title: 'Correção pelo IPCA',
+    body: 'Quanto vale hoje um valor do passado?',
+  },
+  {
+    to: '/calculadora/poupanca',
+    icon: ['M3 7h18v13H3z', 'M3 7l14-4v4M21 12h-6v4h6'],
+    grupo: 'Renda fixa',
+    title: 'Poupança',
+    body: 'Quanto rende a poupança com depósitos mensais?',
   },
   {
     to: '/calculadora/cdb',
     icon: ['M4 19h16', 'M5 19V9l7-4 7 4v10', 'M9 19v-6M15 19v-6'],
-    eyebrow: 'Renda fixa',
+    grupo: 'Renda fixa',
     title: 'CDB, LCI e LCA',
-    body: 'Calcule o líquido de CDB, LCI e LCA com IR e IOF, a equivalência entre o isento e o tributado e a poupança no mesmo prazo.',
-    cta: 'Calcular rendimento',
+    body: 'Qual rende mais depois dos impostos?',
   },
   {
     to: '/calculadora/cdi',
     icon: ['M4 19h16', 'M5 16l4-5 4 3 6-7', 'M15 7h4v4'],
-    eyebrow: 'Renda fixa',
+    grupo: 'Renda fixa',
     title: 'CDI',
-    body: 'Calcule quanto rende um percentual do CDI com aporte mensal, com o IR de cada aporte e a evolução mês a mês.',
-    cta: 'Calcular CDI',
+    body: 'Quanto rende um percentual do CDI?',
   },
   {
     to: '/calculadora/selic',
     icon: ['M4 19h16', 'M5 16l4-5 4 3 6-7', 'M15 7h4v4'],
-    eyebrow: 'Renda fixa',
-    title: 'Selic',
-    body: 'Calcule quanto rende o Tesouro Selic com aporte mensal, com o IR de cada aporte, a taxa de custódia e a comparação com a poupança.',
-    cta: 'Calcular Selic',
-  },
-  {
-    to: '/calculadora/poupanca',
-    icon: ['M4 19h16', 'M6 19v-7', 'M10 19v-10', 'M14 19v-5', 'M18 19v-12'],
-    eyebrow: 'Renda fixa',
-    title: 'Poupança',
-    body: 'Calcule quanto rende a poupança com depósito mensal, com o rendimento do dia do Banco Central, e compare com o CDB, o Tesouro Selic e a inflação.',
-    cta: 'Calcular poupança',
-  },
-  {
-    to: '/calculadora/ipca',
-    icon: ['M4 19h16', 'M6 15l4-4 3 3 5-6', 'M4 5h4', 'M6 3v4'],
-    eyebrow: 'Inflação',
-    title: 'IPCA',
-    body: 'Corrija um valor pela inflação do IPCA entre dois meses, de 1994 até hoje, com o índice de correção, a média ao ano e a perda do poder de compra.',
-    cta: 'Corrigir pelo IPCA',
+    grupo: 'Renda fixa',
+    title: 'Tesouro Selic',
+    body: 'Quanto sobra depois das taxas e do IR?',
   },
   {
     to: '/calculadora/dividend-yield',
     icon: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z', 'M12 7v10M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-1.9-.4-2.5-1.2'],
-    eyebrow: 'Renda passiva',
-    title: 'Dividend Yield',
-    body: 'Calcule DY atual, projetado e histórico de ações e FIIs. Compare ativos e ache os melhores pagadores.',
-    cta: 'Calcular DY',
+    grupo: 'Bolsa',
+    title: 'Dividend yield',
+    body: 'Quanto o ativo pagou em relação ao preço?',
   },
 ]
+
+// Dar acesso direto às ferramentas mais procuradas também no celular.
+const destaque = ['preco-teto', 'juros-compostos', 'acoes', 'dividend-yield', 'quanto-investir']
+const ordem = (url: string) => {
+  const i = destaque.indexOf(url.split('/').at(-1)!)
+  return i < 0 ? destaque.length : i
+}
+calculators.sort((a, b) => ordem(a.to) - ordem(b.to))
+const visiveis = computed(() => calculators.filter(c => categoria.value === 'Todas' || c.grupo === categoria.value))
 
 const reasons = [
   { title: '100% gratuito', body: 'Todas as ferramentas livres, sem limite de uso ou cadastro pra abrir.' },
   { title: 'Dados reais', body: 'Histórico real da B3, com dividendos e proventos por ticker.' },
   { title: 'Gráficos vivos', body: 'Evolução do patrimônio em gráficos detalhados pra você ver o que aconteceu.' },
-  { title: 'Privacidade', body: 'Suas simulações ficam locais. Não compartilhamos seus dados.' },
+  { title: 'Simulações', body: 'Calcule sem cadastro. Nas ferramentas com estrela, você pode salvar a simulação na sua conta.' },
 ]
 
 const guides = [
@@ -190,7 +166,7 @@ const guides = [
 const tips = [
   {
     title: 'Seja realista nas taxas',
-    body: 'O mercado brasileiro renda historicamente entre 10% e 15% ao ano em ações, mas com volatilidade alta. Use 8-10% pra projeções conservadoras.',
+    body: 'Experimente taxas diferentes e observe quanto a projeção muda. O rendimento futuro pode ser menor do que o histórico.',
   },
   {
     title: 'Considere a inflação',
@@ -237,36 +213,26 @@ const gestos = useGestoDaPagina()
 
 <template>
   <div>
-    <!-- Hero + grid de cards (design) — lead = texto SEO do hub antigo -->
     <section class="chb__hero">
-      <NuEyebrow como="div">Ferramentas gratuitas</NuEyebrow>
-      <h1 class="chb__h1">Calculadoras<br>de investidor.</h1>
-      <p class="chb__sub">Simule investimentos, analise histórico real de ações e planeje seu patrimônio. Decisões com dados da B3, sem misticismo.</p>
+      <header class="chb__abertura">
+      <h1 class="chb__h1">Calculadoras de investimentos</h1>
+      <div class="chb__filtros" role="group" aria-label="Filtrar calculadoras">
+        <button v-for="grupo in categorias" :key="grupo" type="button" :aria-pressed="categoria === grupo" @click="categoria = grupo">{{ grupo }}</button>
+      </div>
+      <span class="nu-sr" role="status">{{ visiveis.length }} calculadoras</span>
+      </header>
       <div class="chb__grid">
-        <NuxtLink
-          v-for="(c, i) in calculators"
-          :key="c.to"
-          :to="c.to"
-          class="chb__card"
-          :class="{ 'chb__card--blue': c.featured }"
-          :style="{ '--i': i }"
-        >
-          <MarcaCorte v-if="c.featured" class="chb__card-corte nu-corte-fundo" :largura="230" cor="var(--nu-white)" />
-          <span class="chb__card-top">
-            <svg class="chb__card-icon" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path v-for="d in c.icon" :key="d" :d="d" /></svg>
-            <span class="chb__card-eyebrow">{{ c.eyebrow }}</span>
-          </span>
+        <NuxtLink v-for="c in visiveis" :key="c.to" :to="c.to" class="chb__card">
+          <svg class="chb__card-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path v-for="d in c.icon" :key="d" :d="d" /></svg>
           <h2 class="chb__card-title">{{ c.title }}</h2>
           <p class="chb__card-body">{{ c.body }}</p>
-          <span class="chb__card-cta">
-            {{ c.cta }}
-            <svg class="chb__card-seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15" /><path d="M13.5 6.5 19 12l-5.5 5.5" /></svg>
-          </span>
+          <HomeNovaSeta class="chb__card-seta" />
         </NuxtLink>
       </div>
     </section>
 
-    <!-- Por que usar (texto antigo verbatim) -->
+    <div class="nu-faixa-conta"><NuWhatsApp faixa calculadora="bancos" /></div>
+
     <section v-revelar class="chb__band chb__band--faixa">
       <NuSectionHeading eyebrow="Por que usar">O que separa essas calculadoras das genéricas</NuSectionHeading>
       <div class="chb__reasons">
@@ -277,7 +243,6 @@ const gestos = useGestoDaPagina()
       </div>
     </section>
 
-    <!-- Qual calculadora usar (texto antigo verbatim) -->
     <section v-revelar class="chb__band">
       <NuSectionHeading eyebrow="Guia">
         Qual calculadora usar
@@ -299,7 +264,6 @@ const gestos = useGestoDaPagina()
       </div>
     </section>
 
-    <!-- Boas práticas (texto antigo verbatim) -->
     <section v-revelar class="chb__band chb__band--faixa">
       <NuSectionHeading eyebrow="Boas práticas">Como tirar mais dessas ferramentas</NuSectionHeading>
       <div class="chb__tips">
@@ -311,103 +275,67 @@ const gestos = useGestoDaPagina()
       </div>
     </section>
 
-    <!-- CTA final (texto antigo verbatim, só a marca muda) -->
-    <section v-revelar class="chb__band">
-      <div class="chb__cta">
-        <MarcaCorte class="chb__cta-corte nu-corte-fundo" :largura="520" cor="var(--nu-white)" />
-        <h2 class="chb__cta-title">Pronto pra começar a investir?</h2>
-        <p class="chb__cta-sub">Cadastre-se na Aportou pra ter análises com IA, acompanhamento de carteira e mais.</p>
-        <div class="chb__cta-actions">
-          <NuBotaoSeta variante="creme" @click="gestos.pedir('geral', '/assinar?quiz=1&de=calculadoras')">Criar conta grátis</NuBotaoSeta>
-          <NuLinkSeta to="/" tom="claro" class="chb__cta-link">Conhecer a plataforma</NuLinkSeta>
-        </div>
-      </div>
-    </section>
-
     <NuVejaTambem :links="[
       { href: '/calculadora/preco-teto', label: 'Calculadora de preço teto' },
       { href: '/calculadora/preco-teto/fii', label: 'Preço-teto de FII' },
       { href: '/planilha/preco-teto', label: 'Planilha de preço-teto' },
     ]" />
+    <NuFecho titulo="Explore uma carteira de exemplo">
+      <button type="button" @click="gestos.pedir('geral', '/assinar?quiz=1&de=calculadoras')">Criar conta grátis <HomeNovaSeta /></button>
+    </NuFecho>
   </div>
 </template>
 
 <style scoped>
-/* ——— hero: creme da página, eyebrow com o corte, H1 em 800 ——— */
-.chb__hero {
-  background: var(--nu-page);
-  padding: clamp(48px, 7vw, 92px) max(clamp(20px, 5.5vw, 80px), calc((100% - 1240px) / 2)) clamp(56px, 7vw, 92px);
-  animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both;
+.chb__abertura {
+  margin: 8px; padding: clamp(24px,3vw,42px) max(16px,calc(var(--nu-coluna) - 8px)); border-radius: 16px;
+  color: #fff; background: radial-gradient(ellipse 80% 165% at 94% -12%, #365aca, #1c327c 35%, transparent 85%), #0a1024;
 }
-.chb__h1 {
-  margin: 18px 0 0; color: var(--nu-ink);
-  font-size: var(--nu-fs-hero); font-weight: var(--nu-w-display);
-  letter-spacing: var(--nu-ls-display); line-height: .98;
+.chb__h1 { margin: 0; font: 300 clamp(34px,4.7vw,66px)/1.04 var(--nu-hn-serifa); letter-spacing: -.035em; text-wrap: balance; }
+.chb__filtros { display: flex; flex-wrap: wrap; gap: 5px; margin-top: clamp(16px,2vw,26px); }
+.chb__filtros button {
+  min-height: 44px; padding: 0 16px; border-radius: 30px; color: #d4e2ff; background: #dce9ff10;
+  border: 0; font: 550 16px var(--nu-font); cursor: pointer; transition: background .2s, color .2s;
 }
-.chb__sub {
-  color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto);
-  line-height: 1.45; margin: 22px 0 0; max-width: 600px;
-}
+.chb__filtros button:hover { background: #dce9ff24; }
+.chb__filtros button[aria-pressed=true] { background: #f2f5ff; color: #111a33; }
 .chb__grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 18px; margin-top: clamp(36px, 4vw, 48px);
+  margin: 12px var(--nu-coluna) 32px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 6vw;
 }
-/* o cartão do quadro Home: creme de faixa, raio 26, ícone cobalto de traço */
 .chb__card {
-  position: relative; overflow: hidden; isolation: isolate;
-  background: var(--nu-band); color: var(--nu-ink); border-radius: var(--nu-r-card); padding: 28px;
-  display: flex; flex-direction: column; gap: 10px; min-height: 250px;
-  transition: transform var(--nu-dur-media) var(--nu-ease-saida), box-shadow var(--nu-dur-media) var(--nu-ease-saida);
-  animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) both; animation-delay: calc(var(--i, 0) * var(--nu-passo-cascata));
+  display: grid; align-content: center; grid-template-columns: auto 1fr auto; gap: 4px 18px;
+  border-bottom: 1px solid var(--nu-hn-fio-2); min-height: 96px; padding-block: 16px;
 }
-.chb__card:hover { transform: translateY(-2px); box-shadow: var(--nu-shadow-card); color: var(--nu-ink); }
-.chb__card:active { transform: scale(.99); transition-duration: var(--nu-dur-rapida); }
-.chb__card:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.chb__card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.chb__card-icon { flex: none; color: var(--nu-blue); }
-.chb__card-eyebrow {
-  color: var(--nu-gray); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio);
-  letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; text-align: right;
-}
-.chb__card-title {
-  margin: 6px 0 0; color: inherit; font-size: var(--nu-fs-2xl); font-weight: var(--nu-w-forte);
-  letter-spacing: var(--nu-ls-titulo); line-height: 1.15;
-}
-.chb__card-body {
-  margin: 0; color: var(--nu-gray-3); font-size: 16.5px; font-weight: var(--nu-w-texto); line-height: 1.5;
-}
-.chb__card-cta {
-  margin-top: auto; padding-top: 10px; min-height: 44px;
-  display: flex; align-items: center; gap: 8px;
-  color: var(--nu-blue-text); font-size: var(--nu-fs-md); font-weight: var(--nu-w-medio);
-}
-.chb__card-seta { flex: none; transition: transform var(--nu-dur-media) var(--nu-ease-saida); }
+.chb__card:focus-visible, .chb__filtros button:focus-visible { outline: 3px solid #82aaff; outline-offset: 2px; }
+.chb__card-icon { color: var(--nu-blue); grid-row: 1/3; align-self: center; }
+.chb__card-title { margin: 0; font: 550 20px/1.2 var(--nu-font); letter-spacing: -.02em; }
+.chb__card-body { grid-column: 2; margin: 0; font-size: 15px; line-height: 1.35; color: var(--nu-hn-cinza-2); }
+.chb__card-seta { grid-column: 3; grid-row: 1/3; align-self: center; transition: transform .2s; }
+.chb__card:hover { color: var(--nu-blue-text); }
 .chb__card:hover .chb__card-seta { transform: translateX(3px); }
-
-/* o destaque: o painel azul da marca, com o corte gigante no canto */
-.chb__card--blue { background: var(--nu-grad-cobalto); color: var(--nu-white); }
-.chb__card--blue:hover { color: var(--nu-white); }
-.chb__card-corte { position: absolute; right: -28px; bottom: -64px; z-index: -1; opacity: .08; pointer-events: none; }
-.chb__card--blue .chb__card-icon,
-.chb__card--blue .chb__card-cta { color: var(--nu-white); }
-.chb__card--blue .chb__card-eyebrow { color: var(--nu-blue-on-blue-2); }
-.chb__card--blue .chb__card-body { color: var(--nu-blue-on-blue); }
-
-/* ——— faixas de conteúdo: creme da página e creme de faixa, alternados ——— */
-.chb__band { background: var(--nu-page); padding: clamp(64px, 7vw, 100px) max(clamp(20px, 5.5vw, 80px), calc((100% - 1240px) / 2)); }
+@media (max-width: 800px) {
+  .chb__grid { grid-template-columns: minmax(0,1fr); margin-top: 0; }
+  .chb__card { padding-block: 15px; gap: 3px 12px; }
+  .chb__card-icon { width: 21px; }
+  .chb__card-title { font-size: 17px; }
+  .chb__card-body { font-size: 14px; }
+}
+@media (max-width: 540px) {
+  .chb__abertura { margin: 5px; padding-block: 20px 15px; }
+  .chb__filtros { margin-inline: -6px; gap: 2px; }
+  .chb__filtros button { flex: auto; padding: 0 4px; font-size: clamp(12px,3.5vw,15px); }
+}
+.chb__band { background: var(--nu-page); padding: clamp(36px, 5vw, 68px) max(clamp(20px, 5.5vw, 80px), calc((100% - 1240px) / 2)); }
 .chb__band--faixa { background: var(--nu-band); }
 .chb__h3 { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-xl); font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.2; }
 .chb__p { margin: 8px 0 0; color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.5; }
 
 .chb__reasons, .chb__tips {
-  /* 230px: as quatro cabem numa linha no desktop (280px deixava a 4ª órfã) */
   display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 16px; margin-top: clamp(32px, 4vw, 40px);
 }
-/* cartão branco dentro da faixa creme */
 .chb__reason, .chb__tip {
-  background: var(--nu-white); border-radius: var(--nu-r-panel); padding: 24px;
-  box-shadow: var(--nu-shadow-branco);
+  padding-block: 8px;
 }
 .chb__tip-tag { margin-bottom: 12px; }
 
@@ -429,28 +357,8 @@ const gestos = useGestoDaPagina()
 }
 .chb__check { flex: none; margin-top: 2px; color: var(--nu-green-text); }
 
-/* ——— CTA: o painel azul ——— */
-.chb__cta {
-  position: relative; overflow: hidden; isolation: isolate;
-  background: var(--nu-grad-cobalto); border-radius: var(--nu-r-secao);
-  padding: clamp(36px, 5vw, 64px) clamp(24px, 5vw, 64px);
-}
-.chb__cta-corte { position: absolute; right: -40px; bottom: -150px; z-index: -1; opacity: .08; pointer-events: none; }
-.chb__cta-title {
-  margin: 0; color: var(--nu-white); font-size: var(--nu-fs-h2);
-  font-weight: var(--nu-w-display); letter-spacing: var(--nu-ls-display); line-height: 1.02; max-width: 820px;
-}
-.chb__cta-sub { margin: 18px 0 0; color: var(--nu-blue-on-blue); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); line-height: 1.45; max-width: 560px; }
-.chb__cta-actions { display: flex; gap: 16px 28px; flex-wrap: wrap; align-items: center; margin-top: 32px; }
-/* a segunda chamada: o link com seta, em branco, com o anel de foco branco sobre o azul */
-.chb__cta-link { font-size: 17px; }
-.chb__cta-actions :deep(.nls:focus-visible::after) { outline-color: var(--nu-white); }
-
 @media (max-width: 640px) {
   .chb__card { min-height: 0; }
   .chb__points { grid-template-columns: minmax(0, 1fr); }
-  .chb__cta { border-radius: var(--nu-r-card-lg); }
-  .chb__cta-actions { flex-direction: column; align-items: stretch; gap: 12px; }
-  .chb__cta-actions .chb__cta-link { align-self: flex-start; }
 }
 </style>

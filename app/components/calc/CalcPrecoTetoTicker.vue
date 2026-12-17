@@ -8,7 +8,7 @@
  * Robots: o conjunto indexável (cliques + lotes abertos) omite a meta.
  * O resto segue noindex, follow. Estas URLs não têm X-Robots-Tag próprio.
  */
-import { robotsDePrecoTeto } from '~/content/seo/preco-teto-indexaveis'
+import { modificacaoPrecoTeto, robotsDePrecoTeto } from '~/content/seo/preco-teto-indexaveis'
 
 const route = useRoute()
 const ticker = String(route.params.metodo ?? '').toUpperCase()
@@ -31,11 +31,17 @@ if (renamedTo) {
       fatal: true,
     })
   }
-  throw createError({
-    statusCode: status === 404 ? 404 : 503,
-    statusMessage: status === 404 ? (err?.statusMessage || `Ativo ${ticker} não encontrado`) : 'Dados temporariamente indisponíveis',
-    fatal: true,
+  const codigo = status === 404 ? 404 : 503
+  if (import.meta.server) setResponseStatus(codigo)
+  useSeoMeta({
+    title: 'Preço teto de ' + ticker + ' indisponível',
+    robots: codigo === 404 ? 'noindex, follow' : undefined,
   })
+}
+
+const semCobertura = computed(() => error.value?.statusCode === 404)
+function repetir() {
+  window.location.reload()
 }
 
 const view = computed(() => data.value!)
@@ -58,11 +64,13 @@ const veja = computed(() => linksVejaTambem({
 
 if (data.value) {
   const v = data.value
+  // Sino e convite devem refletir a mesma confirmação e consumir um único retorno do login.
+  provide('alertaPaginaTeto', useAlertaPrecoTeto(ticker, v.consenso > 0 ? v.consenso : null))
   usePageSeo({
     title: v.title,
     description: v.description,
     path: `/calculadora/preco-teto/${v.ticker}`,
-    dateModified: v.dataISO,
+    dateModified: modificacaoPrecoTeto(v.dataISO),
     robots: robotsDePrecoTeto(v.ticker),
     breadcrumbs: trilha,
   })
@@ -70,211 +78,158 @@ if (data.value) {
 
 const brl = (n: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(n)
 
-const metodos = computed(() => {
-  const v = view.value
-  return [
-    { nome: 'Bazin', valor: v.bazin, formula: 'Dividendo ÷ 0,06', indisponivel: false },
-    { nome: 'Graham', valor: v.graham, formula: '√(22,5 × LPA × VPA)', indisponivel: false },
-    { nome: 'P/L setorial', valor: v.plSetorial, formula: 'LPA × P/L do setor', indisponivel: v.sectorPLFonte === 'ausente' },
-    { nome: 'Valor patrimonial', valor: v.vpaTeto, formula: 'VPA × 1,5', indisponivel: false },
-  ]
-})
+const dados = computed(() => ({
+  price: view.value.preco, lpa: Math.max(0, view.value.lpa), vpa: view.value.vpa,
+  dividend: view.value.dividendo, sectorPL: view.value.sectorPL,
+}))
+function ajustar() {
+  return navigateTo(linkSimulacao('/calculadora/preco-teto', { ticker, ...dados.value, ajustar: 1 }))
+}
+const escolhido = ref(6)
+const linhaAtual = computed(() => view.value.tabela.find(l => l.pct === escolhido.value))
+const dividendo = computed(() => view.value.dividendo.toLocaleString('pt-BR', {
+  style: 'currency', currency: 'BRL', maximumFractionDigits: 5,
+}))
 </script>
 
 <template>
   <div v-if="data" class="ptt">
-    <section class="ptt__hero">
-      <NuTrilha :crumbs="trilha" class="ptt__trilha" />
-      <h1 class="ptt__h1">Preço teto {{ view.ticker }} hoje</h1>
-      <p class="ptt__lead">{{ view.resposta }}</p>
-      <p v-if="view.dataTexto" class="ptt__updated">Atualizado em {{ view.dataTexto }}</p>
-    </section>
+    <CalcTetoPainel ativo :ticker="view.ticker" :nome="view.nome" :dados="dados" :data="view.dataISO"
+      origem="mercado" :estimado="view.dividendoFonte === 'dy'" :link="route.path"
+      @ajustar="ajustar" @trocar="t => navigateTo('/calculadora/preco-teto/' + t)" />
 
-    <section class="ptt__nums">
-      <div class="ptt__hero-num">
-        <div class="ptt__kicker">Cotação</div>
-        <div class="ptt__big">{{ brl(view.preco) }}</div>
-        <p class="ptt__nome">{{ view.nome }}<template v-if="view.setorNome"> · {{ view.setorNome }}</template></p>
-      </div>
-      <div v-if="view.consenso > 0" class="ptt__hero-num">
-        <div class="ptt__kicker">Média dos métodos</div>
-        <div class="ptt__big">{{ brl(view.consenso) }}</div>
-        <p class="ptt__nome">Média de Bazin, Graham, P/L setorial e VPA, quando há número.</p>
-      </div>
-      <ul class="ptt__methods">
-        <li v-for="m in metodos" :key="m.nome">
-          <span class="ptt__method-name">{{ m.nome }}</span>
-          <span class="ptt__method-formula">{{ m.formula }}</span>
-          <span class="ptt__method-value">{{ m.valor > 0 ? brl(m.valor) : (m.indisponivel ? 'Indisponível' : 'Não se aplica') }}</span>
-        </li>
-      </ul>
-      <p class="ptt__aviso">Estimativa educacional, não é recomendação. O preço teto é a conta dos métodos sobre os números dos últimos 12 meses, não uma previsão.</p>
-      <!-- O mesmo bloco do hub (CalcCapturaTeto): o alvo é a média já
-           calculada nesta página. Deslogado segue para /login?redirect=...&alerta=...;
-           logado grava o aviso. Sem barra fixa: o chat já ocupa a base. -->
-      <div class="ptt__alerta">
-        <CalcCapturaTeto :ticker="view.ticker" :alvo="view.consenso > 0 ? view.consenso : null" />
-      </div>
+    <div class="ptt__limite">
       <CalcConvitePrecoTeto :ticker="view.ticker" :alvo="view.consenso > 0 ? view.consenso : null" />
-      <!-- O alerta acima fica intacto. Este card é a faixa de conectar a
-           carteira, ainda no resultado e antes do FAQ e do "Veja também". -->
-      <CtaConectarCarteira
-        class="ptt__conectar"
-        titulo="Rode 2.000 cenários com a sua carteira"
-        corpo="Conecte pelo Open Finance, só leitura, e veja a simulação nos próximos 5 anos com os seus números. É simulação, não promessa de rendimento."
-        to="/assinar?quiz=1&de=preco-teto"
-      />
-    </section>
 
-    <section v-if="view.tabela.length" class="ptt__table-sec">
-      <h2 class="ptt__h2">Preço teto de {{ view.ticker }} para DY de 4% a 12%</h2>
-      <p class="ptt__dek">Cada linha divide o dividendo de renda de 12 meses ({{ brl(view.dividendo) }} por {{ view.unidade }}) pelo yield da coluna. A linha de 6% é o método de Bazin.</p>
-      <div class="ptt__scroll">
-        <table class="ptt__table">
-          <caption class="ptt__caption">Preço teto de {{ view.ticker }} por dividend yield desejado</caption>
-          <thead>
-            <tr>
-              <th scope="col">Dividend yield</th>
-              <th scope="col">Preço teto</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="linha in view.tabela" :key="linha.pct" :class="{ 'ptt__row--bazin': linha.bazin }">
-              <th scope="row">{{ linha.pct }}%</th>
-              <td>
-                {{ brl(linha.teto) }}
-                <span v-if="linha.bazin" class="ptt__tag">Bazin</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="ptt__passos">
-      <h2 class="ptt__h2">Como o preço teto de {{ view.ticker }} é calculado</h2>
-      <ol class="ptt__steps">
-        <li v-for="passo in view.passos" :key="passo.titulo">
-          <h3 class="ptt__h3">{{ passo.titulo }}</h3>
-          <p v-for="(linha, i) in passo.linhas" :key="i">{{ linha }}</p>
-        </li>
-      </ol>
-    </section>
-
-    <section class="ptt__texto">
-      <h2 class="ptt__h2">{{ view.nome }} ({{ view.ticker }})</h2>
-      <p class="ptt__p">{{ view.paragrafo }}</p>
-      <nav class="ptt__links" aria-label="Páginas deste papel">
-        <NuxtLink :to="view.assetHref">Página de {{ view.ticker }}</NuxtLink>
-        <NuxtLink v-if="view.dividendosHref" :to="view.dividendosHref">Dividendos de {{ view.ticker }}</NuxtLink>
-        <NuxtLink v-if="view.setorHref" :to="view.setorHref">Setor {{ view.setorNome }}</NuxtLink>
-        <NuxtLink to="/calculadora/preco-teto/bazin">Método de Bazin</NuxtLink>
-        <NuxtLink to="/calculadora/preco-teto/graham">Fórmula de Graham</NuxtLink>
-      </nav>
-      <nav v-if="view.relacionados.length" class="ptt__rel" aria-label="Preço teto de outros papéis do mesmo setor">
-        <h2 class="ptt__h2">Preço teto no mesmo setor</h2>
-        <div class="ptt__links">
-          <NuxtLink v-for="r in view.relacionados" :key="r.ticker" :to="r.href">Preço teto {{ r.ticker }}</NuxtLink>
+      <section v-if="linhaAtual" class="ptt__renda" aria-labelledby="renda-titulo">
+        <div>
+          <h2 id="renda-titulo">Qual teto corresponde à renda desejada?</h2>
+          <p>A conta usa {{ dividendo }} por {{ view.unidade }} em proventos de {{ view.ticker }} nos últimos 12 meses{{ view.dividendoFonte === 'dy' ? ' (estimativa pelo dividend yield)' : '' }}. Quanto maior a renda percentual desejada, menor o teto.</p>
         </div>
-      </nav>
-    </section>
+        <div class="ptt__escolha" aria-live="polite" aria-atomic="true">
+          <span>Para uma renda anual de {{ escolhido }}%</span>
+          <strong>{{ brl(linhaAtual.teto) }}</strong>
+          <span>{{ dividendo }} ÷ {{ (escolhido / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) }} por {{ view.unidade }}</span>
+        </div>
+        <p class="ptt__nota">Bazin usa 6% ao ano. Esta comparação não muda a média dos métodos.</p>
+        <div role="group" :aria-label="'Preço teto de ' + ticker + ' por dividend yield desejado'" class="ptt__regua">
+          <button v-for="linha in view.tabela" :key="linha.pct" type="button" :aria-pressed="escolhido === linha.pct"
+            @click="escolhido = linha.pct">
+            <span>{{ linha.pct }}%</span>
+            <span class="ptt__barra"><i :style="{ width: 400 / linha.pct + '%' }" /></span>
+            <span><small v-if="linha.bazin">Bazin</small>{{ brl(linha.teto) }}</span>
+          </button>
+        </div>
+      </section>
 
-    <section class="ptt__faq">
-      <h2 class="ptt__h2">Perguntas frequentes</h2>
-      <NuFaqAccordion :items="view.faq" surface="white" />
-      <p v-if="view.dataTexto" class="ptt__updated ptt__updated--end">Atualizado em {{ view.dataTexto }}</p>
-    </section>
+      <div class="ptt__canal"><NuWhatsApp faixa :aporte="aporteCarteira(view.ticker)" /></div>
+
+      <section class="ptt__passos">
+        <div>
+          <h2>Como calculamos o preço teto de {{ view.ticker }}</h2>
+          <p>{{ view.resposta }}</p>
+        </div>
+        <ol>
+          <li v-for="passo in view.passos" :key="passo.titulo">
+            <h3>{{ passo.titulo }}</h3>
+            <p v-for="(linha, i) in passo.linhas" :key="i">{{ linha }}</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="ptt__texto">
+        <h2 class="ptt__h2">{{ view.nome }} ({{ view.ticker }})</h2>
+        <p class="ptt__p">{{ view.paragrafo }}</p>
+        <nav class="ptt__links" aria-label="Páginas deste papel">
+          <NuxtLink :to="view.assetHref">Página de {{ view.ticker }}</NuxtLink>
+          <NuxtLink v-if="view.dividendosHref" :to="view.dividendosHref">Dividendos de {{ view.ticker }}</NuxtLink>
+          <NuxtLink v-if="tickerNaListaImpostoRenda(view.ticker)" :to="`/imposto-de-renda/${view.ticker}`">Como declarar {{ view.ticker }} no IR</NuxtLink>
+          <NuxtLink v-if="view.setorHref" :to="view.setorHref">Setor {{ view.setorNome }}</NuxtLink>
+          <NuxtLink to="/calculadora/preco-teto/bazin">Método de Bazin</NuxtLink>
+          <NuxtLink to="/calculadora/preco-teto/graham">Fórmula de Graham</NuxtLink>
+        </nav>
+        <nav v-if="view.relacionados.length" class="ptt__rel" aria-label="Preço teto de outros papéis do mesmo setor">
+          <h2 class="ptt__h2">Preço teto no mesmo setor</h2>
+          <div class="ptt__links">
+            <NuxtLink v-for="r in view.relacionados" :key="r.ticker" :to="r.href">Preço teto {{ r.ticker }}</NuxtLink>
+          </div>
+        </nav>
+      </section>
+    </div>
+    <CalcDuvidas class="ptt__faq" :total="view.faq.length">
+      <NuFaqAccordion :items="view.faq" :default-open="-1" />
+    </CalcDuvidas>
     <NuVejaTambem :links="veja" />
-    <NuAcompanheAndre lugar="calculadora" />
+    <AssinaturaCenarios de="teto-ativo-cenarios" fecho />
   </div>
+  <CalcTetoPainel v-else-if="!renamedTo" ativo :ticker="ticker" :link="route.path" origem="indisponivel"
+    :sem-cobertura="semCobertura" :dados="{ price: 0, lpa: 0, vpa: 0, dividend: 0, sectorPL: 0 }"
+    @repetir="repetir" @ajustar="navigateTo({ path: '/calculadora/preco-teto', query: { ticker, ajustar: 1 } })"
+    @trocar="t => navigateTo('/calculadora/preco-teto/' + t)" />
 </template>
 
 <style scoped>
-.ptt__hero, .ptt__nums, .ptt__table-sec, .ptt__passos, .ptt__texto, .ptt__faq {
-  padding: clamp(48px, 6vw, 88px) max(clamp(22px, 5.5vw, 80px), calc((100% - 1240px) / 2));
+.ptt__limite { margin-inline: var(--nu-coluna); }
+.ptt__limite h2 { font: 300 clamp(31px,3.4vw,48px)/1.06 var(--nu-hn-serifa); letter-spacing: -.035em; margin: 0; text-wrap: balance; }
+.ptt__limite p { font-size: clamp(16px,1.28vw,18px); color: var(--nu-hn-cinza-2); line-height: 1.5; margin: 16px 0 0; }
+.ptt__limite :deep(.ptc) { max-width: none; padding: 24px 0; margin: 0; background: none; border-radius: 0; border-bottom: 1px solid var(--nu-hn-fio); gap: 6px 30px; }
+.ptt__limite :deep(.ptc__titulo) { font: 300 28px/1.1 var(--nu-hn-serifa); }
+.ptt__limite :deep(.ptc__btn) { border-radius: 10px; }
+@media (min-width: 801px) {
+  .ptt__limite :deep(.ptc) { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .ptt__limite :deep(.ptc > *) { grid-column: 1; }
+  .ptt__limite :deep(.ptc .ptc__btn--acao) { grid-column: 2; grid-row: 1/4; align-self: center; }
 }
-/* Aportou (11/11/2026), só cor: sem faixa branca de ponta a ponta. O topo e os
-   números ficam no creme da página; as faixas alternam com o creme de faixa. */
-.ptt__hero, .ptt__nums, .ptt__passos, .ptt__faq { background: var(--nu-page); }
-.ptt__table-sec, .ptt__texto { background: var(--nu-band); }
-.ptt__hero { padding-bottom: 0; }
-/* o cartão do convite (var(--nu-cream)) lê melhor no creme de faixa sobre a página */
-.ptt__nums { --nu-cream: var(--nu-band); }
+.ptt__renda, .ptt__passos {
+  display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1fr); gap: 8%; align-items: center;
+  margin-block: clamp(32px,4vw,72px);
+}
+.ptt__renda { grid-template-rows: auto auto auto; row-gap: 0; }
+.ptt__renda > div:first-child { align-self: end; }
+.ptt__renda .ptt__nota { align-self: start; }
+.ptt__regua { grid-area: 1/2/4/3; }
+.ptt__escolha { display: grid; gap: 6px; margin-top: 24px; color: var(--nu-hn-cinza-2); font-variant-numeric: tabular-nums; }
+.ptt__escolha strong { font: 300 clamp(42px,5vw,70px)/1 var(--nu-hn-serifa); color: var(--nu-blue-text); letter-spacing: -.035em; }
+.ptt__renda .ptt__nota { font-size: 14px; }
+.ptt__regua { display: grid; grid-template-columns: auto 1fr auto; }
+.ptt__regua button {
+  display: grid; grid-column: 1/-1; grid-template-columns: subgrid; gap: 12px; align-items: center; min-height: 45px;
+  background: none; border: 0; border-radius: 8px; text-align: left; cursor: pointer; padding: 0 12px;
+  font: 500 16px var(--nu-font); color: var(--nu-hn-tinta); font-variant-numeric: tabular-nums;
+}
+.ptt__regua button:hover { background: var(--nu-white); }
+.ptt__regua button[aria-pressed=true] { background: var(--nu-blue-bg); color: var(--nu-blue-text); }
+.ptt__regua button span:last-child { text-align: right; }
+.ptt__regua small { font-size: 13px; margin-right: 10px; }
+.ptt__barra i { display: block; height: 7px; border-radius: 2px; background: #aabcec; }
+.ptt__regua button[aria-pressed=true] i { background: var(--nu-blue); }
+.ptt__passos { align-items: start; }
+@media (min-width: 801px) { .ptt__passos > div { position: sticky; top: 100px; } }
+.ptt__passos ol { padding: 0; margin: 0; list-style: none; }
+.ptt__passos li + li { margin-top: 24px; }
+.ptt__passos h3 { font-size: 19px; margin: 0; font-weight: 550; }
+.ptt__passos li p { margin-top: 5px; }
+.ptt__texto { border-top: 1px solid var(--nu-hn-fio); padding-block: clamp(30px,4vw,60px); }
+.ptt__texto p { max-width: 72ch; }
+.ptt__links { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 16px; }
+.ptt__links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 550; color: var(--nu-blue-text); }
+.ptt__rel { margin-top: 34px; }
+.ptt__rel h2 { font-size: 30px; }
+@media (max-width: 800px) {
+  .ptt__renda, .ptt__passos { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .ptt__limite :deep(.ptc__btn--acao) { margin-top: 10px; }
+  .ptt__regua button { font-size: 15px; padding-inline: 8px; }
+  .ptt__renda { grid-template-rows: auto; gap: 8px; }
+  .ptt__regua { grid-area: auto; }
+  .ptt__renda .ptt__nota { order: 1; margin: 4px 0 0; }
+  .ptt__escolha {
+    margin: 0; padding-block: 12px; position: sticky; top: 50px; z-index: 1;
+    background: var(--nu-page); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    font-size: 14px; gap: 0 6px;
+  }
+  .ptt__escolha strong { font-size: clamp(28px, 8.3vw, 38px); }
+  .ptt__escolha span:last-child { width: 100%; font-size: 13px; }
+  .ptt__regua button { scroll-margin-top: 140px; }
 
-.ptt__trilha { margin: 0 0 4px; }
-.ptt__h1 {
-  margin: 18px 0 0; color: var(--nu-ink); font-size: clamp(34px, 4.6vw, 58px);
-  font-weight: var(--nu-w-display); letter-spacing: -0.04em; line-height: 1.04; max-width: 18ch;
 }
-.ptt__lead, .ptt__p, .ptt__dek {
-  margin: 22px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-lg);
-  font-weight: 500; line-height: 1.6; max-width: 68ch;
-}
-.ptt__dek { margin-top: 14px; font-size: var(--nu-fs-md); }
-.ptt__updated { margin: 18px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-medio); }
-.ptt__updated--end { margin-top: 28px; }
-
-.ptt__hero-num { display: inline-block; margin-right: clamp(28px, 4vw, 56px); vertical-align: top; }
-.ptt__kicker { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-forte); letter-spacing: 0.08em; text-transform: uppercase; }
-.ptt__big {
-  margin-top: 6px; color: var(--nu-ink); font-size: clamp(40px, 5vw, 64px); font-weight: var(--nu-w-display);
-  letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums;
-}
-.ptt__nome { margin: 10px 0 0; max-width: 36ch; color: var(--nu-gray); font-size: var(--nu-fs-md); font-weight: 500; }
-
-.ptt__methods {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 14px; margin: 36px 0 0; padding: 0; list-style: none;
-}
-.ptt__methods li {
-  display: flex; flex-direction: column; gap: 6px; padding: 18px 18px 16px;
-  background: var(--nu-cream); border-radius: 16px;
-}
-.ptt__method-name { color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); }
-.ptt__method-formula { color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: 500; }
-.ptt__method-value { color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; }
-.ptt__aviso {
-  margin: 22px 0 0; max-width: 68ch; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: 600; line-height: 1.5;
-}
-/* alerta do hub, logo abaixo do resultado. Em 1440 os dois cartões dividem a
-   faixa; em 390 empilham (minmax com 100%). O creme do cartão herda o
-   remapeamento desta seção, o mesmo dos outros cartões daqui. */
-.ptt__alerta { min-width: 0; }
-.ptt__alerta :deep(.cct) {
-  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
-  margin-top: 28px;
-}
-.ptt__alerta :deep(.cct__bloco),
-.ptt__alerta :deep(.cct__titulo),
-.ptt__alerta :deep(.cct__texto) { min-width: 0; overflow-wrap: break-word; }
-.ptt__conectar { min-width: 0; max-width: 100%; }
-
-.ptt__h2 {
-  margin: 0; color: var(--nu-ink); font-size: clamp(26px, 3vw, 36px);
-  font-weight: var(--nu-w-display); letter-spacing: -0.03em; line-height: 1.12; max-width: 22ch;
-}
-.ptt__scroll { margin-top: 22px; overflow-x: auto; }
-.ptt__table { width: 100%; max-width: 520px; border-collapse: collapse; background: var(--nu-white); border-radius: 16px; }
-.ptt__caption { caption-side: bottom; padding-top: 10px; text-align: left; color: var(--nu-gray); font-size: var(--nu-fs-sm); }
-.ptt__table th, .ptt__table td {
-  padding: 12px 16px; text-align: left; font-variant-numeric: tabular-nums;
-  border-bottom: 1px solid var(--nu-line-2); color: var(--nu-ink); font-size: var(--nu-fs-md);
-}
-.ptt__table thead th { font-weight: var(--nu-w-forte); font-size: var(--nu-fs-sm); color: var(--nu-gray); }
-.ptt__table tbody th { font-weight: var(--nu-w-medio); }
-.ptt__row--bazin { background: var(--nu-blue-bg); }
-.ptt__tag {
-  margin-left: 8px; padding: 2px 8px; border-radius: var(--nu-r-tag); background: var(--nu-blue); color: var(--nu-white);
-  font-size: var(--nu-fs-xs); font-weight: var(--nu-w-forte); vertical-align: 1px;
-}
-
-.ptt__steps { margin: 26px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 22px; max-width: 68ch; }
-.ptt__h3 { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); }
-.ptt__steps p { margin: 8px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-md); font-weight: 500; line-height: 1.6; }
-.ptt__faq .ptt__h2 { margin-bottom: 24px; }
-
-.ptt__links { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 22px; }
-.ptt__links a { color: var(--nu-blue-text); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); }
-.ptt__rel { margin-top: 36px; }
-.ptt__rel .ptt__links { margin-top: 16px; }
 </style>

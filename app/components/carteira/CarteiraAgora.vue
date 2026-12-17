@@ -35,6 +35,8 @@ import { contraABolsa, pctComSinal, subDoProvento } from '~/utils/diaDaCarteira'
 import { estadoDoPregao, quandoFoi } from '~/utils/pregao'
 import TopoBotao from '~/components/ativo/topo/TopoBotao.vue'
 import TopoPreco from '~/components/ativo/topo/TopoPreco.vue'
+import VisaoNota from './visao/VisaoNota.vue'
+import VisaoDesempenho from './visao/VisaoDesempenho.vue'
 import CarteiraAvisos from '~/components/carteira/visao/CarteiraAvisos.vue'
 import type { AvisosVisao, ConexaoVisao } from '~/types/carteiraVisao'
 import { quandoAtualizou, semQuebraNoReal } from '~/utils/carteiraVisao'
@@ -143,7 +145,7 @@ const contraBolsa = computed(() => {
    A conexão que nunca sincronizou vem sem data (atualizadaEm null) e diz isso. */
 const FONTE: Record<string, string> = { posicoes: 'posições', transacoes: 'transações', proventos: 'proventos', cartao: 'cartão' }
 const frescor = computed(() => (props.visao?.conexoes ?? []).map((c) => {
-  const quando = c.atualizadaEm ? quandoAtualizou(c.atualizadaEm) : null
+  const quando = c.atualizadaEm && Number.isFinite(Date.parse(c.atualizadaEm)) ? quandoAtualizou(c.atualizadaEm) : null
   return {
     ...c,
     quando: !quando ? 'ainda sem sincronizar' : c.estado === 'ok' ? `atualizado ${quando}` : `parado desde ${quando}`,
@@ -151,13 +153,25 @@ const frescor = computed(() => (props.visao?.conexoes ?? []).map((c) => {
   }
 }))
 
+const referencia = computed(() => {
+  const quando = props.agora.referencia
+  if (!quando || !Number.isFinite(Date.parse(quando))) return ''
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo',
+  }).format(new Date(quando))
+})
+const dadosDoResumo = computed(() => {
+  const a = props.agora
+  const estado = a.peloCusto?.length ? 'Parte da carteira pelo custo de compra' : a.parcial ? 'Cotações parciais' : ''
+  return [estado, referencia.value ? 'Consulta em ' + referencia.value : 'Consulta sem data'].filter(Boolean).join(' · ')
+})
 const ESCONDIDO = 'R$ ••••••'
 const semSinal = (s: string) => s.replace(/^[+−-]/, '')
 /** '−R$ 145,20 (0,22%) hoje'; escondido, só o % ('−0,22% hoje') */
 const dia = computed(() => {
   const a = props.agora
   if (!a.diaPct) return null
-  const q = quando.value ?? 'hoje'
+  const q = quando.value ?? '· data indisponível'
   return revelado.value && a.diaValor ? `${a.diaValor} (${semSinal(a.diaPct)}) ${q}` : `${a.diaPct} ${q}`
 })
 
@@ -169,6 +183,7 @@ function corte(meses: number): string {
   d.setMonth(d.getMonth() - meses)
   return d.toISOString().slice(0, 10)
 }
+const noHero = computed(() => !!(props.cartao && props.semPe && props.visao))
 const curva = computed<SeriesPoint[]>(() => (props.chart && !props.chart.collecting ? props.chart.points : []))
 // um período só entra se mostra mais do que o anterior (a curva começa quando a pessoa conectou)
 const opcoes = computed<AcaoRange[]>(() => {
@@ -190,7 +205,7 @@ const fatia = computed(() => {
 const ibov5a = useState<SeriesPoint[] | null | undefined>('carteira:ibov-5a', () => undefined)
 const buscando = ref(false)
 watch(range, async (r) => {
-  if (r !== '5y' || ibov5a.value !== undefined) return
+  if (noHero.value || r !== '5y' || ibov5a.value !== undefined) return
   buscando.value = true
   try {
     const res = await $fetch<{ data: { market_price: number | null; price_at: string }[] }>('/api/backend/indices/IBOV/prices?mode=5y', { headers: { Accept: 'application/json' } })
@@ -202,6 +217,7 @@ watch(range, async (r) => {
   }
 })
 const ibov = computed<SeriesPoint[]>(() => {
+  if (noHero.value) return []
   const fonte = range.value === '5y' ? ibov5a.value : props.chart?.ibov12m
   const ini = fatia.value[0]?.t.slice(0, 10)
   return ini && fonte ? fonte.filter((p) => p.t.slice(0, 10) >= ini) : []
@@ -236,12 +252,16 @@ const bemPartes = computed(() => {
   return [b.frase.slice(0, i), b.destaque, b.frase.slice(i + b.destaque.length)]
 })
 const legenda = computed(() => legendaDoTopo(fatia.value, ibov.value, twr.value, enxuto.value ? '(com aportes)' : 'com aportes'))
-const tituloGrafico = computed(() => {
+const inicioParcial = computed(() => {
   const ini = fatia.value[0]?.t.slice(0, 10)
-  // a curva mais curta que o período: o título diz desde quando
-  if (ini && Date.parse(ini) - Date.parse(corte(MESES[range.value])) > 20 * 86_400_000) return `Sua carteira desde ${dataDoPonto(ini)}.`
-  return `Sua carteira ${NO_PERIODO[range.value]}.`
+  return ini && Date.parse(ini) - Date.parse(corte(MESES[range.value])) > 20 * 86_400_000 ? dataDoPonto(ini) : null
 })
+const tituloGrafico = computed(() => inicioParcial.value
+  ? `Sua carteira desde ${inicioParcial.value}.`
+  : `Sua carteira ${NO_PERIODO[range.value]}.`)
+const periodoCurto = computed(() => inicioParcial.value
+  ? `Desde ${inicioParcial.value}`
+  : { '1mo': 'Último mês', '6mo': 'Últimos 6 meses', '12mo': 'Últimos 12 meses', '5y': 'Últimos 5 anos' }[range.value])
 const cdiPct = computed(() => {
   // com o relatório, o CDI da série dele (o mesmo do "% do CDI" do topo); sem ele, a taxa do dia levada ao período
   if (bem.value) return bem.value.cdi
@@ -260,14 +280,39 @@ const linhas = computed(() => {
 
 /* ——— o patrimônio grande, que acompanha a mira ——— */
 const leitura = ref<LeituraDoGrafico | null>(null)
-const patrimonio = computed(() => leitura.value?.preco ?? (revelado.value ? props.agora.patrimonio : ESCONDIDO))
+const { grafico } = useAssuntoCarteira()
+function consultarSaldo(ponto?: LeituraDoGrafico | null) {
+  if (!noHero.value || !fatia.value.length) return
+  const de = ponto?.de || datas.value[0]
+  const ate = ponto?.data || datas.value[1]
+  const variacao = ponto?.var ?? legenda.value.itens[0]?.pct
+  grafico.value = {
+    id: 'leitura:saldo', tipo: 'grafico', rota: '/carteira',
+    rotulo: 'Patrimônio · ' + ate,
+    texto: `Gráfico do patrimônio de ${de} a ${ate}, incluindo aportes e retiradas. ${variacao ? 'Variação: ' + variacao : ''}`,
+  }
+}
+watch(leitura, ponto => { if (ponto) consultarSaldo(ponto) })
+watch(range, () => nextTick(() => consultarSaldo()))
+function trocarComparacao(prazo?: AcaoRange) {
+  leitura.value = null
+  grafico.value = null
+  if (prazo && opcoes.value.includes(prazo)) range.value = prazo
+}
+const patrimonio = computed(() => revelado.value ? (leitura.value?.preco ?? props.agora.patrimonio) : ESCONDIDO)
+watch([revelado, range], () => { leitura.value = null })
+const numero = computed(() => patrimonio.value.replace(/^R\$\s*/, ''))
+const datas = computed(() => {
+  const serie = fatia.value
+  return [serie[0], serie.at(-1)].map(p => p ? dataDoPonto(p.t) : '')
+})
 const atualHoje = computed(() => (revelado.value ? (props.chart?.currentLabel ?? props.agora.patrimonio) : 'R$ ••••'))
 
 /* ——— as perguntas prontas e o chat ——— */
 const nf2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const moveu = (p: number) => (Math.abs(p) < 0.005 ? 'ficou estável' : `${p > 0 ? 'subiu' : 'caiu'} ${nf2.format(Math.abs(p))}%`)
 const perguntas = computed(() => {
-  const q = quando.value ?? 'hoje'
+  const q = quando.value ?? 'no último pregão'
   const out: string[] = []
   const c = props.agora.carteiraPct
   if (c != null) out.push(Math.abs(c) < 0.005 ? `Por que a carteira ficou estável ${q}?` : `Por que a carteira ${moveu(c)} ${q}?`)
@@ -284,7 +329,7 @@ const contexto = computed(() => ({
     proventoNaLinha.value.trim(),
     bem.value ? `${bem.value.frase} ${bem.value.detalhe}`.trim() : '',
     revelado.value ? `Patrimônio: ${props.agora.patrimonio}` : 'Patrimônio (a pessoa escondeu os valores na tela)',
-    `${props.agora.ativos}${props.agora.atualizado ? ` · atualizado ${props.agora.atualizado}` : ''}`,
+    `${props.agora.ativos}${props.agora.atualizado ? ` · consultado ${props.agora.atualizado}` : ''}`,
   ].filter(Boolean).join('\n'),
 }))
 // o que o chat lê do gráfico: cada número com o nome do que ele mede
@@ -516,21 +561,23 @@ const olhouLinha = computed(() => {
     <div class="tbo__luz" aria-hidden="true" />
     <div class="tbo__linha1">
       <div class="tbo__id">
-        <component :is="cartao ? 'p' : 'h1'" id="cto-h1" class="tbo__empresa">Sua carteira <span class="tbo__bolsa">{{ agora.ativos }}<template v-if="agora.atualizado"> · atualizado {{ agora.atualizado }}</template></span></component>
+        <h1 v-if="cartao" id="cto-h1" class="cto__nome"><slot name="titulo">{{ leitura ? 'Saldo em ' + leitura.data : 'Seu patrimônio' }}</slot></h1>
+        <h1 v-else id="cto-h1" class="tbo__empresa">Sua carteira <span class="tbo__bolsa">{{ agora.ativos }}<template v-if="agora.atualizado"> · consultado {{ agora.atualizado }}</template></span></h1>
       </div>
       <div class="cto__acoes">
-        <!-- o olho vale também recolhido (10/11): o patrimônio aparece já no topo recolhido; na /carteira do meio-termo ele mora no trilho -->
-        <TopoBotao v-if="!semPe" :rotulo="revelado ? 'Esconder valores' : 'Mostrar valores'" :aria-pressed="revelado" :title="revelado ? 'Esconder os valores' : 'Mostrar os valores'" @click="alternarRevelado">
+        <VisaoNota v-if="noHero" :mock="visao?.mock" />
+        <!-- O olho controla também os detalhes da carteira. -->
+        <TopoBotao :rotulo="revelado ? 'Esconder valores' : 'Mostrar valores'" :aria-pressed="revelado" :title="revelado ? 'Esconder os valores' : 'Mostrar os valores'" @click="alternarRevelado">
           <svg v-if="revelado" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
           <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" /><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" /><path d="M1 1l22 22" /></svg>
         </TopoBotao>
-        <TopoBotao v-if="!enxuto && !semPe" :rotulo="abrindo ? 'Abrindo…' : 'Adicionar conta'" title="Adicionar uma conta pelo Open Finance" :disabled="abrindo" :aria-busy="abrindo || undefined" @click="adicionarConta">
+        <TopoBotao v-if="!enxuto && !semPe && !soGrafico" :rotulo="abrindo ? 'Abrindo…' : 'Adicionar conta'" title="Adicionar uma conta pelo Open Finance" :disabled="abrindo" :aria-busy="abrindo || undefined" @click="adicionarConta">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
         </TopoBotao>
         <!-- o sino: recolhido, os avisos abrem pelo "+N" e ele só guarda o lugar; aberto, é a entrada dos avisos -->
         <CarteiraAvisos v-if="visao" ref="avisosRef" :avisos="visao.avisos" :ativos="visao.ativos" :dados-de="visao.dadosDe" :mock="visao.mock" :botao-oculto="recolhido" />
         <CarteiraIdeias v-else-if="achados" v-bind="achados" />
-        <TopoBotao v-else rotulo="Perguntar" title="Perguntar à IA sobre a sua carteira" @click="perguntar()">
+        <TopoBotao v-else-if="!cartao" rotulo="Perguntar" title="Perguntar à IA sobre a sua carteira" @click="perguntar()">
           <MarcaCorte :largura="18" cor="currentColor" />
         </TopoBotao>
       </div>
@@ -570,7 +617,7 @@ const olhouLinha = computed(() => {
         <span class="cto__pregao">{{ pregao.rotulo }}</span>
       </p>
       <!-- 10/11 (o dono, "estilo Nubank"): a primeira resposta é quanto você tem; o estado vira uma linha abaixo -->
-      <p class="tbo__preco cto__resumo-preco"><TopoPreco :valor="patrimonio" /></p>
+      <p class="tbo__preco cto__resumo-preco"><TopoPreco :key="Number(revelado)" :valor="patrimonio" /></p>
       <p v-if="statusLinha" class="cto__status-linha">{{ statusLinha }}</p>
       <!-- estou indo bem? o % do CDI no período do gráfico -->
       <p v-if="bemPartes" class="cto__bem">
@@ -608,6 +655,22 @@ const olhouLinha = computed(() => {
     <div v-if="!enxuto || fase !== 'recolhido'" ref="detRef" class="cto__det">
     <div class="cto__corpo">
     <div class="cto__esq">
+    <div v-if="cartao" class="cto__saldo">
+      <button type="button" class="tbo__preco" @click="alternarRevelado" :style="{ '--casas': Math.max(11, numero.length) }" :aria-label="revelado ? 'Patrimônio ' + patrimonio + '. Ocultar valores' : 'Revelar patrimônio'">
+        <span aria-hidden="true">R$</span>
+        <TopoPreco :key="Number(revelado)" :valor="numero" :continuo="noHero && revelado" />
+      </button>
+      <p class="tbo__dia">
+        <template v-if="leitura">
+          <span class="tbo__delta" :class="`tbo__delta--${leitura.dir}`">{{ leitura.medida && revelado ? leitura.delta + ' · ' : '' }}{{ leitura.var }}</span>
+          <span class="tbo__meta">{{ leitura.medida ? 'de ' + leitura.de + ' a ' + leitura.data : 'desde ' + datas[0] }}</span>
+        </template>
+        <span v-else-if="dia" class="tbo__delta" :class="`tbo__delta--${agora.diaDir}`">{{ dia }}</span>
+        <span v-else class="tbo__meta">Variação do dia indisponível</span>
+        <span v-if="!leitura" class="tbo__meta cto__referencia">{{ dadosDoResumo }}</span>
+      </p>
+    </div>
+    <template v-else>
     <!-- o estado e a frase: o eyebrow do topo, com peso -->
     <p class="cto__estado" :class="`cto__estado--${atencao ? 'atencao' : pregao.estado}`">
       <span class="cto__ponto" aria-hidden="true" />
@@ -620,7 +683,7 @@ const olhouLinha = computed(() => {
 
     <div class="cto__dia-linha">
       <div class="tbo__preco-linha cto__preco-linha">
-        <p class="tbo__preco"><TopoPreco :valor="patrimonio" /></p>
+        <p class="tbo__preco"><TopoPreco :key="Number(revelado)" :valor="patrimonio" /></p>
         <p class="tbo__dia">
           <template v-if="leitura">
             <span class="tbo__delta" :class="`tbo__delta--${leitura.dir}`">{{ leitura.medida ? `${leitura.delta} (${leitura.var})` : leitura.var }}</span>
@@ -635,13 +698,36 @@ const olhouLinha = computed(() => {
       </div>
 
     </div>
+    </template>
     </div>
 
     </div>
 
-    <div v-if="fatia.length >= 2" ref="palco" v-contexto-chat="contextoGrafico" class="tbo__palco" :class="{ 'cto__palco--baixo': enxuto }">
+    <p v-if="cartao && !soGrafico && (alerta || urgente)" class="cto__alerta">
+      <NuxtLink v-if="alerta" :to="`/asset/${alerta.ticker}`">{{ mascarar(frase.titulo) }} <HomeNovaSeta /></NuxtLink>
+      <button v-else-if="urgente" type="button" @click="avisosRef?.abrir(urgente.id)">{{ mascarar(urgente.curto) }} <HomeNovaSeta /></button>
+    </p>
+    <div v-if="noHero && (fatia.length >= 2 || (rel.relatorio.value?.series.carteira.length ?? 0) >= 2)" ref="palco" class="tbo__palco">
+      <VisaoDesempenho :relatorio="rel.relatorio.value" v-model:periodo="range" :opcoes="opcoes" :tem-saldo="fatia.length >= 2" @trocar="trocarComparacao">
+        <template #saldo>
+          <span v-if="legenda.itens[0]" class="tbo__leg"><span class="cto__rotulo-saldo">Patrimônio</span> <b>{{ legenda.itens[0].pct }}</b> com aportes</span>
+        </template>
+        <template #grafico>
+          <div v-contexto-chat="contextoGrafico" class="tbo__grafico">
+            <AtivoGrafico barras sem-marcas :ativo="fatia" ticker="Patrimônio" :atual="atualHoje" :rotulo="tituloGrafico"
+              tom="luz" :mascarado="!revelado" @leitura="leitura = $event" />
+          </div>
+          <div class="cto__datas">
+            <span>{{ datas[0] }}</span>
+            <span v-if="legenda.itens[0]" class="cto__variacao"><b>{{ legenda.itens[0].pct }}</b> com aportes</span>
+            <span>{{ datas[1] }}</span>
+          </div>
+        </template>
+      </VisaoDesempenho>
+    </div>
+    <div v-else-if="fatia.length >= 2" ref="palco" v-contexto-chat="contextoGrafico" class="tbo__palco" :class="{ 'cto__palco--baixo': enxuto }">
       <div class="tbo__palco-cab">
-        <h2 class="tbo__h2">{{ tituloGrafico }}</h2>
+        <h2 class="tbo__h2">{{ cartao ? periodoCurto : tituloGrafico }}</h2>
         <!-- o traço diz qual linha o número descreve: a cheia é o patrimônio, a tracejada o IBOV; a TWR e o CDI não são desenhados -->
         <p v-if="legenda.itens.length" class="tbo__legenda">
           <span v-for="l in legenda.itens" :key="l.rotulo" class="tbo__leg">
@@ -652,21 +738,23 @@ const olhouLinha = computed(() => {
           <span v-if="enxuto && cdiPct != null" class="tbo__leg cto__leg-cdi">CDI <b>{{ pctAtivo(cdiPct) }}</b></span>
           <span v-if="legenda.meta" class="tbo__leg cto__leg-meta"><i class="tbo__traco" aria-hidden="true" />{{ legenda.meta }}</span>
         </p>
-        <AtivoPeriodo v-if="(enxuto || soGrafico || semPe) && opcoes.length > 1" v-model="range" :opcoes="opcoes" :disabled="buscando" tom="escuro" class="cto__periodo-cab" />
+        <AtivoPeriodo v-if="(enxuto || soGrafico || semPe) && opcoes.length > 1" v-model="range" :opcoes="opcoes" :disabled="buscando" :por-extenso="cartao" tom="escuro" class="cto__periodo-cab" />
       </div>
       <div class="tbo__grafico">
         <AtivoGrafico
-          :ativo="fatia" :ibov="ibov" ticker="Patrimônio" :atual="atualHoje" :rotulo="tituloGrafico" tom="luz"
+          :barras="cartao" :sem-marcas="cartao" :ativo="fatia" :ibov="ibov" ticker="Patrimônio" :atual="atualHoje" :rotulo="tituloGrafico" tom="luz"
           :carregando="buscando" :mascarado="!revelado" :rotulo-abaixo-ate="enxuto ? 50 : 22" @leitura="leitura = $event"
         />
       </div>
-      <div class="tbo__horizonte" aria-hidden="true" />
+      <div v-if="cartao" class="cto__datas" aria-hidden="true"><span>{{ datas[0] }}</span><span>{{ datas[1] }}</span></div>
+      <div v-if="!cartao" class="tbo__horizonte" aria-hidden="true" />
       <div v-if="!enxuto && !soGrafico && !semPe && opcoes.length > 1" class="tbo__periodo">
         <AtivoPeriodo v-model="range" :opcoes="opcoes" :disabled="buscando" tom="escuro" class="tbo__seg" :style="{ maxWidth: `${opcoes.length * 130}px` }" />
       </div>
       <p v-if="!enxuto" class="tbo__uso" aria-hidden="true">Passe o cursor para ler um dia; arraste para medir entre dois.</p>
     </div>
 
+    <p v-else-if="cartao" class="cto__sem-historico">O gráfico aparece quando houver histórico suficiente.</p>
     <button v-if="enxuto" type="button" class="cto__detalhes cto__detalhes--menos" :aria-expanded="true" @click="fecharDetalhes">
       Ver menos
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
@@ -680,7 +768,7 @@ const olhouLinha = computed(() => {
       </div>
     </dl>
 
-    <div v-if="!semPe" class="tbo__pe">
+    <div v-if="!semPe && !soGrafico" class="tbo__pe">
       <AtivoPerguntaChips v-if="!enxuto" :perguntas="perguntas" tom="escuro" :rotulo="null" @perguntar="perguntar" />
       <!-- a tela nova: de quando é cada conexão, e o que ela traz -->
       <div v-if="visao" class="tbo__sim cto__contas cto__frescor">
@@ -854,23 +942,111 @@ const olhouLinha = computed(() => {
 @media (prefers-reduced-motion: reduce) {
   .cto__frase--link { transition: none; }
 }
-/* o cartão (24/11, o meio-termo): o topo cabe na coluna do conteúdo, com cantos; o patrimônio grande e a fileira de
-   números saem (estão no trilho ao lado), e ficam o estado do dia, a leitura do gráfico, o gráfico e as contas */
-.cto--cartao { --g: clamp(18px, 2.2vw, 28px); padding: 20px var(--g) 22px; border-radius: 16px; box-shadow: var(--nu-shadow-escuro); }
-.cto--cartao .tbo__empresa { font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); }
-.cto--cartao .tbo__preco, .cto--cartao .tbo__nums, .cto--cartao .tbo__uso { display: none; }
-.cto--cartao .cto__dia-linha { min-height: 28px; }
-.cto--cartao :deep(.tbo__grafico), .cto--cartao .tbo__grafico { height: clamp(200px, 22vw, 290px); }
-.cto--cartao .tbo__palco { margin-top: 18px; }
-/* os botões do topo em linha, sem o rótulo embaixo: o rótulo segue para o leitor de tela e no title */
-.cto--cartao .cto__acoes { gap: 8px; }
-.cto--cartao .cto__acoes :deep(.tac__r) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* só o gráfico (o Início do canvas): o cabeçalho do gráfico vira o topo do cartão, com o período à direita */
-.cto--so-grafico .tbo__linha1, .cto--so-grafico .cto__corpo, .cto--so-grafico .tbo__pe { display: none; }
-.cto--so-grafico .tbo__palco { margin-top: 0; }
-.cto--so-grafico .tbo__palco-cab { justify-content: flex-start; }
-.cto--so-grafico .cto__periodo-cab, .cto--sem-pe .cto__periodo-cab { margin-left: auto; }
-.cto--sem-pe .tbo__palco-cab { justify-content: flex-start; }
-/* o balão da leitura mora DENTRO do gráfico: acima dele está o título, a legenda e o período, e o cartão corta o que vaza */
-.cto--so-grafico :deep(.agr__dica) { transform: translate(var(--agr-dica-x, -50%), 10px); }
+/* A composição da carteira ocupa o espaço entre o cabeçalho e as contas. */
+.tbo.cto--cartao {
+  --g: clamp(16px, 3cqi, 36px); display: flex; flex-direction: column; flex: 1;
+  padding: clamp(52px, 7svh, 92px) var(--g) 0; background: transparent; text-align: center;
+}
+.tbo.cto--cartao .tbo__luz, .tbo.cto--cartao :deep(.agr__hoje), .tbo.cto--cartao .tbo__nums, .tbo.cto--cartao .tbo__uso { display: none; }
+.tbo.cto--cartao .tbo__linha1 { display: block; }
+.tbo.cto--cartao .tbo__id { justify-content: center; min-width: 0; }
+.cto__nome { font: 300 clamp(23px, 3.5cqi, 34px)/1.12 var(--nu-hn-serifa); letter-spacing: -.024em; margin: 0; overflow-wrap: anywhere; color: var(--nu-hn-claro-86); }
+.tbo.cto--cartao .cto__acoes { position: absolute; right: 16px; top: 12px; gap: 6px; }
+.tbo.cto--cartao .cto__acoes :deep(.tac__b) { width: 44px; min-height: 44px; }
+.tbo.cto--cartao .cto__acoes :deep(.tac__r) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tbo.cto--cartao .cto__corpo { display: block; }
+.tbo.cto--cartao .cto__troca, .tbo.cto--cartao .cto__det, .tbo.cto--cartao .tbo__palco { display: flex; flex-direction: column; flex: 1; align-items: stretch; gap: 0; }
+.tbo.cto--cartao .tbo__preco {
+  display: flex; justify-content: center; align-items: flex-start; gap: .12em; margin: 8px auto; padding: 0; color: inherit; border: 0; background: none; cursor: pointer;
+  font: 300 min(120px, 13svh, calc(131cqi / var(--casas)))/1.08 var(--nu-hn-serifa); letter-spacing: -.04em;
+}
+.tbo.cto--cartao .tbo__preco > span:first-child { margin-top: .34em; font-size: .36em; letter-spacing: -.04em; color: var(--nu-hn-claro-70); }
+.tbo.cto--cartao .tbo__preco:has(.tpr__c--ponto) > span:first-child { align-self: center; margin: 0; }
+.tbo.cto--cartao .tbo__preco :deep(.tpr__c--ponto) { display: block; width: .36em; margin: 0 .012em; text-align: center; transform: scale(.68); }
+.tbo.cto--cartao .tbo__dia { flex-wrap: wrap; }
+.cto__referencia { font-size: 14px; text-wrap: balance; white-space: normal; }
+.tbo.cto--cartao .tbo__dia { justify-content: center; align-items: baseline; margin: 10px 0 0; gap: 4px 8px; }
+.tbo.cto--cartao .tbo__delta { font-size: clamp(15px, 1.9cqi, 19px); font-weight: 500; color: var(--nu-white); }
+.tbo.cto--cartao .tbo__meta { color: var(--nu-hn-claro-70); }
+.tbo.cto--cartao .tbo__palco { margin-top: 6px; }
+.tbo.cto--cartao .tbo__palco-cab { display: flex; align-items: center; justify-content: space-between; gap: 6px 18px; flex-wrap: wrap; }
+.tbo.cto--cartao .tbo__palco { margin-top: clamp(12px,3svh,36px); }
+.tbo.cto--cartao .tbo__legenda:only-child { margin-inline: auto; }
+.tbo.cto--cartao .tbo__palco-cab:not(:has(.cto__periodo-cab)) { justify-content: center; }
+.tbo.cto--cartao .tbo__grafico :deep(.agr__dica:not(:has(.agr__dica-i))),
+.tbo.cto--cartao .tbo__grafico :deep(.agr__dica-d), .tbo.cto--cartao .tbo__grafico :deep(.agr__dica-l) { display: none; }
+.tbo.cto--cartao :deep(.agr__mira) { background: linear-gradient(transparent, #fff 25%, #94b5ff88 78%,transparent); }
+.tbo.cto--cartao :deep(.agr__ponto) { background: white; border: 0; box-shadow: 0 0 0 4px #ffffff30,0 0 20px #7eabff; }
+@container doc (max-width: 680px) {
+  .tbo.cto--cartao .tbo__palco-cab { flex-direction: column; justify-content: center; }
+  .tbo.cto--cartao .tbo__palco { margin-top: 6px; }
+}
+.tbo.cto--cartao .tbo__h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tbo.cto--cartao .tbo__legenda { justify-content: center; }
+.tbo.cto--cartao .tbo__leg, .tbo.cto--cartao .tbo__leg b, .tbo.cto--cartao .cto__leg-nota { color: var(--nu-hn-claro-70); font-weight: 400; }
+.tbo.cto--cartao .tbo__leg b { color: var(--nu-white); }
+.tbo.cto--cartao .tbo__traco:not(.tbo__traco--ibov) { display: none; }
+.tbo.cto--cartao .cto__periodo-cab { background: none; padding: 0; margin: 0; }
+.tbo.cto--cartao .cto__periodo-cab :deep(.ape__b) { border-radius: 8px; height: 44px; min-width: 44px; padding-inline: clamp(8px,1.5cqi,16px); background: transparent; color: var(--nu-hn-claro-70); font: 500 14px var(--nu-font); }
+.tbo.cto--cartao .cto__periodo-cab :deep(.ape__b--on), .tbo.cto--cartao .cto__periodo-cab :deep(.ape__b:hover) { color: var(--nu-white); box-shadow: none; background: var(--nu-hn-claro-08); }
+.tbo.cto--cartao .cto__periodo-cab :deep(.ape__b--on) { background: var(--nu-white); color: var(--nu-hn-tinta); }
+.tbo.cto--cartao .tbo__grafico { flex: 1; min-height: 160px; height: auto; margin: 16px 0 0; --agr-esq: 9px; --agr-dir: 9px; }
+.tbo.cto--cartao .tbo__grafico :deep(.agr) { position: absolute; inset: 0; }
+.tbo.cto--cartao .tbo__grafico :deep(.agr__fim) { width: 7px; height: 7px; background: var(--nu-white); box-shadow: none; margin-top: -11px; }
+.tbo.cto--cartao .tbo__grafico :deep(.agr__dica) { transform: translate(var(--agr-dica-x, -50%), 10px); }
+.cto__datas { display: flex; justify-content: space-between; font: 500 12px/1.5 var(--nu-font); color: var(--nu-hn-claro-70); letter-spacing: .07em; padding-bottom: 12px; }
+.cto__sem-historico { margin: auto; color: var(--nu-hn-claro-70); font-size: 15px; padding: 28px 0; }
+.cto__alerta { order: 0; margin: 0 auto; }
+.cto__alerta :is(a,button) { background: transparent; border: 0; color: var(--nu-hn-claro-86); font: 400 14px/1.35 var(--nu-font); display: flex; align-items: center; gap: 10px; padding: 8px 0; min-height: 44px; text-align: left; text-decoration: none; cursor: pointer; }
+.cto__alerta :is(a,button):hover { color: var(--nu-white); text-decoration: underline; text-underline-offset: 4px; }
+.cto__alerta :is(a,button)::before { content: ''; flex: none; border-radius: 50%; width: 6px; height: 6px; background: var(--nu-amber-fill); }
+.cto__alerta svg { width: 15px; flex: none; }
+@container doc (max-width: 520px) {
+  .tbo.cto--cartao { padding-top: 60px; }
+  .tbo.cto--cartao .cto__acoes { right: 10px; top: 9px; gap: 4px; }
+  .tbo.cto--cartao .tbo__preco { font-size: min(80px, calc(148cqi / var(--casas))); }
+  .tbo.cto--cartao .tbo__leg { font-size: 13px; }
+  .tbo.cto--cartao .tbo__dia { margin-top: 6px; }
+  .tbo.cto--cartao .tbo__grafico { min-height: 125px; }
+}
+.cto__variacao { display: none; letter-spacing: normal; font-weight: 400; }
+.cto__variacao b { font-weight: 550; color: var(--nu-white); }
+@container doc (max-width: 540px) {
+  .cto__variacao { display: inline; }
+  .cto__datas { gap: 4px; letter-spacing: normal; }
+}
+@container doc (max-width: 330px) {
+  .cto__datas { font-size: 11px; }
+}
+/* Celulares de tela curta. Preserve a área de toque dos períodos e do aviso. */
+@media (max-width: 760px) and (max-height: 775px) {
+  .tbo.cto--cartao { padding-top: 54px; }
+  .tbo.cto--cartao .tbo__preco { margin-block: 4px; }
+  .tbo.cto--cartao .tbo__dia { margin-top: 0; }
+  .tbo.cto--cartao .tbo__palco { margin-top: 0; }
+  .tbo.cto--cartao .tbo__palco-cab { gap: 2px; }
+  .tbo.cto--cartao .tbo__grafico { margin-top: 8px; min-height: 72px; }
+  .cto__datas { padding-bottom: 6px; }
+}
+@media (max-height: 620px) and (max-width: 760px) {
+  .cto__alerta :is(a, button) { font-size: 12px; gap: 6px; }
+  .cto__datas { padding-bottom: 2px; }
+  .tbo.cto--cartao { padding-top: 60px; }
+  .tbo.cto--cartao .tbo__grafico { min-height: 58px; }
+}
+/* O gráfico absorve a variação de altura sem reduzir os alvos de toque. */
+@media (min-width: 761px) and (max-height: 920px) {
+  .tbo.cto--cartao { padding-top: clamp(22px, 16svh - 84px, 62px); }
+  .tbo.cto--cartao .tbo__preco {
+    font-size: min(clamp(70px, 20svh - 60px, 120px), calc(131cqi / var(--casas)));
+    margin-block: 4px;
+  }
+  .tbo.cto--cartao .tbo__dia { margin-top: 4px; }
+  .tbo.cto--cartao .tbo__palco { margin-top: clamp(0px, 10svh - 66px, 24px); }
+  .tbo.cto--cartao .tbo__grafico { min-height: 76px; margin-top: 10px; }
+  .cto__datas { padding-bottom: 6px; }
+}
+@container doc (max-width: 360px) {
+  .tbo.cto--cartao .cto__periodo-cab :deep(.ape__b) { font-size: 13px; padding-inline: 6px; }
+}
 </style>

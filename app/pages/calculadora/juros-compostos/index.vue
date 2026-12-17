@@ -13,9 +13,6 @@
 // "Ibovespa ~14% a.a.", "considere 10-13% a.a.", a tabela poupança × Selic de
 // "Selic em 12%", as dicas ("Escolha bons investimentos") e os atalhos de taxa
 // com nome de produto. Os exemplos antigos de 10% a.a. tinham números errados.
-// Visual de antes (13/12/2026): o topo (CalcTopo), o cartão da conta e as faixas
-// (CalcBand e CalcSplit) das outras calculadoras, com o texto, os H2/H3 na mesma
-// ordem, o FAQ e o JSON-LD do #246.
 import {
   anosParaDobrar, anualDeMensal, jcCentavos, jcPct, jcReais, jurosSimples, mensalDeAnual, simularJuros,
 } from '~/utils/juros-compostos'
@@ -27,8 +24,8 @@ const route = useRoute()
 const seed = computed(() => sementeDaQuery(route.query as Record<string, unknown>))
 const conta = useJurosCompostos(seed)
 
-const CONTENT_VERSION = '2026-12-10'
-const lastUpdated = new Date(CONTENT_VERSION)
+const CONTENT_VERSION = '2026-12-17'
+const lastUpdated = new Date(CONTENT_VERSION + 'T12:00:00Z')
 const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
 const lastUpdatedISO = lastUpdated.toISOString()
 
@@ -93,7 +90,7 @@ const faqItems = [
   { q: 'Qual o impacto de aumentar o aporte mensal em 20%?', a: 'O valor final sobe os mesmos 20%, porque a conta é proporcional ao aporte. A 10% ao ano por 20 anos, R$ 500 por mês dão R$ 359.130 e R$ 600 por mês dão R$ 430.956: R$ 71.826 a mais. Em 30 anos, a diferença é de R$ 206.284.' },
   { q: 'Qual a importância de começar a investir cedo?', a: 'O prazo é o que mais pesa nos juros compostos. R$ 300 por mês a 10% ao ano dão R$ 215.478 em 20 anos, R$ 618.853 em 30 anos e R$ 1.665.104 em 40 anos. Cada década a mais multiplica o valor final por quase três.' },
   { q: 'Posso usar essa calculadora para qualquer tipo de investimento?', a: 'A conta vale para qualquer taxa que você informar. Em renda fixa com taxa contratada, o resultado bruto segue a taxa. Em ações e fundos imobiliários não há taxa contratada, então o resultado é só uma hipótese com o número escolhido.' },
-  { q: 'Como compartilhar uma simulação específica?', a: 'Use o botão Compartilhar, abaixo da conta. Ele copia o endereço com os números da simulação, como /calculadora/juros-compostos?initial=10000&monthly=500&rate=10&years=20, que abre a calculadora já preenchida.' },
+  { q: 'Como compartilhar uma simulação específica?', a: 'Use o botão Compartilhar no topo da calculadora. Ele copia o endereço com os números da simulação, como /calculadora/juros-compostos?initial=10000&monthly=500&rate=10&years=20, que abre a calculadora já preenchida.' },
   { q: 'Onde investir com juros compostos?', a: 'A calculadora não escolhe o produto e não indica compra nem venda. Juro composto aparece em qualquer aplicação que reinveste o rendimento: o que muda é a taxa, o prazo, o risco e o imposto de cada uma. Você informa a taxa e a conta mostra o efeito dela no tempo. A taxa da simulação é uma hipótese, não um resultado certo.' },
 ]
 
@@ -112,7 +109,7 @@ const veja = linksVejaTambem({ pagina: 'juros' })
 usePageSeo({
   title: 'Calculadora de juros compostos com aporte mensal',
   description:
-    'Simule juros compostos com aporte mensal, taxa ao mês ou ao ano e inflação. Exemplo: R$ 1.000 a 1% ao mês por 12 meses viram R$ 1.126,83. Tabela ano a ano.',
+    'Calcule juros compostos com aportes mensais e taxa ao mês ou ao ano. Veja quanto investiu, quanto ganhou em juros e o efeito da inflação ano a ano.',
   path: '/calculadora/juros-compostos',
   breadcrumbs: trilha,
   structuredData: [
@@ -146,219 +143,196 @@ usePageSeo({
 
 <template>
   <div>
-    <!-- ============ Topo e conta na primeira tela ============ -->
-    <CalcTopo desc="Com aporte mensal, taxa ao mês ou ao ano, inflação e tabela ano a ano." :trilha="trilha">
-      Calculadora de juros compostos
-    </CalcTopo>
-
     <!-- ============ Calculadora na frase ============ -->
     <CalcCompoundSection :conta="conta" section-id="juros" />
 
-    <!-- eyebrow + chips + atualizado, no padrão das outras calculadoras -->
-    <CalcMetaStrip
-      label="Calculadora · Juros Compostos"
-      :chips="['100% gratuito', 'Cálculo instantâneo', 'Tabela ano a ano', 'Link compartilhável']"
-      :updated="lastUpdatedText"
-    />
-
-    <!-- ============ A tabela da conta (no HTML do servidor, com o cenário da página) ============ -->
-    <CalcJurosTabela :conta="conta" tone="white" />
-
-    <!-- ============ A resposta direta ============ -->
-    <CalcSplit v-revelar tone="cream">
-      <template #title>O que são juros compostos e como calcular</template>
-      <div class="jc__prose">
-        <p>Juro composto é o juro que incide sobre o valor aplicado e também sobre os juros já ganhos. A cada mês, o rendimento entra no saldo e passa a render junto.</p>
-      </div>
-      <CalcFormulaCard
-        class="jc__bloco"
-        tone="white"
-        :terms="[
-          { sym: 'M', desc: 'Montante: o valor no fim do prazo' },
-          { sym: 'C', desc: 'Capital: o valor aplicado no começo' },
-          { sym: 'i', desc: 'Taxa por período, em decimal (1% = 0,01)' },
-          { sym: 't', desc: 'Número de períodos, na mesma unidade da taxa' },
-        ]"
-      >M = C × (1 + i)ᵗ</CalcFormulaCard>
-      <div class="jc__prose jc__bloco">
-        <p>Exemplo: R$ 1.000 a 1% ao mês por 12 meses. M = 1.000 × 1,01¹² = <strong>{{ jcCentavos(ex1.total) }}</strong>. São {{ jcCentavos(ex1.juros) }} de juros, mais do que os R$ 120,00 que 1% ao mês daria em juros simples.</p>
-      </div>
-    </CalcSplit>
-
-    <CalcSplit v-revelar tone="white">
-      <template #title>Juros compostos com aporte mensal</template>
-      <div class="jc__prose">
-        <p>Quando você guarda um valor todo mês, cada aporte rende a partir do mês seguinte. A fórmula soma o valor inicial e os aportes:</p>
-      </div>
-      <CalcFormulaCard
-        class="jc__bloco"
-        :terms="[
-          { sym: 'P', desc: 'Aporte mensal' },
-          { sym: 'i', desc: 'Taxa mensal (a anual vira a mensal equivalente)' },
-          { sym: 'n', desc: 'Número de meses' },
-        ]"
-      >M = C × (1 + i)ⁿ + P × [((1 + i)ⁿ − 1) / i]</CalcFormulaCard>
-      <div class="jc__prose jc__bloco">
-        <p>Esta calculadora põe o aporte no fim de cada mês, como a fórmula acima. A Calculadora do Cidadão, do Banco Central, considera o depósito no começo do mês; com os mesmos números, o resultado dela sai um pouco maior.</p>
-        <p>Exemplo: R$ 1.000 no começo e R$ 500 por mês, a 1% ao mês, por 12 meses. Você investe {{ jcCentavos(ex2.investido) }} e termina com <strong>{{ jcCentavos(ex2.total) }}</strong>, dos quais {{ jcCentavos(ex2.juros) }} são juros.</p>
-      </div>
-    </CalcSplit>
-
-    <CalcBand v-revelar tone="white" title-tag="h3" title="Quanto rende R$ 500 por mês em juros compostos (5, 10, 20 e 30 anos)">
-      <template #dek>
-        <p>R$ 500 por mês, sem valor inicial, a {{ TAXA_EXEMPLO }}% ao ano. A taxa é um exemplo para mostrar o efeito do prazo, não uma previsão.</p>
+    <CalcGuia titulo="Guia de juros compostos" :temas="['Evolução do saldo', 'Fórmulas', 'Taxas', 'Cenários', 'Ferramentas']" :atualizado="lastUpdatedText">
+      <template #tema0>
+        <!-- ============ A tabela da conta (no HTML do servidor, com o cenário da página) ============ -->
+        <CalcJurosTabela :conta="conta" tone="white" />
+        <NuLinkSeta to="/calculadora/quanto-investir">Já tem uma meta? Calcule quanto investir por mês</NuLinkSeta>
       </template>
-      <div class="jc__band-body">
-        <CalcTableCard alinhar-numeros
-          tone="cream"
-          :columns="['Prazo', 'Total investido', 'Juros', 'Valor final']"
-          :rows="aporteRows"
-          :accent-col="3"
-          :note="notaAporte"
-        />
-      </div>
-      <div class="jc__grid-cards">
-        <NuxtLink to="/calculadora/juros-compostos/500-reais-por-mes" class="jc__card-link">
-          <span class="jc__card-link-title">Quanto rende R$ 500 por mês</span>
-          <span class="jc__card-p">A conta em 5, 10, 20 e 30 anos</span>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/juros-compostos/1000-reais-por-mes" class="jc__card-link">
-          <span class="jc__card-link-title">Quanto rende R$ 1.000 por mês</span>
-          <span class="jc__card-p">A conta em 10, 20 e 30 anos</span>
-        </NuxtLink>
-      </div>
-    </CalcBand>
+      <template #tema1>
+        <CalcSplit v-revelar tone="cream">
+          <template #title>O que são juros compostos e como calcular</template>
+          <div class="jc__prose">
+            <p>Juro composto é o juro que incide sobre o valor aplicado e também sobre os juros já ganhos. A cada mês, o rendimento entra no saldo e passa a render junto.</p>
+          </div>
+          <CalcFormulaCard
+            class="jc__bloco"
+            tone="white"
+            :terms="[
+              { sym: 'M', desc: 'Montante: o valor no fim do prazo' },
+              { sym: 'C', desc: 'Capital: o valor aplicado no começo' },
+              { sym: 'i', desc: 'Taxa por período, em decimal (1% = 0,01)' },
+              { sym: 't', desc: 'Número de períodos, na mesma unidade da taxa' },
+            ]"
+          >M = C × (1 + i)ᵗ</CalcFormulaCard>
+          <div class="jc__prose jc__bloco">
+            <p>Exemplo: R$ 1.000 a 1% ao mês por 12 meses. M = 1.000 × 1,01¹² = <strong>{{ jcCentavos(ex1.total) }}</strong>. São {{ jcCentavos(ex1.juros) }} de juros, mais do que os R$ 120,00 que 1% ao mês daria em juros simples.</p>
+          </div>
+        </CalcSplit>
 
-    <CalcBand v-revelar tone="cream" title="Taxa ao mês ou ao ano: como converter">
-      <template #dek>
-        <p>Taxa ao ano não se divide por 12. Como os juros do mês também rendem, 1% ao mês dá {{ jcPct(anualDeMensal(1)) }} ao ano, e não 12%. As duas fórmulas de equivalência:</p>
+        <CalcSplit v-revelar tone="white">
+          <template #title>Juros compostos com aporte mensal</template>
+          <div class="jc__prose">
+            <p>Quando você guarda um valor todo mês, cada aporte rende a partir do mês seguinte. A fórmula soma o valor inicial e os aportes:</p>
+          </div>
+          <CalcFormulaCard
+            class="jc__bloco"
+            :terms="[
+              { sym: 'P', desc: 'Aporte mensal' },
+              { sym: 'i', desc: 'Taxa mensal (a anual vira a mensal equivalente)' },
+              { sym: 'n', desc: 'Número de meses' },
+            ]"
+          >M = C × (1 + i)ⁿ + P × [((1 + i)ⁿ − 1) / i]</CalcFormulaCard>
+          <div class="jc__prose jc__bloco">
+            <p>Esta calculadora põe o aporte no fim de cada mês, como a fórmula acima. A Calculadora do Cidadão, do Banco Central, considera o depósito no começo do mês; com os mesmos números, o resultado dela sai um pouco maior.</p>
+            <p>Exemplo: R$ 1.000 no começo e R$ 500 por mês, a 1% ao mês, por 12 meses. Você investe {{ jcCentavos(ex2.investido) }} e termina com <strong>{{ jcCentavos(ex2.total) }}</strong>, dos quais {{ jcCentavos(ex2.juros) }} são juros.</p>
+          </div>
+        </CalcSplit>
+
+        <CalcBand v-revelar tone="white" title-tag="h3" title="Quanto rende R$ 500 por mês em juros compostos (5, 10, 20 e 30 anos)">
+          <template #dek>
+            <p>R$ 500 por mês, sem valor inicial, a {{ TAXA_EXEMPLO }}% ao ano. A taxa é um exemplo para mostrar o efeito do prazo, não uma previsão.</p>
+          </template>
+          <div class="jc__band-body">
+            <CalcTableCard alinhar-numeros
+              tone="cream"
+              :columns="['Prazo', 'Total investido', 'Juros', 'Valor final']"
+              :rows="aporteRows"
+              :accent-col="3"
+              :note="notaAporte"
+            />
+          </div>
+          <div class="jc__grid-cards">
+            <NuxtLink to="/calculadora/juros-compostos/500-reais-por-mes" class="jc__card-link">
+              <span class="jc__card-link-title">Quanto rende R$ 500 por mês</span>
+              <span class="jc__card-p">A conta em 5, 10, 20 e 30 anos</span>
+            </NuxtLink>
+            <NuxtLink to="/calculadora/juros-compostos/1000-reais-por-mes" class="jc__card-link">
+              <span class="jc__card-link-title">Quanto rende R$ 1.000 por mês</span>
+              <span class="jc__card-p">A conta em 10, 20 e 30 anos</span>
+            </NuxtLink>
+          </div>
+        </CalcBand>
       </template>
-      <div class="jc__band-body jc__estreito">
-        <CalcFormulaCard
-          tone="white"
-          :terms="[
-            { sym: 'iₘ', desc: 'Taxa ao mês, em decimal' },
-            { sym: 'iₐ', desc: 'Taxa ao ano, em decimal' },
-          ]"
-        >iₘ = (1 + iₐ)^(1/12) − 1  ·  iₐ = (1 + iₘ)¹² − 1</CalcFormulaCard>
-        <div class="jc__duas">
-          <CalcTableCard tone="white" :columns="['Ao mês', 'Equivale ao ano']" :rows="conversaoRows" :accent-col="1" />
-          <CalcTableCard tone="white" :columns="['Ao ano', 'Equivale ao mês']" :rows="conversaoAnualRows" :accent-col="1" />
-        </div>
-        <p class="jc__nota">A calculadora faz a conversão sozinha: escolha "ao mês" ou "ao ano" em Ajustes, logo abaixo da conta.</p>
-      </div>
-    </CalcBand>
+      <template #tema2>
+        <CalcBand v-revelar tone="cream" title="Taxa ao mês ou ao ano: como converter">
+          <template #dek>
+            <p>Taxa ao ano não se divide por 12. Como os juros do mês também rendem, 1% ao mês dá {{ jcPct(anualDeMensal(1)) }} ao ano, e não 12%. As duas fórmulas de equivalência:</p>
+          </template>
+          <div class="jc__band-body jc__estreito">
+            <CalcFormulaCard
+              tone="white"
+              :terms="[
+                { sym: 'iₘ', desc: 'Taxa ao mês, em decimal' },
+                { sym: 'iₐ', desc: 'Taxa ao ano, em decimal' },
+              ]"
+            >iₘ = (1 + iₐ)^(1/12) − 1  ·  iₐ = (1 + iₘ)¹² − 1</CalcFormulaCard>
+            <div class="jc__duas">
+              <CalcTableCard tone="white" :columns="['Ao mês', 'Equivale ao ano']" :rows="conversaoRows" :accent-col="1" />
+              <CalcTableCard tone="white" :columns="['Ao ano', 'Equivale ao mês']" :rows="conversaoAnualRows" :accent-col="1" />
+            </div>
+            <p class="jc__nota">A calculadora faz a conversão sozinha: escolha "ao mês" ou "ao ano" em Ajustes, logo abaixo da conta.</p>
+          </div>
+        </CalcBand>
 
-    <CalcBand v-revelar tone="white" title="Juros simples × juros compostos">
-      <template #dek>
-        <p>No juro simples, a taxa incide só sobre o valor aplicado: M = C × (1 + i × t). No composto, incide sobre o saldo, que já inclui os juros. No começo a diferença é pequena; com o tempo, ela cresce. R$ 10.000 a {{ TAXA_EXEMPLO }}% ao ano:</p>
+        <CalcBand v-revelar tone="white" title="Juros simples × juros compostos">
+          <template #dek>
+            <p>No juro simples, a taxa incide só sobre o valor aplicado: M = C × (1 + i × t). No composto, incide sobre o saldo, que já inclui os juros. No começo a diferença é pequena; com o tempo, ela cresce. R$ 10.000 a {{ TAXA_EXEMPLO }}% ao ano:</p>
+          </template>
+          <div class="jc__band-body">
+            <CalcTableCard alinhar-numeros
+              tone="cream"
+              :columns="['Prazo', 'Juros simples', 'Juros compostos', 'Diferença']"
+              :rows="simplesRows"
+              :accent-col="2"
+              note="Capitalização ao ano, sem aportes."
+            />
+          </div>
+        </CalcBand>
+
+        <CalcBand v-revelar tone="cream" title="Regra do 72">
+          <template #dek>
+            <p>Para estimar em quantos anos um valor dobra, divida 72 pela taxa anual. A conta exata é ln 2 ÷ ln(1 + taxa). A regra acerta mais perto de 8% ao ano.</p>
+          </template>
+          <div class="jc__band-body">
+            <CalcTableCard alinhar-numeros
+              tone="white"
+              :columns="['Taxa', 'Regra do 72', 'Conta exata']"
+              :rows="regra72Rows"
+              :accent-col="2"
+            />
+          </div>
+          <div class="jc__grid-cards">
+            <NuxtLink to="/calculadora/juros-compostos/dobrar-dinheiro-regra-72" class="jc__card-link">
+              <span class="jc__card-link-title">Em quantos anos meu dinheiro dobra</span>
+              <span class="jc__card-p">A regra do 72 com exemplos</span>
+            </NuxtLink>
+          </div>
+        </CalcBand>
+
+        <CalcSplit v-revelar tone="white">
+          <template #title>Como escolher a taxa da simulação</template>
+          <div class="jc__prose">
+            <p>A calculadora não escolhe a taxa: você informa. Em renda fixa, use a taxa que a aplicação oferece. Em aplicação pós-fixada, a taxa futura não é conhecida, então qualquer número é uma hipótese. Em ações e fundos imobiliários não há taxa contratada: o resultado é só uma conta com o número que você escolheu.</p>
+            <p>O resultado é bruto, antes do imposto. No CDB e no Tesouro Direto, o imposto de renda sobre o rendimento vai de 22,5% (até 180 dias) a 15% (depois de 720 dias). LCI e LCA são isentas de imposto de renda para pessoa física hoje. Para comparar as três já com o imposto, use a <NuxtLink to="/calculadora/cdb">calculadora de CDB, LCI e LCA</NuxtLink>.</p>
+            <p>A Selic e o IPCA de hoje estão no site do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a>. Para um objetivo com data, a <NuxtLink to="/calculadora/quanto-investir">calculadora de quanto investir por mês</NuxtLink> faz a conta ao contrário, e a <NuxtLink to="/calculadora/aposentadoria">calculadora de aposentadoria</NuxtLink> mostra quanto juntar até parar.</p>
+          </div>
+        </CalcSplit>
       </template>
-      <div class="jc__band-body">
-        <CalcTableCard alinhar-numeros
-          tone="cream"
-          :columns="['Prazo', 'Juros simples', 'Juros compostos', 'Diferença']"
-          :rows="simplesRows"
-          :accent-col="2"
-          note="Capitalização ao ano, sem aportes."
-        />
-      </div>
-    </CalcBand>
-
-    <CalcBand v-revelar tone="cream" title="Regra do 72">
-      <template #dek>
-        <p>Para estimar em quantos anos um valor dobra, divida 72 pela taxa anual. A conta exata é ln 2 ÷ ln(1 + taxa). A regra acerta mais perto de 8% ao ano.</p>
+      <template #tema3>
+        <CalcBand v-revelar tone="cream" title="Cenários populares de juros compostos">
+          <template #dek>
+            <p>Escolha um exemplo para mudar os valores da simulação.</p>
+          </template>
+          <div class="jc__scenarios">
+            <NuxtLink v-for="s in popularScenarios" :key="s.label" :to="s.to" class="jc__scenario">
+              <span class="jc__scenario-label">{{ s.label }}</span>
+              <span class="jc__scenario-sub">{{ s.sub }}</span>
+            </NuxtLink>
+          </div>
+        </CalcBand>
       </template>
-      <div class="jc__band-body">
-        <CalcTableCard alinhar-numeros
-          tone="white"
-          :columns="['Taxa', 'Regra do 72', 'Conta exata']"
-          :rows="regra72Rows"
-          :accent-col="2"
-        />
-      </div>
-      <div class="jc__grid-cards">
-        <NuxtLink to="/calculadora/juros-compostos/dobrar-dinheiro-regra-72" class="jc__card-link">
-          <span class="jc__card-link-title">Em quantos anos meu dinheiro dobra</span>
-          <span class="jc__card-p">A regra do 72 com exemplos</span>
-        </NuxtLink>
-      </div>
-    </CalcBand>
+      <template #tema4>
+        <CalcBand v-revelar tone="cream" title="Outras calculadoras">
+          <div class="jc__grid-cards">
+            <NuxtLink to="/calculadora/cdb" class="jc__card-link">
+              <h3 class="jc__card-link-title">Calculadora de CDB, LCI e LCA</h3>
+              <p class="jc__card-p">O rendimento com o imposto de renda</p>
+            </NuxtLink>
+            <NuxtLink to="/calculadora/quanto-investir" class="jc__card-link">
+              <h3 class="jc__card-link-title">Quanto investir por mês</h3>
+              <p class="jc__card-p">O aporte para chegar à sua meta</p>
+            </NuxtLink>
+            <NuxtLink to="/calculadora/aposentadoria" class="jc__card-link">
+              <h3 class="jc__card-link-title">Calculadora de aposentadoria</h3>
+              <p class="jc__card-p">Quanto juntar até parar de trabalhar</p>
+            </NuxtLink>
+            <NuxtLink to="/calculadora/acoes" class="jc__card-link">
+              <h3 class="jc__card-link-title">Simulador de ações</h3>
+              <p class="jc__card-p">Ações da B3 com dividendos reinvestidos</p>
+            </NuxtLink>
+          </div>
 
-    <CalcSplit v-revelar tone="white">
-      <template #title>Como escolher a taxa da simulação</template>
-      <div class="jc__prose">
-        <p>A calculadora não escolhe a taxa: você informa. Em renda fixa, use a taxa que a aplicação oferece. Em aplicação pós-fixada, a taxa futura não é conhecida, então qualquer número é uma hipótese. Em ações e fundos imobiliários não há taxa contratada: o resultado é só uma conta com o número que você escolheu.</p>
-        <p>O resultado é bruto, antes do imposto. No CDB e no Tesouro Direto, o imposto de renda sobre o rendimento vai de 22,5% (até 180 dias) a 15% (depois de 720 dias). LCI e LCA são isentas de imposto de renda para pessoa física hoje. Para comparar as três já com o imposto, use a <NuxtLink to="/calculadora/cdb">calculadora de CDB, LCI e LCA</NuxtLink>.</p>
-        <p>A Selic e o IPCA de hoje estão no site do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a>. Para um objetivo com data, a <NuxtLink to="/calculadora/quanto-investir">calculadora de quanto investir por mês</NuxtLink> faz a conta ao contrário, e a <NuxtLink to="/calculadora/aposentadoria">calculadora de aposentadoria</NuxtLink> mostra quanto juntar até parar.</p>
-      </div>
-    </CalcSplit>
+          <aside class="jc__eeat">
+            <p class="jc__eeat-title">Como a conta é feita</p>
+            <p class="jc__eeat-p">Juros compostos todo mês, sobre o saldo; o aporte entra no fim de cada mês. Taxa ao ano vira a taxa mensal equivalente, (1 + taxa)^(1/12) − 1. O valor em dinheiro de hoje desconta a inflação informada (padrão de {{ INFLACAO_PADRAO }}% ao ano, a meta do Conselho Monetário Nacional). Valores brutos, antes do imposto. A taxa é a que você informa: é uma simulação, não recomendação de compra ou venda nem promessa de retorno.</p>
+            <p class="jc__eeat-small">Fonte da meta de inflação: <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow" class="jc__link">Banco Central do Brasil</a>.</p>
+          </aside>
+        </CalcBand>
+      </template>
+    </CalcGuia>
 
-    <!-- a seção de CTA logo depois do texto (dono, 21/10/2026) -->
+    <CalcDuvidas :total="faqItems.length">
+      <NuFaqAccordion :items="faqItems" :default-open="-1" />
+    </CalcDuvidas>
+
+    <NuVejaTambem :links="[...veja, { href: '/guias', label: 'Ver mais guias' }]" />
     <CalcFaixaCta
-      compacta
-      titulo="Veja como essa conta se adapta à sua vida."
-      texto="Com a conta grátis da Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade."
+      titulo="Guarde esta simulação"
       :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=juros' }"
-      :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
-    />
-
-    <!-- ============ Cenários populares (as páginas de cenário e os deep-links) ============ -->
-    <CalcBand v-revelar tone="cream" title="Cenários populares de juros compostos">
-      <template #dek>
-        <p>Clique e a calculadora abre já preenchida. As taxas são exemplos, não previsão.</p>
-      </template>
-      <div class="jc__scenarios">
-        <NuxtLink v-for="s in popularScenarios" :key="s.label" :to="s.to" class="jc__scenario">
-          <span class="jc__scenario-label">{{ s.label }}</span>
-          <span class="jc__scenario-sub">{{ s.sub }}</span>
-        </NuxtLink>
-      </div>
-    </CalcBand>
-
-    <!-- ============ FAQ (o NuFaqAccordion emite o único FAQPage da página) ============ -->
-    <CalcSplit v-revelar tone="white" wide>
-      <template #title>Perguntas frequentes sobre juros compostos</template>
-      <template #left>
-        <CalcPerguntarIa />
-      </template>
-      <NuFaqAccordion :items="faqItems" />
-    </CalcSplit>
-
-    <CalcBand v-revelar tone="cream" title="Outras calculadoras">
-      <div class="jc__grid-cards">
-        <NuxtLink to="/calculadora/cdb" class="jc__card-link">
-          <h3 class="jc__card-link-title">Calculadora de CDB, LCI e LCA</h3>
-          <p class="jc__card-p">O rendimento com o imposto de renda</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/quanto-investir" class="jc__card-link">
-          <h3 class="jc__card-link-title">Quanto investir por mês</h3>
-          <p class="jc__card-p">O aporte para chegar à sua meta</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/aposentadoria" class="jc__card-link">
-          <h3 class="jc__card-link-title">Calculadora de aposentadoria</h3>
-          <p class="jc__card-p">Quanto juntar até parar de trabalhar</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/acoes" class="jc__card-link">
-          <h3 class="jc__card-link-title">Simulador de ações</h3>
-          <p class="jc__card-p">Ações da B3 com dividendos reinvestidos</p>
-        </NuxtLink>
-      </div>
-
-      <aside class="jc__eeat">
-        <p class="jc__eeat-title">Como a conta é feita</p>
-        <p class="jc__eeat-p">Juros compostos todo mês, sobre o saldo; o aporte entra no fim de cada mês. Taxa ao ano vira a taxa mensal equivalente, (1 + taxa)^(1/12) − 1. O valor em dinheiro de hoje desconta a inflação informada (padrão de {{ INFLACAO_PADRAO }}% ao ano, a meta do Conselho Monetário Nacional). Valores brutos, antes do imposto. A taxa é a que você informa: é uma simulação, não recomendação de compra ou venda nem promessa de retorno.</p>
-        <p class="jc__eeat-small">Fonte da meta de inflação: <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow" class="jc__link">Banco Central do Brasil</a>.</p>
-      </aside>
-    </CalcBand>
-
-    <NuVejaTambem :links="veja" />
-
-    <!-- a faixa azul de ponta a ponta, fora da última faixa de texto (dono, 21/10/2026) -->
-    <CalcFaixaCta
-      titulo="Quer acompanhar seus investimentos reais?"
-      texto="Cadastre-se na Aportou e monitore sua carteira com análises em tempo real e IA."
-      :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=juros' }"
-      :secundario="{ label: 'Ver mais guias', to: '/guias' }"
     />
   </div>
 </template>

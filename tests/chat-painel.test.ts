@@ -424,3 +424,15 @@ test('nenhuma peça do chat escreve cor em hex', () => {
     assert.equal(hex, null, `${f}: ${hex}`)
   }
 })
+
+test('na conta, a leitura no celular reserva a base inclusive ao abrir detalhes e focar o campo', () => {
+  const barra = ler('app/components/chat/ChatBarra.vue')
+  const inicio = ler('app/components/home/HomeAgoraFrase.vue')
+  const carteira = ler('app/components/carteira/CarteiraMoldura.vue')
+  assert.match(barra, /isAuthenticated\.value && \(route\.path === '\/' \|\| route\.path === '\/carteira'\)/)
+  assert.match(barra, /scroll-padding-bottom: calc\(var\(--nu-base-pergunta\)/)
+  assert.match(carteira, /100svh - var\(--nuh-h-normal, 54px\) - var\(--nu-base-pergunta/)
+  assert.match(inicio, /@toggle\.capture="revelarDetalhe"/)
+  assert.match(inicio, /scrollIntoView\(\{ block: 'nearest'/)
+  assert.match(barra, /const mostrarSugestoes = computed\(.*!baseMovel\.value/)
+})

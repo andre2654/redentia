@@ -15,7 +15,7 @@ import { simularSelic } from '~/utils/selic'
 import { SERIE_IPCA_GUARDADA, ipca12Meses, mesPorExtenso, ultimoMesIpca } from '~/utils/ipca'
 import { simularPoupanca, taxaAnualDaPoupanca, taxaMensalPelaRegra } from '~/utils/poupanca'
 
-const CONTENT_VERSION = '2026-12-15'
+const CONTENT_VERSION = '2026-12-17'
 const lastUpdated = new Date(`${CONTENT_VERSION}T12:00:00Z`)
 const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
@@ -128,88 +128,100 @@ usePageSeo({
 
 <template>
   <div>
-    <!-- ============ Topo e conta na primeira tela, no padrão das outras calculadoras ============ -->
-    <CalcTopo desc="Informe o valor inicial, o depósito mensal e o prazo. A conta usa o rendimento de hoje e compara com o CDB, o Tesouro Selic e a inflação." :trilha="trilha">
-      Quanto rende o seu dinheiro na poupança?
-    </CalcTopo>
-
     <!-- ============ Calculadora na frase ============ -->
     <CalcPoupancaSection section-id="poupanca" />
 
-    <CalcMetaStrip
-      label="Calculadora · Poupança"
-      :chips="['100% gratuito', 'Rendimento do Banco Central', 'Depósito mensal', 'Compara com CDB e Selic']"
-      :updated="lastUpdatedText"
-    />
-
-    <CalcSplit v-revelar tone="cream">
-      <template #title>Quanto rende a poupança</template>
-      <div class="poup__prosa">
-        <p>
-          Com a Selic meta acima de 8,5% ao ano, a poupança rende 0,5% ao mês mais a TR.
-          Com um rendimento de exemplo de {{ fmt(TAXA_EXEMPLO) }}% ao mês, R$ 10.000 rendem {{ reaisRf(umMes.rendimento) }} em um mês e <strong>{{ reaisRf(umAno.rendimento) }} em 12 meses</strong>, sem imposto de renda.
-          Isso dá {{ fmt(anualExemplo) }}% ao ano.
-        </p>
-        <p>
-          Com depósito todo mês, R$ 500 por 5 anos somam {{ reaisRf(cincoAnos.investido) }} depositados e chegam a {{ reaisRf(cincoAnos.total) }}.
-        </p>
-      </div>
-    </CalcSplit>
-
-    <CalcBand v-revelar tone="white" title="Quanto rende cada valor na poupança">
-      <template #dek>
-        <p>Um valor parado, com um rendimento de exemplo de {{ fmt(TAXA_EXEMPLO) }}% ao mês. Para o rendimento de hoje, use a calculadora.</p>
+    <CalcGuia titulo="Guia da poupança" :temas="['Como funciona', 'Valores e prazos', 'Leitura complementar']" :atualizado="lastUpdatedText">
+      <template #tema0>
+        <CalcSplit v-revelar tone="cream">
+          <template #title>Quanto rende a poupança</template>
+          <div class="poup__prosa">
+            <p>
+              Com a Selic meta acima de 8,5% ao ano, a poupança rende 0,5% ao mês mais a TR.
+              Com um rendimento de exemplo de {{ fmt(TAXA_EXEMPLO) }}% ao mês, R$ 10.000 rendem {{ reaisRf(umMes.rendimento) }} em um mês e <strong>{{ reaisRf(umAno.rendimento) }} em 12 meses</strong>, sem imposto de renda.
+              Isso dá {{ fmt(anualExemplo) }}% ao ano.
+            </p>
+            <p>
+              Com depósito todo mês, R$ 500 por 5 anos somam {{ reaisRf(cincoAnos.investido) }} depositados e chegam a {{ reaisRf(cincoAnos.total) }}.
+            </p>
+          </div>
+        </CalcSplit>
       </template>
-      <div class="poup__corpo">
-        <CalcTableCard alinhar-numeros tone="cream"
-          :columns="['Valor na poupança', 'Rende em 1 mês', 'Rende em 12 meses', 'Saldo em 12 meses']"
-          :rows="linhasValor"
-          note="O rendimento entra no aniversário do depósito e não paga imposto de renda. Simulação, não promessa de rendimento."
-        />
-      </div>
-    </CalcBand>
+      <template #tema1>
+        <CalcBand v-revelar tone="white" title="Quanto rende cada valor na poupança">
+          <template #dek>
+            <p>Um valor parado, com um rendimento de exemplo de {{ fmt(TAXA_EXEMPLO) }}% ao mês. Para o rendimento de hoje, use a calculadora.</p>
+          </template>
+          <div class="poup__corpo">
+            <CalcTableCard alinhar-numeros tone="cream"
+              :columns="['Valor na poupança', 'Rende em 1 mês', 'Rende em 12 meses', 'Saldo em 12 meses']"
+              :rows="linhasValor"
+              note="O rendimento entra no aniversário do depósito e não paga imposto de renda. Simulação, não promessa de rendimento."
+            />
+          </div>
+        </CalcBand>
 
-    <CalcBand v-revelar tone="cream" title="Depositando todo mês na poupança">
-      <template #dek>
-        <p>O saldo de quem começa do zero e deposita no fim de cada mês, com o mesmo rendimento de exemplo de {{ fmt(TAXA_EXEMPLO) }}% ao mês.</p>
-      </template>
-      <div class="poup__corpo">
-        <CalcTableCard alinhar-numeros
-          :columns="['Depósito', 'Em 1 ano', 'Em 5 anos', 'Em 10 anos']"
-          :rows="linhasMensal"
-          note="O depósito do último mês entra no dia do saque, sem render. A conta supõe o mesmo rendimento no prazo todo."
-        />
-      </div>
-    </CalcBand>
+        <CalcBand v-revelar tone="cream" title="Depositando todo mês na poupança">
+          <template #dek>
+            <p>O saldo de quem começa do zero e deposita no fim de cada mês, com o mesmo rendimento de exemplo de {{ fmt(TAXA_EXEMPLO) }}% ao mês.</p>
+          </template>
+          <div class="poup__corpo">
+            <CalcTableCard alinhar-numeros
+              :columns="['Depósito', 'Em 1 ano', 'Em 5 anos', 'Em 10 anos']"
+              :rows="linhasMensal"
+              note="O depósito do último mês entra no dia do saque, sem render. A conta supõe o mesmo rendimento no prazo todo."
+            />
+          </div>
+        </CalcBand>
 
-    <CalcBand v-revelar tone="white" title="A regra do rendimento da poupança">
-      <template #dek>
-        <p>O rendimento depende da Selic meta do dia em que o mês da poupança começa. A tabela mostra a parte fixa, sem a TR.</p>
+        <CalcBand v-revelar tone="white" title="A regra do rendimento da poupança">
+          <template #dek>
+            <p>O rendimento depende da Selic meta do dia em que o mês da poupança começa. A tabela mostra a parte fixa, sem a TR.</p>
+          </template>
+          <div class="poup__corpo">
+            <CalcTableCard alinhar-numeros tone="cream"
+              :columns="['Selic meta', 'Regra', 'Rendimento ao mês, sem a TR', 'Em 12 meses, sem a TR']"
+              :rows="linhasRegra"
+              note="Lei 8.177/1991, art. 12, com a redação da Lei 12.703/2012. A TR é somada a esse rendimento e muda todo dia."
+            />
+            <div class="poup__prosa poup__prosa--mt">
+              <p>
+                A poupança não tem imposto de renda, mas CDB e Tesouro Selic costumam render mais mesmo depois do imposto quando a Selic está alta.
+                Para ver cada conta com aporte mensal, use a <NuxtLink to="/calculadora/cdi">calculadora de CDI</NuxtLink> e a <NuxtLink to="/calculadora/selic">calculadora da Selic</NuxtLink>.
+                Para saber quanto a inflação levou num período, use a <NuxtLink to="/calculadora/ipca">calculadora do IPCA</NuxtLink>.
+              </p>
+            </div>
+          </div>
+        </CalcBand>
       </template>
-      <div class="poup__corpo">
-        <CalcTableCard alinhar-numeros tone="cream"
-          :columns="['Selic meta', 'Regra', 'Rendimento ao mês, sem a TR', 'Em 12 meses, sem a TR']"
-          :rows="linhasRegra"
-          note="Lei 8.177/1991, art. 12, com a redação da Lei 12.703/2012. A TR é somada a esse rendimento e muda todo dia."
-        />
-        <div class="poup__prosa poup__prosa--mt">
-          <p>
-            A poupança não tem imposto de renda, mas CDB e Tesouro Selic costumam render mais mesmo depois do imposto quando a Selic está alta.
-            Para ver cada conta com aporte mensal, use a <NuxtLink to="/calculadora/cdi">calculadora de CDI</NuxtLink> e a <NuxtLink to="/calculadora/selic">calculadora da Selic</NuxtLink>.
-            Para saber quanto a inflação levou num período, use a <NuxtLink to="/calculadora/ipca">calculadora do IPCA</NuxtLink>.
-          </p>
-        </div>
-      </div>
-    </CalcBand>
+      <template #tema2>
+        <CalcBand v-revelar tone="white" title="Continue a leitura">
+          <div class="poup__links">
+            <NuxtLink to="/calculadora/selic" class="poup__link">
+              <h3 class="poup__link-titulo">Calculadora da Selic</h3>
+              <p class="poup__link-p">Quanto rende o Tesouro Selic com aporte todo mês, com IR e custódia.</p>
+            </NuxtLink>
+            <NuxtLink to="/calculadora/cdb" class="poup__link">
+              <h3 class="poup__link-titulo">Calculadora de CDB, LCI e LCA</h3>
+              <p class="poup__link-p">O líquido de um valor único, com IR e IOF, e a equivalência entre os títulos.</p>
+            </NuxtLink>
+            <NuxtLink to="/calculadora/ipca" class="poup__link">
+              <h3 class="poup__link-titulo">Calculadora do IPCA</h3>
+              <p class="poup__link-p">Quanto vale hoje um valor de antes, corrigido pela inflação.</p>
+            </NuxtLink>
+          </div>
+          <aside class="poup__fontes">
+            <p class="poup__fontes-titulo">De onde vem a conta</p>
+            <p class="poup__fontes-p">Regra do rendimento: <a href="https://www.planalto.gov.br/ccivil_03/leis/l8177.htm" target="_blank" rel="noopener nofollow">Lei 8.177/1991</a>, art. 12, com a redação da <a href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12703.htm" target="_blank" rel="noopener nofollow">Lei 12.703/2012</a>. Isenção de IR: <a href="https://www.planalto.gov.br/ccivil_03/leis/l8981.htm" target="_blank" rel="noopener nofollow">Lei 8.981/1995</a>, art. 68, III.</p>
+            <p class="poup__fontes-p">Rendimento do dia: SGS do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a>, série 195 (depósitos a partir de 4 de maio de 2012). Os exemplos do texto usam {{ fmt(TAXA_EXEMPLO) }}% ao mês e Selic de {{ fmt(SELIC_EXEMPLO, 0) }}% ao ano. Simulação educativa, não recomendação.</p>
+          </aside>
+        </CalcBand>
+      </template>
+    </CalcGuia>
 
-    <!-- o NuFaqAccordion emite o único FAQPage da página -->
-    <CalcSplit v-revelar tone="cream" wide>
-      <template #title>Perguntas sobre a poupança</template>
-      <template #left>
-        <CalcPerguntarIa />
-      </template>
-      <NuFaqAccordion :items="faqItems" surface="white" />
-    </CalcSplit>
+    <CalcDuvidas :total="faqItems.length">
+      <NuFaqAccordion :items="faqItems" :default-open="-1" />
+    </CalcDuvidas>
 
     <CalcFaixaCta
       titulo="Quer ver os seus investimentos num lugar só?"
@@ -217,28 +229,6 @@ usePageSeo({
       :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=poupanca' }"
       :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
     />
-
-    <CalcBand v-revelar tone="white" title="Continue a leitura">
-      <div class="poup__links">
-        <NuxtLink to="/calculadora/selic" class="poup__link">
-          <h3 class="poup__link-titulo">Calculadora da Selic</h3>
-          <p class="poup__link-p">Quanto rende o Tesouro Selic com aporte todo mês, com IR e custódia.</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/cdb" class="poup__link">
-          <h3 class="poup__link-titulo">Calculadora de CDB, LCI e LCA</h3>
-          <p class="poup__link-p">O líquido de um valor único, com IR e IOF, e a equivalência entre os títulos.</p>
-        </NuxtLink>
-        <NuxtLink to="/calculadora/ipca" class="poup__link">
-          <h3 class="poup__link-titulo">Calculadora do IPCA</h3>
-          <p class="poup__link-p">Quanto vale hoje um valor de antes, corrigido pela inflação.</p>
-        </NuxtLink>
-      </div>
-      <aside class="poup__fontes">
-        <p class="poup__fontes-titulo">De onde vem a conta</p>
-        <p class="poup__fontes-p">Regra do rendimento: <a href="https://www.planalto.gov.br/ccivil_03/leis/l8177.htm" target="_blank" rel="noopener nofollow">Lei 8.177/1991</a>, art. 12, com a redação da <a href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12703.htm" target="_blank" rel="noopener nofollow">Lei 12.703/2012</a>. Isenção de IR: <a href="https://www.planalto.gov.br/ccivil_03/leis/l8981.htm" target="_blank" rel="noopener nofollow">Lei 8.981/1995</a>, art. 68, III.</p>
-        <p class="poup__fontes-p">Rendimento do dia: SGS do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a>, série 195 (depósitos a partir de 4 de maio de 2012). Os exemplos do texto usam {{ fmt(TAXA_EXEMPLO) }}% ao mês e Selic de {{ fmt(SELIC_EXEMPLO, 0) }}% ao ano. Simulação educativa, não recomendação.</p>
-      </aside>
-    </CalcBand>
   </div>
 </template>
 

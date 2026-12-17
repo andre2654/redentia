@@ -98,7 +98,7 @@ export function seloDaCalculadora(caminho: string): string | null {
 
 const pct = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })
 
-const LINHA_DO_HISTORICO: CadastroLinha = { icone: 'historico', titulo: 'Reabra e mude quando a vida mudar', texto: 'Os números voltam como você deixou.' }
+const LINHA_DO_HISTORICO: CadastroLinha = { icone: 'historico', titulo: 'Edite quando quiser', texto: 'Seus valores ficam salvos.' }
 const NO_HISTORICO = 'A conta fica no Histórico da calculadora.'
 
 /**
@@ -133,12 +133,12 @@ export function textoDoGesto(gesto: CadastroGesto, dados: CadastroDadosDoTexto =
       ...base,
       selo: 'Resumo diário',
       seloIcone: 'relogio',
-      titulo: 'O mercado de ontem, às 7h30.',
+      titulo: 'O que mexeu com o mercado ontem.',
       linhas: [
         { icone: 'relogio', titulo: 'Todo dia útil, às 7h30', texto: min ? `${min === 1 ? 'Um minuto' : `${extenso(min)} minutos`} de leitura antes de o pregão abrir.` : 'Uma leitura curta antes de o pregão abrir.' },
         { icone: 'conversa', titulo: 'No WhatsApp ou no e-mail', texto: 'Você escolhe o canal e troca quando quiser.' },
       ],
-      botao: 'Receber às 7h30',
+      botao: 'Receber o resumo',
     }
   }
   // conectar a carteira: o que o /carteira faz, e a objeção de quem conecta o banco respondida

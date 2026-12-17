@@ -98,8 +98,8 @@ function relativeTimePt(iso: string): string {
           readonly
           hint="Para trocar o e-mail usamos verificação por código."
         />
-        <ContaField v-model="form.celular" label="Telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000" />
-        <small v-if="form.celular.trim() && form.celular.trim() !== baseline.celular">{{ TEXTO_ACEITE_WHATSAPP }}</small>
+        <ContaField v-model="form.celular" label="Telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000"
+          :hint="form.celular.trim() && form.celular.trim() !== baseline.celular ? TEXTO_ACEITE_WHATSAPP : undefined" />
       </div>
 
       <p v-if="errorMsg" class="pf__err">{{ errorMsg }}</p>

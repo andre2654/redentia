@@ -308,11 +308,11 @@ test('a semente do build traz o índice e todos os urlsets canônicos', () => {
   for (const tipo of SITEMAP_ORDEM) {
     const item = SEMENTES_SITEMAP[tipo]
     assert.ok(item, tipo)
-    assert.equal(item.origin, ORIGEM)
+    assert.equal(item.origin, 'https://aportou.com.br')
     assert.match(item.xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<urlset /)
     assert.equal(item.urls, item.xml.split('<loc>').length - 1)
     assert.ok(item.urls > 0, `${tipo} ${item.urls}`)
-    assert.match(item.xml, /<loc>https:\/\/www\.redentia\.com\.br\//)
+    assert.match(item.xml, /<loc>https:\/\/aportou\.com\.br\//)
     assert.equal(copiaServe({ xml: item.xml, storedAt: item.storedAt, completo: true, origin: item.origin }), true)
   }
   assert.ok(SEMENTES_SITEMAP.dividendos!.urls > 500)
@@ -320,11 +320,12 @@ test('a semente do build traz o índice e todos os urlsets canônicos', () => {
   assert.ok(SEMENTES_SITEMAP.dividendos!.urls > SEMENTES_SITEMAP['quanto-rende']!.urls)
   const indice = SEMENTES_SITEMAP[SITEMAP_INDICE]
   assert.ok(indice)
-  assert.equal(indice.origin, ORIGEM)
+  assert.equal(indice.origin, 'https://aportou.com.br')
   assert.match(indice.xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<sitemapindex /)
   assert.equal(indice.urls, indice.xml.split('<loc>').length - 1)
-  const servido = semPrecoTetoPorTicker(xmlNaOrigem(indice.xml, indice.origin, ORIGEM.replace('www.', '')))
-  assert.equal(servido.split('<loc>').length - 1, SITEMAP_ORDEM.length)
+  const servido = semPrecoTetoPorTicker(xmlNaOrigem(indice.xml, indice.origin, 'https://aportou.com.br'.replace('www.', '')))
+  assert.doesNotMatch(servido, /sitemaps\/glossario\.xml/)
+  assert.equal(servido.split('<loc>').length - 1, SITEMAP_ORDEM.length - 1)
   assert.match(servido, /sitemaps\/preco-teto\.xml/)
   assert.equal(copiaServe({ xml: indice.xml, storedAt: indice.storedAt, completo: true, origin: indice.origin }), true)
 })

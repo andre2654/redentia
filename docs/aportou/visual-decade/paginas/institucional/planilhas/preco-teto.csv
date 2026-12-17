@@ -1,0 +1,20 @@
+﻿Planilha de preço-teto (ações e FIIs)
+O preço-teto é um parâmetro de estudo. Depende das premissas que você informar. Não é recomendação.
+Não há ticker nesta planilha. A coluna Exemplo hipotético usa números redondos, não cotações nem rendimentos de nenhum ativo.
+O 6% (0,06) do exemplo é o parâmetro clássico de Décio Bazin em Faça Fortuna com Ações (1992). Não é recomendação.
+O 22,5 de Graham é 15 × 1,5, os limites de P/L e de P/VP em O Investidor Inteligente.
+
+Método;Campo;Você preenche;Exemplo hipotético
+Bazin;Rendimentos dos últimos 12 meses por ação ou cota (R$);;1,2
+Bazin;Yield desejado (decimal). Parâmetro seu, não é recomendação.;;0,06
+Bazin;Preço-teto;"=SE(C9>0;C8/C9;"""")";"=SE(D9>0;D8/D9;"""")"
+
+Graham;LPA (R$);;3,5
+Graham;VPA (R$);;18
+Graham;Preço-teto;"=SE(E(C12>0;C13>0);(22,5*C12*C13)^0,5;"""")";"=SE(E(D12>0;D13>0);(22,5*D12*D13)^0,5;"""")"
+
+Projetivo;DPA projetado (R$);;1,2
+Projetivo;Yield desejado (decimal). Parâmetro seu, não é recomendação.;;0,06
+Projetivo;Preço-teto;"=SE(C17>0;C16/C17;"""")";"=SE(D17>0;D16/D17;"""")"
+
+Fonte dos parâmetros de método: Décio Bazin, Faça Fortuna com Ações (1992), e Benjamin Graham, O Investidor Inteligente. Esta planilha não traz rendimento nem cotação de nenhum ativo.

@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de aposentadoria e viver de renda · Aportou</title>
+<meta name="description" content="Para viver de R$ 5.000 por mês, você precisa de cerca de R$ 1.500.000 pela regra dos 4% (renda × 12 ÷ 0,04). Simule com sua idade, aporte, inflação e INSS.">
+<meta property="og:title" content="Calculadora de aposentadoria e viver de renda">
+<meta property="og:description" content="Para viver de R$ 5.000 por mês, você precisa de cerca de R$ 1.500.000 pela regra dos 4% (renda × 12 ÷ 0,04). Simule com sua idade, aporte, inflação e INSS.">
+<meta property="og:url" content="https://aportou.com.br/calculadora/aposentadoria">
+<meta property="og:image" content="https://aportou.com.br/og-aportou.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Aportou: investir fica mais claro">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Aportou">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Calculadora de aposentadoria e viver de renda">
+<meta name="twitter:description" content="Para viver de R$ 5.000 por mês, você precisa de cerca de R$ 1.500.000 pela regra dos 4% (renda × 12 ÷ 0,04). Simule com sua idade, aporte, inflação e INSS.">
+<meta name="twitter:image" content="https://aportou.com.br/og-aportou.png">
+<link rel="canonical" href="https://aportou.com.br/calculadora/aposentadoria">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://aportou.com.br/#organization","name":"Aportou","slogan":"Investir fica mais claro.","parentOrganization":{"@type":"Organization","name":"Redentia","url":"https://www.redentia.com.br"},"legalName":"AVSJOBS LTDA","taxID":"54.565.008/0001-24","url":"https://aportou.com.br","logo":"https://aportou.com.br/icone-aportou.svg","description":"A Aportou explica ações, FIIs e a sua carteira em português claro, com uma IA do seu lado. Não é corretora. O mercado do dia, as calculadoras, os rankings e os guias são grátis e não pedem conta. A carteira conectada pelo Open Finance, os 2.000 cenários e a IA fazem parte da assinatura: R$ 19,99 por mês. Os 3 primeiros dias são grátis; o cartão é pedido no começo e a primeira cobrança vem no fim do teste.","sameAs":["https://www.instagram.com/aportou.app/","https://apps.apple.com/app/id6823992050"],"founder":{"@type":"Person","@id":"https://aportou.com.br/#andre-saraiva","name":"André Saraiva","sameAs":["https://x.com/andrevisaraiva","https://www.threads.com/@andrevsaraiva"]},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"relacionamento@redentia.com.br","url":"https://aportou.com.br/institucional/contact"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Calculadora de Aposentadoria Aportou","applicationCategory":"FinanceApplication","applicationSubCategory":"Planejamento de aposentadoria","operatingSystem":"Web","inLanguage":"pt-BR","dateModified":"2026-05-01","description":"Calculadora gratuita de aposentadoria com regra dos 4% (Safe Withdrawal Rate), considerando idade, expectativa de vida, INSS, ajuste pela inflação e duas fases (acumulação e fruição). Projeta viabilidade do plano, duração do patrimônio e cenários FIRE (Lean, Regular, Fat). Deep-link compartilhável.","featureList":["Cálculo do patrimônio necessário com regra dos 4%","Suporte a Lean FIRE, Regular FIRE e Fat FIRE","Considera INSS, expectativa de vida e ajuste pela inflação","Duas fases de retorno: acumulação e fruição","Cenários alternativos (trabalhar 3 anos a mais, aumentar aporte 20%, reduzir renda 20%)","Cálculo de duração do patrimônio na aposentadoria","Análise de viabilidade em tempo real","Deep-link compartilhável com inputs pré-preenchidos","Cenários populares 1 clique (Aposentar aos 50, Fat FIRE, Lean FIRE)","Pt-BR com formatação brasileira e contexto local"],"about":[{"@type":"Organization","name":"Banco Central do Brasil","url":"https://www.bcb.gov.br"},{"@type":"Organization","name":"B3","url":"https://www.b3.com.br"},{"@type":"Organization","name":"IBGE","url":"https://www.ibge.gov.br"},{"@type":"Organization","name":"CVM","url":"https://www.gov.br/cvm"},{"@type":"Organization","name":"Receita Federal","url":"https://www.gov.br/receitafederal"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aportou.com.br/"},{"@type":"ListItem","position":2,"name":"Calculadoras","item":"https://aportou.com.br/calculadoras"},{"@type":"ListItem","position":3,"name":"Aposentadoria","item":"https://aportou.com.br/calculadora/aposentadoria"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Quanto preciso ter investido para viver de renda?","acceptedAnswer":{"@type":"Answer","text":"Uma conta comum é renda mensal × 12 ÷ taxa de saque anual. Pela regra dos 4%, R$ 3.000 por mês pedem R$ 900.000, R$ 5.000 pedem R$ 1.500.000 e R$ 10.000 pedem R$ 3.000.000, em reais de hoje. Sacando 6% ao ano, o ponto de partida da calculadora, os mesmos R$ 5.000 pedem R$ 1.000.000. O resultado muda muito com a taxa escolhida. Desconte o INSS que você vai receber e lembre da inflação até lá: a calculadora faz as duas contas."}},{"@type":"Question","name":"Dá para viver só de dividendos?","acceptedAnswer":{"@type":"Answer","text":"Dá, quando o patrimônio é grande o bastante para que os proventos cubram o custo de vida. Mas o provento varia: a empresa decide quanto distribui conforme o lucro de cada ano e pode cortar. Por isso muita gente mistura renda fixa e renda variável nessa fase. Para estimar quanto investir por uma renda em dividendos, use a calculadora de dividend yield."}},{"@type":"Question","name":"Reinvisto os dividendos ou saco?","acceptedAnswer":{"@type":"Answer","text":"Na fase de acumular, reinvestir faz os proventos comprarem mais ativos, que pagam mais proventos. Na fase de viver de renda, você saca. A calculadora separa as duas fases: um retorno até se aposentar e outro depois, que é o que você saca para viver."}},{"@type":"Question","name":"É possível se aposentar aos 40 ou 45 anos no Brasil (FIRE)?","acceptedAnswer":{"@type":"Answer","text":"Sim, mas exige disciplina extrema e algumas condições. Você precisa: 1) Poupar 50-70% da renda durante 15-20 anos, 2) Começar cedo (idealmente aos 22-25 anos), 3) Ter renda alta ou múltiplas fontes (side hustles, freelas), 4) Investir bem (carteira diversificada com 11-12% a.a.), 5) Viver de forma frugal e estabelecer um padrão sustentável pro resto da vida. É desafiador mas comprovadamente viável, há comunidade FIRE crescente no Brasil."}},{"@type":"Question","name":"Devo contar com o INSS no planejamento da aposentadoria?","acceptedAnswer":{"@type":"Answer","text":"Depende muito da sua idade. Se você tem 45+ anos e contribui regularmente há 20+ anos, pode contar com INSS como complemento confiável (R$ 1.500-7.500 dependendo do salário de contribuição). Se tem 25-40 anos, seja conservador, o sistema previdenciário brasileiro pode mudar muito até você se aposentar (idade mínima, fator previdenciário, alíquotas). Trate o INSS como bônus de R$ 1.000-3.000/mês, não como pilar do seu plano."}},{"@type":"Question","name":"O que é a regra dos 4% (Safe Withdrawal Rate)?","acceptedAnswer":{"@type":"Answer","text":"A regra dos 4% diz que você pode sacar 4% do seu patrimônio inicial por ano, corrigido pela inflação, com altíssima probabilidade (95%+) do dinheiro durar 30+ anos. Vem do Trinity Study (1998), que analisou dados históricos do mercado americano. Quem é mais conservador usa 3,5% (multiplicar despesa anual por ~285). Quem aceita mais risco de erosão usa 5% (multiplicar por 240). No Brasil, com taxa real de juros mais alta, a regra é até mais segura."}},{"@type":"Question","name":"Qual a taxa de retirada segura no Brasil?","acceptedAnswer":{"@type":"Answer","text":"A regra clássica é 4% (Trinity Study, EUA). No Brasil, com Selic real historicamente maior, autores defendem 5% a 6% pra horizonte de 25 a 30 anos. Pra FIRE longo (40+ anos de retirada), use 3,5% pra ter mais segurança. Importante: 4% é sobre o saldo INICIAL, ajustado por inflação a cada ano, não recalculado sobre o saldo do ano corrente. Reavalie a SWR a cada 3 a 5 anos conforme o ambiente macro mudar."}},{"@type":"Question","name":"PGBL ou VGBL para aposentadoria?","acceptedAnswer":{"@type":"Answer","text":"PGBL se você declara o IR completo, pode deduzir até 12% da renda bruta tributável (benefício fiscal forte na fase de aporte). VGBL se você declara simplificada OU quer planejamento sucessório (não entra em inventário, paga ITCMD reduzido). PGBL tributa sobre o TOTAL resgatado, VGBL só sobre os rendimentos. Tabela regressiva (10 anos = 10% de IR final) compensa muito a longo prazo. Em ambos, fuja de planos com taxa de administração acima de 1% ao ano."}},{"@type":"Question","name":"Qual a diferença entre Lean FIRE, Regular FIRE e Fat FIRE?","acceptedAnswer":{"@type":"Answer","text":"Lean FIRE: aposentar com renda mínima e estilo frugal (R$ 3-4 mil/mês, patrimônio R$ 900 mil a R$ 1,2 milhão). Regular FIRE: padrão médio de classe média (R$ 6-10 mil/mês, R$ 1,8 a 3 milhões de patrimônio). Fat FIRE: alto padrão de vida com folga (R$ 20 mil+/mês, R$ 6 milhões+ de patrimônio). A escolha depende do seu padrão atual, expectativas e quanto sacrifício você aceita na fase de acumulação."}},{"@type":"Question","name":"Como a inflação afeta o planejamento de aposentadoria?","acceptedAnswer":{"@type":"Answer","text":"A inflação corrói brutalmente o poder de compra ao longo de 20-30 anos. Com inflação anual de 4,5% (média histórica brasileira), R$ 5.000 hoje viram R$ 16.500 em 25 anos só pra manter o mesmo padrão. Por isso a calculadora ajusta a renda desejada pela inflação até a aposentadoria, e em fase de fruição calcula o saque crescente nominal pra preservar o real. Sempre pense em renda real, não nominal."}},{"@type":"Question","name":"Por que retorno na acumulação é diferente do retorno na fruição?","acceptedAnswer":{"@type":"Answer","text":"Na acumulação você pode ter carteira mais agressiva (60% renda variável, 40% renda fixa) com retorno esperado de 10-12% a.a., porque tem 20-30 anos pra absorver volatilidade. Na fruição (já aposentado), prioridade é preservação de capital e renda estável, então a carteira fica mais conservadora (30% renda variável, 70% renda fixa) com retorno menor (5-8% a.a.). A calculadora separa as duas fases pra projetar com mais realismo."}},{"@type":"Question","name":"Vale a pena ter previdência privada (PGBL/VGBL)?","acceptedAnswer":{"@type":"Answer","text":"Em casos específicos: PGBL faz sentido pra quem declara IR no modelo completo e quer reduzir base tributária no presente (até 12% da renda bruta). VGBL é melhor pra quem usa modelo simplificado ou já estourou o limite do PGBL. Em ambos, fuja de planos com taxa de administração acima de 1% a.a., a maioria entrega rendimento pior que Tesouro Direto comprado direto. Compare sempre o líquido após taxa."}},{"@type":"Question","name":"Quanto preciso poupar por mês pra aposentar com R$ 5.000/mês?","acceptedAnswer":{"@type":"Answer","text":"Depende do prazo: Em 30 anos a 10% a.a. (do zero), você precisa aportar R$ 664/mês. Em 25 anos, R$ 1.131/mês. Em 20 anos, R$ 1.975/mês. Em 15 anos, R$ 3.619/mês. Em 10 anos, R$ 7.323/mês. Note como cada década adicional reduz o aporte em mais de 60%. Quem começa cedo tem vantagem desproporcional sobre quem começa tarde."}},{"@type":"Question","name":"É melhor focar em acumular ou em renda passiva imediata (FIIs)?","acceptedAnswer":{"@type":"Answer","text":"Depende do seu prazo e perfil. Quem tem 20+ anos pra aposentar deve focar em acumulação total (juros compostos sobre o patrimônio inteiro). Quem está perto da aposentadoria ou já aposentado deve gradualmente migrar pra ativos pagadores de renda (FIIs, ações dividendos, Tesouro IPCA+). Estratégia híbrida: 70% acumulação durante 20-30 anos, depois rebalanceia pra 50-50 nos últimos 5 anos antes de parar de trabalhar."}},{"@type":"Question","name":"O que faço se a calculadora mostrar que meu plano não é viável?","acceptedAnswer":{"@type":"Answer","text":"Você tem 5 alavancas: 1) Aumentar aporte mensal (revisão do orçamento, side hustle), 2) Estender prazo até aposentar (trabalhar 3-5 anos a mais reduz drasticamente o aporte exigido), 3) Reduzir renda desejada (Fat FIRE para Regular, Regular para Lean), 4) Buscar maior retorno (carteira mais agressiva, com mais risco), 5) Aumentar a renda atual (promoção, mudança de carreira, empreendedorismo). A calculadora mostra os 3 cenários alternativos pra ajudar a escolher."}},{"@type":"Question","name":"Como compartilhar uma simulação específica de aposentadoria?","acceptedAnswer":{"@type":"Answer","text":"Basta copiar a URL com os parâmetros: https://aportou.com.br/calculadora/aposentadoria?age=30&retire=55&income=8000&monthly=4000&rate=11 já abre a calculadora preenchida e calcula automaticamente. Útil pra mandar para o cônjuge, planejador financeiro ou salvar diferentes cenários (otimista, realista, pessimista) nos favoritos."}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
+<style>
+/* ——— a base, copiada da página de referência da identidade (assets/calculadora, que copiou a home) ——— */
+.ad { --papel: #f7f5f1; --painel: #efece6; --tinta: #0e0d0b; --cinza: #6e6c69; --claro: #a39f98; --fio: rgba(14,13,11,.1); --azul: #2563eb; --noite: #0c0b0a;
+  --serifa: Newsreader, Georgia, serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+  margin: 0; background: var(--papel); color: var(--tinta); font-family: Figtree, system-ui, sans-serif; font-size: 16px; line-height: 1.4; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+.ad *, .ad *::before, .ad *::after { box-sizing: border-box; }
+.ad h1, .ad h2, .ad h3, .ad h4, .ad p, .ad ul, .ad ol, .ad figure, .ad dl, .ad dd { margin: 0; padding: 0; }
+.ad a { color: inherit; text-decoration: none; }
+.ad button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.ad :focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; border-radius: 4px; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+.ad-so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ad-serifa { font-family: var(--serifa); font-weight: 300; letter-spacing: -0.02em; line-height: 1.02; font-optical-sizing: auto; }
+.ad-mono { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.ad-borda { padding-inline: clamp(16px, 2.4vw, 36px); }
+@keyframes ad-tremula { 0%, 100% { transform: skewY(0) scaleX(1); } 50% { transform: skewY(-5deg) scaleX(1.04); } }
+@keyframes ad-sobe { from { opacity: 0; transform: translateY(14px); } }
+
+/* os botões: 40px, cantos quase retos; o brilho azul e quente segue o mouse por dentro */
+.ad-bt { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 6px; font-size: 14px; font-weight: 500; white-space: nowrap; transition: transform .25s cubic-bezier(.2,.8,.2,1), background-color .25s, box-shadow .25s; isolation: isolate; }
+.ad-bt::after { content: ''; position: absolute; z-index: -1; left: var(--mx, 50%); top: var(--my, 50%); width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: radial-gradient(circle, rgba(74,130,248,.42), rgba(255,210,168,.22) 45%, transparent 70%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.ad .ad-bt--tinta { background: var(--tinta); color: #fff; }
+.ad .ad-bt--claro { background: #fff; color: var(--tinta); }
+.ad .ad-bt--nada { color: var(--tinta); }
+@media (hover: hover) and (pointer: fine) {
+  .ad-bt:hover { transform: translateY(-1px); }
+  .ad-bt:hover::after { opacity: 1; }
+  .ad .ad-bt--nada:hover { background: rgba(14,13,11,.05); }
+  .ad .ad-bt--tinta:hover { background: #24221f; box-shadow: 0 10px 24px -12px rgba(37,99,235,.55); }
+}
+
+/* o menu: uma pílula branca pequena no centro do topo, com o logo real */
+.ad-menu { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: clamp(8px, 2vw, 28px); height: 48px; padding: 0 6px 0 16px; border-radius: 10px; background: rgba(255,255,255,.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 18px 40px -22px rgba(14,13,11,.35); }
+.ad-marca { display: flex; align-items: center; color: var(--tinta); }
+.ad-marca svg { display: block; height: 19px; width: auto; }
+.ad-menu nav { display: flex; gap: 22px; font-size: 14px; color: var(--cinza); white-space: nowrap; }
+.ad-menu nav a { position: relative; padding: 6px 0; transition: color .25s; }
+.ad-menu nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; border-radius: 2px; background: linear-gradient(90deg, #4a82f8, #ffd2a8); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.ad-menu nav a:hover { color: var(--tinta); }
+.ad-menu nav a:hover::after { transform: none; }
+.ad-menu-acoes { display: flex; gap: 4px; }
+.ad-menu .ad-bt { height: 36px; }
+
+/* o céu: a atmosfera numa moldura de cantos redondos, com grão por cima */
+.ad-quadro { position: relative; height: 100%; border-radius: 14px; overflow: hidden; background: linear-gradient(#0d1a4d, #2f5fd0 52%, #f3c39a 56%, #24418f 60%, #0b153e); color: #fff; }
+.ad-ceu { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ad-grao { position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.ad-painel--noite { background: radial-gradient(90% 120% at 4% 60%, #2a56d6 0%, #12297c 26%, #0a1338 54%, #04060f 86%); color: #fff; }
+.ad-painel--noite::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(130% 100% at 50% 58%, transparent 58%, rgba(2,3,10,.6)); }
+.ad-faixas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ad-seta { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--fio); display: grid; place-items: center; font-style: normal; transition: transform .35s cubic-bezier(.2,.8,.2,1), background-color .3s, color .3s, box-shadow .3s; }
+
+/* ——— 1. o topo no céu, calmo: o título, o número, uma linha; o sol livre; a escolha numa pílula de vidro escuro ——— */
+.ad-pt { padding: 8px; }
+.ad .ad-pt-palco { position: relative; height: calc(100svh - 16px); min-height: 600px; }
+.ad .ad-pt-texto { position: absolute; left: 50%; top: clamp(84px, 12vh, 150px); transform: translateX(-50%); width: min(92%, 980px); text-align: center; color: #fff; z-index: 1; }
+.ad .ad-pt-h1 { margin-inline: auto; max-width: 34ch; font-size: clamp(18px, min(2.3vw, 3.3vh), 34px); line-height: 1.12; letter-spacing: -0.01em; font-weight: 400; color: rgba(255,255,255,.74); text-wrap: balance; }
+.ad .ad-pt-numero { display: flex; justify-content: center; align-items: flex-start; gap: .08em; margin-top: clamp(8px, 2.2vh, 44px); font-size: clamp(72px, min(14vw, 20vh), 220px); line-height: .92; letter-spacing: -0.045em; white-space: nowrap; color: #fff; text-shadow: 0 10px 60px rgba(8,20,80,.35); }
+.ad-pt-numero small { margin-top: .16em; font-size: .3em; letter-spacing: -0.01em; color: rgba(255,255,255,.72); }
+.ad-pt-numero small.ad-pt-suf { align-self: flex-end; margin: 0 0 .12em .06em; }
+.ad .ad-pt-hoje { display: flex; flex-wrap: wrap; justify-content: center; margin-top: clamp(6px, 1.4vh, 26px); font-size: clamp(14px, min(1.3vw, 2.1vh), 19px); color: rgba(255,255,255,.82); text-shadow: 0 1px 14px rgba(8,20,80,.55); }
+.ad-pt-hoje b { font-weight: 500; color: #fff; }
+.ad .ad-pt-hoje span + span::before { content: '·'; margin: 0 12px; color: rgba(255,255,255,.5); }
+/* a paisagem: a conta da página vira a serra no horizonte; o fio de luz é a referência */
+.ad .ad-pt-graf { position: absolute; inset: 0; pointer-events: none; }
+.ad-pt-graf canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ad .ad-pt-etq { position: absolute; padding: 3px 7px; border-radius: 5px; white-space: nowrap; transform: translateY(-50%); background: rgba(9,16,58,.5); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); transition: top .7s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+.ad .ad-pt-etq--forte { background: #fff; color: var(--tinta); box-shadow: none; }
+.ad-pt-etq[hidden] { display: block; opacity: 0; }
+.ad .ad-pt-ilus { position: absolute; left: clamp(14px, 2vw, 28px); bottom: clamp(14px, 2vw, 28px); max-width: 30ch; color: rgba(255,255,255,.5); }
+.ad-pt-vidro { position: absolute; z-index: 2; left: 50%; bottom: clamp(12px, 2vw, 28px); transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 24px; border-radius: 14px; white-space: nowrap; background: linear-gradient(160deg, rgba(14,24,72,.46), rgba(10,16,52,.6)); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.ad .ad-pt-pergunta { font-size: clamp(20px, 1.9vw, 28px); color: #fff; }
+.ad-pt-troca { display: flex; padding: 4px; border-radius: 10px; background: rgba(255,255,255,.12); }
+.ad-pt-troca button { height: 40px; padding: 0 16px; border-radius: 7px; font-size: 15px; font-weight: 500; color: rgba(255,255,255,.84); white-space: nowrap; transition: background-color .25s, color .25s; }
+.ad-pt-troca button[aria-pressed="true"] { background: #fff; color: var(--tinta); }
+@media (hover: hover) and (pointer: fine) { .ad-pt-troca button[aria-pressed="false"]:hover { background: rgba(255,255,255,.16); color: #fff; } }
+.ad-pt-vidro .ad-bt { height: 48px; }
+
+/* a base do topo: a bandeira de faixas atrás do cartão branco da conta */
+.ad-pt-base { position: relative; margin-top: 8px; padding: clamp(18px, 4vw, 64px); border-radius: 8px; overflow: hidden; background: var(--painel); }
+.ad-pt-cartao { position: relative; max-width: 980px; margin-inline: auto; padding: clamp(20px, 2.6vw, 36px); background: #fff; border-radius: 10px; box-shadow: 0 0 0 1px rgba(14,13,11,.05), 0 40px 80px -40px rgba(14,13,11,.3); }
+.ad .ad-pt-cartao-t { font-size: clamp(22px, 2.2vw, 30px); }
+.ad .ad-pt-cartao-d { margin-top: 8px; max-width: 62ch; font-size: 14px; color: var(--cinza); }
+/* os números da conta, em colunas com fio entre elas */
+.ad-cn { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); margin-top: 18px; border-top: 1px solid var(--fio); }
+.ad-cn > div { padding: 16px 16px 12px 0; }
+.ad-cn > div + div { padding-left: 16px; border-left: 1px solid var(--fio); }
+.ad-cn dt { font-size: 13px; color: var(--cinza); }
+.ad-cn dd { margin-top: 4px; font-size: clamp(20px, 1.8vw, 24px); letter-spacing: -0.02em; white-space: nowrap; }
+.ad-cn dd.ad-cn-forte { font-family: var(--serifa); font-weight: 300; font-size: clamp(26px, 2.4vw, 34px); line-height: 1; letter-spacing: -0.03em; }
+.ad-cn small { display: block; margin-top: 4px; font-size: 12px; color: var(--cinza); white-space: normal; }
+/* a barra que reparte o total: do bolso em tinta, os juros na cor da bandeira-rio */
+.ad-reparte { position: relative; display: flex; height: 8px; margin-top: 18px; border-radius: 4px; overflow: hidden; background: var(--painel); }
+.ad-reparte i { display: block; height: 100%; transition: width .7s cubic-bezier(.2,.8,.2,1); }
+.ad-reparte i:first-child { background: var(--tinta); }
+.ad-reparte i:nth-child(2) { background: linear-gradient(90deg, #4a82f8, #ffd2a8 50%, #4a82f8); background-size: 200% 100%; animation: ad-rio 11s linear infinite; }
+.ad-reparte i:nth-child(3) { background: #d9d4ca; }
+@keyframes ad-rio { to { background-position: -200% 0; } }
+.ad-reparte-leg { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; font-size: 12px; color: var(--cinza); }
+.ad-reparte-leg span::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 2px; background: var(--tinta); vertical-align: 0; }
+.ad-reparte-leg span:nth-child(2)::before { background: linear-gradient(90deg, #4a82f8, #ffd2a8); }
+.ad-reparte-leg span:nth-child(3)::before { background: #d9d4ca; }
+.ad .ad-pt-explica { margin-top: 14px; max-width: 70ch; font-size: 14px; line-height: 1.55; color: var(--cinza); }
+.ad-pt-explica b { font-weight: 500; color: var(--tinta); }
+/* usar os meus números: fechado, para quem quiser */
+.ad-pt-meus { margin-top: 18px; border-top: 1px solid var(--fio); }
+.ad-pt-meus > summary { display: flex; align-items: center; justify-content: space-between; height: 52px; font-size: 14px; font-weight: 500; cursor: pointer; list-style: none; transition: color .25s; }
+.ad-pt-meus > summary::-webkit-details-marker { display: none; }
+.ad-pt-meus > summary::after { content: '+'; font-size: 20px; font-weight: 300; color: var(--cinza); transition: transform .3s; }
+.ad-pt-meus[open] > summary::after { transform: rotate(45deg); }
+@media (hover: hover) and (pointer: fine) { .ad-pt-meus > summary:hover { color: var(--azul); } }
+.ad-campos { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 16px clamp(12px, 1.6vw, 26px); padding: 4px 0 22px; }
+.ad-campos label, .ad-campo { display: block; min-width: 0; }
+.ad-campos .ad-campo-r { display: block; font-size: 12px; color: var(--cinza); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-campos input[type="text"] { width: 100%; height: 40px; margin-top: 2px; padding: 0; border: 0; border-bottom: 1px solid rgba(14,13,11,.22); border-radius: 0; background: none; font: inherit; font-size: 22px; letter-spacing: -0.02em; color: var(--tinta); font-variant-numeric: tabular-nums; transition: border-color .25s; }
+.ad-campos input[type="text"]:hover { border-color: var(--tinta); }
+.ad-campos input[type="text"]:focus { outline: 0; border-color: var(--azul); box-shadow: 0 1px 0 var(--azul); }
+.ad-campos input[aria-invalid="true"] { border-color: #b4532a; }
+.ad-campo-dica { display: block; margin-top: 6px; font-size: 12px; line-height: 1.4; color: var(--claro); }
+.ad-seg { display: inline-flex; margin-top: 6px; padding: 3px; border-radius: 8px; background: var(--painel); }
+.ad-seg button { height: 34px; padding: 0 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--cinza); white-space: nowrap; transition: background-color .25s, color .25s; }
+.ad-seg button[aria-pressed="true"] { background: #fff; color: var(--tinta); box-shadow: 0 0 0 1px rgba(14,13,11,.06), 0 6px 14px -8px rgba(14,13,11,.3); }
+@media (hover: hover) and (pointer: fine) { .ad-seg button[aria-pressed="false"]:hover { color: var(--tinta); background: rgba(255,255,255,.6); } }
+.ad-liga { display: flex; align-items: center; gap: 10px; height: 40px; margin-top: 2px; font-size: 14px; cursor: pointer; }
+.ad-liga input { appearance: none; -webkit-appearance: none; position: relative; width: 36px; height: 22px; margin: 0; border-radius: 11px; background: #d9d4ca; cursor: pointer; transition: background-color .25s; }
+.ad-liga input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(14,13,11,.3); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.ad-liga input:checked { background: var(--azul); }
+.ad-liga input:checked::after { transform: translateX(14px); }
+@media (hover: hover) and (pointer: fine) { .ad-liga:hover input:not(:checked) { background: #c9c3b7; } }
+.ad-pt-pe { display: flex; justify-content: space-between; align-items: center; gap: 12px 20px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--fio); font-size: 12px; color: var(--claro); }
+.ad .ad-pt-pe a, .ad .ad-pt-pe button { color: var(--tinta); font-size: 13px; font-weight: 500; white-space: nowrap; transition: color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-pt-pe a:hover, .ad .ad-pt-pe button:hover { color: var(--azul); } }
+/* a tabela da conta e as tabelas do texto: fios, números à direita, a coluna forte em tinta */
+.ad-tab { margin-top: 18px; overflow-x: auto; border-top: 1px solid var(--fio); scrollbar-width: thin; }
+.ad-tab table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ad-tab th, .ad-tab td { padding: 11px 14px 11px 0; border-bottom: 1px solid var(--fio); text-align: left; font-weight: 400; color: #45433f; vertical-align: top; }
+.ad-tab thead th { padding-top: 12px; font-size: 12px; color: var(--cinza); white-space: nowrap; }
+.ad-tab tbody th { color: var(--tinta); font-weight: 500; }
+.ad-tab .num { text-align: right; white-space: nowrap; }
+.ad-tab th:last-child, .ad-tab td:last-child { padding-right: 0; }
+.ad-tab .forte, .ad-tab tr.total td, .ad-tab tr.total th { color: var(--tinta); font-weight: 500; }
+.ad-tab small { display: block; font-size: 12px; color: var(--claro); }
+.ad-tab caption { text-align: left; }
+@media (hover: hover) and (pointer: fine) { .ad-tab tbody tr { transition: background-color .25s; } .ad-tab tbody tr:hover { background: linear-gradient(90deg, rgba(255,210,168,.16), rgba(74,130,248,.06)); } }
+.ad-tab.ad-curta tbody tr:nth-child(n+9) { display: none; }
+.ad .ad-ver { display: inline-flex; align-items: center; height: 40px; margin-top: 16px; padding: 0 16px; border-radius: 6px; background: #fff; font-size: 14px; font-weight: 500; box-shadow: 0 0 0 1px var(--fio); transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-ver:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(14,13,11,.2), 0 10px 20px -14px rgba(14,13,11,.4); } }
+.ad .ad-ver[hidden] { display: none; }
+.ad-san-tab { margin-top: 22px; border-top: 1px solid var(--fio); }
+.ad-san-tab > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0 4px; }
+.ad-san-tab > summary::-webkit-details-marker { display: none; }
+.ad-san-tab > summary::after { content: '+'; flex: none; font-weight: 300; font-size: 24px; line-height: 1; color: var(--cinza); transition: transform .3s; }
+.ad-san-tab[open] > summary::after { transform: rotate(45deg); }
+.ad .ad-san-tab > summary h2, .ad .ad-pt-cartao h3.ad-pt-sub { font-size: clamp(20px, 1.8vw, 24px); line-height: 1.15; }
+.ad .ad-pt-cartao h3.ad-pt-sub { margin-top: 30px; }
+@media (hover: hover) and (pointer: fine) { .ad-san-tab > summary:hover h2 { color: var(--azul); } }
+.ad .ad-san-tab .ad-nota, .ad .ad-pt-cartao .ad-nota { margin-top: 8px; max-width: 66ch; font-size: 14px; line-height: 1.55; color: var(--cinza); }
+
+/* ——— 2. a banda escura: os 2.000 cenários, uma ideia e um pedido ——— */
+.ad-cen { padding: clamp(40px, 8vh, 90px) 8px; }
+.ad-cen-quadro { position: relative; min-height: min(78svh, 640px); border-radius: 14px; overflow: hidden; display: flex; align-items: flex-end; }
+.ad-cen-leque { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ad-cen-texto { position: relative; z-index: 1; width: min(100%, 620px); padding: clamp(22px, 4vw, 64px); }
+.ad .ad-cen-rotulo { color: rgba(255,255,255,.62); }
+.ad .ad-cen h2 { margin-top: 14px; font-size: clamp(28px, 3vw, 44px); text-wrap: balance; text-shadow: 0 2px 40px rgba(2,4,20,.7); }
+.ad .ad-cen-dek { margin-top: 14px; max-width: 44ch; color: rgba(255,255,255,.78); }
+.ad-cen .ad-bt { margin-top: 20px; }
+.ad .ad-cen-link { display: inline-block; margin: 20px 0 0 18px; font-size: 14px; color: rgba(255,255,255,.86); text-decoration: underline; text-decoration-color: rgba(255,255,255,.4); text-underline-offset: 4px; transition: text-decoration-color .25s, color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-cen-link:hover { color: #fff; text-decoration-color: #fff; } }
+.ad .ad-cen-topo, .ad .ad-cen-pe { position: absolute; z-index: 1; right: 14px; color: rgba(255,255,255,.55); }
+.ad .ad-cen-topo { top: 14px; } .ad .ad-cen-pe { bottom: 12px; }
+
+/* ——— 3. a biblioteca: uma coluna de leitura, capítulos com respiro, texto longo em sanfona ——— */
+.ad-bib { padding-block: clamp(70px, 12vh, 140px) 0; }
+.ad-cap { padding-block: clamp(70px, 12vh, 140px); }
+.ad-cap--painel { background: var(--painel); }
+.ad-cap-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); align-items: start; }
+.ad .ad-cap-rotulo { position: sticky; top: 84px; padding-top: 10px; color: var(--cinza); }
+.ad-col { min-width: 0; }
+.ad .ad-h2 { font-size: clamp(28px, 3vw, 44px); text-wrap: balance; }
+.ad .ad-h2--mais { margin-top: clamp(56px, 9vh, 96px); }
+.ad .ad-dek { margin-top: 12px; max-width: 56ch; color: var(--cinza); line-height: 1.5; }
+.ad-respiro { height: clamp(40px, 7vh, 72px); }
+/* a lista de fios */
+.ad-fios { list-style: none; border-top: 1px solid var(--fio); }
+.ad .ad-h2 + .ad-fios, .ad .ad-dek + .ad-fios, .ad .ad-dek + .ad-faq-l, .ad .ad-h2 + .ad-faq-l, .ad .ad-prosa + .ad-fios { margin-top: 24px; }
+.ad-fios li { border-bottom: 1px solid var(--fio); }
+.ad-fios li a { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 16px 0; transition: padding .35s cubic-bezier(.2,.8,.2,1), background-color .35s; }
+.ad-fios li b { font-weight: 500; font-size: 17px; }
+.ad-fios li span { color: var(--cinza); font-size: 14px; }
+.ad-indice li a { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; padding: 18px 0; }
+.ad-fios--h3 li a { grid-template-columns: minmax(0, 1fr) auto; }
+.ad .ad-fios--h3 h3, .ad-fios--h3 .ad-t { display: block; font-size: 17px; font-weight: 500; line-height: 1.3; color: var(--tinta); }
+.ad .ad-fios--h3 p { margin-top: 3px; font-size: 14px; color: var(--cinza); }
+@media (hover: hover) and (pointer: fine) {
+  .ad-fios li a:hover { padding-left: 10px; background: linear-gradient(90deg, rgba(255,210,168,.2), rgba(74,130,248,.05) 60%, transparent); }
+  .ad-fios li a:hover .ad-seta { transform: translateX(4px); background: var(--tinta); color: #fff; box-shadow: none; }
+  .ad-fios:hover li a:not(:hover) { opacity: .62; }
+  .ad-fios li a { transition: padding .35s cubic-bezier(.2,.8,.2,1), background-color .35s, opacity .35s; }
+}
+.ad-lista.ad-curta > :nth-child(n+9) { display: none; }
+/* a serrinha: a curva de cada conta, em miniatura, o mesmo motivo do topo */
+.ad-serrinha { width: 132px; height: 30px; overflow: visible; opacity: .55; transition: opacity .3s; }
+.ad-serrinha path { fill: none; stroke: var(--tinta); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ad-serrinha path:first-child { fill: url(#ad-serrinha-g); stroke: none; }
+.ad-serrinha path.ad-serrinha-fio { stroke: var(--azul); stroke-dasharray: 2 3; opacity: .7; }
+.ad-fios--serra li a { grid-template-columns: minmax(0, 1fr) 132px auto; }
+@media (hover: hover) and (pointer: fine) { .ad-fios li a:hover .ad-serrinha { opacity: 1; } .ad-fios li a:hover .ad-serrinha path:nth-child(2) { stroke: var(--azul); } }
+/* a sanfona: o título continua sendo o H2 de sempre */
+.ad-san, .ad-sub { border-bottom: 1px solid var(--fio); }
+.ad-col > .ad-san:first-child, .ad-respiro + .ad-san, .ad-h2 + .ad-san, .ad-dek + .ad-san, .ad-viva + .ad-san { border-top: 1px solid var(--fio); }
+.ad-san summary, .ad-sub summary, .ad-faq-l summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.ad-san summary::-webkit-details-marker, .ad-sub summary::-webkit-details-marker, .ad-faq-l summary::-webkit-details-marker { display: none; }
+.ad-san summary::after, .ad-sub summary::after, .ad-faq-l summary::after { content: '+'; flex: none; font-weight: 300; font-size: 24px; line-height: 1; color: var(--cinza); transition: transform .3s, color .3s; }
+.ad-san[open] > summary::after, .ad-sub[open] > summary::after, .ad-faq-l details[open] summary::after { transform: rotate(45deg); }
+.ad-san summary { padding: 22px 0; }
+.ad .ad-san summary h2, .ad .ad-san summary h3.ad-san-h { font-size: clamp(22px, 2vw, 28px); line-height: 1.12; letter-spacing: -0.015em; transition: color .3s; }
+@media (hover: hover) and (pointer: fine) { .ad-san summary:hover h2, .ad-san summary:hover h3, .ad-sub summary:hover, .ad-faq-l summary:hover { color: var(--azul); } .ad-san summary:hover::after, .ad-sub summary:hover::after, .ad-faq-l summary:hover::after { color: var(--azul); } }
+.ad-san-corpo { padding: 0 0 30px; }
+.ad-sub { margin-top: 22px; border-top: 1px solid var(--fio); }
+.ad-sub summary { padding: 18px 0; font-size: 17px; font-weight: 500; transition: color .3s; }
+.ad .ad-sub summary h2, .ad .ad-sub summary h3 { font: inherit; letter-spacing: 0; }
+/* o texto corrido da biblioteca */
+.ad .ad-prosa p, .ad .ad-prosa li { max-width: 68ch; font-size: 16px; line-height: 1.62; color: #45433f; }
+.ad .ad-prosa > * + * { margin-top: 14px; }
+.ad .ad-prosa strong { font-weight: 500; color: var(--tinta); }
+.ad .ad-prosa a, .ad .ad-dek a, .ad .ad-faq-l a { text-decoration: underline; text-decoration-color: var(--claro); text-underline-offset: 3px; color: var(--tinta); transition: text-decoration-color .25s, color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-prosa a:hover, .ad .ad-dek a:hover, .ad .ad-faq-l a:hover { text-decoration-color: var(--azul); color: var(--azul); } }
+.ad .ad-prosa h3 { margin-top: 32px; font-size: 19px; font-weight: 500; line-height: 1.3; color: var(--tinta); }
+.ad .ad-prosa h4 { margin-top: 22px; font-size: 16px; font-weight: 500; color: var(--tinta); }
+.ad .ad-prosa > h3:first-child, .ad .ad-prosa > h4:first-child { margin-top: 4px; }
+.ad .ad-prosa ul, .ad .ad-prosa ol:not(.ad-passos-l) { padding-left: 20px; }
+.ad .ad-prosa li + li { margin-top: 6px; }
+.ad .ad-prosa .ad-nota, .ad .ad-prosa small { font-size: 14px; color: var(--cinza); }
+.ad .ad-prosa dl { border-top: 1px solid var(--fio); }
+.ad .ad-prosa dl dt { padding-top: 11px; font-size: 13px; color: var(--cinza); }
+.ad .ad-prosa dl dd { padding-bottom: 11px; border-bottom: 1px solid var(--fio); font-size: 15px; color: var(--tinta); }
+.ad .ad-prosa .ad-tab { margin-top: 18px; }
+.ad .ad-prosa .ad-fios { margin-top: 18px; }
+.ad-form { margin-top: 16px; padding: 18px 20px 12px; border-radius: 8px; background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px var(--fio); }
+.ad-cap--painel .ad-form { background: #fff; }
+.ad .ad-form-f { font-size: clamp(20px, 2vw, 26px); line-height: 1.25; padding-bottom: 12px; overflow-wrap: anywhere; }
+.ad .ad-prosa .ad-form-t, .ad .ad-form-t { max-width: none; padding: 9px 0; border-top: 1px solid var(--fio); font-size: 14px; line-height: 1.45; color: var(--cinza); }
+.ad-form-t b { font-weight: 500; color: var(--tinta); }
+.ad-passos-l { list-style: none; counter-reset: passo; }
+.ad .ad-prosa .ad-passos-l { padding-left: 0; }
+.ad-passos-l li { position: relative; padding: 16px 0 16px 44px; border-top: 1px solid var(--fio); counter-increment: passo; }
+.ad .ad-prosa .ad-passos-l li + li { margin-top: 0; }
+.ad-passos-l li:first-child { border-top: 0; padding-top: 4px; }
+.ad-passos-l li::before { content: counter(passo); position: absolute; left: 0; top: 16px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: var(--cinza); box-shadow: inset 0 0 0 1px rgba(14,13,11,.2); }
+.ad-passos-l li:first-child::before { top: 4px; }
+.ad .ad-passos-l h4 { margin: 0; font-size: 16px; font-weight: 500; }
+.ad .ad-passos-l p { margin-top: 4px; max-width: 64ch; font-size: 15px; line-height: 1.58; color: #45433f; }
+.ad .ad-q { padding: 14px 0; border-top: 1px solid var(--fio); }
+.ad .ad-q-t { font-weight: 500; color: var(--tinta); }
+/* as perguntas */
+.ad-faq-l { border-top: 1px solid var(--fio); }
+.ad-faq-l details { border-bottom: 1px solid var(--fio); }
+.ad-faq-l summary { padding: 18px 0; font-size: 17px; font-weight: 500; transition: color .3s; }
+.ad-faq-l .ad-faq-r { padding: 0 0 20px; }
+.ad .ad-faq-l .ad-faq-r p { max-width: 62ch; line-height: 1.6; color: #45433f; }
+.ad .ad-faq-l .ad-faq-r p + p { margin-top: 10px; }
+.ad-veja { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: clamp(56px, 9vh, 96px); padding-top: 18px; border-top: 1px solid var(--fio); font-size: 14px; }
+.ad .ad-veja p { color: var(--cinza); }
+.ad .ad-veja a { font-weight: 500; transition: color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-veja a:hover { color: var(--azul); text-decoration: underline; text-underline-offset: 3px; } }
+.ad .ad-fonte { margin-top: 22px; max-width: 68ch; font-size: 13px; line-height: 1.55; color: var(--cinza); }
+.ad .ad-fonte > * { display: block; }
+.ad .ad-fonte > * + * { margin-top: 6px; }
+.ad-fonte strong { font-weight: 500; color: var(--tinta); }
+.ad .ad-fonte a { text-decoration: underline; text-decoration-color: var(--claro); text-underline-offset: 3px; transition: color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-fonte a:hover { color: var(--azul); } }
+/* a peça viva do capítulo: a fórmula com os números da conta de cima */
+.ad .ad-viva { margin: 28px 0; padding: 20px 22px 14px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px rgba(14,13,11,.05), 0 40px 80px -40px rgba(14,13,11,.3); }
+.ad-viva figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fio); font-size: 14px; color: var(--cinza); }
+.ad-viva-linha { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-top: 1px solid var(--fio); font-size: 15px; color: var(--cinza); }
+.ad-viva figcaption + .ad-viva-linha { border-top: 0; }
+.ad-viva-linha b { font-weight: 500; color: var(--tinta); white-space: nowrap; }
+.ad-viva-linha--total b { font-family: var(--serifa); font-weight: 300; font-size: 34px; letter-spacing: -0.03em; line-height: 1; }
+.ad .ad-viva-pe { padding-top: 12px; border-top: 1px solid var(--fio); color: var(--cinza); }
+
+/* ——— o fecho: o céu ao entardecer, um pedido só, o logo grande no pé ——— */
+.ad-fecho { padding: 8px; height: 100svh; min-height: 600px; }
+.ad-fecho-logo { position: absolute; left: 50%; bottom: clamp(18px, 4.5vh, 48px); transform: translateX(-50%); width: min(calc(100% - clamp(36px, 8vw, 140px)), 1500px); height: auto; color: #fff; opacity: .96; filter: drop-shadow(0 10px 50px rgba(20,8,40,.45)); pointer-events: none; }
+.ad-fecho-band { fill: #ffd2a8; }
+.ad-fecho .ad-quadro { display: grid; place-items: start center; text-align: center; padding-top: clamp(84px, 11vh, 120px); background: linear-gradient(#1a1440, #8a4a6a 50%, #f7a777 56%, #4a2c5a 62%, #120d2c); }
+.ad-fecho-txt { position: relative; padding: 0 20px; }
+.ad .ad-fecho h2 { font-size: clamp(36px, 4.4vw, 66px); max-width: 16ch; margin: 0 auto; text-wrap: balance; text-shadow: 0 2px 40px rgba(20,8,40,.4); }
+.ad .ad-fecho p { margin: 16px auto 22px; max-width: 36ch; color: rgba(255,255,255,.94); text-shadow: 0 1px 14px rgba(30,10,40,.6); }
+.ad .ad-fecho-link { display: block; width: fit-content; margin: 14px auto 0; font-size: 14px; color: rgba(255,255,255,.88); text-decoration: underline; text-decoration-color: rgba(255,255,255,.4); text-underline-offset: 4px; transition: text-decoration-color .25s; }
+@media (hover: hover) and (pointer: fine) { .ad .ad-fecho-link:hover { text-decoration-color: #fff; } }
+
+/* ——— responsividade ——— */
+@media (max-width: 1100px) {
+  .ad-cap-grade { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .ad .ad-cap-rotulo { position: static; padding-top: 0; }
+  .ad-cap-grade > .ad-col, .ad-cap-grade > .ad-cap-rotulo, .ad-cap-grade > .ad-indice { max-width: 720px; width: 100%; margin-inline: auto; }
+}
+@media (min-width: 861px) and (max-height: 700px) {
+  .ad .ad-pt-palco { min-height: 520px; }
+  .ad-pt-vidro { padding: 8px 10px 8px 18px; }
+  .ad .ad-pt-pergunta { font-size: 18px; }
+  .ad-pt-troca button { height: 34px; }
+  .ad .ad-pt-ilus { display: none; }
+}
+@media (max-width: 860px) {
+  .ad-menu { max-width: calc(100% - 16px); gap: 6px; padding-left: 12px; }
+  .ad-menu nav { display: none; }
+  .ad-menu .ad-bt { padding: 0 11px; }
+  .ad .ad-pt-palco { height: calc(100svh - 16px); min-height: 600px; display: flex; flex-direction: column; justify-content: space-between; padding: 88px 12px 14px; }
+  .ad .ad-pt-texto { position: relative; left: auto; top: auto; transform: none; width: 100%; }
+  .ad .ad-pt-h1 { font-size: 17px; }
+  .ad .ad-pt-numero { margin-top: 14px; font-size: clamp(60px, 19vw, 120px); }
+  .ad .ad-pt-hoje { flex-direction: column; align-items: center; gap: 2px; font-size: 14px; }
+  .ad .ad-pt-hoje span + span::before { content: none; }
+  .ad .ad-pt-ilus { display: none; }
+  .ad-pt-vidro { position: relative; left: auto; bottom: auto; transform: none; align-self: center; flex-direction: column; align-items: center; gap: 10px; width: 100%; padding: 16px 12px 12px; white-space: normal; text-align: center; }
+  .ad .ad-pt-pergunta { font-size: 20px; }
+  .ad-pt-troca { max-width: 100%; }
+  .ad-pt-troca button { padding: 0 10px; font-size: 14px; flex: 1; }
+  .ad-pt-base { padding: 8px; }
+  .ad-pt-cartao { padding: 18px 16px 14px; }
+  .ad-cn { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-cn > div, .ad-cn > div + div { padding: 12px 12px 10px 0; border-left: 0; border-bottom: 1px solid var(--fio); }
+  .ad-cn > div:nth-child(even) { padding-left: 12px; padding-right: 0; border-left: 1px solid var(--fio); }
+  .ad-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+  .ad-campos .ad-largo { grid-column: 1 / -1; }
+  .ad-cen-quadro { min-height: 0; display: block; padding-top: 220px; }
+  .ad .ad-cen-pe { position: relative; right: auto; bottom: auto; padding: 0 22px 16px; font-size: 10px; }
+  .ad .ad-cen-link { display: block; margin: 14px 0 0; }
+  .ad-indice li a, .ad-fios li a { grid-template-columns: minmax(0, 1fr) auto; }
+  .ad-indice li span { display: none; }
+  .ad-fios--serra li a { grid-template-columns: minmax(0, 1fr) 76px auto; gap: 12px; }
+  .ad-fios--serra .ad-serrinha { width: 76px; }
+  .ad-fios li a .ad-seta { width: 40px; height: 40px; }
+  .ad-viva figcaption { flex-direction: column; gap: 4px; }
+  .ad .ad-fecho h2 { font-size: clamp(32px, 9vw, 44px); }
+  .ad-tab table { font-size: 13px; }
+  .ad-tab th, .ad-tab td { padding-right: 10px; }
+}
+@media (max-width: 860px) and (max-height: 520px) {
+  .ad .ad-pt-palco { height: auto; min-height: 0; gap: 18px; padding-top: 74px; }
+  .ad .ad-pt-graf { opacity: 0; }
+  .ad .ad-pt-numero { font-size: clamp(56px, 22vh, 110px); }
+  .ad .ad-pt-hoje { flex-direction: row; }
+  .ad .ad-pt-hoje span + span::before { content: '·'; margin: 0 10px; }
+  .ad-pt-vidro { flex-direction: row; flex-wrap: wrap; justify-content: center; width: auto; padding: 8px 10px 8px 18px; }
+  .ad-fecho { height: auto; }
+  .ad-fecho .ad-quadro { min-height: 420px; padding-bottom: 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ad-pt-etq, .ad-reparte i { transition: none; }
+  .ad-reparte i:nth-child(2) { animation: none; }
+}
+.ad .ad-fonte strong, .ad .ad-fonte p > span { display: block; }
+.ad .ad-fonte p > span + span, .ad .ad-fonte strong + span { margin-top: 6px; }
+.ad .ad-san--h3 summary { padding: 18px 0; }
+.ad .ad-san--h3 summary h3.ad-san-h { font-family: Figtree, system-ui, sans-serif; font-size: 17px; font-weight: 500; letter-spacing: 0; }
+.ad .ad-prosa .ad-fios { padding-left: 0; }
+.ad .ad-prosa .ad-fios li { max-width: none; margin-top: 0; }
+.ad .ad-prosa .ad-fios a { text-decoration: none; }
+.ad .ad-prosa .ad-form-f { max-width: none; font-family: var(--serifa); font-weight: 300; font-size: clamp(20px, 2vw, 26px); line-height: 1.25; color: var(--tinta); }
+@media (max-width: 600px) { .ad-tab .so-largo { display: none; } .ad-tab table { font-size: 12.5px; } }
+.ad .ad-prosa .ad-viva-pe { max-width: none; font-family: var(--mono); font-size: 11px; line-height: 1.4; color: var(--cinza); }
+.ad .ad-prosa .ad-viva { max-width: none; }
+.ad-tab td small { display: none; }
+.ad .ad-pt-numero small.ad-pt-suf { font-size: .22em; margin-bottom: .16em; }
+.ad-pt-numero small[hidden] { display: none; }
+@media (max-width: 600px) { .ad-tab th, .ad-tab td, .ad-tab .num, .ad-tab thead th { white-space: normal; } .ad-tab table { table-layout: auto; } }
+/* ——— revisão pelo validador ——— */
+.ad-so-leitor { opacity: 0; pointer-events: none; }
+.ad-cap--painel, .ad-pt-base { --cinza: #64625e; }
+.ad-marca { transition: opacity .25s; }
+@media (hover: hover) and (pointer: fine) {
+  .ad-marca:hover { opacity: .7; }
+  .ad-pt-troca button[aria-pressed="true"]:hover { box-shadow: 0 0 0 2px rgba(255,255,255,.45); }
+  .ad .ad-fecho-link:hover { color: #fff; }
+  .ad .ad-cen-link:hover { color: #fff; }
+}
+@media (max-width: 860px) {
+  .ad-menu { height: 52px; }
+  .ad-menu .ad-bt { height: 40px; }
+  .ad-marca { min-height: 40px; }
+  .ad .ad-veja a, .ad .ad-fecho-link, .ad .ad-cen-link, .ad .ad-pt-pe a, .ad .ad-pt-pe button { display: inline-flex; align-items: center; min-height: 40px; }
+  .ad .ad-fecho-link { display: flex; width: fit-content; }
+  .ad .ad-veja { gap: 0 18px; }
+}
+.ad details:not([open]) > :not(summary) { display: none; }
+.ad-pt-pe { color: var(--cinza); }
+@media (hover: hover) and (pointer: fine) {
+  .ad-campos input[type="text"]:hover { box-shadow: 0 1px 0 var(--tinta); }
+  .ad-seg button[aria-pressed="true"]:hover { box-shadow: 0 0 0 1px rgba(37,99,235,.35), 0 6px 14px -8px rgba(14,13,11,.3); }
+}
+@media (max-width: 600px) { .ad-tab table { font-size: 13px; } }
+.ad a.nw { white-space: nowrap; }
+.ad-pt-troca button { min-width: 48px; }
+@media (hover: hover) and (pointer: fine) { .ad-so-leitor a:hover { color: var(--azul); } }
+@media (max-width: 860px) { .ad .ad-pt-pe p { font-size: 13px; } }
+@media (max-width: 860px) { .ad .ad-cen-link { display: flex; width: fit-content; margin: 10px 0 0; } }
+/* ——— as aberturas próprias (12/12): o céu saiu do topo; cada página abre com uma cena tirada do assunto ——— */
+.ad .ab-palco { position: relative; height: calc(100svh - 16px); min-height: 600px; border-radius: 14px; overflow: hidden; }
+.ab-palco--papel { background: radial-gradient(70% 60% at 50% 100%, rgba(246,201,162,.22), transparent 70%), linear-gradient(#f7f5f1, #f1ede6); color: var(--tinta); }
+.ab-palco--noite { background: radial-gradient(90% 80% at 50% 108%, #2a56d6 0%, #12297c 30%, #0a1338 60%, #04060f 92%); color: #fff; }
+/* a escolha em papel: a mesma pílula, em tinta sobre o painel */
+.ad .ab-pergunta { font-family: var(--serifa); font-weight: 300; letter-spacing: -0.02em; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.1; color: var(--tinta); }
+.ab-troca { display: inline-flex; padding: 4px; border-radius: 10px; background: rgba(14,13,11,.06); }
+.ab-troca button { height: 40px; min-width: 48px; padding: 0 16px; border-radius: 7px; font-size: 15px; font-weight: 500; color: #57554f; white-space: nowrap; transition: background-color .25s, color .25s, box-shadow .25s; }
+.ab-troca button[aria-pressed="true"] { background: #fff; color: var(--tinta); box-shadow: 0 1px 2px rgba(14,13,11,.08), 0 8px 18px -10px rgba(14,13,11,.45); }
+@media (hover: hover) and (pointer: fine) {
+  .ab-troca button[aria-pressed="false"]:hover { background: rgba(255,255,255,.7); color: var(--tinta); }
+  .ab-troca button[aria-pressed="true"]:hover { box-shadow: 0 0 0 1px rgba(37,99,235,.4), 0 8px 18px -10px rgba(37,99,235,.5); }
+}
+.ab-escolha { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.ad .ab-legenda { color: var(--cinza); }
+.ab-palco--noite .ab-legenda { color: rgba(255,255,255,.62); }
+@media (max-width: 860px) {
+  .ad .ab-palco { height: auto; min-height: calc(100svh - 16px); }
+  .ab-troca { max-width: 100%; }
+  .ab-troca button { flex: 1; padding: 0 10px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .ab-palco * { transition: none !important; animation: none !important; } }
+
+/* ——— o que é desta página ——— */
+
+/* a abertura: a conversa. A pergunta da página é a mensagem da pessoa, com as escolhas dentro dela; a Aportou
+   responde com o número. É a noite azul da conversa do produto, sem moldura de celular */
+.ap-palco { display: grid; place-items: center; padding: 88px clamp(14px, 4vw, 48px) 32px; background: radial-gradient(80% 70% at 50% 0%, #1c3cb0 0%, #0f2370 34%, #081030 66%, #04060f 100%); }
+.ap-conversa { position: relative; z-index: 1; width: min(100%, 780px); display: flex; flex-direction: column; gap: clamp(14px, 2.6vh, 26px); }
+.ad .ap-h1 { text-align: center; font-size: clamp(18px, min(1.9vw, 3vh), 28px); line-height: 1.15; letter-spacing: -0.01em; font-weight: 400; color: rgba(255,255,255,.7); }
+.ap-eu { align-self: flex-end; max-width: min(100%, 600px); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 16px 18px; border-radius: 20px 20px 6px 20px; background: #fff; color: var(--tinta); box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); animation: ad-sobe .6s cubic-bezier(.2,.8,.2,1) both; }
+.ad .ap-eu-t { font-size: clamp(16px, 1.4vw, 19px); line-height: 1.35; }
+.ap-eu-t span { font-weight: 500; }
+.ap-eu .ab-troca button { height: 40px; }
+.ap-ela { display: flex; align-items: flex-end; gap: 12px; max-width: min(100%, 680px); }
+.ap-avatar { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(160deg, #4a82f8, #1d4ed8); box-shadow: 0 8px 20px -8px rgba(74,130,248,.8); }
+.ap-avatar svg { width: 20px; height: auto; }
+.ap-balao { position: relative; padding: 18px 22px 16px; border-radius: 20px 20px 20px 6px; background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.06)); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); color: #fff; }
+.ad .ap-diz { font-size: clamp(15px, 1.3vw, 18px); color: rgba(255,255,255,.78); }
+.ad .ap-numero { display: flex; align-items: flex-start; gap: .06em; margin-top: 4px; font-size: clamp(52px, min(8.4vw, 12.5vh), 132px); line-height: .95; letter-spacing: -0.045em; white-space: nowrap; }
+.ap-numero small { margin-top: .16em; font-size: .3em; letter-spacing: -0.01em; color: rgba(255,255,255,.7); }
+.ad .ap-linha { margin-top: 10px; max-width: 54ch; font-size: clamp(14px, 1.2vw, 17px); line-height: 1.5; color: rgba(255,255,255,.84); }
+.ap-linha b, #ap-veredito { font-weight: 500; color: #fff; }
+.ap-linha > span { display: block; }
+.ad .ap-pe { margin-top: 12px; line-height: 1.5; color: rgba(255,255,255,.62); }
+.ap-pensa { position: absolute; left: 22px; top: 22px; display: flex; gap: 5px; opacity: 0; transition: opacity .2s; }
+.ap-pensa i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.8); animation: ap-pisca 1s infinite; }
+.ap-pensa i:nth-child(2) { animation-delay: .15s; } .ap-pensa i:nth-child(3) { animation-delay: .3s; }
+@keyframes ap-pisca { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+.ap-resposta { transition: opacity .35s, filter .35s; }
+.ap-ela[data-pensa] .ap-pensa { opacity: 1; }
+.ap-ela[data-pensa] .ap-resposta { opacity: 0; filter: blur(6px); }
+@media (min-width: 861px) and (max-height: 700px) { .ap-palco { padding-top: 76px; } .ad .ap-pe { display: none; } .ap-conversa { gap: 12px; } }
+@media (max-width: 860px) {
+  .ap-palco { place-items: start stretch; padding: 92px 12px 16px; }
+  .ad .ap-h1 { font-size: 17px; }
+  .ap-eu { max-width: 100%; }
+  .ap-eu .ab-troca { width: 100%; }
+  .ap-avatar { display: none; }
+  .ap-balao { padding: 16px 16px 14px; }
+  .ad .ap-numero { font-size: clamp(44px, 14vw, 90px); }
+  .ad .ap-pe { font-size: 10px; }
+}
+@media (max-width: 860px) and (max-height: 520px) { .ap-palco { padding-top: 72px; } .ap-eu .ab-troca { width: auto; } }
+.ad .ap-ese { margin-top: 22px; }
+.ad .ap-ese > p { color: var(--cinza); }
+.ad .ap-ese .ad-cn { margin-top: 10px; }
+.ad .ap-premissas { margin-top: 6px; padding-top: 16px; border-top: 1px dashed var(--fio); }
+.ad .ap-premissas > p { margin-bottom: 12px; color: var(--cinza); }
+@media (max-width: 860px) { .ad .ap-ese .ad-cn > div:nth-child(n+3) { border-bottom: 0; } }
+
+</style>
+</head>
+<body class="ad">
+<header class="ad-menu">
+  <a class="ad-marca" href="/" aria-label="Aportou, início"><svg viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path fill="#2563eb" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></a>
+  <nav><a href="#aposentadoria">Calculadora</a><a href="#cap-renda">Viver de renda</a><a href="#cap-duvidas">Perguntas</a></nav>
+  <div class="ad-menu-acoes"><a class="ad-bt ad-bt--nada" href="/login">Entrar</a><a class="ad-bt ad-bt--tinta" href="/assinar?quiz=1&amp;de=topo">Criar conta</a></div>
+</header>
+<main>
+<section class="ad-pt" id="topo">
+  <div class="ab-palco ab-palco--noite ap-palco"><span class="ad-grao"></span>
+    <div class="ap-conversa">
+      <nav class="ad-so-leitor" aria-label="Trilha"><ol><li>Home</li><li>Calculadoras</li><li aria-current="page">Aposentadoria</li></ol></nav>
+      <h1 class="ad-serifa ap-h1">Quanto preciso ter para viver de renda e me aposentar?</h1>
+      <div class="ap-eu">
+        <p class="ap-eu-t">Tenho <span id="ap-idade">35</span> anos e guardo <span id="ap-guardo">R$&nbsp;2.000</span> por mês. Quero viver com</p>
+        <div class="ab-troca" role="group" aria-label="A renda por mês"><button type="button" data-g="renda" data-v="3000" aria-pressed="false">R$&nbsp;3 mil</button><button type="button" data-g="renda" data-v="5000" aria-pressed="true">R$&nbsp;5 mil</button><button type="button" data-g="renda" data-v="10000" aria-pressed="false">R$&nbsp;10 mil</button></div>
+        <p class="ap-eu-t">por mês, a partir dos</p>
+        <div class="ab-troca" role="group" aria-label="A idade de parar"><button type="button" data-g="idade" data-v="55" aria-pressed="false">55</button><button type="button" data-g="idade" data-v="60" aria-pressed="true">60</button><button type="button" data-g="idade" data-v="65" aria-pressed="false">65</button></div>
+        <p class="ap-eu-t">Quanto preciso ter?</p>
+      </div>
+      <div class="ap-ela" id="ap-ela">
+        <span class="ap-avatar" aria-hidden="true"><svg viewBox="404 -12 72 60"><path fill="#fff" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg></span>
+        <div class="ap-balao">
+          <span class="ap-pensa" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="ap-resposta" aria-live="polite">
+            <p class="ap-diz">Você precisa ter</p>
+            <p class="ad-serifa ap-numero"><small>R$</small><span id="pt-valor">2.713.765</span></p>
+            <p class="ap-linha"><span id="pt-l1">Para tirar R$&nbsp;13.569 por mês aos 60</span><span id="pt-l2">Guardando R$&nbsp;2.000, você terá <b>R$&nbsp;3.256.514</b></span><span id="ap-veredito">Sobram R$&nbsp;542.749</span></p>
+            <p class="ad-mono ap-pe" id="ap-pe">É uma conta, com 10% ao ano e inflação de 4%, não uma recomendação</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ad-pt-base">
+    <canvas class="ad-faixas" aria-hidden="true"></canvas>
+    <section id="aposentadoria" class="ad-pt-cartao" aria-labelledby="ap-t">
+      <h2 class="ad-serifa ad-pt-cartao-t" id="ap-t">Calculadora de aposentadoria</h2>
+      <p class="ad-pt-cartao-d">Responda quatro coisas. O resto já vem preenchido com valores de mercado.</p>
+      <dl class="ad-cn" style="--cols: 4">
+        <div><dt>Você precisa ter</dt><dd class="ad-cn-forte" id="c-prec">R$&nbsp;2.713.765</dd></div>
+        <div><dt id="c-terah">Aos 60 anos, você terá</dt><dd id="c-tera">R$&nbsp;3.256.514</dd></div>
+        <div><dt id="c-sobrat">Acima do que precisa</dt><dd id="c-sobra">R$&nbsp;542.749</dd></div>
+        <div><dt>Você investe até lá</dt><dd id="c-inv">R$&nbsp;650.000</dd></div>
+      </dl>
+      <p class="ad-pt-explica" id="c-explica"></p>
+      <details class="ad-pt-meus" id="meus"><summary>Usar os meus números</summary>
+        <div class="ad-campos" style="--cols: 4">
+          <label><span class="ad-campo-r">Tenho (anos)</span><input type="text" id="f-age" inputmode="numeric" autocomplete="off" value="35"></label>
+          <label><span class="ad-campo-r">Quero parar aos</span><input type="text" id="f-retire" inputmode="numeric" autocomplete="off" value="60"></label>
+          <label><span class="ad-campo-r">Viver com (R$ por mês)</span><input type="text" id="f-income" inputmode="decimal" autocomplete="off" value="5.000"><span class="ad-campo-dica">Em reais de hoje; a conta corrige pela inflação.</span></label>
+          <label><span class="ad-campo-r">Hoje guardo (R$ por mês)</span><input type="text" id="f-monthly" inputmode="decimal" autocomplete="off" value="2.000"></label>
+        </div>
+        <div class="ap-premissas"><p class="ad-mono">As premissas, já preenchidas</p>
+        <div class="ad-campos" style="--cols: 3">
+          <label><span class="ad-campo-r">Patrimônio de hoje (R$)</span><input type="text" id="f-wealth" inputmode="decimal" autocomplete="off" value="50.000"></label>
+          <label><span class="ad-campo-r">Retorno até parar (% a.a.)</span><input type="text" id="f-rate" inputmode="decimal" autocomplete="off" value="10"></label>
+          <label><span class="ad-campo-r">Retorno depois, a taxa de saque (% a.a.)</span><input type="text" id="f-withdrawal" inputmode="decimal" autocomplete="off" value="6"></label>
+          <label><span class="ad-campo-r">Inflação (% a.a.)</span><input type="text" id="f-inflation" inputmode="decimal" autocomplete="off" value="4"></label>
+          <label><span class="ad-campo-r">INSS (R$ por mês)</span><input type="text" id="f-inss" inputmode="decimal" autocomplete="off" value="0"></label>
+          <label><span class="ad-campo-r">Vida até (anos)</span><input type="text" id="f-life" inputmode="numeric" autocomplete="off" value="85"></label>
+        </div></div>
+      </details>
+      <div class="ap-ese" id="ese"><p class="ad-mono">E se…</p>
+        <dl class="ad-cn" style="--cols: 4">
+          <div><dt id="e1-t">Parar aos 63</dt><dd id="e1">R$&nbsp;4,47 mi</dd><small>o que você terá</small></div>
+          <div><dt id="e2-t">Guardar R$&nbsp;2.400 por mês</dt><dd id="e2">R$&nbsp;3,79 mi</dd><small>o que você terá</small></div>
+          <div><dt id="e3-t">Viver com R$&nbsp;4.000 por mês</dt><dd id="e3">R$&nbsp;800 mil</dd><small>o que precisa ter</small></div>
+          <div><dt>Sacar 4% ao ano</dt><dd id="e4">R$&nbsp;10.855</dd><small>por mês</small></div>
+        </dl>
+      </div>
+      <div class="ad-pt-pe"><p>É uma projeção, não uma promessa. Revise a conta todo ano e ajuste quando a vida mudar.</p><button type="button" id="c-link">Copiar o link desta conta</button></div>
+    </section>
+  </div>
+</section>
+<section class="ad-cen" aria-labelledby="cen-titulo">
+  <div class="ad-cen-quadro ad-painel--noite">
+    <canvas class="ad-cen-leque" id="cen-leque" aria-hidden="true"></canvas>
+    <span class="ad-grao"></span>
+    <div class="ad-cen-texto">
+      <p class="ad-mono ad-cen-rotulo">Os 2.000 cenários</p>
+      <h2 class="ad-serifa" id="cen-titulo">Veja como essa conta se adapta à sua vida.</h2>
+      <p class="ad-cen-dek">Com uma conta na Aportou, você guarda as suas contas, conecta a carteira e vê tudo com os seus números de verdade, testado em 2.000 cenários.</p>
+      <a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=aposentadoria">Conectar minha carteira</a><a class="ad-cen-link" href="/calculadoras">Ver mais calculadoras</a>
+    </div>
+    <p class="ad-mono ad-cen-topo" aria-hidden="true">Daqui a 5 anos</p>
+    <p class="ad-mono ad-cen-pe">2.000 cenários possíveis · ilustração do método</p>
+  </div>
+</section>
+<section class="ad-bib ad-borda" aria-label="Nesta página">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Nesta página</p>
+    <ul class="ad-fios ad-indice"><li><a href="#cap-renda"><b>Viver de renda</b><span>Quanto ter para cada renda, pela regra dos 4%</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="#cap-cenarios"><b>Por cenário</b><span>As contas prontas mais buscadas</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="#cap-entender"><b>Entender</b><span>O planejamento, a regra dos 4% e o FIRE</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="#cap-planejar"><b>Planejar</b><span>Cenários reais, o passo a passo e a previdência</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="#cap-duvidas"><b>Tirar dúvidas</b><span>As 16 perguntas e as dicas</span><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="#cap-alem"><b>Ir além</b><span>Rankings e outras calculadoras</span><i class="ad-seta" aria-hidden="true">→</i></a></li></ul>
+  </div>
+</section>
+<section class="ad-cap ad-borda" id="cap-renda">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Viver de renda</p>
+    <div class="ad-col"><h2 class="ad-serifa ad-h2">Quanto preciso ter para viver de renda</h2><div class="ad-prosa" style="margin-top:18px"><p>Para viver de R$&nbsp;5.000 por mês, você precisa de cerca de <strong>R$&nbsp;1.500.000</strong> investidos, com a premissa de sacar 4% ao ano (a regra dos 4%): R$&nbsp;5.000 × 12 ÷ 0,04. Se você aceitar sacar 6% ao ano, o ponto de partida da calculadora acima, a conta cai para R$&nbsp;1.000.000.</p><figure class="ad-viva" aria-live="polite">
+  <figcaption><span class="ad-mono">A conta com a renda de cima</span><span>Patrimônio = renda × 12 ÷ taxa de saque</span></figcaption>
+  <div class="ad-viva-linha"><span>Renda por mês, em reais de hoje</span><b id="v-r">R$&nbsp;5.000</b></div>
+  <div class="ad-viva-linha"><span>Por ano (× 12)</span><b id="v-a">R$&nbsp;60.000</b></div>
+  <div class="ad-viva-linha"><span>Sacando 6% ao ano (÷ 0,06)</span><b id="v-6">R$&nbsp;1.000.000</b></div>
+  <div class="ad-viva-linha ad-viva-linha--total"><span>Pela regra dos 4% (÷ 0,04)</span><b id="v-4">R$&nbsp;1.500.000</b></div>
+  <p class="ad-mono ad-viva-pe">Sem INSS e sem a inflação até lá, como a tabela abaixo</p>
+</figure><p><strong>Patrimônio = renda mensal × 12 ÷ taxa de saque anual</strong>, com a taxa em decimal (4% = 0,04). Quanto maior a taxa, menos patrimônio a conta pede, e maior o risco de o dinheiro acabar antes.</p><h3>Patrimônio para viver de renda</h3><div class="ad-tab"><table><thead><tr><th>Renda por mês</th><th class="num">Sacando 4% ao ano</th><th class="num">Sacando 6% ao ano</th></tr></thead><tbody><tr><th>R$&nbsp;2.000</th><td class="num forte">R$&nbsp;600.000 <small>a 6%: R$&nbsp;400.000</small></td><td class="num">R$&nbsp;400.000</td></tr><tr><th>R$&nbsp;3.000</th><td class="num forte">R$&nbsp;900.000 <small>a 6%: R$&nbsp;600.000</small></td><td class="num">R$&nbsp;600.000</td></tr><tr><th>R$&nbsp;5.000</th><td class="num forte">R$&nbsp;1.500.000 <small>a 6%: R$&nbsp;1.000.000</small></td><td class="num">R$&nbsp;1.000.000</td></tr><tr><th>R$&nbsp;10.000</th><td class="num forte">R$&nbsp;3.000.000 <small>a 6%: R$&nbsp;2.000.000</small></td><td class="num">R$&nbsp;2.000.000</td></tr><tr><th>R$&nbsp;20.000</th><td class="num forte">R$&nbsp;6.000.000 <small>a 6%: R$&nbsp;4.000.000</small></td><td class="num">R$&nbsp;4.000.000</td></tr></tbody></table></div><p>O que a tabela não diz:</p><ul><li><strong>A inflação até lá.</strong> A calculadora corrige a renda pela inflação até o dia de se aposentar, por isso o número dela, em reais do futuro, sai maior que o da tabela.</li><li><strong>O INSS.</strong> Quem vai receber aposentadoria do INSS tira esse valor da renda antes da conta. A calculadora faz isso no campo INSS, nas premissas.</li><li><strong>De onde vem a renda.</strong> Se a ideia é viver de dividendos, a taxa é o dividend yield da carteira, que muda todo ano. A conta de <a href="/calculadora/dividend-yield#quanto-investir-renda">quanto investir para receber uma renda em dividendos</a> está na calculadora de dividend yield.</li></ul><p>Para saber quanto guardar por mês até chegar ao patrimônio, use a <a class="nw" href="/calculadora/quanto-investir">calculadora de quanto investir por mês</a>. O plano de <a class="nw" href="/calculadora/aposentadoria/aposentar-com-5000-mes">renda passiva de 5 mil por mês</a> e o de <a class="nw" href="/calculadora/aposentadoria/aposentar-com-10000-mes">10 mil por mês</a> estão detalhados nos cenários abaixo.</p></div></div>
+  </div>
+</section>
+<section class="ad-cap ad-cap--painel ad-borda" id="cap-cenarios">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Por cenário</p>
+    <div class="ad-col"><h2 class="ad-serifa ad-h2">Cenários populares de aposentadoria</h2><p class="ad-dek">Veja na hora o patrimônio necessário e o aporte mensal pra cada cenário, basta clicar e a simulação carrega já preenchida.</p><ul class="ad-fios ad-fios--h3"><li><a href="/calculadora/aposentadoria/aposentar-com-5000-mes"><div><span class="ad-t">Quanto preciso pra aposentar com R$&nbsp;5.000/mês</span><p>Regra dos 4% aplicada</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/aposentadoria/aposentar-com-10000-mes"><div><span class="ad-t">Como aposentar com R$&nbsp;10.000/mês</span><p>Renda confortável</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/aposentadoria/regra-dos-4-por-cento"><div><span class="ad-t">Regra dos 4% explicada</span><p>Trinity Study</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/aposentadoria/aposentadoria-fire-aos-45"><div><span class="ad-t">FIRE no Brasil: aposentar aos 45</span><p>Lean, Regular e Fat</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/aposentadoria?age=30&retire=50&income=6000&monthly=4000&rate=11"><div><span class="ad-t">Aposentar aos 50 anos</span><p>FIRE antecipado</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/aposentadoria?age=30&retire=50&income=3000&monthly=2500&rate=11"><div><span class="ad-t">Lean FIRE, R$&nbsp;3.000/mês</span><p>Vida frugal</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/aposentadoria?age=30&retire=45&income=20000&monthly=12000&rate=12"><div><span class="ad-t">Fat FIRE, R$&nbsp;20.000/mês</span><p>Alto padrão</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/aposentadoria?age=35&retire=60&income=8000&monthly=2500&rate=10"><div><span class="ad-t">Renda passiva FIIs R$&nbsp;8.000/mês</span><p>Foco em dividendos</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/aposentadoria?age=30&retire=50&income=8000&monthly=5000&rate=11"><div><span class="ad-t">Aposentar em 20 anos a partir dos 30</span><p>Plano agressivo</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/aposentadoria?age=35&retire=50&income=10000&monthly=8000&rate=12"><div><span class="ad-t">Aposentar em 15 anos com aporte agressivo</span><p>FIRE agressivo</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/aposentadoria?age=40&retire=65&income=8000&monthly=1200&rate=10&inss=3000"><div><span class="ad-t">Complementar INSS R$&nbsp;3.000</span><p>Foco no extra</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/aposentadoria?age=30&retire=45&income=8000&monthly=5000&rate=12"><div><span class="ad-t">FIRE aos 45 com R$&nbsp;5k aporte</span><p>Quem ganha bem</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/aposentadoria?age=40&retire=50&income=15000&monthly=15000&rate=12"><div><span class="ad-t">Aposentar em 10 anos (Fat FIRE)</span><p>Curto prazo extremo</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/aposentadoria?age=35&retire=60&income=6000&monthly=2000&rate=10&withdrawal=4"><div><span class="ad-t">Calcular meta com 4% de saque seguro</span><p>Regra dos 4%</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/aposentadoria?age=35&retire=60&income=8000&monthly=2000&rate=10"><div><span class="ad-t">Aposentar com previdência privada (PGBL)</span><p>Aporte com benefício fiscal</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul></div>
+  </div>
+</section>
+<section class="ad-cap ad-borda" id="cap-entender">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Entender</p>
+    <div class="ad-col"><details class="ad-san" open><summary><h2 class="ad-serifa">Simulador de Aposentadoria grátis e online</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Esta calculadora estima quanto você precisa investir hoje pra se aposentar com a renda mensal desejada. Aplica a <strong>regra dos 4%</strong> (saque seguro): patrimônio = renda mensal × 12 ÷ 0,04. Exemplo: pra ter R$&nbsp;5.000 por mês na aposentadoria, você precisa de R$&nbsp;1,5 milhão investidos. Considera INSS, inflação, idade atual e expectativa de vida.</p></div></div></details><details class="ad-san"><summary><h2 class="ad-serifa">Como Planejar sua Aposentadoria no Brasil</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Aposentadoria não acontece por acaso, é resultado de planejamento, disciplina e juros compostos trabalhando por décadas. Quanto mais cedo você começar a planejar, mais confortável será sua aposentadoria e menor será o aporte mensal exigido.</p><p>Esta calculadora considera todas as variáveis críticas: idade atual e desejada de aposentadoria, expectativa de vida, renda mensal desejada, patrimônio atual, aporte mensal, retorno esperado na fase de acumulação e na fase de fruição, inflação anual e estimativa de INSS. O resultado é o cenário completo: viabilidade, patrimônio projetado vs necessário, e duração do patrimônio na aposentadoria.</p></div></div></details><details class="ad-san ad-san--h3"><summary><h3 class="ad-san-h">Os 3 Pilares do Planejamento de Aposentadoria</h3></summary><div class="ad-san-corpo"><div class="ad-prosa"><h4>1. Tempo de Acumulação</h4><p>O fator mais poderoso. Cada década adicional de investimento dobra ou triplica o patrimônio final por conta dos juros compostos. Quem começa aos 25 acumula 3x mais que quem começa aos 35.</p><h4>2. Taxa de Aporte</h4><p>O percentual da renda investido define a velocidade. 10% leva a aposentadoria padrão aos 65, 25% leva a Regular FIRE aos 55, 50%+ leva a aposentadoria antecipada agressiva (Lean ou Fat FIRE).</p><h4>3. Retorno dos Investimentos</h4><p>Trocar 8% por 12% a.a. (acréscimo de 4 pontos) reduz o tempo até a meta em ~35%. Carteira diversificada com rebalanceamento anual entrega historicamente 10-12% líquidos no Brasil.</p><h4>4. Custo de Vida na Aposentadoria</h4><p>Subestimar o custo de vida pós-aposentadoria é o erro mais comum. Lazer, saúde, viagens e gastos médicos crescem com a idade. Use 70-90% da renda atual como base, não 50%.</p></div></div></details><details class="ad-san"><summary><h2 class="ad-serifa">Reserva de Emergência: Pré-requisito da Aposentadoria</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Antes de pensar em FIRE, regra dos 4% ou previdência privada, monte uma reserva de emergência. Ela é o que evita você sacar seus investimentos de longo prazo em momentos ruins (perda de emprego, problema de saúde, despesa inesperada) e quebrar o efeito dos juros compostos.</p><p>A reserva ideal cobre 6 a 12 meses de despesas, alocada em renda fixa de alta liquidez (Tesouro Selic, CDB com liquidez diária de bancão grande). Vem ANTES dos investimentos de longo prazo porque é seguro de carreira e tranquilidade emocional, não rentabilidade.</p><h4>Tabela rápida de referência</h4><ul><li>Renda mensal R$&nbsp;5.000, reserva R$&nbsp;30.000 a R$&nbsp;60.000.</li><li>Renda mensal R$&nbsp;10.000, reserva R$&nbsp;60.000 a R$&nbsp;120.000.</li><li>Renda mensal R$&nbsp;20.000, reserva R$&nbsp;120.000 a R$&nbsp;240.000.</li></ul><p> Quem é CLT estável: 6 meses. Autônomo, freelancer ou empresário: 9 a 12 meses. Casal com 2 rendas estáveis: pode usar 4 a 6. </p></div></div></details><details class="ad-san"><summary><h2 class="ad-serifa">A Regra dos 4% (Safe Withdrawal Rate)</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>A regra dos 4%, derivada do Trinity Study (1998), é o pilar matemático da aposentadoria moderna. Ela diz que você pode sacar 4% do seu patrimônio inicial por ano (corrigido pela inflação) com altíssima probabilidade de não acabar o dinheiro em 30 anos. No Brasil, com taxas reais mais altas, a regra é até mais confortável.</p><div class="ad-form"><p class="ad-form-f ad-serifa">Patrimônio necessário = Renda mensal desejada × 12 ÷ 0.04 (ou × 300)</p></div><p><strong>Exemplo 1:</strong> Para R$&nbsp;5.000/mês, preciso de R$&nbsp;1,5 milhão (R$&nbsp;5.000 × 300)</p><p><strong>Exemplo 2:</strong> Para R$&nbsp;10.000/mês, preciso de R$&nbsp;3 milhões</p><p><strong>Exemplo 3:</strong> Para R$&nbsp;20.000/mês (Fat FIRE), preciso de R$&nbsp;6 milhões</p><p><strong>Variação:</strong> Quem usa 3,5% (mais conservador) precisa multiplicar por 343. Quem usa 5% (mais agressivo) multiplica por 240.</p></div></div></details><details class="ad-san"><summary><h2 class="ad-serifa">Taxa de Retirada Segura (SWR) e Regra dos 4%</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>A Safe Withdrawal Rate (SWR) é o percentual que você pode sacar do patrimônio por ano sem o risco de acabar o dinheiro durante a aposentadoria. A regra dos 4% nasceu do Trinity Study de 1998, que rodou simulações com dados históricos do mercado americano de 1925 a 1995 e concluiu que 4% real (ajustado pela inflação) por 30 anos tem altíssima taxa de sucesso.</p><h4>Variações da SWR</h4><ul><li><strong>3,5%:</strong> mais conservador, indicado pra FIRE longo (40+ anos de retirada). Multiplique a despesa anual por ~285.</li><li><strong>4%:</strong> regra clássica do Trinity Study, calibrada pra horizonte de 30 anos. Multiplique por 300.</li><li><strong>4,5% a 5%:</strong> indicado pra horizontes de 20 a 25 anos. Multiplique por 240 a 267.</li><li><strong>5% a 6% (Brasil):</strong> alguns autores defendem essa faixa porque a taxa real brasileira é historicamente maior que a americana (Selic real costuma ficar acima do treasury real). Use com cautela e revise a cada 3 a 5 anos.</li></ul><p> Importante: a SWR é aplicada sobre o saldo INICIAL e ajustada pela inflação a cada ano, não recalculada sobre o saldo do ano corrente. </p></div></div></details><details class="ad-san"><summary><h2 class="ad-serifa">Movimento FIRE: Aposentadoria Antecipada no Brasil</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>FIRE (Financial Independence, Retire Early) é um movimento global que prega independência financeira e aposentadoria antecipada através de poupança agressiva (50-70% da renda) e investimentos disciplinados. No Brasil, com Selic alta e ferramentas como Tesouro Direto, FIRE é matematicamente viável.</p><h4>Lean FIRE</h4><p>Aposentar com o mínimo necessário, estilo de vida frugal. Renda alvo: R$&nbsp;3-4 mil/mês. Patrimônio: R$&nbsp;900 mil a R$&nbsp;1,2 milhão. Ideal pra quem prioriza tempo livre sobre conforto material.</p><h4>Regular FIRE</h4><p>Manter padrão de vida classe média confortável. Renda alvo: R$&nbsp;6-10 mil/mês. Patrimônio: R$&nbsp;1,8 a 3 milhões. Maioria dos adeptos brasileiros mira nesse cenário.</p><h4>Fat FIRE</h4><p>Aposentar com alto padrão de vida e folga ampla. Renda alvo: R$&nbsp;20 mil+/mês. Patrimônio: R$&nbsp;6 milhões+. Exige renda alta na fase ativa ou negócio próprio bem-sucedido.</p></div></div></details><details class="ad-san"><summary><h2 class="ad-serifa">Quanto Preciso Acumular para Cada Renda na Aposentadoria</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Tabela de referência rápida usando a regra dos 4%, sem considerar INSS e sem ajuste pela inflação. Para projeções com inflação, use a calculadora acima.</p><div class="ad-tab"><table><thead><tr><th>Renda mensal</th><th class="num">Renda anual</th><th class="num">Patrimônio (4%)</th><th class="num">Aporte 25 anos (10% a.a.)</th></tr></thead><tbody><tr><th>R$&nbsp;3.000</th><td class="num">R$&nbsp;36.000</td><td class="num forte">R$&nbsp;900.000 <small>aporte R$&nbsp;681/mês</small></td><td class="num">R$&nbsp;681/mês</td></tr><tr><th>R$&nbsp;5.000</th><td class="num">R$&nbsp;60.000</td><td class="num forte">R$&nbsp;1.500.000 <small>aporte R$&nbsp;1.135/mês</small></td><td class="num">R$&nbsp;1.135/mês</td></tr><tr><th>R$&nbsp;8.000</th><td class="num">R$&nbsp;96.000</td><td class="num forte">R$&nbsp;2.400.000 <small>aporte R$&nbsp;1.819/mês</small></td><td class="num">R$&nbsp;1.819/mês</td></tr><tr><th>R$&nbsp;10.000</th><td class="num">R$&nbsp;120.000</td><td class="num forte">R$&nbsp;3.000.000 <small>aporte R$&nbsp;2.270/mês</small></td><td class="num">R$&nbsp;2.270/mês</td></tr><tr><th>R$&nbsp;15.000</th><td class="num">R$&nbsp;180.000</td><td class="num forte">R$&nbsp;4.500.000 <small>aporte R$&nbsp;3.405/mês</small></td><td class="num">R$&nbsp;3.405/mês</td></tr><tr><th>R$&nbsp;20.000</th><td class="num">R$&nbsp;240.000</td><td class="num forte">R$&nbsp;6.000.000 <small>aporte R$&nbsp;4.540/mês</small></td><td class="num">R$&nbsp;4.540/mês</td></tr></tbody></table></div></div></div></details></div>
+  </div>
+</section>
+<section class="ad-cap ad-cap--painel ad-borda" id="cap-planejar">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Planejar</p>
+    <div class="ad-col"><details class="ad-san" open><summary><h2 class="ad-serifa">Cenários Reais de Aposentadoria</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><h3>Cenário 1: Aposentadoria Padrão aos 65</h3><h4>Perfil</h4><ul><li>35 anos hoje, aposentadoria aos 65 (30 anos de acumulação)</li><li>Renda desejada: R$&nbsp;8.000/mês (já considerando INSS de R$&nbsp;2.500)</li><li>Aporte mensal: R$&nbsp;1.800</li><li>Retorno: 10% a.a.</li></ul><p>Patrimônio projetado: R$&nbsp;4,07 milhões. Patrimônio necessário (regra dos 4%): R$&nbsp;1,65 milhão. Plano viável com folga.</p><h3>Cenário 2: Lean FIRE aos 50</h3><h4>Perfil</h4><ul><li>30 anos hoje, aposentadoria aos 50 (20 anos)</li><li>Renda desejada: R$&nbsp;4.000/mês (estilo de vida frugal)</li><li>Aporte mensal: R$&nbsp;3.000 (50% da renda)</li><li>Retorno: 11% a.a.</li></ul><p>Patrimônio projetado: R$&nbsp;2,52 milhões. Patrimônio necessário: R$&nbsp;1,2 milhão. Aposentadoria antecipada viável.</p><h3>Cenário 3: Fat FIRE aos 45</h3><h4>Perfil</h4><ul><li>30 anos hoje, aposentadoria aos 45 (15 anos)</li><li>Renda desejada: R$&nbsp;20.000/mês (alto padrão)</li><li>Aporte mensal: R$&nbsp;12.000 (renda alta + side hustles)</li><li>Retorno: 12% a.a.</li></ul><p>Patrimônio projetado: R$&nbsp;5,49 milhões. Patrimônio necessário: R$&nbsp;6 milhões. Quase lá, precisa esticar 2 anos ou aumentar aporte em 15%.</p></div></div></details><details class="ad-san"><summary><h2 class="ad-serifa">Como Usar a Calculadora de Aposentadoria</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><ol class="ad-passos-l"><li><h4>Defina sua Idade Atual e Idade de Aposentadoria</h4><p>A diferença entre as duas é o tempo de acumulação. Aposentadoria padrão no Brasil é 65 (homem) e 62 (mulher). FIRE costuma ser 45-55. Quanto mais cedo, mais ambicioso o plano.</p></li><li><h4>Defina a Renda Mensal Desejada</h4><p>Quanto você quer receber por mês depois de aposentado, em valor de hoje. A calculadora ajusta pela inflação. Pense em 70-90% da sua renda atual como referência.</p></li><li><h4>Calcule o Patrimônio Necessário</h4><p>A calculadora aplica a regra dos 4% (ou a taxa que você definir) sobre a renda anual ajustada pela inflação. O resultado é o patrimônio total que você precisa ter ao se aposentar.</p></li><li><h4>Verifique a Viabilidade do Plano</h4><p>Com seu aporte mensal e retorno esperado, a calculadora projeta o patrimônio que você terá ao se aposentar e compara com o necessário. Se for menor, mostra o gap e os cenários alternativos.</p></li><li><h4>Ajuste o Aporte Mensal</h4><p>Se o plano não for viável, aumente o aporte, estenda o tempo até aposentar ou reduza a renda desejada. A calculadora mostra cenários (trabalhar mais 3 anos, aumentar aporte 20%, reduzir renda 20%) pra ajudar na decisão.</p></li></ol></div></div></details><details class="ad-san"><summary><h2 class="ad-serifa">Previdência Privada (PGBL e VGBL) vs Investimentos Diretos</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><p>Previdência privada complementa o INSS e funciona como veículo automatizado de aposentadoria, com débito mensal e benefício fiscal. PGBL e VGBL são os dois principais formatos no Brasil, cada um indicado pra um perfil específico de declaração de Imposto de Renda. Saber qual escolher (e se vale escolher algum) muda bastante o resultado de longo prazo.</p><h4>PGBL (Plano Gerador de Benefício Livre)</h4><p>Os aportes são dedutíveis da base de cálculo do IR, até 12% da renda bruta tributável anual. No resgate, a tributação incide sobre o TOTAL acumulado (principal + rendimentos). Indicado pra quem declara o IR no modelo COMPLETO e quer reduzir o imposto da fase ativa. Ganho fiscal forte na entrada, custo no resgate.</p><h4>VGBL (Vida Gerador de Benefício Livre)</h4><p>Os aportes NÃO são dedutíveis. Em compensação, a tributação no resgate incide só sobre os RENDIMENTOS, não sobre o principal. Indicado pra quem declara IR no modelo SIMPLIFICADO ou já estourou o limite de 12% do PGBL. Também é a escolha pra planejamento sucessório, valores não entram em inventário e pagam ITCMD reduzido.</p><p>Investir direto em Tesouro IPCA+, FIIs e ações tem custos menores e flexibilidade maior, mas exige disciplina pra manter os aportes. Previdência privada é boa pra quem quer débito automático e benefício fiscal, mas só vale a pena com taxa de administração abaixo de 1% ao ano e fundo com bom histórico.</p></div></div></details></div>
+  </div>
+</section>
+<section class="ad-cap ad-borda" id="cap-duvidas">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Tirar dúvidas</p>
+    <div class="ad-col"><h2 class="ad-serifa ad-h2">Perguntas Frequentes sobre Aposentadoria</h2><div class="ad-faq-l ad-lista" id="lista-faq"><details name="ad-faq" open><summary><div>Quanto preciso ter investido para viver de renda?</div></summary><div class="ad-faq-r"><p>Uma conta comum é renda mensal × 12 ÷ taxa de saque anual. Pela regra dos 4%, R$&nbsp;3.000 por mês pedem R$&nbsp;900.000, R$&nbsp;5.000 pedem R$&nbsp;1.500.000 e R$&nbsp;10.000 pedem R$&nbsp;3.000.000, em reais de hoje. Sacando 6% ao ano, o ponto de partida da calculadora, os mesmos R$&nbsp;5.000 pedem R$&nbsp;1.000.000. O resultado muda muito com a taxa escolhida. Desconte o INSS que você vai receber e lembre da inflação até lá: a calculadora faz as duas contas.</p></div></details><details name="ad-faq"><summary><div>Dá para viver só de dividendos?</div></summary><div class="ad-faq-r"><p>Dá, quando o patrimônio é grande o bastante para que os proventos cubram o custo de vida. Mas o provento varia: a empresa decide quanto distribui conforme o lucro de cada ano e pode cortar. Por isso muita gente mistura renda fixa e renda variável nessa fase. Para estimar quanto investir por uma renda em dividendos, use a <a class="nw" href="/calculadora/dividend-yield">calculadora de dividend yield</a>.</p></div></details><details name="ad-faq"><summary><div>Reinvisto os dividendos ou saco?</div></summary><div class="ad-faq-r"><p>Na fase de acumular, reinvestir faz os proventos comprarem mais ativos, que pagam mais proventos. Na fase de viver de renda, você saca. A calculadora separa as duas fases: um retorno até se aposentar e outro depois, que é o que você saca para viver.</p></div></details><details name="ad-faq"><summary><div>É possível se aposentar aos 40 ou 45 anos no Brasil (FIRE)?</div></summary><div class="ad-faq-r"><p>Sim, mas exige disciplina extrema e algumas condições. Você precisa: 1) Poupar 50-70% da renda durante 15-20 anos, 2) Começar cedo (idealmente aos 22-25 anos), 3) Ter renda alta ou múltiplas fontes (side hustles, freelas), 4) Investir bem (carteira diversificada com 11-12% a.a.), 5) Viver de forma frugal e estabelecer um padrão sustentável pro resto da vida. É desafiador mas comprovadamente viável, há comunidade FIRE crescente no Brasil.</p></div></details><details name="ad-faq"><summary><div>Devo contar com o INSS no planejamento da aposentadoria?</div></summary><div class="ad-faq-r"><p>Depende muito da sua idade. Se você tem 45+ anos e contribui regularmente há 20+ anos, pode contar com INSS como complemento confiável (R$&nbsp;1.500-7.500 dependendo do salário de contribuição). Se tem 25-40 anos, seja conservador, o sistema previdenciário brasileiro pode mudar muito até você se aposentar (idade mínima, fator previdenciário, alíquotas). Trate o INSS como bônus de R$&nbsp;1.000-3.000/mês, não como pilar do seu plano.</p></div></details><details name="ad-faq"><summary><div>O que é a regra dos 4% (Safe Withdrawal Rate)?</div></summary><div class="ad-faq-r"><p>A regra dos 4% diz que você pode sacar 4% do seu patrimônio inicial por ano, corrigido pela inflação, com altíssima probabilidade (95%+) do dinheiro durar 30+ anos. Vem do Trinity Study (1998), que analisou dados históricos do mercado americano. Quem é mais conservador usa 3,5% (multiplicar despesa anual por ~285). Quem aceita mais risco de erosão usa 5% (multiplicar por 240). No Brasil, com taxa real de juros mais alta, a regra é até mais segura.</p></div></details><details name="ad-faq"><summary><div>Qual a taxa de retirada segura no Brasil?</div></summary><div class="ad-faq-r"><p>A regra clássica é 4% (Trinity Study, EUA). No Brasil, com Selic real historicamente maior, autores defendem 5% a 6% pra horizonte de 25 a 30 anos. Pra FIRE longo (40+ anos de retirada), use 3,5% pra ter mais segurança. Importante: 4% é sobre o saldo INICIAL, ajustado por inflação a cada ano, não recalculado sobre o saldo do ano corrente. Reavalie a SWR a cada 3 a 5 anos conforme o ambiente macro mudar.</p></div></details><details name="ad-faq"><summary><div>PGBL ou VGBL para aposentadoria?</div></summary><div class="ad-faq-r"><p>PGBL se você declara o IR completo, pode deduzir até 12% da renda bruta tributável (benefício fiscal forte na fase de aporte). VGBL se você declara simplificada OU quer planejamento sucessório (não entra em inventário, paga ITCMD reduzido). PGBL tributa sobre o TOTAL resgatado, VGBL só sobre os rendimentos. Tabela regressiva (10 anos = 10% de IR final) compensa muito a longo prazo. Em ambos, fuja de planos com taxa de administração acima de 1% ao ano.</p></div></details><details name="ad-faq"><summary><div>Qual a diferença entre Lean FIRE, Regular FIRE e Fat FIRE?</div></summary><div class="ad-faq-r"><p>Lean FIRE: aposentar com renda mínima e estilo frugal (R$&nbsp;3-4 mil/mês, patrimônio R$&nbsp;900 mil a R$&nbsp;1,2 milhão). Regular FIRE: padrão médio de classe média (R$&nbsp;6-10 mil/mês, R$&nbsp;1,8 a 3 milhões de patrimônio). Fat FIRE: alto padrão de vida com folga (R$&nbsp;20 mil+/mês, R$&nbsp;6 milhões+ de patrimônio). A escolha depende do seu padrão atual, expectativas e quanto sacrifício você aceita na fase de acumulação.</p></div></details><details name="ad-faq"><summary><div>Como a inflação afeta o planejamento de aposentadoria?</div></summary><div class="ad-faq-r"><p>A inflação corrói brutalmente o poder de compra ao longo de 20-30 anos. Com inflação anual de 4,5% (média histórica brasileira), R$&nbsp;5.000 hoje viram R$&nbsp;16.500 em 25 anos só pra manter o mesmo padrão. Por isso a calculadora ajusta a renda desejada pela inflação até a aposentadoria, e em fase de fruição calcula o saque crescente nominal pra preservar o real. Sempre pense em renda real, não nominal.</p></div></details><details name="ad-faq"><summary><div>Por que retorno na acumulação é diferente do retorno na fruição?</div></summary><div class="ad-faq-r"><p>Na acumulação você pode ter carteira mais agressiva (60% renda variável, 40% renda fixa) com retorno esperado de 10-12% a.a., porque tem 20-30 anos pra absorver volatilidade. Na fruição (já aposentado), prioridade é preservação de capital e renda estável, então a carteira fica mais conservadora (30% renda variável, 70% renda fixa) com retorno menor (5-8% a.a.). A calculadora separa as duas fases pra projetar com mais realismo.</p></div></details><details name="ad-faq"><summary><div>Vale a pena ter previdência privada (PGBL/VGBL)?</div></summary><div class="ad-faq-r"><p>Em casos específicos: PGBL faz sentido pra quem declara IR no modelo completo e quer reduzir base tributária no presente (até 12% da renda bruta). VGBL é melhor pra quem usa modelo simplificado ou já estourou o limite do PGBL. Em ambos, fuja de planos com taxa de administração acima de 1% a.a., a maioria entrega rendimento pior que Tesouro Direto comprado direto. Compare sempre o líquido após taxa.</p></div></details><details name="ad-faq"><summary><div>Quanto preciso poupar por mês pra aposentar com R$&nbsp;5.000/mês?</div></summary><div class="ad-faq-r"><p>Depende do prazo: Em 30 anos a 10% a.a. (do zero), você precisa aportar R$&nbsp;664/mês. Em 25 anos, R$&nbsp;1.131/mês. Em 20 anos, R$&nbsp;1.975/mês. Em 15 anos, R$&nbsp;3.619/mês. Em 10 anos, R$&nbsp;7.323/mês. Note como cada década adicional reduz o aporte em mais de 60%. Quem começa cedo tem vantagem desproporcional sobre quem começa tarde.</p></div></details><details name="ad-faq"><summary><div>É melhor focar em acumular ou em renda passiva imediata (FIIs)?</div></summary><div class="ad-faq-r"><p>Depende do seu prazo e perfil. Quem tem 20+ anos pra aposentar deve focar em acumulação total (juros compostos sobre o patrimônio inteiro). Quem está perto da aposentadoria ou já aposentado deve gradualmente migrar pra ativos pagadores de renda (FIIs, ações dividendos, Tesouro IPCA+). Estratégia híbrida: 70% acumulação durante 20-30 anos, depois rebalanceia pra 50-50 nos últimos 5 anos antes de parar de trabalhar.</p></div></details><details name="ad-faq"><summary><div>O que faço se a calculadora mostrar que meu plano não é viável?</div></summary><div class="ad-faq-r"><p>Você tem 5 alavancas: 1) Aumentar aporte mensal (revisão do orçamento, side hustle), 2) Estender prazo até aposentar (trabalhar 3-5 anos a mais reduz drasticamente o aporte exigido), 3) Reduzir renda desejada (Fat FIRE para Regular, Regular para Lean), 4) Buscar maior retorno (carteira mais agressiva, com mais risco), 5) Aumentar a renda atual (promoção, mudança de carreira, empreendedorismo). A calculadora mostra os 3 cenários alternativos pra ajudar a escolher.</p></div></details><details name="ad-faq"><summary><div>Como compartilhar uma simulação específica de aposentadoria?</div></summary><div class="ad-faq-r"><p>Basta copiar a URL com os parâmetros: https://aportou.com.br/calculadora/aposentadoria?age=30&amp;retire=55&amp;income=8000&amp;monthly=4000&amp;rate=11 já abre a calculadora preenchida e calcula automaticamente. Útil pra mandar para o cônjuge, planejador financeiro ou salvar diferentes cenários (otimista, realista, pessimista) nos favoritos.</p></div></details></div><button type="button" class="ad-ver" data-lista="lista-faq" data-mais="Ver as 16 perguntas" data-menos="Ver menos perguntas" hidden>Ver as 16 perguntas</button><div class="ad-respiro"></div><details class="ad-san"><summary><h2 class="ad-serifa">Dicas para Acelerar sua Aposentadoria</h2></summary><div class="ad-san-corpo"><div class="ad-prosa"><h4>1. Aumente a Taxa de Poupança</h4><p>A variável mais poderosa do FIRE é a taxa de poupança. Cada 5% a mais reduz o tempo até a meta em 2-3 anos. Vale mais que perseguir retorno extra com risco alto.</p><h4>2. Reduza Custos Recorrentes</h4><p>Cortar R$&nbsp;500/mês de gasto recorrente equivale a aumentar R$&nbsp;500 de aporte. Em 20 anos a 10% a.a., são R$&nbsp;380 mil a mais no patrimônio.</p><h4>3. Diversifique a Carteira</h4><p>Carteira balanceada (Tesouro IPCA+, FIIs, ações dividendos, ETFs) entrega 10-12% a.a. com volatilidade administrável. Renda fixa pura é segura demais pra metas longas.</p><h4>4. Use Previdência Privada com Cuidado</h4><p>PGBL e VGBL fazem sentido pra quem aproveita dedução do IR ou perfil agressivo de longo prazo. Mas sempre compare taxa de administração, plano com taxa &gt;1% a.a. quase nunca vale.</p><h4>5. Não Subestime a Saúde</h4><p>Plano de saúde de R$&nbsp;800/mês aos 35 vira R$&nbsp;3.500/mês aos 65. Calcule isso na renda desejada da aposentadoria, gastos médicos crescem exponencialmente com a idade.</p><h4>6. Revise o Plano Anualmente</h4><p>Aumento salarial, mudança de objetivo, novo filho, herança, crise econômica, todos exigem ajuste no plano. Recalcule pelo menos uma vez por ano e em todo evento de vida relevante.</p></div></div></details></div>
+  </div>
+</section>
+<section class="ad-cap ad-cap--painel ad-borda" id="cap-alem">
+  <div class="ad-cap-grade">
+    <p class="ad-mono ad-cap-rotulo">Ir além</p>
+    <div class="ad-col"><h2 class="ad-serifa ad-h2">Rankings Relacionados</h2><p class="ad-dek">Explore listas atualizadas diariamente com os melhores ativos da B3 para complementar sua análise.</p><ul class="ad-fios ad-fios--h3"><li><a href="/ranking/maiores-dividend-yield"><div><h3>Maiores pagadores de dividendos</h3><p>Top 50 ações e FIIs por DY na B3</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/ranking/buy-and-hold"><div><h3>Carteira Buy and Hold</h3><p>Score Redent pra horizonte longo</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul><h2 class="ad-serifa ad-h2 ad-h2--mais">Outras Calculadoras</h2><ul class="ad-fios ad-fios--h3"><li><a href="/calculadora/quanto-investir"><div><h3>Quanto Investir por Mês</h3><p>Calcule o aporte para suas metas</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li><li><a href="/calculadora/juros-compostos"><div><h3>Juros Compostos</h3><p>Simule a evolução do patrimônio</p></div><i class="ad-seta" aria-hidden="true">→</i></a></li></ul><div class="ad-fonte"><p><strong>Metodologia revisada pela equipe de análise da Aportou</strong><span> Cálculos baseados na regra dos 4% do Trinity Study (1998), na fórmula de anuidade dos juros compostos e em médias históricas do mercado brasileiro (CDI, Ibovespa, IPCA, INPC, INSS). Projeções consideram capitalização mensal, ajuste pela inflação anual e duas fases (acumulação e fruição) com retornos distintos. </span><span> Fontes: <a class="nw" href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central do Brasil</a>, <a class="nw" href="https://www.gov.br/inss" target="_blank" rel="noopener nofollow">INSS</a>, <a class="nw" href="https://www.ibge.gov.br" target="_blank" rel="noopener nofollow">IBGE</a>, <a class="nw" href="https://www.b3.com.br" target="_blank" rel="noopener nofollow">B3</a>. </span></p><p>Atualizado em <time datetime="2026-05-01">01/05/2026</time></p></div></div>
+  </div>
+</section>
+</main>
+<section class="ad-fecho">
+  <div class="ad-quadro">
+    <canvas class="ad-ceu" data-hora="1"></canvas><span class="ad-grao"></span>
+    <div class="ad-fecho-txt"><h2 class="ad-serifa">Acompanhe seus investimentos pra aposentadoria</h2><p>Monitore seu progresso rumo à independência financeira na Aportou com análises em tempo real e IA.</p><a class="ad-bt ad-bt--claro" href="/assinar?quiz=1&amp;de=aposentadoria">Criar conta</a><a class="ad-fecho-link" href="/calculadoras">Ver mais calculadoras</a></div>
+    <svg class="ad-fecho-logo" viewBox="-2 -40 681 178" role="img" aria-label="Aportou"><g fill="none" stroke="currentColor" stroke-width="25"><circle cx="50" cy="50" r="37.5"/><circle cx="173" cy="50" r="37.5"/><circle cx="280.5" cy="50" r="37.5"/><circle cx="520.5" cy="50" r="37.5"/><path d="M593.5 2 V54 A35.25 35.25 0 0 0 664 54"/></g><g fill="currentColor"><rect x="83" y="2" width="25" height="98"/><path d="M121 2 H146 V124 A12 12 0 0 1 134 136 H121 Z"/><path d="M340 100 V26 A26 26 0 0 1 366 0 H399 V23 H372 Q365 23 365 31 V100 Z"/><path d="M408 -25 Q408 -38 421 -38 H433 V62 Q433 77 448 77 H463 V101 H440 Q408 101 408 69 Z"/><rect x="651.5" y="2" width="25" height="98"/></g><path class="ad-fecho-band" d="M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z"/></svg>
+  </div>
+</section>
+
+<script>
+// ——— a base das páginas: céu, faixas, serra, leque dos 2.000, listas, botões. Copiada da calculadora de
+// preço teto da identidade (assets/calculadora), juntando os blocos e deixando a serra genérica ———
+const AD = (() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const trava = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const suave = (p) => 1 - Math.pow(1 - p, 3);
+
+  // ——— números no formato brasileiro ———
+  const nf = (v, min = 0, max = min) => (Number.isFinite(v) ? v : 0).toLocaleString('pt-BR', { minimumFractionDigits: min, maximumFractionDigits: max });
+  const reais = (v) => 'R$\u00a0' + nf(Math.round(v));
+  const centavos = (v) => 'R$\u00a0' + nf(Math.round(v * 100) / 100, 2);
+  const pct = (fr, c = 2) => nf(fr * 100, c) + '%';
+  const curto = (v) => { const a = Math.abs(v); if (a >= 1e6) return 'R$\u00a0' + nf(v / 1e6, 0, 2) + '\u00a0mi'; if (a >= 1e4) return 'R$\u00a0' + nf(v / 1e3, 0, 1) + '\u00a0mil'; return reais(v); };
+  // "13,65" ou "13.65" ou "10.000" (milhar) → número; vazio ou lixo → NaN
+  const ler = (texto, milhar = false) => { let s = String(texto ?? '').trim().replace(/\s|R\$|%/g, ''); if (!s) return NaN; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if (milhar) s = s.replace(/\./g, ''); return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : NaN; };
+
+  // ——— o número grande gira até o novo valor ———
+  const giros = new WeakMap();
+  function girar(el, alvo, fmt) {
+    const antes = giros.get(el); if (antes) cancelAnimationFrame(antes.raf);
+    const de = antes ? antes.v : NaN, t0 = performance.now();
+    if (reduz || !Number.isFinite(de) || !Number.isFinite(alvo)) { el.textContent = fmt(alvo); giros.set(el, { v: alvo, raf: 0 }); return; }
+    const st = { v: de, raf: 0 }; giros.set(el, st);
+    const passo = (agora) => { const p = trava((agora - t0) / 450); st.v = de + (alvo - de) * suave(p); el.textContent = fmt(st.v); if (p < 1) st.raf = requestAnimationFrame(passo); else { st.v = alvo; el.textContent = fmt(alvo); } };
+    st.raf = requestAnimationFrame(passo);
+  }
+
+  // ——— a serra: a conta da página vira o contorno no horizonte, na frente do sol; o fio de luz é a referência.
+  // cfg = { pts: [valores], fio: número (fio reto) ou [valores] (fio que anda), etqA: texto (na ponta da serra),
+  //         etqB: texto (na ponta do fio), aria, marco: índice do ponto de luz (padrão: o último) } ———
+  const serra = { tela: null, g: null, W: 0, H: 0, cfg: null, p: 1, t0: 0 };
+  function medirSerra() { const t = serra.tela; if (!t) return; const d = Math.min(2, devicePixelRatio || 1); serra.W = t.offsetWidth; serra.H = t.offsetHeight; t.width = serra.W * d; t.height = serra.H * d; serra.g.setTransform(d, 0, 0, d, 0, 0); }
+  // a abertura própria de cada página: recebe a mesma conta que a serra recebia e desenha a sua cena
+  let gancho = null, ultimo = null
+  const abertura = (fn) => { gancho = fn }
+  function desenharSerra(cfg, entrada) {
+    if (gancho) { if (cfg) ultimo = cfg; if (ultimo) gancho(ultimo, !!(cfg && entrada)); return }
+    if (!serra.tela) { serra.tela = $('#pt-linha'); if (!serra.tela) return; serra.g = serra.tela.getContext('2d'); }
+    if (cfg) { serra.cfg = cfg; if (entrada) { serra.p = reduz ? 1 : 0; serra.t0 = performance.now(); } }
+    const c = serra.cfg; if (!c) return;
+    if (!serra.W) medirSerra(); const { W, H, g } = serra; if (!W) return;
+    const pts = c.pts, n = pts.length - 1, fio = Array.isArray(c.fio) ? c.fio : c.fio != null ? pts.map(() => c.fio) : null;
+    const estreito = serra.tela.offsetWidth < 620, tA = (estreito && c.etqAc) || c.etqA || '', tB = (estreito && c.etqBc) || c.etqB || '';
+    const ea0 = $('#pt-etq-a'), eb0 = $('#pt-etq-b'); if (ea0) ea0.textContent = tA; if (eb0) eb0.textContent = tB;
+    const larg = Math.max(ea0?.offsetWidth || 0, eb0?.offsetWidth || 0);
+    const fino = W < 620, xEt0 = W - 12 - larg, xf = fino ? xEt0 - 22 : Math.min(W * .8, W - larg - 34), topo = H * .5, pe = H * (fino ? .3 : .26), chao = H * (fino ? .86 : .9);
+    let lo = Math.min(...pts), hi = Math.max(...pts); if (fio) { lo = Math.min(lo, ...fio); hi = Math.max(hi, ...fio); }
+    if (c.zero) lo = Math.min(lo, 0);
+    if (hi - lo < 1e-9) { hi += 1; lo -= 1; }
+    const X = (i) => i / n * xf, Y = (v) => topo + (1 - (v - lo) / (hi - lo)) * (H - topo - pe);
+    const ate = Math.max(1, Math.round(suave(serra.p) * n)), marco = Math.min(ate, c.marco ?? n);
+    g.clearRect(0, 0, W, H);
+    // o fio de luz pontilhado: reto atravessa a tela; o que anda vai até a ponta da serra
+    if (fio) {
+      g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1; g.setLineDash([2, 6]); g.beginPath();
+      if (!Array.isArray(c.fio)) { g.moveTo(0, Y(c.fio)); g.lineTo(W, Y(c.fio)); }
+      else { g.moveTo(X(0), Y(fio[0])); for (let i = 1; i <= ate; i++) g.lineTo(X(i), Y(fio[i])); }
+      g.stroke(); g.setLineDash([]);
+    }
+    // a serra: o contorno é a conta; o corpo é sombra azul que se desfaz na água
+    const contorno = () => { g.beginPath(); g.moveTo(X(0), Y(pts[0])); for (let i = 1; i <= ate; i++) g.lineTo(X(i), Y(pts[i])); };
+    contorno(); g.lineTo(X(ate), chao); g.lineTo(0, chao); g.closePath();
+    const corpo = g.createLinearGradient(0, topo, 0, chao); corpo.addColorStop(0, 'rgba(9,16,58,.82)'); corpo.addColorStop(.45, 'rgba(9,16,58,.5)'); corpo.addColorStop(1, 'rgba(9,16,58,0)'); g.fillStyle = corpo; g.fill();
+    // o corpo se desfaz antes da ponta, para não acabar num corte reto
+    g.save(); g.globalCompositeOperation = 'destination-out'; const some = g.createLinearGradient(X(ate) - W * .16, 0, X(ate), 0); some.addColorStop(0, 'rgba(0,0,0,0)'); some.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = some; g.fillRect(X(ate) - W * .16, 0, W * .16 + 2, H); g.restore();
+    contorno(); g.strokeStyle = 'rgba(255,255,255,.72)'; g.lineWidth = 1.2; g.lineJoin = 'round'; g.stroke();
+    const xm = X(marco), ym = Y(pts[marco]);
+    // a distância entre a serra e o fio, na ponta: é o que a conta responde
+    if (fio && ate === n) { const yf = Y(fio[marco]); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(xm, ym); g.lineTo(xm, yf); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(xm, yf, 3, 0, 6.3); g.fill(); }
+    g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.arc(xm, ym, 8, 0, 6.3); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(xm, ym, 3.5, 0, 6.3); g.fill();
+    // as etiquetas, em HTML para a letra sair nítida; se encostarem, afastam
+    const ea = $('#pt-etq-a'), eb = $('#pt-etq-b');
+    let ya = ym, yb = fio ? Y(fio[marco]) : -99;
+    if (fio && tB && Math.abs(ya - yb) < 26) { const meio = (ya + yb) / 2, s = ya <= yb ? -1 : 1; ya = meio + s * 13; yb = meio - s * 13; }
+    const xEt = fino ? xEt0 : Math.min(xm + 14, xEt0);
+    if (ea) { ea.hidden = !tA; ea.textContent = tA; ea.style.top = `${ya}px`; ea.style.left = `${xEt}px`; }
+    if (eb) { eb.hidden = !(fio && tB); eb.textContent = tB; eb.style.top = `${yb}px`; eb.style.left = `${xEt}px`; }
+    const graf = $('#pt-graf'); if (graf && c.aria) graf.setAttribute('aria-label', c.aria);
+    if (serra.p < 1) setTimeout(() => { serra.p = trava((performance.now() - serra.t0) / 1100); desenharSerra(); }, 16);
+  }
+
+  // ——— o céu (o sombreador da página de referência) ———
+  const FRAG = `precision highp float; uniform vec2 r; uniform float t; uniform float m;
+  float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float ru(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+  float fbm(vec2 p){ float a = .5, s = 0.; for(int i=0;i<5;i++){ s += a*ru(p); p = p*2.03 + 11.7; a *= .5; } return s; }
+  void main(){ vec2 uv = gl_FragCoord.xy / r; float asp = r.x / r.y; float hz = .43; vec2 sol = vec2(.5, hz + .03);
+    vec3 alto = mix(vec3(.035,.075,.27), vec3(.07,.05,.19), m), meio = mix(vec3(.16,.33,.80), vec3(.46,.24,.44), m), luz = mix(vec3(1.,.80,.62), vec3(1.,.60,.40), m);
+    vec3 c;
+    if(uv.y > hz){ float y = (uv.y - hz) / (1. - hz);
+      c = mix(luz, meio, smoothstep(0., .34, y)); c = mix(c, alto, smoothstep(.26, 1., y));
+      float nu = fbm(vec2(uv.x * asp * 1.6 + t * .012, y * 5. + 3.)); c += luz * .22 * smoothstep(.5, .85, nu) * (1. - y) * (1. - y);
+      float d = distance(vec2(uv.x * asp, uv.y), vec2(sol.x * asp, sol.y)); c += luz * exp(-d * 7.) * .75; c = mix(c, vec3(1., .97, .92), smoothstep(.02, .014, d));
+    } else { float y = (hz - uv.y) / hz; float fundo = 1. / (y + .035);
+      float on = fbm(vec2((uv.x - .5) * asp * fundo * .9, fundo * 1.6 + t * .22));
+      c = mix(luz * .82, meio * .62, smoothstep(0., .42, y)); c = mix(c, alto * .7, smoothstep(.3, 1., y));
+      float dx = (uv.x - sol.x) * asp + (on - .5) * .09 * (y + .08); float rastro = exp(-dx * dx / (.0006 + y * y * .05));
+      c += luz * rastro * (.25 + .75 * smoothstep(.42, .78, on)) * (1. - y * .55); c += (on - .5) * .05 * (1. - y);
+      c = mix(c, luz, smoothstep(.012, 0., y) * .5);
+    }
+    vec2 q = uv - .5; c *= 1. - dot(q, q) * .55; gl_FragColor = vec4(c, 1.); }`;
+  const ceus = [];
+  function ligarCeu(tela) {
+    const gl = tela.getContext('webgl', { antialias: false, alpha: false }); if (!gl) return;
+    const sh = (tipo, src) => { const s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { tela.style.display = 'none'; return; }
+    gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    const c = { tela, gl, r: gl.getUniformLocation(pr, 'r'), t: gl.getUniformLocation(pr, 't'), m: gl.getUniformLocation(pr, 'm'), hora: +tela.dataset.hora, vivo: false };
+    c.mede = () => { const b = tela.getBoundingClientRect(), d = Math.min(1.5, devicePixelRatio || 1); tela.width = Math.max(2, b.width * d); tela.height = Math.max(2, b.height * d); gl.viewport(0, 0, tela.width, tela.height); };
+    c.pinta = (s) => { gl.uniform2f(c.r, tela.width, tela.height); gl.uniform1f(c.t, s); gl.uniform1f(c.m, c.hora); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+    c.mede(); c.pinta(8); ceus.push(c);
+    new IntersectionObserver((es) => { c.vivo = es[0].isIntersecting; }).observe(tela);
+  }
+
+  // ——— a bandeira de faixas atrás do cartão (da página de referência) ———
+  const BAND = (() => {
+    const c = document.createElement('canvas').getContext('2d'), forma = new Path2D('M408 44 V0 H444 C456 0 466 -2 472 -8 C474 8 466 23 448 23 H433 C419 23 410 31 408 44 Z'), N = 200, topo = new Float32Array(N + 1), base = new Float32Array(N + 1);
+    for (let i = 0; i <= N; i++) { const x = 408.2 + i / N * 65.4; let a = -1, b = -1; for (let y = -8; y <= 44; y += .2) if (c.isPointInPath(forma, x, y)) { if (a < 0) a = y; b = y; } topo[i] = a < 0 ? 2 : (a + 8) / 52; base[i] = a < 0 ? 2 : (b + 8) / 52; }
+    return { N, topo, base };
+  })();
+  let faixas = [];
+  function medirFaixas() { for (const f of faixas) { const d = Math.min(2, devicePixelRatio || 1); f.W = f.tela.offsetWidth; f.H = f.tela.offsetHeight; f.tela.width = f.W * d; f.tela.height = f.H * d; f.g.setTransform(d, 0, 0, d, 0, 0); } }
+  function camada(f, s, o) {
+    const { g, W, H } = f, fw = W * o.larg, fh = H * o.alt, fx = (W - fw) * o.px, fy = (H - fh) * o.py, luz = ((s * .09 + o.atraso) % 1.5) - .25;
+    for (let x = (fx % o.passo + o.passo) % o.passo - o.passo; x < W; x += o.passo) {
+      const u = (x - fx) / fw; if (u < 0 || u > 1) continue; const i = Math.round(u * BAND.N), t = BAND.topo[i]; if (t > 1) continue;
+      const onda = (Math.sin(u * 5.2 - s * 1.1 + f.fase + o.atraso * 6) * .05 + Math.sin(u * 11 - s * 2 + f.fase) * .016) * H * (.1 + u * 1.2);
+      const y1 = fy + t * fh + onda, y2 = fy + BAND.base[i] * fh + onda * 1.2, brilho = Math.exp(-Math.pow(u - luz, 2) / .008);
+      const cor = g.createLinearGradient(0, y1, 0, y2); cor.addColorStop(0, `rgba(${14 + 23 * brilho | 0},${13 + 86 * brilho | 0},${11 + 224 * brilho | 0},${(.13 + .34 * brilho) * o.forca})`); cor.addColorStop(1, `rgba(14,13,11,${.035 * o.forca})`);
+      g.fillStyle = cor; g.fillRect(x, y1, o.barra, Math.max(0, y2 - y1));
+    }
+  }
+  function pintarFaixas(s, forcar) { for (const f of faixas) { if (!f.vivo && !forcar) continue; f.g.clearRect(0, 0, f.W, f.H); camada(f, s, { larg: .9, alt: 1.05, px: -.9, py: 1.9, passo: 11, barra: 3, forca: .45, atraso: .45 }); camada(f, s, { larg: 1.04, alt: 1.12, px: .5, py: .3, passo: 17, barra: 5, forca: 1, atraso: 0 }); } }
+
+  // ——— os 2.000: o leque que se abre de um ponto de luz, ao chegar ———
+  function leque(lq, parado) {
+    const d = Math.min(2, devicePixelRatio || 1), W = lq.offsetWidth, H = lq.offsetHeight; if (!W) return;
+    lq.width = W * d; lq.height = H * d; const c = lq.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
+    let s = 20261211; const acaso = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296, normal = () => (acaso() + acaso() + acaso() + acaso() - 2) * 1.2;
+    const fino = W < 700, x0 = fino ? 22 : W * .44, y0 = fino ? 110 : H * .44, alt = fino ? 190 : H, n = 64, larg = W - x0, caminhos = [];
+    for (let k = 0; k < 420; k++) { const ys = new Float32Array(n + 1); let y = y0; ys[0] = y0; for (let i = 1; i <= n; i++) { y += normal() * alt * .024 - alt * .0018; ys[i] = y; } ys.f = .55 + acaso() * .45; caminhos.push(ys); }
+    const x = (i) => x0 + i / n * larg, t0 = performance.now();
+    const pintar = (p) => {
+      c.clearRect(0, 0, W, H); c.globalCompositeOperation = 'lighter'; c.lineWidth = .8;
+      for (const ys of caminhos) { const ate = Math.round(trava(p / ys.f) * n); if (!ate) continue; c.strokeStyle = 'rgba(120,165,255,.085)'; c.beginPath(); c.moveTo(x0, y0); for (let i = 1; i <= ate; i++) c.lineTo(x(i), ys[i]); c.stroke(); }
+      c.globalCompositeOperation = 'source-over'; const ate = Math.round(trava(p / .8) * n);
+      c.shadowColor = 'rgba(160,195,255,.95)'; c.shadowBlur = 14; c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x0, y0);
+      for (let i = 1; i <= ate; i++) c.lineTo(x(i), y0 - i * alt * .0018 + Math.sin(i * .2) * 3); c.stroke(); c.shadowBlur = 0;
+      const luz = c.createRadialGradient(x0, y0, 0, x0, y0, 70); luz.addColorStop(0, 'rgba(255,255,255,.95)'); luz.addColorStop(.12, 'rgba(160,195,255,.5)'); luz.addColorStop(1, 'rgba(60,110,255,0)'); c.fillStyle = luz; c.beginPath(); c.arc(x0, y0, 70, 0, 6.3); c.fill();
+    };
+    if (reduz || parado) return pintar(1);
+    const passo = () => { const p = trava((performance.now() - t0) / 2200); pintar(suave(p)); if (p < 1) setTimeout(passo, 16); };
+    passo();
+  }
+
+  // ——— a serrinha: a curva de uma conta em miniatura (SVG 132×30), com o fio opcional ———
+  function serrinha(vals, fio) {
+    const NS = 'http://www.w3.org/2000/svg';
+    if (!document.getElementById('ad-serrinha-g')) { const defs = document.createElementNS(NS, 'svg'); defs.setAttribute('width', 0); defs.setAttribute('height', 0); defs.style.position = 'absolute'; defs.setAttribute('aria-hidden', 'true'); defs.innerHTML = '<defs><linearGradient id="ad-serrinha-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(14,13,11,.1)"/><stop offset="1" stop-color="rgba(14,13,11,0)"/></linearGradient></defs>'; document.body.appendChild(defs); }
+    const todos = fio ? vals.concat(fio) : vals, lo = Math.min(...todos), hi = Math.max(...todos), n = vals.length - 1;
+    const p = (arr) => 'M' + arr.map((v, i) => `${(i / n * 132).toFixed(1)} ${(27 - (v - lo) / (hi - lo || 1) * 24).toFixed(1)}`).join(' L');
+    const d = p(vals), svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'ad-serrinha'); svg.setAttribute('viewBox', '0 0 132 30'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = `<path d="${d} L132 30 L0 30 Z"/><path d="${d}"/>${fio ? `<path class="ad-serrinha-fio" d="${p(fio)}"/>` : ''}`;
+    return svg;
+  }
+
+  // ——— listas grandes: oito à vista e o "ver todas" (sem script, tudo aparece) ———
+  function verMais() {
+    $$('.ad-ver[data-lista]').forEach((b) => { const l = document.getElementById(b.dataset.lista); if (!l) return; l.classList.add('ad-curta'); b.hidden = false; b.setAttribute('aria-expanded', 'false');
+      b.addEventListener('click', () => { const curta = l.classList.toggle('ad-curta'); b.textContent = curta ? b.dataset.mais : b.dataset.menos; b.setAttribute('aria-expanded', String(!curta)); }); });
+  }
+
+  // ——— o brilho que segue o mouse dentro dos botões ———
+  function brilho() { document.addEventListener('pointermove', (e) => { const b = e.target.closest && e.target.closest('.ad-bt'); if (!b) return; const r = b.getBoundingClientRect(); b.style.setProperty('--mx', `${e.clientX - r.left}px`); b.style.setProperty('--my', `${e.clientY - r.top}px`); }, { passive: true }); }
+
+  // ——— a escolha da pílula: botões com aria-pressed num grupo ———
+  function grupo(sel, aoEscolher) {
+    const bs = $$(sel); bs.forEach((b) => b.addEventListener('click', () => { bs.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); aoEscolher(b.dataset.v, b); }));
+    return (v) => bs.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === String(v))));
+  }
+
+  function iniciar() {
+    $$('.ad-ceu').forEach(ligarCeu);
+    faixas = $$('.ad-faixas').map((tela) => ({ tela, g: tela.getContext('2d'), vivo: false, fase: Math.random() * 6 }));
+    faixas.forEach((f) => new IntersectionObserver((es) => { f.vivo = es[0].isIntersecting; }).observe(f.tela));
+    medirFaixas(); pintarFaixas(4, true);
+    const lq = $('#cen-leque'), L = { feito: false };
+    if (lq) new IntersectionObserver((es, o) => { if (es[0].isIntersecting && !L.feito) { L.feito = true; o.disconnect(); leque(lq); } }, { threshold: .3 }).observe(lq);
+    verMais(); brilho();
+    // o que se mexe: as faixas e o céu, só enquanto estão na tela; pelo relógio, para não parar em segundo plano
+    const t0 = performance.now();
+    const quadro = () => { const s = (performance.now() - t0) / 1000; pintarFaixas(s); for (const c of ceus) if (c.vivo) c.pinta(s); };
+    if (!reduz) { const laco = () => { quadro(); setTimeout(laco, 33); }; laco(); }
+    let espera = 0;
+    addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { medirFaixas(); pintarFaixas((performance.now() - t0) / 1000, true); ceus.forEach((c) => { c.mede(); c.pinta(8); }); medirSerra(); desenharSerra(); if (L.feito) leque(lq, true); }, 120); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { medirSerra(); desenharSerra(); });
+  }
+
+  return { $, $$, trava, reduz, suave, abertura, nf, reais, centavos, pct, curto, ler, girar, desenharSerra, medirSerra, serrinha, grupo, iniciar };
+})();
+
+</script>
+<script>
+(() => {
+  const { $, $$, nf, reais, ler, curto } = AD
+
+  // ——— a abertura: a conversa. A pergunta é a mensagem da pessoa; a resposta traz o número ———
+  let pensando = 0, primeira = true
+  AD.abertura((cfg, entrou) => {
+    $('#ap-idade').textContent = e.age; $('#ap-guardo').textContent = reais(e.monthly)
+    $('#ap-veredito').textContent = cfg.ap.viable ? `Sobram ${reais(cfg.ap.sobra)} além do que precisa` : `Faltam ${reais(-cfg.ap.sobra)} para chegar lá`
+    $('#ap-pe').textContent = `É uma conta, com ${nf(e.rate, 0, 2)}% ao ano e inflação de ${nf(e.inflation, 0, 2)}%, não uma recomendação`
+    if (entrou && !primeira && !AD.reduz) { const ela = $('#ap-ela'); clearTimeout(pensando); ela.setAttribute('data-pensa', ''); pensando = setTimeout(() => ela.removeAttribute('data-pensa'), 650) }
+    primeira = false
+  })
+  // ——— a conta: CalcRetirementSection.vue do site (porte do Retirement.vue antigo) e utils/aposentadoria.ts ———
+  function patrimonioParaRenda(rendaMensal, taxaAnualPct) { if (!(taxaAnualPct > 0)) return Infinity; return (rendaMensal * 12) / (taxaAnualPct / 100) }
+  const e = { age: 35, retire: 60, life: 85, income: 5000, wealth: 50000, monthly: 2000, rate: 10, withdrawal: 6, inflation: 4, inss: 0 }
+  // os links de sempre: ?age=&retire=&income=&monthly=… (os mesmos nomes da conta)
+  const q = new URLSearchParams(location.search)
+  for (const k in e) { const v = q.get(k); if (v != null && v.trim() !== '' && Number.isFinite(Number(v))) e[k] = Number(v) }
+
+  function calculateScenario(years, contribution) { const monthlyReturn = e.rate / 100 / 12, months = years * 12, pmt = contribution || e.monthly; let w = e.wealth; for (let m = 0; m < months; m++) w = w * (1 + monthlyReturn) + pmt; return w }
+  function results() {
+    if (e.retire <= e.age) return null
+    const yearsToRetirement = e.retire - e.age, monthsToRetirement = yearsToRetirement * 12, monthlyReturn = e.rate / 100 / 12, monthlyInflation = e.inflation / 100 / 12
+    let wealth = e.wealth, totalInvested = e.wealth; const series = [wealth], mensal = [wealth]
+    for (let month = 0; month < monthsToRetirement; month++) { wealth = wealth * (1 + monthlyReturn) + e.monthly; totalInvested += e.monthly; mensal.push(wealth); if ((month + 1) % 12 === 0) series.push(wealth) }
+    const adjustedIncome = e.income * Math.pow(1 + monthlyInflation, monthsToRetirement), netIncome = adjustedIncome - e.inss
+    const requiredWealth = patrimonioParaRenda(netIncome, e.withdrawal), viable = wealth >= requiredWealth, gap = requiredWealth - wealth, gapPercent = (gap / requiredWealth) * 100
+    const fmt = (v) => reais(v)
+    const message = viable ? `Seu patrimônio projetado supera o necessário em ${fmt(wealth - requiredWealth)}` : gapPercent <= 20 ? `Falta ${fmt(gap)} (${gapPercent.toFixed(1)}%). Pequenos ajustes podem viabilizar.` : `Gap significativo de ${fmt(gap)} (${gapPercent.toFixed(1)}%). Considere aumentar aportes ou estender prazo.`
+    const monthlyWithdrawal = adjustedIncome - e.inss
+    const fruitionMonths = wealth > 0 && monthlyWithdrawal > 0 ? Math.floor(Math.log(1 - (wealth * (e.withdrawal / 100 / 12)) / -monthlyWithdrawal) / Math.log(1 + e.withdrawal / 100 / 12)) : 0
+    const wealthDuration = Math.min(Math.floor(fruitionMonths / 12), e.life - e.retire)
+    return { viable, message, yearsToRetirement, projectedWealth: wealth, requiredWealth, totalInvested, adjustedIncome, wealthDuration, series, mensal,
+      scenarios: { work3More: calculateScenario(e.retire + 3 - e.age, e.monthly), increase20Percent: calculateScenario(yearsToRetirement, e.monthly * 1.2), reduce20Percent: patrimonioParaRenda(e.income * 0.8, e.withdrawal) } }
+  }
+
+  function render(entrou) {
+    const r = results()
+    $$('[data-g="renda"]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === e.income)))
+    $$('[data-g="idade"]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === e.retire)))
+    // a peça viva do capítulo "viver de renda"
+    $('#v-r').textContent = reais(e.income); $('#v-a').textContent = reais(e.income * 12); $('#v-6').textContent = reais(patrimonioParaRenda(e.income, 6)); $('#v-4').textContent = reais(patrimonioParaRenda(e.income, 4))
+    if (!r) { $('#pt-valor').textContent = '—'; $('#c-explica').textContent = 'A idade de parar precisa ser maior que a idade de hoje.'; $('#ese').hidden = true; return }
+    $('#ese').hidden = false
+    const sobra = r.projectedWealth - r.requiredWealth
+    AD.girar($('#pt-valor'), r.requiredWealth, (v) => nf(Math.round(v)))
+    $('#pt-l1').textContent = `Para tirar ${reais(r.adjustedIncome)} por mês aos ${e.retire}`
+    $('#pt-l2').innerHTML = `Guardando ${reais(e.monthly)}, você terá <b>${reais(r.projectedWealth)}</b>`
+    $('#c-prec').textContent = reais(r.requiredWealth); $('#c-terah').textContent = `Aos ${e.retire} anos, você terá`; $('#c-tera').textContent = reais(r.projectedWealth)
+    $('#c-sobrat').textContent = r.viable ? 'Acima do que precisa' : 'Falta'; $('#c-sobra').textContent = reais(Math.abs(sobra)); $('#c-inv').textContent = reais(r.totalInvested)
+    const hoje = reais(e.income)
+    const explica = e.inss > 0 ? `Para completar os ${reais(r.adjustedIncome)} por mês (os ${hoje} de hoje, corrigidos pela inflação) com o INSS de ${reais(e.inss)}, você precisa de ${reais(r.requiredWealth)}.` : `Para tirar ${reais(r.adjustedIncome)} por mês (os ${hoje} de hoje, corrigidos pela inflação), você precisa de ${reais(r.requiredWealth)}.`
+    $('#c-explica').textContent = `${explica} ${r.message}. ${r.wealthDuration > 0 ? `Sacando a renda corrigida, o patrimônio dura ${r.wealthDuration} ${r.wealthDuration === 1 ? 'ano' : 'anos'} dentro da sua vida até os ${e.life}.` : ''}`.replace('..', '.')
+    $('#e1-t').textContent = `Parar aos ${e.retire + 3}`; $('#e1').textContent = curto(r.scenarios.work3More)
+    $('#e2-t').textContent = `Guardar ${reais(e.monthly * 1.2)} por mês`; $('#e2').textContent = curto(r.scenarios.increase20Percent)
+    $('#e3-t').textContent = `Viver com ${reais(e.income * .8)} por mês`; $('#e3').textContent = curto(r.scenarios.reduce20Percent)
+    $('#e4').textContent = reais(r.projectedWealth * .04 / 12)
+    // a serra: o patrimônio mês a mês até parar; o fio de luz é o que precisa ter
+    const passo = Math.max(1, Math.round(r.mensal.length / 300)), pts = r.mensal.filter((_, k) => k % passo === 0 || k === r.mensal.length - 1)
+    AD.desenharSerra({ ap: { sobra, viable: r.viable }, pts, fio: r.requiredWealth, zero: true, etqAc: curto(r.projectedWealth), etqA: `Aos ${e.retire} ${curto(r.projectedWealth)}`, etqB: `Precisa ${curto(r.requiredWealth)}`, aria: `Aos ${e.retire}, ${reais(r.projectedWealth)}; o necessário é ${reais(r.requiredWealth)}.` }, entrou)
+  }
+
+  const F = { age: $('#f-age'), retire: $('#f-retire'), income: $('#f-income'), monthly: $('#f-monthly'), wealth: $('#f-wealth'), rate: $('#f-rate'), withdrawal: $('#f-withdrawal'), inflation: $('#f-inflation'), inss: $('#f-inss'), life: $('#f-life') }
+  const INTEIRO = ['age', 'retire', 'life'], MILHAR = ['income', 'monthly', 'wealth', 'inss']
+  const escrever = () => { for (const k in F) F[k].value = INTEIRO.includes(k) ? String(e[k]) : nf(e[k], 0, 2) }
+  $$('[data-g]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.g === 'renda') e.income = +b.dataset.v; else e.retire = +b.dataset.v; escrever(); render(true) }))
+  for (const k in F) {
+    F[k].addEventListener('input', () => { let v = ler(F[k].value, MILHAR.includes(k)); let ok = Number.isFinite(v) && v >= 0; if (ok && INTEIRO.includes(k)) { v = Math.round(v); ok = v >= 1 && v <= 110 } if (ok && k === 'withdrawal') ok = v > 0
+      F[k].setAttribute('aria-invalid', String(!ok)); if (!ok) return; e[k] = v; render(k === 'age' || k === 'retire') })
+    F[k].addEventListener('change', escrever); F[k].addEventListener('focus', () => F[k].select())
+  }
+  $('#c-link').addEventListener('click', async () => {
+    const url = `${location.origin}/calculadora/aposentadoria?${new URLSearchParams(e)}`, b = $('#c-link')
+    try { await navigator.clipboard.writeText(url); b.textContent = 'Link copiado' } catch { b.textContent = 'Não deu para copiar' }
+    setTimeout(() => { b.textContent = 'Copiar o link desta conta' }, 2200)
+  })
+
+  // a serrinha de cada cenário popular: a acumulação daquela conta, com o fio do que ela precisa
+  const lista = $('#cap-cenarios .ad-fios')
+  if (lista) {
+    lista.classList.add('ad-fios--serra')
+    for (const a of $$('li a', lista)) {
+      const u = new URL(a.getAttribute('href'), location.origin), p = Object.fromEntries(u.searchParams), slug = u.pathname.split('/').pop()
+      const m = /(\d+)/.exec(slug), base = { ...e, ...Object.fromEntries(Object.entries(p).map(([k, v]) => [k, +v])) }
+      if (!Object.keys(p).length && m) { const n = +m[1]; if (n >= 40 && n <= 70) base.retire = n; else if (n >= 1000) base.income = n }
+      const months = Math.max(12, (base.retire - base.age) * 12), i = base.rate / 100 / 12, vals = []; let w = base.wealth
+      for (let k = 0; k <= months; k++) { if (k % Math.max(1, Math.round(months / 50)) === 0) vals.push(w); w = w * (1 + i) + base.monthly }
+      const prec = patrimonioParaRenda(base.income * Math.pow(1 + base.inflation / 100 / 12, months) - base.inss, base.withdrawal)
+      a.insertBefore(AD.serrinha(vals, vals.map(() => prec)), a.querySelector('.ad-seta'))
+    }
+  }
+
+  AD.iniciar(); escrever(); render(true)
+})();
+
+</script>
+</body>
+</html>

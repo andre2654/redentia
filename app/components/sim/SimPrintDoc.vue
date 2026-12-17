@@ -7,6 +7,8 @@ import type { SimResult, SimClientSummary } from './simMock'
 import { fmtBRL, fmtBRLFull } from './simMock'
 
 const props = defineProps<{
+  exemplo?: boolean
+  referenciaIlustrativa?: string
   result: SimResult
   summary: SimClientSummary
   /** aviso de premissa vencida (curva DI > 90 dias) — o PDF não pode sair sem ele */
@@ -58,7 +60,7 @@ const bandPath = computed(() => {
       <MarcaAportou :altura="26" class="spd__logo" />
       <div class="spd__head-txt">
         <b>Simulação</b>
-        <span>protótipo · {{ hoje }}</span>
+        <span>{{ exemplo ? 'Carteira de exemplo' : 'Projeção' }} · {{ hoje }}</span>
       </div>
     </div>
 
@@ -73,6 +75,7 @@ const bandPath = computed(() => {
       </template>
     </p>
 
+    <p v-if="referenciaIlustrativa" class="spd__stale">{{ referenciaIlustrativa }}</p>
     <p v-if="driftWarning" class="spd__stale">{{ driftWarning }}</p>
     <p v-if="fxNote" class="spd__fxnote">{{ fxNote }}</p>
 

@@ -4,10 +4,10 @@ const copy: RankingCopy = {
   answerFirst: '',
   educationalSections: [
     {
-      h2: 'O que é P/L (Preço sobre Lucro)?',
+      h2: 'Como ler o P/L?',
       paragraphs: [
-        'P/L é a razão entre o preço atual da ação e o lucro por ação (LPA) dos últimos 12 meses. Indica quantos anos de lucro atual o investidor está pagando pra comprar a ação. P/L de 8 significa que se a empresa mantiver o lucro atual, em 8 anos o lucro acumulado iguala o investimento.',
-        'É um dos indicadores mais usados em valuation por sua simplicidade. P/L baixo pode indicar oportunidade (ação descontada) ou armadilha (lucro temporariamente alto que vai cair). P/L alto pode ser empresa cara ou empresa com crescimento esperado (a famosa "P/L pago pelo crescimento").',
+        'Uma ação de R$ 30 com lucro de R$ 3 por ação tem P/L de 10. O preço equivale a dez vezes o lucro por ação.',
+        'O indicador muda quando o preço ou o lucro muda. Ele não determina o prazo para recuperar o investimento.',
       ],
     },
     {

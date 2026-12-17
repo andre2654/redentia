@@ -1,6 +1,6 @@
 /**
  * O convite dos 2.000 cenários (AssinaturaCenarios, 10/12/2026): o leque vira a
- * chamada da assinatura na conta do preço teto e na home aberta, sem preço,
+ * chamada da assinatura na conta do preço teto e na home de quem entrou, sem preço,
  * cartão nem cobrança, com a origem curta que o quiz e o GA4 leem.
  */
 import { test } from 'node:test'
@@ -26,15 +26,16 @@ test('o convite não fala de preço, cartão nem cobrança', () => {
 })
 
 test('o convite mora no fim da conta do preço teto e na home aberta, com origens curtas', () => {
-  const hub = ler('app/pages/calculadora/preco-teto/index.vue')
+  const hub = semComentarios(ler('app/pages/calculadora/preco-teto/index.vue'))
   const home = ler('app/components/home/HomeContent.vue')
   assert.match(hub, /<AssinaturaCenarios\s+de="preco-teto-cenarios"/)
   assert.match(home, /<AssinaturaCenarios de="inicio-cenarios"/)
-  // depois da calculadora e antes dos papéis
-  assert.ok(hub.indexOf('<AssinaturaCenarios') > hub.indexOf('id="teto"'))
-  assert.ok(hub.indexOf('<AssinaturaCenarios') < hub.indexOf('title="Ações populares para calcular preço teto"'))
-  // home do visual de antes (07/12): depois da bolsa e dos rankings, antes das ferramentas abertas
-  assert.ok(home.indexOf('<HomeRankings') > -1 && home.indexOf('<AssinaturaCenarios') > home.indexOf('<HomeRankings'))
+  // Uma chamada no encerramento, sem intercalar ofertas com o cálculo e os papéis.
+  assert.ok(hub.indexOf('<NuFaqAccordion') > hub.indexOf('</CalcConta>'))
+  assert.ok(hub.indexOf('<AssinaturaCenarios') > hub.indexOf('<NuFaqAccordion'))
+  // home de quem entrou: antes das ferramentas abertas. O visitante vê a home nova desde 14/12/2026 (HomeNova),
+  // que tem a própria seção dos 2.000 cenários; a bolsa e os rankings saíram da home dele (tests/home-nova.test.ts)
+  assert.ok(home.indexOf('<AssinaturaCenarios') > home.indexOf('<HomeNova'))
   assert.ok(home.indexOf('<AssinaturaCenarios') < home.indexOf('<HomeMais'))
   for (const de of ['preco-teto-cenarios', 'inicio-cenarios']) assert.ok(de.length <= 24, de)
 })

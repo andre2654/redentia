@@ -1,0 +1,41 @@
+/* ——— acabamento (11/12/2026): o que o validador apontou na referência e vale para a família ——— */
+/* a sanfona fechada não ocupa lugar: o texto continua no HTML, o Google lê, a tela não sobrepõe */
+.ad details:not([open]) > :not(summary) { display: none; }
+/* o cinza de apoio sobre o painel bege precisa de um tom a mais para passar de 4,5:1 */
+.ad-cap--painel, .ad-pt-base, .ad-painel-c { --cinza: #68665f; }
+.ad .ad-formula-pe, .ad .ad-fonte span { color: var(--cinza); }
+.ad-pt-logo--p { width: 34px; height: 34px; border-radius: 9px; font-size: 10px; }
+.ad-nb { white-space: nowrap; }
+.ad .ad-fecho-link { display: flex; align-items: center; min-height: 40px; margin-top: 6px; }
+@media (max-width: 860px) {
+  .ad-pt-campos { align-items: end; }
+  .ad-pt-campos span { white-space: normal; overflow: visible; line-height: 1.25; }
+}
+/* alvo de toque: tudo que se toca no celular tem pelo menos 40 px */
+@media (max-width: 760px) {
+  .ad-menu { height: 52px; }
+  .ad-marca { height: 40px; }
+  .ad-menu .ad-bt { height: 40px; }
+  .ad .ad-chips a { padding-block: 11px; }
+  .ad .ad-veja a, .ad .ad-pt-pe a { display: inline-flex; align-items: center; min-height: 40px; }
+}
+/* o passar do mouse: tudo que se clica responde (a luz, o recuo, o avanço) */
+@media (hover: hover) and (pointer: fine) {
+  .ad-marca { transition: opacity .25s; }
+  .ad-marca:hover { opacity: .68; }
+  .ad summary { transition: padding .35s cubic-bezier(.2,.8,.2,1), color .25s; }
+  .ad summary:hover { padding-left: 10px; }
+  .ad .ad-prosa a, .ad .ad-dek--link a, .ad .ad-faq-l a, .ad .ad-fonte a { text-decoration: underline; text-decoration-color: var(--claro); text-underline-offset: 3px; transition: text-underline-offset .25s, color .25s; }
+  .ad .ad-prosa a:hover, .ad .ad-dek--link a:hover, .ad .ad-faq-l a:hover, .ad .ad-fonte a:hover { text-underline-offset: 6px; color: var(--azul); }
+  .ad .ad-pt-troca button { transition: background-color .25s, color .25s, box-shadow .25s; }
+  .ad .ad-pt-vidro .ad-pt-troca button[aria-pressed="false"]:hover { background: rgba(255,255,255,.18); color: #fff; }
+  .ad .ad-pt-vidro .ad-pt-troca button[aria-pressed="true"]:hover { box-shadow: 0 0 0 3px rgba(255,255,255,.28), 0 6px 14px -8px rgba(14,13,11,.3); }
+  .ad input { transition: border-color .25s, box-shadow .25s; }
+  .ad input:hover { border-color: var(--tinta); }
+  .ad .ad-pt-pe a { transition: text-underline-offset .25s; }
+  .ad .ad-pt-pe a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .ad .ad-fecho-link { transition: text-underline-offset .25s, color .25s; }
+  .ad .ad-fecho-link:hover { color: #fff; text-underline-offset: 7px; }
+  .ad .ad-veja a { transition: text-underline-offset .25s, color .25s; }
+  .ad .ad-veja a:hover { color: var(--azul); }
+}
