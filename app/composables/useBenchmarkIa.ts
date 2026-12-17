@@ -65,14 +65,21 @@ export function rankByScore<T extends { value: number; lo: number; hi: number; r
 }
 
 async function loadCarteiraViva(base: string): Promise<BenchArenaLongo | null> {
+  const tempo = import.meta.server ? useResponseHeader('server-timing') : null
+  const inicio = performance.now()
   try {
-    const r = await $fetch<{ data: BenchArenaLongo | null }>(`${base}/ai-benchmark/carteira`, { timeout: 8000 })
+    const r = await $fetch<{ data: BenchArenaLongo | null }>(`${base}/ai-benchmark/carteira`, { timeout: 8000, retry: 0 })
     const d = r?.data
     const ok = !!d && d.labels?.length > 1 && d.series?.length > 0
       && d.series.every((s) => s.values?.length === d.labels.length) && d.ibov?.length === d.labels.length
     return ok ? d : null
   } catch {
     return null
+  } finally {
+    if (tempo) {
+      const registro = 'bench_carteira;dur=' + (performance.now() - inicio).toFixed(1)
+      tempo.value = [tempo.value, registro].filter(Boolean).join(', ')
+    }
   }
 }
 
@@ -88,14 +95,21 @@ export async function useBenchCarteiraViva(): Promise<BenchArenaLongo | null> {
 }
 
 async function loadPrevisaoViva(base: string): Promise<BenchPrevisaoParcial | null> {
+  const tempo = import.meta.server ? useResponseHeader('server-timing') : null
+  const inicio = performance.now()
   try {
-    const r = await $fetch<{ data: BenchPrevisaoParcial | null }>(`${base}/ai-benchmark/previsao`, { timeout: 8000 })
+    const r = await $fetch<{ data: BenchPrevisaoParcial | null }>(`${base}/ai-benchmark/previsao`, { timeout: 8000, retry: 0 })
     const d = r?.data
     const ok = !!d && d.labels?.length > 1 && d.series?.length > 0 && d.horizonte > 0
       && d.series.every((s) => s.values?.length === d.labels.length)
     return ok ? d : null
   } catch {
     return null
+  } finally {
+    if (tempo) {
+      const registro = 'bench_previsao;dur=' + (performance.now() - inicio).toFixed(1)
+      tempo.value = [tempo.value, registro].filter(Boolean).join(', ')
+    }
   }
 }
 

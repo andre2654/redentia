@@ -334,6 +334,11 @@ watch(aberto, async (a, anterior) => {
     if (celular()) html.style.overflow = 'hidden'
     if (isAuthenticated.value && !sessions.value.length) void chat.loadSessions()
     await nextTick()
+    const abertura = performance.getEntriesByName('aportou:painel').at(-1)
+    if (aberto.value && abertura) {
+      performance.clearMeasures('aportou.chat.abertura')
+      performance.measure('aportou.chat.abertura', { start: abertura.startTime })
+    }
     // no celular o foco subiria o teclado por cima da resposta que vai chegar
     if (!celular()) composer.value?.focar()
     if (messages.value.length && !historico.value) rolarAoFim(false)

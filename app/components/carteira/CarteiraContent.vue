@@ -32,6 +32,18 @@ const emit = defineEmits<{ (e: 'connected'): void }>()
 
 const conectada = computed(() => props.payload.hero.state === 'patrimonio' && !!props.payload.agora)
 
+// Primeiro saldo disponível com a tela montada, sem incluir valores na medição.
+onMounted(() => {
+  const inicio = performance.getEntriesByName('aportou:rota').at(-1)?.startTime ?? 0
+  let medido = false
+  watch(() => props.payload.hero.patrimonio, saldo => {
+    if (medido || !saldo || !conectada.value) return
+    medido = true
+    performance.clearMeasures('aportou.carteira.saldo')
+    performance.measure('aportou.carteira.saldo', { start: inicio })
+  }, { immediate: true, flush: 'post' })
+})
+
 // A /carteira nova (06/11/2026; real desde 07/11): com a resposta de
 // GET /me/carteira/visao, ela; com a flag do servidor desligada para a pessoa
 // (404 visao_desligada) ou sem resposta, esta tela, que não depende dela. No
