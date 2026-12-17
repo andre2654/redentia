@@ -8,6 +8,23 @@ const railSections = useState<RailState | null>('nu:section-rail', () => null)
 // pela sessão: o layout é desenhado antes da página, e um aviso vindo dela chegava tarde (a faixa saía no HTML do
 // servidor e sumia na hidratação). Na /carteira antiga a faixa das seções (railSections) continua valendo.
 const route = useRoute()
+// A primeira intenção importa a folha. Manter a instância depois disso
+// preserva a saída animada, o foco e o estado das tentativas.
+const { aberta: cadastro } = useCadastroFolha()
+const { aberto: quiz, montado } = useQuizAssinatura()
+const { ticker: espiar } = useEspiarAtivo()
+function aposPrimeiraAbertura(estado: Readonly<Ref<unknown>>) {
+  const montar = ref(false)
+  onMounted(() => {
+    watch(estado, valor => { if (valor) montar.value = true }, { immediate: true })
+  })
+  return montar
+}
+const comCadastro = aposPrimeiraAbertura(cadastro)
+const comQuiz = aposPrimeiraAbertura(quiz)
+const comEspiar = aposPrimeiraAbertura(espiar)
+onMounted(() => { montado.value = true })
+onBeforeUnmount(() => { montado.value = false })
 // O atalho do cabeçalho acompanha o exemplo da calculadora aberta.
 provide('conversaDaCalculadora', shallowRef<(() => Promise<void>) | null>(null))
 // 14/12: a home nova do visitante também dispensa a faixa (a primeira dobra é a promessa e o produto, e a página
@@ -42,7 +59,7 @@ const publica = computed(() => !/^\/(assinar|conta|carteira|login|avisos|conecta
     <!-- A folha de cadastro (21/10/2026): o que pedia conta abre esta folha em
          vez de mandar para o /login. Fechada até um gatilho chamar
          useCadastroFolha().abrir(). -->
-    <CadastroFolha />
+    <LazyCadastroFolha v-if="comCadastro" />
     <!-- O onboarding obrigatório ("O que te trouxe aqui?") saiu em 02/11/2026,
          a pedido do dono: o quiz da assinatura já pergunta o que importa. -->
     <!-- O recado do André (26/10/2026, o dia vermelho depois do 2º turno):
@@ -65,10 +82,10 @@ const publica = computed(() => !/^\/(assinar|conta|carteira|login|avisos|conecta
     <!-- A janelinha de espiar ativo (03/11/2026, pedido do dono): o clique num
          link para /asset/X abre um cartão no canto em vez da página
          (plugins/espiar-ativo.client.ts); maximizar leva à página. -->
-    <EspiarAtivo />
+    <LazyEspiarAtivo v-if="comEspiar" />
     <!-- O quiz da assinatura, um só no site: abre da oferta (/assinar, paywall)
          e do chat, quando quem entrou e não assina pergunta (ChatPainel). -->
-    <AssinaturaQuiz />
+    <LazyAssinaturaQuiz v-if="comQuiz" />
   </div>
 </template>
 

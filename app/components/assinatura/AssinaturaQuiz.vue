@@ -47,7 +47,7 @@ import { assuntoDaVisita, lembrarAssunto, perguntasSalvas, salvarPerguntas, limp
 
 const teste = useTesteAportou('conta')
 const interesse = ref<ReturnType<typeof assuntoDaVisita>>()
-const { aberto, direto, montado, fechar, evento, origem } = useQuizAssinatura()
+const { aberto, direto, fechar, evento, origem } = useQuizAssinatura()
 // quem veio pelo convite dos cenários acha os cenários no topo da pergunta 2 (11/12/2026)
 const pelosCenarios = computed(() => veioPelosCenarios(origem.value))
 const assinatura = useAssinatura()
@@ -142,8 +142,6 @@ async function enviarDados() {
   })
   registrarRecusa()
 }
-onMounted(() => { montado.value = true })
-onBeforeUnmount(() => { montado.value = false })
 const { isAuthenticated } = useAuthState()
 // sem conta, a conta vem ANTES do resultado (passosDoQuiz): a pessoa cria a
 // conta grátis aqui mesmo e só então vê o retrato e o preço
@@ -344,7 +342,7 @@ watch(aberto, (open) => {
   else {
     document.removeEventListener('keydown', onKey)
   }
-})
+}, { immediate: aberto.value })
 onBeforeUnmount(() => {
   if (import.meta.server) return
   document.removeEventListener('keydown', onKey)

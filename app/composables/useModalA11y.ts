@@ -54,6 +54,13 @@ export function useModalA11y(cardRef: Ref<HTMLElement | null>, isOpen: Ref<boole
     }
   }
 
+  // O diálogo carregado por intenção pode nascer já aberto e teleportar
+  // o card depois do primeiro nextTick. O ref só é atribuído quando há DOM.
+  watch(cardRef, (root) => {
+    if (!root || !isOpen.value || root.contains(document.activeElement)) return
+    root.focus({ preventScroll: true })
+  }, { flush: 'post' })
+
   watch(isOpen, (open) => {
     if (import.meta.server) return
     if (open) {
@@ -71,7 +78,7 @@ export function useModalA11y(cardRef: Ref<HTMLElement | null>, isOpen: Ref<boole
       }
       restoreTarget = null
     }
-  })
+  }, { immediate: !!toValue(isOpen) })
 
   onBeforeUnmount(() => {
     if (import.meta.server) return
