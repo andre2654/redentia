@@ -25,7 +25,7 @@ definePageMeta({ layout: false, rodape: false })
 const route = useRoute()
 const exemplo = inject<{ estado: EstadoDeDev } | null>('conectar:exemplo', null)
 const token = computed(() => (typeof route.params.token === 'string' ? route.params.token : ''))
-const { estado, link, frase, etapa, modo, instituicaoFinal, abrir, tentarDeNovo } = useConexaoPorLink(token, exemplo)
+const { estado, link, frase, etapa, modo, instituicaoFinal, preparar, abrir, tentarDeNovo } = useConexaoPorLink(token, exemplo)
 
 const whatsapp = voltarAoWhatsapp(WHATSAPP_DA_APORTOU)
 const texto = computed(() => textoDoLink(link.value ?? { modo: 'conectar', instituicao: null, primeiro_nome: null }))
@@ -100,7 +100,7 @@ useHead({ titleTemplate: null, meta: [{ name: 'referrer', content: 'no-referrer'
             <h1 class="cpl__titulo">{{ texto.titulo }}</h1>
             <p class="cpl__frase">{{ texto.frase }}</p>
           </div>
-          <div class="cpl__acao">
+          <div class="cpl__acao" @pointerenter="preparar" @focusin="preparar">
             <NuBotaoSeta largo :loading="estado === 'abrindo'" @click="abrir">{{ rotuloDoBotao }}</NuBotaoSeta>
             <p class="cpl__espera" :class="{ 'cpl__espera--on': estado === 'abrindo' }" aria-hidden="true">{{ linhaDeEspera }}</p>
           </div>

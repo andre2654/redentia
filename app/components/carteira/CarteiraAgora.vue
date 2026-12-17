@@ -85,7 +85,10 @@ const abrindo = computed(() => opening.value || registering.value)
 // os cartões da página ("Para olhar", 10/11) abrem o aviso no mesmo modal do
 // topo. Antes do await: num setup assíncrono, o defineExpose depois dele não vale
 defineExpose({ abrirAviso: (id?: string) => avisosRef.value?.abrir(id) })
-const { bolsa } = await useBolsaDoDia()
+const { data: bolsa } = await useFetch('/api/ibov-do-dia', {
+  key: 'ibov-do-dia', dedupe: 'defer',
+  immediate: props.agora.bolsaPct == null && estadoDoPregao().estado === 'aberta',
+})
 
 /* ——— o dia: a frase, o estado e a linha ——— */
 const pregao = computed(() => estadoDoPregao())

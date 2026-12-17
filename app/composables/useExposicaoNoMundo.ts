@@ -1,3 +1,4 @@
+import { useLoteDaCarteira } from './useLoteDaCarteira'
 /**
  * A busca da seção "No mundo" da /carteira (05/11/2026). A conta é pura e
  * mora em utils/exposicaoNoMundo.ts; aqui só se pergunta à API o que ela não
@@ -137,10 +138,12 @@ function receitaDoCache(tickers: string[]): Promise<FonteMundo[]> {
 }
 
 export function useExposicaoNoMundo(posicoes: MaybeRefOrGetter<PosicaoMundo[]>) {
+  const lote = useLoteDaCarteira()
   const fontes = shallowRef<Record<string, FonteMundo>>({})
   let seq = 0
 
   async function carregar() {
+    const meu = ++seq
     const lista = toValue(posicoes) ?? []
     const { receita, avulsos } = tickersParaBuscar(lista, TETO_DE_CHAMADAS)
     const novo: Record<string, FonteMundo> = {}
@@ -151,7 +154,30 @@ export function useExposicaoNoMundo(posicoes: MaybeRefOrGetter<PosicaoMundo[]>) 
       if (via && via !== 'receita' && !avulsos.some((b) => b.ticker === t)) novo[t] = null
     }
     if (!receita.length && !avulsos.length) { fontes.value = novo; return }
-    const meu = ++seq
+    // Receita, país da sede e perfil dos ETFs vêm na mesma resposta.
+    const paises = avulsos.filter(a => a.via === 'ticker').map(a => a.ticker)
+    const fundos = avulsos.filter(a => a.via !== 'ticker').map(a => a.ticker)
+    for (let i = 0; i < Math.max(1, receita.length); i += POR_CHAMADA) {
+      const tickers = receita.slice(i, i + POR_CHAMADA)
+      const grupo = await lote<{
+        receita: Record<string, ReceitaGeografiaApi | null>
+        paises: Record<string, string | null>
+        fundos: Record<string, { geography: string | null; asset_class: string | null }>
+      }>('mundo', tickers, i === 0 ? { paises, fundos } : undefined).catch(() => undefined)
+      if (meu !== seq) return
+      if (grupo === null) break // API antiga
+      if (grupo) {
+        for (const t of tickers) novo[t] = fonteDaReceita(grupo.receita?.[t])
+        if (i === 0) {
+          for (const t of paises) novo[t] = { tipo: 'pais', pais: grupo.paises?.[t] ?? null }
+          for (const t of fundos) {
+            const f = grupo.fundos?.[t]
+            novo[t] = f ? { tipo: 'etf', geografia: f.geography, classe: f.asset_class } : null
+          }
+        }
+      }
+      if (i + POR_CHAMADA >= receita.length) { fontes.value = novo; return }
+    }
     const [rec, resp] = await Promise.all([
       receita.length ? receitaDoCache(receita) : Promise.resolve([] as FonteMundo[]),
       Promise.all(avulsos.map((b) => doCache(b.ticker, b.via as Exclude<ViaMundo, 'receita'>))),

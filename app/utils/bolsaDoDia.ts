@@ -112,11 +112,16 @@ function pctDoTexto(t: string | null | undefined): number | null {
   return m[1] === '-' || m[1] === '−' ? -v : v
 }
 
+export function ibovDoSnapshot(snapshot: EntradaDaBolsa['snapshot']): BolsaDoDia['ibov'] {
+  const ib = snapshot?.indices_br?.IBOV
+  if (ib?.value == null || ib.change_pct == null || !ib.as_of_date) return null
+  return { pontos: ib.value, pct: ib.change_pct, data: ib.as_of_date.slice(0, 10), asOf: snapshot?.as_of ?? null }
+}
+
 export function montarBolsaDoDia(e: EntradaDaBolsa): BolsaDoDia {
   const vazio: BolsaDoDia = { ibov: null, seguidas: null, mes: null, semana: null, contagem: null, pesos: null, leitura: null, tese: null, intradia: null, diarias: [], mercados: [], acoes: [] }
-  const ib = e.snapshot?.indices_br?.IBOV
-  if (ib?.value == null || ib.change_pct == null || !ib.as_of_date) return vazio
-  const ibov = { pontos: ib.value, pct: ib.change_pct, data: ib.as_of_date.slice(0, 10), asOf: e.snapshot?.as_of ?? null }
+  const ibov = ibovDoSnapshot(e.snapshot)
+  if (!ibov) return vazio
 
   // a série, com o snapshot no fim quando ela ainda não tem o dia (fonte única)
   const serie = (e.serie ?? [])

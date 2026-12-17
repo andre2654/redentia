@@ -57,6 +57,13 @@ import type {
 import type { ScoreRowApi, SeriesPoint } from '~/types/acao'
 import { impactosDoPregao } from '~/utils/impactosDoPregao'
 import { distribuicaoBancos } from '~/utils/distribuicaoBancos'
+import type { CarteiraVisao, AvisosVisao } from '~/types/carteiraVisao'
+import type { EntitlementsApi } from '~/types/assinatura'
+import type { MacroSnapshotApi } from '~/types/home'
+import type { PricePointApi } from '~/types/acao'
+import { statusHttpDoErro } from '~/utils/assinatura'
+import { marcaNaResposta } from '~/utils/carteiraVisao'
+import { marcaNoTexto } from '~/utils/marcaNoTexto'
 import type { NuDir } from '~/types/market'
 
 /* ————— helpers ————— */
@@ -836,7 +843,50 @@ function emptyPayload(unauthenticated: boolean): CarteiraPayload {
   }
 }
 
+interface DiaApi {
+  portfolio: { positions: PortfolioPositionApi[] }
+  hoje: PortfolioTodayApi | null
+  renda: IncomeApi | null
+  acesso?: EntitlementsApi | null
+  avisos?: AvisosVisao | null
+}
+
+interface AberturaApi extends DiaApi {
+  curva?: { data: EquityCurvePointApi[] } | null
+  negocios?: { data: TradeApi[] } | null
+  visao: CarteiraVisao | null
+  ibov?: PricePointApi[] | null
+  cdi?: MacroSnapshotApi['cdi']
+}
+
+// Um servidor antigo ou a flag da visão desligada usa a leitura independente.
+// Rejeição de acesso nunca tenta outro caminho (nem um novo pedido de login).
+async function abertura(base: string, token: string, pagina: 'inicio' | 'abertura') {
+  try {
+    const r = await $fetch<AberturaApi>(`${base}/me/carteira/${pagina}`, {
+      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` }, retry: 0,
+    })
+    return Array.isArray(r?.portfolio?.positions) ? r : null
+  }
+  catch (e) {
+    const status = statusHttpDoErro(e)
+    if (erroDeAssinatura(e)) return 'assinatura'
+    if (status === 401 || status === 403) return 'sessao'
+    // Um leitor ocupado (503), uma limitação ou erro de rede não pode
+    // multiplicar a carga do servidor em nove chamadas simultâneas.
+    if (status === 404 || status === 405) return null
+    throw e
+  }
+}
+
 async function loadCarteira(base: string, token: string): Promise<CarteiraPayload> {
+  const ab = await abertura(base, token, 'abertura')
+  if (ab === 'assinatura') return { ...emptyPayload(false), semAssinatura: true }
+  if (ab === 'sessao') return emptyPayload(true)
+  if (ab?.portfolio.positions.length === 0) return emptyPayload(false)
+  if (ab?.visao) {
+    return montarCarteira(ab, null, null, marcaNaResposta(ab.visao, marcaNoTexto))
+  }
   const headers = { Accept: 'application/json', Authorization: `Bearer ${token}` }
 
   const [
@@ -864,24 +914,30 @@ async function loadCarteira(base: string, token: string): Promise<CarteiraPayloa
     throw new Error('Carteira indisponível')
   }
 
-  const portfolio = ok(portfolioR)?.positions ?? null
-  if (!Array.isArray(portfolio)) throw new Error('Carteira incompleta')
-  const today = ok(todayR)
-  const curve = ok(curveR)?.data ?? null
-  const income = ok(incomeR)
-  const trades = ok(tradesR)?.data ?? null
-  const upcoming = ok(upcomingR)
-  const cdiRate = cdiAnnualPct(ok(macroR)?.cdi)
-  const ibov12m: SeriesPoint[] = (ok(ibovR)?.data ?? [])
+  const portfolio = ok(portfolioR)
+  if (!Array.isArray(portfolio?.positions)) throw new Error('Carteira incompleta')
+  return montarCarteira({
+    portfolio, hoje: ok(todayR), renda: ok(incomeR), curva: ok(curveR), negocios: ok(tradesR),
+    ibov: ok(ibovR)?.data, cdi: ok(macroR)?.cdi, visao: null,
+  }, ok(upcomingR), ok(scoreR)?.data ?? null)
+}
+
+function montarCarteira(ab: AberturaApi, upcoming: UpcomingDividendsApi | null, scoreRows: ScoreRowApi[] | null, visao?: CarteiraVisao): CarteiraPayload {
+  const portfolio = ab.portfolio.positions
+  const today = ab.hoje
+  const income = ab.renda
+  const curve = ab.curva?.data ?? null
+  const trades = ab.negocios?.data ?? null
+  const cdiRate = cdiAnnualPct(ab.cdi)
+  const ibov12m: SeriesPoint[] = (ab.ibov ?? [])
     .filter((p) => p.market_price != null)
     .map((p) => ({ t: p.price_at, v: p.market_price as number }))
-  const scoreRows = ok(scoreR)?.data ?? null
-
   const rows = toRows(portfolio)
   const totalValue = portfolioTotalValue(portfolio, today)
   const { positionsSub, groups } = buildGroups(rows, today)
 
   return {
+    visao,
     hero: buildHero(rows, today, income, totalValue),
     bancos: distribuicaoBancos(rows),
     resultado: montarResultado(portfolio, today),
@@ -891,8 +947,8 @@ async function loadCarteira(base: string, token: string): Promise<CarteiraPayloa
     chart: buildEquityChartVM(curve, ibov12m.length ? ibov12m : null, cdiRate, totalValue),
     positionsSub,
     groups,
-    raiox: buildRaioX(rows, income, scoreRows, curve, ibov12m.length ? ibov12m : null),
-    income: buildIncome(income, upcoming, rows),
+    raiox: visao ? null : buildRaioX(rows, income, scoreRows, curve, ibov12m.length ? ibov12m : null),
+    income: visao ? null : buildIncome(income, upcoming, rows),
     historicoParcial: !Array.isArray(trades),
     movements: buildMovements(trades),
     heatmap: buildHeatmap(curve),
@@ -914,12 +970,26 @@ export async function useCarteira(opts: { immediate?: boolean } = {}) {
   const serverBase = (config.backendDirectBase as string) || 'https://redentia-api.saraivada.com/api'
   const clientBase = '/api/backend'
 
+  // O CDI não bloqueia o saldo se a série macro ainda não foi atualizada.
+  onMounted(() => {
+    const atual = data.value
+    if (!atual?.visao || !atual.chart || atual.chart.cdiRate != null) return
+    void homeFetchMacro(clientBase).then((r) => {
+      if (data.value === atual && atual.chart) {
+        data.value = { ...atual, chart: { ...atual.chart, cdiRate: cdiAnnualPct(r?.cdi) } }
+      }
+    }).catch(() => {})
+  })
+
   const { data, pending, error, refresh } = await useAsyncData<CarteiraPayload>(
     'carteira',
     () => {
       const t = token.value
       if (!t) return Promise.resolve(emptyPayload(true))
-      return loadCarteira(import.meta.server ? serverBase : clientBase, t)
+      return loadCarteira(import.meta.server ? serverBase : clientBase, t).then((r) => {
+        if (token.value !== t) throw new Error('Sessão alterada')
+        return r
+      })
     },
     // a /carteira só busca a carteira de quem assina: sem assinatura a página
     // vira o paywall e chama execute() quando o Checkout confirma
@@ -932,6 +1002,11 @@ export async function useCarteira(opts: { immediate?: boolean } = {}) {
 // A curva, o extrato e a nota ficam na Carteira. O Início precisa do dia e dos proventos.
 async function loadCarteiraResumo(base: string, token: string): Promise<CarteiraResumoVM | null> {
   const headers = { Accept: 'application/json', Authorization: `Bearer ${token}` }
+
+  const ab = await abertura(base, token, 'inicio')
+  if (ab === 'assinatura') return null
+  if (ab === 'sessao') return { state: 'connect', unauthenticated: true }
+  if (ab) return resumoDoInicio(ab)
 
   const [portfolioR, todayR, incomeR] = await Promise.allSettled([
     homeFetchPortfolio(base, headers),
@@ -949,15 +1024,23 @@ async function loadCarteiraResumo(base: string, token: string): Promise<Carteira
 
   const portfolio = ok(portfolioR)?.positions ?? null
   if (!Array.isArray(portfolio)) return null
-  const today = ok(todayR)
+  return resumoDoInicio({ portfolio: { positions: portfolio }, hoje: ok(todayR), renda: ok(incomeR) })
+}
+
+function resumoDoInicio(ab: DiaApi): CarteiraResumoVM {
+  const portfolio = ab.portfolio.positions
+  const today = ab.hoje
   const rows = toRows(portfolio)
   const totalValue = portfolioTotalValue(portfolio, today)
 
-  if (totalValue <= 0) return { state: 'connect' }
+  if (totalValue <= 0) return { state: 'connect', acesso: ab.acesso }
 
   return {
     state: 'patrimonio',
-    dia: montarResumoDoDia({ today, posicoes: rows, total: totalValue, ibov: null, income: ok(incomeR) }),
+    acesso: ab.acesso,
+    avisos: ab.avisos,
+    tickers: today?.positions?.map((p) => p.ticker),
+    dia: montarResumoDoDia({ today, posicoes: rows, total: totalValue, ibov: null, income: ab.renda }),
     impactos: impactosDoPregao(today),
     parcial: cotacoesParciais(today),
   }
@@ -970,14 +1053,28 @@ export async function useCarteiraResumo() {
   const serverBase = (config.backendDirectBase as string) || 'https://redentia-api.saraivada.com/api'
   const clientBase = '/api/backend'
 
+  const assinatura = useAssinatura()
+  const topo = useCarteiraNoTopo()
   const { data, pending, refresh } = await useAsyncData<CarteiraResumoVM | null>(
     'carteira-resumo',
     () => {
       const t = token.value
       if (!t) return Promise.resolve(null)
-      return loadCarteiraResumo(import.meta.server ? serverBase : clientBase, t)
+      return loadCarteiraResumo(import.meta.server ? serverBase : clientBase, t).then((r) => token.value === t ? r : null)
     },
   )
+
+  watch(data, (r) => {
+    if (!r || !token.value) return
+    if (r.acesso && !import.meta.dev) {
+      assinatura.ent.value = r.acesso
+      assinatura.carregado.value = true
+    }
+    if (import.meta.client && assinatura.carregado.value && assinatura.assinante.value) {
+      if (r.avisos) topo.aviso.aproveitar(r.avisos)
+      if (r.tickers?.length && r.dia) topo.aproveitar(r.tickers, r.dia)
+    }
+  }, { immediate: true })
 
   return { data, pending, refresh }
 }

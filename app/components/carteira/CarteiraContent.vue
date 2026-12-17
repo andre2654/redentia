@@ -37,11 +37,15 @@ const conectada = computed(() => props.payload.hero.state === 'patrimonio' && !!
 // (404 visao_desligada) ou sem resposta, esta tela, que não depende dela. No
 // dev, ?cenario= força o mock (normal, calmo, velho, semgasto ou real).
 const route = useRoute()
-const { visao, refresh: atualizarVisao } = await useCarteiraVisao({ immediate: conectada.value })
+const legado = await useCarteiraVisao({ immediate: conectada.value && !props.payload.visao })
+const visao = computed(() => props.payload.visao ?? legado.visao.value)
+watch(() => props.payload, (atual, anterior) => {
+  if (conectada.value && !atual.visao && (!anterior.agora || anterior.visao)) void legado.refresh()
+})
 const mockDoDev = computed(() => import.meta.dev && !!route.query.cenario)
 const visaoNova = computed(() => mockDoDev.value || !!visao.value)
 function conectou() {
-  void atualizarVisao()
+  if (conectada.value && !props.payload.visao) void legado.refresh()
   emit('connected')
 }
 const agora = computed(() => props.payload.agora as CarteiraAgoraVM)

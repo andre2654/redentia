@@ -23,7 +23,19 @@
  */
 import { abrirWidgetOpenFinance, codigoDoErro, mensagemDaFalhaAoAbrir } from '~/utils/widget-open-finance'
 
-interface PluggyItem { id: string; status: string }
+interface PluggyItem { id: string; status: string; conexaoId?: number }
+
+// O topo e a seção de contas montam juntos. A falha expira no servidor,
+// portanto somente a consulta em andamento é dividida entre os leitores.
+let consulta: { sessao: string; promessa: ReturnType<typeof pluggyFetchFalhaRecente> } | null = null
+function falhaRecente(sessao: string) {
+  if (consulta?.sessao === sessao) return consulta.promessa
+  const promessa = pluggyFetchFalhaRecente('/api/backend', {
+    Accept: 'application/json', Authorization: `Bearer ${sessao}`,
+  }).finally(() => { if (consulta?.promessa === promessa) consulta = null })
+  consulta = { sessao, promessa }
+  return promessa
+}
 
 // cache do módulo — não re-importa a cada clique
 export function usePluggyConnect() {
@@ -50,14 +62,15 @@ export function usePluggyConnect() {
   async function conferirFalha(esperas: number[] = [0]) {
     if (!token.value || conferindo) return
     const atual = tentativa
+    const sessao = token.value
     conferindo = true
     try {
       for (const ms of esperas) {
         if (ms) await new Promise((r) => setTimeout(r, ms))
-        if (atual !== tentativa || registering.value) return
+        if (atual !== tentativa || registering.value || sessao !== token.value) return
         try {
-          const r = await pluggyFetchFalhaRecente(base, authHeaders())
-          if (atual !== tentativa || registering.value) return
+          const r = await falhaRecente(sessao)
+          if (atual !== tentativa || registering.value || sessao !== token.value) return
           if (r.falha) { falha.value = r.falha; error.value = r.falha.frase; return }
         } catch { /* sem a falha, fica a mensagem que já havia */ }
       }
@@ -96,7 +109,10 @@ export function usePluggyConnect() {
   }
 
   async function openWidget(opts: { onConnected: (item: PluggyItem) => void; onClose?: () => void }) {
-    if (opening.value || registering.value) return
+    if (opening.value || registering.value || !token.value) return
+    const sessao = token.value
+    let registrado = false
+    consulta = null
     tentativa++
     conferindo = false
     error.value = null
@@ -105,19 +121,22 @@ export function usePluggyConnect() {
     try {
       const { accessToken, provider } = await pluggyFetchConnectToken(base, authHeaders())
 
+      if (token.value !== sessao) return
       await abrirWidgetOpenFinance({
         connectToken: accessToken,
         provider,
         onSuccess: async (item) => {
-          if (registering.value) return
+          if (registrado || registering.value || sessao !== token.value) return
           tentativa++
           conferindo = false
           registering.value = true
           try {
-            await pluggyRegisterConnection(base, authHeaders(), item.id, provider)
+            const r = await pluggyRegisterConnection(base, authHeaders(), item.id, provider)
+            if (token.value !== sessao) return
+            registrado = true
             falha.value = null
             error.value = null
-            opts.onConnected(item as PluggyItem)
+            opts.onConnected({ ...item, status: item.status ?? '', conexaoId: r.data?.id })
           } catch {
             error.value = 'A conexão foi criada no seu banco, mas não conseguimos registrá-la aqui. Recarregue a página. Se ela não aparecer, tente conectar de novo.'
           } finally {
@@ -130,7 +149,7 @@ export function usePluggyConnect() {
         },
         onClose: () => {
           opts.onClose?.()
-          void conferirFalha([1500, 4000, 8000])
+          if (!registrado) void conferirFalha([1500, 4000, 8000])
         },
       })
     } catch (e: unknown) {

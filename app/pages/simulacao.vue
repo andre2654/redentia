@@ -295,17 +295,20 @@ function openWhatif() {
 const comparing = ref(false)
 const compareError = ref('')
 let request = 0
+let pedido: AbortController | null = null
+const sessaoDaSimulacao = useAuthState().token
 watch(whatifDraft, () => { compareError.value = '' })
 watch(whatifOpen, open => {
   compareError.value = ''
   if (!open && comparing.value) {
     request++
+    pedido?.abort()
     comparing.value = false
   }
 })
 async function applyWhatif() {
   if (comparing.value) return
-  const proposed = whatifDraft.value
+  const proposed = whatifDraft.value.map(p => ({ ...p }))
   if (!proposed.length || proposed.some(p => !Number.isFinite(p.value) || p.value <= 0)) return
   comparing.value = true
   compareError.value = ''
@@ -448,7 +451,16 @@ async function fetchResult(proposed?: SimPortfolioInput[]) {
     horizon_years: 10,
     ...(Object.keys(dials).length ? { custom_shocks: dials, shock_month: shockMonthMap() } : {}),
   }
-  const api = await enviarCenario<EngineResponse>('/simulations/run', { method: 'POST', body, timeout: 45000 })
+  pedido?.abort()
+  const atual = new AbortController()
+  pedido = atual
+  const sessao = sessaoDaSimulacao.value
+  const inicio = performance.now()
+  const api = await enviarCenario<EngineResponse>('/simulations/run', {
+    method: 'POST', body, timeout: 45000, signal: atual.signal, retry: 0,
+  })
+  if (sessao !== sessaoDaSimulacao.value || atual.signal.aborted) throw new Error('Simulação desatualizada')
+  performance.measure?.('aportou.simulacao.resposta', { start: inicio })
   checkSeries(api)
   if (proposed && !api.compare) throw new Error('incomplete')
   const comparison = proposed ? api.compare : null
@@ -499,6 +511,7 @@ let espera: ReturnType<typeof setTimeout>
 let desenho: ReturnType<typeof setTimeout>
 let blocos: ReturnType<typeof setTimeout>
 function encerrarResultado() {
+  pedido?.abort()
   versaoCarteira++
   clearTimeout(espera)
   clearTimeout(desenho)

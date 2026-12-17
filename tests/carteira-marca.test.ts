@@ -128,8 +128,11 @@ test('a troca acontece uma vez, onde a resposta vira estado da tela', () => {
   assert.match(ler('app/composables/useCarteiraVisao.ts'), /return \{ visao: marcaNaResposta\(visao, marcaNoTexto\), desligada: false, erro: false \}/)
   // /me/carteira/relatorio: na hora de guardar
   assert.match(ler('app/composables/useCarteiraRelatorio.ts'), /relatorio\.value = markRaw\(marcaNaResposta\(r, marcaNoTexto\)\)/)
-  // /me/carteira/futuro: na resposta inteira, antes de montar o leque
-  assert.match(ler('app/composables/useCarteiraFuturo.ts'), /const r = marcaNaResposta\(await carteiraFetchFuturo\([\s\S]{0,160}?\}\), marcaNoTexto\)/)
+  // /abertura e /futuro também adaptam o texto antes de formar o estado.
+  assert.match(ler('app/composables/useCarteira.ts'), /marcaNaResposta\(ab\.visao, marcaNoTexto\)/)
+  const futuro = ler('app/composables/useCarteiraFuturo.ts')
+  assert.match(futuro, /const r = marcaNaResposta\(\{ \.\.\.bruto, data: bruto\.data \? resto : null \}, marcaNoTexto\)/)
+  assert.ok(futuro.indexOf('const r = marcaNaResposta(') < futuro.indexOf('montarFuturo(r.data)'))
   // o mock do dev (e a carteira real local) passa pelo mesmo lugar
   assert.match(ler('app/components/carteira/visao/CarteiraVisao.vue'), /import\.meta\.dev \? marcaNaResposta\(/)
   // e nenhum componente da carteira refaz a troca por conta própria

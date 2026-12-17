@@ -33,10 +33,20 @@ export function useMeCliente() {
     const tk = token.value
     if (import.meta.server || !tk) return Promise.resolve(null)
     if (meShared?.token === tk) return meShared.promise
-    const promise = authFetch<MeResponse>('/auth/me', {}, { redirectOnAuthError: false }).catch(() => null)
+    const promise = authFetch<MeResponse>('/auth/me', {}, { redirectOnAuthError: false })
+      .then(r => token.value === tk ? r : null)
+      .catch(() => {
+        if (meShared?.promise === promise) meShared = null
+        return null
+      })
     meShared = { token: tk, promise }
     return promise
   }
 
-  return { load }
+  function aproveitar(tk: string, perfil: MeResponse['user'] | undefined) {
+    if (import.meta.client && token.value === tk && perfil && 'whatsapp_opt_in_at' in perfil && 'email_verified' in perfil) {
+      meShared = { token: tk, promise: Promise.resolve({ user: perfil }) }
+    }
+  }
+  return { load, aproveitar }
 }

@@ -81,24 +81,31 @@ export function useAvisoDaCarteira() {
     return true
   }
 
+  function aproveitar(avisos: { urgente?: string | null; itens?: ResumoAviso[]; olhados?: unknown[] }) {
+    const t = token.value
+    if (!t || !import.meta.client) return
+    consultado.value = true
+    const id = avisos?.urgente
+    urgente.value = !!id && !!avisos?.itens?.some((a) => a.id === id)
+    const lista = (avisos?.itens ?? []).filter((a) => a.titulo || a.curto).map((a) => ({
+      id: a.id, urgente: a.id === id, titulo: (a.titulo || a.curto)!, texto: a.texto, prazo: a.prazo,
+      gravidade: a.gravidade, confianca: a.confianca, ressalva: a.ressalva,
+      pergunta: a.acoes?.find(acao => acao.tipo === 'perguntar')?.alvo,
+    }))
+    itens.value = [...lista.filter((a) => a.id === id), ...lista.filter((a) => a.id !== id)]
+    olhados.value = Array.isArray(avisos?.olhados) ? avisos.olhados.length : null
+    respondidoPara = t
+    respondidoEm = Date.now()
+    guardarAviso(guardaDaAba(), t, urgente.value, respondidoEm)
+  }
+
   async function buscar(t: string) {
     try {
-      const v = await $fetch<{ avisos?: { urgente?: string | null; itens?: ResumoAviso[]; olhados?: unknown[] } }>('/api/backend/me/carteira/visao', {
+      const v = await $fetch<{ avisos?: { urgente?: string | null; itens?: ResumoAviso[]; olhados?: unknown[] } }>('/api/backend/me/carteira/visao?parte=avisos', {
         headers: { Accept: 'application/json', Authorization: `Bearer ${t}` },
       })
       if (token.value !== t) return
-      const id = v.avisos?.urgente
-      urgente.value = !!id && !!v.avisos?.itens?.some((a) => a.id === id)
-      const lista = (v.avisos?.itens ?? []).filter((a) => a.titulo || a.curto).map((a) => ({
-        id: a.id, urgente: a.id === id, titulo: (a.titulo || a.curto)!, texto: a.texto, prazo: a.prazo,
-        gravidade: a.gravidade, confianca: a.confianca, ressalva: a.ressalva,
-        pergunta: a.acoes?.find(acao => acao.tipo === 'perguntar')?.alvo,
-      }))
-      itens.value = [...lista.filter((a) => a.id === id), ...lista.filter((a) => a.id !== id)]
-      olhados.value = Array.isArray(v.avisos?.olhados) ? v.avisos.olhados.length : null
-      respondidoPara = t
-      respondidoEm = Date.now()
-      guardarAviso(guardaDaAba(), t, urgente.value, respondidoEm)
+      if (v.avisos) aproveitar(v.avisos)
     } catch { /* sem resposta: o selo segue com o dia */ }
     finally {
       if (token.value === t) consultado.value = true
@@ -107,7 +114,8 @@ export function useAvisoDaCarteira() {
 
   function pedir(t: string): Promise<void> {
     if (emVoo) return emVoo
-    emVoo = buscar(t).finally(() => { emVoo = null })
+    const atual = buscar(t).finally(() => { if (atual === emVoo) emVoo = null })
+    emVoo = atual
     return emVoo
   }
 
@@ -146,6 +154,9 @@ export function useAvisoDaCarteira() {
    */
   function esquecer(opcoes: { saiu?: boolean } = {}) {
     urgente.value = false
+    itens.value = null
+    olhados.value = null
+    emVoo = null
     consultado.value = false
     respondidoPara = null
     respondidoEm = 0
@@ -153,5 +164,5 @@ export function useAvisoDaCarteira() {
     if (import.meta.client && opcoes.saiu) esquecerAvisosGuardados(guardaDaAba())
   }
 
-  return { urgente, consultado, consultar, esquecer, itens, olhados }
+  return { urgente, consultado, consultar, esquecer, itens, olhados, aproveitar }
 }

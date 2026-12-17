@@ -41,7 +41,11 @@ export function usePassagemWhatsapp(destino: Destino) {
     try {
       if (!id || Date.now() >= validade) { falha.value = 'link'; return }
       if (!isAuthenticated.value || !sessao) return await entrar()
+      const inicio = performance.now()
       await acao(sessao, id, controlador.signal)
+      if (!controlador.signal.aborted && sessao === token.value) {
+        performance.measure?.('aportou.whatsapp.' + (id ? 'validar' : 'confirmar'), { start: inicio })
+      }
     } catch (e) {
       if (controlador.signal.aborted || token.value !== sessao) return
       const status = (e as { statusCode?: number }).statusCode

@@ -15,6 +15,10 @@ import { cabecalhosAtribuicaoDaSessao, caminhoCriaConta } from '../utils/atribui
  * ignorar o header. Quem chama também pode passar o mesmo header: o valor
  * é o da sessão, e o do caller vence se for outro.
  */
+// Só leituras simultâneas do mesmo navegador e da mesma sessão. Nunca
+// persiste preferências, falhas ou uma promessa entre requests do servidor.
+let preferencias: { sessao: string; leitura: Promise<unknown> } | null = null
+
 export function useApi() {
   const { token, clearSession } = useAuthState()
   const route = useRoute()
@@ -37,14 +41,20 @@ export function useApi() {
     opts: Parameters<typeof $fetch>[1] = {},
     { redirectOnAuthError = true }: { redirectOnAuthError?: boolean } = {},
   ) {
-    return $fetch<T>(`${base}${path}`, {
+    const sessao = token.value
+    const deAvisos = import.meta.client && path.startsWith('/me/notification-preferences')
+    const leitura = deAvisos && path === '/me/notification-preferences' && !opts.method && !redirectOnAuthError && !opts.signal
+    if (leitura && sessao && preferencias?.sessao === sessao) return preferencias.leitura as Promise<T>
+    if (deAvisos && !leitura) preferencias = null
+    const resposta = $fetch<T>(`${base}${path}`, {
       ...opts,
       headers: {
         Accept: 'application/json',
-        ...(token.value ? { Authorization: `Bearer ${token.value}` } : {}),
+        ...(sessao ? { Authorization: `Bearer ${sessao}` } : {}),
         ...(opts.headers ?? {}),
       },
       onResponseError({ response }) {
+        if (sessao !== token.value) return
         // 402/403 `assinatura_necessaria` (gate do plano único, 31/10/2026) é
         // "não assina", não sessão morta: quem chamou mostra o paywall.
         if (ehAssinaturaNecessaria(response.status, response._data)) return
@@ -56,6 +66,15 @@ export function useApi() {
         }
       },
     })
+    if (!leitura || !sessao) return resposta
+    const atual = resposta.then((r) => {
+      if (sessao !== token.value) throw new Error('Sessão alterada')
+      return r
+    }).finally(() => {
+      if (preferencias?.leitura === atual) preferencias = null
+    })
+    preferencias = { sessao, leitura: atual }
+    return atual
   }
 
   return { publicFetch, authFetch }

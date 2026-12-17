@@ -23,7 +23,7 @@ const series=Array.from({length:61},(_,month)=>{
 })
 return ({
 '/me/carteira/futuro':{data:{horizon_years:5,paths:2000,engine_version:'demo',as_of:'2026-12-15',today_value:total,end:series[60],series,sample_paths:null,covered_value:total,excluded:[],disclaimer:'Cenário ilustrativo com dados simulados.'}},
-'/auth/me':{user:{id:555,name:'Marina',email:'teste@example.invalid'}},
+'/auth/me':{user:{id:555,name:'Marina',email:'teste@example.invalid',celular:'5500000000000'}},
 '/me/entitlements':{subscription:ativo?{status:'active'}:null,plan:ativo?{slug:'redentia'}:null,tenant:{slug:'redentia',billing_enabled:true},has_active_subscription:ativo,whatsapp_conversa:false,precisa_celular:false},
 '/portfolio':{positions},
 '/portfolio/trades':{data:[

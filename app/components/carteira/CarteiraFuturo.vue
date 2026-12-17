@@ -5,7 +5,8 @@ import DocCenarios from './doc/DocCenarios.vue'
 import { mascaraDoGrupo, resultadoDoTeste, type GrupoDoTeste } from '~/utils/futuro'
 
 const props = defineProps<{ integrado?: boolean }>()
-const { estado, dados, vm, caminhos, fora, carregar } = useCarteiraFuturo()
+const { estado, dados, vm, caminhos, fora, carregar, detalhar } = useCarteiraFuturo()
+onMounted(detalhar)
 
 const { hidden, toggle } = useHiddenValues()
 const fins = computed(() => hidden.value || !vm.value

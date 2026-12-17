@@ -240,6 +240,9 @@ export interface CarteiraHeatmapVM {
 
 /** O Início recebe apenas o pregão. A Carteira carrega o histórico e as posições. */
 export interface CarteiraResumoVM {
+  acesso?: import('~/types/assinatura').EntitlementsApi | null
+  avisos?: import('~/types/carteiraVisao').AvisosVisao | null
+  tickers?: string[]
   unauthenticated?: boolean
   state: 'patrimonio' | 'connect'
   dia?: ResumoDoDia
@@ -249,6 +252,7 @@ export interface CarteiraResumoVM {
 
 /** Payload único do useAsyncData da /carteira. */
 export interface CarteiraPayload {
+  visao?: import('~/types/carteiraVisao').CarteiraVisao
   bancos?: CarteiraAllocationVM[]
   /** token morto → a página limpa a sessão e redireciona pro /login */
   unauthenticated?: boolean
