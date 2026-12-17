@@ -3,7 +3,7 @@ import { ibovDoSnapshot } from '../../app/utils/bolsaDoDia'
 
 // Sem repassar cabeçalhos da sessão. Só o índice da mesma fonte da HomeBolsa.
 const ler = defineCachedFunction(async (base: string) => {
-  const snapshot = await $fetch<EntradaDaBolsa['snapshot']>('/market/snapshot?scope=ibov', {
+  const snapshot = await $fetch<EntradaDaBolsa['snapshot']>('/market/snapshot?scope=ibov&parte=indice', {
     baseURL: base, headers: { Accept: 'application/json' }, timeout: 3000, retry: 0,
   })
   return ibovDoSnapshot(snapshot)
