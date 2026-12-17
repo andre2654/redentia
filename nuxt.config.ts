@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 
@@ -413,6 +414,20 @@ export default defineNuxtConfig({
 
   nitro: {
     typescript: { tsConfig: importsDoNode },
+    // Auditoria 17/12 (#N2): escopos [data-v-…] dos componentes cujo CSS vive no entry.css.
+    // Esse arquivo não tem <link> nem import dinâmico; a poda do CSS embutido
+    // (server/plugins/css-embutido-podado.ts) não pode tirar regra deles. Calculado
+    // quando o Nitro empacota, depois do cliente. Lê as duas pastas (união: só protege mais).
+    virtual: {
+      '#escopos-do-entry': () => {
+        const css = ['./.nuxt/dist/client/_nuxt', './.output/public/_nuxt']
+          .map(d => fileURLToPath(new URL(d, import.meta.url)))
+          .flatMap((dir) => { try { return readdirSync(dir).filter(f => /^entry\..*\.css$/.test(f)).map(f => readFileSync(`${dir}/${f}`, 'utf8')) } catch { return [] } })
+          .join('')
+        if (!css) throw new Error('entry.css não encontrado para a poda do CSS embutido')
+        return `export default ${JSON.stringify([...new Set(css.match(/data-v-[0-9a-f]{8}/g) ?? [])])}`
+      },
+    },
     // useEvent() fora de handler: o server/plugins/backend-front-key.ts lê o
     // request em curso de dentro do $fetch do SSR pra carimbar o IP do visitante.
     experimental: { asyncContext: true },
