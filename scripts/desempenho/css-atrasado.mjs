@@ -38,8 +38,9 @@ const ROTAS = (process.env.ROTAS || [
 const LARGURAS = (process.env.LARGURAS || '390,1440').split(',').map(Number)
 const RELOGIO = new Date(process.env.RELOGIO || '2026-12-17T15:00:00-03:00')
 const SEM_ANIMACAO = '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important;caret-color:transparent!important}'
-// O que abre alguma coisa: botões com aria-expanded, gatilhos de menu e acordeões nativos.
-const GATILHOS = 'button[aria-expanded], [role="button"][aria-expanded], [aria-haspopup="true"], [aria-haspopup="menu"], [aria-haspopup="dialog"], summary'
+// O que abre ou troca alguma coisa: botões com aria-expanded, gatilhos de menu, acordeões nativos
+// e controles alternáveis (aria-pressed: filtros da agenda, revisão da leva 1, R-M2).
+const GATILHOS = 'button[aria-expanded], [role="button"][aria-expanded], [aria-haspopup="true"], [aria-haspopup="menu"], [aria-haspopup="dialog"], summary, button[aria-pressed]'
 
 mkdirSync(`${SAIDA}/png`, { recursive: true })
 const slug = (r) => (r === '/' ? 'home' : r.slice(1).replace(/[^a-zA-Z0-9]+/g, '_'))
