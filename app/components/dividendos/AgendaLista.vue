@@ -106,69 +106,71 @@ const algum = computed(() => props.dias.some(diaVisivel))
   </div>
 </template>
 
-<style scoped>
-.agl__filtros { display: flex; flex-wrap: wrap; gap: 8px; max-width: 1080px; margin: 0 auto clamp(28px, 4vw, 40px); }
-.agl__filtro {
+<!-- O prefixo .agl mantém a especificidade do escopo sem gravar um
+     atributo data-v em cada célula, inclusive na lista móvel. -->
+<style>
+.agl .agl__filtros { display: flex; flex-wrap: wrap; gap: 8px; max-width: 1080px; margin: 0 auto clamp(28px, 4vw, 40px); }
+.agl .agl__filtro {
   appearance: none; border: 1px solid var(--nu-line); background: transparent; color: var(--nu-ink);
   border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: var(--nu-w-medio);
   letter-spacing: var(--nu-ls-texto); cursor: pointer;
 }
-.agl__filtro[aria-pressed="true"] { background: var(--nu-ink); color: var(--nu-white); border-color: var(--nu-ink); }
-.agl__filtro:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
-.agl__filtro-n { font-variant-numeric: tabular-nums; opacity: .72; }
+.agl .agl__filtro[aria-pressed="true"] { background: var(--nu-ink); color: var(--nu-white); border-color: var(--nu-ink); }
+.agl .agl__filtro:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; }
+.agl .agl__filtro-n { font-variant-numeric: tabular-nums; opacity: .72; }
 
-.agl__vazio {
+.agl .agl__vazio {
   max-width: 1080px; margin: 0 auto; color: var(--nu-gray-3); font-size: var(--nu-fs-md); line-height: 1.5;
 }
 
-.agl__dia { max-width: 1080px; margin: 0 auto 28px; min-width: 0; }
-.agl__dia-titulo {
+.agl .agl__dia { max-width: 1080px; margin: 0 auto 28px; min-width: 0; }
+.agl .agl__dia-titulo {
   margin: 0 0 12px; color: var(--nu-ink); font-size: clamp(18px, 2vw, 22px);
   font-weight: var(--nu-w-forte); letter-spacing: var(--nu-ls-titulo); line-height: 1.2;
 }
 
-.agl__cards { display: none; list-style: none; margin: 0; padding: 0; }
-.agl__card {
+.agl .agl__cards { display: none; list-style: none; margin: 0; padding: 0; }
+.agl .agl__card {
   background: var(--nu-white); border-radius: var(--nu-r-panel); padding: 16px 16px 14px;
   box-shadow: var(--nu-shadow-branco); min-width: 0;
 }
-.agl__card + .agl__card { margin-top: 10px; }
-.agl__card-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.agl__valor { margin-left: auto; color: var(--nu-ink); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.agl__nome { margin: 8px 0 0; color: var(--nu-gray-3); font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
-.agl__dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 12px 0 0; }
-.agl__dl div { min-width: 0; }
-.agl__dl dt { margin: 0; color: var(--nu-gray); font-size: 12px; font-weight: var(--nu-w-medio); }
-.agl__dl dd { margin: 2px 0 0; color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.agl .agl__card + .agl__card { margin-top: 10px; }
+.agl .agl__card-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.agl .agl__valor { margin-left: auto; color: var(--nu-ink); font-weight: var(--nu-w-forte); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.agl .agl__nome { margin: 8px 0 0; color: var(--nu-gray-3); font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+.agl .agl__dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 12px 0 0; }
+.agl .agl__dl div { min-width: 0; }
+.agl .agl__dl dt { margin: 0; color: var(--nu-gray); font-size: 12px; font-weight: var(--nu-w-medio); }
+.agl .agl__dl dd { margin: 2px 0 0; color: var(--nu-ink); font-size: 14px; font-weight: var(--nu-w-medio); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 
-.agl__ticker { color: var(--nu-ink); font-weight: var(--nu-w-forte); letter-spacing: 0.01em; text-decoration: none; }
-a.agl__ticker:hover { color: var(--nu-blue-text); }
-a.agl__ticker:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; border-radius: 4px; }
+.agl .agl__ticker { color: var(--nu-ink); font-weight: var(--nu-w-forte); letter-spacing: 0.01em; text-decoration: none; }
+.agl a.agl__ticker:hover { color: var(--nu-blue-text); }
+.agl a.agl__ticker:focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 3px; border-radius: 4px; }
 
-.agl__scroll { overflow-x: auto; background: var(--nu-white); border-radius: var(--nu-r-card-lg); box-shadow: var(--nu-shadow-branco); }
-.agl__table { width: 100%; border-collapse: collapse; min-width: 760px; }
-.agl__table th {
+.agl .agl__scroll { overflow-x: auto; background: var(--nu-white); border-radius: var(--nu-r-card-lg); box-shadow: var(--nu-shadow-branco); }
+.agl .agl__table { width: 100%; border-collapse: collapse; min-width: 760px; }
+.agl .agl__table th {
   text-align: left; padding: 14px 12px; color: var(--nu-gray); font-size: 12px; font-weight: var(--nu-w-medio);
   letter-spacing: 0.04em; text-transform: uppercase; border-bottom: 1px solid var(--nu-line);
 }
-.agl__table td {
+.agl .agl__table td {
   padding: 12px; border-bottom: 1px solid var(--nu-line-2); color: var(--nu-ink);
   font-size: 14.5px; vertical-align: middle; overflow-wrap: anywhere;
 }
-.agl__table tr:last-child td { border-bottom: 0; }
-.agl__num { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.agl__nome-td { min-width: 140px; }
-.agl__papel { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.agl .agl__table tr:last-child td { border-bottom: 0; }
+.agl .agl__num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.agl .agl__nome-td { min-width: 140px; }
+.agl .agl__papel { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 
 @media (max-width: 800px) {
-  .agl__cards { display: flex; flex-direction: column; }
-  .agl__scroll { display: none; }
+  .agl .agl__cards { display: flex; flex-direction: column; }
+  .agl .agl__scroll { display: none; }
 }
 @media (max-width: 420px) {
-  .agl__dl { grid-template-columns: 1fr; }
-  .agl__card { padding: 14px; }
+  .agl .agl__dl { grid-template-columns: 1fr; }
+  .agl .agl__card { padding: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .agl__filtro { transition: none; }
+  .agl .agl__filtro { transition: none; }
 }
 </style>

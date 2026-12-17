@@ -46,6 +46,7 @@ import type {
 } from '~/types/tese'
 import type { AcaoStatRow, PriceMode, PricePointApi } from '~/types/acao'
 import { marcaNoTexto } from '~/utils/marcaNoTexto'
+import { compactarTese, expandirTese } from '~/utils/estadoTeseAgenda'
 
 /* ————— helpers ————— */
 
@@ -1003,10 +1004,11 @@ export async function useTese(slug: string) {
   // só no dev: ?tese-exemplo=1 troca o detail pelo arquivo local (ver detalheDeExemplo)
   const exemplo = import.meta.dev && String(useRoute().query['tese-exemplo'] ?? '') === '1'
 
-  const { data, error } = await useAsyncData<TesePayload>(
+  const { data: estado, error } = await useAsyncData(
     exemplo ? `tese:${slug}:exemplo` : `tese:${slug}`,
-    () => loadTese(import.meta.server ? serverBase : clientBase, slug, exemplo),
+    async () => compactarTese(await loadTese(import.meta.server ? serverBase : clientBase, slug, exemplo)),
   )
 
+  const data = computed(() => estado.value && expandirTese(estado.value))
   return { data, error }
 }

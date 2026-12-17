@@ -6,6 +6,7 @@
 // Revisão de SEO (10/12/2026, #245): o H1 é o título com a promessa
 // (h1DoMes, "quem paga e quando") e leva sob ele a data da leitura dos avisos.
 import { dataBrAgenda, h1DoMes, parseMesAgenda, pathDoMes, type PaginaMes } from '~/utils/agendaDividendos'
+import { compactarAgenda, expandirAgenda } from '~/utils/estadoTeseAgenda'
 
 const route = useRoute()
 const raw = String(route.params.mes ?? '')
@@ -22,7 +23,7 @@ if (raw !== alvo.slug) {
 
 const { data, error } = await useAsyncData(
   `agenda-dividendos:${alvo.slug}`,
-  () => $fetch<PaginaMes>(`/api/dividendos/agenda/${alvo.slug}`),
+  async () => compactarAgenda(await $fetch<PaginaMes>(`/api/dividendos/agenda/${alvo.slug}`)),
 )
 
 if (error.value || !data.value) {
@@ -35,7 +36,7 @@ if (error.value || !data.value) {
   })
 }
 
-const pagina = computed(() => data.value!)
+const pagina = computed(() => expandirAgenda(data.value!))
 proverSobreDoContexto(pagina.value.titulo)
 
 usePageSeo({
