@@ -22,11 +22,12 @@ export function criarMemoriaComTeto<T>(opcoes: {
 }): MemoriaComTeto<T> {
   const agora = opcoes.agora ?? Date.now
   const guardados = new Map<string, { ate: number; valor: T | null }>()
-  const emVoo = new Map<string, Promise<T | null>>()
+  const emVoo = new Map<string, { p: Promise<T | null>; inicio: number }>()
 
   function iniciar(chave: string, ler: () => Promise<T>) {
     const voo = emVoo.get(chave)
     if (voo) return voo
+    const inicio = agora()
     const p = ler().then(
       (v) => {
         const ok = opcoes.valido(v)
@@ -39,8 +40,9 @@ export function criarMemoriaComTeto<T>(opcoes: {
         return null
       },
     ).finally(() => emVoo.delete(chave))
-    emVoo.set(chave, p)
-    return p
+    const novo = { p, inicio }
+    emVoo.set(chave, novo)
+    return novo
   }
 
   return {
@@ -49,10 +51,14 @@ export function criarMemoriaComTeto<T>(opcoes: {
       if (g && g.ate > agora()) return g.valor
       if (g) guardados.delete(chave)
       const leitura = iniciar(chave, ler)
+      // Quem chega com uma leitura já em voo espera só o que sobra do teto dela:
+      // com a origem pendurada, ninguém paga o teto inteiro de novo.
+      const resta = tetoMs - (agora() - leitura.inicio)
+      if (resta <= 0) return null
       let timer: ReturnType<typeof setTimeout> | undefined
-      const teto = new Promise<null>((r) => { timer = setTimeout(() => r(null), tetoMs) })
+      const teto = new Promise<null>((r) => { timer = setTimeout(() => r(null), resta) })
       try {
-        return await Promise.race([leitura, teto])
+        return await Promise.race([leitura.p, teto])
       } finally {
         clearTimeout(timer)
       }

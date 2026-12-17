@@ -68,3 +68,14 @@ test('API saudável dentro do teto: o valor vem (o teto só corta a cauda)', asy
   const m = criarMemoriaComTeto<number>({ maxAgeMs: 120_000, falhaMs: 5_000, valido: () => true })
   assert.equal(await m.esperar('k', async () => { await pausa(10); return 7 }, 1000), 7)
 })
+
+test('origem pendurada: quem chega com a leitura em voo espera só o resto do teto', async () => {
+  const m = criarMemoriaComTeto<number>({ maxAgeMs: 120_000, falhaMs: 5_000, valido: () => true })
+  const pendurada = () => new Promise<number>(() => {})
+  const t0 = performance.now()
+  assert.equal(await m.esperar('k', pendurada, 60), null)
+  const t1 = performance.now()
+  assert.equal(await m.esperar('k', pendurada, 60), null)
+  assert.ok(performance.now() - t1 < 15, 'a segunda não paga o teto de novo')
+  assert.ok(t1 - t0 >= 55)
+})
