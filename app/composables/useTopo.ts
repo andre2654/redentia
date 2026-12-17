@@ -214,13 +214,19 @@ export function useTopo(alturas: { normal: number; encolhido: number; celular?: 
  * leitura, e o estado da bolsa. O relógio só anda no client (o SSR renderiza o
  * esqueleto; estado no servidor daria hydration mismatch na virada do minuto).
  */
-export function useMercadoDoTopo() {
-  const { items, loading, asOf } = useMarketTicker()
+export function useMercadoDoTopo(ativo?: Readonly<Ref<boolean>>) {
+  const { items, loading, asOf } = useMarketTicker(ativo)
   const agora = ref<Date | null>(null)
   let t: ReturnType<typeof setInterval> | null = null
   onMounted(() => {
-    agora.value = new Date()
-    t = setInterval(() => { agora.value = new Date() }, 60_000)
+    const relogio = (ligado: boolean) => {
+      if (t) clearInterval(t)
+      if (!ligado) return
+      agora.value = new Date()
+      t = setInterval(() => { agora.value = new Date() }, 60_000)
+    }
+    if (ativo) watch(ativo, relogio, { immediate: true })
+    else relogio(true)
   })
   onBeforeUnmount(() => { if (t) clearInterval(t) })
   const itens = computed(() => ordenarCotacoes(items.value))

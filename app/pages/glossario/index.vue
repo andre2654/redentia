@@ -7,7 +7,7 @@
 // SEO: SSR com todos os termos no HTML, canonical /glossario, JSON-LD
 // DefinedTermSet + ItemList (o hub é a página-índice de todos os DefinedTerm).
 // routeRules '/glossario' cacheia 86400s (conteúdo estável).
-import { allTerms, byLetter, LETTERS, ALPHABET, TERM_COUNT } from '~/content/glossario'
+import { allTerms, byLetter, LETTERS, ALPHABET, TERM_COUNT } from '~/content/glossario/resumos'
 
 const origin = useSiteOrigin()
 

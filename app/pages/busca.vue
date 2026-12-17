@@ -132,7 +132,16 @@ function sincronizar() {
   else query.tipo = tipo.value
   return router.replace({ query })
 }
+// Até a primeira lista montada ou um estado final. Não gravar o texto pesquisado.
+let digitacao: number | undefined
+watch([texto, itens, () => fontes.value.carregando], () => {
+  if (digitacao == null || (!itens.value.length && fontes.value.carregando)) return
+  performance.clearMeasures('aportou.busca.resultado')
+  performance.measure('aportou.busca.resultado', { start: digitacao })
+  digitacao = undefined
+}, { flush: 'post' })
 watch([q, tipo], () => {
+  digitacao = texto.value ? performance.now() : undefined
   selecao.value = null
   limites.value = {}
   clearTimeout(timer)

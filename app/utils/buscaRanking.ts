@@ -21,9 +21,11 @@ export function normBusca(s: string): string {
  * `ql` já vem normalizado.
  */
 export function faixaDoCasamento(ql: string, ticker: string, nome: string): number {
+  return faixaNormalizada(ql, normBusca(ticker), normBusca(nome))
+}
+
+export function faixaNormalizada(ql: string, t: string, n: string): number {
   if (!ql) return -1
-  const t = normBusca(ticker)
-  const n = normBusca(nome)
   if (t === ql) return 0
   if (t.startsWith(ql)) return 1
   if (n.startsWith(ql)) return 2

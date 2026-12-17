@@ -1,9 +1,9 @@
 /** Índice local da Busca. Cada fonte tem estado próprio e pode ser recarregada
  * sem desmontar os resultados das outras. Os preços nunca vão para o histórico. */
 import type { NuDir } from '~/types/market'
-import type { Casado } from '~/utils/buscaRanking'
+import { faixaNormalizada, type Casado } from '~/utils/buscaRanking'
 import type { BuscaRecente } from '~/utils/buscaRecentes'
-import { FEATURED_GUIDE, GUIDES, guideCardTo } from '~/content/guias/index'
+import { FEATURED_GUIDE, GUIDES, guideCardTo } from '~/content/guias/cartoes'
 import { classeDoTicker, indiceDePaginas, paginasQueCasam, prefixosParecidos, type IconeDaBusca } from '~/utils/buscaPaginas'
 
 /* ————— tipos de ativo (pills do dono) ————— */
@@ -329,6 +329,11 @@ export function useBuscaIndex() {
   // paginação do browse ("Ver mais"), volta ao topo quando a pill muda
   const browseLimit = useState<number>('nu:busca:browse-limit', () => BROWSE_PAGE)
 
+  // Separa o texto normalizado dos preços. Só recalcula quando o catálogo muda.
+  const pesquisaveis = computed(() => assets.value.map(a => ({
+    a, codigo: normBusca(a.ticker), nome: normBusca(nomeDoAtivo(a)), original: normBusca(a.name),
+  })))
+
   /** Baixa o /tickers-full 1x. */
   async function ensureAssets() {
     if (assetsStatus.value !== 'idle' || import.meta.server) return
@@ -516,16 +521,15 @@ export function useBuscaIndex() {
 
     const b3: (Casado<RawAsset> & { anterior?: string })[] = []
     if (wantB3) {
-      for (const a of assets.value) {
+      for (const { a, codigo, nome, original } of pesquisaveis.value) {
         if (backendType && !backendType.includes(a.type)) continue
-        const nome = nomeDoAtivo(a)
-        const limpo = faixaDoCasamento(ql, a.ticker, nome)
-        const cru = faixaDoCasamento(ql, a.ticker, a.name)
+        const limpo = faixaNormalizada(ql, codigo, nome)
+        const cru = nome === original ? limpo : faixaNormalizada(ql, codigo, original)
         const faixa = limpo < 0 ? cru : cru < 0 ? limpo : Math.min(limpo, cru)
         const anterior = a.aliases.find(c => c.toLowerCase() === ql)
         if (faixa < 0 && !anterior) continue
         // “Itaú” casa com a palavra inteira em Itaú Unibanco antes do prefixo em Itaúsa.
-        const palavra = faixa === 2 && normBusca(nome).split(/[\s.,/&-]+/)[0] === ql
+        const palavra = faixa === 2 && nome.split(/[\s.,/&-]+/)[0] === ql
         const ordem = anterior ? 0.5 : palavra ? 1.5 : faixa
         b3.push({ item: a, faixa: ordem, ticker: a.ticker, cap: a.cap, anterior })
       }

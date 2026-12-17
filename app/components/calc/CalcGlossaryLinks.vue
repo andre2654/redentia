@@ -12,7 +12,7 @@
 // interno só vale quando o termo é de fato usado no cálculo daquela página.
 // Slug inexistente é ignorado em silêncio (getTerm devolve null) — o registry
 // é a fonte única e um termo removido não pode derrubar a página.
-import { getTerm } from '~/content/glossario'
+import { getTerm } from '~/content/glossario/resumos'
 
 const props = defineProps<{ slugs: string[] }>()
 

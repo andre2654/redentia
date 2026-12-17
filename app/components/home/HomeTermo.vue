@@ -18,7 +18,7 @@ const id = useId()
 
 async function carregar() {
   if (definicao.value || !props.slug) return
-  const { getTerm } = await import('~/content/glossario')
+  const { getTerm } = await import('~/content/glossario/resumos')
   definicao.value = getTerm(props.slug)?.short ?? null
 }
 function abrir() {

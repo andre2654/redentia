@@ -17,10 +17,12 @@
 // SEO: SSR com o artigo inteiro no HTML, canonical /guias/{slug}, JSON-LD
 // Article + BreadcrumbList (FAQPage vem do NuFaqAccordion). Slug inexistente
 // → 404. routeRules '/guias/**' cacheia 3600s no nuxt.config.
-import { getGuideDoc, relatedGuideCards } from '~/content/guias'
+import type { GuideDoc } from '~/types/guias'
+import { relatedGuideCards } from '~/content/guias/cartoes'
+import guias from '#build/biblioteca/guias'
 
 const slug = String(useRoute().params.slug ?? '')
-const doc = getGuideDoc(slug)
+const doc = Object.hasOwn(guias, slug) ? await guias[slug as keyof typeof guias]() as GuideDoc : null
 
 if (!doc) {
   throw createError({ statusCode: 404, statusMessage: 'Guia não encontrado', fatal: true })

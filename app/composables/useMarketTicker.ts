@@ -34,7 +34,7 @@ function pctFmt(x: unknown): { pct: string | null; dir: TickerItem['dir'] } {
 
 let emCurso: Promise<void> | null = null
 
-export function useMarketTicker() {
+export function useMarketTicker(ativo?: Readonly<Ref<boolean>>) {
   const items = useState<TickerItem[]>('nu:ticker', () => [])
   const loaded = useState<boolean>('nu:ticker-loaded', () => false)
   // loading = ainda não tentou hidratar (SSR + antes do fetch). A faixa mostra
@@ -96,7 +96,10 @@ export function useMarketTicker() {
     }
   }
 
-  onMounted(hydrate)
+  onMounted(() => {
+    if (ativo) watch(ativo, aberto => { if (aberto) void hydrate() }, { immediate: true })
+    else void hydrate()
+  })
 
   return { items, loaded, loading, asOf }
 }

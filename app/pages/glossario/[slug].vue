@@ -7,10 +7,12 @@
 //
 // Slug inexistente → 404. JSON-LD DefinedTerm + BreadcrumbList + FAQPage (o
 // FAQPage sai do NuFaqAccordion). routeRules '/glossario/**' cacheia 86400s.
-import { getTerm, relatedTerms, neighbors } from '~/content/glossario'
+import type { GlossaryTerm } from '~/types/glossario'
+import artigos from '#build/biblioteca/glossario'
+import { relatedTerms, neighbors } from '~/content/glossario/resumos'
 
 const slug = String(useRoute().params.slug ?? '')
-const term = getTerm(slug)
+const term = Object.hasOwn(artigos, slug) ? await artigos[slug as keyof typeof artigos]() as GlossaryTerm : null
 
 if (!term) {
   throw createError({ statusCode: 404, statusMessage: 'Termo não encontrado', fatal: true })
