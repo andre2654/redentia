@@ -1555,7 +1555,49 @@ function statusOf(e: unknown): number | null {
   return err?.statusCode ?? err?.status ?? err?.response?.status ?? null
 }
 
-async function loadAcao(base: string, ticker: string, podeSerCripto = false): Promise<AcaoPayload> {
+// Liquidação sem rejeição pendente: as leituras adiantadas podem ficar sem
+// consumidor quando o perfil decide 404/410/301, e não podem virar
+// unhandledRejection no servidor.
+function liquidar<X>(p: Promise<X>): Promise<PromiseSettledResult<X>> {
+  return p.then(
+    (value) => ({ status: 'fulfilled', value }) as PromiseFulfilledResult<X>,
+    (reason) => ({ status: 'rejected', reason }) as PromiseRejectedResult,
+  )
+}
+
+// Ação da B3 com final 3 a 8: a cadeia de fornecimento quase sempre existe.
+// Para os demais tipos a leitura continua esperando o perfil.
+const FORMA_DE_ACAO = /^[A-Z]{4}[3-8]$/
+
+// Leituras que não dependem do perfil. Para ticker com forma da B3 (sem
+// segunda classe possível) que o sitemap de ativos declara, começam junto com
+// o perfil: um estágio a menos. Ticker desconhecido (robô testando códigos)
+// continua com o perfil primeiro: 1 pedido no 404, não 11.
+function leiturasIndependentes(base: string, ticker: string, newsStrict: boolean) {
+  return [
+    liquidar(acaoFetchPrices(base, ticker, '12mo')),
+    liquidar(acaoFetchIbovPrices(base, '12mo')),
+    liquidar(acaoFetchOverview(base, ticker)),
+    liquidar(acaoFetchScoreRanking(base, ticker)),
+    liquidar(acaoFetchConsensus(base, ticker)),
+    liquidar(acaoFetchDividends(base, ticker)),
+    liquidar(ASSET_EDITORIALS[ticker] ? Promise.resolve(null) : acaoFetchEditorial(base, ticker)),
+    liquidar(acaoFetchTheses(base).then(r => r?.data ? buildTheses(base, ticker, r.data) : [])),
+    liquidar(newsStrict ? acaoFetchNewsByTicker(base, ticker) : acaoFetchNewsFiltered(base, ticker)),
+    liquidar(newsStrict ? $fetch<{ pagador: boolean }>('/api/dividendos-pagador/' + ticker, { retry: 0 }) : Promise.resolve(null)),
+  ] as const
+}
+
+/**
+ * `conhecido`: o ticker está no universo que o sitemap de ativos declara
+ * (server/utils/universo-de-ativos.ts; só o SSR sabe, sem ir à rede). Só então
+ * as leituras independentes começam junto com o perfil (auditoria 17/12, N6).
+ */
+export async function loadAcao(base: string, ticker: string, podeSerCripto = false, conhecido = false): Promise<AcaoPayload> {
+  const newsStrict = symbolShape(ticker) === 'b3'
+  const adiantar = conhecido && !podeSerCripto
+  const adiantadas = adiantar ? leiturasIndependentes(base, ticker, newsStrict) : null
+  const cadeiaAdiantada = adiantar && FORMA_DE_ACAO.test(ticker) ? liquidar(acaoFetchSupplyChain(base, ticker)) : null
   let res: Awaited<ReturnType<typeof acaoFetchProfile>>
   try {
     res = await acaoFetchProfile(base, ticker)
@@ -1598,7 +1640,6 @@ async function loadAcao(base: string, ticker: string, podeSerCripto = false): Pr
 
   // O /news/ticker aceita a forma de ticker da B3, inclusive com dígito no meio (B3SA3, M1TA34), desde o
   // redentia-api#28 (no ar em 14/11/2026). O resto (BDR de outra forma, cripto) vai pela busca filtrada.
-  const newsStrict = symbolShape(ticker) === 'b3'
   // Pares do setor, só pra ação: o perfil já traz o setor ('Energy'), então a
   // chamada entra no mesmo bloco paralelo. Setor fora do registry → sem bloco.
   const setorConhecido = SETORES_BY_API[apiSlugDoSetor(profile.sector) ?? ''] ?? null
@@ -1607,19 +1648,11 @@ async function loadAcao(base: string, ticker: string, podeSerCripto = false): Pr
   const setor = profile.type === 'STOCK' ? setorConhecido : null
   // Cadeia de fornecimento: só papel de empresa (o endpoint 404 pra FII/ETF/BDR).
   const temCadeia = profile.type === 'STOCK' || profile.type === 'US_STOCK'
-  const [pricesR, ibovR, overviewR, scoreR, consensusR, dividendsR, editorialR, thesesR, newsR, paresR, cadeiaR, pagadorR] = await Promise.allSettled([
-    acaoFetchPrices(base, ticker, '12mo'),
-    acaoFetchIbovPrices(base, '12mo'),
-    acaoFetchOverview(base, ticker),
-    acaoFetchScoreRanking(base, ticker),
-    acaoFetchConsensus(base, ticker),
-    acaoFetchDividends(base, ticker),
-    ASSET_EDITORIALS[ticker] ? Promise.resolve(null) : acaoFetchEditorial(base, ticker),
-    acaoFetchTheses(base).then(r => r?.data ? buildTheses(base, ticker, r.data) : []),
-    newsStrict ? acaoFetchNewsByTicker(base, ticker) : acaoFetchNewsFiltered(base, ticker),
-    setor ? acaoFetchPares(setor.ptSlug, ticker) : Promise.resolve(null),
-    temCadeia ? acaoFetchSupplyChain(base, ticker) : Promise.resolve(null),
-    newsStrict ? $fetch<{ pagador: boolean }>('/api/dividendos-pagador/' + ticker, { retry: 0 }) : Promise.resolve(null),
+  const independentes = adiantadas ?? leiturasIndependentes(base, ticker, newsStrict)
+  const [[pricesR, ibovR, overviewR, scoreR, consensusR, dividendsR, editorialR, thesesR, newsR, pagadorR], paresR, cadeiaR] = await Promise.all([
+    Promise.all(independentes),
+    liquidar(setor ? acaoFetchPares(setor.ptSlug, ticker) : Promise.resolve(null)),
+    !temCadeia ? liquidar(Promise.resolve(null)) : cadeiaAdiantada ?? liquidar(acaoFetchSupplyChain(base, ticker)),
   ])
   const ok = <X>(r: PromiseSettledResult<X>): X | null => (r.status === 'fulfilled' ? r.value : null)
 
@@ -2040,12 +2073,16 @@ export async function useAcao(ticker: string) {
     } catch { /* pill some */ }
   })
 
+  // Universo conhecido (só no SSR, pelo plugin server/plugins/universo-de-ativos.ts): adianta as leituras
+  // independentes. No navegador não há a lista; a navegação interna segue com o perfil primeiro.
+  const conhecido = import.meta.server
+    && (useRequestEvent()?.context.tickerNoUniverso as ((t: string) => boolean) | undefined)?.(ticker) === true
   const { data, error } = await useAsyncData<AcaoPayload>(
     `acao:${ticker}`,
     async () => {
       const base = import.meta.server ? serverBase : clientBase
       // Só o 404 do perfil autoriza a segunda classe. Falha temporária continua 503.
-      return loadAcao(base, ticker, shape === 'flex')
+      return loadAcao(base, ticker, shape === 'flex', conhecido)
     },
   )
 
