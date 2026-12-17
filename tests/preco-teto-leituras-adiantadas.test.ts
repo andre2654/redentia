@@ -49,3 +49,33 @@ test('o perfil continua decidindo: 404 do perfil é 404 mesmo com as leituras ad
   soltar()
   await assert.rejects(carga, (e: { statusCode?: number }) => e.statusCode === 404)
 })
+
+test('ticker fora do universo conhecido (código inventado): 1 pedido, o perfil, e 404 (auditoria leva 2a, A8)', async () => {
+  const { insumosPrecoTeto } = await import('../app/composables/usePrecoTetoTicker.ts')
+  globais({ createError: (o: Record<string, unknown>) => Object.assign(new Error(String(o.statusMessage)), o) })
+  const { chamadas, soltar } = bancada(() => { throw Object.assign(new Error('perfil'), { statusCode: 404 }) })
+  const carga = insumosPrecoTeto('/api/backend', 'B3SA3', false, false)
+  await tique()
+  assert.deepEqual(chamadas, ['/api/backend/tickers/B3SA3'])
+  soltar()
+  await assert.rejects(carga, (e: { statusCode?: number }) => e.statusCode === 404)
+  assert.deepEqual(chamadas, ['/api/backend/tickers/B3SA3'])
+})
+
+test('fora do universo e o perfil existe: overview e proventos depois do perfil, mesmo resultado', async () => {
+  const { insumosPrecoTeto } = await import('../app/composables/usePrecoTetoTicker.ts')
+  const perfil = () => ({ data: { ticker: 'B3SA3', name: 'B3', type: 'STOCK', market_price: 14.35 } })
+  const fora = bancada(perfil)
+  const carga = insumosPrecoTeto('/api/backend', 'B3SA3', true, false)
+  await tique()
+  assert.deepEqual(fora.chamadas, ['/api/backend/tickers/B3SA3'])
+  fora.soltar()
+  const a = await carga
+  assert.deepEqual([...fora.chamadas].sort(), [
+    '/api/backend/dividends/B3SA3', '/api/backend/fundamentals/B3SA3/overview', '/api/backend/tickers/B3SA3',
+  ])
+  const dentro = bancada(perfil)
+  const cargaB = insumosPrecoTeto('/api/backend', 'B3SA3', true, true)
+  dentro.soltar()
+  assert.deepEqual(await cargaB, a)
+})

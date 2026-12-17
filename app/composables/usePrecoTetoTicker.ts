@@ -84,17 +84,21 @@ async function mediaDoSetor(base: string, sectorName: string | null): Promise<nu
   return pe
 }
 
-/** Insumos das páginas por ativo (exportado para teste). */
-export async function insumosPrecoTeto(base: string, ticker: string, calculadora = false) {
-  // Overview e proventos não dependem do perfil: começam junto com ele. As
-  // regras abaixo (404, 410, 301, tipo, cotação) continuam decididas pelo
+/**
+ * Insumos das páginas por ativo (exportado para teste).
+ * `adiantar`: overview e proventos começam junto com o perfil. Só vale para
+ * ticker do universo conhecido (semente do sitemap, como o /asset na leva 1):
+ * código inventado com forma da B3 segue com 1 pedido (o perfil dá 404).
+ */
+export async function insumosPrecoTeto(base: string, ticker: string, calculadora = false, adiantar = true) {
+  // As regras abaixo (404, 410, 301, tipo, cotação) continuam decididas pelo
   // perfil antes de qualquer uso dessas respostas.
   const liquidar = <X>(p: Promise<X>): Promise<PromiseSettledResult<X>> => p.then(
     (value) => ({ status: 'fulfilled', value }) as PromiseFulfilledResult<X>,
     (reason) => ({ status: 'rejected', reason }) as PromiseRejectedResult,
   )
-  const overviewP = liquidar(acaoFetchOverview(base, ticker))
-  const dividendsP = liquidar(acaoFetchDividends(base, ticker))
+  let overviewP = adiantar ? liquidar(acaoFetchOverview(base, ticker)) : null
+  let dividendsP = adiantar ? liquidar(acaoFetchDividends(base, ticker)) : null
   let res: Awaited<ReturnType<typeof acaoFetchProfile>>
   try {
     res = await acaoFetchProfile(base, ticker)
@@ -117,6 +121,8 @@ export async function insumosPrecoTeto(base: string, ticker: string, calculadora
     throw createError({ statusCode: 404, statusMessage: `${ticker} não tem cotação` })
   }
 
+  overviewP ??= liquidar(acaoFetchOverview(base, ticker))
+  dividendsP ??= liquidar(acaoFetchDividends(base, ticker))
   const [overviewR, dividendsR, setorR] = await Promise.all([
     overviewP,
     dividendsP,
@@ -289,8 +295,8 @@ export async function baseDaAberturaNoServidor(base: string, ticker: string, tet
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-async function loadPrecoTeto(base: string, ticker: string, degradada?: () => void): Promise<PrecoTetoView> {
-  const { setorIndisponivel, ...i } = await insumosPrecoTeto(base, ticker)
+async function loadPrecoTeto(base: string, ticker: string, degradada?: () => void, adiantar = false): Promise<PrecoTetoView> {
+  const { setorIndisponivel, ...i } = await insumosPrecoTeto(base, ticker, false, adiantar)
   const view = montarPrecoTeto(i)
   if (!view) {
     throw createError({ statusCode: 404, statusMessage: `${ticker} não tem LPA nem dividendo para preço teto` })
@@ -305,6 +311,15 @@ async function loadPrecoTeto(base: string, ticker: string, degradada?: () => voi
  * número não ficar 15 min na borda. Mesmo cabeçalho da resposta degradada da
  * calculadora geral.
  */
+/**
+ * Universo conhecido, só no SSR (server/plugins/universo-de-ativos.ts), lido antes
+ * de qualquer await. No navegador ninguém sabe: perfil primeiro, como em A.
+ */
+function tickerConhecidoNoSsr(ticker: string): boolean {
+  return import.meta.server
+    && (useRequestEvent()?.context.tickerNoUniverso as ((t: string) => boolean) | undefined)?.(ticker) === true
+}
+
 function semCacheSeDegradada() {
   // O cabeçalho é pego antes de qualquer await (contexto do Nuxt ainda presente).
   const cabecalho = import.meta.server ? useResponseHeader('cache-control') : null
@@ -320,11 +335,12 @@ export async function usePrecoTetoTickerOpcional(ticker: string) {
   const serverBase = (config.backendDirectBase as string) || 'https://redentia-api.saraivada.com/api'
   const clientBase = '/api/backend'
   const sinal = semCacheSeDegradada()
+  const conhecido = tickerConhecidoNoSsr(ticker)
   const { data } = await useAsyncData<PrecoTetoView | null>(
     `preco-teto-guia:${ticker}`,
     async () => {
       try {
-        return await loadPrecoTeto(import.meta.server ? serverBase : clientBase, ticker, sinal.marcar)
+        return await loadPrecoTeto(import.meta.server ? serverBase : clientBase, ticker, sinal.marcar, conhecido)
       } catch {
         return null
       }
@@ -338,9 +354,10 @@ export async function usePrecoTetoTicker(ticker: string) {
   const serverBase = (config.backendDirectBase as string) || 'https://redentia-api.saraivada.com/api'
   const clientBase = '/api/backend'
   const sinal = semCacheSeDegradada()
+  const conhecido = tickerConhecidoNoSsr(ticker)
   const { data, error } = await useAsyncData<PrecoTetoView>(
     `preco-teto:${ticker}`,
-    () => loadPrecoTeto(import.meta.server ? serverBase : clientBase, ticker, sinal.marcar),
+    () => loadPrecoTeto(import.meta.server ? serverBase : clientBase, ticker, sinal.marcar, conhecido),
   )
   return { data, error }
 }
