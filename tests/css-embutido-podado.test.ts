@@ -57,6 +57,9 @@ test('o plugin poda depois do render com o documento inteiro, e o build injeta o
   assert.match(plugin, /import escopos from '#escopos-do-entry'/)
   assert.match(plugin, /html\.htmlAttrs.*html\.bodyAttrs.*html\.bodyPrepend.*html\.body\.join.*html\.bodyAppend/)
   const cfg = readFileSync(new URL('../nuxt.config.ts', import.meta.url), 'utf8')
-  assert.match(cfg, /'#escopos-do-entry': \(\) => \{/)
-  assert.match(cfg, /if \(!css\) throw new Error\('entry\.css não encontrado para a poda do CSS embutido'\)/)
+  // revisão R-M1: o virtual lê o buildDir real (qualquer preset), nunca pastas fixas
+  assert.match(cfg, /cfg\.virtual\['#escopos-do-entry'\] = \(\) => nuxt\.options\.dev/)
+  assert.match(cfg, /escoposDoEntry\(lerEntryCss\(clienteDir\(\)\)\)/)
+  assert.match(cfg, /join\(nuxt\.options\.buildDir, 'dist\/client\/_nuxt'\)/)
+  assert.doesNotMatch(cfg, /'\.\/\.nuxt\/dist\/client\/_nuxt', '\.\/\.output\/public\/_nuxt'/)
 })

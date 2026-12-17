@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 
@@ -9,6 +10,7 @@ const require = createRequire(import.meta.url)
 //  - deploy git→Vercel e organização por feature (Atlas)
 // Plano mestre: docs/redentia-nu/PLANO-REDENTIA-NU.md (repo raiz).
 import { CABECALHOS_JSON_DO_PROXY } from './server/utils/backend-proxy-json.ts'
+import { escoposDoEntry, lerEntryCss } from './scripts/escopos-do-entry.mjs'
 
 /** Uma rota de app/pages/dev/ (a página ou o arquivo dela). */
 function paginaDeDev(p: { path: string; file?: string }): boolean {
@@ -418,20 +420,9 @@ export default defineNuxtConfig({
 
   nitro: {
     typescript: { tsConfig: importsDoNode },
-    // Auditoria 17/12 (#N2): escopos [data-v-…] dos componentes cujo CSS vive no entry.css.
-    // Esse arquivo não tem <link> nem import dinâmico; a poda do CSS embutido
-    // (server/plugins/css-embutido-podado.ts) não pode tirar regra deles. Calculado
-    // quando o Nitro empacota, depois do cliente. Lê as duas pastas (união: só protege mais).
-    virtual: {
-      '#escopos-do-entry': () => {
-        const css = ['./.nuxt/dist/client/_nuxt', './.output/public/_nuxt']
-          .map(d => fileURLToPath(new URL(d, import.meta.url)))
-          .flatMap((dir) => { try { return readdirSync(dir).filter(f => /^entry\..*\.css$/.test(f)).map(f => readFileSync(`${dir}/${f}`, 'utf8')) } catch { return [] } })
-          .join('')
-        if (!css) throw new Error('entry.css não encontrado para a poda do CSS embutido')
-        return `export default ${JSON.stringify([...new Set(css.match(/data-v-[0-9a-f]{8}/g) ?? [])])}`
-      },
-    },
+    // Auditoria 17/12 (#N2): escopos [data-v-…] dos componentes cujo CSS vive no
+    // entry.css. O módulo virtual '#escopos-do-entry' é registrado no módulo
+    // inline abaixo (modules), lendo o buildDir real do build (revisão R-M1).
     // useEvent() fora de handler: o server/plugins/backend-front-key.ts lê o
     // request em curso de dentro do $fetch do SSR pra carimbar o IP do visitante.
     experimental: { asyncContext: true },
@@ -483,6 +474,34 @@ export default defineNuxtConfig({
   // nem o chunk dela entram no build. O middleware de 404 de cada página fica
   // como segunda trava.
   modules: [
+    // Revisão da leva 1 (R-M1): os escopos protegidos da poda do CSS embutido
+    // saem do entry.css do build que está rodando (nuxt.options.buildDir, que no
+    // Nuxt 4 pode ser node_modules/.cache/nuxt/.nuxt), com qualquer preset
+    // (node-server ou vercel). Exatamente um entry.css, sem unir pastas. No dev,
+    // null: a poda fica desligada. Depois do build, um resumo para a conferência.
+    (_opcoes, nuxt) => {
+      const clienteDir = () => join(nuxt.options.buildDir, 'dist/client/_nuxt')
+      nuxt.hook('nitro:config', (cfg) => {
+        cfg.virtual ||= {}
+        cfg.virtual['#escopos-do-entry'] = () => nuxt.options.dev
+          ? 'export default null'
+          : `export default ${JSON.stringify(escoposDoEntry(lerEntryCss(clienteDir())))}`
+      })
+      if (nuxt.options.dev) return
+      nuxt.hook('nitro:init', (nitro) => {
+        nitro.hooks.hook('compiled', () => {
+          const resumo = {
+            buildDir: nuxt.options.buildDir,
+            publicDir: nitro.options.output.publicDir,
+            serverDir: nitro.options.output.serverDir,
+            preset: nitro.options.preset,
+            escopos: escoposDoEntry(lerEntryCss(clienteDir())),
+          }
+          mkdirSync(join(nuxt.options.rootDir, 'node_modules/.cache'), { recursive: true })
+          writeFileSync(join(nuxt.options.rootDir, 'node_modules/.cache/aportou-build.json'), JSON.stringify(resumo, null, 1))
+        })
+      })
+    },
     (_opcoes, nuxt) => {
       if (nuxt.options.dev) return
       nuxt.hook('pages:extend', (paginas) => {

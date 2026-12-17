@@ -10,7 +10,8 @@
  *
  *   node scripts/conferir-manifesto-cliente.mjs [caminho do client.manifest.mjs ou client.precomputed.mjs]
  */
-import { existsSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
+import { escoposDoEntry, lerEntryCss } from './escopos-do-entry.mjs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -59,9 +60,38 @@ function maisNovo(relativos) {
   return relativos.map(r => join(RAIZ, r)).filter(existsSync).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0]
 }
 
+/**
+ * O resumo que o próprio build grava (nuxt.config.ts, módulo dos escopos):
+ * as pastas REAIS deste build (buildDir, publicDir e serverDir de qualquer
+ * preset) e os escopos protegidos que ele injetou. Revisão da leva 1, R-M1.
+ */
+export const RESUMO_DO_BUILD = 'node_modules/.cache/aportou-build.json'
+
+/** Problemas dos escopos protegidos: o que foi injetado tem de ser o do entry.css publicado. */
+export function problemasDosEscopos(resumo, publicados) {
+  const a = [...(resumo?.escopos ?? [])].sort().join(','), b = [...publicados].sort().join(',')
+  return a === b ? [] : [`escopos protegidos injetados (${resumo?.escopos?.length ?? 0}) diferentes dos do entry.css publicado (${publicados.length})`]
+}
+
+function caminhosDoResumo() {
+  const arquivo = join(RAIZ, RESUMO_DO_BUILD)
+  if (!existsSync(arquivo)) return null
+  const resumo = JSON.parse(readFileSync(arquivo, 'utf8'))
+  return { resumo, caminhos: [join(resumo.buildDir, 'dist/server/client.manifest.mjs'), join(resumo.serverDir, 'chunks/build/client.precomputed.mjs')].filter(existsSync) }
+}
+
 async function principal() {
+  const doResumo = process.argv[2] ? null : caminhosDoResumo()
+  if (doResumo) {
+    const publicados = escoposDoEntry(lerEntryCss(join(doResumo.resumo.publicDir, '_nuxt')))
+    const problemas = problemasDosEscopos(doResumo.resumo, publicados)
+    for (const p of problemas) console.error(`[conferir-manifesto-cliente] ${p}`)
+    if (problemas.length) process.exit(1)
+    console.log(`[conferir-manifesto-cliente] ok: ${publicados.length} escopos protegidos = entry.css publicado (${doResumo.resumo.preset})`)
+  }
   const caminhos = process.argv[2]
     ? [resolve(process.argv[2])]
+    : doResumo?.caminhos.length ? doResumo.caminhos
     : [maisNovo(CANDIDATOS.manifesto), maisNovo(CANDIDATOS.precalculado)].filter(Boolean)
   if (!caminhos.length) {
     console.error('[conferir-manifesto-cliente] nenhum manifesto encontrado: o build rodou?')

@@ -3,10 +3,12 @@
 import escopos from '#escopos-do-entry'
 import { podarCssEmbutido } from '../utils/css-embutido-podado.ts'
 
-const protegidos = new Set<string>(escopos)
+// null no dev (sem build do cliente): a poda fica desligada.
+const protegidos = escopos ? new Set<string>(escopos) : null
 
 export default defineNitroPlugin((nitroApp) => {
   nitroApp.hooks.hook('render:html', (html) => {
+    if (!protegidos) return
     const documento = ' ' + html.htmlAttrs.join(' ') + ' ' + html.bodyAttrs.join(' ') + html.bodyPrepend.join('') + html.body.join('') + html.bodyAppend.join('')
     html.head = podarCssEmbutido(html.head, documento, protegidos)
   })
