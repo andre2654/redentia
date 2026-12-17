@@ -4,7 +4,7 @@
  */
 import type { CarteiraVisao } from '~/types/carteiraVisao'
 import { corpoDoErro, statusHttpDoErro } from '~/utils/assinatura'
-import { marcaNaResposta, visaoDesligada } from '~/utils/carteiraVisao'
+import { marcaNaResposta, pareceVisao, visaoDesligada } from '~/utils/carteiraVisao'
 import { marcaNoTexto } from '~/utils/marcaNoTexto'
 import { esperarAVisao, type FimDaEspera, type RespostaDaVisao, type VisaoComMarca } from '~/utils/esperaDaVisao'
 
@@ -42,7 +42,7 @@ export function useVisaoQueChega(pendente: () => boolean) {
         headers: { Accept: 'application/json', Authorization: `Bearer ${token.value}` }, retry: 0, signal: sinal,
       })
       const corpo = r._data as VisaoComMarca | { pendente?: boolean } | undefined
-      if (r.status === 200 && corpo && !('pendente' in corpo && corpo.pendente)) return { status: 200, visao: corpo as VisaoComMarca }
+      if (r.status === 200 && pareceVisao(corpo)) return { status: 200, visao: corpo as VisaoComMarca }
       return { status: r.status }
     } catch (e) {
       const status = statusHttpDoErro(e) ?? 0

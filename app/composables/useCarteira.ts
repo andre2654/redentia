@@ -62,7 +62,7 @@ import type { EntitlementsApi } from '~/types/assinatura'
 import type { MacroSnapshotApi } from '~/types/home'
 import type { PricePointApi } from '~/types/acao'
 import { statusHttpDoErro } from '~/utils/assinatura'
-import { marcaNaResposta } from '~/utils/carteiraVisao'
+import { marcaNaResposta, pareceVisao } from '~/utils/carteiraVisao'
 import { marcaNoTexto } from '~/utils/marcaNoTexto'
 import type { NuDir } from '~/types/market'
 
@@ -889,7 +889,7 @@ async function loadCarteira(base: string, token: string): Promise<CarteiraPayloa
   if (ab === 'assinatura') return { ...emptyPayload(false), semAssinatura: true }
   if (ab === 'sessao') return emptyPayload(true)
   if (ab?.portfolio.positions.length === 0) return emptyPayload(false)
-  if (ab?.visao) {
+  if (ab?.visao && pareceVisao(ab.visao)) {
     return montarCarteira(ab, null, null, marcaNaResposta(ab.visao, marcaNoTexto))
   }
   // A visão ainda não está pronta: a página monta com a abertura e o cliente

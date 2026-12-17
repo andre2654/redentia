@@ -121,3 +121,14 @@ test('abertura válida sem visão e sem visaoPendente: só proventos a caminho e
   assert.match(bloco, /carteiraFetchUpcomingDividends\(base, 180\),\n\s+acaoFetchScoreRanking\(base\),\n\s+\]\)\n\s+return montarCarteira\(ab, ok\(upcomingR\), ok\(scoreR\)\?\.data \?\? null\)/)
   assert.doesNotMatch(bloco, /homeFetch(Portfolio|Today|EquityCurve|Income|Macro)|carteiraFetchTrades|acaoFetchIbovPrices/)
 })
+
+test('corpo sem a forma da visão (proxy, 200 de erro) não monta a tela nova', async () => {
+  const { pareceVisao } = await import('../app/utils/carteiraVisao.ts')
+  assert.equal(pareceVisao({ data: [], marcador: 'x' }), false)
+  assert.equal(pareceVisao({ pendente: true }), false)
+  assert.equal(pareceVisao(null), false)
+  assert.equal(pareceVisao({ patrimonio: 1, posicoes: [], conexoes: [], avisos: { itens: [] } }), true)
+  for (const arq of ['useCarteiraVisao.ts', 'useVisaoQueChega.ts', 'useCarteira.ts']) {
+    assert.match(readFileSync(new URL('../app/composables/' + arq, import.meta.url), 'utf8'), /pareceVisao\(/, arq)
+  }
+})

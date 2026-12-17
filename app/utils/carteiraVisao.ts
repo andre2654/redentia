@@ -255,3 +255,13 @@ function percorrer(v: unknown, chave: string | null, marca: Marca): unknown {
   }
   return saida ?? v
 }
+
+/**
+ * A resposta tem a forma mínima que a tela nova lê (patrimônio, posições,
+ * conexões e avisos). Corpo que não é visão (proxy, erro com 200, servidor
+ * trocado) não pode montar a tela nova e derrubar o SSR (leva 2a da auditoria).
+ */
+export function pareceVisao(v: unknown): v is import('~/types/carteiraVisao').CarteiraVisao {
+  const x = v as { patrimonio?: unknown; posicoes?: unknown; conexoes?: unknown; avisos?: { itens?: unknown } } | null
+  return !!x && typeof x.patrimonio === 'number' && Array.isArray(x.posicoes) && Array.isArray(x.conexoes) && Array.isArray(x.avisos?.itens)
+}
