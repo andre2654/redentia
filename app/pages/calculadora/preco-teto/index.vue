@@ -158,8 +158,11 @@ function aplicarSimulacao() {
 const parametros = computed(() => JSON.stringify(['ticker', 'price', 'lpa', 'vpa', 'dividend', 'sectorPL', 'exemplo', 'ajustar'].map(k => route.query[k])))
 // Só a abertura pública sem simulação usa a base de mercado embutida no HTML.
 // O envelope não nulo evita uma segunda consulta na hidratação após falha.
+// Na navegação interna a página troca na hora e o número entra depois (como
+// em A): a base embutida só serve ao SSR e à hidratação dele.
 const config = useRuntimeConfig()
-const inicial = !queryTicker.value && route.query.price == null
+const nuxtApp = useNuxtApp()
+const inicial = !queryTicker.value && route.query.price == null && (import.meta.server || nuxtApp.isHydrating)
   ? (await useAsyncData('teto:abertura:ITUB4', async () => {
       const base = import.meta.server ? String(config.backendDirectBase || 'https://redentia-api.saraivada.com/api') : '/api/backend'
       return { mercado: await baseDaCalculadora(base, 'ITUB4').catch(() => null) }
