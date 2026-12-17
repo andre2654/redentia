@@ -63,3 +63,21 @@ test('o plugin poda depois do render com o documento inteiro, e o build injeta o
   assert.match(cfg, /join\(nuxt\.options\.buildDir, 'dist\/client\/_nuxt'\)/)
   assert.doesNotMatch(cfg, /'\.\/\.nuxt\/dist\/client\/_nuxt', '\.\/\.output\/public\/_nuxt'/)
 })
+
+// Revisão da leva 1, B4: limites do analisador; na dúvida, não poda.
+test('class com aspas simples (v-html) conta como classe do documento', () => {
+  const head = [`<style>.destaque[${A}]{x:1}</style>`]
+  assert.deepEqual(podarCssEmbutido(head, `<div ${A}><p class='destaque'>x</p></div>`, new Set()), head)
+})
+
+test('classe com caractere fora do ASCII não é podada', () => {
+  const head = [`<style>.ação[${A}]{x:1}</style>`]
+  assert.deepEqual(podarCssEmbutido(head, `<div ${A} class="outra"></div>`, new Set()), head)
+})
+
+test('comentário com chave ou url() sem aspas com chave: o bloco fica inteiro', () => {
+  const comComentario = [`<style>/* { */.sumiria[${A}]{x:1}</style>`]
+  assert.deepEqual(podarCssEmbutido(comComentario, `<div ${A}></div>`, new Set()), comComentario)
+  const comUrl = [`<style>.a[${A}]{background:url(x{y}.png)}.sumiria[${A}]{x:1}</style>`]
+  assert.deepEqual(podarCssEmbutido(comUrl, `<div ${A}></div>`, new Set()), comUrl)
+})

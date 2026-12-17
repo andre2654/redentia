@@ -17,7 +17,8 @@
  * (`escoposProtegidos`).
  */
 
-const RE_CLASSE_ATTR = /\sclass="([^"]*)"/g
+// aspas duplas ou simples (v-html de artigo pode trazer class='x'; revisão da leva 1, B4)
+const RE_CLASSE_ATTR = /\sclass=(?:"([^"]*)"|'([^']*)')/g
 const RE_ESCOPO_ATTR = /\s(data-v-[0-9a-f]{8})(?=[\s=>/])/g
 const RE_CLASSE_SEL = /\.(-?[_a-zA-Z][_a-zA-Z0-9-]*)/g
 const RE_ESCOPO_SEL = /\[(data-v-[0-9a-f]{8})\]/g
@@ -25,7 +26,7 @@ const RE_ESCOPO_SEL = /\[(data-v-[0-9a-f]{8})\]/g
 function tokensDoHtml(html: string): { classes: Set<string>; escopos: Set<string> } {
   const classes = new Set<string>()
   const escopos = new Set<string>()
-  for (const m of html.matchAll(RE_CLASSE_ATTR)) for (const c of m[1]!.split(/\s+/)) if (c) classes.add(c)
+  for (const m of html.matchAll(RE_CLASSE_ATTR)) for (const c of (m[1] ?? m[2] ?? '').split(/\s+/)) if (c) classes.add(c)
   for (const m of html.matchAll(RE_ESCOPO_ATTR)) escopos.add(m[1]!)
   return { classes, escopos }
 }
@@ -61,6 +62,8 @@ function dividirNoTopo(s: string, sep: string): string[] {
 
 function seletorPodeCasar(sel: string, t: { classes: Set<string>; escopos: Set<string> }, protegidos: Set<string>): boolean {
   if (sel.includes('\\')) return true
+  // classe com caractere fora do ASCII seria lida pela metade: na dúvida, fica
+  if (/[^\x00-\x7f]/.test(sel)) return true
   const base = semParenteses(sel)
   for (const m of base.matchAll(RE_ESCOPO_SEL)) {
     if (protegidos.has(m[1]!)) return true
@@ -138,7 +141,15 @@ function podar(css: string, t: { classes: Set<string>; escopos: Set<string> }, p
  */
 export function podarCssEmbutido(head: string[], bodyHtml: string, protegidos: Set<string>, podados?: Set<string>): string[] {
   const t = tokensDoHtml(head.join('') + bodyHtml)
-  return head.map((trecho) => trecho.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/g, (_m, a: string, css: string, b: string) => a + podar(css, t, protegidos, podados) + b))
+  return head.map((trecho) => trecho.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/g, (_m, a: string, css: string, b: string) => a + (cssSeguroParaPodar(css) ? podar(css, t, protegidos, podados) : css) + b))
+}
+
+/**
+ * O analisador casa chaves sem entender comentário nem url() sem aspas: um `{` ou
+ * `}` ali desalinharia os blocos. Na dúvida, o bloco fica inteiro (revisão B4).
+ */
+function cssSeguroParaPodar(css: string): boolean {
+  return !css.includes('/*') && !/url\(\s*[^"'\s)][^)]*[{}]/.test(css)
 }
 
 /**
