@@ -392,10 +392,17 @@ test('a régua: o /assinar segue vendendo, o dev força o estado e nada da carte
   assert.match(regua, /const consulta = import\.meta\.dev \? useRoute\(\)\.query : \{\}/)
   for (const q of ['regua-estado', 'regua-agora', 'regua-cena']) assert.match(regua, new RegExp(`import\\.meta\\.dev \\? String\\(consulta\\['${q}'\\]`), q)
   assert.match(regua, /<NuReguaPalco\s/)
-  // a home e a régua dividem a consulta dos avisos e a regra do selo
+  // A régua resume o dia no selo. O Início usa a mesma fonte e abre os avisos em lista.
+  const barra = ler('app/components/nu/topo/NuReguaBolsa.vue')
+  assert.match(barra, /seloDoDia\(frases\.value, alerta\.value, avisoDoMotor\.value\)/)
+  assert.match(barra, /cart\.aviso\.urgente\.value && liberados\.value/)
+  assert.match(barra, /selo\?\.tom === 'verde' && motorPendente\.value \? null : selo/)
+  assert.match(ler('app/composables/useCarteiraNoTopo.ts'), /const aviso = useAvisoDaCarteira\(\)/)
   const home = ler('app/components/home/HomeAgoraFrase.vue')
-  assert.match(home, /useAvisoDaCarteira\(\)/)
-  assert.match(home, /seloDoDia\(frases\.value, !!dia\.value\?\.alerta, avisoDoMotor\.value\)/)
+  assert.match(home, /const aviso = useAvisoDaCarteira\(\)/)
+  assert.match(home, /if \(pode && import\.meta\.client\) void aviso\.consultar\(\{ comItens: true \}\)/)
+  assert.match(home, /avisosLiberados\(estado\.value\) \? aviso\.itens\.value : null/)
+  assert.match(home, /<HomeAvisos\b[^>]*:itens="itens"[^>]*:visiveis="visiveis"[^>]*:alerta="dia\?\.alerta && frases/)
   assert.doesNotMatch(home, /\/me\/carteira\/visao'/)
   for (const p of ['app/composables/useAvisoDaCarteira.ts', 'app/composables/useCarteiraNoTopo.ts', 'app/composables/useReguaDaBolsa.ts']) {
     const src = ler(p)
