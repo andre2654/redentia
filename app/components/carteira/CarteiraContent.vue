@@ -24,6 +24,7 @@
 import type { CarteiraPayload, CarteiraAgoraVM } from '~/types/carteira'
 
 import CarteiraVisao from '~/components/carteira/visao/CarteiraVisao.vue'
+import { inicioDaRota } from '~/utils/marcaDaRota'
 
 usarOlhoDaCarteira()
 
@@ -33,8 +34,9 @@ const emit = defineEmits<{ (e: 'connected'): void }>()
 const conectada = computed(() => props.payload.hero.state === 'patrimonio' && !!props.payload.agora)
 
 // Primeiro saldo disponível com a tela montada, sem incluir valores na medição.
+// Desde o início da navegação (1ª rota: SSR e rede incluídos) ou do clique (interna).
 onMounted(() => {
-  const inicio = performance.getEntriesByName('aportou:rota').at(-1)?.startTime ?? 0
+  const inicio = inicioDaRota()
   let medido = false
   watch(() => props.payload.hero.patrimonio, saldo => {
     if (medido || !saldo || !conectada.value) return

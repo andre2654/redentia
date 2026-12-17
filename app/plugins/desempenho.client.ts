@@ -1,4 +1,5 @@
 import { agendarComConsentimento, lerConsentimento } from '~/utils/consent'
+import { marcarRota } from '~/utils/marcaDaRota'
 
 // Os nomes são fechados. Nunca incluir a URL, query, referência do usuário,
 // elemento tocado ou os dados de atribuição do web-vitals nos eventos.
@@ -10,11 +11,9 @@ export default defineNuxtPlugin((nuxt) => {
       'calculadora', 'dividendos', 'agenda', 'ranking', 'rankings', 'tese', 'tesouro'].includes(prefixo)
       ? prefixo : 'outras'
   }
-  // Marcas locais. O tempo da rota começa antes do download da página.
-  router.beforeEach(() => {
-    performance.clearMarks('aportou:rota')
-    performance.mark('aportou:rota')
-  })
+  // Marcas locais. O tempo da rota começa antes do download da página. A
+  // primeira rota não é marcada: a medida dela começa no início da navegação.
+  router.beforeEach(() => marcarRota(nuxt.isHydrating === true))
   watch(useChatPainel().aberto, aberto => {
     performance.clearMarks('aportou:painel')
     if (aberto) performance.mark('aportou:painel')
