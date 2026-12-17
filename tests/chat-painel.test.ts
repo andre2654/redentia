@@ -273,7 +273,8 @@ test('a palavra pela metade espera o espaço enquanto a resposta chega', () => {
 test('movimento reduzido: a mensagem não envolve palavras', () => {
   const src = ler('app/components/chat/ChatMensagem.vue')
   assert.match(src, /prefers-reduced-motion: reduce/)
-  assert.match(src, /if \(!animar \|\| import\.meta\.server\) return base/)
+  // C (auditoria 17/12): a bolha virou lista de blocos; sem animação, o HTML inteiro vai num bloco só, sem envolver palavras
+  assert.match(src, /if \(!animar \|\| import\.meta\.server\) \{\s*const base = htmlDoTrecho\(texto\)\s*return base \? \[base\] : \[\]/)
 })
 
 /* ——— a pergunta que esbarrou na assinatura ——— */
