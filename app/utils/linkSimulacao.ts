@@ -3,7 +3,9 @@ export function linkSimulacao(caminho: string, campos: Record<string, number | s
   const query = new URLSearchParams()
   for (const [chave, valor] of Object.entries(campos)) {
     if (valor == null || valor === '' || (typeof valor === 'number' && !Number.isFinite(valor))) continue
-    query.set(chave, String(valor))
+    // Sem resíduo de ponto flutuante (0.9289440000000001 → 0.928944): 12 algarismos
+    // significativos não mudam nenhum valor que a conta usa, só a grafia do link.
+    query.set(chave, typeof valor === 'number' ? String(Number(valor.toPrecision(12))) : String(valor))
   }
   return query.size ? caminho + '?' + query.toString() : caminho
 }
