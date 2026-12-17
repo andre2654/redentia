@@ -48,12 +48,16 @@ export default defineNuxtConfig({
   // HTML só faz prefetch (prioridade mínima) do JS e do CSS do layout, que a
   // hidratação de toda página espera. Com o chunk próprio o layout volta a ter
   // modulepreload. scripts/conferir-manifesto-cliente.mjs falha o build se a chave sumir.
+  // O mesmo vale para o useRecado: o layout o usa (recadoNoAr, NuConverse) e a faixa
+  // e a janela do recado, preguiçosas, também; dentro do chunk do layout, ele o
+  // virava namespace de novo.
   vite: {
     build: {
       rollupOptions: {
         output: {
           manualChunks(id: string) {
             if (id.includes('/components/chat/ChatPilula.vue')) return 'chat-pilula'
+            if (id.includes('/composables/useRecado.ts')) return 'recado'
           },
         },
       },

@@ -8,9 +8,9 @@
  * (prioridade mínima) do JS e do CSS do layout, que a hidratação de toda página
  * espera. Nada quebra à vista; só fica mais lento. Por isso o build falha.
  *
- *   node scripts/conferir-manifesto-cliente.mjs [caminho do client.manifest.mjs]
+ *   node scripts/conferir-manifesto-cliente.mjs [caminho do client.manifest.mjs ou client.precomputed.mjs]
  */
-import { existsSync } from 'node:fs'
+import { existsSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -18,21 +18,25 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 export const ENTRADAS_OBRIGATORIAS = ['layouts/default.vue']
 
 /**
- * Devolve a lista de problemas do manifesto (vazia quando está bom).
- * @param {Record<string, { file?: string, isDynamicEntry?: boolean }> | null | undefined} manifesto
+ * Devolve a lista de problemas do manifesto (vazia quando está bom). Aceita o
+ * manifesto do Vite (client.manifest.mjs: chave → { file }) e o pré-calculado
+ * que o servidor usa para montar o HTML (client.precomputed.mjs: { dependencies }).
+ * @param {Record<string, any> | null | undefined} manifesto
  * @returns {string[]}
  */
 export function problemasDoManifesto(manifesto) {
   if (!manifesto || typeof manifesto !== 'object' || Object.keys(manifesto).length === 0)
     return ['manifesto do cliente vazio ou ilegível']
+  const precalculado = manifesto.dependencies && typeof manifesto.dependencies === 'object'
+  const chaves = precalculado ? manifesto.dependencies : manifesto
   const problemas = []
   for (const chave of ENTRADAS_OBRIGATORIAS) {
-    const item = manifesto[chave]
+    const item = chaves[chave]
     if (!item) {
       problemas.push(`a chave "${chave}" sumiu do manifesto do cliente: o HTML deixa de fazer modulepreload do layout (veja o manualChunks do nuxt.config.ts)`)
       continue
     }
-    if (typeof item.file !== 'string' || !item.file.endsWith('.js'))
+    if (!precalculado && (typeof item.file !== 'string' || !item.file.endsWith('.js')))
       problemas.push(`a chave "${chave}" não aponta para um arquivo .js (file: ${JSON.stringify(item.file)})`)
   }
   return problemas
@@ -40,19 +44,38 @@ export function problemasDoManifesto(manifesto) {
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
+/**
+ * Onde o build deixa os manifestos. O Nuxt 4 de produção escreve em
+ * node_modules/.cache/nuxt/.nuxt; o .nuxt/dist pode ser de um build antigo.
+ * Vale o arquivo mais novo de cada tipo: o manifesto do Vite e o pré-calculado
+ * que vai no servidor (.output ou .vercel/output).
+ */
+export const CANDIDATOS = {
+  manifesto: ['node_modules/.cache/nuxt/.nuxt/dist/server/client.manifest.mjs', '.nuxt/dist/server/client.manifest.mjs'],
+  precalculado: ['.output/server/chunks/build/client.precomputed.mjs', '.vercel/output/functions/__fallback.func/chunks/build/client.precomputed.mjs', '.vercel/output/functions/index.func/chunks/build/client.precomputed.mjs'],
+}
+
+function maisNovo(relativos) {
+  return relativos.map(r => join(RAIZ, r)).filter(existsSync).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0]
+}
+
 async function principal() {
-  const caminho = resolve(process.argv[2] ?? join(RAIZ, '.nuxt/dist/server/client.manifest.mjs'))
-  if (!existsSync(caminho)) {
-    console.error(`[conferir-manifesto-cliente] manifesto não encontrado: ${caminho}`)
+  const caminhos = process.argv[2]
+    ? [resolve(process.argv[2])]
+    : [maisNovo(CANDIDATOS.manifesto), maisNovo(CANDIDATOS.precalculado)].filter(Boolean)
+  if (!caminhos.length) {
+    console.error('[conferir-manifesto-cliente] nenhum manifesto encontrado: o build rodou?')
     process.exit(1)
   }
-  const manifesto = (await import(pathToFileURL(caminho).href)).default
-  const problemas = problemasDoManifesto(manifesto)
-  if (problemas.length) {
-    for (const p of problemas) console.error(`[conferir-manifesto-cliente] ${p}`)
-    process.exit(1)
+  let falhou = false
+  for (const caminho of caminhos) {
+    const manifesto = (await import(pathToFileURL(caminho).href)).default
+    const problemas = problemasDoManifesto(manifesto)
+    for (const p of problemas) console.error(`[conferir-manifesto-cliente] ${caminho.replace(RAIZ + '/', '')}: ${p}`)
+    if (problemas.length) falhou = true
+    else console.log(`[conferir-manifesto-cliente] ok: ${ENTRADAS_OBRIGATORIAS.join(', ')} em ${caminho.replace(RAIZ + '/', '')}`)
   }
-  console.log(`[conferir-manifesto-cliente] ok: ${ENTRADAS_OBRIGATORIAS.join(', ')} no manifesto do cliente`)
+  if (falhou) process.exit(1)
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
