@@ -101,6 +101,10 @@ export default defineNuxtConfig({
     // da Vercel. Vazia = desligada. Ver server/plugins/backend-front-key.ts.
     // Override: NUXT_BACKEND_FRONT_KEY.
     backendFrontKey: '',
+    // Server-only: teto total de espera da base do Preço Teto geral no SSR (ms).
+    // Depois dele a página sai no estado indisponível, sem cache compartilhado,
+    // e o cliente completa. Override: NUXT_PRECO_TETO_ESPERA_MS.
+    precoTetoEsperaMs: 1500,
     public: {
       // Browser SEMPRE fala com same-origin (/api/backend, /api/chat) — zero CORS.
       // chatDirectUrl: escape hatch se o proxy Vercel bufferizar SSE (lição do Atlas).

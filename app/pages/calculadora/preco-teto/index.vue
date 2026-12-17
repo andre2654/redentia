@@ -162,15 +162,18 @@ const parametros = computed(() => JSON.stringify(['ticker', 'price', 'lpa', 'vpa
 // em A): a base embutida só serve ao SSR e à hidratação dele.
 const config = useRuntimeConfig()
 const nuxtApp = useNuxtApp()
+const cacheDaResposta = import.meta.server ? useResponseHeader('cache-control') : null
 const inicial = !queryTicker.value && route.query.price == null && (import.meta.server || nuxtApp.isHydrating)
   ? (await useAsyncData('teto:abertura:ITUB4', async () => {
-      const base = import.meta.server ? String(config.backendDirectBase || 'https://redentia-api.saraivada.com/api') : '/api/backend'
-      return { mercado: await baseDaCalculadora(base, 'ITUB4').catch(() => null) }
+      if (!import.meta.server) return { mercado: await baseDaCalculadora('/api/backend', 'ITUB4').catch(() => null) }
+      const base = String(config.backendDirectBase || 'https://redentia-api.saraivada.com/api')
+      // Teto total de espera (NUXT_PRECO_TETO_ESPERA_MS): só corta a cauda.
+      const { mercado, completa } = await baseDaAberturaNoServidor(base, 'ITUB4', Number(config.precoTetoEsperaMs) || 1500)
+      if (!completa && cacheDaResposta) cacheDaResposta.value = 'private, no-store'
+      return { mercado }
     })).data.value
   : null
-if (import.meta.server && inicial && !inicial.mercado) {
-  useResponseHeader('cache-control').value = 'private, no-store'
-}
+if (cacheDaResposta && inicial && !inicial.mercado) cacheDaResposta.value = 'private, no-store'
 let primeira = true
 watch(parametros, () => {
   const abertura = primeira ? inicial : null

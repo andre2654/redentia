@@ -27,6 +27,8 @@ import {
   renamedTargetOf,
 } from '~/utils/delisted'
 import { acaoFetchDividends, acaoFetchOverview, acaoFetchProfile } from '~/services/acao'
+import { criarMemoriaComTeto } from '~/utils/memoriaComTeto'
+import { spISODate } from '~/utils/format'
 
 interface SectorRow { slug?: string; name?: string }
 
@@ -216,8 +218,12 @@ export function montarBaseCalculadora(entrada: { overview: any; quote: any; divi
 }
 
 let setoresDaCalculadora: { at: number; rows: SectorRow[] } | null = null
-/** P/L do setor como a página publicada lia: nome ou slug exato, `avg_trailing_pe`, senão média dos 0 < P/L < 100. */
-async function mediaDoSetorDaCalculadora(base: string, sectorName: string, opcoes: Record<string, unknown>): Promise<number | null> {
+/**
+ * P/L do setor como a página publicada lia: nome ou slug exato, `avg_trailing_pe`,
+ * senão média dos 0 < P/L < 100. Falha vira "sem média" na conta (como em A);
+ * `falhou` só diz ao SSR que a base não está completa.
+ */
+async function mediaDoSetorDaCalculadora(base: string, sectorName: string, opcoes: Record<string, unknown>): Promise<{ pe: number | null; falhou: boolean }> {
   try {
     if (!setoresDaCalculadora || Date.now() - setoresDaCalculadora.at > HORA) {
       const resp = await $fetch<any>(`${base}/sectors`, opcoes)
@@ -225,29 +231,61 @@ async function mediaDoSetorDaCalculadora(base: string, sectorName: string, opcoe
     }
     const target = sectorName.toLowerCase().trim()
     const found = setoresDaCalculadora.rows.find((s) => s.name?.toLowerCase() === target || s.slug === target)
-    if (!found) return null
+    if (!found) return { pe: null, falhou: false }
     const resp = await $fetch<any>(`${base}/sectors/${found.slug}/tickers?limit=200`, opcoes)
     const avg = Number(resp?.aggregates?.avg_trailing_pe)
-    if (Number.isFinite(avg) && avg > 0) return avg
+    if (Number.isFinite(avg) && avg > 0) return { pe: avg, falhou: false }
     const list = Array.isArray(resp?.data) ? resp.data : []
     const pes = list.map((t: any) => Number(t?.trailing_pe)).filter((n: number) => Number.isFinite(n) && n > 0 && n < 100)
-    return pes.length ? pes.reduce((a: number, b: number) => a + b, 0) / pes.length : null
-  } catch { return null }
+    return { pe: pes.length ? pes.reduce((a: number, b: number) => a + b, 0) / pes.length : null, falhou: false }
+  } catch (e) { return { pe: null, falhou: statusOf(e) !== 404 } }
 }
 
 export type BaseDaCalculadora = NonNullable<ReturnType<typeof montarBaseCalculadora>>
 
+/** Leitura da base com a marca de completude (toda leitura respondeu ou deu 404). */
+async function lerBaseDaCalculadora(base: string, ticker: string, opcoes: Record<string, unknown>) {
+  let falhas = 0
+  const ler = (url: string) => $fetch<any>(url, opcoes).catch((e: unknown) => {
+    if (statusOf(e) !== 404) falhas++
+    return null
+  })
+  const [overview, quote, dividends] = await Promise.all([
+    ler(`${base}/fundamentals/${ticker}/overview`),
+    ler(`${base}/tickers/${ticker}`),
+    ler(`${base}/dividends/${ticker}`),
+  ])
+  const setor = quote?.data?.sector ? await mediaDoSetorDaCalculadora(base, String(quote.data.sector), opcoes) : null
+  if (setor?.falhou) falhas++
+  return { base: montarBaseCalculadora({ overview, quote, dividends, sectorPE: setor?.pe ?? null, agora: Date.now() }), completa: falhas === 0 }
+}
+
 /** Base de mercado da calculadora geral (/calculadora/preco-teto), com a conta publicada. */
 export async function baseDaCalculadora(base: string, ticker: string, opcoes: Record<string, unknown> = {}): Promise<BaseDaCalculadora> {
-  const [overview, quote, dividends] = await Promise.all([
-    $fetch<any>(`${base}/fundamentals/${ticker}/overview`, opcoes).catch(() => null),
-    $fetch<any>(`${base}/tickers/${ticker}`, opcoes).catch(() => null),
-    $fetch<any>(`${base}/dividends/${ticker}`, opcoes).catch(() => null),
-  ])
-  const sectorPE = quote?.data?.sector ? await mediaDoSetorDaCalculadora(base, String(quote.data.sector), opcoes) : null
-  const pronta = montarBaseCalculadora({ overview, quote, dividends, sectorPE, agora: Date.now() })
+  const { base: pronta } = await lerBaseDaCalculadora(base, ticker, opcoes)
   if (!pronta) throw new Error('Sem cotação')
   return pronta
+}
+
+/**
+ * SSR da abertura: a mesma base, memorizada por processo (chave ticker + dia de
+ * São Paulo, 120 s, só base completa, sem SWR), com teto total de espera. Falha
+ * fica 5 s para não martelar a API caída. Teto estourado ou falha = null: a
+ * página sai no estado indisponível que já existe, sem cache compartilhado, e
+ * o cliente completa (onMounted). `completa: false` também sai sem cache.
+ */
+const memoriaDaAbertura = criarMemoriaComTeto<Awaited<ReturnType<typeof lerBaseDaCalculadora>>>({
+  maxAgeMs: 120_000,
+  falhaMs: 5_000,
+  valido: (l) => l.completa && l.base != null,
+})
+export async function baseDaAberturaNoServidor(base: string, ticker: string, tetoMs: number) {
+  const l = await memoriaDaAbertura.esperar(
+    ticker + ':' + spISODate(),
+    () => lerBaseDaCalculadora(base, ticker, { timeout: Math.max(tetoMs, 3000), retry: 0 }),
+    tetoMs,
+  )
+  return l?.base ? { mercado: l.base, completa: l.completa } : { mercado: null, completa: false }
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
