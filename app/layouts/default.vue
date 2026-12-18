@@ -42,17 +42,25 @@ provide('conversaDaCalculadora', shallowRef<(() => Promise<void>) | null>(null))
 const semFaixa = computed(() => route.path === '/carteira' || route.path === '/')
 // Nas ferramentas a primeira resposta é a conta. Reserve a régua para cotações.
 const mostrarMercado = computed(() => /^\/(asset|noticias|graficos|setor|setores)(?:\/|$)/.test(route.path))
+// Teses (auditoria #39): a régua de seções só entra na hidratação (useSectionRail
+// muda o estado só no cliente) e empurrava o <main> 45 px. No HTML e no primeiro
+// render do cliente de /tese/*, o lugar dela fica reservado com a mesma altura;
+// depois de montar, a reserva sai (sem seções, a página fica como antes).
+const hidratando = ref(true)
+onMounted(() => { hidratando.value = false })
+const reservaRegua = computed(() => hidratando.value && /^\/tese\/[^/]+\/?$/.test(route.path))
 const publica = computed(() => !/^\/(assinar|conta|carteira|login|avisos|conectar|dev|simulacao)(?:\/|$)/.test(route.path))
 </script>
 
 <template>
-  <div class="nu-shell" :class="{ 'nu-publica': publica, 'nu-sem-regua': !mostrarMercado && !railSections }">
+  <div class="nu-shell" :class="{ 'nu-publica': publica, 'nu-sem-regua': !mostrarMercado && !railSections && !reservaRegua }">
     <NuHeader />
     <!-- Aviso de cookies no fluxo, abaixo do header: não cobre a marca
          nem o hero do ativo. -->
     <ConsentBanner />
     <AvisoWhatsApp />
     <NuSectionRail v-if="railSections" />
+    <div v-else-if="reservaRegua" class="nu-regua-reserva" aria-hidden="true" />
     <LazyNuMarketTicker v-else-if="!semFaixa && mostrarMercado" />
     <!-- A faixa do recado do André (26/10/2026, pedido do dono): abre a
          janela NuRecado e some sozinha na data do recado. -->
@@ -109,6 +117,8 @@ const publica = computed(() => !/^\/(assinar|conta|carteira|login|avisos|conecta
 main { flex: 1; }
 
 .nu-sem-regua { --nut-h: 0px; }
+/* o lugar da régua de seções (NuSectionRail: 44 px + 1 px de linha), só até a hidratação */
+.nu-regua-reserva { position: sticky; top: var(--nuh-h, 72px); z-index: 40; height: 45px; box-sizing: border-box; background: var(--nu-page); border-bottom: 1px solid var(--nu-line-2); }
 /* Tipografia editorial nas aberturas. O miolo numérico continua em Figtree. */
 .nu-publica > main :deep(h1:not(.hab__titulo, .hmt__h1, .tbo__h1, .bno__titulo)) {
   font-family: var(--nu-hn-serifa); font-weight: 300; letter-spacing: -.025em; line-height: 1.05;
