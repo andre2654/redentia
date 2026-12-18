@@ -13,6 +13,10 @@ import { CABECALHOS_JSON_DO_PROXY } from './server/utils/backend-proxy-json.ts'
 import { escoposDoEntry, lerEntryCss } from './scripts/escopos-do-entry.mjs'
 import { cssPorEscopoDosArquivos } from './server/utils/css-embutido-podado.ts'
 
+// Auditoria #52: cache dos defineCachedFunction compartilhado entre instâncias (server/cache/
+// compartilhado.ts). Desligado por padrão; só no preset da Vercel e com a variável no build.
+const CACHE_COMPARTILHADO = process.env.APORTOU_CACHE_COMPARTILHADO === '1' && (process.env.VERCEL === '1' || /^vercel/.test(process.env.NITRO_PRESET ?? ''))
+
 /** Uma rota de app/pages/dev/ (a página ou o arquivo dela). */
 function paginaDeDev(p: { path: string; file?: string }): boolean {
   return p.path === '/dev' || p.path.startsWith('/dev/') || /[\\/]pages[\\/]dev[\\/]/.test(p.file ?? '')
@@ -426,6 +430,7 @@ export default defineNuxtConfig({
   },
 
   nitro: {
+    ...(CACHE_COMPARTILHADO ? { storage: { cache: { driver: fileURLToPath(new URL('./server/cache/compartilhado.ts', import.meta.url)) } } } : {}),
     typescript: { tsConfig: importsDoNode },
     // Auditoria 17/12 (#N2): escopos [data-v-…] dos componentes cujo CSS vive no
     // entry.css. O módulo virtual '#escopos-do-entry' é registrado no módulo
