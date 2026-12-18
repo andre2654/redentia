@@ -48,7 +48,9 @@ const mostrarMercado = computed(() => /^\/(asset|noticias|graficos|setor|setores
 // depois de montar, a reserva sai (sem seções, a página fica como antes).
 const hidratando = ref(true)
 onMounted(() => { hidratando.value = false })
-const reservaRegua = computed(() => hidratando.value && /^\/tese\/[^/]+\/?$/.test(route.path))
+// A página de erro (tese que não existe) não tem régua: sem reserva, nada sobe ao montar (revisão da leva 2b, A9).
+const erroDaPagina = useError()
+const reservaRegua = computed(() => hidratando.value && !erroDaPagina.value && /^\/tese\/[^/]+\/?$/.test(route.path))
 const publica = computed(() => !/^\/(assinar|conta|carteira|login|avisos|conectar|dev|simulacao)(?:\/|$)/.test(route.path))
 </script>
 
