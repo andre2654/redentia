@@ -7,10 +7,14 @@
  * negativo, valuation sem quote, cotação ausente, setor sem média, setor que
  * falhou. Igualdade exata do que a tela mostra (entradas, data, "estimado",
  * tetos dos controles e o resultado de cada método).
+ *
+ * Revisão da leva 2b: o lado de hoje é o `aplicarBase` da própria página
+ * (index.vue montada na hidratação com a base no payload; o que a tela mostra
+ * é lido das props do painel e dos campos), não uma reimplementação.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import './montar-sfc.ts'
+import { ladoDoNuxt, montar, preparar, tela } from './preco-teto-pagina-montada.ts'
 import { contaPublicada } from './referencias/preco-teto-conta-45a05af2.ts'
 
 const AGORA = Date.parse('2026-12-17T15:00:00-03:00')
@@ -58,14 +62,24 @@ function entrada(r: () => number) {
   return { overview, quote, dividends, sectorPE }
 }
 
-/** O aplicarBase da página (index.vue) sobre a base de hoje: o que a tela mostra. */
-function telaDeHoje(base: NonNullable<ReturnType<typeof import('../app/composables/usePrecoTetoTicker.ts').montarBaseCalculadora>>) {
-  const max = { price: 150, lpa: 20, vpa: 60, dividend: 10, pl: 30 }
-  const expandMax = (k: keyof typeof max, value: number) => { if (value > max[k] * 0.8) max[k] = Math.ceil((value * 1.5) / 10) * 10 }
-  expandMax('price', base.brutos.price); expandMax('lpa', base.brutos.lpa); expandMax('vpa', base.brutos.vpa)
-  expandMax('dividend', base.brutos.dividend); expandMax('pl', base.brutos.pl)
-  return { price: base.price, lpa: base.lpa, vpa: base.vpa, dividend: base.dividend, sectorPL: base.pl, sectorPlConta: base.pl > 0,
-    estimado: base.estimado, data: base.data, max }
+const CAMPOS = { price: 'Preço Atual (R$)', lpa: 'Lucro por Ação - LPA (R$)', vpa: 'Valor Patrimonial - VPA (R$)', dividend: 'Dividendo Anual (R$)', pl: 'P/L Médio do Setor' } as const
+
+/** A página de verdade hidratada com a base no payload: o que a tela mostra. */
+async function telaDeHoje(base: NonNullable<ReturnType<typeof import('../app/composables/usePrecoTetoTicker.ts').montarBaseCalculadora>>) {
+  // a releitura do onMounted fica pendente: aqui só a aplicação da base do HTML
+  preparar({ lado: 'client', hidratando: true, payload: { mercado: base }, api: () => new Promise(() => {}) })
+  const m = await montar()
+  const c = (k: keyof typeof CAMPOS) => tela.campos[CAMPOS[k]]!
+  const d = tela.painel.dados as Record<string, number>
+  const t = {
+    price: c('price').modelValue, lpa: c('lpa').modelValue, vpa: c('vpa').modelValue, dividend: c('dividend').modelValue,
+    sectorPL: c('pl').modelValue, sectorPlConta: d.sectorPL > 0,
+    estimado: tela.painel.estimado, data: tela.painel.data,
+    max: { price: c('price').max, lpa: c('lpa').max, vpa: c('vpa').max, dividend: c('dividend').max, pl: c('pl').max },
+  }
+  assert.equal(tela.painel.origem, 'mercado')
+  m.desmontar()
+  return t
 }
 
 test('3.000 bases sorteadas (semente fixa): a tela de hoje = a publicada, campo a campo e método a método', async () => {
@@ -79,7 +93,7 @@ test('3.000 bases sorteadas (semente fixa): a tela de hoje = a publicada, campo 
     const base = montarBaseCalculadora({ ...e, agora: AGORA })
     if (a == null) { assert.equal(base, null, `caso ${i}: sem cotação nas duas`); ramos.semCotacao++; continue }
     assert.ok(base, `caso ${i}`)
-    const h = telaDeHoje(base)
+    const h = await telaDeHoje(base)
     assert.deepEqual(h, a, `caso ${i}: ${JSON.stringify(e).slice(0, 400)}`)
     const dados = (t: typeof a) => ({ price: t.price, lpa: t.lpa, vpa: t.vpa, dividend: t.dividend, sectorPL: t.sectorPlConta ? t.sectorPL : 0 })
     assert.deepEqual(computeAll(dados(h)), computeAll(dados(a)), `caso ${i}: métodos`)
@@ -90,4 +104,5 @@ test('3.000 bases sorteadas (semente fixa): a tela de hoje = a publicada, campo 
   }
   // os ramos foram de fato exercitados
   for (const [k, v] of Object.entries(ramos)) assert.ok(v > 50, `${k}: ${v}`)
+  ladoDoNuxt(null)
 })
