@@ -30,13 +30,15 @@ function depoisDaPintura() {
 }
 
 export function useVisaoQueChega(pendente: () => boolean) {
-  const { token } = useAuthState()
+  const { token, clearSession } = useAuthState()
+  const route = useRoute()
   const visao = ref<CarteiraVisao | null>(null)
   const marcada = ref(false)
   const fim = ref<FimDaEspera | null>(null)
   let controle: AbortController | null = null
 
   async function buscar(sinal: AbortSignal): Promise<RespostaDaVisao> {
+    const sessao = token.value
     try {
       const r = await $fetch.raw<VisaoComMarca | { pendente: true }>('/api/backend/me/carteira/visao?pendente=1', {
         headers: { Accept: 'application/json', Authorization: `Bearer ${token.value}` }, retry: 0, signal: sinal,
@@ -46,6 +48,12 @@ export function useVisaoQueChega(pendente: () => boolean) {
       return { status: r.status }
     } catch (e) {
       const status = statusHttpDoErro(e) ?? 0
+      // sessão que acabou no meio da espera: o mesmo que um 401 faz no resto do site (useApi,
+      // authFetch): limpa a sessão e leva ao login, de volta para cá (revisão final, B2)
+      if (status === 401 && !sinal.aborted && sessao === token.value) {
+        clearSession()
+        void navigateTo(`/login?redirect=${encodeURIComponent(route.fullPath)}`)
+      }
       return { status, desligada: visaoDesligada(status, corpoDoErro(e)) }
     }
   }

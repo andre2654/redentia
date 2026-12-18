@@ -39,7 +39,9 @@ function ambiente() {
     return { status: r.status, _data: r.corpo }
   }
   globais({
-    useAuthState: () => ({ token: ref('t') }),
+    useAuthState: () => ({ token: ref('t'), clearSession: () => {} }),
+    useRoute: () => ({ fullPath: '/carteira' }),
+    navigateTo: () => {},
     $fetch: Object.assign(async () => null, { raw }),
     onMounted: (fn: () => void) => fn(),
     onBeforeUnmount: (fn: () => void) => { desmontar = fn },
