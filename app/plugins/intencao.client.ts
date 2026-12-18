@@ -7,7 +7,7 @@
  * Regra de qual peça cada gesto anuncia: utils/intencao.ts. A folha de
  * cadastro, para quem não entrou, também desce em ocioso depois do `load`.
  */
-import { pecasDaIntencao, type PecaPreguicosa } from '~/utils/intencao'
+import { conexaoPedeEconomia, pecasDaIntencao, type NavegadorDaConexao, type PecaPreguicosa } from '~/utils/intencao'
 
 const CARREGAR: Record<PecaPreguicosa, () => Promise<unknown>> = {
   espiar: () => import('~/components/espiar/EspiarAtivo.vue'),
@@ -34,7 +34,9 @@ export default defineNuxtPlugin(() => {
   }
   // No toque o gesto vem ~80 ms antes do clique, pouco para o chunk chegar: a
   // folha de "Criar conta" (só para quem não entrou) desce em ocioso depois
-  // do `load`, depois da medida da página (#17, registro da leva 2e).
+  // do `load`, depois da medida da página (#17, registro da leva 2e). Com Save-Data ou
+  // conexão lenta, não (revisão final, B1): desce no gesto ou no clique.
+  if (conexaoPedeEconomia(navigator as unknown as NavegadorDaConexao)) return
   const ocioso = (f: () => void) => ('requestIdleCallback' in window ? window.requestIdleCallback(f, { timeout: 5000 }) : setTimeout(f, 1500))
   const depoisDoLoad = () => ocioso(() => {
     if (isAuthenticated.value || pedidas.has('cadastro')) return

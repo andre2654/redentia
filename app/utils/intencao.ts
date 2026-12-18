@@ -41,3 +41,19 @@ export function pecasDaIntencao(alvo: ElementoDaIntencao | null, ctx: { logado: 
   }
   return [...pecas]
 }
+
+/** O mínimo de `navigator` que a regra lê (teste sem navegador). */
+export interface NavegadorDaConexao {
+  connection?: { saveData?: boolean; effectiveType?: string } | null
+}
+
+/**
+ * Quem pediu para economizar dados (Save-Data) ou está numa conexão lenta não baixa
+ * nada adiantado em ocioso (revisão final do front, B1): o chunk desce no gesto ou no
+ * clique, como antes do #17.
+ */
+export function conexaoPedeEconomia(nav: NavegadorDaConexao | undefined): boolean {
+  const c = nav?.connection
+  if (!c) return false
+  return c.saveData === true || /^(slow-2g|2g|3g)$/.test(c.effectiveType ?? '')
+}
