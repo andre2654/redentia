@@ -42,6 +42,9 @@ registerHooks({
     let codigo = stripTypeScriptTypes(script.content)
     // o auto-import do Nuxt no template: `_ctx.valorDaPeca` vira o global
     codigo = codigo.replace(/_ctx\.([A-Za-z_$][\w$]*)/g, (m, nome: string) => (autoImportados.has(nome) ? nome : m))
+    // `import.meta.server`/`client` do Nuxt: o teste escolhe o lado com
+    // `ladoDoNuxt()`; sem escolha, continuam indefinidos como no Node.
+    codigo = codigo.replace(/import\.meta\.(server|client)\b/g, (_m, lado: string) => `globalThis.__ladoNuxt?.${lado}`)
     return { format: 'module', source: codigo, shortCircuit: true }
   },
 })
@@ -58,6 +61,57 @@ export function globais(...modulos: Array<Record<string, unknown>>) {
       g[nome] = v
       autoImportados.add(nome)
     }
+  }
+}
+
+/** `import.meta.server` e `import.meta.client` dos .vue montados daqui em diante. */
+export function ladoDoNuxt(lado: 'server' | 'client' | null) {
+  (globalThis as Record<string, unknown>).__ladoNuxt = lado ? { server: lado === 'server', client: lado === 'client' } : undefined
+}
+
+/**
+ * Monta no "cliente" sem DOM: um renderizador do próprio Vue sobre nós em
+ * memória, dentro de um Suspense (para o `await` do setup), e espera o
+ * Suspense resolver. Roda `onMounted`, ao contrário do renderToString.
+ * Devolve o texto montado e a desmontagem.
+ */
+export async function montarNoCliente(comp: Component, registrados: Record<string, Component> = {}) {
+  type No = { tipo: string; texto: string; filhos: No[]; pai: No | null }
+  const novo = (tipo: string, texto = ''): No => ({ tipo, texto, filhos: [], pai: null })
+  const { createApp } = vue.createRenderer<No, No>({
+    createElement: (t) => novo(t),
+    createText: (t) => novo('#text', t),
+    createComment: (t) => novo('#comment', t),
+    setText: (n, t) => { n.texto = t },
+    setElementText: (n, t) => { n.filhos = [novo('#text', t)] },
+    insert: (n, pai, ref) => {
+      if (n.pai) n.pai.filhos.splice(n.pai.filhos.indexOf(n), 1)
+      n.pai = pai
+      const i = ref ? pai.filhos.indexOf(ref) : -1
+      if (i < 0) pai.filhos.push(n)
+      else pai.filhos.splice(i, 0, n)
+    },
+    remove: (n) => { if (n.pai) { n.pai.filhos.splice(n.pai.filhos.indexOf(n), 1); n.pai = null } },
+    parentNode: (n) => n.pai,
+    nextSibling: (n) => (n.pai ? n.pai.filhos[n.pai.filhos.indexOf(n) + 1] ?? null : null),
+    patchProp: () => {},
+  })
+  const raizNo = novo('raiz')
+  let erro: unknown = null
+  let resolvido!: () => void
+  const pronto = new Promise<void>(r => { resolvido = r })
+  const app = createApp({ render: () => vue.h(vue.Suspense, { onResolve: () => resolvido() }, { default: () => vue.h(comp) }) })
+  for (const [nome, c] of Object.entries(registrados)) app.component(nome, c)
+  app.config.warnHandler = () => {}
+  app.config.errorHandler = (err) => { erro = err }
+  app.mount(raizNo)
+  await Promise.race([pronto, new Promise(r => setTimeout(r, 2000))])
+  await vue.nextTick()
+  const texto = (n: No): string => (n.tipo === '#text' ? n.texto : n.tipo === '#comment' ? '' : n.filhos.map(texto).join(''))
+  return {
+    texto: () => { if (erro) throw erro; return texto(raizNo) },
+    desmontar: () => app.unmount(),
+    erro: () => erro,
   }
 }
 
