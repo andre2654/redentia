@@ -125,7 +125,8 @@ onMounted(() => {
        data-clarity-mask="true"; o convite de conexão segue legível no funil. -->
   <CarteiraVisao
     v-if="conectada && visaoNova" :payload="payload" :visao="mockDoDev ? null : visao"
-    :espera="!mockDoDev && emEspera" :topo="topoDaAbertura" :marcada-em="marcadaEm" @connected="conectou"
+    :espera="!mockDoDev && emEspera" :topo="topoDaAbertura" :marcada-em="marcadaEm"
+    :espera-acabou="chegando.fim.value === 'desistiu' || chegando.fim.value === 'desligada'" @connected="conectou"
   />
   <div v-else-if="conectada">
     <CarteiraAgora id="hoje" :agora="agora" :chart="payload.chart" :stats="payload.hero.stats" :achados="achados" @connected="conectou" />

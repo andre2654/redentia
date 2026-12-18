@@ -28,6 +28,8 @@ const props = defineProps<{
   topo?: number | null
   /** a visão mostrada é a última publicada de uma cotação anterior: quando ela é (geradoEm) */
   marcadaEm?: string | null
+  /** a espera terminou sem a visão atual (desistiu ou flag desligada) */
+  esperaAcabou?: boolean
 }>()
 const emit = defineEmits<{ (e: 'connected'): void }>()
 
@@ -71,6 +73,7 @@ const topoMontado = computed(() => topoDaVisao({
   topo: props.topo ?? null,
   patrimonioDaVisao: visao.value.patrimonio,
   ativosDaVisao: visao.value.posicoes.length,
+  esperaAcabou: !!props.esperaAcabou,
 }))
 /** sem número no topo: esqueleto (revisão da leva 2a, C2: nunca R$ 0,00) */
 const semSaldo = computed(() => topoMontado.value.semSaldo)

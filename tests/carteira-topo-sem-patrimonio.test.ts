@@ -48,3 +48,21 @@ test('o CarteiraAgora troca o número pelo esqueleto nos três lugares do topo',
   const vis = readFileSync(new URL('../app/components/carteira/visao/CarteiraVisao.vue', import.meta.url), 'utf8')
   assert.match(vis, /:sem-saldo="semSaldo"/)
 })
+
+// revisão da leva 2b, A7
+test('marcada sem patrimônio da abertura: esqueleto enquanto espera; a espera acabou → o da visão marcada, com os ativos dela', () => {
+  const comum = { agora, espera: false, marcada: true, topo: null, patrimonioDaVisao: 1000.5, ativosDaVisao: 3 }
+  const esperando = topoDaVisao(comum)
+  assert.equal(esperando.semSaldo, true)
+  const acabou = topoDaVisao({ ...comum, esperaAcabou: true })
+  assert.equal(acabou.semSaldo, false, 'não fica em esqueleto para sempre')
+  assert.equal(acabou.agora.patrimonio, 'R$ 1.000,50')
+  assert.equal(acabou.agora.ativos, '3 ativos')
+  // nunca R$ 0,00: visão marcada sem patrimônio continua em esqueleto
+  assert.equal(topoDaVisao({ ...comum, patrimonioDaVisao: 0, esperaAcabou: true }).semSaldo, true)
+})
+
+test('marcada com o patrimônio da abertura: a contagem de ativos é a da abertura (mesma versão do número)', () => {
+  const r = topoDaVisao({ agora, espera: false, marcada: true, topo: 644967.39, patrimonioDaVisao: 1000, ativosDaVisao: 3 })
+  assert.equal(r.agora.ativos, '22 ativos')
+})

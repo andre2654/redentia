@@ -281,10 +281,17 @@ export function topoDaVisao(e: {
   topo: number | null
   patrimonioDaVisao: number
   ativosDaVisao: number
+  /** a espera terminou sem a visão atual (desistiu ou flag desligada) */
+  esperaAcabou?: boolean
 }): { semSaldo: boolean; agora: import('~/types/carteira').CarteiraAgoraVM } {
   const a = e.agora
-  const daAbertura = e.espera || e.marcada
-  const semSaldo = daAbertura && !(e.topo != null && e.topo > 0)
+  const aberturaTem = e.topo != null && e.topo > 0
+  // marcada, sem o patrimônio da abertura e sem mais espera: o topo fica com o da
+  // visão marcada (a indicação "atualizado …" já está na tela), não em esqueleto
+  // para sempre (revisão da leva 2b, A7)
+  const daMarcada = e.marcada && !e.espera && !aberturaTem && !!e.esperaAcabou && e.patrimonioDaVisao > 0
+  const daAbertura = (e.espera || e.marcada) && !daMarcada
+  const semSaldo = daAbertura && !aberturaTem
   const base = semSaldo ? null : daAbertura ? e.topo! : e.patrimonioDaVisao
   const pct = a.carteiraPct
   // o R$ do dia sai do % do dia sobre o patrimônio do topo: o mesmo número do topo
@@ -294,7 +301,8 @@ export function topoDaVisao(e: {
     agora: {
       ...a,
       patrimonio: base != null ? brl2(base) : '',
-      ativos: e.espera ? a.ativos : `${e.ativosDaVisao} ativos`,
+      // a contagem vem da mesma versão do patrimônio do topo (revisão da leva 2b, A7)
+      ativos: daAbertura ? a.ativos : `${e.ativosDaVisao} ativos`,
       diaValor: dia != null ? `${dia < 0 ? '−' : '+'}R$ ${nf2Topo.format(Math.abs(dia))}` : base != null ? a.diaValor : null,
     },
   }
