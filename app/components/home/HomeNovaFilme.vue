@@ -30,7 +30,7 @@ function assistir() {
     <button v-if="!iniciou" type="button" aria-label="Assistir ao filme da Aportou no WhatsApp, 52 segundos" @click="assistir">
       <!-- Auditoria #84: pôster em WebP no tamanho da tela; o JPEG fica para o navegador sem WebP -->
       <picture>
-        <source type="image/webp" srcset="/videos/whatsapp-480.webp 480w, /videos/whatsapp-732.webp 732w, /videos/whatsapp-960.webp 960w" sizes="(max-width: 850px) min(calc(100vw - 24px), 500px), 550px">
+        <source type="image/webp" srcset="/videos/whatsapp-480.webp 480w, /videos/whatsapp-732.webp 732w, /videos/whatsapp-960.webp 960w" sizes="(max-width: 850px) min(calc(100vw - 24px), 500px), min(46vw, 550px)">
         <img src="/videos/whatsapp.jpg" alt="" width="960" height="540" fetchpriority="high">
       </picture>
       <span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 1 15 8 3 15Z" /></svg>0:52</span>
