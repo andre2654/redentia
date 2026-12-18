@@ -65,3 +65,13 @@ test('o atraso pedido soma ao da cascata (escalona a fileira) e o inválido vira
   assert.equal(atrasoDe(0, { atraso: -50 }), 0)
   assert.equal(atrasoDe(0, { atraso: Number.NaN }), 0)
 })
+
+test('a diretiva não mede layout no mounted: decide na 1ª entrega do IntersectionObserver (auditoria #89)', async () => {
+  const { readFileSync } = await import('node:fs')
+  const src = readFileSync(new URL('../app/plugins/revelar.ts', import.meta.url), 'utf8')
+  // no mounted não mede; só mede (como antes) quando o observador entrega caixa vazia
+  const mounted = src.slice(src.indexOf('mounted(el, b)'), src.indexOf('unmounted('))
+  assert.doesNotMatch(mounted, /getBoundingClientRect/)
+  assert.match(src, /r\.width \|\| r\.height \? r\.top : \(e\.target as HTMLElement\)\.getBoundingClientRect\(\)\.top/)
+  assert.match(src, /deveRevelar\(topo, window\.innerHeight, false\)/)
+})

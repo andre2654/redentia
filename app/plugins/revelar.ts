@@ -33,6 +33,9 @@ declare module 'vue' {
 export default defineNuxtPlugin((nuxtApp) => {
   const pedidos = new WeakMap<Element, ValorRevelar>()
   const rodando = new Set<Animation>()
+  // Auditoria #89: a posição de nascença vem da 1ª entrega do IntersectionObserver
+  // (boundingClientRect já calculado por ele), sem getBoundingClientRect no mounted
+  const decididos = new WeakSet<Element>()
   let observador: IntersectionObserver | null = null
 
   function revelar(el: HTMLElement, v: ValorRevelar) {
@@ -57,6 +60,19 @@ export default defineNuxtPlugin((nuxtApp) => {
   function observar(): IntersectionObserver {
     observador ??= new IntersectionObserver((entradas) => {
       for (const e of entradas) {
+        if (!decididos.has(e.target)) {
+          decididos.add(e.target)
+          // a mesma regra de antes: só anima o que nasceu abaixo da dobra. Caixa vazia (subárvore
+          // com content-visibility ainda não pintada, display: none): o observador não calculou o
+          // layout dela; aí mede como antes, só nesse caso
+          const r = e.boundingClientRect
+          const topo = r.width || r.height ? r.top : (e.target as HTMLElement).getBoundingClientRect().top
+          if (!deveRevelar(topo, window.innerHeight, false)) {
+            observador!.unobserve(e.target)
+            pedidos.delete(e.target)
+            continue
+          }
+        }
         if (!e.isIntersecting) continue
         observador!.unobserve(e.target)
         const v = pedidos.get(e.target)
@@ -77,12 +93,12 @@ export default defineNuxtPlugin((nuxtApp) => {
     mounted(el, b) {
       if (b.value === false) return
       if (typeof IntersectionObserver === 'undefined' || typeof el.animate !== 'function') return
-      const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      if (!deveRevelar(el.getBoundingClientRect().top, window.innerHeight, reduzido)) return
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
       pedidos.set(el, b.value ?? {})
       observar().observe(el)
     },
     unmounted(el) {
+      decididos.delete(el)
       if (pedidos.delete(el)) observador?.unobserve(el)
     },
   })
