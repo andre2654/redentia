@@ -208,11 +208,17 @@ onMounted(() => {
 // página publicada lia a cotação a cada visita: depois de hidratar, sem segurar
 // nada, o cliente relê a base uma vez (a mesma conta) e só troca os números se
 // ela mudou. Uma edição, outra consulta ou a saída descartam a releitura
-// (revisão da leva 2a, P1).
+// (revisão da leva 2a, P1). O HTML só vai para a borda com a base completa:
+// a releitura só o troca por outra base completa e não mais velha, e nunca
+// depois de a pessoa entrar num campo dos valores (revisão da leva 2b, A1/A8).
+let mexeuNosValores = false
+function entrouNosValores() { mexeuNosValores = true }
 async function relerAbertura(daPagina: BaseDaCalculadora) {
   const id = requisicao
-  const base = await baseDaCalculadora('/api/backend', 'ITUB4').catch(() => null)
-  if (!base || id !== requisicao || origemDados.value !== 'mercado' || activeTicker.value !== 'ITUB4') return
+  const lida = await baseDaCalculadoraComCompletude('/api/backend', 'ITUB4').catch(() => null)
+  const base = lida?.completa ? lida.base : null
+  if (!base || id !== requisicao || mexeuNosValores || origemDados.value !== 'mercado' || activeTicker.value !== 'ITUB4') return
+  if (daPagina.data && (!base.data || base.data < daPagina.data)) return
   if (mesmaBaseDaCalculadora(base, daPagina)) return
   aplicarBase(base)
 }
@@ -494,7 +500,7 @@ usePageSeo({
       :link="link" :editando="mostrarCalculo" :pode-exemplo="origemDados === 'indisponivel' && !!EXAMPLES[activeTicker]"
       @trocar="selectTicker" @ajustar="mostrarCalculo = !mostrarCalculo" @exemplo="usarExemplo" @repetir="seedFromBackend(activeTicker)">
       <template #editor>
-        <div class="pt__dados">
+        <div class="pt__dados" @focusin="entrouNosValores">
           <div class="pt__editar">
             <strong>Valores de {{ activeTicker }}</strong>
             <button type="button" :disabled="origemDados === 'carregando'" @click="seedFromBackend(activeTicker, true)">Restaurar dados</button>

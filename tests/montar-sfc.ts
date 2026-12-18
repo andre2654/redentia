@@ -76,8 +76,8 @@ export function ladoDoNuxt(lado: 'server' | 'client' | null) {
  * Devolve o texto montado e a desmontagem.
  */
 export async function montarNoCliente(comp: Component, registrados: Record<string, Component> = {}) {
-  type No = { tipo: string; texto: string; filhos: No[]; pai: No | null }
-  const novo = (tipo: string, texto = ''): No => ({ tipo, texto, filhos: [], pai: null })
+  type No = { tipo: string; texto: string; filhos: No[]; pai: No | null; props: Record<string, unknown> }
+  const novo = (tipo: string, texto = ''): No => ({ tipo, texto, filhos: [], pai: null, props: {} })
   const { createApp } = vue.createRenderer<No, No>({
     createElement: (t) => novo(t),
     createText: (t) => novo('#text', t),
@@ -94,7 +94,7 @@ export async function montarNoCliente(comp: Component, registrados: Record<strin
     remove: (n) => { if (n.pai) { n.pai.filhos.splice(n.pai.filhos.indexOf(n), 1); n.pai = null } },
     parentNode: (n) => n.pai,
     nextSibling: (n) => (n.pai ? n.pai.filhos[n.pai.filhos.indexOf(n) + 1] ?? null : null),
-    patchProp: () => {},
+    patchProp: (n, chave, _antes, depois) => { n.props[chave] = depois },
   })
   const raizNo = novo('raiz')
   let erro: unknown = null
@@ -108,8 +108,21 @@ export async function montarNoCliente(comp: Component, registrados: Record<strin
   await Promise.race([pronto, new Promise(r => setTimeout(r, 2000))])
   await vue.nextTick()
   const texto = (n: No): string => (n.tipo === '#text' ? n.texto : n.tipo === '#comment' ? '' : n.filhos.map(texto).join(''))
+  const achar = (n: No, classe: string): No | null => {
+    if (String(n.props.class ?? '').split(/\s+/).includes(classe)) return n
+    for (const f of n.filhos) { const a = achar(f, classe); if (a) return a }
+    return null
+  }
   return {
     texto: () => { if (erro) throw erro; return texto(raizNo) },
+    /** chama o ouvinte `on<Evento>` do primeiro elemento com a classe (o evento borbulha até ele) */
+    disparar: (classe: string, evento: string) => {
+      const n = achar(raizNo, classe)
+      if (!n) throw new Error(`sem elemento .${classe}`)
+      const f = n.props['on' + evento[0]!.toUpperCase() + evento.slice(1)]
+      if (typeof f !== 'function') throw new Error(`.${classe} sem ouvinte de ${evento}`)
+      f({ type: evento })
+    },
     desmontar: () => app.unmount(),
     erro: () => erro,
   }

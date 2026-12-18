@@ -283,6 +283,17 @@ async function lerBaseDaCalculadora(base: string, ticker: string, opcoes: Record
   return { base: montarBaseCalculadora({ overview, quote, dividends, sectorPE: setor?.pe ?? null, agora: Date.now() }), completa: falhas === 0 }
 }
 
+/**
+ * A mesma leitura com a marca de completude: `completa` só quando cotação,
+ * fundamentos, proventos e setor responderam (ou deram 404). A releitura da
+ * abertura só troca o número do HTML por uma base completa (revisão da leva
+ * 2b, A1).
+ */
+export async function baseDaCalculadoraComCompletude(base: string, ticker: string, opcoes: Record<string, unknown> = {}) {
+  const { base: pronta, completa } = await lerBaseDaCalculadora(base, ticker, opcoes)
+  return { base: pronta, completa: completa && pronta != null }
+}
+
 /** Base de mercado da calculadora geral (/calculadora/preco-teto), com a conta publicada. */
 export async function baseDaCalculadora(base: string, ticker: string, opcoes: Record<string, unknown> = {}): Promise<BaseDaCalculadora> {
   const { base: pronta } = await lerBaseDaCalculadora(base, ticker, opcoes)
