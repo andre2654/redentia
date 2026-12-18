@@ -29,6 +29,7 @@
  */
 
 import { symbolShape } from '../../app/utils/tickerClass.ts'
+import { HOME_NA_BORDA, HOME_PUBLICA, semCookiesDeSessao } from '../utils/home-na-borda.ts'
 
 const DIA = 'public, s-maxage=86400, stale-while-revalidate=604800'
 const HORA = 'public, s-maxage=3600, stale-while-revalidate=86400'
@@ -111,9 +112,11 @@ function cachePublicoDaRota(pathname: string): string | null {
 const PARAMETROS_DO_CONTEUDO_TETO = ['ticker', 'price']
 
 /** Cache-Control decidido por requisição (null = não mexe). Exportado para teste. */
-export function cacheControlDaRequisicao(caminho: string, cookies: Record<string, string | undefined>): string | null {
+export function cacheControlDaRequisicao(caminho: string, cookies: Record<string, string | undefined>, homeNaBorda = HOME_NA_BORDA): string | null {
   const [pathname = '/', busca = ''] = (caminho || '/').split('?')
   const comSessao = !!(cookies['nu:token'] || cookies['nu:name'])
+  // home do visitante na borda (#54, desligada por padrão): sem a variável, '/' segue na routeRule (private, no-store)
+  if (homeNaBorda && (pathname || '/') === '/') return comSessao ? 'private, no-store' : HOME_PUBLICA
   if ((pathname || '/') === '/calculadora/preco-teto' && busca) {
     const q = new URLSearchParams(busca)
     if (comSessao || PARAMETROS_DO_CONTEUDO_TETO.some(k => q.has(k))) return 'private, no-store'
@@ -123,7 +126,21 @@ export function cacheControlDaRequisicao(caminho: string, cookies: Record<string
   return comSessao ? 'private, no-store' : publico
 }
 
+/**
+ * #54, defesa em profundidade: no caminho do ISR da home (a Vercel marca com
+ * `x-now-route-matches`), o render nunca vê sessão, mesmo que a regra da
+ * borda falhe: os cookies nu:token e nu:name saem do pedido antes do render.
+ */
+export function apagarSessaoNoIsrDaHome(caminho: string, headers: Record<string, string | string[] | undefined>, homeNaBorda = HOME_NA_BORDA): boolean {
+  if (!homeNaBorda || (caminho || '/').split('?')[0] !== '/' || headers['x-now-route-matches'] == null) return false
+  const c = headers.cookie
+  if (typeof c === 'string') headers.cookie = semCookiesDeSessao(c)
+  return true
+}
+
 export default defineEventHandler((event) => {
-  const valor = cacheControlDaRequisicao(event.path || '/', parseCookies(event))
+  const homeNaBorda = Boolean(useRuntimeConfig().homeNaBorda)
+  apagarSessaoNoIsrDaHome(event.path || '/', event.node.req.headers, homeNaBorda)
+  const valor = cacheControlDaRequisicao(event.path || '/', parseCookies(event), homeNaBorda)
   if (valor) setResponseHeader(event, 'cache-control', valor)
 })

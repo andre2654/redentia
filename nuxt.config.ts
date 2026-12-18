@@ -10,6 +10,7 @@ const require = createRequire(import.meta.url)
 //  - deploy git→Vercel e organização por feature (Atlas)
 // Plano mestre: docs/redentia-nu/PLANO-REDENTIA-NU.md (repo raiz).
 import { CABECALHOS_JSON_DO_PROXY } from './server/utils/backend-proxy-json.ts'
+import { HOME_NA_BORDA, ROTAS_DA_SESSAO_NA_HOME } from './server/utils/home-na-borda.ts'
 import { escoposDoEntry, lerEntryCss } from './scripts/escopos-do-entry.mjs'
 import { cssPorEscopoDosArquivos } from './server/utils/css-embutido-podado.ts'
 
@@ -108,6 +109,9 @@ export default defineNuxtConfig({
     // da Vercel. Vazia = desligada. Ver server/plugins/backend-front-key.ts.
     // Override: NUXT_BACKEND_FRONT_KEY.
     backendFrontKey: '',
+    // Home do visitante na borda (#54): o valor do BUILD (APORTOU_HOME_NA_BORDA=1)
+    // fica gravado aqui, para o middleware casar com as regras que saíram no build.
+    homeNaBorda: HOME_NA_BORDA,
     // Server-only: teto total de espera da base do Preço Teto geral no SSR (ms).
     // Depois dele a página sai no estado indisponível, sem cache compartilhado,
     // e o cliente completa. Override: NUXT_PRECO_TETO_ESPERA_MS.
@@ -207,7 +211,10 @@ export default defineNuxtConfig({
     // arquivo de um nome nunca muda, então fica um ano no navegador sem
     // revalidar. Trocar a fonte = nome novo (.v2) em fontes.css e no preload.
     '/fonts/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
-    '/': { headers: { 'cache-control': 'private, no-store' } },
+    // Home do visitante na borda (auditoria #54): desligada por padrão; com
+    // APORTOU_HOME_NA_BORDA=1 no build, ISR de 10 min para o anônimo e as rotas
+    // `has: cookie` (nitro.vercel.config) para quem tem sessão. server/utils/home-na-borda.ts.
+    '/': HOME_NA_BORDA ? { isr: { expiration: 600 } } : { headers: { 'cache-control': 'private, no-store' } },
     '/busca': { headers: { 'cache-control': 'private, no-store' } },
     // a Conversa em tela cheia é de quem entrou (sessões do chat, ?sessao=<id>)
     '/conversa': { headers: { 'cache-control': 'private, no-store' } },
@@ -460,7 +467,10 @@ export default defineNuxtConfig({
     // histórico de cada pagador, espaçado para ficar abaixo do limite do
     // backend (~600/min). ~900 leituras a 7 por segundo cabem em 180s. A
     // requisição em si não espera essa fila: devolve a última cópia boa.
-    vercel: { functions: { maxDuration: 180 } },
+    vercel: {
+      functions: { maxDuration: 180 },
+      ...(HOME_NA_BORDA ? { config: { routes: ROTAS_DA_SESSAO_NA_HOME } } : {}),
+    },
     // Dev: browser fetches de /api/* vão pro VPS por default (dev funciona sem
     // backend local). Override: NUXT_BACKEND_URL / NUXT_CHAT_SERVICE_URL.
     devProxy: {
