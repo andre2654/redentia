@@ -66,6 +66,7 @@ import { SETORES_BY_API, type SetorEntry } from '~/content/setores'
 import { fundirFaq, montarResumoAtivo, type ResumoAno, type ResumoAtivoInput, type ResumoProventos, type ResumoSerie } from '~/utils/assetResumo'
 import { ASSET_EDITORIALS } from '~/content/asset-editorials'
 import { editorialExibido } from '~/utils/assetEditorial'
+import { lidoAgora, reaproveitarPor } from '~/utils/reaproveitarAoVoltar'
 
 /* ————— helpers de formatação ————— */
 
@@ -2079,11 +2080,13 @@ export async function useAcao(ticker: string) {
     && (useRequestEvent()?.context.tickerNoUniverso as ((t: string) => boolean) | undefined)?.(ticker) === true
   const { data, error } = await useAsyncData<AcaoPayload>(
     `acao:${ticker}`,
-    async () => {
+    lidoAgora(`acao:${ticker}`, async () => {
       const base = import.meta.server ? serverBase : clientBase
       // Só o 404 do perfil autoriza a segunda classe. Falha temporária continua 503.
       return loadAcao(base, ticker, shape === 'flex', conhecido)
-    },
+    }),
+    // voltar ao ativo reaproveita o que a página tinha por até o s-maxage dela (120 s; auditoria #87)
+    { getCachedData: reaproveitarPor(120_000) },
   )
 
   // A classe resolvida vem do PAYLOAD (não de variável do callback): na
