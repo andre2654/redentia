@@ -11,7 +11,7 @@
  * que não é método nem ticker B3 404a antes de qualquer fetch. Ticker sem
  * LPA e sem dividendo 404a no loader, com status HTTP de verdade.
  */
-import { PRECO_TETO_METODO_SLUGS } from '~/content/calculadoras/preco-teto-metodos'
+import { PRECO_TETO_METODO_SLUGS } from '~/content/calculadoras/preco-teto-metodo-slugs'
 import { symbolShape } from '~/utils/tickerClass'
 
 definePageMeta({
