@@ -31,7 +31,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { casoDoAtraso, passoOk } from './css-atrasado-veredito.mjs'
+import { casoDoAtraso, folhasDoHtml, modoDoAtraso, passoOk } from './css-atrasado-veredito.mjs'
 
 const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.PW || 'playwright-core')
@@ -61,10 +61,15 @@ const slug = (r) => (r === '/' ? 'home' : r.slice(1).replace(/[^a-zA-Z0-9]+/g, '
 
 // SO_HEAD=1: atrasa só os .css que o HTML já pede no <head> (os que o Vite não espera ao
 // hidratar). É o caso mais duro: o .css do componente demora mais que o JS da página.
-const SO_HEAD = process.env.SO_HEAD === '1'
-async function cssDoHead(url) {
+// SO_ESPERA=1 (padrão acima do teto): só as folhas data-espera, as que o plugin espera; atrasar
+// todas mede o __vitePreload e, por HTTP/1.1, a fila das 6 conexões (item 4 do fe-final).
+// BASE/CANDIDATO podem ser https://127.0.0.1:<porta> (proxy-h2.mjs): o certificado do proxy local é aceito.
+const MODO = modoDoAtraso(CASO, process.env)
+// o proxy HTTP/2 local usa certificado autoassinado: só para 127.0.0.1
+if (Object.values(LADOS).some(u => u.startsWith('https://127.0.0.1'))) process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'
+async function cssMarcadas(url) {
   const html = await (await fetch(url)).text()
-  return new Set([...html.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*>/g)].map(m => m[0].match(/href="([^"]+)"/)?.[1]).filter(Boolean).map(h => new URL(h, url).href))
+  return folhasDoHtml(html, url, MODO === 'espera')
 }
 
 // A base é a referência do estado certo: por padrão abre sem atraso nenhum (ATRASAR_BASE=1 atrasa
@@ -73,15 +78,16 @@ async function cssDoHead(url) {
 const ATRASAR_BASE = process.env.ATRASAR_BASE === '1'
 async function abrirPagina(browser, lado, rota, largura) {
   const atrasar = lado === 'candidato' || ATRASAR_BASE
-  const doHead = SO_HEAD ? await cssDoHead(LADOS[lado] + rota) : null
+  const doHead = MODO === 'todos' ? null : await cssMarcadas(LADOS[lado] + rota)
   const ctx = await browser.newContext({
+    ignoreHTTPSErrors: true,
     viewport: { width: largura, height: largura === 390 ? 844 : 900 }, deviceScaleFactor: 1, locale: 'pt-BR',
     timezoneId: 'America/Sao_Paulo', isMobile: largura === 390, hasTouch: largura === 390, reducedMotion: 'reduce',
   })
   const pendentes = new Set()
   await ctx.route('**/*', async (r) => {
     const u = r.request().url()
-    if (!u.startsWith('http://127.0.0.1') && !u.startsWith('data:') && !u.startsWith('blob:')) return r.abort()
+    if (!/^https?:\/\/127\.0\.0\.1[:/]/.test(u) && !u.startsWith('data:') && !u.startsWith('blob:')) return r.abort()
     if (atrasar && /\.css(\?|$)/.test(new URL(u).pathname) && (!doHead || doHead.has(u))) {
       pendentes.add(u)
       await new Promise((ok) => setTimeout(ok, ATRASO))
@@ -138,7 +144,7 @@ async function diferenca(pagina, a, b) {
   }, ['data:image/png;base64,' + a.toString('base64'), 'data:image/png;base64,' + b.toString('base64')])
 }
 
-const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined })
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--ignore-certificate-errors'] })
 const comparador = await (await browser.newContext()).newPage()
 const linhas = []
 let falhas = 0
@@ -192,7 +198,7 @@ try {
   }
 } finally {
   await browser.close()
-  writeFileSync(`${SAIDA}/resultado.json`, JSON.stringify({ atrasoMs: ATRASO, tetoMs: TETO, acimaDoTeto: ACIMA_DO_TETO, limitePct: LIMITE_PCT, falhas, passos: linhas.length, discriminantes: linhas.filter(l => l.discriminante).length, linhas }, null, 1))
+  writeFileSync(`${SAIDA}/resultado.json`, JSON.stringify({ atrasoMs: ATRASO, tetoMs: TETO, acimaDoTeto: ACIMA_DO_TETO, modo: MODO, limitePct: LIMITE_PCT, falhas, passos: linhas.length, discriminantes: linhas.filter(l => l.discriminante).length, linhas }, null, 1))
 }
 console.log(`${linhas.length} passos (${linhas.filter(l => l.discriminante).length} com .css a caminho no candidato), ${falhas} divergentes`)
 process.exit(falhas ? 1 : 0)

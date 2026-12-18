@@ -6,7 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 // @ts-expect-error módulo .mjs de script, sem tipos
-import { casoDoAtraso, passoOk } from '../scripts/desempenho/css-atrasado-veredito.mjs'
+import { casoDoAtraso, folhasDoHtml, modoDoAtraso, passoOk } from '../scripts/desempenho/css-atrasado-veredito.mjs'
 
 test('atraso perto do teto (±500 ms) é recusado; abaixo e acima são casos distintos', () => {
   assert.throws(() => casoDoAtraso(3000, 3000), /fronteira/)
@@ -31,4 +31,17 @@ test('acima do teto: hidratou antes de a folha chegar e o clique respondeu passa
 
 test('nem a base clica: pulado', () => {
   assert.equal(passoOk({ caso: 'abaixo', atrasoMs: 2000, pct: null, limitePct: 0.05, base: { erro: 'x' }, candidato: { erro: 'y' } }), true)
+})
+
+// Agente fe-final, item 4: medido por HTTP/2, o teto vale para as folhas que o plugin espera; acima
+// do teto, atrasar todo .css media o __vitePreload e a fila de 6 conexões do HTTP/1.1, não o plugin.
+test('acima do teto, o padrão atrasa só as folhas data-espera; abaixo, todas; SO_HEAD e SO_ESPERA mandam', () => {
+  assert.equal(modoDoAtraso('acima', {}), 'espera')
+  assert.equal(modoDoAtraso('abaixo', {}), 'todos')
+  assert.equal(modoDoAtraso('acima', { SO_ESPERA: '0' }), 'todos')
+  assert.equal(modoDoAtraso('abaixo', { SO_ESPERA: '1' }), 'espera')
+  assert.equal(modoDoAtraso('acima', { SO_HEAD: '1' }), 'head')
+  const html = '<head><link rel="stylesheet" href="/_nuxt/entry.css"><link rel="stylesheet" href="/_nuxt/Menu.css" media="print" data-espera onload="this.media=\'all\'"></head>'
+  assert.deepEqual([...folhasDoHtml(html, 'https://127.0.0.1:39931/x', true)], ['https://127.0.0.1:39931/_nuxt/Menu.css'])
+  assert.deepEqual([...folhasDoHtml(html, 'http://127.0.0.1:1/x', false)], ['http://127.0.0.1:1/_nuxt/entry.css', 'http://127.0.0.1:1/_nuxt/Menu.css'])
 })
