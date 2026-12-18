@@ -181,6 +181,8 @@ watch(lente, (l) => {
     </template>
     <template #contas>
       <CarteiraContas v-if="!espera" :conexoes="visao.conexoes" :bancos="payload.bancos" :ativos="agora.ativos" :atualizacao="payload.agora?.atualizado" @connected="emit('connected')" />
+      <!-- na espera, o lugar da linha das contas fica reservado (mesmos bancos, invisível e inerte): a chegada da visão não empurra a página -->
+      <CarteiraOrigens v-else class="cvi__reserva" :bancos="payload.bancos" :pendentes="0" aria-hidden="true" inert />
     </template>
     <!-- a visão ainda não chegou: o esqueleto no lugar das seções que dependem dela (sem texto) -->
     <div v-if="espera" class="cvi__espera" aria-busy="true">
@@ -280,6 +282,7 @@ watch(lente, (l) => {
   animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) backwards;
 }
 
+.cvi__reserva { visibility: hidden; }
 .cvi__espera { display: grid; gap: clamp(16px, 2.6cqi, 30px); margin: 0 var(--cvi-g, clamp(20px, 5.5vw, 80px)); padding: clamp(20px, 3cqi, 40px) 0 var(--cvi-v); }
 .cvi__parcial-p { display: inline-block; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: var(--nu-amber-fill); vertical-align: 1px; }
 .cvi__dev {
