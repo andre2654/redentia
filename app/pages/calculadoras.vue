@@ -222,7 +222,7 @@ const gestos = useGestoDaPagina()
       <span class="nu-sr" role="status">{{ visiveis.length }} calculadoras</span>
       </header>
       <div class="chb__grid">
-        <NuxtLink v-for="c in visiveis" :key="c.to" :to="c.to" class="chb__card">
+        <NuxtLink prefetch-on="interaction" v-for="c in visiveis" :key="c.to" :to="c.to" class="chb__card">
           <svg class="chb__card-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path v-for="d in c.icon" :key="d" :d="d" /></svg>
           <h2 class="chb__card-title">{{ c.title }}</h2>
           <p class="chb__card-body">{{ c.body }}</p>

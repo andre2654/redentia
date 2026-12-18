@@ -479,6 +479,7 @@
   --nu-hn-cinza: #615F5B;
   --nu-hn-cinza-2: #4B4945;
   --nu-hn-fio: rgba(14, 13, 11, .1);
+  --nu-hn-sombra-conversa: 0 8px 40px #05071212,0 0 0 1px var(--nu-hn-fio);
   --nu-hn-fio-2: rgba(14, 13, 11, .18);
   --nu-hn-branco: #FFFFFF;
   --nu-hn-azul: #2563EB;

@@ -19,11 +19,8 @@
  *                   não muda a resposta)
  *  - 'bloqueado'  → 402 assinatura_necessaria (o gate do servidor; a página cuida)
  *
- * UM PEDIDO POR PÁGINA (12/11/2026): a /carteira nova mostra o futuro em dois
- * lugares, o gráfico do topo (CarteiraHorizonte) e a seção dos 5 anos
- * (CarteiraFuturo). A página provê o futuro (proverCarteiraFuturo) e os dois
- * leem o mesmo; quem usa `useCarteiraFuturo` fora dela (a tela antiga) segue
- * pedindo o seu.
+ * A página compartilha o resumo por proverCarteiraFuturo. O modal e o leque
+ * da tela antiga pedem os caminhos da mesma execução ao abrir.
  */
 import type { FuturoDadosApi } from '~/types/assinatura'
 import { erroDeAssinatura, statusHttpDoErro } from '~/utils/assinatura'
@@ -60,14 +57,43 @@ function criarCarteiraFuturo() {
   /** 'BTC (cripto) e COE XP (COE)' — no estado 'fora' */
   const fora = ref<string | null>(null)
 
+  let geracao = 0
+  let versao: string | undefined
+  let pendente = false
+  let precisaDetalhe = false
+  const headers = () => ({ Accept: 'application/json', Authorization: `Bearer ${token.value}` })
+
+  // O modal só acrescenta trajetórias da mesma execução. Se o preço mudou,
+  // continua com as faixas válidas do resumo (o fallback do gráfico).
+  async function detalhar() {
+    precisaDetalhe = true
+    if (!versao || pendente || caminhos.value || !token.value) return
+    const atual = geracao
+    const sessao = token.value
+    pendente = true
+    try {
+      const r = await carteiraFetchFuturo('/api/backend', headers(), versao)
+      if (atual !== geracao || sessao !== token.value || r.versao !== versao) return
+      caminhos.value = caminhosDoLeque(r.data as FuturoComCaminhos)
+    } catch { /* permanecem os percentis do mesmo cálculo */ }
+    finally { if (atual === geracao) pendente = false }
+  }
+
   async function carregar() {
+    const atual = ++geracao
+    const sessao = token.value
+    versao = undefined
+    pendente = false
+    caminhos.value = null
     estado.value = 'carregando'
     try {
-      // os textos do motor (o aviso legal, o motivo de quem ficou de fora) com a marca do site; os caminhos passam direto
-      const r = marcaNaResposta(await carteiraFetchFuturo('/api/backend', {
-        Accept: 'application/json',
-        ...(token.value ? { Authorization: `Bearer ${token.value}` } : {}),
-      }), marcaNoTexto)
+      if (!sessao) throw new Error('Sem sessão')
+      const bruto = await carteiraFetchFuturo('/api/backend', headers())
+      if (atual !== geracao || sessao !== token.value) return
+      // O backend anterior pode devolver os caminhos mesmo para o resumo.
+      // Não recorra por 122 mil números só para adaptar textos à marca.
+      const { paths_data, ...resto } = (bruto.data ?? {}) as FuturoComCaminhos
+      const r = marcaNaResposta({ ...bruto, data: bruto.data ? resto : null }, marcaNoTexto)
       if (!r?.data) {
         if (r?.reason === 'sem_posicoes_simulaveis') {
           fora.value = listaDeFora(r.excluded)
@@ -82,12 +108,14 @@ function criarCarteiraFuturo() {
         estado.value = 'invalida'
         return
       }
-      const { paths_data: _crus, ...resto } = r.data as FuturoComCaminhos
-      caminhos.value = caminhosDoLeque(r.data as FuturoComCaminhos)
-      dados.value = resto
+      versao = bruto.versao
+      if (paths_data) caminhos.value = caminhosDoLeque({ ...r.data, paths_data })
+      dados.value = r.data
       vm.value = montado
       estado.value = 'pronto'
+      if (precisaDetalhe) void detalhar()
     } catch (err) {
+      if (atual !== geracao || sessao !== token.value) return
       if (erroDeAssinatura(err)) estado.value = 'bloqueado'
       else if (statusHttpDoErro(err) === 422) estado.value = 'invalida'
       else estado.value = 'erro'
@@ -95,6 +123,7 @@ function criarCarteiraFuturo() {
   }
 
   onMounted(carregar)
+  onBeforeUnmount(() => { geracao++ })
 
-  return { estado, dados, vm, caminhos, fora, carregar }
+  return { estado, dados, vm, caminhos, fora, carregar, detalhar }
 }

@@ -163,9 +163,13 @@ test('página-mãe: os números do texto e do FAQ batem com a função; title e 
   assert.ok(title.length + SUFIXO_MARCA.length <= TETO_TITULO)
   const desc = /description:\s*'([^']+)'/.exec(src)![1]!
   assert.ok(desc.length <= TETO_DESCRICAO, String(desc.length))
-  assert.match(desc, /R\$ 1\.126,83/)
+  assert.match(desc, /aportes mensais e taxa ao mês ou ao ano.*efeito da inflação ano a ano/)
+  // A conta do exemplo aparece no guia e no FAQ da página.
+  const exemplo = simularJuros({ inicial: 1000, mensal: 0, taxa: 1, unidadeTaxa: 'mes', prazo: 12, unidadePrazo: 'meses' })
+  assert.match(src, /M = 1\.000 × 1,01¹² = <strong>{{ jcCentavos\(ex1\.total\) }}<\/strong>/)
+  assert.ok(src.includes(`R$ 1.000 a 1% ao mês por 12 meses dão ${jcCentavos(exemplo.total)}`))
   for (const h2 of ['Juros compostos com aporte mensal', 'Taxa ao mês ou ao ano: como converter', 'Juros simples × juros compostos', 'Regra do 72'])
-    // visual de antes (13/12/2026): o H2 é o title da faixa (CalcBand) ou o #title do CalcSplit
+    // O H2 é o title da faixa (CalcBand) ou o #title do CalcSplit.
     assert.ok(src.includes(`title="${h2}"`) || src.includes(`<template #title>${h2}</template>`), h2)
   assert.match(src, /to="\/calculadora\/cdb">calculadora de CDB, LCI e LCA</)
   assert.match(src, /\/calculadora\/aposentadoria/)

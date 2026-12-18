@@ -30,6 +30,10 @@ export interface LinhaBruta {
   price_date?: string | null
   market_cap?: number | string | null
   alias_of?: string | null
+  /** Só no ranking de DY, a partir da leva 2b do backend (#74): o mesmo `volume` de /tickers/{t}. */
+  volume?: number | string | null
+  /** O pregão do `volume` (o `price_date` de /tickers/{t}). */
+  volume_price_date?: string | null
 }
 
 export interface VolumeLido {
@@ -184,6 +188,38 @@ function linhaDePreco(base: BaseFii, extra: NumeroPublicado): NumeroPublicado[] 
     { rotulo: 'Cotação', valor: nfBrl.format(base.preco) },
     { rotulo: 'Pregão', valor: dataCurta(base.dataIso) },
   ]
+}
+
+/**
+ * Volumes que já vêm nas linhas do ranking de DY (backend da leva 2b, #74): o
+ * mesmo `volume` e pregão de /tickers/{t}. Vale só quando o pregão do volume é o
+ * da linha (aí a cotação da linha é a do dia e o recorte usa a dela); linha sem
+ * os campos (backend antigo) ou com o volume de outro pregão vai para `faltam`
+ * e segue o caminho de hoje (/tickers/{t} um a um). Volume nulo ou zero = sem
+ * volume, como `lerVolumeTicker`: nunca vira zero publicado.
+ */
+export function volumesDasLinhas(
+  rows: readonly LinhaBruta[] | null,
+  candidatos: readonly string[],
+): { volumes: Record<string, VolumeLido>, faltam: string[] } {
+  const porTicker = new Map<string, LinhaBruta>()
+  for (const row of rows ?? []) {
+    const t = String(row.ticker ?? '').toUpperCase()
+    if (t && !porTicker.has(t)) porTicker.set(t, row)
+  }
+  const volumes: Record<string, VolumeLido> = {}
+  const faltam: string[] = []
+  for (const ticker of candidatos) {
+    const row = porTicker.get(ticker)
+    if (!row || !('volume' in row) || !('volume_price_date' in row)) { faltam.push(ticker); continue }
+    const volume = num(row.volume)
+    if (volume == null || volume <= 0) continue
+    const dia = dataIso(row.volume_price_date)
+    if (!dia) continue
+    if (dia !== dataIso(row.price_date)) { faltam.push(ticker); continue }
+    volumes[ticker] = { volume, priceDate: dia, marketPrice: null }
+  }
+  return { volumes, faltam }
 }
 
 /** Tickers do recorte, para buscar o volume só deles. */

@@ -56,7 +56,7 @@ const assunto = computed(() => {
   if (p == null || Math.abs(p) < .005) return 'Entender o dia'
   return p > 0 ? 'Entender a alta' : 'Entender a queda'
 })
-const { bolsa } = await useBolsaDoDia()
+const { data: bolsa } = await useFetch('/api/ibov-do-dia', { key: 'ibov-do-dia', dedupe: 'defer' })
 const ibov = computed(() => bolsa.value?.ibov)
 const mercadoAberto = computed(() => estado.value === 'aberta' && !!agora.value && ibov.value?.data === agoraEmSP(agora.value).iso)
 const comparavel = computed(() => ibov.value && ibov.value.data === dia.value?.priceDate ? ibov.value : null)

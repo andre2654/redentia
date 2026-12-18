@@ -20,7 +20,8 @@ const fonte = (f: string) => ler(`app/components/home/${f}`)
 test('o visitante vê a home nova; quem entrou segue na home de antes', () => {
   const home = ler('app/components/home/HomeContent.vue')
   assert.match(home, /<HomeNova v-if="!isAuthenticated" \/>/)
-  assert.match(home, /<template v-else>\s*<HomeAgoraFrase/)
+  // O Início logado é preguiçoso (Lazy*): o visitante não baixa os blocos de quem entrou.
+  assert.match(home, /<template v-else>\s*<LazyHomeAgoraFrase/)
   // o Início inteiro fica sem a faixa do mercado embaixo do topo
   assert.match(ler('app/layouts/default.vue'), /semFaixa = computed\(\(\) => route\.path === '\/carteira' \|\| route\.path === '\/'\)/)
 })
@@ -105,8 +106,8 @@ test('a carteira de exemplo soma o total que a página mostra', () => {
 test('as perguntas são as do site (o FAQPage não muda) e a serifa é leve', () => {
   const fim = fonte('HomeNovaFim.vue')
   assert.match(fim, /<NuFaqAccordion :items="MERCADO_FAQS"/)
-  assert.ok(statSync(new URL('../public/fonts/newsreader-latin.woff2', import.meta.url)).size < 30_000)
-  assert.match(fonte('HomeNova.vue'), /rel: 'preload', href: '\/fonts\/newsreader-latin\.woff2'/)
+  assert.ok(statSync(new URL('../public/fonts/newsreader-latin.v1.woff2', import.meta.url)).size < 30_000)
+  assert.match(fonte('HomeNova.vue'), /rel: 'preload', href: '\/fonts\/newsreader-latin\.v1\.woff2'/)
 })
 
 

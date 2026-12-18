@@ -1,7 +1,7 @@
 /**
  * As notas da ideia no aviso (08/11/2026): as células do antes → depois das 4
  * notas do relatório (utils/notasDoAviso.ts), o relatório que abre com a troca
- * do hash (VisaoRelatorio.vue), o mock que mostra as notas na
+ * do hash (VisaoNota.vue e CarteiraVisao.vue), o mock que mostra as notas na
  * /dev/carteira-nova e a faixa no cartão do aviso (CarteiraAvisos.vue). Depois,
  * os indicadores que mudam, na linha embaixo da faixa. Os .vue são lidos como
  * texto: não dependem do Nuxt.
@@ -85,19 +85,23 @@ test('a nota é inteira, a barra fica entre 0 e 100 e o nome vazio vira o do pil
   assert.deepEqual([fora!.base, fora!.topo], [0, 100])
 })
 
-test('o relatório abre com a troca do hash, como abre ao chegar com ele, e o aviso troca o hash sem perder a query', () => {
-  const script = ler('app/components/carteira/visao/VisaoRelatorio.vue').split('</script>')[0]!
-  assert.match(script, /const ANCORAS = \['relatorio', 'desempenho', 'movimentacoes', 'pnl'\]/)
-  assert.match(script, /onMounted\(\(\) => abrirNaAncora\(route\.hash\)\)/)
-  assert.match(script, /watch\(\(\) => route\.hash, abrirNaAncora\)/)
-  const abrir = script.slice(script.indexOf('function abrirNaAncora'), script.indexOf('onMounted(() => abrirNaAncora'))
-  assert.match(abrir, /if \(!ANCORAS\.includes\(id\)\) return/)
-  assert.match(abrir, /itens\.value\.some\(item => item\.id === id\)/)
-  assert.match(abrir, /detalhe\.value = id/)
-  assert.match(abrir, /void carregar\(\)/)
-  assert.match(abrir, /getElementById\(id\)\?\.scrollIntoView\(\{ block: 'start' \}\)/)
-  // o "Ver o relatório" (#relatorio) e o "Ver as vendas" (#movimentacoes) mantêm a query da página (o ?cenario= do dev)
+test('o relatório abre ao chegar, mudar ou repetir o hash do aviso, sem perder a query', () => {
+  const pagina = ler('app/components/carteira/visao/CarteiraVisao.vue')
+  const entrada = pagina.slice(pagina.indexOf('onMounted(() => {'), pagina.indexOf('onBeforeUnmount('))
+  assert.match(entrada, /destino\(route\.hash\)/)
+  assert.match(entrada, /abrirDetalhe\(route\.hash\)/)
+  assert.match(entrada, /ativos\.value\?\.mostrar\(route\.hash\.slice\(1\)\)/)
+  assert.match(entrada, /getElementById\(id\)\?\.scrollIntoView\(\{ block: 'start', behavior: 'instant' \}\)/)
+  assert.match(pagina, /watch\(\(\) => route\.hash, hash => \{\s*soltarAncora\?\.\(\)\s*abrirDestino\(hash\)/)
+  assert.match(pagina, /function abrirDestino\(hash: string\) \{\s*abrirDetalhe\(hash\)\s*const alvo = destino\(hash\)\s*if \(alvo\) irPara\(alvo\)/)
+
+  const nota = ler('app/components/carteira/visao/VisaoNota.vue')
+  assert.match(nota, /onMounted\(\(\) => \{\s*void carregar\(\)\s*if \(rota\.hash === '#relatorio'\) abrir\(\)/)
+  assert.match(nota, /watch\(\(\) => rota\.hash, hash => hash === '#relatorio' \? abrir\(\) : fechar\(\)\)/)
+  assert.match(nota, /<button id="relatorio"[^>]*:aria-expanded="aberto"[^>]*@focus="aberto = true"/)
+  // Quando o hash já é o mesmo, o foco no botão reabre a nota sem outra navegação.
   const avisos = ler('app/components/carteira/visao/CarteiraAvisos.vue').split('</script>')[0]!
+  assert.match(avisos, /if \(acao\.alvo === '#relatorio' && route\.hash === acao\.alvo\) \{\s*nextTick\(\(\) => document\.getElementById\('relatorio'\)\?\.focus\(\)\)/)
   assert.match(avisos, /navigateTo\(\{ query: route\.query, hash: acao\.alvo \}\)/)
 })
 
@@ -121,11 +125,15 @@ test('o cartão do aviso desenha a faixa a partir de a.notas, pelo util, entre o
 
   const texto = tpl.indexOf('class="cav__x"')
   const faixa = tpl.indexOf('<div v-if="notasDe(a).length"')
-  // 10/11 (o modal "uma coisa por vez"): a conta (a prova) passou a vir logo depois do placar, antes da ressalva
-  const conta = tpl.indexOf('class="cav__prova"')
+  // Se faltam dados, a pessoa precisa ler a ressalva sem abrir a memória de cálculo.
   const ressalva = tpl.indexOf('class="cav__ressalva"')
-  assert.ok(texto > 0 && texto < faixa && faixa < conta && conta < ressalva, 'a faixa fica entre o texto e a conta, e a ressalva depois')
-  const bloco = tpl.slice(faixa, conta)
+  const conta = tpl.indexOf('class="cav__conta"')
+  assert.ok(texto > 0 && texto < faixa && faixa < ressalva && ressalva < conta)
+  assert.match(tpl.slice(faixa, conta), /v-if="a\.ressalva && a\.confianca === 'incompleto'" class="cav__ressalva">\{\{ naTela\(a\.ressalva\) \}\}/)
+  const detalhes = tpl.slice(tpl.indexOf('class="cav__notas-conta"'), tpl.indexOf('class="cav__acoes"'))
+  assert.match(detalhes, /v-if="a\.ressalva && a\.confianca !== 'incompleto'">\{\{ naTela\(a\.ressalva\) \}\}/)
+  assert.match(detalhes, /Fonte: \{\{ naTela\(a\.fonte\) \}\}/)
+  const bloco = tpl.slice(faixa, ressalva)
   assert.match(bloco, /class="cav__notas" role="group"/)
   assert.match(bloco, /v-for="n in notasDe\(a\)"[^>]*role="img" :aria-label="n\.aria"/)
   assert.match(bloco, /class="cav__nota-igual">igual</)
@@ -284,8 +292,8 @@ test('o cartão desenha a linha dos indicadores embaixo das notas: o que cabe, o
   const linha = tpl.indexOf('class="cav__inds"')
   const conta = tpl.indexOf('class="cav__prova"')
   const ressalva = tpl.indexOf('class="cav__ressalva"')
-  assert.ok(notas > 0 && notas < linha && linha < conta && conta < ressalva, 'a linha fica embaixo das notas, antes da conta e da ressalva')
-  const bloco = tpl.slice(linha, conta)
+  assert.ok(notas > 0 && notas < linha && linha < ressalva && ressalva < conta, 'os indicadores precedem a ressalva e a memória de cálculo')
+  const bloco = tpl.slice(linha, ressalva)
   assert.match(bloco, /v-for="i in indicadoresDe\(a\)\.slice\(0, naLinha\(a\)\)"[^>]*role="img" :aria-label="i\.aria"/)
   assert.match(bloco, /i\.melhora \? 'cav__ind-d--melhora' : 'cav__ind-d--piora'/)
   assert.match(bloco, /v-if="indicadoresDe\(a\)\.length > naLinha\(a\)"/)

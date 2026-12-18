@@ -18,9 +18,12 @@ import {
 import { NOTA_CVM } from '~/utils/agendaDividendos'
 import { FONTE_PAGADORES_JCP, respostaVaziaPagadores, type RespostaPagadoresJcp } from '~/utils/jcpPagadores'
 
+const cacheDaResposta = import.meta.server ? useResponseHeader('cache-control') : null
 const { data } = await useAsyncData('jcp-pagadores', () =>
   $fetch<RespostaPagadoresJcp>('/api/jcp').catch(() => respostaVaziaPagadores(false)),
 )
+// lista que não carregou ou veio pela metade não fica na borda (revisão da leva 2b, A3)
+if (cacheDaResposta && (!data.value?.ok || data.value.parcial)) cacheDaResposta.value = 'private, no-store'
 
 const resposta = computed(() => data.value ?? respostaVaziaPagadores(false))
 

@@ -5,6 +5,8 @@
 // dois links seguem no hub e a página do mês é que responde 503.
 import { PATH_HUB, mesesDeAgora, type HubAgenda } from '~/utils/agendaDividendos'
 
+// pego antes do await (o contexto do Nuxt some depois dele)
+const cacheDaResposta = import.meta.server ? useResponseHeader('cache-control') : null
 const { data, error } = await useAsyncData(
   'agenda-dividendos',
   () => $fetch<HubAgenda>('/api/dividendos/agenda'),
@@ -17,6 +19,10 @@ if (error.value || !data.value) {
     fatal: true,
   })
 }
+
+// uma leitura da agenda falhou (ou as duas): o hub sai sem cartões de mês e
+// não pode ficar na borda (revisão da leva 2b, A3; o padrão da Preço Teto)
+if (cacheDaResposta && (data.value.parcial || data.value.indisponivel)) cacheDaResposta.value = 'private, no-store'
 
 const hub = computed(() => data.value!)
 proverSobreDoContexto(hub.value.titulo)

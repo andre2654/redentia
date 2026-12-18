@@ -32,7 +32,7 @@ const { openWidget, opening, registering, error: erroDoWidget, falha } = usePlug
 function conectar() {
   if (opening.value || registering.value) return
   medir('conexao_aberta')
-  openWidget({ onConnected: () => conectou() })
+  openWidget({ onConnected: item => conectou(item.conexaoId) })
 }
 // o banco recusou (a falha recente que o backend guardou): o estado de erro
 watch(falha, (f) => {
@@ -49,6 +49,24 @@ const whatsapp = computed(() => linkDoWhatsapp(undefined, banco.value || primeir
 
 // A consulta inicial distingue uma conta nova de uma leitura já em curso.
 const { listConnections } = usePluggy()
+const { authFetch } = useApi()
+let conexaoId: number | undefined
+let suspensa = false
+
+async function lerTentativa() {
+  if (!conexaoId) return listConnections()
+  try {
+    const r = await authFetch<{ data: import('~/utils/leituraDaConexao').ConexaoLida }>(
+      `/pluggy/connections/${conexaoId}/estado`, { timeout: 12000, retry: 0 },
+    )
+    if (r.data?.id !== conexaoId) throw new Error('Tentativa inválida')
+    return [r.data]
+  } catch (e) {
+    if ((e as { statusCode?: number }).statusCode !== 404) throw e
+    // A API anterior só lista. Não promover outra conexão à tentativa atual.
+    return (await listConnections()).filter(c => c.id === conexaoId)
+  }
+}
 const banco = ref('')
 type Fase = 'verificando' | 'convite' | 'lendo' | 'demorando' | 'erro' | 'semInvestimentos' | 'indisponivel' | 'incompleta'
 const situacao = ref<Fase>('verificando')
@@ -67,6 +85,7 @@ let aguardandoRegistro = false
 
 function parar() {
   versao++
+  suspensa = false
   clearTimeout(relogio)
 }
 
@@ -75,10 +94,12 @@ function medir(evento: string) {
 }
 
 async function conferir() {
+  if (document.hidden) { suspensa = true; return }
   const atual = versao
   try {
-    const lista = await listConnections()
+    const lista = await lerTentativa()
     if (atual !== versao) return
+    conexaoId ??= ultimaConexao(lista)?.id
     const estado = estadoDaLeitura(lista)
     const data = ultimaConexao(lista)?.last_synced_at
     ultimaLeitura.value = data && Number.isFinite(Date.parse(data))
@@ -121,8 +142,9 @@ async function conferir() {
   relogio = setTimeout(conferir, 4000)
 }
 
-function conectou() {
+function conectou(id?: number) {
   parar()
+  conexaoId = id
   banco.value = ''
   ultimaLeitura.value = ''
   aguardandoRegistro = true
@@ -133,13 +155,25 @@ function conectou() {
 
 function verDeNovo() {
   parar()
+  conexaoId = undefined
   situacao.value = 'verificando'
   tentativas = 0
   void conferir()
 }
 
-onMounted(verDeNovo)
-onBeforeUnmount(parar)
+function retomar() {
+  if (document.hidden || !suspensa) return
+  suspensa = false
+  void conferir()
+}
+onMounted(() => {
+  document.addEventListener('visibilitychange', retomar)
+  verDeNovo()
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', retomar)
+  parar()
+})
 
 const titulo = computed(() => {
   switch (situacao.value) {

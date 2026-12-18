@@ -53,8 +53,13 @@ test('a /carteira mostra o muro no lugar do paywall, e o paywall saiu do site', 
   const pagina = ler('app/pages/carteira.vue')
   assert.match(pagina, /<AssinaturaMuro v-else-if="!assinatura\.assinante\.value" :pendente="assinatura\.situacao\.value === 'pendente'" \/>/)
   assert.doesNotMatch(pagina, /<AssinaturaPaywall\b/)
-  // assinante segue vendo a carteira; a volta do checkout segue com a tela de boas-vindas
-  assert.match(pagina, /<CarteiraContent\s+v-if="mostraCarteira && payload"/)
+  // A falha na consulta de um assinante permite nova tentativa, sem expor saldo nem vender o plano outra vez.
+  assert.match(pagina, /const mostraCarteira = computed\(\(\) =>\s*assinatura\.assinante\.value && !!payload\.value && !payload\.value\.semAssinatura && !payload\.value\.unauthenticated\)/)
+  const conteudo = tela(pagina)
+  assert.match(conteudo, /v-if="assinatura\.assinante\.value && \(falhou \|\| !payload\)"/)
+  assert.match(conteudo, /@click="carteira\.refresh\(\)">Tentar de novo/)
+  assert.match(conteudo, /<CarteiraContent\s+v-else-if="mostraCarteira && payload"\s+:payload="payload"/)
+  assert.equal(conteudo.match(/<CarteiraContent\b/g)?.length, 1)
   assert.match(pagina, /<AssinaturaBoasVindas\b/)
   assert.equal(existsSync(new URL('../app/components/assinatura/AssinaturaPaywall.vue', import.meta.url)), false)
 })

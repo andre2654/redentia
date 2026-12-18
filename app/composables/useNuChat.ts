@@ -20,6 +20,7 @@
  * contexto de chat no app).
  */
 
+import { leituraUnica, textoPorQuadro } from '~/utils/chat-fluxo'
 import { type AtivoDoChat, ativoDoCartao, juntarAtivo } from '~/utils/chat-ativos'
 import type { ContextoDoChat } from '~/composables/useChatPainel'
 import { anexosDoTurno, guardarPerguntaDoGate, MAX_CONTEXTOS, routeContextDaRota } from '~/utils/chat-painel'
@@ -101,9 +102,6 @@ function chatClientId(): string {
   return id
 }
 
-// Um único contexto de chat no app → um único stream ativo (module-level é
-// seguro: só é escrito em código client-side).
-let abortCtl: AbortController | null = null
 let idc = 0
 const uid = () => `m${Date.now().toString(36)}${idc++}`
 
@@ -111,6 +109,16 @@ export function useNuChat() {
   const cfg = useRuntimeConfig()
   const { token, isAuthenticated, clearSession } = useAuthState()
   const assinatura = useAssinatura()
+  const painel = useChatPainel()
+  // Só o painel consome este composable. Promessas e controladores não vão
+  // para o payload e terminam com a instância do painel ou a sessão.
+  const lista = leituraUnica<{ sessions: NuChatSession[] }>()
+  let abortCtl: AbortController | null = null
+  let leitura: AbortController | null = null
+  const anteriores = ref<string | null>(null)
+  const falhaAnteriores = ref(false)
+  let geracao = 0
+  let ultimaLista = 0
 
   const messages = useState<NuChatMsg[]>('nu:chat:messages', () => [])
   const streaming = useState<boolean>('nu:chat:streaming', () => false)
@@ -227,7 +235,7 @@ export function useNuChat() {
     }
   }
 
-  function handleFrame(a: NuChatMsg, raw: string) {
+  function handleFrame(a: NuChatMsg, raw: string, fila: ReturnType<typeof textoPorQuadro>) {
     let name = 'message'
     const dataLines: string[] = []
     for (const line of raw.split('\n')) {
@@ -243,6 +251,12 @@ export function useNuChat() {
       return // frame malformado não derruba o stream
     }
     try {
+      if (name === 'text.delta') {
+        if (typeof data?.content === 'string') fila.receber(data.content)
+        return
+      }
+      // Os cartões registram se vieram antes ou depois da prosa.
+      fila.publicar()
       onEvent(a, name, data)
     } catch (err) {
       console.error('[nu-chat] onEvent falhou em', name, err)
@@ -253,16 +267,19 @@ export function useNuChat() {
    *  stream já em curso): o painel devolve o texto ao campo. */
   async function send(text: string, opts: NuChatSendOpts = {}): Promise<boolean> {
     const msg = text.trim()
-    if (!msg || streaming.value) return false
+    if (!msg || streaming.value || loadingSessionId.value) return false
+    const turno = geracao
+    const inicio = performance.now()
 
     // A IA é paga (plano único, 31/10/2026): quem não assina vê a folha do
     // o quiz da assinatura em vez do envio (ChatPainel), antes de qualquer gasto de IA.
     if (!(await assinatura.garantirAcesso('chat'))) {
       // a pergunta espera a assinatura: a folha mostra e o painel a retoma
+      if (turno !== geracao) return false
       if (import.meta.client) guardarPerguntaDoGate(localStorage, msg, opts.contextos ?? [], Date.now())
       return false
     }
-    if (streaming.value) return false
+    if (streaming.value || turno !== geracao || loadingSessionId.value) return false
 
     // Os pedaços da página vão como attachments de texto: o servidor dobra o
     // texto na mensagem que o modelo lê e guarda só a prosa + os nomes.
@@ -280,15 +297,28 @@ export function useNuChat() {
     const live = messages.value[messages.value.length - 1]!
 
     streaming.value = true
-    abortCtl = new AbortController()
+    const ctl = new AbortController()
+    abortCtl = ctl
     toolsActive.value = 0
+    const fila = textoPorQuadro((content) => {
+      if (turno === geracao) onEvent(live, 'text.delta', { content })
+    })
+    let registrado = false
+    const medir = watch(() => [live.content, live.done] as const, ([texto, fim]) => {
+      if (registrado || !texto.trim() || (!fim && !/\S\s/.test(texto))) return
+      registrado = true
+      requestAnimationFrame(() => {
+        if (turno !== geracao || document.hidden || !document.querySelector('.cpn__conversa')) return
+        try { performance.measure('aportou.chat.primeiro-texto', { start: inicio }) } catch { /* navegador antigo */ }
+      })
+    }, { flush: 'sync' })
 
     try {
       const res = await fetch(apiUrl('/stream'), {
         method: 'POST',
         headers: { ...buildHeaders(true), Accept: 'text/event-stream' },
         credentials: 'include',
-        signal: abortCtl.signal,
+        signal: ctl.signal,
         body: JSON.stringify({
           message: msg,
           // NUNCA mandar sessionId null — omitido no 1º envio
@@ -299,9 +329,11 @@ export function useNuChat() {
         }),
       })
 
+      ctl.signal.throwIfAborted()
       if (!res.ok) {
         let payload: any = null
         try { payload = await res.json() } catch { /* corpo não-JSON */ }
+        ctl.signal.throwIfAborted()
         if (ehAssinaturaNecessaria(res.status, payload)) {
           // gate do servidor: a mensagem não foi aceita → tira o par e abre a folha
           messages.value.splice(messages.value.length - 2, 2)
@@ -312,8 +344,14 @@ export function useNuChat() {
           // Token sanctum morreu no meio da sessão — o gate da página já
           // barrou o anônimo antes de qualquer gasto de IA.
           clearSession()
-          live.error = 'Sua sessão expirou. Entre de novo para continuar a conversa.'
-          live.authExpired = true
+          // A limpeza síncrona invalidou toda a conversa. Só a orientação
+          // de login reaparece, sem texto, anexos ou histórico da conta.
+          messages.value = [{
+            id: uid(), role: 'assistant', content: '', citations: [], followups: [],
+            error: 'Sua sessão expirou. Entre de novo para continuar a conversa.',
+            authExpired: true,
+          }]
+          painel.abrir()
         } else if (res.status === 429) {
           live.error = payload?.message || 'Muitas mensagens em pouco tempo. Aguarde um instante e tente de novo.'
         } else {
@@ -328,22 +366,25 @@ export function useNuChat() {
       let buffer = ''
       while (true) {
         const { value, done } = await reader.read()
+        ctl.signal.throwIfAborted()
         if (done) break
         buffer += decoder.decode(value, { stream: true })
         let idx
         while ((idx = buffer.indexOf('\n\n')) !== -1) {
-          handleFrame(live, buffer.slice(0, idx))
+          handleFrame(live, buffer.slice(0, idx), fila)
           buffer = buffer.slice(idx + 2)
         }
       }
       buffer += decoder.decode() // flush de multibyte partido no último chunk
-      if (buffer.trim()) handleFrame(live, buffer)
+      if (buffer.trim()) handleFrame(live, buffer, fila)
+      fila.publicar()
 
       // Reader fechou SEM message.end → fim truncado (nunca spinner eterno).
       if (!live.done && !live.error) {
         live.error = 'A resposta foi interrompida antes de terminar. Tente reenviar.'
       }
     } catch (e: any) {
+      fila.publicar()
       if (e?.name === 'AbortError') {
         // abort = conclusão silenciosa; resposta vazia não vira linha morta
         if (!live.content && !live.error && !temFormaParaDesenhar(live)) {
@@ -354,22 +395,37 @@ export function useNuChat() {
         live.error = 'Não consegui falar com o servidor. Verifique sua conexão e tente de novo.'
       }
     } finally {
-      streaming.value = false
-      toolsActive.value = 0
-      abortCtl = null
-      // Título da sessão é gerado no servidor no fim do turno — re-lista.
-      if (live.done && isAuthenticated.value) void loadSessions()
+      medir()
+      if (abortCtl === ctl) {
+        streaming.value = false
+        toolsActive.value = 0
+        abortCtl = null
+        // A lista iniciada antes do turno ainda não tinha o novo título.
+        if (live.done && isAuthenticated.value) { lista.cancelar(); void loadSessions() }
+      }
     }
     return true
   }
 
   function stop() {
     abortCtl?.abort()
+  }
+
+  function interromper() {
+    geracao++
+    stop()
     abortCtl = null
+    streaming.value = false
+    toolsActive.value = 0
+    leitura?.abort()
+    leitura = null
+    loadingSessionId.value = null
+    anteriores.value = null
+    falhaAnteriores.value = false
   }
 
   function newConversation() {
-    stop()
+    interromper()
     messages.value = []
     sessionId.value = null
   }
@@ -377,33 +433,58 @@ export function useNuChat() {
   // Logado = cross-device; anônimo (X-Client-Id) = sessões do device.
   // O endpoint nunca 401a aqui.
   async function loadSessions() {
+    const numero = ++ultimaLista
+    const conta = token.value
     sessionsLoading.value = true
     try {
-      const r = await $fetch<{ sessions: NuChatSession[] }>(apiUrl('/sessions'), {
+      const r = await lista.ler(signal => $fetch<{ sessions: NuChatSession[] }>(apiUrl('/sessions'), {
         headers: buildHeaders(),
         credentials: 'include',
-      })
-      sessions.value = Array.isArray(r?.sessions) ? r.sessions : []
+        signal,
+      }))
+      if (r && numero === ultimaLista && conta === token.value) sessions.value = Array.isArray(r.sessions) ? r.sessions : []
     } catch {
-      sessions.value = []
+      // Uma falha transitória não perde a lista da conta atual.
     } finally {
-      sessionsLoading.value = false
+      if (numero === ultimaLista && conta === token.value) sessionsLoading.value = false
     }
   }
+
+  function limpar() {
+    ultimaLista++
+    lista.cancelar()
+    sessionsLoading.value = false
+    sessions.value = []
+    newConversation()
+  }
+  watch(token, limpar, { flush: 'sync' })
+  onScopeDispose(limpar)
 
   /**
    * Reabre uma conversa: colapsa runs consecutivos do mesmo role e, em blocos
    * assistant, mantém só o de MAIOR content (iterações de tool repetem intros
    * — padrão dos 2 apps).
    */
-  async function openSession(id: string): Promise<boolean> {
-    stop()
-    loadingSessionId.value = id
+  async function openSession(id: string, antes?: string): Promise<boolean> {
+    if (antes) {
+      if (leitura || id !== sessionId.value || antes !== anteriores.value) return false
+    } else {
+      interromper()
+      loadingSessionId.value = id
+    }
+    const ctl = new AbortController()
+    leitura = ctl
     try {
       const r = await $fetch<{
         session: { id: string }
+        before?: string | null
         messages: Array<{ id: string; role: string; content: string | null; citations?: any[]; createdAt?: string; meta?: any }>
-      }>(apiUrl(`/sessions/${id}`), { headers: buildHeaders(), credentials: 'include' })
+      }>(apiUrl(`/sessions/${id}`), {
+        headers: buildHeaders(), credentials: 'include', signal: ctl.signal,
+        query: { turns: 12, ...(antes ? { before: antes } : {}) },
+      })
+      if (ctl.signal.aborted) return false
+      if (r.session?.id !== id || !Array.isArray(r.messages)) throw new Error('Conversa inválida')
 
       // linha de abertura (meta.hidden) é instrução do app, não fala da pessoa
       const visible = (r.messages || []).filter((m) => (m.role === 'user' && !m.meta?.hidden) || m.role === 'assistant')
@@ -459,10 +540,21 @@ export function useNuChat() {
         i = j
       }
 
-      messages.value = out
-      sessionId.value = r.session?.id ?? id
+      anteriores.value = r.before && r.before !== antes ? r.before : null
+      falhaAnteriores.value = false
+      if (antes) {
+        // A API anterior ignora a paginação. Mesmo numa reversão durante a leitura,
+        // não duplicar as falas já abertas.
+        const ids = new Set(messages.value.map(m => m.id))
+        messages.value.unshift(...out.filter(m => !ids.has(m.id)))
+      } else {
+        messages.value = out
+        sessionId.value = id
+      }
       return true
     } catch {
+      if (ctl.signal.aborted) return false
+      if (antes) { falhaAnteriores.value = true; return false }
       // falha nunca é silenciosa: a thread mostra o erro no lugar do vazio
       messages.value = [{
         id: uid(), role: 'assistant', content: '', citations: [], followups: [],
@@ -471,37 +563,54 @@ export function useNuChat() {
       sessionId.value = null
       return false
     } finally {
-      loadingSessionId.value = null
+      if (leitura === ctl) {
+        leitura = null
+        loadingSessionId.value = null
+      }
     }
   }
 
   /** Exclusão otimista; se era a conversa ativa, aborta o stream e zera a
    *  thread (design). Rollback COMPLETO no erro — nada se perde em silêncio. */
   async function deleteSession(id: string) {
+    const conta = token.value
+    const cursor = anteriores.value
+    ultimaLista++
+    lista.cancelar()
+    sessionsLoading.value = false
     const prev = sessions.value
     const wasActive = sessionId.value === id
     const prevMessages = wasActive ? messages.value : null
     const prevSessionId = sessionId.value
     sessions.value = prev.filter((s) => s.id !== id)
-    if (wasActive) {
-      stop() // não deixa o stream escrever numa thread órfã
-      messages.value = []
-      sessionId.value = null
-    }
+    if (wasActive || loadingSessionId.value === id) newConversation()
+    const apagando = geracao
     try {
       await $fetch(apiUrl(`/sessions/${id}`), { method: 'DELETE', headers: buildHeaders(), credentials: 'include' })
     } catch {
+      if (conta !== token.value) return
       sessions.value = prev // rollback — deletar nunca perde histórico em silêncio
-      if (wasActive && prevMessages) {
+      if (wasActive && prevMessages && geracao === apagando && !messages.value.length) {
+        anteriores.value = cursor
         messages.value = prevMessages
         sessionId.value = prevSessionId
       }
     }
   }
 
+  /**
+   * Aquece o turno no chat-service (GET /stream/aquecer: lê a carteira da pessoa
+   * antes da pergunta; auditoria 17/12/2026, #124). Só com sessão, fogo e esquece:
+   * nunca atrasa a tecla nem mostra erro (204 ok; 401/429/rede ficam em silêncio).
+   */
+  function aquecer() {
+    if (!import.meta.client || !token.value) return
+    void fetch(apiUrl('/stream/aquecer'), { method: 'GET', headers: buildHeaders(), keepalive: true }).catch(() => {})
+  }
+
   return {
     messages, streaming, thinking, sessionId,
-    sessions, sessionsLoading, loadingSessionId,
-    send, stop, newConversation, loadSessions, openSession, deleteSession,
+    sessions, sessionsLoading, loadingSessionId, anteriores, falhaAnteriores,
+    send, stop, newConversation, loadSessions, openSession, deleteSession, aquecer,
   }
 }

@@ -16,7 +16,12 @@
 // como era (o card "Análise PETR4", que aponta para /asset/PETR4, continua
 // nele e fica fora da grade até o dono decidir). routeRules '/guias'
 // cacheia 3600s no nuxt.config.
-import { FEATURED_GUIDE, GUIDES, GUIDE_DOCS, guideCardTo } from '~/content/guias'
+import { FEATURED_GUIDE as destaque, GUIDES, guideCardTo } from '~/content/guias/cartoes'
+import fichas from '#build/biblioteca/guias-fichas'
+import type { FichaGuia } from '~/utils/guiasHub'
+
+const GUIDE_DOCS = fichas as Record<string, FichaGuia>
+const FEATURED_GUIDE = GUIDE_DOCS[destaque.slug]!
 
 const biblioteca = montarBibliotecaGuias(GUIDES, GUIDE_DOCS, FEATURED_GUIDE)
 

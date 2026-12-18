@@ -66,6 +66,8 @@ import { SETORES_BY_API, type SetorEntry } from '~/content/setores'
 import { fundirFaq, montarResumoAtivo, type ResumoAno, type ResumoAtivoInput, type ResumoProventos, type ResumoSerie } from '~/utils/assetResumo'
 import { ASSET_EDITORIALS } from '~/content/asset-editorials'
 import { editorialExibido } from '~/utils/assetEditorial'
+import { lidoAgora, reaproveitarPor } from '~/utils/reaproveitarAoVoltar'
+import { mapaDePapeis, memoriaDePapeis, type MapaDePapeis } from '~/utils/papeisDaTese'
 
 /* ————— helpers de formatação ————— */
 
@@ -746,16 +748,26 @@ function buildFundCards(f: Fund | null, ticker: string): AcaoFundCard[] {
  * sobre os visíveis; buscar os 9 details sempre custaria 9 requests por page
  * view. O detail é buscado SÓ pras teses que deram match (papel do ativo).
  */
+// Auditoria #67: no servidor, só o mapa ticker → papel/justificativa de cada tese,
+// guardado 5 min (utils/papeisDaTese). No navegador, o detalhe como antes.
+const lerPapeis = (base: string, slug: string) => acaoFetchThesisDetail(base, slug).then((r) => mapaDePapeis(r?.data?.companies))
+const papeisPorBase = new Map<string, (slug: string) => Promise<MapaDePapeis>>()
+function papeisDaTese(base: string, slug: string): Promise<MapaDePapeis> {
+  if (!import.meta.server) return lerPapeis(base, slug)
+  let ler = papeisPorBase.get(base)
+  if (!ler) papeisPorBase.set(base, ler = memoriaDePapeis((s) => lerPapeis(base, s)))
+  return ler(slug)
+}
+
 async function buildTheses(base: string, ticker: string, list: ThesisCardApi[]): Promise<AcaoThesisRowVM[]> {
   const matched = list.filter((t) => (t.tickers ?? []).includes(ticker)).slice(0, 4)
   if (!matched.length) return []
-  const details = await Promise.allSettled(matched.map((t) => acaoFetchThesisDetail(base, t.id)))
+  const details = await Promise.allSettled(matched.map((t) => papeisDaTese(base, t.id)))
   return matched.map((t, i) => {
     const d = details[i]
     let roleStrong = ''
     let roleRest = ''
-    const detail = d?.status === 'fulfilled' ? d.value?.data : null
-    const company = detail?.companies?.find((c) => (c.ticker ?? '').toUpperCase() === ticker)
+    const company = d?.status === 'fulfilled' ? d.value.get(ticker) : undefined
     if (company?.role) {
       roleStrong = company.role
       const rest = firstSentence(company.rationale, 150)
@@ -837,15 +849,20 @@ function buildDividends(rows: ProventoRow[], ticker: string, isFii: boolean, dy:
   }
 }
 
-function buildScore(scoreRows: ScoreRowApi[], ticker: string, f: Fund | null): AcaoScoreVM | null {
-  const idx = scoreRows.findIndex((r) => r.ticker === ticker)
-  if (idx < 0 || scoreRows[idx]?.redentia_score == null) return null
+function buildScore(scoreRows: ScoreRowApi[], ticker: string, f: Fund | null, meta?: { position: number | null; total: number }): AcaoScoreVM | null {
+  const local = scoreRows.findIndex((r) => r.ticker === ticker)
+  if (local < 0 || scoreRows[local]?.redentia_score == null) return null
+  const idx = meta?.position ? meta.position - 1 : local
+  // A edição pode ter mais de 100 linhas. A régua e a cobertura publicadas
+  // continuam sendo as da mesma lista de até 100 da página de rankings.
+  const total = meta?.position ? Math.min(100, meta.total) : scoreRows.length
+  if (idx >= total || idx < 0) return null
   // O score cru do backend (0-10) é COMPRIMIDO — o topo real do universo fica
   // em ~4,4 — então ×10 daria "37/100" pro 5º melhor papel da bolsa, contradizendo
   // o pill. O número /100 exibido é o PERCENTIL no universo ranqueado (mesma
   // régua do pill): 93/100 = melhor que 93% do universo coberto.
-  const pctile = (idx + 1) / scoreRows.length
-  const score100 = Math.min(99, Math.max(1, Math.round((1 - idx / scoreRows.length) * 100)))
+  const pctile = (idx + 1) / total
+  const score100 = Math.min(99, Math.max(1, Math.round((1 - idx / total) * 100)))
   // Selo de posição na lista, não de qualidade do papel. "Excelente" /
   // "Moderado" / "Fraco" lia como recomendação (CVM). A cor fica neutra
   // pelo mesmo motivo: verde no topo parecia selo de compra.
@@ -1550,13 +1567,57 @@ function statusOf(e: unknown): number | null {
   return err?.statusCode ?? err?.status ?? err?.response?.status ?? null
 }
 
-async function loadAcao(base: string, ticker: string): Promise<AcaoPayload> {
+// Liquidação sem rejeição pendente: as leituras adiantadas podem ficar sem
+// consumidor quando o perfil decide 404/410/301, e não podem virar
+// unhandledRejection no servidor.
+function liquidar<X>(p: Promise<X>): Promise<PromiseSettledResult<X>> {
+  return p.then(
+    (value) => ({ status: 'fulfilled', value }) as PromiseFulfilledResult<X>,
+    (reason) => ({ status: 'rejected', reason }) as PromiseRejectedResult,
+  )
+}
+
+// Ação da B3 com final 3 a 8: a cadeia de fornecimento quase sempre existe.
+// Para os demais tipos a leitura continua esperando o perfil.
+const FORMA_DE_ACAO = /^[A-Z]{4}[3-8]$/
+
+// Leituras que não dependem do perfil. Para ticker com forma da B3 (sem
+// segunda classe possível) que o sitemap de ativos declara, começam junto com
+// o perfil: um estágio a menos. Ticker desconhecido (robô testando códigos)
+// continua com o perfil primeiro: 1 pedido no 404, não 11.
+function leiturasIndependentes(base: string, ticker: string, newsStrict: boolean) {
+  return [
+    liquidar(acaoFetchPrices(base, ticker, '12mo')),
+    liquidar(acaoFetchIbovPrices(base, '12mo')),
+    liquidar(acaoFetchOverview(base, ticker)),
+    liquidar(acaoFetchScoreRanking(base, ticker)),
+    liquidar(acaoFetchConsensus(base, ticker)),
+    liquidar(acaoFetchDividends(base, ticker)),
+    liquidar(ASSET_EDITORIALS[ticker] ? Promise.resolve(null) : acaoFetchEditorial(base, ticker)),
+    liquidar(acaoFetchTheses(base).then(r => r?.data ? buildTheses(base, ticker, r.data) : [])),
+    liquidar(newsStrict ? acaoFetchNewsByTicker(base, ticker) : acaoFetchNewsFiltered(base, ticker)),
+    liquidar(newsStrict ? $fetch<{ pagador: boolean }>('/api/dividendos-pagador/' + ticker, { retry: 0 }) : Promise.resolve(null)),
+  ] as const
+}
+
+/**
+ * `conhecido`: o ticker está no universo que o sitemap de ativos declara
+ * (server/utils/universo-de-ativos.ts; só o SSR sabe, sem ir à rede). Só então
+ * as leituras independentes começam junto com o perfil (auditoria 17/12, N6).
+ */
+export async function loadAcao(base: string, ticker: string, podeSerCripto = false, conhecido = false): Promise<AcaoPayload> {
+  const newsStrict = symbolShape(ticker) === 'b3'
+  const adiantar = conhecido && !podeSerCripto
+  const adiantadas = adiantar ? leiturasIndependentes(base, ticker, newsStrict) : null
+  const cadeiaAdiantada = adiantar && FORMA_DE_ACAO.test(ticker) ? liquidar(acaoFetchSupplyChain(base, ticker)) : null
   let res: Awaited<ReturnType<typeof acaoFetchProfile>>
   try {
     res = await acaoFetchProfile(base, ticker)
+    if (!res?.data && !isDelistedEnvelope(res)) throw new Error('Resposta de perfil inválida')
   } catch (e) {
     const status = statusOf(e)
     if (status === 404) {
+      if (podeSerCripto) return loadCrypto(base, ticker)
       throw createError({ statusCode: 404, statusMessage: `Ativo ${ticker} não encontrado` })
     }
     // O perfil NÃO deveria 410 (é o endpoint que o MCP usa), mas se o backend
@@ -1591,7 +1652,6 @@ async function loadAcao(base: string, ticker: string): Promise<AcaoPayload> {
 
   // O /news/ticker aceita a forma de ticker da B3, inclusive com dígito no meio (B3SA3, M1TA34), desde o
   // redentia-api#28 (no ar em 14/11/2026). O resto (BDR de outra forma, cripto) vai pela busca filtrada.
-  const newsStrict = symbolShape(ticker) === 'b3'
   // Pares do setor, só pra ação: o perfil já traz o setor ('Energy'), então a
   // chamada entra no mesmo bloco paralelo. Setor fora do registry → sem bloco.
   const setorConhecido = SETORES_BY_API[apiSlugDoSetor(profile.sector) ?? ''] ?? null
@@ -1600,18 +1660,11 @@ async function loadAcao(base: string, ticker: string): Promise<AcaoPayload> {
   const setor = profile.type === 'STOCK' ? setorConhecido : null
   // Cadeia de fornecimento: só papel de empresa (o endpoint 404 pra FII/ETF/BDR).
   const temCadeia = profile.type === 'STOCK' || profile.type === 'US_STOCK'
-  const [pricesR, ibovR, overviewR, scoreR, consensusR, dividendsR, editorialR, thesesR, newsR, paresR, cadeiaR] = await Promise.allSettled([
-    acaoFetchPrices(base, ticker, '12mo'),
-    acaoFetchIbovPrices(base, '12mo'),
-    acaoFetchOverview(base, ticker),
-    acaoFetchScoreRanking(base),
-    acaoFetchConsensus(base, ticker),
-    acaoFetchDividends(base, ticker),
-    acaoFetchEditorial(base, ticker),
-    acaoFetchTheses(base),
-    newsStrict ? acaoFetchNewsByTicker(base, ticker) : acaoFetchNewsFiltered(base, ticker),
-    setor ? acaoFetchPares(setor.ptSlug, ticker) : Promise.resolve(null),
-    temCadeia ? acaoFetchSupplyChain(base, ticker) : Promise.resolve(null),
+  const independentes = adiantadas ?? leiturasIndependentes(base, ticker, newsStrict)
+  const [[pricesR, ibovR, overviewR, scoreR, consensusR, dividendsR, editorialR, thesesR, newsR, pagadorR], paresR, cadeiaR] = await Promise.all([
+    Promise.all(independentes),
+    liquidar(setor ? acaoFetchPares(setor.ptSlug, ticker) : Promise.resolve(null)),
+    !temCadeia ? liquidar(Promise.resolve(null)) : cadeiaAdiantada ?? liquidar(acaoFetchSupplyChain(base, ticker)),
   ])
   const ok = <X>(r: PromiseSettledResult<X>): X | null => (r.status === 'fulfilled' ? r.value : null)
 
@@ -1673,14 +1726,14 @@ async function loadAcao(base: string, ticker: string): Promise<AcaoPayload> {
   // Sem série do ativo → seção do gráfico some inteira (nada de linha inventada).
   const series12: AcaoSeriesPair | null = assetSeries.length >= 2 ? { asset: assetSeries, ibov: ibovSeries } : null
 
-  const theses = ok(thesesR)?.data ? await buildTheses(base, ticker, ok(thesesR)!.data) : []
+  const theses = ok(thesesR) ?? []
 
   // Raio-X de ETF: roundtrip extra SÓ pra ETF (o tipo só é conhecido depois
   // do overview; a API cacheia 1h e a carteira é mensal). 404/erro → null e
   // a seção some — mesma política do editorial.
   const etfXrayApi = kind === 'etf' ? await acaoFetchEtfXray(base, ticker).catch(() => null) : null
 
-  const score = buildScore(ok(scoreR)?.data ?? [], ticker, f)
+  const score = buildScore(ok(scoreR)?.data ?? [], ticker, f, ok(scoreR)?.meta)
   const consensus = buildConsensus(ok(consensusR))
   const read = buildAiRead(f, editorial, ticker)
   let ai: AcaoAiVM | null = null
@@ -1780,6 +1833,7 @@ async function loadAcao(base: string, ticker: string): Promise<AcaoPayload> {
   faqUnica(editorialVm, resumo)
 
   return {
+    pagador: !!ok(pagadorR)?.pagador,
     ticker,
     name,
     kind,
@@ -2031,14 +2085,19 @@ export async function useAcao(ticker: string) {
     } catch { /* pill some */ }
   })
 
+  // Universo conhecido (só no SSR, pelo plugin server/plugins/universo-de-ativos.ts): adianta as leituras
+  // independentes. No navegador não há a lista; a navegação interna segue com o perfil primeiro.
+  const conhecido = import.meta.server
+    && (useRequestEvent()?.context.tickerNoUniverso as ((t: string) => boolean) | undefined)?.(ticker) === true
   const { data, error } = await useAsyncData<AcaoPayload>(
     `acao:${ticker}`,
-    async () => {
+    lidoAgora(`acao:${ticker}`, async () => {
       const base = import.meta.server ? serverBase : clientBase
-      if (shape === 'b3') return loadAcao(base, ticker)
-      const probe = await acaoFetchProfile(base, ticker).catch(() => null)
-      return probe?.data ? loadAcao(base, ticker) : loadCrypto(base, ticker)
-    },
+      // Só o 404 do perfil autoriza a segunda classe. Falha temporária continua 503.
+      return loadAcao(base, ticker, shape === 'flex', conhecido)
+    }, Date.now, { maxMs: 120_000 }),
+    // voltar ao ativo reaproveita o que a página tinha por até o s-maxage dela (120 s; auditoria #87)
+    { getCachedData: reaproveitarPor<AcaoPayload>(120_000) },
   )
 
   // A classe resolvida vem do PAYLOAD (não de variável do callback): na
@@ -2053,7 +2112,10 @@ export async function useAcao(ticker: string) {
   )
   const rangeLoading = ref(false)
 
+  let pedido = 0
   async function setRange(mode: AcaoRange) {
+    const atual = ++pedido
+    rangeLoading.value = false
     if (mode === activeRange.value) return
     if (rangeSeries.value[mode]) {
       activeRange.value = mode
@@ -2064,7 +2126,7 @@ export async function useAcao(ticker: string) {
       if (isCrypto) {
         const res = await acaoFetchCryptoPrices(clientBase, ticker, CRYPTO_RANGE[mode])
         const pts = toCryptoSeries(res?.data)
-        if (pts.length >= 2) {
+        if (atual === pedido && pts.length >= 2) {
           rangeSeries.value = { ...rangeSeries.value, [mode]: { asset: pts, ibov: [] } }
           activeRange.value = mode
         }
@@ -2074,13 +2136,13 @@ export async function useAcao(ticker: string) {
           acaoFetchIbovPrices(clientBase, mode).catch(() => null),
         ])
         const pts = toSeries(asset?.data)
-        if (pts.length >= 2) {
+        if (atual === pedido && pts.length >= 2) {
           rangeSeries.value = { ...rangeSeries.value, [mode]: { asset: pts, ibov: toSeries(ibov?.data) } }
           activeRange.value = mode
         }
       }
     } catch { /* mantém o range atual */ } finally {
-      rangeLoading.value = false
+      if (atual === pedido) rangeLoading.value = false
     }
   }
 

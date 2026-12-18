@@ -27,11 +27,32 @@ export const SCRIPT_DA_MALVO = 'https://malvo.io/widget.js'
 
 let scriptDaMalvo: Promise<void> | null = null
 
+// Só depois de a pessoa apontar para o botão ou focá-lo. A Malvo não
+// executa antes do clique e nenhum dado do link vai no endereço ou Referer.
+export function prepararWidgetOpenFinance(provider: string) {
+  if (typeof window === 'undefined') return
+  if (provider === 'pluggy') {
+    void import('pluggy-connect-sdk').catch(() => {})
+    return
+  }
+  if (provider !== 'malvo' || (window as any).MalvoConnect || scriptDaMalvo) return
+  if (document.querySelector('link[data-malvo]')) return
+  const link = document.createElement('link')
+  link.dataset.malvo = '1'
+  link.rel = 'preload'
+  link.as = 'script'
+  link.referrerPolicy = 'no-referrer'
+  link.href = SCRIPT_DA_MALVO
+  link.onerror = () => link.remove()
+  document.head.appendChild(link)
+}
+
 function carregarMalvo(): Promise<void> {
   if (typeof window === 'undefined') return Promise.reject(new Error('ssr'))
   if ((window as any).MalvoConnect) return Promise.resolve()
   scriptDaMalvo ??= new Promise<void>((ok, falha) => {
     const s = document.createElement('script')
+    s.referrerPolicy = 'no-referrer'
     s.src = SCRIPT_DA_MALVO
     s.async = true
     s.onload = () => ok()

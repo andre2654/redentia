@@ -32,7 +32,12 @@ const failed = ref(false)
 const FONT: Record<number, number> = { 40: 15, 48: 17, 52: 19 }
 const fontPx = computed(() => FONT[props.size ?? 40] ?? Math.round((props.size ?? 40) * 0.36))
 const pronta = computed(() => (props.src && /^https?:\/\//i.test(props.src) ? props.src : ''))
-const src = computed(() => pronta.value || `https://icons.brapi.dev/icons/${encodeURIComponent(props.ticker.toUpperCase())}.svg`)
+// Auditoria #62: com APORTOU_LOGOS_PELO_DOMINIO=1 no build, a mesma logo pelo próprio domínio
+// (server/routes/logo-ativo, repasse do icons.brapi.dev byte a byte); desligado, como sempre
+const PELO_DOMINIO = typeof __APORTOU_LOGOS_PELO_DOMINIO__ !== 'undefined' && __APORTOU_LOGOS_PELO_DOMINIO__
+const src = computed(() => pronta.value || (PELO_DOMINIO
+  ? `/logo-ativo/${encodeURIComponent(props.ticker.toUpperCase())}.svg`
+  : `https://icons.brapi.dev/icons/${encodeURIComponent(props.ticker.toUpperCase())}.svg`))
 // Tickers não-B3 (Tesouro, CDB, cripto, saldo) não têm ícone na Brapi — vai
 // direto pro tile de letra sem tentar request fadado a 404. Quem tenta é quem
 // tem forma de ticker da B3, pela regra única do utils/tickerClass.ts: uma

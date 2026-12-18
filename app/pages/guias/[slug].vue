@@ -17,10 +17,18 @@
 // SEO: SSR com o artigo inteiro no HTML, canonical /guias/{slug}, JSON-LD
 // Article + BreadcrumbList (FAQPage vem do NuFaqAccordion). Slug inexistente
 // → 404. routeRules '/guias/**' cacheia 3600s no nuxt.config.
-import { getGuideDoc, relatedGuideCards } from '~/content/guias'
+import type { GuideDoc } from '~/types/guias'
+import { relatedGuideCards } from '~/content/guias/cartoes'
+import guias, { chaves as chavesDosArtigos } from '#build/biblioteca/guias'
+import { useSSRContext } from 'vue'
 
 const slug = String(useRoute().params.slug ?? '')
-const doc = getGuideDoc(slug)
+// O chunk do artigo sai em modulepreload no HTML (auditoria #19): o renderer
+// lê ssrContext.modules, como faz com os componentes usados no SSR.
+if (import.meta.server && Object.hasOwn(chavesDosArtigos, slug)) {
+  (useSSRContext()?.modules as Set<string> | undefined)?.add(chavesDosArtigos[slug]!)
+}
+const doc = Object.hasOwn(guias, slug) ? await guias[slug as keyof typeof guias]() as GuideDoc : null
 
 if (!doc) {
   throw createError({ statusCode: 404, statusMessage: 'Guia não encontrado', fatal: true })

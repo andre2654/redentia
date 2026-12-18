@@ -38,13 +38,19 @@ export function localISODate(d = new Date()): string {
  * virada hoje/ontem caía às 21h. Intl com timeZone resolve no cliente e no
  * servidor igual (sem mismatch de hidratação). { ymd, hm, dm }.
  */
-function spParts(d: Date): { ymd: string; hm: string; dm: string; day: number; monthIdx: number } {
-  const p = Object.fromEntries(
-    new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-    }).formatToParts(d).map((x) => [x.type, x.value]),
-  ) as Record<string, string>
+// Um formatador por módulo: criar Intl.DateTimeFormat a cada chamada custa mais que
+// formatar (auditoria 17/12/2026, #77). Mesma saída.
+let FMT_SP: Intl.DateTimeFormat | null = null
+function fmtSp(): Intl.DateTimeFormat {
+  return FMT_SP ??= new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  })
+}
+
+/** Exportado para o teste de igualdade com o formatador criado na hora. */
+export function spParts(d: Date): { ymd: string; hm: string; dm: string; day: number; monthIdx: number } {
+  const p = Object.fromEntries(fmtSp().formatToParts(d).map((x) => [x.type, x.value])) as Record<string, string>
   const hour = p.hour === '24' ? '00' : p.hour
   return {
     ymd: `${p.year}-${p.month}-${p.day}`,

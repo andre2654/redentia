@@ -44,7 +44,7 @@ export function useAssuntoCarteira() {
       }
     }
     const atual = assuntos[secao.value]
-    if (secao.value !== 'hoje' || !abertura.value) return atual
+    if (!atual || secao.value !== 'hoje' || !abertura.value) return atual
     const primeira = abertura.value.pergunta
     const outras = primeira === PERGUNTAS_DA_CARTEIRA.proventos ? atual.perguntas.slice(0, 2) : atual.perguntas
     return { ...atual, perguntas: [primeira, ...outras].slice(0, 4) }

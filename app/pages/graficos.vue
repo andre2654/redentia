@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  CACHE_GRAFICOS_SEM_FONTE_EXTERNA,
   GRAFICOS_DESCRICAO,
   GRAFICOS_PATH,
   GRAFICOS_TITULO,
@@ -8,7 +9,15 @@ import {
   type Grafico,
 } from '~/utils/graficos'
 
-const { data } = await useAsyncData('graficos', () => $fetch<{ graficos: Grafico[], dateModified: string | null }>('/api/graficos'))
+const cacheDaResposta = import.meta.server ? useResponseHeader('cache-control') : null
+const { data } = await useAsyncData('graficos', () => $fetch<{ graficos: Grafico[], dateModified: string | null, parcial?: boolean, soFonteExterna?: boolean }>('/api/graficos'))
+// um gráfico que falhou: a página sairia sem ele por um dia na borda (revisão da leva 2b, A3);
+// se só faltou o de fonte externa (o SGS), a borda guarda por pouco tempo (revisão final, M2), mas
+// só no lugar da política pública: a resposta de quem tem sessão continua private, no-store
+if (cacheDaResposta && (!data.value || data.value.parcial)) {
+  const publica = !/private|no-store/.test(String(cacheDaResposta.value ?? ''))
+  cacheDaResposta.value = data.value?.soFonteExterna && publica ? CACHE_GRAFICOS_SEM_FONTE_EXTERNA : 'private, no-store'
+}
 const graficos = computed(() => data.value?.graficos ?? [])
 const origin = useSiteOrigin()
 

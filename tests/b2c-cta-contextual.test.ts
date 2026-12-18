@@ -2,9 +2,7 @@
  * Item 2 de conversão B2C: um card CTA contextual, no corpo, nas três
  * famílias orgânicas. Fica depois do primeiro resultado e antes do FAQ,
  * de "Continue a análise" e de "Veja também". Não é sticky e não recomenda ativo.
- * Desde 07/12/2026 (C1Folha), com o `gesto` opt-in, o visitante vê a folha de
- * conta e só quem já tem conta segue para o quiz; a preço-teto não passa o
- * gesto e continua exatamente como estava (o link para o quiz).
+ * Na página de preço teto a conversa no WhatsApp leva o ticker selecionado.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -102,23 +100,23 @@ test('/dividendos/{T} mostra o card depois dos números e antes do FAQ', () => {
 test('/calculadora/preco-teto/{T} mantém o alerta e oferece a conversa sobre o papel fora do resultado', () => {
   const pagina = ler(`../${TETO}`)
   const tpl = template(pagina)
-  const nums = tpl.indexOf('class="ptt__nums"')
-  const aviso = tpl.indexOf('class="ptt__aviso"', nums)
-  const share = tpl.indexOf('<CalcCompartilhar', nums)
-  const alerta = tpl.indexOf('<CalcTetoAlerta', share)
-  const convite = tpl.indexOf('<CalcConvitePrecoTeto', alerta)
-  const fecha = tpl.indexOf('</section>', convite)
-  const cta = tpl.indexOf('<NuWhatsApp', fecha)
-  const faq = tpl.indexOf('class="ptt__faq"', fecha)
-  const veja = tpl.indexOf('<NuVejaTambem', faq)
-  assert.ok([nums, aviso, alerta, convite, cta, fecha, faq, veja].every((n) => n !== -1))
-  assert.ok(nums < share && share < alerta && alerta < aviso && aviso < convite && convite < fecha && fecha < cta && cta < faq && faq < veja)
-  assert.equal(tpl.match(/<CalcTetoAlerta/g)?.length, 1)
+  const resultado = tpl.indexOf('<CalcTetoPainel ativo')
+  const convite = tpl.indexOf('<CalcConvitePrecoTeto')
+  const cta = tpl.indexOf('<NuWhatsApp')
+  const faq = tpl.indexOf('<NuFaqAccordion')
+  const veja = tpl.indexOf('<NuVejaTambem')
+  assert.ok(resultado >= 0 && resultado < convite && convite < cta && cta < faq && faq < veja)
+  const painel = template(ler('../app/components/calc/CalcTetoPainel.vue'))
+  assert.equal(painel.match(/<CalcTetoAlerta/g)?.length, 1)
+  assert.doesNotMatch(painel, /<NuWhatsApp|<CtaConectarCarteira/)
   assert.equal(tpl.match(/<NuWhatsApp/g)?.length, 1)
-  assert.match(tpl, /<CalcTetoAlerta :ticker="view\.ticker" :alvo="view\.consenso > 0 \? view\.consenso : null" \/>/)
   assert.match(tpl, /<NuWhatsApp faixa :aporte="aporteCarteira\(view\.ticker\)"/)
   assert.doesNotMatch(tpl, /<CtaConectarCarteira/)
-  assert.doesNotMatch(pagina, /position:\s*(?:sticky|fixed)/)
+  // Só o seletor de renda e a explicação dos passos podem ficar presos à tela.
+  const css = pagina.slice(pagina.indexOf('<style'))
+  for (const [, seletor] of css.matchAll(/([^{}]+)\{[^{}]*position:\s*(?:sticky|fixed)/g)) {
+    assert.match(seletor.trim(), /^(?:\.ptt__passos > div|\.ptt__escolha)$/)
+  }
   assert.doesNotMatch(ler('../app/components/calc/CalcPrecoTetoMetodo.vue'), /CtaConectarCarteira/)
   assert.doesNotMatch(ler('../app/pages/calculadora/preco-teto/index.vue'), /CtaConectarCarteira/)
   assert.doesNotMatch(tpl.slice(cta, faq), VEDADO)

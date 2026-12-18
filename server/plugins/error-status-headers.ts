@@ -22,7 +22,26 @@
  */
 const RETRY_AFTER_SECONDS = '120'
 
+/**
+ * O caminho JSON do Nitro (auditoria 17/12/2026, #34): com `Accept` que não pede
+ * HTML (`*\/*`, `application/json`), o error handler responde JSON sem o render
+ * interno, e o `render:response` acima não roda: o 5xx saía com o
+ * `public, s-maxage=…` que o cache-sessao pôs antes. O hook `error` roda antes de
+ * qualquer resposta de erro, nos dois caminhos.
+ */
+export function cabecalhosDoErro(status: number): Record<string, string> | null {
+  if (status < 500) return null
+  return { 'cache-control': 'no-store', ...(status === 503 ? { 'retry-after': RETRY_AFTER_SECONDS } : {}) }
+}
+
 export default defineNitroPlugin((nitroApp) => {
+  nitroApp.hooks.hook('error', (error, { event }) => {
+    const status = Number((error as { statusCode?: number })?.statusCode) || 500
+    const cabecalhos = event ? cabecalhosDoErro(status) : null
+    if (event && cabecalhos && !event.node.res.headersSent) {
+      for (const [k, v] of Object.entries(cabecalhos)) event.node.res.setHeader(k, v)
+    }
+  })
   nitroApp.hooks.hook('render:response', (response, { event }) => {
     const isErrorRender = event.path.startsWith('/__nuxt_error')
     const query = isErrorRender ? getQuery(event) : {}

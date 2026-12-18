@@ -98,14 +98,10 @@ const acao = computed(() => data.value!)
 // Links de proventos (app/utils/proventosLinks.ts): /dividendos quando
 // GET /api/dividends/tickers lista o ticker como pagador (ou há barras), e
 // /quanto-rende com renda em 12 meses. Falha do endpoint → só as barras.
-const { data: pagadorData } = await useFetch<{ pagador: boolean }>(`/api/dividendos-pagador/${ticker}`, {
-  key: `dividendos-pagador:${ticker}`,
-  default: () => ({ pagador: false }),
-})
 const proventosHrefs = computed(() => hrefsDeProventos({
   ticker,
   kind: data.value?.kind ?? '',
-  pagador: !!pagadorData.value?.pagador,
+  pagador: !!data.value?.pagador,
   barras: data.value?.dividends?.bars.length ?? 0,
   renda12: data.value?.dividends?.sum12 ?? 0,
 }))

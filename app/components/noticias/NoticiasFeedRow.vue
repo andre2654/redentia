@@ -25,7 +25,7 @@ defineProps<{ item: NoticiasItem; naCarteira: boolean; destaque?: boolean }>()
 
 <template>
   <article v-contexto-chat="{ id: `noticia:${item.id}`, tipo: 'noticia', rotulo: rotuloCurto(item.titulo) }" class="nfr" :class="{ 'nfr--destaque': destaque }">
-    <NuNewsImage :src="item.image" :alt="item.titulo" class="nfr__media" />
+    <NuNewsImage :destaque="destaque" :src="item.image" :alt="item.titulo" class="nfr__media" />
     <div class="nfr__content">
       <p class="nfr__meta">
         <span class="nfr__veiculo">{{ item.veiculo }}</span>

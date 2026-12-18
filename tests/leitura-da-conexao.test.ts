@@ -31,8 +31,15 @@ test('UPDATED sem last_synced_at ainda é leitura (o sync grava o status antes d
 test('leitura terminada: diz se vieram investimentos', () => {
   const com = estadoDaLeitura([conexao({ id: 1, last_synced_at: '2026-12-05T10:00:00Z', positions_count: 7 })])
   assert.deepEqual(com, { fase: 'pronta', banco: 'Nubank', comInvestimentos: true })
-  const sem = estadoDaLeitura([conexao({ id: 1, status: 'OUTDATED', last_synced_at: '2026-12-05T10:00:00Z', positions_count: 0 })])
+  const sem = estadoDaLeitura([conexao({ id: 1, status: 'UPDATED', last_synced_at: '2026-12-05T10:00:00Z', positions_count: 0 })])
   assert.deepEqual(sem, { fase: 'pronta', banco: 'Nubank', comInvestimentos: false })
+})
+
+test('zero sem leitura atual não prova ausência de investimentos', () => {
+  for (const positions_count of [0, null]) {
+    const leitura = estadoDaLeitura([conexao({ id: 1, status: 'OUTDATED', last_synced_at: '2026-12-05T10:00:00Z', positions_count })])
+    assert.deepEqual(leitura, { fase: 'incompleta', banco: 'Nubank' })
+  }
 })
 
 test('banco recusou ou pediu confirmação: erro', () => {
@@ -59,6 +66,8 @@ test('a CarteiraVazia usa a regra (sem status solto) e retoma a leitura ao abrir
   const src = readFileSync(new URL('../app/components/carteira/CarteiraVazia.vue', import.meta.url), 'utf8')
   assert.match(src, /estadoDaLeitura\(/)
   assert.doesNotMatch(src, /PRONTO\.includes/)
-  assert.match(src, /onMounted\([\s\S]{0,40}retomar\(/)
+  assert.match(src, /onMounted\(\(\) => \{\s*document.addEventListener\('visibilitychange', retomar\)\s*verDeNovo\(\)/)
+  assert.match(src, /if \(document.hidden\) \{ suspensa = true; return \}/)
+  assert.match(src, /removeEventListener\('visibilitychange', retomar\)/)
   assert.match(src, /semInvestimentos/)
 })

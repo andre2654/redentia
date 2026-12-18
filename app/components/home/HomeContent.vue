@@ -7,7 +7,9 @@ const { isAuthenticated, clearSession } = useAuthState()
 // resumo da carteira (só logado; anônimo não dispara fetch). Token morto
 // (401/403) → limpa a sessão AQUI e a página inteira volta para o conteúdo
 // do visitante na mesma resposta SSR.
-const resumoData = isAuthenticated.value ? await useCarteiraResumo() : null
+// C3 (laboratório): o módulo da carteira só entra para quem tem sessão; o visitante
+// não baixa useCarteira nem os blocos do Início logado.
+const resumoData = isAuthenticated.value ? await (await import('~/composables/useCarteira')).useCarteiraResumo() : null
 if (resumoData?.data.value?.unauthenticated) {
   clearSession() // Set-Cookie de limpeza sai na própria resposta SSR
 }
@@ -24,17 +26,17 @@ const mostrarOferta = computed(() => assinatura.carregado.value && !assinatura.a
     <HomeNova v-if="!isAuthenticated" />
 
     <template v-else>
-      <HomeAgoraFrase :resumo="resumo" :atualizando="resumoData?.pending.value" @atualizar="resumoData?.refresh()" />
+      <LazyHomeAgoraFrase :resumo="resumo" :atualizando="resumoData?.pending.value" @atualizar="resumoData?.refresh()" />
 
       <!-- os ativos que a pessoa segue (carga no cliente; sem ativo seguido e
            sem o gancho do primeiro uso, a faixa nem aparece) -->
-      <SeguirFaixa />
+      <LazySeguirFaixa />
 
       <div v-if="mostrarOferta" class="hct__cenarios">
-        <AssinaturaCenarios de="inicio-cenarios" />
+        <LazyAssinaturaCenarios de="inicio-cenarios" />
       </div>
 
-      <HomeMais />
+      <LazyHomeMais />
 
       <!-- FAQ (id="faq": a CTA da coluna esquerda ancora no próprio accordion).
            O NuFaqAccordion emite o JSON-LD FAQPage com estas perguntas. -->

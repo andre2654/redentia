@@ -80,3 +80,28 @@ export function cortarPalavraIncompleta(texto: string, terminou: boolean): strin
   const m = texto.match(/^[\s\S]*\s/)
   return m ? m[0] : ''
 }
+
+/**
+ * A mesma saída de `envolverPalavras(marcas(markdown(texto)))`, mas cortada nos
+ * blocos do markdown (linha em branco). `blocos.join('')` é idêntico ao HTML
+ * inteiro; um bloco cujas palavras já terminaram de surgir não muda mais entre
+ * um quadro e o próximo, e o DOM dele pode ficar onde está.
+ */
+export function blocosRevelados(
+  texto: string,
+  html: (parte: string) => string,
+  agenda: number[],
+  agora: number,
+  opcoes: OpcoesRevelar = {},
+): string[] {
+  const partes = String(texto ?? '').replace(/\r\n/g, '\n').split(/\n{2,}/)
+  const out: string[] = []
+  let ofs = 0
+  for (const parte of partes) {
+    const base = html(parte)
+    if (!base) continue
+    out.push(envolverPalavras(base, agenda.slice(ofs), agora, opcoes))
+    ofs += contarPalavras(base)
+  }
+  return out
+}

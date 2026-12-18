@@ -522,6 +522,7 @@ function seguir(e: PointerEvent) {
   mirar(pede)
 }
 function aoApertar(e: PointerEvent) {
+  gesto.cancelar()
   if (!temFuturo.value || chegando.value) return
   if (e.pointerType === 'mouse') {
     // o botão apertado sobre o passado é a medida do AtivoGrafico: o horizonte não mexe até soltar
@@ -531,16 +532,19 @@ function aoApertar(e: PointerEvent) {
   dedo = e.pointerId
   seguir(e)
 }
+const gesto = useGestoPorQuadro(seguir)
 function aoMover(e: PointerEvent) {
   if (!temFuturo.value || chegando.value || medindo) return
   if (e.pointerType !== 'mouse' && e.pointerId !== dedo) return
-  seguir(e)
+  gesto.mover(e)
 }
 function aoSoltar(e: PointerEvent) {
+  gesto.concluir()
   medindo = false
   if (e.pointerId === dedo) dedo = null // no toque, o horizonte fica onde o dedo soltou; sai com um toque fora
 }
 function recolher() {
+  gesto.cancelar()
   ponteiro.value = null
   mesDoTeclado.value = null
   if (!aberto.value) mirar(0)
@@ -571,6 +575,7 @@ function alternar() {
   if (aberto.value) void nextTick(() => janela.value?.focus({ preventScroll: true }))
 }
 function aoTeclar(e: KeyboardEvent) {
+  gesto.cancelar()
   if (!aberto.value) return
   if (e.key === 'Escape') { e.preventDefault(); alternar(); return }
   let m = mesDoTeclado.value ?? horizonte.value

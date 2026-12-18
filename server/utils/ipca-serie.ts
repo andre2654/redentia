@@ -37,7 +37,7 @@ async function buscar(dia: string): Promise<unknown> {
   const [a, m, d] = dia.split('-')
   const inicial = `01/${String(IPCA_INICIO % 100).padStart(2, '0')}/${Math.floor(IPCA_INICIO / 100)}`
   return await $fetch(`${BCB}?formato=json&dataInicial=${inicial}&dataFinal=${d}/${m}/${a}`, {
-    timeout: 8_000,
+    timeout: 8_000, retry: 0,
     headers: { accept: 'application/json' },
   })
 }

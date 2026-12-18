@@ -28,7 +28,8 @@
  * DEBAIXO de /x/ — não casa a base (a armadilha documentada do '/guias/**').
  */
 
-import { symbolShape } from '../../app/utils/tickerClass'
+import { symbolShape } from '../../app/utils/tickerClass.ts'
+import { HOME_NA_BORDA, HOME_PUBLICA, consultaMudaAHome, semCookiesDeSessao } from '../utils/home-na-borda.ts'
 
 const DIA = 'public, s-maxage=86400, stale-while-revalidate=604800'
 const HORA = 'public, s-maxage=3600, stale-while-revalidate=86400'
@@ -46,6 +47,7 @@ const EXATAS: Record<string, string> = {
   // /teses: SSR 100% público (seed do design; favoritos hidratam client-side).
   '/teses': CINCO_MIN,
   '/calculadoras': HORA,
+  '/calculadora/preco-teto': QUINZE_MIN,
   // /mcp: docs públicas (o CTA troca de destino client-side pós-mount).
   '/mcp': HORA,
   // /graficos: HTML público por um dia. Sem stale longo: o número é do dia.
@@ -103,11 +105,43 @@ function cachePublicoDaRota(pathname: string): string | null {
   return null
 }
 
-export default defineEventHandler((event) => {
-  const pathname = (event.path || '/').split('?')[0] || '/'
-  const publico = cachePublicoDaRota(pathname)
-  if (!publico) return
-  const cookies = parseCookies(event)
+// O conteúdo da calculadora geral só depende de `ticker` e `price` na query
+// (sem os dois, a abertura embute a mesma base do ITUB4). UTM, gclid, fbclid e
+// qualquer outro parâmetro seguem a política pública da rota: a chave da borda
+// já inclui a query.
+const PARAMETROS_DO_CONTEUDO_TETO = ['ticker', 'price']
+
+/** Cache-Control decidido por requisição (null = não mexe). Exportado para teste. */
+export function cacheControlDaRequisicao(caminho: string, cookies: Record<string, string | undefined>, homeNaBorda = HOME_NA_BORDA): string | null {
+  const [pathname = '/', busca = ''] = (caminho || '/').split('?')
   const comSessao = !!(cookies['nu:token'] || cookies['nu:name'])
-  setResponseHeader(event, 'cache-control', comSessao ? 'private, no-store' : publico)
+  // home do visitante na borda (#54, desligada por padrão): sem a variável, '/' segue na routeRule (private, no-store);
+  // ligada, a consulta que muda o HTML (?recado=) também fica fora da borda, como a sessão
+  if (homeNaBorda && (pathname || '/') === '/') return comSessao || consultaMudaAHome(busca) ? 'private, no-store' : HOME_PUBLICA
+  if ((pathname || '/') === '/calculadora/preco-teto' && busca) {
+    const q = new URLSearchParams(busca)
+    if (comSessao || PARAMETROS_DO_CONTEUDO_TETO.some(k => q.has(k))) return 'private, no-store'
+  }
+  const publico = cachePublicoDaRota(pathname || '/')
+  if (!publico) return null
+  return comSessao ? 'private, no-store' : publico
+}
+
+/**
+ * #54, defesa em profundidade: no caminho do ISR da home (a Vercel marca com
+ * `x-now-route-matches`), o render nunca vê sessão, mesmo que a regra da
+ * borda falhe: os cookies nu:token e nu:name saem do pedido antes do render.
+ */
+export function apagarSessaoNoIsrDaHome(caminho: string, headers: Record<string, string | string[] | undefined>, homeNaBorda = HOME_NA_BORDA): boolean {
+  if (!homeNaBorda || (caminho || '/').split('?')[0] !== '/' || headers['x-now-route-matches'] == null) return false
+  const c = headers.cookie
+  if (typeof c === 'string') headers.cookie = semCookiesDeSessao(c)
+  return true
+}
+
+export default defineEventHandler((event) => {
+  // o valor do build, o mesmo das rotas da Vercel (revisão final, B4): nenhuma variável de runtime o muda
+  apagarSessaoNoIsrDaHome(event.path || '/', event.node.req.headers)
+  const valor = cacheControlDaRequisicao(event.path || '/', parseCookies(event))
+  if (valor) setResponseHeader(event, 'cache-control', valor)
 })

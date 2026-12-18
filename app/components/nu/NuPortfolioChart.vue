@@ -20,6 +20,7 @@
 // ESTADOS: cheio | 'coletando histórico' (<10 pontos — sem gráfico falso).
 import type { HomeChartVM } from '~/types/home'
 import type { SeriesPoint } from '~/types/acao'
+import { fatiaDoPeriodo } from '~/utils/curvaNoPayload'
 
 const props = defineProps<{ chart: HomeChartVM }>()
 const { hidden } = useHiddenValues()
@@ -34,19 +35,8 @@ const TITLE: Record<Period, string> = { '1M': 'em 1 mês.', '6M': 'em 6 meses.',
 
 const period = ref<Period>('12M')
 
-function cutoffISO(months: number): string {
-  const d = new Date()
-  d.setMonth(d.getMonth() - months)
-  return d.toISOString().slice(0, 10)
-}
-
-/** fatia da curva pro período ativo (curva completa vem no payload). */
-const slice = computed<SeriesPoint[]>(() => {
-  const months = period.value === '1M' ? 1 : period.value === '6M' ? 6 : 12
-  const cut = cutoffISO(months)
-  const s = props.chart.points.filter((p) => p.t >= cut)
-  return s.length >= 2 ? s : props.chart.points
-})
+/** fatia da curva pro período ativo (utils/curvaNoPayload: o mesmo recorte do CarteiraAgora). */
+const slice = computed<SeriesPoint[]>(() => fatiaDoPeriodo(props.chart.points, period.value === '1M' ? 1 : period.value === '6M' ? 6 : 12))
 
 const vocePct = computed(() => {
   const s = slice.value

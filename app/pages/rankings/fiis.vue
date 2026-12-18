@@ -6,6 +6,7 @@ import {
   candidatosFiis,
   recorteDyFiis,
   recorteLiquidezFiis,
+  volumesDasLinhas,
   type LinhaBruta,
 } from '~/utils/rankingsRecorte'
 import {
@@ -23,30 +24,46 @@ const vazio = {
   liquidez: recorteLiquidezFiis(null, null),
 }
 
+// No servidor, direto no backend (ver /fiis): pelo proxy local o timeout não vale.
+const baseDoBackend = import.meta.server
+  ? String(useRuntimeConfig().backendDirectBase || 'https://redentia-api.saraivada.com/api')
+  : '/api/backend'
+
+// Resposta degradada (lista ou volumes que falharam) não fica na borda: sai sem
+// cache compartilhado, como a Preço Teto (auditoria 17/12/2026, fecho da leva 2a).
+// O ref é pego antes de qualquer await (contexto do Nuxt ainda presente).
+const cacheDaResposta = import.meta.server ? useResponseHeader('cache-control') : null
+const degradada = () => { if (cacheDaResposta) cacheDaResposta.value = 'private, no-store' }
+
 const { data: pacote } = await useAsyncData('rankings-fiis', async () => {
   let rows: LinhaBruta[] = []
   try {
     const resp = await $fetch<{ data?: LinhaBruta[] }>(
-      '/api/backend/rankings/top-dividend-yield?type=REIT&limit=100&min_cap=0',
-      { headers: { Accept: 'application/json' }, timeout: 8000 },
+      baseDoBackend + '/rankings/top-dividend-yield?type=REIT&limit=100&min_cap=0',
+      { headers: { Accept: 'application/json' }, timeout: 8000, retry: 0 },
     )
     rows = resp?.data ?? []
   } catch {
     rows = []
+    degradada()
   }
   let volumes: Record<string, VolumeLido> | null = null
-  const candidatos = candidatosFiis(rows)
-  if (candidatos.length) {
+  // Com o volume na própria linha (backend da leva 2b, #74), nenhum pedido a mais;
+  // sem ele, /tickers/{t} só dos que faltam (backend antigo: todos, como antes).
+  const { volumes: daLinha, faltam } = volumesDasLinhas(rows, candidatosFiis(rows))
+  if (faltam.length) {
     try {
-      volumes = await $fetch<Record<string, VolumeLido>>('/api/volumes-tickers', {
-        query: { tickers: candidatos.join(',') },
+      const lidos = await $fetch<Record<string, VolumeLido>>('/api/volumes-tickers', {
+        query: { tickers: faltam.join(',') },
         timeout: 8000,
       })
+      volumes = { ...daLinha, ...lidos }
     } catch {
       volumes = null
+      degradada()
     }
   } else {
-    volumes = {}
+    volumes = daLinha
   }
   return {
     dy: recorteDyFiis(rows),

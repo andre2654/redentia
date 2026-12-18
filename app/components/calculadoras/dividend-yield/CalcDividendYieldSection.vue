@@ -649,7 +649,7 @@ const folhaConta = computed(() => {
       serie: c?.valores,
       meta: Number.isFinite(target.value.patrimonioNecessario) ? target.value.patrimonioNecessario : null,
       rotuloMeta: Number.isFinite(target.value.patrimonioNecessario) ? `a meta, ${brlCurto(target.value.patrimonioNecessario)}` : undefined,
-      rotulos: c ? (['hoje', anosTxt(c.anos)] as [string, string]) : undefined,
+      rotulos: c ? (['hoje', c.prazo] as [string, string]) : undefined,
       pergunta: `“E se eu guardar ${brl(Math.max(tAporte.value * 2, 500))} por mês?”`,
     }
   }

@@ -307,7 +307,9 @@ test('o texto visível da página por ticker descreve a conta e não um veredito
     assert.match(texto, /método Bazin|método de Bazin|Pelo Bazin/)
   }
   const vue = readFileSync(new URL('../app/components/calc/CalcPrecoTetoTicker.vue', import.meta.url), 'utf8')
-  assert.match(vue, /Estimativa educacional, não é recomendação/)
+  assert.match(vue, /<CalcTetoPainel ativo/)
+  const painel = readFileSync(new URL('../app/components/calc/CalcTetoPainel.vue', import.meta.url), 'utf8')
+  assert.match(painel, /Estimativa educacional\. Não prevê retornos nem recomenda compra ou venda\./)
   assert.doesNotMatch(vue, PROIBIDO)
   assert.doesNotMatch(vue, /nu-green|nu-red|method--positive|method--negative/)
 })

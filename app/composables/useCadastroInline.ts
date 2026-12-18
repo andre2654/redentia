@@ -13,6 +13,7 @@ import { marcarContaNasceu } from '~/utils/convites'
  */
 export function useCadastroInline() {
   const { setSession } = useAuthState()
+  const perfil = useMeCliente()
   const { publicFetch, authFetch } = useApi()
 
   /** Conta nova acabou de nascer: nesta visita, nem Converse nem recado abrem sozinhos (utils/convites.ts). */
@@ -135,24 +136,26 @@ export function useCadastroInline() {
     try {
       if (canal.value === 'whatsapp') {
         // o magic-pin devolve o token em `token` (não access_token)
-        const r = await publicFetch<MagicPinVerifyResponse>('/auth/magic-pin/verify', {
+        const r = await publicFetch<MagicPinVerifyResponse & { perfil?: MeResponse['user'] }>('/auth/magic-pin/verify', {
           method: 'POST',
-          body: { phone: contato.value, pin, whatsapp_origin: 'cadastro', whatsapp_consent_version: VERSAO_ACEITE_WHATSAPP },
+          body: { phone: contato.value, pin, whatsapp_origin: 'cadastro', whatsapp_consent_version: VERSAO_ACEITE_WHATSAPP, incluir_perfil: true },
           headers: cabecalhosAtribuicaoDaSessao(),
         })
         dispararEventoAuth('magic_pin', r.is_new_user === true)
         anotarNascimento(r.is_new_user === true)
         setSession(r.token, r.user ? { id: r.user.id, name: r.user.name ?? '', email: r.user.email ?? undefined } : null)
+        if (r.perfil?.id === r.user?.id) perfil.aproveitar(r.token, r.perfil)
         return { canal: 'whatsapp', novaConta: r.is_new_user === true, contato: contato.value }
       }
-      const r = await publicFetch<MagicLinkVerifyResponse>('/auth/magic-link/verify', {
+      const r = await publicFetch<MagicLinkVerifyResponse & { perfil?: MeResponse['user'] }>('/auth/magic-link/verify', {
         method: 'POST',
-        body: { email: contato.value, pin },
+        body: { email: contato.value, pin, incluir_perfil: true },
         headers: cabecalhosAtribuicaoDaSessao(),
       })
       dispararEventoAuth('magic_link', r.is_new_user === true)
       anotarNascimento(r.is_new_user === true)
       setSession(r.access_token, { id: r.user.id, name: r.user.name ?? '', email: r.user.email ?? undefined })
+      if (r.perfil?.id === r.user.id) perfil.aproveitar(r.access_token, r.perfil)
       return { canal: 'email', novaConta: r.is_new_user === true, contato: contato.value }
     }
     catch (e) {
@@ -190,6 +193,7 @@ export function useCadastroInline() {
         // backend sem `user` na resposta: o perfil vem do /auth/me
         try {
           const me = await authFetch<MeResponse>('/auth/me', {}, { redirectOnAuthError: false })
+          perfil.aproveitar(r.access_token, me.user)
           u = { id: me.user.id, name: me.user.name ?? null, email: me.user.email ?? null }
           setSession(r.access_token, { id: u.id, name: u.name ?? '', email: u.email ?? undefined })
         }

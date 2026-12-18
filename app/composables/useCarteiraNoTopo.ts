@@ -38,6 +38,11 @@ export function useCarteiraNoTopo() {
   const carteira = useState<CarteiraNoTopo | null>('topo:carteira', () => null)
   const estado = useState<EstadoDaCarteiraNoTopo>('topo:carteira-estado', () => 'parado')
 
+  function aproveitar(tickers: string[], dia: ResumoDoDia) {
+    carteira.value = { tickers: [...new Set(tickers.map((t) => t.toUpperCase()))], dia }
+    estado.value = 'pronto'
+  }
+
   async function buscar() {
     await assinatura.carregar()
     const t = token.value
@@ -76,5 +81,5 @@ export function useCarteiraNoTopo() {
     aviso.esquecer({ saiu })
   }
 
-  return { carteira, estado, carregar, esquecer, aviso }
+  return { carteira, estado, carregar, esquecer, aviso, aproveitar }
 }

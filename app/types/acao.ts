@@ -710,6 +710,7 @@ export interface EtfXrayTreeNodeVM {
 }
 
 export interface AcaoPayload {
+  pagador?: boolean
   ticker: string
   name: string
   kind: AssetKind

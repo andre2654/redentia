@@ -7,17 +7,26 @@
 //
 // Slug inexistente → 404. JSON-LD DefinedTerm + BreadcrumbList + FAQPage (o
 // FAQPage sai do NuFaqAccordion). routeRules '/glossario/**' cacheia 86400s.
-import { getTerm, relatedTerms, neighbors } from '~/content/glossario'
+import type { PaginaDoTermo } from '~/content/glossario/pagina'
 
 const slug = String(useRoute().params.slug ?? '')
-const term = getTerm(slug)
+// Auditoria #91: o termo, os relacionados e anterior/próximo vêm prontos do servidor
+// (content/glossario/pagina). No SSR o Nitro resolve o /api por dentro; na navegação
+// interna o navegador pede só este termo (o índice de todos não vai mais ao cliente).
+// Termo inexistente → 404; qualquer outra falha (só na navegação interna: rede) não vira 404.
+const { data: pagina, error } = await useAsyncData(`glossario:${slug}`, () =>
+  $fetch<PaginaDoTermo>(`/api/glossario/${encodeURIComponent(slug)}`).catch((e: { statusCode?: number }) => {
+    if (e?.statusCode === 404) return null
+    throw e
+  }))
 
-if (!term) {
-  throw createError({ statusCode: 404, statusMessage: 'Termo não encontrado', fatal: true })
+if (!pagina.value) {
+  throw error.value
+    ? createError({ statusCode: 503, statusMessage: 'Dados temporariamente indisponíveis', fatal: true })
+    : createError({ statusCode: 404, statusMessage: 'Termo não encontrado', fatal: true })
 }
 
-const related = relatedTerms(term)
-const { prev, next } = neighbors(slug)
+const { term, related, prev, next } = pagina.value
 
 // Só apresentação: o parágrafo que o conteúdo já marca como "Exemplo
 // ilustrativo:" vira o cartão creme com o corte, e a "Ressalva honesta:" ganha

@@ -31,6 +31,7 @@
 import { acaoDoPedido, esquecerPerguntaDoGate, lerPerguntaDoGate, MAX_CONTEXTOS, pedidoDaQuery, podeRetomarPerguntaAqui, querySemPedido, rotaDeConversa, sugestoesDaRota, tickerDaRota } from '~/utils/chat-painel'
 import { CHAVE_POS_LOGIN, type ContextoDoChat } from '~/composables/useChatPainel'
 import type { NuChatMsg } from '~/composables/useNuChat'
+import { criarAquecimento } from '~/utils/aquecimentoDoChat'
 import { temFormaParaDesenhar } from '~/types/chat-pecas'
 
 
@@ -39,19 +40,33 @@ const rotaChat = computed(() => rotaDeConversa(route.path, route.query.ticker))
 const router = useRouter()
 const painel = useChatPainel()
 const chat = useNuChat()
-const { isAuthenticated } = useAuthState()
+const { isAuthenticated, token } = useAuthState()
 const assinatura = useAssinatura()
 
 const { aberto, contextos } = painel
-const { messages, streaming, thinking, sessionId, sessions, sessionsLoading, loadingSessionId } = chat
+const { messages, streaming, thinking, sessionId, sessions, sessionsLoading, loadingSessionId, anteriores, falhaAnteriores } = chat
 
 const texto = ref('')
+// Aquece o turno no chat-service no primeiro texto de cada abertura (auditoria #124).
+const aquecimento = criarAquecimento(chat.aquecer)
+watch(aberto, (a) => { if (a) aquecimento.aoAbrir() })
+watch(texto, (t) => { if (aberto.value) aquecimento.aoDigitar(t) })
 const historico = ref(false)
 const novoId = ref<string | null>(null)
 const corpo = ref<HTMLElement | null>(null)
 const composer = ref<{ focar: () => void } | null>(null)
 const apontador = ref(false)
 let focoAntes: HTMLElement | null = null
+
+watch(token, (_, anterior) => {
+  if (!anterior) return
+  texto.value = ''
+  contextos.value = []
+  painel.pendente.value = painel.rascunho.value = null
+  painel.conversasPedidas.value = false
+  try { esquecerPerguntaDoGate(localStorage) } catch { /* sem armazenamento */ }
+  painel.fechar()
+}, { flush: 'sync' })
 
 const naCarteira = computed(() => isAuthenticated.value && assinatura.assinante.value && ['/', '/carteira'].includes(route.path))
 const noInicio = computed(() => naCarteira.value && route.path === '/')
@@ -139,9 +154,10 @@ async function enviar(pergunta: string, junto: ContextoDoChat[]): Promise<boolea
   if (!q || streaming.value) return false
   if (!isAuthenticated.value) { painel.pedirConta(q, junto); return false }
   historico.value = false
+  const conta = token.value
   const ok = await chat.send(q, { contextos: junto, rota: rotaChat.value })
   // não saiu (gate da assinatura): a pergunta e os chips voltam ao campo
-  if (!ok) {
+  if (!ok && token.value === conta) {
     if (!texto.value) texto.value = q
     for (const c of junto) painel.anexar(c)
   }
@@ -229,8 +245,8 @@ function alternarHistorico() {
 }
 async function abrirSessao(id: string) {
   historico.value = false
-  await chat.openSession(id)
-  rolarAoFim(false)
+  ultimoTopo = 0
+  if (await chat.openSession(id)) rolarAoFim(false)
 }
 function novaConversa() {
   chat.newConversation()
@@ -240,18 +256,58 @@ function novaConversa() {
 }
 
 /* ——— rolagem: segue a resposta enquanto a pessoa está no fim ——— */
+let quadroRolagem: number | null = null
+let manterNoFim = true
+let ultimoTopo = 0
+let animarRolagem = true
 function rolarAoFim(suave = true) {
-  requestAnimationFrame(() => requestAnimationFrame(() => {
+  manterNoFim = true
+  animarRolagem &&= suave
+  if (quadroRolagem !== null) return
+  quadroRolagem = requestAnimationFrame(() => {
+    quadroRolagem = null
+    const animar = animarRolagem
+    animarRolagem = true
     const el = corpo.value
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: suave ? 'smooth' : 'auto' })
-  }))
+    if (!el || !manterNoFim || historico.value) return
+    el.scrollTo({ top: el.scrollHeight, behavior: animar ? 'smooth' : 'auto' })
+    // Uma página curta, ou só com reações, pode nem ter uma barra de rolagem.
+    if (el.scrollHeight <= el.clientHeight) void lerAnteriores()
+  })
 }
-function pertoDoFim(): boolean {
+async function lerAnteriores() {
   const el = corpo.value
-  return !el || el.scrollTop + el.clientHeight >= el.scrollHeight - 160
+  const id = sessionId.value
+  const antes = anteriores.value
+  if (!el || !id || !antes || !aberto.value || historico.value) return
+  if (!(await chat.openSession(id, antes))) return
+  await nextTick()
+  if (el === corpo.value && el.scrollHeight <= el.clientHeight) void lerAnteriores()
 }
-watch(() => messages.value.length, () => rolarAoFim(true))
-watch(() => (ultima.value?.content.length ?? 0) + (ultima.value?.pecas?.length ?? 0), () => { if (pertoDoFim()) rolarAoFim(false) })
+function aoRolar() {
+  const el = corpo.value
+  if (!el || historico.value || loadingSessionId.value) return
+  // A própria ida ao fim também cruza o topo. Só voltar na conversa pede outra página.
+  const subindo = el.scrollTop < ultimoTopo
+  ultimoTopo = el.scrollTop
+  if (subindo) manterNoFim = false
+  else if (el.scrollTop + el.clientHeight >= el.scrollHeight - 16) manterNoFim = true
+  if (subindo && el.scrollTop < 80 && !falhaAnteriores.value) void lerAnteriores()
+}
+// A chave da última fala não muda ao buscar uma página antiga.
+watch(() => ultima.value?.id, () => { if (!historico.value) rolarAoFim(true) })
+watch(() => (ultima.value?.content.length ?? 0) + (ultima.value?.pecas?.length ?? 0), () => {
+  if (manterNoFim && !historico.value) rolarAoFim(false)
+})
+// Compensa a altura inserida acima sem desfazer um gesto feito durante a rede.
+watch(() => messages.value[0]?.id, async (id, anterior) => {
+  const el = corpo.value
+  if (!el || !anterior || !id || messages.value.findIndex(m => m.id === anterior) <= 0) return
+  const altura = el.scrollHeight
+  const topo = el.scrollTop
+  await nextTick()
+  if (el === corpo.value && !historico.value) el.scrollTop = topo + el.scrollHeight - altura
+})
 
 /* ——— o chip que acabou de entrar ganha o "pop" ——— */
 watch(() => contextos.value.length, (n, antes) => {
@@ -274,8 +330,8 @@ function celular() { return window.matchMedia('(max-width: 759px)').matches }
 let mqFolha: MediaQueryList | null = null
 function lerFolha() { folha.value = !!mqFolha?.matches }
 
-watch(aberto, async (a) => {
-  if (!import.meta.client) return
+watch(aberto, async (a, anterior) => {
+  if (!import.meta.client || (!a && anterior === undefined)) return
   const html = document.documentElement
   html.classList.toggle('nu-chat-aberto', a)
   if (a) {
@@ -283,9 +339,14 @@ watch(aberto, async (a) => {
     if (celular()) html.style.overflow = 'hidden'
     if (isAuthenticated.value && !sessions.value.length) void chat.loadSessions()
     await nextTick()
+    const abertura = performance.getEntriesByName('aportou:painel').at(-1)
+    if (aberto.value && abertura) {
+      performance.clearMeasures('aportou.chat.abertura')
+      performance.measure('aportou.chat.abertura', { start: abertura.startTime })
+    }
     // no celular o foco subiria o teclado por cima da resposta que vai chegar
     if (!celular()) composer.value?.focar()
-    if (messages.value.length) rolarAoFim(false)
+    if (messages.value.length && !historico.value) rolarAoFim(false)
   } else {
     // A sugestão automática pertence à seleção. Um rascunho editado continua disponível.
     if (selecao.value && (!texto.value.trim() || texto.value === ultimaSugestao)) {
@@ -300,7 +361,7 @@ watch(aberto, async (a) => {
     if (focoAntes && document.contains(focoAntes)) focoAntes.focus({ preventScroll: true })
     focoAntes = null
   }
-})
+}, { immediate: true })
 
 /* ——— deep-links ?pergunta= e ?chat=1 ——— */
 function lerPedido() {
@@ -334,6 +395,7 @@ onMounted(() => {
   if (aberto.value) document.documentElement.classList.add('nu-chat-aberto')
 })
 onBeforeUnmount(() => {
+  if (quadroRolagem !== null) cancelAnimationFrame(quadroRolagem)
   window.removeEventListener('keydown', onKey)
   mqFolha?.removeEventListener('change', lerFolha)
   document.documentElement.classList.remove('nu-chat-aberto')
@@ -342,7 +404,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Transition name="cpn">
+  <Transition name="cpn" appear>
     <aside
       v-if="aberto" class="cpn" :style="janelaChat" :class="{ 'cpn--carteira': naCarteira || carteira, 'cpn--documento': carteira, 'cpn--atras': !!assinatura.gate.value }"
       aria-label="Conversa com a IA da Aportou"
@@ -371,7 +433,7 @@ onBeforeUnmount(() => {
         <p v-else-if="!carteira" class="cpn__sobre"><span class="cpn__sobre-rotulo">Investir fica mais claro.</span></p>
       </NuFaixaMarca>
 
-      <div ref="corpo" class="cpn__corpo">
+      <div ref="corpo" class="cpn__corpo" @scroll.passive="aoRolar">
         <ChatHistorico
           v-if="historico"
           :sessions="sessions" :carregando="sessionsLoading" :ativa-id="sessionId"
@@ -398,6 +460,9 @@ onBeforeUnmount(() => {
                 <div class="cpn__sk-balao"><NuSkeleton variant="text" :lines="4" last-width="48%" /></div>
               </div>
             </div>
+            <button v-if="falhaAnteriores" type="button" class="cpn__sug" @click="lerAnteriores">
+              Tentar carregar mensagens anteriores
+            </button>
             <ChatMensagem
               v-for="m in visiveis" :key="m.id" :msg="m"
               :ao-vivo="streaming && m.id === ultimaIaId"
@@ -555,7 +620,7 @@ onBeforeUnmount(() => {
 .cpn--carteira .cpn__sug::after { content: '→'; }
 .cpn--carteira .cpn__sug:hover { color: var(--nu-blue-text); }
 /* A conversa mantém a cor do papel e uma única assinatura no topo. */
-.cpn--documento { background: var(--nu-hn-papel); box-shadow: 0 8px 40px #05071212,0 0 0 1px var(--nu-hn-fio); }
+.cpn--documento { background: var(--nu-hn-papel); box-shadow: var(--nu-hn-sombra-conversa); }
 @media (min-width: 760px) { .cpn--documento { border-radius: 14px; } }
 .cpn--documento .cpn__topo { padding: max(6px,env(safe-area-inset-top)) 4px 6px; background: var(--nu-hn-papel); color: var(--nu-hn-tinta); }
 .cpn--documento :deep(.nfm__aba) { background: none; padding: 0 0 0 16px; }

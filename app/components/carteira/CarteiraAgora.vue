@@ -33,13 +33,14 @@ import type { LeituraDoGrafico } from '~/utils/ativoDirecoes'
 import { fraseDaCarteira } from '~/utils/carteira-agora'
 import { contraABolsa, pctComSinal, subDoProvento } from '~/utils/diaDaCarteira'
 import { estadoDoPregao, quandoFoi } from '~/utils/pregao'
+import { corteDoPeriodo, fatiaDoPeriodo } from '~/utils/curvaNoPayload'
 import TopoBotao from '~/components/ativo/topo/TopoBotao.vue'
 import TopoPreco from '~/components/ativo/topo/TopoPreco.vue'
 import VisaoNota from './visao/VisaoNota.vue'
 import VisaoDesempenho from './visao/VisaoDesempenho.vue'
 import CarteiraAvisos from '~/components/carteira/visao/CarteiraAvisos.vue'
 import type { AvisosVisao, ConexaoVisao } from '~/types/carteiraVisao'
-import { quandoAtualizou, semQuebraNoReal } from '~/utils/carteiraVisao'
+import { quandoAtualizou, semQuebraNoReal, topoBuscaContas } from '~/utils/carteiraVisao'
 import { contraOCdi, legendaDoTopo, rentabilidadeNoPeriodo } from '~/utils/rentabilidadeCarteira'
 
 /** o que o modal das ideias lê (CarteiraIdeias); sem o score, fica o Perguntar */
@@ -50,14 +51,14 @@ interface AchadosDoTopo {
 }
 /** a /carteira nova (06/11/2026): os avisos do motor e o frescor de cada conexão; `mock` (só no dev) não grava nada */
 interface VisaoDoTopo { avisos: AvisosVisao; conexoes: ConexaoVisao[]; ativos: number; dadosDe: string | null; mock?: boolean }
-const props = defineProps<{ agora: CarteiraAgoraVM; chart: HomeChartVM | null; stats: CarteiraHeroVM['stats']; achados?: AchadosDoTopo | null; visao?: VisaoDoTopo | null; /** 24/11: a tela nova entra com o topo já aberto (o patrimônio, a fileira e o gráfico), como na tela antiga */ aberto?: boolean; /** 24/11 (o meio-termo): o topo vira um cartão dentro da página; o patrimônio e a fileira de números moram no trilho ao lado (CarteiraTrilho) */ cartao?: boolean; /** 24/11 (o Início do canvas): do cartão fica só o gráfico, com o título, a legenda e o período; o estado, o dia, os botões, as perguntas e as contas saem (o olho mora no trilho) */ soGrafico?: boolean; /** 24/11 (a /carteira no meio-termo): o pé sai do cartão; as contas moram no trilho (CarteiraContas) e a pergunta, na barra do chat. O período sobe para o cabeçalho do gráfico */ semPe?: boolean }>()
+const props = defineProps<{ agora: CarteiraAgoraVM; chart: HomeChartVM | null; stats: CarteiraHeroVM['stats']; achados?: AchadosDoTopo | null; visao?: VisaoDoTopo | null; /** 24/11: a tela nova entra com o topo já aberto (o patrimônio, a fileira e o gráfico), como na tela antiga */ aberto?: boolean; /** 24/11 (o meio-termo): o topo vira um cartão dentro da página; o patrimônio e a fileira de números moram no trilho ao lado (CarteiraTrilho) */ cartao?: boolean; /** 24/11 (o Início do canvas): do cartão fica só o gráfico, com o título, a legenda e o período; o estado, o dia, os botões, as perguntas e as contas saem (o olho mora no trilho) */ soGrafico?: boolean; /** 24/11 (a /carteira no meio-termo): o pé sai do cartão; as contas moram no trilho (CarteiraContas) e a pergunta, na barra do chat. O período sobe para o cabeçalho do gráfico */ semPe?: boolean; /** sem o número do topo (a abertura veio sem `patrimonio` e a visão ainda não chegou): esqueleto no lugar, nunca R$ 0,00 */ semSaldo?: boolean }>()
 const emit = defineEmits<{ (e: 'connected'): void }>()
 
 // os onMounted dos composables vêm antes do await
 const { visiveis: revelado, alternar: alternarRevelado } = useValoresVisiveis()
 const { connections, loading: contasCarregando, ensure: carregarContas, refresh: atualizarContas } = useContasConectadas()
 // a tela nova traz as conexões no próprio payload (o frescor); não busca de novo
-onMounted(() => { if (!props.visao) void carregarContas() })
+onMounted(() => { if (topoBuscaContas(props)) void carregarContas() })
 const painel = useChatPainel()
 // a tela nova: o relatório da carteira dá a rentabilidade (TWR) da legenda do
 // gráfico; é buscado ao abrir "Ver detalhes" e dividido com a seção do relatório
@@ -85,7 +86,10 @@ const abrindo = computed(() => opening.value || registering.value)
 // os cartões da página ("Para olhar", 10/11) abrem o aviso no mesmo modal do
 // topo. Antes do await: num setup assíncrono, o defineExpose depois dele não vale
 defineExpose({ abrirAviso: (id?: string) => avisosRef.value?.abrir(id) })
-const { bolsa } = await useBolsaDoDia()
+const { data: bolsa } = await useFetch('/api/ibov-do-dia', {
+  key: 'ibov-do-dia', dedupe: 'defer',
+  immediate: props.agora.bolsaPct == null && estadoDoPregao().estado === 'aberta',
+})
 
 /* ——— o dia: a frase, o estado e a linha ——— */
 const pregao = computed(() => estadoDoPregao())
@@ -178,11 +182,8 @@ const dia = computed(() => {
 /* ——— o gráfico: a curva do patrimônio contra o IBOV, nos períodos que ela cobre ——— */
 const MESES: Record<AcaoRange, number> = { '1mo': 1, '6mo': 6, '12mo': 12, '5y': 60 }
 const NO_PERIODO: Record<AcaoRange, string> = { '1mo': 'em 1 mês', '6mo': 'em 6 meses', '12mo': 'em 12 meses', '5y': 'em 5 anos' }
-function corte(meses: number): string {
-  const d = new Date()
-  d.setMonth(d.getMonth() - meses)
-  return d.toISOString().slice(0, 10)
-}
+// o início de cada período e o recorte: os mesmos do NuPortfolioChart e do corte do payload
+const corte = (meses: number) => corteDoPeriodo(meses)
 const noHero = computed(() => !!(props.cartao && props.semPe && props.visao))
 const curva = computed<SeriesPoint[]>(() => (props.chart && !props.chart.collecting ? props.chart.points : []))
 // um período só entra se mostra mais do que o anterior (a curva começa quando a pessoa conectou)
@@ -196,11 +197,7 @@ const opcoes = computed<AcaoRange[]>(() => {
   return o
 })
 const range = ref<AcaoRange>(opcoes.value.includes('12mo') ? '12mo' : (opcoes.value[opcoes.value.length - 1] ?? '12mo'))
-const fatia = computed(() => {
-  const c = corte(MESES[range.value])
-  const s = curva.value.filter((p) => p.t.slice(0, 10) >= c)
-  return s.length >= 2 ? s : curva.value
-})
+const fatia = computed(() => fatiaDoPeriodo(curva.value, MESES[range.value]))
 // o IBOV: 12 meses vêm do SSR (servem a 1M e 6M); 5 anos, uma vez, no cliente
 const ibov5a = useState<SeriesPoint[] | null | undefined>('carteira:ibov-5a', () => undefined)
 const buscando = ref(false)
@@ -617,7 +614,7 @@ const olhouLinha = computed(() => {
         <span class="cto__pregao">{{ pregao.rotulo }}</span>
       </p>
       <!-- 10/11 (o dono, "estilo Nubank"): a primeira resposta é quanto você tem; o estado vira uma linha abaixo -->
-      <p class="tbo__preco cto__resumo-preco"><TopoPreco :key="Number(revelado)" :valor="patrimonio" /></p>
+      <p class="tbo__preco cto__resumo-preco"><NuSkeleton v-if="semSaldo" tone="navy" width="6ch" height=".8em" radius="chip" /><TopoPreco v-else :key="Number(revelado)" :valor="patrimonio" /></p>
       <p v-if="statusLinha" class="cto__status-linha">{{ statusLinha }}</p>
       <!-- estou indo bem? o % do CDI no período do gráfico -->
       <p v-if="bemPartes" class="cto__bem">
@@ -658,7 +655,8 @@ const olhouLinha = computed(() => {
     <div v-if="cartao" class="cto__saldo">
       <button type="button" class="tbo__preco" @click="alternarRevelado" :style="{ '--casas': Math.max(11, numero.length) }" :aria-label="revelado ? 'Patrimônio ' + patrimonio + '. Ocultar valores' : 'Revelar patrimônio'">
         <span aria-hidden="true">R$</span>
-        <TopoPreco :key="Number(revelado)" :valor="numero" :continuo="noHero && revelado" />
+        <NuSkeleton v-if="semSaldo" tone="navy" width="6ch" height=".8em" radius="chip" />
+        <TopoPreco v-else :key="Number(revelado)" :valor="numero" :continuo="noHero && revelado" />
       </button>
       <p class="tbo__dia">
         <template v-if="leitura">
@@ -683,7 +681,7 @@ const olhouLinha = computed(() => {
 
     <div class="cto__dia-linha">
       <div class="tbo__preco-linha cto__preco-linha">
-        <p class="tbo__preco"><TopoPreco :key="Number(revelado)" :valor="patrimonio" /></p>
+        <p class="tbo__preco"><NuSkeleton v-if="semSaldo" tone="navy" width="6ch" height=".8em" radius="chip" /><TopoPreco v-else :key="Number(revelado)" :valor="patrimonio" /></p>
         <p class="tbo__dia">
           <template v-if="leitura">
             <span class="tbo__delta" :class="`tbo__delta--${leitura.dir}`">{{ leitura.medida ? `${leitura.delta} (${leitura.var})` : leitura.var }}</span>

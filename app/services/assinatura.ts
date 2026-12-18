@@ -26,6 +26,10 @@ export function assinaturaPostPortal(base: string, headers: AuthHeaders) {
 }
 
 /** GET /me/carteira/futuro — o leque de 2.000 caminhos em 5 anos (auth, pago). */
-export function carteiraFetchFuturo(base: string, headers: AuthHeaders) {
-  return $fetch<FuturoApi>(`${base}/me/carteira/futuro`, { headers })
+export function carteiraFetchFuturo(base: string, headers: AuthHeaders, versao?: string) {
+  return $fetch<FuturoApi & { versao?: string }>(`${base}/me/carteira/futuro`, {
+    query: { parte: versao ? 'caminhos' : 'resumo' },
+    headers: versao ? { ...headers, 'X-Projecao': versao } : headers,
+    retry: 0,
+  })
 }

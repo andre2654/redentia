@@ -33,11 +33,24 @@ test('os filtros das páginas de mercado usam o mesmo trilho', () => {
   assert.match(trilho, /--ntr-pilula: var\(--nu-ink\)/) // a escolhida em pílula carvão
   // a cópia local saiu: uma peça só para a mesma função
   assert.equal(existsSync(new URL('../app/components/ranking/MercadoTrilho.vue', import.meta.url)), false)
-  for (const p of ['app/pages/rankings/index.vue', 'app/pages/tesouro/index.vue', 'app/pages/noticias.vue', 'app/components/busca/BuscaCampo.vue', 'app/components/ranking/RankTypeTabs.vue', 'app/components/teses/TesesGrade.vue']) {
+  for (const p of ['app/pages/rankings/index.vue', 'app/pages/tesouro/index.vue', 'app/pages/noticias.vue', 'app/components/ranking/RankTypeTabs.vue', 'app/components/teses/TesesGrade.vue']) {
     const src = ler(p)
     assert.match(src, /<NuTrilho\b/, p)
     assert.doesNotMatch(src, /<NuFilterPills\b/, p)
   }
+})
+
+test('a Busca mantém o filtro ativo acessível e à vista no trilho de opções nativas', () => {
+  const busca = ler('app/components/busca/BuscaCampo.vue')
+  assert.doesNotMatch(busca, /<NuFilterPills\b/)
+  assert.match(busca, /role="radiogroup" aria-label="Tipo de ativo"/)
+  assert.match(busca, /<label v-for="t in BUSCA_TIPOS"/)
+  assert.match(busca, /<input type="radio" name="busca-tipo" :checked="tipo === t\.key" :value="t\.key" @change="emit\('update:tipo', t\.key\)"/)
+  assert.match(busca, /\.bc__tipos label \{[^}]*min-height: 44px/)
+  assert.match(busca, /\.bc__tipos input:focus-visible \+ span \{[^}]*outline: 2px solid/)
+  assert.match(busca, /\.bc__tipos input:checked \+ span \{[^}]*background:/)
+  assert.match(busca, /watch\(\(\) => props\.tipo, revelarTipo, \{ flush: 'post' \}\)/)
+  assert.match(busca, /faixa\.scrollLeft = fim - faixa\.clientWidth/)
 })
 
 test('a tabela do ranking põe a métrica principal logo depois do ativo, sem perder coluna', () => {

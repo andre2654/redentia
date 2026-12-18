@@ -10,6 +10,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { createSSRApp, h, ref } from 'vue'
+import { renderToString, type SSRContext } from 'vue/server-renderer'
+import { globais, urlDe } from './montar-sfc.ts'
 import {
   DESENHAR_EM_MS, LEQUE_CABE_EM, MES_EM_MS, NASCER_EM_MS, PASSADO_EM_REPOUSO, TETO_DE_SEGMENTOS, alfaDosCaminhos, caixaNoDominio, daquiAQuanto, desenhadoEm,
   dominioDoHorizonte, extremosDoLeque, futuroAVista, lequeDoConvite, mesSobOPonteiro, mesesDoPassado, nasceEm, nascidosEm, ondeFicaHoje, ondeFicaOMes,
@@ -361,42 +364,102 @@ test('o leque esquemático e a separação entre o resumo do dia e o histórico 
   assert.doesNotMatch(home, /CarteiraMoldura|CarteiraAgora|CarteiraTrilho|useCarteiraRelatorio|lequeDoConvite/)
   const carteira = ler('app/components/carteira/visao/CarteiraVisao.vue')
   assert.match(carteira, /<CarteiraAgora/)
-  assert.match(carteira, /<CarteiraFuturo/)
+  assert.match(carteira, /<VisaoFuturo\b[^>]*:patrimonio="temPatrimonio"[^>]*:renda="rendaFutura"/)
+  const futuro = ler('app/components/carteira/visao/VisaoFuturo.vue')
+  assert.match(futuro, /useCarteiraFuturoDaPagina\(\)/)
+  assert.match(futuro, /<CarteiraFuturo\b[^>]*\bintegrado\b/)
+  assert.doesNotMatch(home, /<VisaoFuturo\b|<CarteiraFuturo\b|proverCarteiraFuturo/)
   const resumo = ler('app/composables/useCarteira.ts').split('async function loadCarteiraResumo(')[1]!
+  assert.match(resumo, /abertura\(base, token, 'inicio'\)/)
   assert.doesNotMatch(resumo, /homeFetchEquityCurve|carteiraFetchTrades|acaoFetchScoreRanking|acaoFetchIbovPrices/)
   // a home não chama o motor
   assert.doesNotMatch(home, /useCarteiraFuturo|carteira\/futuro'/)
 })
 
-test('as contas ficam na abertura, com um único acesso por âncora e valores protegidos', () => {
+test('as contas ficam sob o gráfico e abrem pelo banco ou pela âncora #contas', () => {
   const pagina = ler('app/components/carteira/visao/CarteiraVisao.vue')
   const moldura = ler('app/components/carteira/CarteiraMoldura.vue')
   const origens = ler('app/components/carteira/CarteiraOrigens.vue')
   const contas = ler('app/components/carteira/CarteiraContas.vue')
   assert.equal(pagina.match(/<CarteiraContas\b/g)?.length, 1)
-  assert.doesNotMatch(pagina, /id: 'contas'/)
-  assert.ok(moldura.indexOf('<slot name="contas"') > moldura.indexOf('<slot name="topo"'))
-  assert.match(origens, /id="contas"/)
-  assert.match(origens, /visiveis \? b\.val : b\.pct/)
-  assert.match(contas, /route\.hash === '#contas'/)
-  assert.match(contas, /<strong v-if="visiveis">{{ selecionado\.val }}/)
-  assert.match(contas, /<dialog .*aria-labelledby="cct-titulo"/)
+  assert.doesNotMatch(pagina, /\bid="contas"|\bid: 'contas'/)
+  assert.match(pagina, /<template #contas>\s*<CarteiraContas\b/)
+  assert.match(moldura, /<slot name="topo"[\s\S]*<slot name="contas"/)
+  assert.match(origens, /@click="emit\('abrir', b\.name\)"/)
+  assert.match(contas, /<CarteiraOrigens\b[^>]*@abrir="abrir"/)
+  assert.match(contas, /if \(route\.hash === '#contas'\) abrir\(\)/)
+  assert.match(contas, /onMounted\(pelaAncora\)/)
+  assert.match(contas, /watch\(\(\) => route\.hash, pelaAncora\)/)
 })
 
-test('o índice da Carteira segue a leitura e preserva os links dos detalhes', () => {
-  const pagina = ler('app/components/carteira/visao/CarteiraVisao.vue')
-  const indice = ler('app/components/carteira/visao/CarteiraIndice.vue')
-  const blocos = ['onde', 'resultado', 'renda', 'futuro', 'imposto']
-  const menu = pagina.slice(pagina.indexOf('const secoes ='), pagina.indexOf('function paraOMundo'))
-  assert.deepEqual([...menu.matchAll(/id: '([a-z]+)'/g)].map(m => m[1]), blocos)
-  const corpo = pagina.slice(pagina.indexOf('<template>'))
-  assert.deepEqual([...corpo.matchAll(/ id="([a-z]+)"/g)].map(m => m[1]), ['hoje', ...blocos])
-  assert.match(indice, /:aria-current="atual === s.id \? 'location' : undefined"/)
-  assert.match(indice, /Voltar ao resumo da carteira/)
-  assert.match(pagina, /posicoes: 'onde', 'renda-passiva': 'renda'/)
-  const detalhes = ler('app/components/carteira/visao/VisaoRelatorio.vue')
-  for (const id of ['relatorio', 'desempenho', 'movimentacoes', 'pnl']) {
-    assert.ok(detalhes.includes("id: '" + id + "'"))
-    assert.ok(detalhes.includes('<template #' + id + '>'))
+test('a abertura só mostra participações e o olho protege os dois tipos de saldo no diálogo', async () => {
+  const visiveis = ref(false)
+  globais({
+    useValoresVisiveis: () => ({ visiveis }),
+    useRoute: () => ({ hash: '' }),
+    marcaInstituicao: () => null,
+    usePluggyConnect: () => ({ opening: ref(false), registering: ref(false), error: ref(null) }),
+  })
+  const origens = (await import(urlDe('app/components/carteira/CarteiraOrigens.vue'))).default
+  const contas = (await import(urlDe('app/components/carteira/CarteiraContas.vue'))).default
+  const bancos = [
+    { name: 'Alfa', val: 'R$ 67,00', pct: '67%', pctNum: 67 },
+    { name: 'Beta', val: 'R$ 33,00', pct: '33%', pctNum: 33 },
+  ]
+  // Beta cai no grupo de investimentos sem uma conexão identificada.
+  const conexoes = [{ id: 1, instituicao: 'Alfa', estado: 'ok', fontes: [] }]
+  for (const mostrar of [false, true]) {
+    visiveis.value = mostrar
+    const app = createSSRApp({ render: () => h(contas, { bancos, conexoes, ativos: '2 ativos' }) })
+    app.component('CarteiraOrigens', origens)
+    for (const nome of ['HomeNovaSeta', 'CarteiraAjudaConexao', 'NuxtLink']) app.component(nome, () => null)
+    const contexto: SSRContext = {}
+    const abertura = await renderToString(app, contexto)
+    const dialogo = contexto.teleports?.body ?? ''
+    assert.equal(abertura.match(/id="contas"/g)?.length, 1)
+    assert.doesNotMatch(abertura, /R\$|67,00|33,00/)
+    assert.match(dialogo, /<dialog\b[^>]*aria-labelledby="cct-titulo"[^>]*data-clarity-mask="true"/)
+    assert.match(dialogo, /Investimentos sem conexão identificada/)
+    if (!mostrar) assert.doesNotMatch(dialogo, /R\$|67,00|33,00/)
+    for (const banco of bancos) {
+      assert.ok(abertura.includes(banco.name + ', ' + banco.pct + ' da carteira'))
+      assert.ok(dialogo.includes('<b>' + (mostrar ? banco.val : banco.pct) + '</b>'), banco.name)
+    }
   }
+})
+
+test('as seções acompanhadas seguem a ordem de leitura da Carteira', () => {
+  const pagina = ler('app/components/carteira/visao/CarteiraVisao.vue')
+  const secoes = pagina.match(/const secoes = computed\(\(\) => \[([\s\S]*?)\]\)\s*useSecaoDaCarteira\(secoes\)/)?.[1] ?? ''
+  const ids = [...secoes.matchAll(/'([a-z]+)'/g)].map(m => m[1])
+  assert.deepEqual(ids, ['onde', 'resultado', 'futuro', 'imposto'])
+  const corpo = pagina.split('<template>')[1]!
+  assert.deepEqual([...corpo.matchAll(/ id="([a-z]+)"/g)].map(m => m[1]), ['hoje', ...ids])
+  assert.match(corpo, /<DocSecao v-if="temPatrimonio \|\| rendaFutura" id="futuro"/)
+  assert.match(corpo, /<VisaoImposto v-if="visao\.imposto"[^>]*id="imposto"/)
+  const leitura = ler('app/composables/useAssuntoCarteira.ts')
+  assert.match(leitura, /for \(const id of secoes\.value\)/)
+  assert.match(leitura, /secao\.value = atual/)
+})
+
+test('os links antigos levam aos detalhes de hoje, ativos e resultado', () => {
+  const pagina = ler('app/components/carteira/visao/CarteiraVisao.vue')
+  assert.match(pagina, /desempenho: 'hoje'/)
+  assert.match(pagina, /relatorio: 'hoje'/)
+  assert.match(pagina, /posicoes: 'ativos'/)
+  assert.match(pagina, /movimentacoes: 'ativos'/)
+  assert.match(pagina, /'renda-passiva': 'renda'/)
+  assert.match(pagina, /if \(alvo === 'pnl' \|\| alvo === 'renda'\) return 'resultado'/)
+  assert.match(pagina, /if \(hash === '#pnl'\) resumo\.value\?\.abrir\('meses'\)/)
+  assert.match(pagina, /if \(hash === '#renda' \|\| hash === '#renda-passiva'\) resumo\.value\?\.abrir\('pagamentos'\)/)
+  const ativos = ler('app/components/carteira/visao/VisaoAtivos.vue')
+  assert.match(ativos, /<section id="ativos"[^>]*aria-labelledby="vat-titulo"/)
+  assert.match(ativos, /if \(id === 'movimentacoes'\) abrir\(\)/)
+  assert.match(ativos, /defineExpose\(\{ mostrar \}\)/)
+  const desempenho = ler('app/components/carteira/visao/VisaoDesempenho.vue')
+  assert.match(desempenho, /if \(hash !== '#desempenho' \|\| !refs\.length\) return/)
+  assert.match(desempenho, /chave\.value = refs\[0\]!\.id/)
+  const renda = ler('app/components/carteira/visao/VisaoRenda.vue')
+  assert.match(renda, /<VisaoRelatorio v-if="aba === 'meses' && heatmap"[^>]*@pagamentos="abrir\('pagamentos', \$event\)"/)
+  assert.match(renda, /v-else-if="aba === 'pagamentos' && r" id="pagamentos"/)
 })

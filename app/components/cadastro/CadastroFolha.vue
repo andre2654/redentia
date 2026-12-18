@@ -104,7 +104,7 @@ watch(() => aberta.value?.id, async (id) => {
     const d = await dados.resumo()
     if (aberta.value?.id === id) resumo.value = d
   }
-})
+}, { immediate: !!aberta.value })
 
 // Só no dev (como o ?entrar-estado= do /login): ?folha-estado=codigo|pronto|falhou
 // mostra as etapas que só existem depois de um request, sem request nenhum.
@@ -121,7 +121,7 @@ if (import.meta.dev) {
       acaoFalhou.value = forcar === 'falhou'
       finalizado.value = true
     }
-  })
+  }, { immediate: aberto.value })
 }
 
 function fechar() {

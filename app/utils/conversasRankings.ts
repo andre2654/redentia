@@ -191,5 +191,5 @@ export function conversaRanking(slug: string, papeis: string[] = [], filtro = ''
     contato: `Oi, Aportou! Como faço para ${contato[tema]} pelo WhatsApp?`,
     chamada: semLista ? 'Qual setor pesa mais na minha carteira?' : chamada,
     pessoal: semLista ? cena.pessoal : periodo + cena.pessoal + foco,
-  }
+  } as const
 }

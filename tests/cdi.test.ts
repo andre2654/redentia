@@ -113,19 +113,18 @@ test('meses por extenso', () => {
   assert.equal(mesesPorExtensoCdi(60), '5 anos')
 })
 
-test('a página: title, description com o exemplo calculado, H1, ligações e vetos', () => {
+test('a página preserva title, description, H1, ligações e vetos', () => {
   const src = ler('app/pages/calculadora/cdi/index.vue')
   const title = /title: '([^']+)'/.exec(src)?.[1] ?? ''
-  assert.ok(title.startsWith('Calculadora de CDI'), title)
+  assert.equal(title, 'Calculadora de CDI: quanto rende por mês e por ano')
   assert.ok((title + SUFIXO_MARCA).length <= TETO_TITULO, title)
   const description = /description:\s*'([^']+)'/.exec(src)?.[1] ?? ''
-  assert.ok(description.length <= TETO_DESCRICAO, `${description.length}`)
-  // visual de antes (13/12/2026): sem o topo azul; o H1 é o do CalcTopo
-  assert.doesNotMatch(src, /azul: true/)
-  assert.match(src, /<CalcTopo>/)
-  assert.equal(src.match(/<CalcTopo>/g)?.length ?? 0, 1)
-  // vetos: sem a marca Redentia, sem travessão no texto, sem preço da assinatura, sem recomendar
+  assert.equal(description, 'Simule 100%, 110% ou 130% do CDI. Veja o rendimento mensal e anual com ou sem aportes e o valor líquido após IR e IOF.')
+  assert.ok(description.length <= TETO_DESCRICAO, String(description.length))
   const comp = ler('app/components/calculadoras/cdi/CalcCdiSection.vue')
+  assert.equal(src.match(/<CalcCdiSection\b/g)?.length, 1)
+  assert.match(comp, /<CalcConta\b[^>]*>\s*<template #title><span class="nu-sr">Calculadora de <\/span>CDI<\/template>/)
+  // vetos: sem a marca Redentia, sem travessão no texto, sem preço da assinatura, sem recomendar
   for (const f of [src, comp]) {
     assert.doesNotMatch(f, /Redentia|<NuConversa/)
     assert.doesNotMatch(f, /—/)
@@ -183,11 +182,13 @@ test('a página responde as buscas de percentual e de valor com o CDI do Banco C
   assert.match(src, /cdiDoBc\.value \?\? CDI_EXEMPLO/)
   assert.match(src, /Com um CDI de exemplo de/)
   assert.match(src, /o último dado do Banco Central/)
-  assert.match(src, /Quanto rende cada percentual do CDI<\/h3>/)
-  assert.match(src, /Quanto rende cada valor a 100% do CDI<\/h3>/)
+  assert.match(src, /linhasPorPercentualCdi\(cdiDaTabela\.value\)/)
+  assert.match(src, /linhasPorValorCdi\(cdiDaTabela\.value\)/)
+  assert.match(src, /<h3\b[^>]*>Quanto rende R\$ 1\.000 em diferentes percentuais do CDI<\/h3>\s*<CalcTableCard\b[^>]*:rows="linhasPercentual"/)
+  assert.match(src, /<h3\b[^>]*>Rendimento líquido a 100% do CDI em reais<\/h3>\s*<CalcTableCard\b[^>]*:rows="linhasValor"/)
   // os atalhos usam os parâmetros que a conta lê da URL
   const comp = ler('app/components/calculadoras/cdi/CalcCdiSection.vue')
-  for (const param of ['taxa', 'valor', 'aporte', 'prazo', 'unidade']) {
+  for (const param of ['taxa', 'valor', 'aporte', 'prazo', 'unidade', 'titulo', 'cdi']) {
     assert.match(comp, new RegExp(`q\\.${param}\\b`), param)
     assert.ok(src.includes(`${param}=`), param)
   }

@@ -37,15 +37,16 @@ function ambiente(consentimento: AmbienteConvite['consentimento'], gtag?: GtagCo
   return { consentimento, gtag }
 }
 
-test('o convite fica abaixo do resultado, só na página do ticker, numa linha', () => {
+test('o convite fica entre o painel de resultado e a régua de renda, só na página do ticker', () => {
   const pagina = ler('../app/components/calc/CalcPrecoTetoTicker.vue')
-  const nums = pagina.indexOf('class="ptt__nums"')
-  const aviso = pagina.indexOf('class="ptt__aviso"', nums)
-  const convite = pagina.indexOf('<CalcConvitePrecoTeto', aviso)
-  const fecha = pagina.indexOf('</section>', convite)
-  const tabela = pagina.indexOf('ptt__table-sec', fecha)
-  assert.ok(nums !== -1 && aviso !== -1 && convite !== -1 && fecha !== -1 && tabela !== -1)
-  assert.ok(nums < aviso && aviso < convite && convite < fecha && fecha < tabela)
+  const painel = ler('../app/components/calc/CalcTetoPainel.vue')
+  const resultado = pagina.indexOf('<CalcTetoPainel ativo')
+  const convite = pagina.indexOf('<CalcConvitePrecoTeto')
+  const renda = pagina.indexOf('aria-labelledby="renda-titulo"')
+  const tabela = pagina.indexOf('v-for="linha in view.tabela"')
+  assert.ok(resultado >= 0 && resultado < convite && convite < renda && renda < tabela)
+  assert.doesNotMatch(painel, /CalcConvitePrecoTeto/)
+  assert.match(painel, /Estimativa educacional\. Não prevê retornos nem recomenda compra ou venda\./)
   assert.equal(pagina.match(/<CalcConvitePrecoTeto/g)?.length, 1)
   assert.match(pagina, /<CalcConvitePrecoTeto :ticker="view\.ticker" :alvo="view\.consenso > 0 \? view\.consenso : null" \/>/)
 

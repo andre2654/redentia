@@ -35,7 +35,7 @@ export const fetchThesesCached = defineCachedFunction(
     const res = await $fetch<{ data?: ThesisCardApi[] }>('/theses', {
       baseURL: backendBase(),
       headers: { Accept: 'application/json' },
-      timeout: 10_000,
+      timeout: 10_000, retry: 0,
     })
     return Array.isArray(res?.data) ? res.data : []
   },

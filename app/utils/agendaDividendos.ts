@@ -118,6 +118,8 @@ function pendentesDaAgenda(body: unknown): PendenteAgenda[] {
 }
 
 export interface FontesAgenda {
+  /** todas as leituras pedidas responderam (só para a memória: leitura parcial não fica 10 min) */
+  completa?: boolean
   pendentes?: PendenteAgenda[]
   hoje: string
   recentes: FeedAgenda
@@ -204,6 +206,8 @@ export interface HubAgenda {
   nota: string
   fonte: string
   indisponivel: boolean
+  /** uma das leituras falhou (sem a repetição do ofetch, auditoria #69): a resposta não vai para a borda */
+  parcial?: boolean
   meses: CartaoMes[]
   faq: FaqAgenda[]
 }
@@ -426,6 +430,7 @@ export async function lerFontesAgenda(
   const recentes = juntarRecentes(doMes, doPrev, inicioMes, inicioPrev)
   return {
     hoje,
+    completa: mesRes.ok && (!prevRes || prevRes.ok) && futRes.ok,
     recentes,
     pendentes: pendentesDaAgenda(futRes.body),
     futuros: feedDe(futRes.ok, futRes.body, { desde: hoje, ate: ateFuturo }, 'futuro'),
@@ -462,8 +467,11 @@ export async function fontesDaAgenda(
   const hit = cacheFontes.get(hoje)
   if (hit && hit.expira > agora) return hit.fontes
   const fontes = await lerFontesAgenda(getJson, hoje)
+  // Completa: 10 min. Parcial (uma leitura falhou; sem a repetição do ofetch,
+  // auditoria #69): só 30 s, para a falha única não ficar guardada e a API
+  // ruim não levar uma leitura por visita.
   if (fontes.recentes.ok || fontes.futuros.ok) {
-    cacheFontes.set(hoje, { expira: agora + 10 * 60 * 1000, fontes })
+    cacheFontes.set(hoje, { expira: agora + (fontes.completa === false ? 30 * 1000 : 10 * 60 * 1000), fontes })
   }
   return fontes
 }
@@ -800,6 +808,7 @@ export function hubDeAgenda(fontes: FontesAgenda | null): HubAgenda {
     nota: NOTA_CVM,
     fonte: 'Fonte: avisos de proventos da B3. Entra mês cuja lista cabe inteira na janela dos avisos e tem ao menos um pagamento. Mês sem dado não ganha página.',
     indisponivel,
+    ...(fontes?.completa === false ? { parcial: true } : {}),
     meses,
     faq: FAQ_HUB,
   }

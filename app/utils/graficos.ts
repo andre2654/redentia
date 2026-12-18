@@ -26,6 +26,14 @@ export const GRAFICOS_EMBED_ORIGEM = 'https://www.redentia.com.br'
 
 export const AVISO = 'Não é recomendação.'
 
+/**
+ * /graficos (e /api/graficos) sem algum gráfico só por falha de fonte de fora do produto
+ * (o SGS do Banco Central): a página degradada mostra menos, nunca um número errado, então a
+ * borda continua amortecendo por pouco tempo em vez de cada visita ir à função (revisão final,
+ * M2). Falha da própria API segue sem cache compartilhado.
+ */
+export const CACHE_GRAFICOS_SEM_FONTE_EXTERNA = 'public, max-age=0, s-maxage=300'
+
 /** Citação pedida para o CDI, com a data de referência acrescentada à parte. */
 export const CITACAO_CDI = 'Fonte: Banco Central do Brasil (SGS), tabela regressiva de IR'
 

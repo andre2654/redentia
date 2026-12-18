@@ -7,7 +7,7 @@
  *    qualquer medição ver a URL. Lê e grava em `/avisos/{u}` (só estas
  *    preferências, sem sessão);
  *  - sem link, com sessão: o `GET/PUT /me/notification-preferences` de
- *    sempre, um PUT por tópico que mudou, e o aceite do WhatsApp do /auth/me;
+ *    sempre, um PUT com os tópicos que mudaram, e o aceite do WhatsApp do /auth/me;
  *  - sem link e sem sessão: a tela pede para entrar.
  *
  * Só no cliente: o SSR desenha o esqueleto. Salvar grava só o que mudou.
@@ -45,7 +45,8 @@ function guardar(l: LinkDosAvisos) {
 
 export function useAvisosDaTela() {
   const { publicFetch, authFetch } = useApi()
-  const { isAuthenticated } = useAuthState()
+  const { isAuthenticated, token } = useAuthState()
+  let sessao: string | null = null
   const me = useMeCliente()
 
   const estado = ref<Estado>('carregando')
@@ -85,10 +86,12 @@ export function useAvisosDaTela() {
         podeWhatsapp.value = !!r?.whatsapp
         salvas.value = prefsDaResposta(r?.preferencias)
       } else if (isAuthenticated.value) {
+        sessao = token.value
         const [r, m] = await Promise.all([
           authFetch<Record<string, { email?: boolean, whatsapp?: boolean }>>('/me/notification-preferences', {}, { redirectOnAuthError: false }),
           me.load(),
         ])
+        if (sessao !== token.value) { estado.value = 'entrar'; return }
         const user = m?.user ?? null
         nome.value = typeof user?.name === 'string' ? (user.name.trim().split(/\s+/)[0] ?? null) : null
         podeWhatsapp.value = temOptInWhatsapp(user) && !!user?.celular
@@ -122,10 +125,24 @@ export function useAvisosDaTela() {
         const r = await publicFetch<RespostaDoLink>(caminhoDoLink(link), { method: 'PUT', body: { preferencias: corpo } })
         salvas.value = prefsDaResposta(r?.preferencias)
       } else {
-        for (const t of topicos) {
-          await authFetch('/me/notification-preferences', { method: 'PUT', body: { topic: t, ...prefs.value[t] } }, { redirectOnAuthError: false })
+        if (!sessao || sessao !== token.value) { estado.value = 'entrar'; return }
+        const corpo = Object.fromEntries(topicos.map(t => [t, prefs.value[t]]))
+        try {
+          const r = await authFetch<RespostaDoLink['preferencias']>('/me/notification-preferences/lote', {
+            method: 'PUT', body: { preferencias: corpo },
+          }, { redirectOnAuthError: false })
+          salvas.value = prefsDaResposta(r)
+        } catch (e) {
+          if ((e as { statusCode?: number })?.statusCode !== 404) throw e
+          for (const t of topicos) {
+            if (sessao !== token.value) { estado.value = 'entrar'; return }
+            const r = await authFetch<RespostaDoLink['preferencias']>('/me/notification-preferences', {
+              method: 'PUT', body: { topic: t, ...corpo[t] },
+            }, { redirectOnAuthError: false })
+            salvas.value = prefsDaResposta(r)
+          }
         }
-        salvas.value = { ...prefs.value }
+        if (sessao !== token.value) { estado.value = 'entrar'; return }
       }
       prefs.value = { ...salvas.value }
       estado.value = 'salvo'

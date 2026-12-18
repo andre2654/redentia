@@ -137,7 +137,7 @@ watch(t, async (agora, antes) => {
   posicionar()
   // abrir (ou trocar de ativo) leva o foco ao cartão; ele é não modal, o Tab segue pela página
   if (agora !== antes) cartao.value?.focus({ preventScroll: true })
-})
+}, { immediate: !!t.value })
 watch(() => painel.aberto.value, () => { setTimeout(posicionar, 0) })
 // o cartão muda de altura entre o esqueleto e o dado: a conta do pé não muda, mas a do painel sim
 watch(estado, () => nextTick(posicionar))

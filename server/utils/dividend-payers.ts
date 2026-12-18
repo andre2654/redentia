@@ -11,7 +11,7 @@ function base(): string {
 
 export const fetchDividendPayers = defineCachedFunction(
   async (): Promise<string[]> => {
-    const res = await $fetch<{ data?: DividendTickerRow[] }>('/dividends/tickers', { baseURL: base(), timeout: 15_000 })
+    const res = await $fetch<{ data?: DividendTickerRow[] }>('/dividends/tickers', { baseURL: base(), timeout: 15_000, retry: 0 })
     return tickersDePaginaDividendos(Array.isArray(res?.data) ? res.data : [])
   },
   {

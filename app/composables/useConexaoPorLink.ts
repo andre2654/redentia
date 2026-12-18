@@ -10,7 +10,7 @@
  * Tudo roda no cliente, depois de montar: o leitor de link do WhatsApp não gasta o link, e nada do link
  * vai ao HTML. Os textos e a leitura dos erros moram em utils/conexaoPorLink.ts (testados no node).
  */
-import { abrirWidgetOpenFinance } from '~/utils/widget-open-finance'
+import { abrirWidgetOpenFinance, prepararWidgetOpenFinance } from '~/utils/widget-open-finance'
 import {
   CHAVES_DA_VOLTA, FRASE_INDISPONIVEL, FRASE_NAO_REGISTROU, caminhoDaConexaoPorLink, estadoDoErroDoLink, exemploDoLink,
   tokenDoLinkValido, voltaDoBanco, type EstadoDeDev, type EstadoDoLink, type LinkDeConexao, type ModoDoLink,
@@ -35,6 +35,14 @@ export function useConexaoPorLink(token: Ref<string>, exemplo: { estado: EstadoD
   const modo = computed<ModoDoLink>(() => link.value?.modo ?? 'conectar')
 
   let lidoEm = 0
+  const controlador = new AbortController()
+  let registrando = false
+  let concluido = false
+  // Apenas durações locais, sem o endereço da visita, item ou token.
+  function medir(etapa: string, inicio: number) {
+    performance.measure?.('aportou.conexao.' + etapa, { start: inicio })
+  }
+  onBeforeUnmount(() => controlador.abort())
   /** o item autorizado que não conseguiu ser registrado: o "Tentar de novo" manda de novo */
   let itemPendente: string | null = null
 
@@ -47,7 +55,12 @@ export function useConexaoPorLink(token: Ref<string>, exemplo: { estado: EstadoD
   async function carregar(): Promise<boolean> {
     if (!tokenDoLinkValido(token.value)) { falhou({ status: 410 }); return false }
     try {
-      link.value = await publicFetch<LinkDeConexao>(caminhoDaConexaoPorLink(token.value))
+      const inicio = performance.now()
+      const credencial = token.value
+      const dados = await publicFetch<LinkDeConexao>(caminhoDaConexaoPorLink(credencial), { signal: controlador.signal, retry: 0 })
+      if (credencial !== token.value || controlador.signal.aborted) return false
+      medir('validar', inicio)
+      link.value = dados
       lidoEm = Date.now()
       estado.value = 'pronto'
       return true
@@ -58,20 +71,29 @@ export function useConexaoPorLink(token: Ref<string>, exemplo: { estado: EstadoD
   }
 
   async function registrar(itemId: string) {
+    if (registrando || concluido || controlador.signal.aborted) return
+    registrando = true
+    const inicio = performance.now()
     itemPendente = itemId
     estado.value = 'abrindo'
     etapa.value = 'registrando'
     try {
       const r = await publicFetch<{ ok: boolean; instituicao?: string | null }>(caminhoDaConexaoPorLink(token.value), {
-        method: 'POST',
+        method: 'POST', signal: controlador.signal, retry: 0,
         body: { item_id: itemId, ...(link.value?.provider ? { provider: link.value.provider } : {}) },
       })
+      concluido = true
+      medir('confirmar', inicio)
       itemPendente = null
       instituicaoFinal.value = r?.instituicao ?? link.value?.instituicao ?? null
       estado.value = 'sucesso'
     } catch (e) {
-      falhou(e, FRASE_NAO_REGISTROU)
-    }
+      if (!controlador.signal.aborted) falhou(e, FRASE_NAO_REGISTROU)
+    } finally { registrando = false }
+  }
+
+  function preparar() {
+    if (!exemplo && estado.value === 'pronto' && link.value?.provider) prepararWidgetOpenFinance(link.value.provider)
   }
 
   async function abrir() {
@@ -85,6 +107,8 @@ export function useConexaoPorLink(token: Ref<string>, exemplo: { estado: EstadoD
       estado.value = 'abrindo'
     }
     const l = link.value!
+    const credencial = token.value
+    const inicio = performance.now()
     guardar(l)
     try {
       await abrirWidgetOpenFinance({
@@ -92,12 +116,13 @@ export function useConexaoPorLink(token: Ref<string>, exemplo: { estado: EstadoD
         provider: l.provider,
         // a reconexão (só a Pluggy usa; o token da Malvo já vem preso ao item)
         updateItem: l.item_id ?? undefined,
-        onSuccess: (item) => registrar(item.id),
+        onSuccess: (item) => { if (credencial === token.value) return registrar(item.id) },
         // o erro do banco o widget mostra lá dentro e deixa tentar de novo: a página não encerra
         onError: () => {},
         // fechou sem concluir: volta ao começo, sem bronca
         onClose: () => { if (estado.value === 'abrindo' && etapa.value === 'widget') estado.value = 'pronto' },
       })
+      medir('abrir', inicio)
     } catch {
       falhou(null)
     }
@@ -155,11 +180,12 @@ export function useConexaoPorLink(token: Ref<string>, exemplo: { estado: EstadoD
     if (exemplo) return aplicarExemplo(exemplo.estado)
     // A volta do banco (a Malvo devolve a pessoa a este endereço com ?itemId=&status=): lida uma vez e
     // tirada do endereço, para recarregar a página não registrar de novo.
+    const inicio = performance.now()
     const volta = voltaDoBanco(route.query)
     if (volta) {
       const query = { ...route.query }
       for (const k of CHAVES_DA_VOLTA) delete query[k]
-      void router.replace({ query })
+      void router.replace({ query }).then(() => medir('retorno', inicio))
     }
     if (volta?.tipo === 'concluir') {
       // o banco já autorizou: só registra. O modo e o nome guardados antes de sair (sessionStorage) dizem
@@ -174,5 +200,5 @@ export function useConexaoPorLink(token: Ref<string>, exemplo: { estado: EstadoD
     })
   })
 
-  return { estado, link, frase, etapa, modo, instituicaoFinal, abrir, tentarDeNovo }
+  return { estado, link, frase, etapa, modo, instituicaoFinal, preparar, abrir, tentarDeNovo }
 }

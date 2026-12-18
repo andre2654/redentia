@@ -4,7 +4,12 @@
  *
  * useState é a fonte compartilhada: cada useCookie() criaria um ref solto
  * (lição do useAuthState). O cookie é gravado na mão, sem o JSON do useCookie,
- * para o valor ficar `1.granted` e o SSR ler a mesma string.
+ * para o valor ficar `1.granted`.
+ *
+ * Auditoria #31: o HTML público é guardado na borda e servido a todo mundo,
+ * então o SSR não lê a escolha de quem pediu: o aviso sai sempre aberto no
+ * HTML. Quem já respondeu não o vê (o script do <head>, utils/consent.ts) e,
+ * ao montar, o estado passa a ser o do cookie ou do localStorage.
  */
 import {
   CONSENT_STORAGE_KEY,
@@ -14,14 +19,12 @@ import {
   escreverCookieDeConsentimento,
   interpretarConsentimento,
   serializarConsentimento,
+  soltarAvisoJaRespondido,
   type ConsentChoice,
 } from '~/utils/consent'
 
 export function useConsent() {
-  const escolha = useState<ConsentChoice | null>('nu:consent', () => {
-    const header = import.meta.server ? useRequestHeaders(['cookie']).cookie : ''
-    return consentimentoNoCookie(header)
-  })
+  const escolha = useState<ConsentChoice | null>('nu:consent', () => null)
   const aberto = useState('nu:consent-aberto', () => escolha.value === null)
 
   function gravar(proxima: ConsentChoice) {
@@ -46,15 +49,23 @@ export function useConsent() {
   }
 
   function reabrir() {
+    soltarAvisoJaRespondido()
     aberto.value = true
   }
 
   onMounted(() => {
     if (escolha.value) return
+    const doCookie = consentimentoNoCookie(document.cookie)
+    if (doCookie) {
+      escolha.value = doCookie
+      aberto.value = false
+      return
+    }
     let guardado: ConsentChoice | null = null
     try { guardado = interpretarConsentimento(localStorage.getItem(CONSENT_STORAGE_KEY)) }
-    catch { return }
-    if (!guardado) return
+    catch { /* sem armazenamento: sem escolha */ }
+    // sem escolha válida o aviso fica visível, mesmo que o script do <head> tenha achado outra coisa
+    if (!guardado) { soltarAvisoJaRespondido(); return }
     escolha.value = guardado
     aberto.value = false
     escreverCookieDeConsentimento(serializarConsentimento(guardado))

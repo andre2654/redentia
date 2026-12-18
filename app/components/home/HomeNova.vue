@@ -28,7 +28,7 @@
 // serifa, rótulo, colunas). O estilo é global de propósito, com prefixo, porque
 // as partes são componentes separados; cada parte tem o seu <style scoped>.
 useHead({
-  link: [{ rel: 'preload', href: '/fonts/newsreader-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }],
+  link: [{ rel: 'preload', href: '/fonts/newsreader-latin.v1.woff2', as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }],
 })
 </script>
 

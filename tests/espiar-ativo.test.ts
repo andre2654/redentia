@@ -272,3 +272,20 @@ test('com a barra ao lado, o cartão tira o "Perguntar" e a barra pergunta sobre
   // as sugestões não sobem por cima do cartão
   assert.match(barra, /const mostrarSugestoes = computed\(\(\) => !aoLado\.value &&/)
 })
+
+test('a janela abre no primeiro clique: o layout se registra mesmo com o EspiarAtivo montado só depois (auditoria 17/12)', () => {
+  // disponivel() só é verdadeiro se alguém chamou registrar(). Se o EspiarAtivo é montado preguiçosamente (só depois
+  // da primeira abertura), quem tem de se registrar desde a carga é o layout; sem isso o plugin nunca intercepta o
+  // clique e o link de ativo navega para a página em vez de abrir a janelinha.
+  const composable = readFileSync(new URL('../app/composables/useEspiarAtivo.ts', import.meta.url), 'utf8')
+  assert.match(composable, /return import\.meta\.client && montadas > 0/)
+  const layout = readFileSync(new URL('../app/layouts/default.vue', import.meta.url), 'utf8')
+  const preguicoso = /<LazyEspiarAtivo v-if="comEspiar" \/>/.test(layout)
+  if (preguicoso) {
+    assert.match(layout, /registrar: registrarEspiar \} = useEspiarAtivo\(\)/)
+    assert.match(layout, /onMounted\(\(\) => \{ soltarEspiar = registrarEspiar\(\) \}\)/)
+    assert.match(layout, /onBeforeUnmount\(\(\) => \{ soltarEspiar\?\.\(\) \}\)/)
+  } else {
+    assert.match(layout, /<(Lazy)?EspiarAtivo \/>/)
+  }
+})

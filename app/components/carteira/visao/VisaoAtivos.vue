@@ -76,6 +76,8 @@ const linhas = computed(() => {
 type Linha = typeof linhas.value[number]
 const emFoco = shallowRef<Linha>()
 const focoTeclado = shallowRef<Linha>()
+// Lido só dentro do AtivosExposicao: passar o mouse não renderiza a lista inteira de novo.
+const focoAtual = () => emFoco.value ?? focoTeclado.value
 const medidas = computed(() => [
   { id:'diaPct', nome:diaDoPreco.value, legenda:'Variação em % · ' + diaDoPreco.value },
   { id:'ganho', nome:'Ganho R$', legenda:'Desde a compra em R$' },
@@ -217,7 +219,7 @@ defineExpose({ mostrar })
           <button v-for="g in grupos" :key="g.classe" type="button" :aria-pressed="filtros.classe === g.classe" @click="filtros.classe = filtros.classe === g.classe ? '' : g.classe">{{ g.nome }}</button>
         </div>
         <AtivosExposicao ref="exposicao" v-model="filtros" class="vat__mapa" :grupos="grupos" :contar="contar" :busca="busca"
-          :em-foco="emFoco ?? focoTeclado" :posicoes="posicoesMundo" :visao="visao" />
+          :em-foco-de="focoAtual" :posicoes="posicoesMundo" :visao="visao" />
       </div>
       <div v-if="temFiltro || (busca && !filtradas.length)" class="vat__aplicados">
         <button v-if="tipo" class="vat__tipo" type="button" @click="filtros.classe = ''">{{ tipo.nome }} ×</button>

@@ -72,16 +72,13 @@ test('o acordeão emite um FAQPage e o JSON-LD repete a pergunta e a resposta vi
 })
 
 test('juros compostos: um FAQPage, perguntas do autocomplete e title intacto', () => {
-  // 10/12/2026: as perguntas factuais da página antiga continuam (cauda longa); saíram
-  // só as de produto ou número sem fonte. Sete à vista, o resto no HTML.
   const src = ler('app/pages/calculadora/juros-compostos/index.vue')
   assertUmAcordeao(src, 'juros')
   assert.match(src, /title: 'Calculadora de juros compostos com aporte mensal'/)
-  assert.match(src, /Simule juros compostos com aporte mensal, taxa ao mês ou ao ano e inflação/)
+  assert.match(src, /description:\s*'Calcule juros compostos com aportes mensais e taxa ao mês ou ao ano\. Veja quanto investiu, quanto ganhou em juros e o efeito da inflação ano a ano\.'/)
   const faq = paresDoVue(src)
   assertUmFaqPage(faq, 'juros')
   assert.ok(faq.length >= 15, String(faq.length))
-  // visual de antes (13/12/2026): o acordeão das outras calculadoras, com todas as perguntas à vista
   assert.match(src, /<NuFaqAccordion :items="faqItems"/)
   for (const q of [
     'O que é juros compostos?',

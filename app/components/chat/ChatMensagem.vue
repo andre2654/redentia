@@ -25,7 +25,7 @@ import type { NuChatCitation, NuChatMsg } from '~/composables/useNuChat'
 import { cartoesNoTopo } from '~/utils/chat-cartoes'
 import type { ItemDaResposta } from '~/utils/chat-forma'
 import { emBolhas } from '~/types/chat-pecas'
-import { agendarPalavras, contarPalavras, cortarPalavraIncompleta, envolverPalavras } from '~/utils/revelar-palavras'
+import { agendarPalavras, blocosRevelados, contarPalavras, cortarPalavraIncompleta } from '~/utils/revelar-palavras'
 import { marcasDeFonte, rotulosDoAtivo } from '~/utils/chat-ativos'
 
 const props = defineProps<{
@@ -46,18 +46,47 @@ const emit = defineEmits<{ (e: 'followup', t: string): void; (e: 'escolher', t: 
 const calmo = import.meta.client && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const animar = props.msg.role === 'assistant' && !props.msg.done && !calmo
 
-/** o HTML de uma bolha, com as palavras surgindo (cada bolha tem a sua agenda) */
-function htmlDaBolha(texto: string, n: number): string {
-  const base = marcasDeFonte(chatMarkdown(texto))
-  if (!animar || import.meta.server) return base
+/** o HTML de uma bolha em blocos (linha em branco), com as palavras surgindo (cada bolha tem a sua agenda).
+ *  Os blocos juntos são o mesmo HTML de antes; o que não mudou não é trocado no DOM (vBlocos). */
+const htmlDoTrecho = (parte: string) => marcasDeFonte(chatMarkdown(parte))
+function htmlDaBolha(texto: string, n: number): string[] {
+  if (!animar || import.meta.server) {
+    const base = htmlDoTrecho(texto)
+    return base ? [base] : []
+  }
   const chave = `${props.msg.id}:${n}`
   const agora = performance.now()
-  const agenda = agendarPalavras(agendaDe(chave), contarPalavras(base), agora)
+  const partes = String(texto ?? '').replace(/\r\n/g, '\n').split(/\n{2,}/).map(htmlDoTrecho)
+  const total = partes.reduce((s, b) => s + contarPalavras(b), 0)
+  const agenda = agendarPalavras(agendaDe(chave), total, agora)
   agendas.set(chave, agenda)
-  return envolverPalavras(base, agenda, agora)
+  return blocosRevelados(texto, htmlDoTrecho, agenda, agora)
 }
 
-type Linha = (ItemDaResposta & { chave: string; html?: string; ultima?: boolean })
+/** v-html por blocos: troca só os blocos cujo HTML mudou (no streaming, o último). Mesmos nós do v-html. */
+type ElBlocos = HTMLElement & { _blocos?: { html: string; nos: ChildNode[] }[] }
+function aplicarBlocos(el: ElBlocos, blocos: string[]) {
+  const antes = el._blocos ?? []
+  let i = 0
+  while (i < blocos.length && i < antes.length && antes[i]!.html === blocos[i]) i++
+  for (let k = i; k < antes.length; k++) for (const no of antes[k]!.nos) no.remove()
+  const depois = antes.slice(0, i)
+  for (let k = i; k < blocos.length; k++) {
+    const t = document.createElement('template')
+    t.innerHTML = blocos[k]!
+    const nos = [...t.content.childNodes]
+    el.append(t.content)
+    depois.push({ html: blocos[k]!, nos })
+  }
+  el._blocos = depois
+}
+const vBlocos = {
+  getSSRProps: (b: { value: string[] }) => ({ innerHTML: b.value.join('') }),
+  mounted(el: ElBlocos, b: { value: string[] }) { el.innerHTML = ''; aplicarBlocos(el, b.value) },
+  updated(el: ElBlocos, b: { value: string[] }) { aplicarBlocos(el, b.value) },
+}
+
+type Linha = (ItemDaResposta & { chave: string; html?: string[]; ultima?: boolean })
 /** a resposta em linhas: as bolhas e as peças na ordem do fio; a última bolha leva ativos, erro e fontes */
 const linhas = computed<Linha[]>(() => {
   const terminou = !props.aoVivo || !!props.msg.done || !!props.msg.error
@@ -73,7 +102,7 @@ const linhas = computed<Linha[]>(() => {
   const precisa = !!m.error || !!m.citations.length || !!m.ativos?.length
   // a resposta só de cartões de ativo não ganha balão vazio
   if (ultima === -1 && (precisa || (!itens.length && !m.cartoesDeAtivo))) {
-    itens.push({ k: 'bolha', texto: '', n: -1, chave: 'b-fim', html: '' })
+    itens.push({ k: 'bolha', texto: '', n: -1, chave: 'b-fim', html: [] })
     ultima = itens.length - 1
   }
   if (ultima >= 0) itens[ultima] = { ...itens[ultima]!, ultima: true }
@@ -126,7 +155,7 @@ function agendaDe(id: string): number[] { return agendas.get(id) ?? [] }
       <ChatPeca v-if="it.k === 'peca'" :peca="it.peca.peca" class="cms__peca" />
       <div v-else class="cms__balao" :class="{ 'cms__balao--erro': !!msg.error && !msg.content && it.ultima }">
         <!-- eslint-disable-next-line vue/no-v-html — chatMarkdown escapa tudo antes -->
-        <div v-if="it.html" class="cms__corpo" v-html="it.html" />
+        <div v-if="it.html?.length" v-blocos="it.html" class="cms__corpo" />
         <template v-if="it.ultima">
           <div v-if="msg.ativos?.length && (msg.done || !aoVivo)" class="cms__ativos" aria-label="Ativos citados">
             <NuxtLink v-for="a in msg.ativos" :key="a.ticker" :to="`/asset/${a.ticker}`" class="cms__ativo" :title="a.nome">

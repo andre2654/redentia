@@ -255,3 +255,65 @@ function percorrer(v: unknown, chave: string | null, marca: Marca): unknown {
   }
   return saida ?? v
 }
+
+/**
+ * A resposta tem a forma mínima que a tela nova lê (patrimônio, posições,
+ * conexões e avisos). Corpo que não é visão (proxy, erro com 200, servidor
+ * trocado) não pode montar a tela nova e derrubar o SSR (leva 2a da auditoria).
+ */
+export function pareceVisao(v: unknown): v is import('~/types/carteiraVisao').CarteiraVisao {
+  const x = v as { patrimonio?: unknown; posicoes?: unknown; conexoes?: unknown; avisos?: { itens?: unknown } } | null
+  return !!x && typeof x.patrimonio === 'number' && Array.isArray(x.posicoes) && Array.isArray(x.conexoes) && Array.isArray(x.avisos?.itens)
+}
+
+const nf2Topo = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+/**
+ * O topo da tela nova da Carteira. Com a visão atual, o patrimônio dela; na
+ * espera ou com a visão marcada, o `patrimonio` da abertura (`topo`). Sem ele
+ * (nulo ou não positivo: a leitura falhou no servidor), nenhum número: o topo
+ * fica no esqueleto e o dia sai só em % (revisão da leva 2a, C2). A visão
+ * inerte da espera nunca chega a um formatador de dinheiro.
+ */
+export function topoDaVisao(e: {
+  agora: import('~/types/carteira').CarteiraAgoraVM
+  espera: boolean
+  marcada: boolean
+  topo: number | null
+  patrimonioDaVisao: number
+  ativosDaVisao: number
+  /** a espera terminou sem a visão atual (desistiu ou flag desligada) */
+  esperaAcabou?: boolean
+}): { semSaldo: boolean; agora: import('~/types/carteira').CarteiraAgoraVM } {
+  const a = e.agora
+  const aberturaTem = e.topo != null && e.topo > 0
+  // marcada, sem o patrimônio da abertura e sem mais espera: o topo fica com o da
+  // visão marcada (a indicação "atualizado …" já está na tela), não em esqueleto
+  // para sempre (revisão da leva 2b, A7)
+  const daMarcada = e.marcada && !e.espera && !aberturaTem && !!e.esperaAcabou && e.patrimonioDaVisao > 0
+  const daAbertura = (e.espera || e.marcada) && !daMarcada
+  const semSaldo = daAbertura && !aberturaTem
+  const base = semSaldo ? null : daAbertura ? e.topo! : e.patrimonioDaVisao
+  const pct = a.carteiraPct
+  // o R$ do dia sai do % do dia sobre o patrimônio do topo: o mesmo número do topo
+  const dia = pct != null && base != null ? (base * pct) / (100 + pct) : null
+  return {
+    semSaldo,
+    agora: {
+      ...a,
+      patrimonio: base != null ? brl2(base) : '',
+      // a contagem vem da mesma versão do patrimônio do topo (revisão da leva 2b, A7)
+      ativos: daAbertura ? a.ativos : `${e.ativosDaVisao} ativos`,
+      diaValor: dia != null ? `${dia < 0 ? '−' : '+'}R$ ${nf2Topo.format(Math.abs(dia))}` : base != null ? a.diaValor : null,
+    },
+  }
+}
+
+/**
+ * O topo da Carteira só busca as contas conectadas quando vai mostrá-las: no
+ * pé da tela antiga (sem a visão). No cartão sem pé (a tela nova, inclusive na
+ * espera da visão) e no "só gráfico" as contas moram em outro lugar e a busca
+ * era um pedido sem uso (revisão da leva 2a, B7).
+ */
+export function topoBuscaContas(p: { visao?: unknown; semPe?: boolean; soGrafico?: boolean }): boolean {
+  return !p.visao && !p.semPe && !p.soGrafico
+}

@@ -1,3 +1,5 @@
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 
@@ -8,13 +10,39 @@ const require = createRequire(import.meta.url)
 //  - deploy git→Vercel e organização por feature (Atlas)
 // Plano mestre: docs/redentia-nu/PLANO-REDENTIA-NU.md (repo raiz).
 import { CABECALHOS_JSON_DO_PROXY } from './server/utils/backend-proxy-json.ts'
+import { ROTAS_DA_HOME_FORA_DO_ISR, homeNaBordaNoBuild, regraDaHome } from './server/utils/home-na-borda.ts'
+import { escoposDoEntry, lerEntryCss } from './scripts/escopos-do-entry.mjs'
+import { cssPorEscopoDosArquivos } from './server/utils/css-embutido-podado.ts'
+
+// Auditoria #52: cache dos defineCachedFunction compartilhado entre instâncias (server/cache/
+// compartilhado.ts). Desligado por padrão; só no preset da Vercel e com a variável no build.
+const CACHE_COMPARTILHADO = process.env.APORTOU_CACHE_COMPARTILHADO === '1' && (process.env.VERCEL === '1' || /^vercel/.test(process.env.NITRO_PRESET ?? ''))
+// Auditoria #54: home do visitante na borda, desligada por padrão. Lido UMA vez, no build: as rotas da
+// Vercel e o servidor (nitro.replace abaixo) usam o mesmo valor (revisão final, B4).
+const HOME_NA_BORDA = homeNaBordaNoBuild()
 
 /** Uma rota de app/pages/dev/ (a página ou o arquivo dela). */
 function paginaDeDev(p: { path: string; file?: string }): boolean {
   return p.path === '/dev' || p.path.startsWith('/dev/') || /[\\/]pages[\\/]dev[\\/]/.test(p.file ?? '')
 }
 
+// Os mesmos módulos rodam no Nuxt e em scripts/testes executados diretamente
+// pelo Node, que resolve imports relativos com a extensão .ts explícita.
+// O TypeScript só verifica os projetos, quem gera os bundles é o Nuxt.
+const importsDoNode = { compilerOptions: { allowImportingTsExtensions: true } }
+
 export default defineNuxtConfig({
+  typescript: {
+    tsConfig: importsDoNode,
+    // O módulo de catálogos importa os mesmos guias e termos da aplicação.
+    nodeTsConfig: {
+      compilerOptions: {
+        ...importsDoNode.compilerOptions,
+        paths: { '~/*': [fileURLToPath(new URL('./app/*', import.meta.url))] },
+      },
+    },
+    sharedTsConfig: importsDoNode,
+  },
   compatibilityDate: '2026-07-11',
   devtools: { enabled: false },
   ssr: true,
@@ -25,6 +53,45 @@ export default defineNuxtConfig({
   // arquivo .vue; a folha de entrada seguia bloqueando a primeira pintura.
   // Os <link rel="stylesheet"> que sobram não bloqueiam: server/plugins/css-sem-bloquear.ts.
   features: { inlineStyles: true },
+
+  // Auditoria #18: o HTML deixa de carregar um <link rel="prefetch"> para cada
+  // import dinâmico (9–39 por página, 37–90 KB br baixados em toda visita). O
+  // prefetch dos NuxtLink por visibilidade continua (vem do roteador, não do
+  // manifesto), e os chunks preguiçosos de cadastro, quiz, painel e espiar
+  // descem na intenção (plugins/intencao.client.ts, #17).
+  hooks: {
+    'build:manifest': (manifest) => {
+      for (const chave of Object.keys(manifest)) manifest[chave]!.prefetch = false
+    },
+  },
+
+  // ChatPilula é usada pelo layout (ChatBarra) e pelo ChatPainel, que é preguiçoso.
+  // Sem chunk próprio, o Rollup a põe dentro do chunk do layout e passa a exportar
+  // o layout como namespace: o manifesto perde a chave layouts/default.vue e o
+  // HTML só faz prefetch (prioridade mínima) do JS e do CSS do layout, que a
+  // hidratação de toda página espera. Com o chunk próprio o layout volta a ter
+  // modulepreload. scripts/conferir-manifesto-cliente.mjs falha o build se a chave sumir.
+  // O mesmo vale para o useRecado: o layout o usa (recadoNoAr, NuConverse) e a faixa
+  // e a janela do recado, preguiçosas, também; dentro do chunk do layout, ele o
+  // virava namespace de novo.
+  vite: {
+    // Auditoria #62: logos de ativo pelo próprio domínio (server/logos/servir.ts), desligado por padrão
+    define: { __APORTOU_LOGOS_PELO_DOMINIO__: JSON.stringify(process.env.APORTOU_LOGOS_PELO_DOMINIO === '1') },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id: string) {
+            if (id.includes('/components/chat/ChatPilula.vue')) return 'chat-pilula'
+            if (id.includes('/composables/useRecado.ts')) return 'recado'
+            // Revisão da leva 1 (B2): o Rollup põe no chunk manual as dependências
+            // sem dono; o runtime do Vue (~105 KB, usado por toda página) ia parar no
+            // chunk "recado" e mudava de hash com o useRecado. Ele ganha chunk próprio.
+            if (/\/node_modules\/(@vue\/(runtime-core|runtime-dom|reactivity|shared)|vue)\//.test(id)) return 'vue'
+          },
+        },
+      },
+    },
+  },
 
   // Hover só onde há mouse (11/11/2026, robustez): no toque, o realce ficava
   // preso depois de tocar (o cartão erguido, a linha acesa, a seta adiantada).
@@ -45,7 +112,7 @@ export default defineNuxtConfig({
       link: [
         // Fonte auto-hospedada (app/assets/css/fontes.css). Preload do arquivo
         // único: o H1 da home usa o peso 800 e não pode esperar um CSS de terceiro.
-        { rel: 'preload', href: '/fonts/figtree-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: 'anonymous' },
+        { rel: 'preload', href: '/fonts/figtree-latin.v1.woff2', as: 'font', type: 'font/woff2', crossorigin: 'anonymous' },
         { rel: 'icon', type: 'image/svg+xml', href: '/icone-bandeirinha.svg' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       ],
@@ -62,10 +129,16 @@ export default defineNuxtConfig({
     // da Vercel. Vazia = desligada. Ver server/plugins/backend-front-key.ts.
     // Override: NUXT_BACKEND_FRONT_KEY.
     backendFrontKey: '',
+    // Server-only: teto total de espera da base do Preço Teto geral no SSR (ms).
+    // Depois dele a página sai no estado indisponível, sem cache compartilhado,
+    // e o cliente completa. Override: NUXT_PRECO_TETO_ESPERA_MS.
+    precoTetoEsperaMs: 1500,
     public: {
       // Browser SEMPRE fala com same-origin (/api/backend, /api/chat) — zero CORS.
       // chatDirectUrl: escape hatch se o proxy Vercel bufferizar SSE (lição do Atlas).
       conferirWhatsapp: true, // NUXT_PUBLIC_CONFERIR_WHATSAPP
+      // Teto (ms) da espera da hidratação pelas folhas com regras podadas (NUXT_PUBLIC_CSS_ESPERA_MS).
+      cssEsperaMs: 3000,
       fotoWhatsapp: process.env.NUXT_PUBLIC_FOTO_WHATSAPP === 'true',
       chatDirectUrl: process.env.NUXT_PUBLIC_CHAT_DIRECT_URL || '',
       // Origem CANÔNICA do site. É a fonte única de verdade pra canonical, og:url,
@@ -151,7 +224,14 @@ export default defineNuxtConfig({
     // server/middleware/cache-sessao.ts. Não devolva cache-control público pro
     // routeRules: o preset vercel o transforma em rota estática da borda, que
     // não olha cookie e pode vencer o header da função.
-    '/': { headers: { 'cache-control': 'private, no-store' } },
+    // Fontes com nome versionado (figtree-latin.v1.woff2 …; auditoria #57): o
+    // arquivo de um nome nunca muda, então fica um ano no navegador sem
+    // revalidar. Trocar a fonte = nome novo (.v2) em fontes.css e no preload.
+    '/fonts/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+    // Home do visitante na borda (auditoria #54): desligada por padrão; com
+    // APORTOU_HOME_NA_BORDA=1 no build, ISR de 10 min para o anônimo e as rotas
+    // `has: cookie` (nitro.vercel.config) para quem tem sessão. server/utils/home-na-borda.ts.
+    '/': regraDaHome(HOME_NA_BORDA),
     '/busca': { headers: { 'cache-control': 'private, no-store' } },
     // a Conversa em tela cheia é de quem entrou (sessões do chat, ?sessao=<id>)
     '/conversa': { headers: { 'cache-control': 'private, no-store' } },
@@ -374,6 +454,16 @@ export default defineNuxtConfig({
   },
 
   nitro: {
+    // #54 e #62: o servidor lê do build, nunca do ambiente da função (server/utils/variaveis-do-build.ts)
+    replace: {
+      __APORTOU_HOME_NA_BORDA__: JSON.stringify(HOME_NA_BORDA),
+      __APORTOU_LOGOS_PELO_DOMINIO__: JSON.stringify(process.env.APORTOU_LOGOS_PELO_DOMINIO === '1'),
+    },
+    ...(CACHE_COMPARTILHADO ? { storage: { cache: { driver: fileURLToPath(new URL('./server/cache/compartilhado.ts', import.meta.url)) } } } : {}),
+    typescript: { tsConfig: importsDoNode },
+    // Auditoria 17/12 (#N2): escopos [data-v-…] dos componentes cujo CSS vive no
+    // entry.css. O módulo virtual '#escopos-do-entry' é registrado no módulo
+    // inline abaixo (modules), lendo o buildDir real do build (revisão R-M1).
     // useEvent() fora de handler: o server/plugins/backend-front-key.ts lê o
     // request em curso de dentro do $fetch do SSR pra carimbar o IP do visitante.
     experimental: { asyncContext: true },
@@ -400,7 +490,10 @@ export default defineNuxtConfig({
     // histórico de cada pagador, espaçado para ficar abaixo do limite do
     // backend (~600/min). ~900 leituras a 7 por segundo cabem em 180s. A
     // requisição em si não espera essa fila: devolve a última cópia boa.
-    vercel: { functions: { maxDuration: 180 } },
+    vercel: {
+      functions: { maxDuration: 180 },
+      ...(HOME_NA_BORDA ? { config: { routes: ROTAS_DA_HOME_FORA_DO_ISR } } : {}),
+    },
     // Dev: browser fetches de /api/* vão pro VPS por default (dev funciona sem
     // backend local). Override: NUXT_BACKEND_URL / NUXT_CHAT_SERVICE_URL.
     devProxy: {
@@ -425,6 +518,41 @@ export default defineNuxtConfig({
   // nem o chunk dela entram no build. O middleware de 404 de cada página fica
   // como segunda trava.
   modules: [
+    // Revisão da leva 1 (R-M1): os escopos protegidos da poda do CSS embutido
+    // saem do entry.css do build que está rodando (nuxt.options.buildDir, que no
+    // Nuxt 4 pode ser node_modules/.cache/nuxt/.nuxt), com qualquer preset
+    // (node-server ou vercel). Exatamente um entry.css, sem unir pastas. No dev,
+    // null: a poda fica desligada. Depois do build, um resumo para a conferência.
+    (_opcoes, nuxt) => {
+      const clienteDir = () => join(nuxt.options.buildDir, 'dist/client/_nuxt')
+      nuxt.hook('nitro:config', (cfg) => {
+        cfg.virtual ||= {}
+        cfg.virtual['#escopos-do-entry'] = () => nuxt.options.dev
+          ? 'export default null'
+          : `export default ${JSON.stringify(escoposDoEntry(lerEntryCss(clienteDir())))}`
+        // Revisão R-M3: escopo → arquivos .css, para a hidratação esperar só as folhas podadas.
+        cfg.virtual['#css-por-escopo'] = () => {
+          if (nuxt.options.dev) return 'export default null'
+          const dir = clienteDir()
+          const arquivos = Object.fromEntries(readdirSync(dir).filter(f => f.endsWith('.css')).map(f => [f, readFileSync(join(dir, f), 'utf8')]))
+          return `export default ${JSON.stringify(cssPorEscopoDosArquivos(arquivos))}`
+        }
+      })
+      if (nuxt.options.dev) return
+      nuxt.hook('nitro:init', (nitro) => {
+        nitro.hooks.hook('compiled', () => {
+          const resumo = {
+            buildDir: nuxt.options.buildDir,
+            publicDir: nitro.options.output.publicDir,
+            serverDir: nitro.options.output.serverDir,
+            preset: nitro.options.preset,
+            escopos: escoposDoEntry(lerEntryCss(clienteDir())),
+          }
+          mkdirSync(join(nuxt.options.rootDir, 'node_modules/.cache'), { recursive: true })
+          writeFileSync(join(nuxt.options.rootDir, 'node_modules/.cache/aportou-build.json'), JSON.stringify(resumo, null, 1))
+        })
+      })
+    },
     (_opcoes, nuxt) => {
       if (nuxt.options.dev) return
       nuxt.hook('pages:extend', (paginas) => {

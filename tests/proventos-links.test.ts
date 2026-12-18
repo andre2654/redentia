@@ -36,7 +36,9 @@ test('Veja também soma os links sem duplicar', () => {
 
 test('a página de ativo usa o endpoint de pagadores e passa os hrefs', () => {
   const vue = readFileSync(new URL('../app/pages/asset/[ticker].vue', import.meta.url), 'utf8')
-  assert.match(vue, /\/api\/dividendos-pagador\//)
+  const carga = readFileSync(new URL('../app/composables/useAcao.ts', import.meta.url), 'utf8')
+  assert.match(carga, /\/api\/dividendos-pagador\//)
+  assert.match(vue, /pagador: !!data\.value\?\.pagador/)
   assert.match(vue, /dividendosHref: proventosHrefs\.value\.dividendos/)
   assert.match(vue, /relacionados: relacionados\.value/)
   // a página (AtivoNoite) leva os dois aos proventos e ao "Veja também"

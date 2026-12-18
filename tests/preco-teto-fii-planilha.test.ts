@@ -44,13 +44,18 @@ test('title, description e canonical cabem no SERP e não levam noindex', () => 
     assert.match(pagina, new RegExp(`path: ${item.constante}_PATH`))
     assert.match(pagina, /breadcrumbs: trilha/)
     if (item.pagina.includes('/calculadora/')) {
-      assert.match(pagina, /<CalcTopo>{{ PRECO_TETO_FII_H1 }}<\/CalcTopo>/)
+      assert.match(pagina, /<CalcConta\b[\s\S]*?<template #title>{{ PRECO_TETO_FII_H1 }}<\/template>[\s\S]*?<\/CalcConta>/)
       assert.doesNotMatch(pagina, /<NuTrilha/)
     } else {
       assert.match(pagina, /NuPageHero/)
       assert.match(pagina, /NuTrilha/)
     }
-    assert.match(pagina, /<template #title>/)
+    const topo = ler(item.pagina.includes('/calculadora/') ? 'app/components/calc/CalcConta.vue' : 'app/components/nu/NuPageHero.vue')
+    assert.equal(topo.match(/<h1\b/g)?.length, 1)
+    assert.match(topo, /<h1[^>]*>\s*<slot name="title" \/>\s*<\/h1>/)
+    assert.equal(pagina.match(/<template #title>/g)?.length, 1)
+    assert.ok(item.h1.trim())
+    assert.ok(pagina.includes('description: ' + item.constante + '_DESCRIPTION'))
     assert.match(pagina, /NuFaqAccordion/)
     assert.match(pagina, /NuVejaTambem/)
     assert.doesNotMatch(pagina, /<h1[\s>]/)

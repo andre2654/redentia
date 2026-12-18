@@ -4,7 +4,7 @@
 import type { CarteiraPayload, CarteiraAgoraVM } from '~/types/carteira'
 import { CENARIOS as CENARIOS_MOCK, resultadoMock, visaoMock, type CenarioVisao } from '~/dev/carteiraVisaoMock'
 import type { CarteiraVisao as Visao } from '~/types/carteiraVisao'
-import { brl2, cobertura, distribuicaoPorClasse, ehRendaFixa, marcaNaResposta, nomeCurto } from '~/utils/carteiraVisao'
+import { cobertura, topoDaVisao, distribuicaoPorClasse, ehRendaFixa, marcaNaResposta, nomeCurto, quandoAtualizou } from '~/utils/carteiraVisao'
 import { marcaNoTexto } from '~/utils/marcaNoTexto'
 import VisaoAtivos from './VisaoAtivos.vue'
 import VisaoClasses from './VisaoClasses.vue'
@@ -19,11 +19,22 @@ import VisaoFuturo from './VisaoFuturo.vue'
 import VisaoRenda from './VisaoRenda.vue'
 import VisaoImposto from './VisaoImposto.vue'
 
-const props = defineProps<{ payload: CarteiraPayload; visao?: Visao | null }>()
+const props = defineProps<{
+  payload: CarteiraPayload
+  visao?: Visao | null
+  /** a visão ainda não chegou (abertura com visaoPendente): o topo vem da abertura, o resto espera no esqueleto */
+  espera?: boolean
+  /** o número do topo enquanto a visão não é a atual: o `patrimonio` da abertura (CONTRATO-CARTEIRA.md §3) */
+  topo?: number | null
+  /** a visão mostrada é a última publicada de uma cotação anterior: quando ela é (geradoEm) */
+  marcadaEm?: string | null
+  /** a espera terminou sem a visão atual (desistiu ou flag desligada) */
+  esperaAcabou?: boolean
+}>()
 const emit = defineEmits<{ (e: 'connected'): void }>()
 
 /* ————— só no dev: o mock ————— */
-const mock = computed(() => import.meta.dev && !props.visao)
+const mock = computed(() => import.meta.dev && !props.visao && !props.espera)
 const route = useRoute()
 const router = useRouter()
 // a carteira real do dono, calculada só lendo a produção (app/dev/*.local.json,
@@ -42,7 +53,11 @@ function trocarCenario(c: Cenario) {
 // fora do dev o mock nem existe: a tela só é montada com a visão real (CarteiraContent)
 // o mock passa pelo mesmo `marcaNaResposta` da resposta real (useCarteiraVisao): a carteira real local é texto do backend
 const doMock = computed<Visao | null>(() => (import.meta.dev ? marcaNaResposta(cenario.value === 'real' && real ? real : visaoMock(cenario.value as CenarioVisao), marcaNoTexto) : null))
-const visao = computed<Visao>(() => (props.visao ?? doMock.value)!)
+// Na espera, uma visão inerte só para os cálculos da página não quebrarem: nada
+// dela é mostrado (o template da espera não lê a visão).
+const EM_ESPERA: Visao = { versao: '', patrimonio: 0, conexoes: [], posicoes: [], avisos: { olhouEm: '', itens: [], descartados: [], olhados: [], urgente: null, retidos: 0 }, fatores: [], protecoes: [], juntos: [], renda: null, dadosDe: null, imposto: null, geradoEm: '' }
+const visao = computed<Visao>(() => (props.visao ?? doMock.value ?? EM_ESPERA))
+const quandoMarcada = computed(() => props.marcadaEm && Number.isFinite(Date.parse(props.marcadaEm)) ? quandoAtualizou(props.marcadaEm) : null)
 // Um único pedido, mesmo ao alternar entre as duas simulações.
 const futuro = mock.value ? null : proverCarteiraFuturo()
 
@@ -51,20 +66,18 @@ const grupos = computed(() => distribuicaoPorClasse(visao.value))
 usePerguntaDaAbertura(mock.value)
 const resultado = computed(() => props.payload.resultado ?? (mock.value ? resultadoMock() : null))
 /* ————— o topo ————— */
-const nf2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const agora = computed<CarteiraAgoraVM>(() => {
-  const a = props.payload.agora as CarteiraAgoraVM
-  const pct = a.carteiraPct
-  // o R$ do dia sai do % do dia sobre o patrimônio da visão: o mesmo número do topo
-  const dia = pct != null ? (visao.value.patrimonio * pct) / (100 + pct) : null
-  return {
-    ...a,
-    patrimonio: brl2(visao.value.patrimonio),
-    ativos: `${visao.value.posicoes.length} ativos`,
-
-    diaValor: dia != null ? `${dia < 0 ? '−' : '+'}R$ ${nf2.format(Math.abs(dia))}` : a.diaValor,
-  }
-})
+const topoMontado = computed(() => topoDaVisao({
+  agora: props.payload.agora as CarteiraAgoraVM,
+  espera: !!props.espera,
+  marcada: !!props.marcadaEm,
+  topo: props.topo ?? null,
+  patrimonioDaVisao: visao.value.patrimonio,
+  ativosDaVisao: visao.value.posicoes.length,
+  esperaAcabou: !!props.esperaAcabou,
+}))
+/** sem número no topo: esqueleto (revisão da leva 2a, C2: nunca R$ 0,00) */
+const semSaldo = computed(() => topoMontado.value.semSaldo)
+const agora = computed<CarteiraAgoraVM>(() => topoMontado.value.agora)
 /** com fonte velha, quem parou: 'a conexão Nubank' (o aviso do topo diz o resto) */
 const parada = computed(() => {
   const nome = visao.value.conexoes.find((c) => c.estado !== 'ok')?.instituicao
@@ -164,14 +177,24 @@ watch(lente, (l) => {
   <CarteiraMoldura class="cvi">
     <template #topo>
       <CarteiraAgora
-        id="hoje" aberto cartao sem-pe :agora="agora" :chart="payload.chart" :stats="[]"
-        :visao="{ avisos: visao.avisos, conexoes: visao.conexoes, ativos: visao.posicoes.length, dadosDe: visao.dadosDe, mock }"
+        id="hoje" aberto cartao sem-pe :sem-saldo="semSaldo" :agora="agora" :chart="payload.chart" :stats="[]"
+        :visao="espera ? null : { avisos: visao.avisos, conexoes: visao.conexoes, ativos: visao.posicoes.length, dadosDe: visao.dadosDe, mock }"
         @connected="emit('connected')"
       />
     </template>
     <template #contas>
-      <CarteiraContas :conexoes="visao.conexoes" :bancos="payload.bancos" :ativos="agora.ativos" :atualizacao="payload.agora?.atualizado" @connected="emit('connected')" />
+      <CarteiraContas v-if="!espera" :conexoes="visao.conexoes" :bancos="payload.bancos" :ativos="agora.ativos" :atualizacao="payload.agora?.atualizado" @connected="emit('connected')" />
+      <!-- na espera, o lugar da linha das contas fica reservado (mesmos bancos, invisível e inerte): a chegada da visão não empurra a página -->
+      <CarteiraOrigens v-else class="cvi__reserva" :bancos="payload.bancos" :pendentes="0" aria-hidden="true" inert />
     </template>
+    <!-- a visão ainda não chegou: o esqueleto no lugar das seções que dependem dela (sem texto) -->
+    <div v-if="espera" class="cvi__espera" aria-busy="true">
+      <NuSkeleton variant="line" width="min(560px, 70%)" height="clamp(34px, 4.6cqi, 54px)" radius="chip" />
+      <NuSkeleton width="100%" height="clamp(220px, 34cqi, 360px)" radius="card" />
+      <NuSkeleton width="100%" height="clamp(160px, 24cqi, 280px)" radius="card" />
+    </div>
+    <template v-else>
+    <p v-if="quandoMarcada" class="cvi__parcial" role="status"><span class="cvi__parcial-p" aria-hidden="true" />atualizado {{ quandoMarcada }}</p>
     <p v-if="visao.dadosDe" class="cvi__parcial" role="status">
       <span class="cvi__parcial-p" aria-hidden="true" />
       O que está abaixo é de {{ visao.dadosDe }}, a última vez que {{ parada }} atualizou. Os números de imposto e risco esperam a reconexão.
@@ -189,6 +212,7 @@ watch(lente, (l) => {
     </DocSecao>
     <!-- o imposto vem null quando o bloco quebra no servidor (e o cenário real antigo do dev vinha sem) -->
     <VisaoImposto v-if="visao.imposto" ref="imposto" id="imposto" :imposto="visao.imposto" :dados-de="visao.dadosDe" :posicoes="visao.posicoes" />
+    </template>
 
     <!-- só no dev: o caso que a tela está mostrando -->
     <div v-if="mock" class="cvi__dev" role="group" aria-label="Cenário do mock">
@@ -261,6 +285,8 @@ watch(lente, (l) => {
   animation: nu-fade var(--nu-dur-entrada) var(--nu-ease-saida) backwards;
 }
 
+.cvi__reserva { visibility: hidden; }
+.cvi__espera { display: grid; gap: clamp(16px, 2.6cqi, 30px); margin: 0 var(--cvi-g, clamp(20px, 5.5vw, 80px)); padding: clamp(20px, 3cqi, 40px) 0 var(--cvi-v); }
 .cvi__parcial-p { display: inline-block; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: var(--nu-amber-fill); vertical-align: 1px; }
 .cvi__dev {
   position: fixed; left: 16px; bottom: 16px; z-index: 50; display: flex; align-items: center; gap: 4px; padding: 4px;

@@ -12,6 +12,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { globais } from './montar-sfc.ts'
 import { symbolShape } from '../app/utils/tickerClass.ts'
 
 const raiz = new URL('../', import.meta.url).pathname
@@ -42,11 +43,44 @@ test('a regra única aceita dígito no meio e segue barrando quem não é da B3'
 })
 
 test('as calculadoras de preço teto e de dividend yield buscam o dado real de qualquer ticker da B3', () => {
-  for (const p of ['app/pages/calculadora/preco-teto/index.vue', 'app/components/calculadoras/dividend-yield/CalcDividendYieldSection.vue']) {
-    const fonte = ler(p)
-    // a primeira linha do seedFromBackend é o portão: com a cópia de quatro letras, a B3SA3 parava aqui
-    assert.match(fonte, /async function seedFromBackend\(t: string\) \{\n  if \(symbolShape\(t\) !== 'b3'\) return\n/, p)
-  }
+  // Preço Teto valida a entrada da rota e só usa ITUB4 como padrão ou fallback.
+  const teto = ler('app/pages/calculadora/preco-teto/index.vue')
+  assert.match(teto, /codigoInvalido = computed\(.*symbolShape\(queryTicker\.value\) !== 'b3'/)
+  assert.match(teto, /activeTicker = computed\(\(\) => codigoInvalido\.value \? 'ITUB4' : queryTicker\.value \|\| 'ITUB4'\)/)
+  assert.match(teto, /const t = activeTicker\.value[\s\S]*?void seedFromBackend\(t\)/)
+  assert.match(teto, /async function seedFromBackend[\s\S]*?await baseDaCalculadora\('\/api\/backend', t\)/)
+
+  // Dividend Yield valida depois de iniciar o estado de consulta e antes do primeiro GET.
+  const dy = ler('app/components/calculadoras/dividend-yield/CalcDividendYieldSection.vue')
+  assert.match(dy, /if \(ticker && !anyNumeric\) \{[^}]*void seedFromBackend\(ticker\)/)
+  const seed = dy.slice(dy.indexOf('async function seedFromBackend'))
+  const busca = seed.indexOf('$fetch')
+  assert.ok(busca > 0)
+  assert.match(seed.slice(0, busca), /if \(symbolShape\(t\) !== 'b3'\) \{\s*estado\.value = 'erro'\s*return\s*\}/)
+  assert.match(seed.slice(busca), /\/api\/backend\/tickers\/\$\{t\}/)
+})
+
+test('Preço Teto usa o perfil e os fundamentos de B3SA3 sem cair no exemplo de ITUB4', async () => {
+  const { baseDaCalculadora } = await import('../app/composables/usePrecoTetoTicker.ts')
+  const chamadas: string[] = []
+  globais({
+    $fetch: async (url: string) => {
+      chamadas.push(url)
+      if (url.endsWith('/tickers/B3SA3')) return { data: { ticker: 'B3SA3', name: 'B3', type: 'STOCK', market_price: 14.35 } }
+      if (url.endsWith('/fundamentals/B3SA3/overview')) return { data: { key_statistics: { trailing_eps: 1.2345 } } }
+      return { data: [] }
+    },
+  })
+  const base = await baseDaCalculadora('/api/backend', 'B3SA3')
+  assert.equal(base.nome, 'B3')
+  assert.equal(base.price, 14.35)
+  // a conta publicada da calculadora geral arredonda as entradas a 2 casas (auditoria #1)
+  assert.equal(base.lpa, 1.23)
+  assert.deepEqual(chamadas.sort(), [
+    '/api/backend/dividends/B3SA3',
+    '/api/backend/fundamentals/B3SA3/overview',
+    '/api/backend/tickers/B3SA3',
+  ])
 })
 
 test('nenhuma cópia nova da regra de quatro letras (ela deixa a B3SA3 de fora)', () => {

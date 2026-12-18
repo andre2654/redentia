@@ -158,7 +158,39 @@ function cabeNoCampo(s: string): boolean {
   regua.font = `600 ${cs.fontSize} ${cs.fontFamily}`
   return regua.measureText(s).width <= el.clientWidth - 6
 }
-// A posição na página não altera a visibilidade do campo.
+// No Início a ação da conversa pode coincidir com o campo. Medimos a posição
+// de repouso (offsetTop ignora a translação da barra escondida), evitando que
+// esconder a barra provoque outra medição que a traga de volta.
+const cobreAcao = ref(false)
+watch([raiz, () => route.path, isAuthenticated], ([barra, caminho, logado], _, limpar) => {
+  cobreAcao.value = false
+  if (!barra || caminho !== '/' || logado) return
+  let quadro = 0
+  function medir() {
+    quadro = 0
+    const acao = document.querySelector('[data-acao-whatsapp]')?.getBoundingClientRect()
+    if (!acao || !barra || !acao.width) { cobreAcao.value = false; return }
+    const topo = barra.offsetTop
+    const centro = barra.offsetLeft
+    const metade = barra.offsetWidth / 2
+    cobreAcao.value = acao.top < topo + barra.offsetHeight && acao.bottom > topo
+      && acao.left < centro + metade && acao.right > centro - metade
+  }
+  function agendar() { if (!quadro) quadro = requestAnimationFrame(medir) }
+  const tamanhos = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(agendar) : undefined
+  tamanhos?.observe(barra)
+  tamanhos?.observe(document.body)
+  window.addEventListener('resize', agendar)
+  window.addEventListener('scroll', agendar, { passive: true })
+  medir()
+  limpar(() => {
+    cancelAnimationFrame(quadro)
+    tamanhos?.disconnect()
+    window.removeEventListener('resize', agendar)
+    window.removeEventListener('scroll', agendar)
+  })
+}, { flush: 'post' })
+
 function lerTela() { movel.value = !!mq?.matches }
 onMounted(() => {
   mq = window.matchMedia('(max-width: 760px)')
@@ -231,7 +263,10 @@ function onFocusOut(e: FocusEvent) {
 }
 
 // a folga no fim da página acompanha a barra (o layout lê a classe no <html>)
-useHead(() => ({ htmlAttrs: { class: visivel.value ? 'nu-chat-barra' : '' } }))
+useHead(() => ({ htmlAttrs: {
+  class: visivel.value ? 'nu-chat-barra' : '',
+  ...(cobreAcao.value ? { 'data-chat-barra': 'fora' } : {}),
+} }))
 </script>
 
 <template>

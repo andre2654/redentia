@@ -14,12 +14,15 @@ export default defineEventHandler(async (event) => {
       ...(fontes.recentes.ok ? fontes.recentes.itens : []),
       ...(fontes.futuros.ok ? fontes.futuros.itens : []),
     ]
-    setHeader(event, 'cache-control', ok
+    // com uma das leituras falhando a lista fica pela metade: não vai para a borda (revisão da leva 2b, A3)
+    const parcial = fontes.completa === false
+    setHeader(event, 'cache-control', ok && !parcial
       ? 'public, max-age=0, s-maxage=900, stale-while-revalidate=3600'
       : 'no-store')
     if (!ok) return respostaVaziaPagadores(false)
     return {
       ok: true,
+      ...(parcial ? { parcial: true } : {}),
       pagadores: pagadoresDeJcp(itens, fontes.hoje),
       fonte: FONTE_PAGADORES_JCP,
       nota: NOTA_CVM,

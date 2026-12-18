@@ -31,7 +31,7 @@ import type { NavItem } from '~/utils/topo'
 // - Celular: barra fina, marca menor, ícones de 20px com área de toque de 44px
 //   (o padding faz a área, não o desenho).
 const topo = useTopo({ normal: 72, encolhido: 60, celular: { normal: 52, encolhido: 46 } })
-const { itens, mercado } = useMercadoDoTopo()
+const { itens, mercado } = useMercadoDoTopo(topo.menuAberto)
 const nav = computed(() => topo.nav.value)
 const route = useRoute()
 const pessoal = computed(() => topo.isAuthenticated.value && ['/', '/carteira'].includes(route.path))

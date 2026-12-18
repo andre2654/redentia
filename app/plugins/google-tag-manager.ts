@@ -2,8 +2,9 @@
  * Google Tag Manager (container GTM-M9KBJN7Q), nas duas metades do snippet
  * oficial do Google:
  *
- * 1. <noscript> com o iframe logo depois do <body>, renderizado no SSR. Essa
- *    metade só serve pra quem navega sem JS, então não pode nascer no browser.
+ * 1. <noscript> com o iframe: SAIU (auditoria #31, 17/12/2026). Só servia a
+ *    quem navega sem JS e dependia do cookie de quem pediu a página, mas o
+ *    HTML público é guardado na borda e servido a todo mundo.
  * 2. gtm.js no client, deferido até requestIdleCallback (fallback setTimeout
  *    500ms pra Safari e in-app sem rIC), igual ao GA4 e ao Clarity. O gtm.js
  *    pesa ~330 KB sem compressão mesmo com o container vazio e não pode
@@ -30,35 +31,21 @@
  *
  * ID em runtimeConfig.public.gtmId. NUXT_PUBLIC_GTM_ID= vazio desliga num env.
  *
- * Consentimento (utils/consent.ts): sem aceite, nem o gtm.js nem o iframe
- * noscript. O noscript só entra no HTML quando o cookie first-party já diz
- * granted — senão quem navega sem JS falaria com o googletagmanager.com
- * antes de escolher. Visita paga continua imediata, mas só depois do aceite.
+ * Consentimento (utils/consent.ts): sem aceite, nada de gtm.js. Visita paga
+ * continua imediata, mas só depois do aceite.
  */
-import { agendarComConsentimento, consentimentoNoCookie, lerConsentimento } from '~/utils/consent'
+import { agendarComConsentimento, lerConsentimento } from '~/utils/consent'
 
 const GTM_ID_FORMAT = /^GTM-[A-Z0-9]+$/
 
 export default defineNuxtPlugin(() => {
   const gtmId = (useRuntimeConfig().public as Record<string, unknown>).gtmId as string | undefined
-  // O ID entra cru no innerHTML do noscript: só passa o formato do Google.
+  // O ID entra na URL do gtm.js: só passa o formato do Google.
   if (!gtmId || !GTM_ID_FORMAT.test(gtmId)) return
 
-  const cookieHeader = import.meta.server
-    ? (useRequestHeaders(['cookie']).cookie ?? '')
-    : document.cookie
-  // Registrado nos dois lados com a mesma entrada: no client o noscript é
-  // inerte, e o estado do head fica igual ao HTML que o SSR entregou.
-  // Só com o cookie de aceite. Sem escolha, o iframe não existe.
-  if (consentimentoNoCookie(cookieHeader) === 'granted') {
-    useHead({
-      noscript: [{
-        tagPosition: 'bodyOpen',
-        innerHTML: `<iframe src="https://www.googletagmanager.com/ns.html?id=${gtmId}" height="0" width="0" style="display:none;visibility:hidden"></iframe>`,
-      }],
-    })
-  }
-
+  // Auditoria #31: o iframe <noscript> (a metade sem JS do snippet) saiu do
+  // HTML. O HTML público é guardado na borda e servido a todo mundo: com ele,
+  // o aceite de quem encheu o cache chegava a quem não escolheu nada.
   if (import.meta.server) return
 
   const w = window as unknown as { dataLayer?: unknown[], __nuGtmLoaded?: boolean }

@@ -10,6 +10,9 @@
  */
 import type { GuideDoc, GuideMeta, GuideTag } from '../types/guias'
 
+export type FichaGuia = Pick<GuideDoc, 'slug' | 'title' | 'tag' | 'dek' | 'minutes' | 'dateModified' | 'datePublished' | 'summary'>
+  & { sections: { title: string }[] }
+
 export type GuiaTemaId = 'renda-fixa' | 'acoes' | 'dividendos' | 'fiis' | 'impostos' | 'carteira' | 'cripto'
 
 export interface GuiaTema { id: GuiaTemaId; rotulo: string; linha: string }
@@ -99,10 +102,10 @@ export interface BibliotecaGuias {
 
 export function montarBibliotecaGuias(
   metas: readonly GuideMeta[],
-  docs: Record<string, GuideDoc>,
-  extra?: GuideDoc | null,
+  docs: Record<string, FichaGuia>,
+  extra?: FichaGuia | null,
 ): BibliotecaGuias {
-  const vm = (meta: GuideMeta, doc: GuideDoc | null): GuiaItemVM | null => {
+  const vm = (meta: GuideMeta, doc: FichaGuia | null): GuiaItemVM | null => {
     const to = meta.slug ? `/guias/${meta.slug}` : meta.href ?? null
     if (!to) return null
     const tema = (meta.slug && TEMA_DO_SLUG[meta.slug]) || TEMA_DA_TAG[meta.tag] || 'carteira'

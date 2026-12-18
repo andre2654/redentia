@@ -1,0 +1,190 @@
+{
+ "_origem": "Respostas da API pública gravadas em 17/12/2026 (gateway do laboratório da auditoria), reduzidas aos campos que a conta lê.",
+ "overview": {
+  "data": {
+   "key_statistics": {
+    "trailing_eps": "4.331638",
+    "book_value": "20.801080",
+    "dividend_yield": "2.446521"
+   },
+   "scrape_extras": {
+    "valuation": {
+     "price": null,
+     "earnings_per_share": 4.3316375,
+     "book_value_per_share": 20.80108,
+     "dividend_yield": 2.446520937582302
+    }
+   }
+  }
+ },
+ "quote": {
+  "data": {
+   "ticker": "ITUB4",
+   "name": "ITAUUNIBANCOPN  EJ  N1",
+   "type": "STOCK",
+   "market_price": 38.48,
+   "price_date": "2026-12-17",
+   "sector": "Financial Services"
+  }
+ },
+ "dividends": {
+  "data": [
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2025-06-02",
+    "ex_date": "2025-04-30",
+    "rate": "0.017650"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2025-07-01",
+    "ex_date": "2025-05-30",
+    "rate": "0.017650"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2025-08-29",
+    "ex_date": "2025-06-09",
+    "rate": "0.334100"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2025-08-01",
+    "ex_date": "2025-06-30",
+    "rate": "0.017650"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2025-09-01",
+    "ex_date": "2025-07-31",
+    "rate": "0.017650"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2025-08-29",
+    "ex_date": "2025-08-18",
+    "rate": "0.363400"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2025-10-01",
+    "ex_date": "2025-08-29",
+    "rate": "0.041180"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2025-11-03",
+    "ex_date": "2025-09-30",
+    "rate": "0.017650"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2025-12-01",
+    "ex_date": "2025-10-31",
+    "rate": "0.017650"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2026-01-02",
+    "ex_date": "2025-11-28",
+    "rate": "0.017650"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2025-12-19",
+    "ex_date": "2025-12-09",
+    "rate": "1.868223"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2026-03-06",
+    "ex_date": "2025-12-09",
+    "rate": "0.369750"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2026-02-02",
+    "ex_date": "2025-12-30",
+    "rate": "0.018182"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2026-03-02",
+    "ex_date": "2026-01-30",
+    "rate": "0.018182"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2026-04-01",
+    "ex_date": "2026-02-27",
+    "rate": "0.018182"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2026-08-28",
+    "ex_date": "2026-03-19",
+    "rate": "0.348880"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2026-05-04",
+    "ex_date": "2026-03-31",
+    "rate": "0.018182"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2026-06-01",
+    "ex_date": "2026-04-30",
+    "rate": "0.018182"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2026-07-01",
+    "ex_date": "2026-05-29",
+    "rate": "0.018182"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2026-08-28",
+    "ex_date": "2026-06-18",
+    "rate": "0.361880"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2026-08-03",
+    "ex_date": "2026-06-30",
+    "rate": "0.018182"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2026-09-01",
+    "ex_date": "2026-07-31",
+    "rate": "0.018182"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2026-10-01",
+    "ex_date": "2026-08-31",
+    "rate": "0.018182"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2026-11-03",
+    "ex_date": "2026-09-30",
+    "rate": "0.018182"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2026-12-01",
+    "ex_date": "2026-10-30",
+    "rate": "0.018182"
+   },
+   {
+    "ticker": "ITUB4",
+    "payment_date": "2027-01-04",
+    "ex_date": "2026-11-30",
+    "rate": "0.018182"
+   }
+  ]
+ }
+}

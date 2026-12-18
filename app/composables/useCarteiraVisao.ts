@@ -21,7 +21,7 @@
  */
 import type { CarteiraVisao } from '~/types/carteiraVisao'
 import { corpoDoErro, statusHttpDoErro } from '~/utils/assinatura'
-import { marcaNaResposta, visaoDesligada } from '~/utils/carteiraVisao'
+import { marcaNaResposta, pareceVisao, visaoDesligada } from '~/utils/carteiraVisao'
 import { marcaNoTexto } from '~/utils/marcaNoTexto'
 
 interface EstadoDaVisao {
@@ -45,6 +45,8 @@ export async function useCarteiraVisao(opts: { immediate?: boolean } = {}) {
         const visao = await $fetch<CarteiraVisao>(`${import.meta.server ? serverBase : clientBase}/me/carteira/visao`, {
           headers: { Accept: 'application/json', Authorization: `Bearer ${t}` },
         })
+        // resposta sem a forma da visão: a tela antiga, como qualquer outra falha
+        if (!pareceVisao(visao)) return { visao: null, desligada: false, erro: true }
         // o texto do motor chega com a marca do app ("Simulação da Redentia"): aqui, e só aqui, vira a do site
         return { visao: marcaNaResposta(visao, marcaNoTexto), desligada: false, erro: false }
       } catch (e) {

@@ -86,25 +86,83 @@ async function atender(req,res,porta) {
       estado.conexao={inicio:Date.now(),nome:b.item_id,modo}
       return json({data:{id:1,status:'UPDATING'}})
     }
+    if(p==='/me/carteira/ativos' && req.method==='POST') {
+      const {grupo,tickers}=await ler(req)
+      return json({data:grupo==='mundo'?{fundos:{},paises:{},receita:{}}:
+        Object.fromEntries(tickers.map(t=>[t,grupo==='pl'?11.5:null]))})
+    }
+    if(p==='/me/notification-preferences/lote' && req.method==='PUT'){
+      estado.preferencias={...estado.preferencias,...(await ler(req)).preferencias}
+      return json(estado.preferencias)
+    }
+    if(p==='/me/verificar-whatsapp' && req.method==='POST'){
+      const {id}=await ler(req)
+      if(id!=='a'.repeat(48)||estado.confirmou) return json({},410)
+      estado.confirmou=true
+      return json({ok:true})
+    }
+    if(p==='/conexao-por-link/exemplo-expirado')return json({},410)
+    if(p==='/conexao-por-link/exemplo-conectar'){
+      if(estado.registrou) return json({},410)
+      if(req.method==='POST') {estado.registrou=true;return json({ok:true,instituicao:'Nubank'})}
+      return json({modo:'conectar',instituicao:null,logo:null,primeiro_nome:'Marina',accessToken:'demo',provider:'malvo',item_id:null})
+    }
     if(req.method!=='GET') return json({},405)
+    if(p==='/me/notification-preferences')return json(estado.preferencias??{})
+    if(p==='/pluggy/connections'&&!banco)return json({data:[]})
+    if(p==='/me/mcp')return json({has_key:false,enabled:false,permissions:{carteira:false,mercado:false,teses:false,news:false},key_masked:null,last_used_at:null})
+    if(p==='/pluggy/falha-recente')return json({falha:null})
+    if(p==='/ibov-do-dia')return json({ibov:null})
     if(p==='/pluggy/connect-token' && banco) return json({accessToken:'demo',provider:'malvo'})
-    if(p==='/pluggy/connections' && banco) {
+    if(['/pluggy/connections','/pluggy/connections/1/estado'].includes(p) && banco) {
       const c=estado.conexao
       if(!c)return json({data:[]})
       const pronto=Date.now()-c.inicio>4200
       if(pronto && c.modo!=='vazio') estado.pronta=true
-      return json({data:[{id:1,status:pronto?'UPDATED':'UPDATING',institution_name:c.nome,positions_count:pronto?(estado.pronta?22:0):null,last_synced_at:pronto?new Date().toISOString():null}]})
+      const registro={id:1,status:pronto?'UPDATED':'UPDATING',institution_name:c.nome,positions_count:pronto?(estado.pronta?22:0):null,last_synced_at:pronto?new Date().toISOString():null}
+      return json({data:p.endsWith('/estado')?registro:[registro]})
+    }
+    // Para comparar a API anterior com os três lotes sob as mesmas condições,
+    // inclusive P/L disponível e cobertura vazia para cadeia e geografia.
+    if(process.env.DEMO_FONTES==='1') {
+      if(/^\/fundamentals\/[A-Z0-9]+\/overview$/.test(p))return json({data:{scrape_extras:{valuation:{price_to_earnings:11.5}}}})
+      if(/^\/assets\/[A-Z0-9]+\/supply-chain$/.test(p))return json({compra_de:[],vende_para:[]})
+      if(/^\/etfs\/[A-Z0-9]+\/xray$/.test(p))return json({data:{profile:null}})
+      if(p==='/revenue-geography')return json({data:{}})
+      if(p==='/watchlist')return json({data:[]})
+      if(p==='/bolsa-do-dia')return json({ibov:null})
+      if(p==='/market/snapshot')return json({indices_br:{},macro:{}})
+      if(p==='/tickers/PETR4'||p==='/crypto/btc')return json({data:null})
     }
     if(p==='/macro/snapshot') return json({usd_brl:{value:5.15,as_of_date:'2026-08-24'},selic_meta:{value:13.9,as_of_date:'2026-08-24'}})
     if(p==='/tickers-full') return json({data:ativos})
     if(p==='/correlations') return json(pares(u.searchParams.get('symbols')))
     if(p==='/simulations/scenarios') return json({data:[]})
     const vazia = porta===3698 ? req.headers.authorization?.includes('vazia') : banco&&!estado.pronta
+    const get=k=>carteira(k,vazia)
+    if(p==='/me/carteira/abertura')return json({
+      portfolio:get('/portfolio'),hoje:get('/portfolio/today'),curva:get('/portfolio/equity-curve'),
+      renda:get('/portfolio/income'),negocios:get('/portfolio/trades'),visao:get('/me/carteira/visao'),ibov:[],cdi:{value:12},
+    })
+    if(p==='/me/carteira/inicio')return json({
+      portfolio:get('/portfolio'),hoje:get('/portfolio/today'),renda:get('/portfolio/income'),
+      acesso:get('/me/entitlements'),avisos:get('/me/carteira/visao')?.avisos,
+    })
+    if(p==='/me/carteira/futuro'){
+      const r=get(p)
+      r.versao='versao-demo'
+      if(u.searchParams.get('parte')==='caminhos'){
+        if(req.headers['x-projecao']!==r.versao)return json({},409)
+        r.data.paths_encoding='permil-delta'
+        r.data.paths_data=Array.from({length:2000},(_,i)=>Array.from({length:61},(_,j)=>j?Math.floor(i/100)-5:1000))
+      }
+      return json(r)
+    }
     const data=carteira(p,vazia)
     return json(data??{},data?200:404)
   }
   if(req.method!=='GET' || porta===3698) return json({},405)
-  if(!['/','/carteira','/simulacao'].includes(path) && !/^\/(?:_nuxt|icons|fonts|images|logos|assets)\//.test(path) && !/\.(?:ico|woff2|svg|webp|png|jpg)$/.test(path))return json({demo:'Rota fora desta demonstração.'},404)
+  if(!['/','/carteira','/simulacao','/conta','/avisos','/verificar-whatsapp','/conectar/exemplo-conectar','/conectar/exemplo-expirado'].includes(path) && !/^\/(?:_nuxt|icons|fonts|images|logos|assets)\//.test(path) && !/\.(?:ico|woff2|svg|webp|png|jpg)$/.test(path))return json({demo:'Rota fora desta demonstração.'},404)
   const cookie='nu:token=teste-'+(banco?'vazia':'normal')+'; nu:name=Marina; redentia_consent=1.denied'
   const alvo=Number(process.env.PORTA_ARQUIVO?readFileSync(process.env.PORTA_ARQUIVO,'utf8'):process.env.PORTA_NUXT)
   const r=await fetch('http://127.0.0.1:'+alvo+path+u.search,{headers:{cookie},redirect:'manual'})

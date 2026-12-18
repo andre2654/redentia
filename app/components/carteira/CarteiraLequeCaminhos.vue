@@ -669,18 +669,22 @@ function apontar(e: PointerEvent) {
 }
 
 let toqueAtivo = false
+const gesto = useGestoPorQuadro(apontar)
 function aoMover(e: PointerEvent) {
   if (e.pointerType === 'touch' && !toqueAtivo) return
-  apontar(e)
+  gesto.mover(e)
 }
 function aoApertar(e: PointerEvent) {
+  gesto.cancelar()
   if (e.pointerType === 'touch') toqueAtivo = true
   apontar(e)
 }
 function aoSoltar(e: PointerEvent) {
+  gesto.concluir()
   if (e.pointerType === 'touch') toqueAtivo = false
 }
 function fechar() {
+  gesto.cancelar()
   if (!ativo.value) return
   ativo.value = false
   pedirTopo()
@@ -709,6 +713,7 @@ function aoFocar() {
 }
 
 function aoTeclar(e: KeyboardEvent) {
+  gesto.cancelar()
   const P = ultimo.value
   if (e.key === 'Escape') {
     fechar()
