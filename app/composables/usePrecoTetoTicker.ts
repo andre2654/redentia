@@ -224,19 +224,25 @@ export function montarBaseCalculadora(entrada: { overview: any; quote: any; divi
 }
 
 let setoresDaCalculadora: { at: number; rows: SectorRow[] } | null = null
+/** Lista de setores (1 h por processo). Não depende do ticker: o SSR pode pedi-la junto da cotação. */
+async function setoresDaCalculadoraLidos(base: string, opcoes: Record<string, unknown>): Promise<SectorRow[]> {
+  if (!setoresDaCalculadora || Date.now() - setoresDaCalculadora.at > HORA) {
+    const resp = await $fetch<any>(`${base}/sectors`, opcoes)
+    setoresDaCalculadora = { at: Date.now(), rows: Array.isArray(resp?.data) ? resp.data : Array.isArray(resp) ? resp : [] }
+  }
+  return setoresDaCalculadora.rows
+}
 /**
  * P/L do setor como a página publicada lia: nome ou slug exato, `avg_trailing_pe`,
  * senão média dos 0 < P/L < 100. Falha vira "sem média" na conta (como em A);
- * `falhou` só diz ao SSR que a base não está completa.
+ * `falhou` só diz ao SSR que a base não está completa. `setores`: a lista já
+ * pedida (SSR, junto da cotação); sem ela, pede agora (como a página publicada).
  */
-async function mediaDoSetorDaCalculadora(base: string, sectorName: string, opcoes: Record<string, unknown>): Promise<{ pe: number | null; falhou: boolean }> {
+async function mediaDoSetorDaCalculadora(base: string, sectorName: string, opcoes: Record<string, unknown>, setores?: Promise<SectorRow[]>): Promise<{ pe: number | null; falhou: boolean }> {
   try {
-    if (!setoresDaCalculadora || Date.now() - setoresDaCalculadora.at > HORA) {
-      const resp = await $fetch<any>(`${base}/sectors`, opcoes)
-      setoresDaCalculadora = { at: Date.now(), rows: Array.isArray(resp?.data) ? resp.data : Array.isArray(resp) ? resp : [] }
-    }
+    const rows = await (setores ?? setoresDaCalculadoraLidos(base, opcoes))
     const target = sectorName.toLowerCase().trim()
-    const found = setoresDaCalculadora.rows.find((s) => s.name?.toLowerCase() === target || s.slug === target)
+    const found = rows.find((s) => s.name?.toLowerCase() === target || s.slug === target)
     if (!found) return { pe: null, falhou: false }
     const resp = await $fetch<any>(`${base}/sectors/${found.slug}/tickers?limit=200`, opcoes)
     const avg = Number(resp?.aggregates?.avg_trailing_pe)
@@ -250,8 +256,12 @@ async function mediaDoSetorDaCalculadora(base: string, sectorName: string, opcoe
 export type BaseDaCalculadora = NonNullable<ReturnType<typeof montarBaseCalculadora>>
 
 /** Leitura da base com a marca de completude (toda leitura respondeu ou deu 404). */
-async function lerBaseDaCalculadora(base: string, ticker: string, opcoes: Record<string, unknown>) {
+async function lerBaseDaCalculadora(base: string, ticker: string, opcoes: Record<string, unknown>, setoresJunto = false) {
   let falhas = 0
+  // SSR: a lista de setores não depende do ticker e vai na mesma onda da cotação
+  // (2 ondas em vez de 3 com a lista fria). Erro aqui só conta se o setor for usado.
+  const setores = setoresJunto ? setoresDaCalculadoraLidos(base, opcoes) : undefined
+  setores?.catch(() => {})
   const ler = (url: string) => $fetch<any>(url, opcoes).catch((e: unknown) => {
     if (statusOf(e) !== 404) falhas++
     return null
@@ -261,7 +271,7 @@ async function lerBaseDaCalculadora(base: string, ticker: string, opcoes: Record
     ler(`${base}/tickers/${ticker}`),
     ler(`${base}/dividends/${ticker}`),
   ])
-  const setor = quote?.data?.sector ? await mediaDoSetorDaCalculadora(base, String(quote.data.sector), opcoes) : null
+  const setor = quote?.data?.sector ? await mediaDoSetorDaCalculadora(base, String(quote.data.sector), opcoes, setores) : null
   if (setor?.falhou) falhas++
   return { base: montarBaseCalculadora({ overview, quote, dividends, sectorPE: setor?.pe ?? null, agora: Date.now() }), completa: falhas === 0 }
 }
@@ -288,7 +298,7 @@ const memoriaDaAbertura = criarMemoriaComTeto<Awaited<ReturnType<typeof lerBaseD
 export async function baseDaAberturaNoServidor(base: string, ticker: string, tetoMs: number) {
   const l = await memoriaDaAbertura.esperar(
     ticker + ':' + spISODate(),
-    () => lerBaseDaCalculadora(base, ticker, { timeout: Math.max(tetoMs, 3000), retry: 0 }),
+    () => lerBaseDaCalculadora(base, ticker, { timeout: Math.max(tetoMs, 3000), retry: 0 }, true),
     tetoMs,
   )
   return l?.base ? { mercado: l.base, completa: l.completa } : { mercado: null, completa: false }
