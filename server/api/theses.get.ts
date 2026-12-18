@@ -35,6 +35,8 @@ export default defineEventHandler(async (event) => {
     return { data }
   }
   catch {
+    // lista vazia por falha não vai para a borda (revisão da leva 2b, A3)
+    setHeader(event, 'cache-control', 'no-store')
     return { data: [] }
   }
 })

@@ -43,6 +43,8 @@ export default defineEventHandler(async (event) => {
     }
   }
   catch {
+    // pares vazios por falha não vão para a borda (revisão da leva 2b, A3)
+    setHeader(event, 'cache-control', 'no-store')
     return { data: [] }
   }
 })

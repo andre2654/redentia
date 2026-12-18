@@ -8,7 +8,10 @@ import {
   type Grafico,
 } from '~/utils/graficos'
 
-const { data } = await useAsyncData('graficos', () => $fetch<{ graficos: Grafico[], dateModified: string | null }>('/api/graficos'))
+const cacheDaResposta = import.meta.server ? useResponseHeader('cache-control') : null
+const { data } = await useAsyncData('graficos', () => $fetch<{ graficos: Grafico[], dateModified: string | null, parcial?: boolean }>('/api/graficos'))
+// um gráfico que falhou: a página sairia sem ele por um dia na borda (revisão da leva 2b, A3)
+if (cacheDaResposta && (!data.value || data.value.parcial)) cacheDaResposta.value = 'private, no-store'
 const graficos = computed(() => data.value?.graficos ?? [])
 const origin = useSiteOrigin()
 

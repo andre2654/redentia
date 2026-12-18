@@ -15,11 +15,15 @@ import {
 import { dataCurtaDividendo, resultadoVazio, type ResultadoAcoesDividendos } from '~/utils/acoesDividendos'
 import { spISODate } from '~/utils/format'
 
+// pego antes do await (o contexto do Nuxt some depois dele)
+const cacheDaResposta = import.meta.server ? useResponseHeader('cache-control') : null
 const { data } = await useAsyncData(
   'acoes-dividendos',
   () => $fetch<ResultadoAcoesDividendos>('/api/acoes-dividendos', { timeout: 25000 })
     .catch(() => resultadoVazio(spISODate())),
 )
+// ranking que não carregou ou veio incompleto não fica na borda (revisão da leva 2b, A3)
+if (cacheDaResposta && (!data.value?.ok || data.value.incompleto)) cacheDaResposta.value = 'private, no-store'
 
 const pacote = computed(() => data.value ?? resultadoVazio(spISODate()))
 const ate = computed(() => pacote.value.hoje ? dataCurtaDividendo(pacote.value.hoje) : '')

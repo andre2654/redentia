@@ -5,6 +5,7 @@
 import { carregarGraficos } from '../utils/graficos-dados'
 
 export default defineEventHandler(async (event) => {
-  setHeader(event, 'cache-control', 'public, max-age=0, s-maxage=86400')
-  return await carregarGraficos()
+  const r = await carregarGraficos()
+  setHeader(event, 'cache-control', r.parcial ? 'no-store' : 'public, max-age=0, s-maxage=86400')
+  return r
 })

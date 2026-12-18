@@ -96,8 +96,11 @@ export async function carregarGrafico(id: Grafico['id']): Promise<Grafico | null
   return comCache(id)
 }
 
-export async function carregarGraficos(): Promise<{ graficos: Grafico[], dateModified: string | null }> {
+export async function carregarGraficos(): Promise<{ graficos: Grafico[], dateModified: string | null, parcial?: boolean }> {
   const lista = await Promise.all([comCache('cdi'), comCache('proventos'), comCache('fiis')])
   const graficos = lista.filter((g): g is Grafico => !!g)
-  return { graficos, dateModified: dataModificada(graficos) }
+  // algum gráfico faltou: quem publica não guarda (revisão da leva 2b, A3)
+  return graficos.length < lista.length
+    ? { graficos, dateModified: dataModificada(graficos), parcial: true }
+    : { graficos, dateModified: dataModificada(graficos) }
 }
