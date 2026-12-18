@@ -48,7 +48,7 @@ import type { AcaoStatRow, PriceMode, PricePointApi } from '~/types/acao'
 import { marcaNoTexto } from '~/utils/marcaNoTexto'
 import { compactarTese, expandirTese } from '~/utils/estadoTeseAgenda'
 import { teseDoVisitante } from '~/utils/teseDoVisitante'
-import { teseNaTela } from '~/utils/teseNaTela'
+import { lerTeseNaForma, teseNaTela } from '~/utils/teseNaTela'
 
 /* ————— helpers ————— */
 
@@ -1011,12 +1011,11 @@ export async function useTese(slug: string) {
   // e o useAsyncData busca a outra forma (mantendo a atual na tela até a nova chegar).
   const { isAuthenticated } = useAuthState()
   const forma = () => (isAuthenticated.value ? 'completa' : 'visitante')
+  const ler = lerTeseNaForma(forma, () => loadTese(import.meta.server ? serverBase : clientBase, slug, exemplo))
   const { data: estado, error, refresh } = await useAsyncData(
     () => (exemplo ? `tese:${slug}:exemplo` : `tese:${slug}:${forma()}`),
-    async () => {
-      const tese = await loadTese(import.meta.server ? serverBase : clientBase, slug, exemplo)
-      return compactarTese(isAuthenticated.value ? tese : teseDoVisitante(tese))
-    },
+    // a forma é a da chave: decidida antes do await (utils/teseNaTela, lerTeseNaForma)
+    async () => compactarTese(await ler()),
   )
 
   const fonte = computed(() => estado.value && expandirTese(estado.value))

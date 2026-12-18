@@ -11,7 +11,7 @@ import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import type { ShallowRef } from 'vue'
 import type { TesePayload } from '../app/types/tese.ts'
 import { teseDoVisitante } from '../app/utils/teseDoVisitante.ts'
-import { teseNaTela } from '../app/utils/teseNaTela.ts'
+import { lerTeseNaForma, teseNaTela } from '../app/utils/teseNaTela.ts'
 
 const S = 'SENTINELA-COMPLETA'
 const completa = {
@@ -34,14 +34,14 @@ function montar(comContaInicial: boolean) {
   const entradas = new Map<string, Entrada>()
   const payload: Record<string, unknown> = {}
   const chave = computed(() => `tese:s:${comConta.value ? 'completa' : 'visitante'}`)
-  // o handler do useTese
-  const handler = async () => {
+  // o handler do useTese (o mesmo lerTeseNaForma), sobre uma leitura de mentira
+  const handler = lerTeseNaForma(() => (comConta.value ? 'completa' : 'visitante'), async () => {
     leituras++
     const r: Resposta = respostas.shift() ?? { ok: true }
     await (r.ok && r.espera ? r.espera : Promise.resolve())
     if (!r.ok) throw r.erro
-    return comConta.value ? completa : teseDoVisitante(completa)
-  }
+    return completa
+  })
   const executar = (k: string) => {
     const e = entradas.get(k)!
     const p: Promise<void> = handler().then(
@@ -86,7 +86,7 @@ function montar(comContaInicial: boolean) {
   const esperar = async () => { for (let i = 0; i < 5; i++) { await Promise.resolve(); await nextTick() } }
   const rodarAgendado = async () => { const a = agendados.shift()!; await a.fn(); await esperar(); return a.ms }
   const memoria = () => JSON.stringify([...entradas.values()].map((e) => e.data.value)) + JSON.stringify(payload)
-  return { tela, mudarConta, respostas, agendados, rodarAgendado, memoria, leituras: () => leituras, entradas }
+  return { tela, mudarConta, respostas, agendados, rodarAgendado, memoria, leituras: () => leituras, entradas, comConta }
 }
 
 const aberta = (t: TesePayload | undefined) => !!t && !t.paraVisitante
@@ -156,5 +156,42 @@ test('sair e entrar de novo: a tela volta a abrir', async () => {
   const m = montar(true)
   await m.mudarConta(false)
   await m.mudarConta(true)
+  assert.equal(aberta(m.tela.value), true)
+})
+
+// Revisão da leva 2c, B1: a forma é decidida no começo da leitura, não depois do await.
+test('lerTeseNaForma: entrar na conta no meio da leitura do visitante devolve a forma do visitante (a da chave)', async () => {
+  const comConta = ref(false)
+  let soltar!: () => void
+  const ler = lerTeseNaForma(() => (comConta.value ? 'completa' : 'visitante'), () => new Promise((r) => { soltar = () => r(completa) }))
+  const p = ler()
+  comConta.value = true // login no meio
+  soltar()
+  const t = await p
+  assert.equal(t.paraVisitante, true)
+  assert.equal(JSON.stringify(t).includes(S), false)
+})
+
+test('lerTeseNaForma: sair da conta no meio da leitura completa devolve a completa (fica só sob a chave dela)', async () => {
+  const comConta = ref(true)
+  let soltar!: () => void
+  const ler = lerTeseNaForma(() => (comConta.value ? 'completa' : 'visitante'), () => new Promise((r) => { soltar = () => r(completa) }))
+  const p = ler()
+  comConta.value = false
+  soltar()
+  assert.equal((await p).paraVisitante, undefined)
+})
+
+test('login no meio da leitura do visitante: a chave do visitante nunca guarda a completa e a tela abre com a completa', async () => {
+  const m = montar(true)
+  let soltar!: () => void
+  m.respostas.push({ ok: true, espera: new Promise<void>((r) => { soltar = r }) })
+  await m.mudarConta(false) // sai: a leitura do visitante fica em voo
+  await m.mudarConta(true) // entra antes de ela terminar (a da completa responde na hora)
+  soltar()
+  await new Promise((r) => setTimeout(r, 5))
+  const v = m.entradas.get('tese:s:visitante')!.data.value
+  assert.equal(v?.paraVisitante, true, 'a chave do visitante guarda a forma do visitante')
+  assert.equal(JSON.stringify(v).includes(S), false)
   assert.equal(aberta(m.tela.value), true)
 })

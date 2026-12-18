@@ -19,6 +19,19 @@ import type { Ref, ShallowRef } from 'vue'
 import type { TesePayload } from '~/types/tese'
 import { teseDoVisitante } from './teseDoVisitante.ts'
 
+/**
+ * O handler da leitura da tese (revisão da leva 2c, B1): a forma (completa ou do visitante)
+ * é decidida no COMEÇO, junto da chave, e não pelo estado depois do `await`. Assim uma troca
+ * de conta no meio da leitura nunca guarda uma forma sob a chave da outra.
+ */
+export function lerTeseNaForma(forma: () => 'completa' | 'visitante', carregar: () => Promise<TesePayload>) {
+  return async (): Promise<TesePayload> => {
+    const f = forma()
+    const tese = await carregar()
+    return f === 'completa' ? tese : teseDoVisitante(tese)
+  }
+}
+
 /** esperas entre as novas tentativas da forma completa (crescentes; depois da última, para) */
 export const ESPERAS_DA_TESE_COMPLETA_MS = [2_000, 4_000, 8_000, 16_000, 32_000] as const
 
