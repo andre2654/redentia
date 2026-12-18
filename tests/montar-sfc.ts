@@ -30,6 +30,11 @@ registerHooks({
         if (existsSync(fileURLToPath(u)) && (ext || /\.(ts|vue)$/.test(u.pathname))) return { url: u.href, shortCircuit: true }
       }
     }
+    // import relativo sem extensão (o Nitro resolve `../../app/utils/x`): tenta `.ts`
+    if (/^\.\.?\//.test(especificador) && !/\.[a-z]+$/.test(especificador) && contexto.parentURL) {
+      const u = new URL(especificador + '.ts', contexto.parentURL)
+      if (existsSync(fileURLToPath(u))) return { url: u.href, shortCircuit: true }
+    }
     return proximo(especificador, contexto)
   },
   load(url, contexto, proximo) {

@@ -17,6 +17,8 @@ export interface PainelTese {
 
 export interface PainelDasTeses {
   teses: Record<string, PainelTese>
+  /** a leitura de ao menos uma tese falhou (não 404): o painel não é guardado nem vai para a borda */
+  parcial?: boolean
 }
 
 /**
