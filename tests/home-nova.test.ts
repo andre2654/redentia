@@ -106,8 +106,8 @@ test('a carteira de exemplo soma o total que a página mostra', () => {
 test('as perguntas são as do site (o FAQPage não muda) e a serifa é leve', () => {
   const fim = fonte('HomeNovaFim.vue')
   assert.match(fim, /<NuFaqAccordion :items="MERCADO_FAQS"/)
-  assert.ok(statSync(new URL('../public/fonts/newsreader-latin.woff2', import.meta.url)).size < 30_000)
-  assert.match(fonte('HomeNova.vue'), /rel: 'preload', href: '\/fonts\/newsreader-latin\.woff2'/)
+  assert.ok(statSync(new URL('../public/fonts/newsreader-latin.v1.woff2', import.meta.url)).size < 30_000)
+  assert.match(fonte('HomeNova.vue'), /rel: 'preload', href: '\/fonts\/newsreader-latin\.v1\.woff2'/)
 })
 
 

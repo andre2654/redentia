@@ -91,7 +91,7 @@ export default defineNuxtConfig({
       link: [
         // Fonte auto-hospedada (app/assets/css/fontes.css). Preload do arquivo
         // único: o H1 da home usa o peso 800 e não pode esperar um CSS de terceiro.
-        { rel: 'preload', href: '/fonts/figtree-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: 'anonymous' },
+        { rel: 'preload', href: '/fonts/figtree-latin.v1.woff2', as: 'font', type: 'font/woff2', crossorigin: 'anonymous' },
         { rel: 'icon', type: 'image/svg+xml', href: '/icone-bandeirinha.svg' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       ],
@@ -203,6 +203,10 @@ export default defineNuxtConfig({
     // server/middleware/cache-sessao.ts. Não devolva cache-control público pro
     // routeRules: o preset vercel o transforma em rota estática da borda, que
     // não olha cookie e pode vencer o header da função.
+    // Fontes com nome versionado (figtree-latin.v1.woff2 …; auditoria #57): o
+    // arquivo de um nome nunca muda, então fica um ano no navegador sem
+    // revalidar. Trocar a fonte = nome novo (.v2) em fontes.css e no preload.
+    '/fonts/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/': { headers: { 'cache-control': 'private, no-store' } },
     '/busca': { headers: { 'cache-control': 'private, no-store' } },
     // a Conversa em tela cheia é de quem entrou (sessões do chat, ?sessao=<id>)
