@@ -12,8 +12,8 @@ test('a chave gerada é a do manifesto do Vite para o template do artigo', () =>
   assert.match(mod, /relative\(nuxt\.options\.srcDir,\s*join\(nuxt\.options\.rootDir, 'virtual:nuxt:' \+ encodeURIComponent\(join\(nuxt\.options\.buildDir, 'biblioteca', nome \+ '\.ts'\)\)\)\)/)
 })
 
-test('as duas páginas põem a chave em ssrContext.modules só no servidor', () => {
-  for (const p of ['glossario', 'guias']) {
+test('a página do guia põe a chave em ssrContext.modules só no servidor (o glossário manda o termo pronto no payload, #91)', () => {
+  for (const p of ['guias']) {
     const src = readFileSync(new URL(`../app/pages/${p}/[slug].vue`, import.meta.url), 'utf8')
     assert.match(src, /if \(import\.meta\.server && Object\.hasOwn\(chavesDosArtigos, slug\)\) \{\n\s+\(useSSRContext\(\)\?\.modules as Set<string> \| undefined\)\?\.add\(chavesDosArtigos\[slug\]!\)/)
   }
