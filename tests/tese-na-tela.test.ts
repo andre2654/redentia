@@ -195,3 +195,36 @@ test('login no meio da leitura do visitante: a chave do visitante nunca guarda a
   assert.equal(JSON.stringify(v).includes(S), false)
   assert.equal(aberta(m.tela.value), true)
 })
+
+// Achado no teste de ponta a ponta da leva 2d: `useNuxtApp()` e os vigias depois do `await`
+// do useAsyncData ficavam sem instância (SSR 500 "[nuxt] instance unavailable"; no cliente,
+// vigias sem dono). teseNaTela nasce antes do await, com a tese ainda por chegar.
+test('nasce antes da tese chegar (a ordem do SSR) e mostra a tese quando ela chega, sem vigia', async () => {
+  const fonte = shallowRef<TesePayload | undefined>()
+  const tela = teseNaTela({ fonte, comConta: ref(false), falha: ref(), tentarDeNovo: () => {}, esquecerCompleta: () => {} })
+  assert.equal(tela.value, undefined)
+  fonte.value = teseDoVisitante(completa)
+  assert.equal(tela.value!.paraVisitante, true) // leitura direta (no SSR os vigias não rodam)
+  fonte.value = undefined // falha depois: fica a última boa
+  assert.equal(tela.value!.paraVisitante, true)
+})
+
+test('desmontar a página (fim do escopo) cancela a nova tentativa agendada', async () => {
+  const { effectScope } = await import('vue')
+  const escopo = effectScope()
+  let canceladas = 0
+  let chamadas = 0
+  const falha = shallowRef<unknown>()
+  const comConta = ref(true)
+  escopo.run(() => teseNaTela({
+    fonte: shallowRef(teseDoVisitante(completa)), comConta, falha, tentarDeNovo: () => { chamadas++ }, esquecerCompleta: () => {},
+    agendar: () => () => { canceladas++ },
+  }))
+  falha.value = erro(503)
+  escopo.stop()
+  assert.equal(canceladas, 1)
+  falha.value = erro(503) // vigia parado: nada novo
+  comConta.value = false
+  assert.equal(chamadas, 0)
+  assert.equal(canceladas, 1)
+})

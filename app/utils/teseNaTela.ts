@@ -14,8 +14,8 @@
  *
  * Só Vue (sem Nuxt), para o teste exercitar o comportamento.
  */
-import { getCurrentScope, onScopeDispose, shallowRef, watch } from 'vue'
-import type { Ref, ShallowRef } from 'vue'
+import { computed, getCurrentScope, onScopeDispose, watch } from 'vue'
+import type { Ref } from 'vue'
 import type { TesePayload } from '~/types/tese'
 import { teseDoVisitante } from './teseDoVisitante.ts'
 
@@ -55,24 +55,30 @@ const agendarPadrao = (fn: () => unknown, ms: number) => {
   return () => clearTimeout(t)
 }
 
-export function teseNaTela(o: TeseNaTelaOpcoes): Readonly<ShallowRef<TesePayload | undefined>> {
+export function teseNaTela(o: TeseNaTelaOpcoes): Readonly<Ref<TesePayload | undefined>> {
   const esperas = o.esperas ?? ESPERAS_DA_TESE_COMPLETA_MS
   const agendar = o.agendar ?? agendarPadrao
   // sem conta, nunca a forma completa na tela (nem uma que chegue atrasada)
   const naForma = (t: TesePayload) => (!o.comConta.value && !t.paraVisitante ? teseDoVisitante(t) : t)
 
-  const tela = shallowRef<TesePayload | undefined>(o.fonte.value ? naForma(o.fonte.value) : undefined)
+  // a última tese boa. Um computed (e não um vigia que copia) para valer também no SSR, onde
+  // os vigias não rodam: o useTese cria isto ANTES do await do useAsyncData, ainda no setup
+  // (depois do await não há instância: os vigias ficariam sem dono).
+  let ultima: TesePayload | undefined
   let tentativas = 0
   let cancelar: (() => void) | null = null
   const parar = () => {
     cancelar?.()
     cancelar = null
   }
+  const tela = computed(() => {
+    const t = o.fonte.value
+    if (t) ultima = t // falhou ou ainda não chegou: fica a última boa
+    return ultima && naForma(ultima)
+  })
 
   watch(o.fonte, (t) => {
-    if (!t) return // falhou ou ainda não chegou: fica a última boa
-    tela.value = naForma(t)
-    if (!t.paraVisitante) {
+    if (t && !t.paraVisitante) {
       tentativas = 0
       parar()
     }
@@ -82,7 +88,8 @@ export function teseNaTela(o: TeseNaTelaOpcoes): Readonly<ShallowRef<TesePayload
     parar()
     tentativas = 0
     if (c) return // a chave nova busca a forma completa
-    if (tela.value && !tela.value.paraVisitante) tela.value = teseDoVisitante(tela.value)
+    // a completa sai da memória daqui também, não só da tela
+    if (ultima && !ultima.paraVisitante) ultima = teseDoVisitante(ultima)
     o.esquecerCompleta()
   }, { flush: 'sync' })
 

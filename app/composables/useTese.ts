@@ -1012,15 +1012,17 @@ export async function useTese(slug: string) {
   const { isAuthenticated } = useAuthState()
   const forma = () => (isAuthenticated.value ? 'completa' : 'visitante')
   const ler = lerTeseNaForma(forma, () => loadTese(import.meta.server ? serverBase : clientBase, slug, exemplo))
-  const { data: estado, error, refresh } = await useAsyncData(
+  // sem await aqui: teseNaTela (vigias e a limpeza ao desmontar) nasce ainda no setup
+  const nuxtApp = useNuxtApp()
+  const pedido = useAsyncData(
     () => (exemplo ? `tese:${slug}:exemplo` : `tese:${slug}:${forma()}`),
     // a forma é a da chave: decidida antes do await (utils/teseNaTela, lerTeseNaForma)
     async () => compactarTese(await ler()),
   )
+  const { data: estado, error, refresh } = pedido
 
   const fonte = computed(() => estado.value && expandirTese(estado.value))
   // a última tese boa fica na tela se a leitura da outra forma falhar (utils/teseNaTela)
-  const nuxtApp = useNuxtApp()
   const data = teseNaTela({
     fonte,
     comConta: isAuthenticated,
@@ -1043,5 +1045,6 @@ export async function useTese(slug: string) {
       if (nuxtApp.payload.data[chave]) nuxtApp.payload.data[chave] = cortar(nuxtApp.payload.data[chave])
     },
   })
+  await pedido
   return { data, error }
 }
