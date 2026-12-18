@@ -91,3 +91,8 @@ test('/graficos: gráfico que faltou → private, no-store; os três → a do mi
   assert.equal(await pagina('app/pages/graficos.vue', { graficos: [], dateModified: null, parcial: true }), 'private, no-store')
   assert.equal(await pagina('app/pages/graficos.vue', { graficos: [], dateModified: null }), 'public, s-maxage=900, stale-while-revalidate=3600')
 })
+
+test('/graficos: falta só de fonte externa (o SGS) → cache público curto, não no-store (revisão final, M2)', async () => {
+  assert.equal(await pagina('app/pages/graficos.vue', { graficos: [], dateModified: null, parcial: true, soFonteExterna: true }), 'public, max-age=0, s-maxage=300')
+  assert.equal(await pagina('app/pages/graficos.vue', null), 'private, no-store')
+})
