@@ -28,6 +28,12 @@ const baseDoBackend = import.meta.server
   ? String(useRuntimeConfig().backendDirectBase || 'https://redentia-api.saraivada.com/api')
   : '/api/backend'
 
+// Resposta degradada (lista ou volumes que falharam) não fica na borda: sai sem
+// cache compartilhado, como a Preço Teto (auditoria 17/12/2026, fecho da leva 2a).
+// O ref é pego antes de qualquer await (contexto do Nuxt ainda presente).
+const cacheDaResposta = import.meta.server ? useResponseHeader('cache-control') : null
+const degradada = () => { if (cacheDaResposta) cacheDaResposta.value = 'private, no-store' }
+
 const { data: pacote } = await useAsyncData('rankings-fiis', async () => {
   let rows: LinhaBruta[] = []
   try {
@@ -38,6 +44,7 @@ const { data: pacote } = await useAsyncData('rankings-fiis', async () => {
     rows = resp?.data ?? []
   } catch {
     rows = []
+    degradada()
   }
   let volumes: Record<string, VolumeLido> | null = null
   const candidatos = candidatosFiis(rows)
@@ -49,6 +56,7 @@ const { data: pacote } = await useAsyncData('rankings-fiis', async () => {
       })
     } catch {
       volumes = null
+      degradada()
     }
   } else {
     volumes = {}
