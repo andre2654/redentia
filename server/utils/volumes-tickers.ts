@@ -57,9 +57,26 @@ const emCache = defineCachedFunction(lerLeva, {
   validate: (entry) => entry.value?.completo === true,
 })
 
+/**
+ * Falha guardada por pouco tempo, só na memória do processo (revisão da leva
+ * 2a, R1): com a API lenta, cada visita refazia até 100 pedidos e esperava o
+ * prazo. Nos próximos FALHA_MS a mesma lista responde 503 na hora. Nunca guarda
+ * o ranking incompleto como bom (o cache acima só aceita leitura completa).
+ */
+export const FALHA_MS = 30_000
+const falhas = new Map<string, number>()
+
 /** Os volumes só com a leitura completa; incompleta → 503 (a página fica no estado sem volume que já tem). */
 export async function volumesDeTickers(tickers: string[]): Promise<Record<string, VolumeLido>> {
+  const chave = [...tickers].sort().join(',')
+  const ate = falhas.get(chave)
+  if (ate != null && ate > Date.now()) throw createError({ statusCode: 503, statusMessage: 'Volumes incompletos' })
   const r = await emCache(tickers)
-  if (!r?.completo) throw createError({ statusCode: 503, statusMessage: 'Volumes incompletos' })
+  if (!r?.completo) {
+    if (falhas.size >= 200) falhas.clear()
+    falhas.set(chave, Date.now() + FALHA_MS)
+    throw createError({ statusCode: 503, statusMessage: 'Volumes incompletos' })
+  }
+  falhas.delete(chave)
   return r.volumes
 }
