@@ -38,6 +38,12 @@ registerHooks({
     return proximo(especificador, contexto)
   },
   load(url, contexto, proximo) {
+    // os plugins do app (.ts) também leem `import.meta.server/client`: o mesmo `ladoDoNuxt()`
+    if (url.startsWith(new URL('plugins/', raiz).href) && url.endsWith('.ts')) {
+      const r = proximo(url, contexto)
+      const fonte = String(r.source).replace(/import\.meta\.(server|client)\b/g, (_m, lado: string) => `globalThis.__ladoNuxt?.${lado}`)
+      return { format: 'module', source: stripTypeScriptTypes(fonte), shortCircuit: true }
+    }
     if (!url.endsWith('.vue')) return proximo(url, contexto)
     const arquivo = fileURLToPath(url)
     const { descriptor, errors } = parse(readFileSync(arquivo, 'utf8'), { filename: arquivo })

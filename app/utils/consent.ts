@@ -81,6 +81,36 @@ export function lerConsentimento(): ConsentChoice | null {
   }
 }
 
+/**
+ * O HTML público é um só para todo mundo (auditoria #31): o aviso sai sempre
+ * no HTML e a escolha não entra no SSR. Para quem já respondeu, este script
+ * em linha no <head> (antes da primeira pintura) lê o cookie e, sem ele, o
+ * localStorage, com a mesma regra de `interpretarConsentimento`, e marca o
+ * <html> com `data-ck-ja`; a regra `ESTILO_AVISO_JA_RESPONDIDO` esconde o
+ * aviso desde o primeiro quadro, e `data-ck` (o "aviso aberto") sai junto.
+ * Na dúvida (sem escolha válida, erro), não marca: o aviso aparece, como
+ * para quem chega pela primeira vez.
+ */
+export function scriptDoAvisoJaRespondido(versao = CONSENT_POLICY_VERSION): string {
+  const nome = JSON.stringify(CONSENT_COOKIE)
+  const v = versao.replace(/[^0-9A-Za-z]/g, '')
+  const valido = `/^(?:${v}\\.(?:granted|denied)|"${v}\\.(?:granted|denied)")$/`
+  return `(function(){try{var d=document.documentElement,v=null,c=document.cookie.split(';');`
+    + `for(var i=0;i<c.length;i++){var p=c[i].trim(),e=p.indexOf('=');if(e>0&&p.slice(0,e)===${nome}){v=p.slice(e+1);try{v=decodeURIComponent(v)}catch(x){}break}}`
+    + `var ok=function(x){return typeof x==='string'&&${valido}.test(x.trim())};`
+    + `if(!ok(v)){v=null;try{v=localStorage.getItem(${JSON.stringify(CONSENT_STORAGE_KEY)})}catch(x){}}`
+    + `if(ok(v)){d.setAttribute('data-ck-ja','');d.removeAttribute('data-ck')}}catch(x){}})()`
+}
+
+/** O aviso escondido para quem já respondeu (ver `scriptDoAvisoJaRespondido`). */
+export const ESTILO_AVISO_JA_RESPONDIDO = 'html[data-ck-ja] aside.ck{display:none!important}'
+
+/** Reabrir o aviso pelo rodapé: a marca do <head> deixa de esconder. */
+export function soltarAvisoJaRespondido(): void {
+  if (typeof document === 'undefined') return
+  document.documentElement.removeAttribute('data-ck-ja')
+}
+
 export function escreverCookieDeConsentimento(valor: string): void {
   if (typeof document === 'undefined') return
   const secure = location.protocol === 'https:' ? '; Secure' : ''

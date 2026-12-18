@@ -9,6 +9,7 @@
 // fade e a altura recolhe (--nu-dur-media, curva de troca); reaberta pelo
 // rodapé, ela volta com fade. Na primeira pintura (SSR) ela já está lá, parada.
 import { bannerCookiesEmFluxo, folgaDoBannerNoRodape } from '~/utils/rodape-flutuantes'
+import { ESTILO_AVISO_JA_RESPONDIDO, scriptDoAvisoJaRespondido } from '~/utils/consent'
 
 const { aberto, aceitar, recusar } = useConsent()
 const el = ref<HTMLElement | null>(null)
@@ -19,6 +20,12 @@ const temAncora = ref(false)
 useHead(() => ({
   htmlAttrs: aberto.value ? { 'data-ck': 'open' } : { 'data-ck': undefined },
 }))
+// O aviso sai sempre no HTML (o guardado na borda é o mesmo para todo mundo,
+// auditoria #31); quem já respondeu não o vê desde o primeiro quadro.
+useHead({
+  style: [{ key: 'ck-ja', innerHTML: ESTILO_AVISO_JA_RESPONDIDO, tagPriority: 'critical' }],
+  script: [{ key: 'ck-ja', innerHTML: scriptDoAvisoJaRespondido(), tagPriority: 'critical' }],
+})
 
 const emFluxo = computed(() => bannerCookiesEmFluxo({
   aberto: aberto.value,
