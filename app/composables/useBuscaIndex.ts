@@ -334,12 +334,12 @@ export function useBuscaIndex() {
     a, codigo: normBusca(a.ticker), nome: normBusca(nomeDoAtivo(a)), original: normBusca(a.name),
   })))
 
-  /** Baixa o /tickers-full 1x. */
+  /** Baixa o /tickers-full 1x, projetado no servidor (só os campos lidos aqui; auditoria #76). */
   async function ensureAssets() {
     if (assetsStatus.value !== 'idle' || import.meta.server) return
     assetsStatus.value = 'loading'
     try {
-      const res = await $fetch<{ data?: any[] } | any[]>('/api/backend/tickers-full', {
+      const res = await $fetch<{ data?: any[] } | any[]>('/api/busca/ativos', {
         headers: { Accept: 'application/json' }, timeout: 12000, retry: 0,
       })
       const list = Array.isArray(res) ? res : (res?.data ?? [])
@@ -365,12 +365,12 @@ export function useBuscaIndex() {
     }
   }
 
-  /** Baixa o /crypto 1x. Fonte separada do /tickers-full. */
+  /** Baixa o /crypto 1x, projetado no servidor. Fonte separada do /tickers-full. */
   async function ensureCrypto() {
     if (cryptoStatus.value !== 'idle' || import.meta.server) return
     cryptoStatus.value = 'loading'
     try {
-      const res = await $fetch<{ data?: any[] }>('/api/backend/crypto?limit=100', {
+      const res = await $fetch<{ data?: any[] }>('/api/busca/cripto', {
         headers: { Accept: 'application/json' }, timeout: 12000, retry: 0,
       })
       if (!Array.isArray(res?.data)) throw new Error('Cripto indisponível')
