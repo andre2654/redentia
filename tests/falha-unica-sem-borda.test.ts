@@ -59,9 +59,9 @@ test('/api/theses, /api/setor/{slug}/pares e /api/dividendos-pagador/{t} em falh
 
 // páginas: SSR de verdade com a resposta da API dada
 const Casca = defineComponent({ setup: (_p, { slots }) => () => h('div', slots.default?.()) })
-async function pagina(arquivo: string, resposta: unknown) {
+async function pagina(arquivo: string, resposta: unknown, ccDoMiddleware = 'public, s-maxage=900, stale-while-revalidate=3600') {
   ladoDoNuxt('server')
-  const cc = ref<string | undefined>('public, s-maxage=900, stale-while-revalidate=3600')
+  const cc = ref<string | undefined>(ccDoMiddleware)
   globais({
     useResponseHeader: () => cc,
     useAsyncData: async (_k: string, fn: () => Promise<unknown>) => ({ data: ref(await fn().catch(() => null)), error: ref(null), status: ref('success') }),
@@ -95,4 +95,6 @@ test('/graficos: gráfico que faltou → private, no-store; os três → a do mi
 test('/graficos: falta só de fonte externa (o SGS) → cache público curto, não no-store (revisão final, M2)', async () => {
   assert.equal(await pagina('app/pages/graficos.vue', { graficos: [], dateModified: null, parcial: true, soFonteExterna: true }), 'public, max-age=0, s-maxage=300')
   assert.equal(await pagina('app/pages/graficos.vue', null), 'private, no-store')
+  // com sessão o middleware já pôs private, no-store (o layout mostra o nome): a página não o troca por público
+  assert.equal(await pagina('app/pages/graficos.vue', { graficos: [], dateModified: null, parcial: true, soFonteExterna: true }, 'private, no-store'), 'private, no-store')
 })
