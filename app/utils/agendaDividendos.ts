@@ -206,6 +206,8 @@ export interface HubAgenda {
   nota: string
   fonte: string
   indisponivel: boolean
+  /** uma das leituras falhou (sem a repetição do ofetch, auditoria #69): a resposta não vai para a borda */
+  parcial?: boolean
   meses: CartaoMes[]
   faq: FaqAgenda[]
 }
@@ -806,6 +808,7 @@ export function hubDeAgenda(fontes: FontesAgenda | null): HubAgenda {
     nota: NOTA_CVM,
     fonte: 'Fonte: avisos de proventos da B3. Entra mês cuja lista cabe inteira na janela dos avisos e tem ao menos um pagamento. Mês sem dado não ganha página.',
     indisponivel,
+    ...(fontes?.completa === false ? { parcial: true } : {}),
     meses,
     faq: FAQ_HUB,
   }

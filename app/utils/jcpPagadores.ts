@@ -30,6 +30,8 @@ export interface PagadorJcp {
 
 export interface RespostaPagadoresJcp {
   ok: boolean
+  /** uma das leituras da agenda falhou: lista incompleta, a resposta não vai para a borda */
+  parcial?: boolean
   pagadores: PagadorJcp[]
   fonte: string
   nota: string
