@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { readFileSync } from 'node:fs'
 import type { TesePayload, TeseStudyVM } from '../app/types/tese.ts'
 import { teseDoVisitante } from '../app/utils/teseDoVisitante.ts'
 
@@ -129,18 +128,6 @@ test('sem relatório continua sem relatório; seed sem ativos nem estudos passa'
   assert.equal(v.diary, null)
 })
 
-test('useTese: chave por perfil e a forma do visitante só sem conta', () => {
-  const src = readFileSync(new URL('../app/composables/useTese.ts', import.meta.url), 'utf8')
-  assert.match(src, /tese:\$\{slug\}:\$\{forma\(\)\}/)
-  assert.match(src, /isAuthenticated\.value \? tese : teseDoVisitante\(tese\)/)
-})
-
-test('a tela só abre com conta E com a forma completa (sem linhas vazias enquanto a completa não chega)', () => {
-  const pg = readFileSync(new URL('../app/pages/tese/[slug].vue', import.meta.url), 'utf8')
-  assert.match(pg, /comConta\.value && !tese\.value\.paraVisitante/)
-  assert.match(pg, /provide\(TESE_ABERTA, isAuthenticated\)/)
-  for (const c of ['TeseAtivos', 'TeseDiary']) {
-    const src = readFileSync(new URL(`../app/components/tese/${c}.vue`, import.meta.url), 'utf8')
-    assert.match(src, /inject\(TESE_ABERTA, null\) \?\? useAuthState\(\)\.isAuthenticated/, c)
-  }
-})
+// Os dois casos que liam o fonte (a chave por perfil e a tela que só abre com conta E a forma
+// completa) viraram testes de comportamento: tests/tese-na-tela.test.ts (lerTeseNaForma, troca de
+// chave) e tests/tese-aberta-montagem.test.ts (TeseAtivos e TeseDiary montados com TESE_ABERTA).

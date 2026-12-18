@@ -10,7 +10,8 @@
  * Tudo o que a tela do visitante lê fica igual; o que ele não vê sai vazio, com o
  * mesmo formato. Quem tem conta recebe a tese inteira (outra chave no useAsyncData).
  */
-import type { ComputedRef, InjectionKey } from 'vue'
+import { computed } from 'vue'
+import type { ComputedRef, InjectionKey, Ref } from 'vue'
 import type { TeseAtivoVM, TeseEvalCardVM, TesePayload, TeseReportVM } from '~/types/tese'
 
 /**
@@ -20,6 +21,10 @@ import type { TeseAtivoVM, TeseEvalCardVM, TesePayload, TeseReportVM } from '~/t
  * A página provê; TeseAtivos e TeseDiary leem (sem provedor, a sessão como antes).
  */
 export const TESE_ABERTA: InjectionKey<ComputedRef<boolean>> = Symbol('tese-aberta')
+
+/** O valor de TESE_ABERTA: com conta E com a forma completa na mão. */
+export const teseAberta = (comConta: Readonly<Ref<boolean>>, tese: Readonly<Ref<Pick<TesePayload, 'paraVisitante'>>>) =>
+  computed(() => comConta.value && !tese.value.paraVisitante)
 
 /** TeseAtivos.vue: FREE (abertos ao visitante) */
 export const ATIVOS_ABERTOS_AO_VISITANTE = 2

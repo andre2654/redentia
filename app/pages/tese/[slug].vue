@@ -23,7 +23,7 @@
 // minúsculo com 301 do uppercase, JSON-LD Article + BreadcrumbList.
 // routeRules '/tese/**' já cacheia 300s+swr no nuxt.config.
 import type { TeseVerdictVM } from '~/types/tese'
-import { TESE_ABERTA } from '~/utils/teseDoVisitante'
+import { TESE_ABERTA, teseAberta } from '~/utils/teseDoVisitante'
 
 // Slugs reais são kebab-case minúsculo (reindustrializacao-eua…). Fora do
 // formato → 404 antes de qualquer fetch; uppercase → 301 pro canonical.
@@ -68,7 +68,7 @@ const tese = computed(() => data.value!)
 // anônimo já vem sem o relatório, e o do logado vem completo.
 // Auditoria #32: aberta = com conta E com a forma completa da tese (utils/teseDoVisitante).
 const { isAuthenticated: comConta } = useAuthState()
-const isAuthenticated = computed(() => comConta.value && !tese.value.paraVisitante)
+const isAuthenticated = teseAberta(comConta, tese)
 provide(TESE_ABERTA, isAuthenticated)
 
 // Seguir tese: persiste em /thesis-favorites (cross-device) via useThesisFollow;
