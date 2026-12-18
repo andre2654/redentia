@@ -21,7 +21,7 @@ function base(): string {
 
 async function getJson(path: string): Promise<unknown> {
   return await $fetch(`${base()}${path}`, {
-    timeout: 15_000,
+    timeout: 15_000, retry: 0,
     headers: { accept: 'application/json' },
   })
 }

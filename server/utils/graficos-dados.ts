@@ -34,7 +34,7 @@ function base(): string {
 
 async function getJson(url: string): Promise<unknown> {
   return await $fetch(url, {
-    timeout: 8_000,
+    timeout: 8_000, retry: 0,
     headers: { accept: 'application/json', 'x-requested-with': 'XMLHttpRequest' },
   })
 }

@@ -118,6 +118,8 @@ function pendentesDaAgenda(body: unknown): PendenteAgenda[] {
 }
 
 export interface FontesAgenda {
+  /** todas as leituras pedidas responderam (só para a memória: leitura parcial não fica 10 min) */
+  completa?: boolean
   pendentes?: PendenteAgenda[]
   hoje: string
   recentes: FeedAgenda
@@ -426,6 +428,7 @@ export async function lerFontesAgenda(
   const recentes = juntarRecentes(doMes, doPrev, inicioMes, inicioPrev)
   return {
     hoje,
+    completa: mesRes.ok && (!prevRes || prevRes.ok) && futRes.ok,
     recentes,
     pendentes: pendentesDaAgenda(futRes.body),
     futuros: feedDe(futRes.ok, futRes.body, { desde: hoje, ate: ateFuturo }, 'futuro'),
@@ -462,8 +465,11 @@ export async function fontesDaAgenda(
   const hit = cacheFontes.get(hoje)
   if (hit && hit.expira > agora) return hit.fontes
   const fontes = await lerFontesAgenda(getJson, hoje)
+  // Completa: 10 min. Parcial (uma leitura falhou; sem a repetição do ofetch,
+  // auditoria #69): só 30 s, para a falha única não ficar guardada e a API
+  // ruim não levar uma leitura por visita.
   if (fontes.recentes.ok || fontes.futuros.ok) {
-    cacheFontes.set(hoje, { expira: agora + 10 * 60 * 1000, fontes })
+    cacheFontes.set(hoje, { expira: agora + (fontes.completa === false ? 30 * 1000 : 10 * 60 * 1000), fontes })
   }
   return fontes
 }

@@ -32,7 +32,7 @@ export async function lerLeva(tickers: string[]): Promise<LeituraDeVolumes> {
       const ticker = lista[cursor++]!
       try {
         const res = await $fetch<unknown>(`${url}/tickers/${ticker}`, {
-          timeout: 4_000,
+          timeout: 4_000, retry: 0,
           headers: { accept: 'application/json', 'x-requested-with': 'XMLHttpRequest' },
         })
         const lido = lerVolumeTicker(res)

@@ -20,7 +20,7 @@ const chaveDaBase = () => base().replace(/[^a-z0-9]+/gi, '-')
 const conviccaoDaTese = defineCachedFunction(
   async (slug: string): Promise<PainelTese> => {
     const r: unknown = await $fetch(`/theses/${encodeURIComponent(slug)}/conviction-history`, {
-      baseURL: base(), headers: { Accept: 'application/json' }, timeout: 4_000,
+      baseURL: base(), headers: { Accept: 'application/json' }, timeout: 4_000, retry: 0,
     }).catch(() => null)
     const serie = r != null && typeof r === 'object' ? (r as { data?: { series?: { date: string; conviction: number }[] } }).data?.series : null
     return { conviccao: serieCompacta(serie) }

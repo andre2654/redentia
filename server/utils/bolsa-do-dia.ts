@@ -21,7 +21,7 @@ const chaveDaBase = () => base().replace(/[^a-z0-9]+/gi, '-')
 // Resposta que não é objeto (a API às vezes devolve 200 sem JSON) conta como
 // falha: o dia sai vazio, não vai para o cache e a busca seguinte tenta de novo.
 async function pegar<T>(caminho: string): Promise<T | null> {
-  const r: unknown = await $fetch(caminho, { baseURL: base(), headers: { Accept: 'application/json' }, timeout: 8_000 }).catch(() => null)
+  const r: unknown = await $fetch(caminho, { baseURL: base(), headers: { Accept: 'application/json' }, timeout: 8_000, retry: 0 }).catch(() => null)
   return r != null && typeof r === 'object' ? (r as T) : null
 }
 
@@ -42,7 +42,7 @@ const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (
 const daB3 = defineCachedFunction(
   async (ativo: string) => {
     const r: unknown = await $fetch(`https://cotacao.b3.com.br/mds/api/v1/DailyFluctuationHistory/${ativo}`, {
-      headers: { Accept: 'application/json', 'User-Agent': UA }, timeout: 8_000,
+      headers: { Accept: 'application/json', 'User-Agent': UA }, timeout: 8_000, retry: 0,
     }).catch(() => null)
     return r != null && typeof r === 'object' ? (r as SerieDaB3) : null
   },
@@ -71,7 +71,7 @@ const btcDoDia = defineCachedFunction(
   async (data: string) => {
     const inicio = Date.parse(`${data}T10:00:00-03:00`)
     const fim = Date.parse(`${data}T18:30:00-03:00`)
-    const r: unknown = await $fetch(`https://data-api.binance.vision/api/v3/klines?symbol=BTCBRL&interval=5m&startTime=${inicio}&endTime=${fim}`, { timeout: 8_000 }).catch(() => null)
+    const r: unknown = await $fetch(`https://data-api.binance.vision/api/v3/klines?symbol=BTCBRL&interval=5m&startTime=${inicio}&endTime=${fim}`, { timeout: 8_000, retry: 0 }).catch(() => null)
     return Array.isArray(r) ? (r as (string | number)[][]) : null
   },
   { name: 'bolsa-btc', maxAge: 120, swr: true, getKey: (data: string) => `v1-${data}`, validate: (e) => Array.isArray(e.value) && (e.value as unknown[]).length > 0 },

@@ -34,13 +34,23 @@ interface OverviewResposta {
   }
 }
 
-export const fetchCotacaoSetor = defineCachedFunction(
-  async (ticker: string): Promise<CotacaoDeSetor> => {
+/**
+ * `completo`: as duas leituras responderam (ou deram 404). Sem repetição do
+ * ofetch (auditoria #69), uma falha única deixaria a linha sem preço ou sem DY
+ * guardada 6 h: o `validate` só guarda a leitura completa.
+ */
+const lerCotacaoSetor = defineCachedFunction(
+  async (ticker: string): Promise<{ cotacao: CotacaoDeSetor; completo: boolean }> => {
     const baseURL = backendBase()
     const headers = { Accept: 'application/json' }
+    let completo = true
+    const falhou = (e: unknown) => {
+      if ((e as { statusCode?: number })?.statusCode !== 404) completo = false
+      return null
+    }
     const [perfil, overview] = await Promise.all([
-      $fetch<PerfilResposta>(`/tickers/${encodeURIComponent(ticker)}`, { baseURL, headers, timeout: 8_000 }).catch(() => null),
-      $fetch<OverviewResposta>(`/fundamentals/${encodeURIComponent(ticker)}/overview`, { baseURL, headers, timeout: 8_000 }).catch(() => null),
+      $fetch<PerfilResposta>(`/tickers/${encodeURIComponent(ticker)}`, { baseURL, headers, timeout: 8_000, retry: 0 }).catch(falhou),
+      $fetch<OverviewResposta>(`/fundamentals/${encodeURIComponent(ticker)}/overview`, { baseURL, headers, timeout: 8_000, retry: 0 }).catch(falhou),
     ])
     if (!perfil?.data && !overview?.data) throw new Error(`sem leitura de ${ticker}`)
     const priceDate = isoDia(perfil?.data?.price_date)
@@ -52,20 +62,29 @@ export const fetchCotacaoSetor = defineCachedFunction(
     const bruto = String(perfil?.data?.name ?? '')
     const nome = bruto ? nomeDaEmpresa(bruto) : ''
     return {
-      nome: nome && nome.toUpperCase() !== ticker ? nome : null,
-      preco: temPreco ? preco : null,
-      priceDate: temPreco ? priceDate : null,
-      dy: temDy ? dy : null,
-      dyDate: temDy ? dyDate : null,
+      completo,
+      cotacao: {
+        nome: nome && nome.toUpperCase() !== ticker ? nome : null,
+        preco: temPreco ? preco : null,
+        priceDate: temPreco ? priceDate : null,
+        dy: temDy ? dy : null,
+        dyDate: temDy ? dyDate : null,
+      },
     }
   },
   {
-    name: 'setores-cotacao-v1',
+    // versão nova do valor guardado ({ cotacao, completo })
+    name: 'setores-cotacao-v2',
     maxAge: 6 * 3600,
     swr: true,
     getKey: (ticker: string) => ticker,
+    validate: (e) => e.value?.completo === true,
   },
 )
+
+export async function fetchCotacaoSetor(ticker: string): Promise<CotacaoDeSetor> {
+  return (await lerCotacaoSetor(ticker)).cotacao
+}
 
 async function emFila(tickers: readonly string[], n: number, fn: (ticker: string) => Promise<void>) {
   let i = 0

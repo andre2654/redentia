@@ -38,7 +38,7 @@ async function historicoDe(
     try {
       const res = await $fetch<{ data?: unknown[] }>(`/dividends/${encodeURIComponent(ticker)}`, {
         baseURL: raiz,
-        timeout: 12_000,
+        timeout: 12_000, retry: 0,
       })
       return Array.isArray(res?.data) ? res.data : []
     } catch (e) {
@@ -88,15 +88,15 @@ async function lerListas(raiz: string, hoje: string): Promise<{
   const [ranking, pagadores, cadastro] = await Promise.all([
     $fetch<{ data?: RankingDividendoBruto[] }>('/rankings/top-dividend-yield?type=STOCK&limit=100', {
       baseURL: raiz,
-      timeout: 15_000,
+      timeout: 15_000, retry: 0,
     }).then((res) => (Array.isArray(res?.data) ? res.data : [])).catch(() => null),
     $fetch<{ data?: PagadorDividendoBruto[] }>('/dividends/tickers?leitura=1&dia=' + hoje, {
       baseURL: raiz,
-      timeout: 15_000,
+      timeout: 15_000, retry: 0,
     }).then((res) => (Array.isArray(res?.data) ? res.data : [])).catch(() => null),
     $fetch<{ data?: CadastroDividendoBruto[] }>('/tickers-full', {
       baseURL: raiz,
-      timeout: 20_000,
+      timeout: 20_000, retry: 0,
     }).then((res) => (Array.isArray(res?.data) ? res.data : [])).catch(() => null),
   ])
   return { ranking, pagadores, cadastro }

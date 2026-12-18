@@ -46,7 +46,7 @@ export const fetchSetorLinhasCached = defineCachedFunction(
       // o teto do backend (o imobiliário tem 325 e devolve 200)
       query: { limit: 200 },
       headers: { Accept: 'application/json' },
-      timeout: 10_000,
+      timeout: 10_000, retry: 0,
     })
     const rows = Array.isArray(res?.data) ? res.data : []
     const variacaoPorTicker: Record<string, number> = {}
