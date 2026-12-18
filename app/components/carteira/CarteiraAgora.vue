@@ -33,6 +33,7 @@ import type { LeituraDoGrafico } from '~/utils/ativoDirecoes'
 import { fraseDaCarteira } from '~/utils/carteira-agora'
 import { contraABolsa, pctComSinal, subDoProvento } from '~/utils/diaDaCarteira'
 import { estadoDoPregao, quandoFoi } from '~/utils/pregao'
+import { corteDoPeriodo, fatiaDoPeriodo } from '~/utils/curvaNoPayload'
 import TopoBotao from '~/components/ativo/topo/TopoBotao.vue'
 import TopoPreco from '~/components/ativo/topo/TopoPreco.vue'
 import VisaoNota from './visao/VisaoNota.vue'
@@ -181,11 +182,8 @@ const dia = computed(() => {
 /* ——— o gráfico: a curva do patrimônio contra o IBOV, nos períodos que ela cobre ——— */
 const MESES: Record<AcaoRange, number> = { '1mo': 1, '6mo': 6, '12mo': 12, '5y': 60 }
 const NO_PERIODO: Record<AcaoRange, string> = { '1mo': 'em 1 mês', '6mo': 'em 6 meses', '12mo': 'em 12 meses', '5y': 'em 5 anos' }
-function corte(meses: number): string {
-  const d = new Date()
-  d.setMonth(d.getMonth() - meses)
-  return d.toISOString().slice(0, 10)
-}
+// o início de cada período e o recorte: os mesmos do NuPortfolioChart e do corte do payload
+const corte = (meses: number) => corteDoPeriodo(meses)
 const noHero = computed(() => !!(props.cartao && props.semPe && props.visao))
 const curva = computed<SeriesPoint[]>(() => (props.chart && !props.chart.collecting ? props.chart.points : []))
 // um período só entra se mostra mais do que o anterior (a curva começa quando a pessoa conectou)
@@ -199,11 +197,7 @@ const opcoes = computed<AcaoRange[]>(() => {
   return o
 })
 const range = ref<AcaoRange>(opcoes.value.includes('12mo') ? '12mo' : (opcoes.value[opcoes.value.length - 1] ?? '12mo'))
-const fatia = computed(() => {
-  const c = corte(MESES[range.value])
-  const s = curva.value.filter((p) => p.t.slice(0, 10) >= c)
-  return s.length >= 2 ? s : curva.value
-})
+const fatia = computed(() => fatiaDoPeriodo(curva.value, MESES[range.value]))
 // o IBOV: 12 meses vêm do SSR (servem a 1M e 6M); 5 anos, uma vez, no cliente
 const ibov5a = useState<SeriesPoint[] | null | undefined>('carteira:ibov-5a', () => undefined)
 const buscando = ref(false)

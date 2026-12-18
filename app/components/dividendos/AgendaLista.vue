@@ -56,7 +56,7 @@ const algum = computed(() => props.dias.some(diaVisivel))
            pintura iguais); o navegador hidrata só a que a largura mostra. A outra hidrata se a
            largura mudar. -->
       <LazyAgendaCartoes hydrate-on-media-query="(max-width: 800px)" :dia="dia" :filtro="filtro" />
-      <LazyAgendaTabela hydrate-on-media-query="(min-width: 801px)" :dia="dia" :filtro="filtro" />
+      <LazyAgendaTabela hydrate-on-media-query="not all and (max-width: 800px)" :dia="dia" :filtro="filtro" />
     </section>
   </div>
 </template>

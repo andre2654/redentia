@@ -21,7 +21,10 @@ const ler = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'ut
 test('cada forma hidrata na largura em que aparece (o mesmo corte de 800 px do CSS)', () => {
   const lista = ler('app/components/dividendos/AgendaLista.vue')
   assert.match(lista, /<LazyAgendaCartoes hydrate-on-media-query="\(max-width: 800px\)" :dia="dia" :filtro="filtro" \/>/)
-  assert.match(lista, /<LazyAgendaTabela hydrate-on-media-query="\(min-width: 801px\)" :dia="dia" :filtro="filtro" \/>/)
+  // complemento exato da condição dos cartões (e do CSS): sem buraco em largura fracionária
+  // (800,5 px com zoom não casava nem max-width: 800px nem min-width: 801px; revisão da leva 2a)
+  assert.match(lista, /<LazyAgendaTabela hydrate-on-media-query="not all and \(max-width: 800px\)" :dia="dia" :filtro="filtro" \/>/)
+  assert.doesNotMatch(lista, /min-width: 801px/)
   assert.match(lista, /@media \(max-width: 800px\) \{\s*\.agl \.agl__cards \{ display: flex; flex-direction: column; \}\s*\.agl \.agl__scroll \{ display: none; \}/)
 })
 

@@ -47,6 +47,8 @@ import type {
 import type { AcaoStatRow, PriceMode, PricePointApi } from '~/types/acao'
 import { marcaNoTexto } from '~/utils/marcaNoTexto'
 import { compactarTese, expandirTese } from '~/utils/estadoTeseAgenda'
+import { teseDoVisitante } from '~/utils/teseDoVisitante'
+import { lerTeseNaForma, teseNaTela } from '~/utils/teseNaTela'
 
 /* ————— helpers ————— */
 
@@ -1004,11 +1006,45 @@ export async function useTese(slug: string) {
   // só no dev: ?tese-exemplo=1 troca o detail pelo arquivo local (ver detalheDeExemplo)
   const exemplo = import.meta.dev && String(useRoute().query['tese-exemplo'] ?? '') === '1'
 
-  const { data: estado, error } = await useAsyncData(
-    exemplo ? `tese:${slug}:exemplo` : `tese:${slug}`,
-    async () => compactarTese(await loadTese(import.meta.server ? serverBase : clientBase, slug, exemplo)),
+  // Auditoria #32: o visitante recebe só o que a tela dele desenha (utils/teseDoVisitante).
+  // A chave separa as duas formas; entrar ou sair da conta sem recarregar troca a chave,
+  // e o useAsyncData busca a outra forma (mantendo a atual na tela até a nova chegar).
+  const { isAuthenticated } = useAuthState()
+  const forma = () => (isAuthenticated.value ? 'completa' : 'visitante')
+  const ler = lerTeseNaForma(forma, () => loadTese(import.meta.server ? serverBase : clientBase, slug, exemplo))
+  // sem await aqui: teseNaTela (vigias e a limpeza ao desmontar) nasce ainda no setup
+  const nuxtApp = useNuxtApp()
+  const pedido = useAsyncData(
+    () => (exemplo ? `tese:${slug}:exemplo` : `tese:${slug}:${forma()}`),
+    // a forma é a da chave: decidida antes do await (utils/teseNaTela, lerTeseNaForma)
+    async () => compactarTese(await ler()),
   )
+  const { data: estado, error, refresh } = pedido
 
-  const data = computed(() => estado.value && expandirTese(estado.value))
+  const fonte = computed(() => estado.value && expandirTese(estado.value))
+  // a última tese boa fica na tela se a leitura da outra forma falhar (utils/teseNaTela)
+  const data = teseNaTela({
+    fonte,
+    comConta: isAuthenticated,
+    falha: error,
+    tentarDeNovo: () => refresh(),
+    // sair da conta: a forma completa sai do payload e da entrada do useAsyncData (uma leitura
+    // dela ainda em voo é descartada pelo Nuxt) e a chave do visitante, que nasce com o valor da
+    // anterior, recebe a forma cortada
+    esquecerCompleta: () => {
+      if (exemplo) return
+      nuxtApp.runWithContext(() => clearNuxtData(`tese:${slug}:completa`))
+      const chave = `tese:${slug}:visitante`
+      const cortar = (c: ReturnType<typeof compactarTese> | undefined) => {
+        if (!c) return c
+        const t = expandirTese(c)
+        return t.paraVisitante ? c : compactarTese(teseDoVisitante(t))
+      }
+      const entrada = nuxtApp._asyncData[chave]
+      if (entrada) entrada.data.value = cortar(entrada.data.value as ReturnType<typeof compactarTese> | undefined)
+      if (nuxtApp.payload.data[chave]) nuxtApp.payload.data[chave] = cortar(nuxtApp.payload.data[chave])
+    },
+  })
+  await pedido
   return { data, error }
 }
