@@ -255,6 +255,13 @@ async function mediaDoSetorDaCalculadora(base: string, sectorName: string, opcoe
 
 export type BaseDaCalculadora = NonNullable<ReturnType<typeof montarBaseCalculadora>>
 
+/** Duas bases da calculadora geral mostram a mesma coisa (entradas, brutos, data, nome, estimado). */
+export function mesmaBaseDaCalculadora(a: BaseDaCalculadora, b: BaseDaCalculadora): boolean {
+  const chave = (x: BaseDaCalculadora) => JSON.stringify([x.price, x.lpa, x.vpa, x.dividend, x.pl, x.estimado, x.data, x.nome,
+    x.brutos.price, x.brutos.lpa, x.brutos.vpa, x.brutos.dividend, x.brutos.pl])
+  return chave(a) === chave(b)
+}
+
 /** Leitura da base com a marca de completude (toda leitura respondeu ou deu 404). */
 async function lerBaseDaCalculadora(base: string, ticker: string, opcoes: Record<string, unknown>, setoresJunto = false) {
   let falhas = 0

@@ -200,8 +200,22 @@ onBeforeUnmount(() => { requisicao++ })
 onMounted(() => {
   if (inicial && !inicial.mercado && origemDados.value === 'indisponivel' && activeTicker.value === 'ITUB4') {
     void seedFromBackend('ITUB4')
+  } else if (inicial?.mercado && origemDados.value === 'mercado' && activeTicker.value === 'ITUB4') {
+    void relerAbertura(inicial.mercado)
   }
 })
+// O HTML com o número pode ter a idade da borda (até 15 min + revalidação). A
+// página publicada lia a cotação a cada visita: depois de hidratar, sem segurar
+// nada, o cliente relê a base uma vez (a mesma conta) e só troca os números se
+// ela mudou. Uma edição, outra consulta ou a saída descartam a releitura
+// (revisão da leva 2a, P1).
+async function relerAbertura(daPagina: BaseDaCalculadora) {
+  const id = requisicao
+  const base = await baseDaCalculadora('/api/backend', 'ITUB4').catch(() => null)
+  if (!base || id !== requisicao || origemDados.value !== 'mercado' || activeTicker.value !== 'ITUB4') return
+  if (mesmaBaseDaCalculadora(base, daPagina)) return
+  aplicarBase(base)
+}
 
 // A matemática (porte exato de calculateFairPrice do FairPrice.vue antigo) saiu
 // daqui pra app/utils/preco-teto.ts em 03/08/2026, sem mudar um número: as
