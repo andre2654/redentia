@@ -2097,7 +2097,7 @@ export async function useAcao(ticker: string) {
       return loadAcao(base, ticker, shape === 'flex', conhecido)
     }),
     // voltar ao ativo reaproveita o que a página tinha por até o s-maxage dela (120 s; auditoria #87)
-    { getCachedData: reaproveitarPor(120_000) },
+    { getCachedData: reaproveitarPor<AcaoPayload>(120_000) },
   )
 
   // A classe resolvida vem do PAYLOAD (não de variável do callback): na

@@ -23,20 +23,20 @@ export function lidoAgora<T>(chave: string, handler: () => Promise<T>, agora: ()
 }
 
 /** `getCachedData` que devolve o dado da página por até `maxMs` depois de lido. */
-export function reaproveitarPor(maxMs: number, agora: () => number = Date.now) {
-  return (chave: string, nuxtApp: NuxtComPayload, ctx?: { cause?: string }): unknown => {
+export function reaproveitarPor<T = unknown>(maxMs: number, agora: () => number = Date.now) {
+  return (chave: string, nuxtApp: NuxtComPayload, ctx?: { cause?: string }): T | undefined => {
     // hidratação: o payload do SSR, como o padrão do Nuxt; a idade conta daqui
     if (nuxtApp.isHydrating) {
       const d = nuxtApp.payload.data[chave]
       if (d !== undefined && !lidoEm.has(chave)) lidoEm.set(chave, agora())
-      return d
+      return d as T | undefined
     }
     // refresh pedido (botão, watch): sempre busca
     if (ctx?.cause && ctx.cause !== 'initial') return undefined
     const quando = lidoEm.get(chave)
     if (quando == null || agora() - quando > maxMs) return undefined
     // dado ausente (falha, página que caiu) nunca conta como guardado
-    return nuxtApp.payload.data[chave] ?? undefined
+    return (nuxtApp.payload.data[chave] ?? undefined) as T | undefined
   }
 }
 
