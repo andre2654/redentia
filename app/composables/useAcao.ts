@@ -66,6 +66,7 @@ import { SETORES_BY_API, type SetorEntry } from '~/content/setores'
 import { fundirFaq, montarResumoAtivo, type ResumoAno, type ResumoAtivoInput, type ResumoProventos, type ResumoSerie } from '~/utils/assetResumo'
 import { ASSET_EDITORIALS } from '~/content/asset-editorials'
 import { editorialExibido } from '~/utils/assetEditorial'
+import { mapaDePapeis, memoriaDePapeis, type MapaDePapeis } from '~/utils/papeisDaTese'
 
 /* ————— helpers de formatação ————— */
 
@@ -746,16 +747,26 @@ function buildFundCards(f: Fund | null, ticker: string): AcaoFundCard[] {
  * sobre os visíveis; buscar os 9 details sempre custaria 9 requests por page
  * view. O detail é buscado SÓ pras teses que deram match (papel do ativo).
  */
+// Auditoria #67: no servidor, só o mapa ticker → papel/justificativa de cada tese,
+// guardado 5 min (utils/papeisDaTese). No navegador, o detalhe como antes.
+const lerPapeis = (base: string, slug: string) => acaoFetchThesisDetail(base, slug).then((r) => mapaDePapeis(r?.data?.companies))
+const papeisPorBase = new Map<string, (slug: string) => Promise<MapaDePapeis>>()
+function papeisDaTese(base: string, slug: string): Promise<MapaDePapeis> {
+  if (!import.meta.server) return lerPapeis(base, slug)
+  let ler = papeisPorBase.get(base)
+  if (!ler) papeisPorBase.set(base, ler = memoriaDePapeis((s) => lerPapeis(base, s)))
+  return ler(slug)
+}
+
 async function buildTheses(base: string, ticker: string, list: ThesisCardApi[]): Promise<AcaoThesisRowVM[]> {
   const matched = list.filter((t) => (t.tickers ?? []).includes(ticker)).slice(0, 4)
   if (!matched.length) return []
-  const details = await Promise.allSettled(matched.map((t) => acaoFetchThesisDetail(base, t.id)))
+  const details = await Promise.allSettled(matched.map((t) => papeisDaTese(base, t.id)))
   return matched.map((t, i) => {
     const d = details[i]
     let roleStrong = ''
     let roleRest = ''
-    const detail = d?.status === 'fulfilled' ? d.value?.data : null
-    const company = detail?.companies?.find((c) => (c.ticker ?? '').toUpperCase() === ticker)
+    const company = d?.status === 'fulfilled' ? d.value.get(ticker) : undefined
     if (company?.role) {
       roleStrong = company.role
       const rest = firstSentence(company.rationale, 150)
