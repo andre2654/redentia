@@ -228,3 +228,26 @@ test('desmontar a página (fim do escopo) cancela a nova tentativa agendada', as
   assert.equal(chamadas, 0)
   assert.equal(canceladas, 1)
 })
+
+// Revisão final do front, B3: a página sai enquanto a nova tentativa voa e essa leitura falha
+// de novo: antes, o `proxima()` agendava mais uma tentativa sem dono (até 4 leituras inteiras).
+test('sair da página com a nova tentativa em voo: a falha dela não agenda outra', async () => {
+  const { effectScope } = await import('vue')
+  const escopo = effectScope()
+  const agendadas: Array<() => unknown> = []
+  let soltar!: () => void
+  const falha = shallowRef<unknown>()
+  escopo.run(() => teseNaTela({
+    fonte: shallowRef(teseDoVisitante(completa)), comConta: ref(true), falha, esquecerCompleta: () => {},
+    tentarDeNovo: () => new Promise<void>((r) => { soltar = r }),
+    agendar: (fn) => { agendadas.push(fn); return () => {} },
+  }))
+  falha.value = erro(503)
+  assert.equal(agendadas.length, 1)
+  const emVoo = agendadas[0]!() as Promise<void> // o temporizador dispara: a leitura sai
+  escopo.stop() // a pessoa sai da página
+  falha.value = erro(503) // a leitura em voo falha de novo (o mesmo objeto de erro também vale)
+  soltar()
+  await emVoo
+  assert.equal(agendadas.length, 1, 'nenhuma tentativa nova depois de sair')
+})

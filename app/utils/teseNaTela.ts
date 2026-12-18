@@ -67,6 +67,8 @@ export function teseNaTela(o: TeseNaTelaOpcoes): Readonly<Ref<TesePayload | unde
   let ultima: TesePayload | undefined
   let tentativas = 0
   let cancelar: (() => void) | null = null
+  // a página saiu (fim do escopo): nenhuma tentativa nova, nem a de uma leitura que ainda voava
+  let encerrado = false
   const parar = () => {
     cancelar?.()
     cancelar = null
@@ -96,7 +98,7 @@ export function teseNaTela(o: TeseNaTelaOpcoes): Readonly<Ref<TesePayload | unde
   // só quem tem conta e ficou na forma do visitante tenta de novo (a falha da leitura do
   // visitante não precisa: a forma dele já está na tela, cortada aqui)
   const proxima = () => {
-    if (!o.falha.value || !o.comConta.value || !tela.value?.paraVisitante || cancelar) return
+    if (encerrado || !o.falha.value || !o.comConta.value || !tela.value?.paraVisitante || cancelar) return
     if (tentativas >= esperas.length) return
     const ms = esperas[tentativas++]!
     cancelar = agendar(async () => {
@@ -108,6 +110,6 @@ export function teseNaTela(o: TeseNaTelaOpcoes): Readonly<Ref<TesePayload | unde
   }
   watch(o.falha, proxima, { flush: 'sync' })
 
-  if (getCurrentScope()) onScopeDispose(parar)
+  if (getCurrentScope()) onScopeDispose(() => { encerrado = true; parar() })
   return tela
 }
