@@ -33,14 +33,16 @@ for (const [larg, outra] of [[390, 1440], [1440, 390]]) for (const p of portas) 
   for (let i = 0; i < botoes; i++) {
     const bt = pg.locator('main [aria-pressed]').nth(i)
     const nome = (await bt.innerText()).replace(/\s+/g, ' ').trim()
-    await bt.click(); await pg.waitForTimeout(300)
-    passos.push({ nome, ...(await pg.evaluate(visivel)) })
+    // controle fora da tela ou escondido (menu fechado, outra largura): pula, sem derrubar a rota
+    const clicou = await bt.click({ timeout: 3000 }).then(() => true, () => false)
+    await pg.waitForTimeout(300)
+    passos.push({ nome: clicou ? nome : 'pulado: ' + nome, ...(await pg.evaluate(visivel)) })
   }
   // filtra pelo segundo botão e atravessa o ponto de quebra
-  if (botoes > 1) { await pg.locator('main [aria-pressed]').nth(1).click(); await pg.waitForTimeout(300) }
+  if (botoes > 1) { await pg.locator('main [aria-pressed]').nth(1).click({ timeout: 3000 }).catch(() => {}); await pg.waitForTimeout(300) }
   await pg.setViewportSize({ width: outra, height: 900 }); await pg.waitForTimeout(1200)
   passos.push({ nome: 'redimensionado para ' + outra, ...(await pg.evaluate(visivel)) })
-  if (botoes > 2) { await pg.locator('main [aria-pressed]').nth(2).click(); await pg.waitForTimeout(300); passos.push({ nome: 'depois: ' + (await pg.locator('main [aria-pressed]').nth(2).innerText()).replace(/\s+/g, ' '), ...(await pg.evaluate(visivel)) }) }
+  if (botoes > 2) { await pg.locator('main [aria-pressed]').nth(2).click({ timeout: 3000 }).catch(() => {}); await pg.waitForTimeout(300); passos.push({ nome: 'depois: ' + (await pg.locator('main [aria-pressed]').nth(2).innerText()).replace(/\s+/g, ' '), ...(await pg.evaluate(visivel)) }) }
   res[`${p}@${larg}`] = { passos, erros }
   await ctx.close()
 }
