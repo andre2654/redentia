@@ -56,18 +56,36 @@ export function useVisaoQueChega(pendente: () => boolean) {
     const sinal = controle.signal
     await depoisDaPintura()
     if (sinal.aborted) return
-    fim.value = await esperarAVisao({
+    const resultado = await esperarAVisao({
       buscar, sinal, dormir, visivel,
       aoChegar: (v, atual) => {
+        if (sinal.aborted) return
         // o texto do motor chega com a marca do app: aqui vira a do site, como no useCarteiraVisao
         visao.value = marcaNaResposta(v, marcaNoTexto)
         marcada.value = !atual
       },
     })
+    // um laço abortado (payload novo, saída) não escreve por cima do estado novo
+    if (sinal.aborted) return
+    fim.value = resultado
+  }
+
+  /**
+   * Payload novo da abertura (conectar, atualizar): nada da visão anterior
+   * sobrevive. Aborta o laço em curso, zera visão, marca e fim e, se o payload
+   * novo estiver pendente, começa de novo (auditoria, revisão da leva 2a, C1).
+   */
+  function reiniciar() {
+    controle?.abort()
+    controle = null
+    visao.value = null
+    marcada.value = false
+    fim.value = null
+    void comecar()
   }
 
   onMounted(() => { void comecar() })
   onBeforeUnmount(() => { controle?.abort() })
 
-  return { visao, marcada, fim, comecar }
+  return { visao, marcada, fim, comecar, reiniciar }
 }
