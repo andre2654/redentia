@@ -477,6 +477,8 @@ function aplicarTextos(t: Record<string, string>) {
         variant="save" calculator="acoes" :caminho="CAMINHO"
         :params="simParams" :textos="simTextos" :label="simLabel" :result="simResult" :folha="folhaConta"
       />
+      <!-- #40: enquanto a conta chega, o lugar do botão de salvar (o título não muda de largura) -->
+      <span v-else-if="calculo.estado === 'lendo'" class="cas__reserva" aria-hidden="true" />
     </template>
     <template #frase>
       <CalcFrase>
@@ -528,6 +530,8 @@ function aplicarTextos(t: Record<string, string>) {
     </template>
 
     <template #acoes>
+      <!-- #40: enquanto a conta chega, a linha do "Ver histórico" (o que vem abaixo não desce depois) -->
+      <span v-if="!numero && calculo.estado === 'lendo'" class="cas__reserva cas__reserva--linha" aria-hidden="true" />
       <CalcSimSaves variant="history" calculator="acoes" :format-value="brl" @apply="aplicar" @apply-textos="aplicarTextos" />
     </template>
 
@@ -545,7 +549,7 @@ function aplicarTextos(t: Record<string, string>) {
         <p class="cas__nota">{{ porAtivo.length > 1 ? 'Datas diferentes no histórico. Veja o saldo por ativo.' : 'Apenas um pregão disponível.' }}</p>
         <CalcBarras :itens="porAtivo" />
       </div>
-      <div v-else-if="calculo.estado === 'lendo'" class="cas__linhas" aria-hidden="true"><i v-for="i in 3" :key="i" /></div>
+      <div v-else-if="calculo.estado === 'lendo'" class="cas__linhas-caixa" aria-hidden="true"><div class="cas__linhas"><i v-for="i in 3" :key="i" /></div></div>
       <p v-else-if="calculo.estado === 'sem-dados'" class="cas__nota">Você também pode trocar o ativo na frase acima. Os valores e o período serão mantidos.</p>
     </template>
 
@@ -592,6 +596,14 @@ function aplicarTextos(t: Record<string, string>) {
 .cas__esq-numero, .cas__esq-selo, .cas__esq-linha { margin-top: 10px; }
 .cas__lendo > :not(p), .cas__linhas i { background: #c4d6ff22; }
 .cas__linhas { display: grid; gap: 26px; }
+/* #40: com o resultado ao lado do gráfico, o esqueleto tem a altura da curva (CalcCurva: eixo com
+   32 + 11 px de margem e clamp(110px,27cqi,175px), mais a legenda), na largura do mesmo lugar */
+.cas__linhas-caixa { container-type: inline-size; }
+@media (min-width: 841px) {
+  .cas__linhas { height: calc(80px + clamp(110px, 27cqi, 175px)); align-content: center; }
+}
+.cas__reserva { display: block; width: 44px; height: 44px; }
+.cas__reserva--linha { width: 1px; }
 .cas__linhas i { height: 10px; border-radius: 6px; }
 .cas__linhas i:nth-child(2) { width: 75%; }
 .cas__linhas i:nth-child(3) { width: 85%; }
@@ -602,6 +614,9 @@ function aplicarTextos(t: Record<string, string>) {
 }
 .cas__de-novo:hover { background: #e6ecff2b; }
 .cas__de-novo:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+/* #40: quem sai (o esqueleto) não ocupa lugar no quadro em que o resultado entra: sem isso os dois
+   ficam juntos um quadro e o que vem abaixo desce e sobe (dois pulos de layout) */
+.cas-chega-leave-active { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .cas-chega-enter-active { transition: opacity var(--nu-dur-media) var(--nu-ease-cor); }
   .cas-chega-enter-from { opacity: .65; }
