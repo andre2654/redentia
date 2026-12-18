@@ -23,7 +23,7 @@
  * (`nitro.replace` de `__APORTOU_HOME_NA_BORDA__`), o mesmo que gerou as rotas;
  * nenhuma variável de runtime liga ou desliga o middleware sozinha.
  */
-import { valoresDoBuild } from './variaveis-do-build'
+import { valoresDoBuild } from './variaveis-do-build.ts'
 
 /** Só para o nuxt.config, na hora do build: o valor que vai para as rotas e para o servidor. */
 export function homeNaBordaNoBuild(env: Record<string, string | undefined> = process.env): boolean {
