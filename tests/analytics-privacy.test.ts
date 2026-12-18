@@ -30,7 +30,8 @@ test('os plugins de analytics esperam o consentimento, menos o da Vercel', () =>
     assert.match(src, /lerConsentimento\(\)/, `${f} não relê a escolha na hora de injetar`)
   }
   const gtm = readFileSync(new URL('../app/plugins/google-tag-manager.ts', import.meta.url), 'utf8')
-  assert.match(gtm, /consentimentoNoCookie\([^)]*\) === 'granted'/, 'o noscript do GTM precisa do cookie de aceite')
+  // auditoria #31: o HTML público é o mesmo para todo mundo; o noscript do GTM (que dependia do cookie de quem pediu) saiu
+  assert.doesNotMatch(gtm, /noscript:|ns\.html/, 'o noscript do GTM não volta ao HTML')
   assert.match(gtm, /pagoNaHora:\s*true/, 'visita paga deixa de entrar na hora depois do aceite')
 
   const linkedin = readFileSync(new URL('../app/plugins/linkedin-insight.client.ts', import.meta.url), 'utf8')
