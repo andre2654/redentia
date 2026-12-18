@@ -15,6 +15,14 @@ export type MapaDePapeis = Map<string, PapelNaTese>
 type Empresa = { ticker?: string | null, role?: string | null, rationale?: string | null }
 
 export const PAPEIS_TTL_MS = 5 * 60_000
+/**
+ * Resposta boa (200) com a lista de empresas vazia: guardada só 30 s. A lista de teses
+ * diz que o ticker está na tese, então um detalhe sem empresas é estado de passagem (tese
+ * sendo editada), não dado bom para 5 min; 30 s só evita reler a cada SSR.
+ */
+export const PAPEIS_VAZIO_TTL_MS = 30_000
+/** teto de teses guardadas por processo (as mais antigas saem primeiro) */
+export const PAPEIS_TETO = 200
 
 export function mapaDePapeis(companies: readonly Empresa[] | null | undefined): MapaDePapeis {
   const m: MapaDePapeis = new Map()
@@ -25,14 +33,29 @@ export function mapaDePapeis(companies: readonly Empresa[] | null | undefined): 
   return m
 }
 
-export function memoriaDePapeis(ler: (slug: string) => Promise<MapaDePapeis>, ttlMs = PAPEIS_TTL_MS, agora = () => Date.now()) {
-  const guardados = new Map<string, { em: number, p: Promise<MapaDePapeis> }>()
-  return (slug: string): Promise<MapaDePapeis> => {
+export function memoriaDePapeis(
+  ler: (slug: string) => Promise<MapaDePapeis>,
+  ttlMs = PAPEIS_TTL_MS,
+  agora = () => Date.now(),
+  { vazioTtlMs = PAPEIS_VAZIO_TTL_MS, teto = PAPEIS_TETO }: { vazioTtlMs?: number, teto?: number } = {},
+) {
+  const guardados = new Map<string, { em: number, ttl: number, p: Promise<MapaDePapeis> }>()
+  const ler2 = (slug: string): Promise<MapaDePapeis> => {
+    const t = agora()
+    // vencidas saem (o mapa é pequeno: até `teto` teses)
+    for (const [k, v] of guardados) if (t - v.em >= v.ttl) guardados.delete(k)
     const hit = guardados.get(slug)
-    if (hit && agora() - hit.em < ttlMs) return hit.p
+    if (hit) return hit.p
     const p = ler(slug)
-    guardados.set(slug, { em: agora(), p })
-    p.catch(() => { if (guardados.get(slug)?.p === p) guardados.delete(slug) })
+    const entrada = { em: t, ttl: ttlMs, p }
+    guardados.set(slug, entrada)
+    p.then(
+      (m) => { if (m.size === 0) entrada.ttl = Math.min(entrada.ttl, vazioTtlMs) },
+      () => { if (guardados.get(slug) === entrada) guardados.delete(slug) },
+    )
+    // teto: a mais antiga primeiro (ordem de inserção)
+    while (guardados.size > teto) guardados.delete(guardados.keys().next().value!)
     return p
   }
+  return Object.assign(ler2, { tamanho: () => guardados.size })
 }
