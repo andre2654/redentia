@@ -59,7 +59,8 @@ import { impactosDoPregao } from '~/utils/impactosDoPregao'
 import { distribuicaoBancos } from '~/utils/distribuicaoBancos'
 import type { CarteiraVisao, AvisosVisao } from '~/types/carteiraVisao'
 import type { EntitlementsApi } from '~/types/assinatura'
-import type { MacroSnapshotApi } from '~/types/home'
+import type { HomeChartVM, MacroSnapshotApi } from '~/types/home'
+import { cortarCurvaAVista } from '~/utils/curvaNoPayload'
 import type { PricePointApi } from '~/types/acao'
 import { statusHttpDoErro } from '~/utils/assinatura'
 import { marcaNaResposta, pareceVisao } from '~/utils/carteiraVisao'
@@ -940,6 +941,11 @@ async function loadCarteira(base: string, token: string): Promise<CarteiraPayloa
   }, ok(upcomingR), ok(scoreR)?.data ?? null)
 }
 
+// Auditoria #102: o gráfico olha até 5 anos; o payload deixa de levar os 10 (utils/curvaNoPayload)
+function curvaAVista(chart: HomeChartVM | null): HomeChartVM | null {
+  return chart && { ...chart, points: cortarCurvaAVista(chart.points) }
+}
+
 function montarCarteira(ab: AberturaApi, upcoming: UpcomingDividendsApi | null, scoreRows: ScoreRowApi[] | null, visao?: CarteiraVisao): CarteiraPayload {
   const portfolio = ab.portfolio.positions
   const today = ab.hoje
@@ -965,7 +971,7 @@ function montarCarteira(ab: AberturaApi, upcoming: UpcomingDividendsApi | null, 
     proventos12mValor: income?.summary?.totalAll ?? null,
     agora: buildAgora(rows, today, ibov12m.length ? ibov12m : null, totalValue, income),
     allocation: buildAllocation(rows),
-    chart: buildEquityChartVM(curve, ibov12m.length ? ibov12m : null, cdiRate, totalValue),
+    chart: curvaAVista(buildEquityChartVM(curve, ibov12m.length ? ibov12m : null, cdiRate, totalValue)),
     positionsSub,
     groups,
     raiox: visao ? null : buildRaioX(rows, income, scoreRows, curve, ibov12m.length ? ibov12m : null),
