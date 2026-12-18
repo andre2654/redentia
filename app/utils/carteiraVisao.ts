@@ -299,3 +299,13 @@ export function topoDaVisao(e: {
     },
   }
 }
+
+/**
+ * O topo da Carteira só busca as contas conectadas quando vai mostrá-las: no
+ * pé da tela antiga (sem a visão). No cartão sem pé (a tela nova, inclusive na
+ * espera da visão) e no "só gráfico" as contas moram em outro lugar e a busca
+ * era um pedido sem uso (revisão da leva 2a, B7).
+ */
+export function topoBuscaContas(p: { visao?: unknown; semPe?: boolean; soGrafico?: boolean }): boolean {
+  return !p.visao && !p.semPe && !p.soGrafico
+}

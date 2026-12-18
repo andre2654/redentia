@@ -39,7 +39,7 @@ import VisaoNota from './visao/VisaoNota.vue'
 import VisaoDesempenho from './visao/VisaoDesempenho.vue'
 import CarteiraAvisos from '~/components/carteira/visao/CarteiraAvisos.vue'
 import type { AvisosVisao, ConexaoVisao } from '~/types/carteiraVisao'
-import { quandoAtualizou, semQuebraNoReal } from '~/utils/carteiraVisao'
+import { quandoAtualizou, semQuebraNoReal, topoBuscaContas } from '~/utils/carteiraVisao'
 import { contraOCdi, legendaDoTopo, rentabilidadeNoPeriodo } from '~/utils/rentabilidadeCarteira'
 
 /** o que o modal das ideias lê (CarteiraIdeias); sem o score, fica o Perguntar */
@@ -57,7 +57,7 @@ const emit = defineEmits<{ (e: 'connected'): void }>()
 const { visiveis: revelado, alternar: alternarRevelado } = useValoresVisiveis()
 const { connections, loading: contasCarregando, ensure: carregarContas, refresh: atualizarContas } = useContasConectadas()
 // a tela nova traz as conexões no próprio payload (o frescor); não busca de novo
-onMounted(() => { if (!props.visao) void carregarContas() })
+onMounted(() => { if (topoBuscaContas(props)) void carregarContas() })
 const painel = useChatPainel()
 // a tela nova: o relatório da carteira dá a rentabilidade (TWR) da legenda do
 // gráfico; é buscado ao abrir "Ver detalhes" e dividido com a seção do relatório
