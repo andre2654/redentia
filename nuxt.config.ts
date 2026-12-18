@@ -454,8 +454,11 @@ export default defineNuxtConfig({
   },
 
   nitro: {
-    // #54: o servidor lê a home na borda do build, nunca do ambiente da função (server/utils/home-na-borda.ts)
-    replace: { __APORTOU_HOME_NA_BORDA__: JSON.stringify(HOME_NA_BORDA) },
+    // #54 e #62: o servidor lê do build, nunca do ambiente da função (server/utils/variaveis-do-build.ts)
+    replace: {
+      __APORTOU_HOME_NA_BORDA__: JSON.stringify(HOME_NA_BORDA),
+      __APORTOU_LOGOS_PELO_DOMINIO__: JSON.stringify(process.env.APORTOU_LOGOS_PELO_DOMINIO === '1'),
+    },
     ...(CACHE_COMPARTILHADO ? { storage: { cache: { driver: fileURLToPath(new URL('./server/cache/compartilhado.ts', import.meta.url)) } } } : {}),
     typescript: { tsConfig: importsDoNode },
     // Auditoria 17/12 (#N2): escopos [data-v-…] dos componentes cujo CSS vive no

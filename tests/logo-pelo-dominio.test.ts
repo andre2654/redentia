@@ -55,6 +55,47 @@ test('desligado por padrão: o NuAssetLogo só troca a URL com a constante do bu
   assert.match(c, /typeof __APORTOU_LOGOS_PELO_DOMINIO__ !== 'undefined' && __APORTOU_LOGOS_PELO_DOMINIO__/)
   const cfg = readFileSync(new URL('../nuxt.config.ts', import.meta.url), 'utf8')
   assert.match(cfg, /__APORTOU_LOGOS_PELO_DOMINIO__: JSON\.stringify\(process\.env\.APORTOU_LOGOS_PELO_DOMINIO === '1'\)/)
-  const rota = readFileSync(new URL('../server/routes/logo-ativo/[arquivo].get.ts', import.meta.url), 'utf8')
-  assert.match(rota, /if \(process\.env\.APORTOU_LOGOS_PELO_DOMINIO !== '1'\) throw createError\(\{ statusCode: 404 \}\)/)
+})
+
+// Revisão final do front, B7: a rota responde pelo valor do BUILD (o mesmo do NuAssetLogo), não
+// pelo ambiente da função; o corpo tem teto e o tipo tem de ser exatamente image/svg+xml.
+test('a rota segue o build: desligada no build, 404 mesmo com a variável ligada na função', async () => {
+  const { globais } = await import('./montar-sfc.ts')
+  const erros: unknown[] = []
+  let pedidos = 0
+  globais({
+    defineEventHandler: (f: unknown) => f,
+    createError: (e: { statusCode: number }) => Object.assign(new Error(String(e.statusCode)), e),
+    getRouterParam: () => 'PETR4.svg', setResponseStatus: () => {}, setResponseHeader: () => {},
+  })
+  const antes = globalThis.fetch
+  globalThis.fetch = (async () => { pedidos++; return new Response(SVG, { headers: { 'content-type': 'image/svg+xml' } }) }) as typeof fetch
+  process.env.APORTOU_LOGOS_PELO_DOMINIO = '1'
+  try {
+    const rota = (await import('../server/routes/logo-ativo/[arquivo].get.ts')).default as unknown as (e: unknown) => Promise<unknown>
+    await rota({}).catch((e) => erros.push(e))
+  } finally { globalThis.fetch = antes; delete process.env.APORTOU_LOGOS_PELO_DOMINIO }
+  assert.equal((erros[0] as { statusCode?: number })?.statusCode, 404)
+  assert.equal(pedidos, 0, 'nem pergunta ao terceiro')
+  const { divergenciasDoBuild } = await import('../server/utils/variaveis-do-build.ts')
+  assert.deepEqual(divergenciasDoBuild({ APORTOU_LOGOS_PELO_DOMINIO: '1' }), ['APORTOU_LOGOS_PELO_DOMINIO: build=desligada, função="1"'])
+  assert.deepEqual(divergenciasDoBuild({ APORTOU_HOME_NA_BORDA: '0' }, { APORTOU_HOME_NA_BORDA: true }), ['APORTOU_HOME_NA_BORDA: build=1, função="0"'])
+  assert.deepEqual(divergenciasDoBuild({}), [], 'variável ausente na função não é divergência')
+  assert.deepEqual(divergenciasDoBuild({ APORTOU_LOGOS_PELO_DOMINIO: '1' }, { APORTOU_LOGOS_PELO_DOMINIO: true }), [])
+})
+
+test('teto de tamanho (200 KB) e de tipo: maior que o teto ou tipo parecido não sai', async () => {
+  const { TETO_DA_LOGO_BYTES } = await import('../server/logos/servir.ts')
+  const grande = new Uint8Array(TETO_DA_LOGO_BYTES + 1)
+  // com content-length (Response de Uint8Array declara) e sem ele (corpo em fluxo)
+  assert.equal((await servirLogo('PETR4.svg', terceiro(200, grande).f)).status, 502)
+  const fluxo = (async () => new Response(new ReadableStream({
+    start(c) { for (let i = 0; i < 5; i++) c.enqueue(new Uint8Array(TETO_DA_LOGO_BYTES / 4)); c.close() },
+  }), { headers: { 'content-type': 'image/svg+xml' } })) as unknown as typeof fetch
+  const r = await servirLogo('PETR4.svg', fluxo)
+  assert.equal(r.status, 502)
+  assert.equal(r.headers['cache-control'], 'no-store')
+  assert.equal((await servirLogo('PETR4.svg', terceiro(200, new Uint8Array(TETO_DA_LOGO_BYTES)).f)).status, 200, 'no teto, passa')
+  assert.equal((await servirLogo('PETR4.svg', terceiro(200, SVG, 'image/svg+xml-evil').f)).status, 502)
+  assert.equal((await servirLogo('PETR4.svg', terceiro(200, SVG, 'image/svg+xml; charset=utf-8').f)).status, 200)
 })

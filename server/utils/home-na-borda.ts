@@ -23,7 +23,7 @@
  * (`nitro.replace` de `__APORTOU_HOME_NA_BORDA__`), o mesmo que gerou as rotas;
  * nenhuma variável de runtime liga ou desliga o middleware sozinha.
  */
-declare const __APORTOU_HOME_NA_BORDA__: boolean | undefined
+import { valoresDoBuild } from './variaveis-do-build'
 
 /** Só para o nuxt.config, na hora do build: o valor que vai para as rotas e para o servidor. */
 export function homeNaBordaNoBuild(env: Record<string, string | undefined> = process.env): boolean {
@@ -31,7 +31,7 @@ export function homeNaBordaNoBuild(env: Record<string, string | undefined> = pro
 }
 
 /** No servidor: o valor do build. Fora do bundle (teste), desligada. */
-export const HOME_NA_BORDA: boolean = typeof __APORTOU_HOME_NA_BORDA__ !== 'undefined' && __APORTOU_HOME_NA_BORDA__ === true
+export const HOME_NA_BORDA: boolean = valoresDoBuild().APORTOU_HOME_NA_BORDA
 
 /** A política pública da home anônima (a mesma janela do ISR, 10 min). */
 export const HOME_PUBLICA = 'public, s-maxage=600, stale-while-revalidate=3600'
