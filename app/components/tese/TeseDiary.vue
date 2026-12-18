@@ -25,12 +25,14 @@
 // (vestido para o carvão aqui, ver o pedido no relatório). O leitor vira
 // documento: o título do estudo como manchete, a data uma vez só (no título do
 // modal) e as fontes numa lista com fio, não numa pilha de caixas.
+import { TESE_ABERTA } from '~/utils/teseDoVisitante'
 import type { NuDayBlock } from '~/types/market'
 import type { TeseDecisionVariant, TeseDiaryVM, TeseEvalBadgeVariant, TeseStudyVM } from '~/types/tese'
 
 const props = defineProps<{ diary: TeseDiaryVM }>()
 
-const { isAuthenticated } = useAuthState()
+// a página da tese diz se a tela está aberta (utils/teseDoVisitante); sem ela, a sessão
+const isAuthenticated = inject(TESE_ABERTA, null) ?? useAuthState().isAuthenticated
 
 const A_VISTA = 5
 const recentes = computed(() => props.diary.studies.slice(0, A_VISTA))

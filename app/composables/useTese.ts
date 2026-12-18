@@ -47,6 +47,7 @@ import type {
 import type { AcaoStatRow, PriceMode, PricePointApi } from '~/types/acao'
 import { marcaNoTexto } from '~/utils/marcaNoTexto'
 import { compactarTese, expandirTese } from '~/utils/estadoTeseAgenda'
+import { teseDoVisitante } from '~/utils/teseDoVisitante'
 
 /* ————— helpers ————— */
 
@@ -1004,9 +1005,17 @@ export async function useTese(slug: string) {
   // só no dev: ?tese-exemplo=1 troca o detail pelo arquivo local (ver detalheDeExemplo)
   const exemplo = import.meta.dev && String(useRoute().query['tese-exemplo'] ?? '') === '1'
 
+  // Auditoria #32: o visitante recebe só o que a tela dele desenha (utils/teseDoVisitante).
+  // A chave separa as duas formas; entrar ou sair da conta sem recarregar troca a chave,
+  // e o useAsyncData busca a outra forma (mantendo a atual na tela até a nova chegar).
+  const { isAuthenticated } = useAuthState()
+  const forma = () => (isAuthenticated.value ? 'completa' : 'visitante')
   const { data: estado, error } = await useAsyncData(
-    exemplo ? `tese:${slug}:exemplo` : `tese:${slug}`,
-    async () => compactarTese(await loadTese(import.meta.server ? serverBase : clientBase, slug, exemplo)),
+    () => (exemplo ? `tese:${slug}:exemplo` : `tese:${slug}:${forma()}`),
+    async () => {
+      const tese = await loadTese(import.meta.server ? serverBase : clientBase, slug, exemplo)
+      return compactarTese(isAuthenticated.value ? tese : teseDoVisitante(tese))
+    },
   )
 
   const data = computed(() => estado.value && expandirTese(estado.value))

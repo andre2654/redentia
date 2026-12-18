@@ -18,6 +18,7 @@
 // Robustez (11/11/2026): o cabeçalho e as linhas entram ao rolar (v-revelar,
 // as linhas em cascata), o ritmo é o da base (seção clamp 72–128px, título →
 // lista 40–56px, linhas a 12px) e o "Já tenho conta" do convite é o NuLinkSeta.
+import { TESE_ABERTA } from '~/utils/teseDoVisitante'
 import type { TeseAtivoVM, TeseEvalBadgeVariant, TeseEvalCardVM, TeseStudyVM } from '~/types/tese'
 import type { TeseLinhaVM } from './TeseAtivoLinha.vue'
 import { partesDoCatalyst, partesDoStatus, primeirosPeriodos, revisoesDaMaisNova } from '~/utils/teseTexto'
@@ -37,7 +38,8 @@ const props = withDefaults(defineProps<{
 const sobre = useSobreDoContexto()
 const painel = useChatPainel()
 
-const { isAuthenticated } = useAuthState()
+// a página da tese diz se a tela está aberta (utils/teseDoVisitante); sem ela, a sessão
+const isAuthenticated = inject(TESE_ABERTA, null) ?? useAuthState().isAuthenticated
 const route = useRoute()
 const loginTo = computed(() => `/login?redirect=${encodeURIComponent(route.fullPath)}`)
 

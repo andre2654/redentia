@@ -23,6 +23,7 @@
 // minúsculo com 301 do uppercase, JSON-LD Article + BreadcrumbList.
 // routeRules '/tese/**' já cacheia 300s+swr no nuxt.config.
 import type { TeseVerdictVM } from '~/types/tese'
+import { TESE_ABERTA } from '~/utils/teseDoVisitante'
 
 // Slugs reais são kebab-case minúsculo (reindustrializacao-eua…). Fora do
 // formato → 404 antes de qualquer fetch; uppercase → 301 pro canonical.
@@ -65,7 +66,10 @@ const tese = computed(() => data.value!)
 // (o convite da lista de ativos é a parede) e os vereditos e o diário entram
 // embaçados. useAuthState resolve o login no servidor (cookie) → o SSR do
 // anônimo já vem sem o relatório, e o do logado vem completo.
-const { isAuthenticated } = useAuthState()
+// Auditoria #32: aberta = com conta E com a forma completa da tese (utils/teseDoVisitante).
+const { isAuthenticated: comConta } = useAuthState()
+const isAuthenticated = computed(() => comConta.value && !tese.value.paraVisitante)
+provide(TESE_ABERTA, isAuthenticated)
 
 // Seguir tese: persiste em /thesis-favorites (cross-device) via useThesisFollow;
 // anônimo → login com redirect. Uma instância só para a página (o topo, os

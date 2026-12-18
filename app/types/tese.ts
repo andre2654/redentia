@@ -394,6 +394,8 @@ export interface TesePayload {
   diary: TeseDiaryVM | null
   /** null = tese sem report → a seção "O relatório completo" não existe */
   report: TeseReportVM | null
+  /** true = a forma do visitante (utils/teseDoVisitante): sem o texto trancado */
+  paraVisitante?: boolean
   seo: {
     title: string
     description: string
