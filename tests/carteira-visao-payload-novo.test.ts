@@ -133,5 +133,7 @@ test('CarteiraContent: todo payload novo reinicia a espera (antes do retorno pel
   const w = src.slice(src.indexOf('watch(() => props.payload, (atual, anterior)'))
   const corpo = w.slice(0, w.indexOf('\n})'))
   assert.ok(corpo.indexOf('chegando.reiniciar()') > 0)
-  assert.ok(corpo.indexOf('chegando.reiniciar()') < corpo.indexOf('return'))
+  // a regra do legado (revisão da leva 2b, A2) vem depois e nunca pula o reinício
+  assert.ok(corpo.indexOf('chegando.reiniciar()') < corpo.indexOf('doLegado.aoTrocar('))
+  assert.doesNotMatch(corpo.slice(0, corpo.indexOf('chegando.reiniciar()')), /return/)
 })

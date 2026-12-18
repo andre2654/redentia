@@ -61,12 +61,13 @@ const route = useRoute()
 const pendente = () => conectada.value && !!props.payload.visaoPendente && !props.payload.visao
 const chegando = useVisaoQueChega(pendente)
 const legado = await useCarteiraVisao({ immediate: conectada.value && !props.payload.visao && !props.payload.visaoPendente })
-const visao = computed(() => props.payload.visao ?? chegando.visao.value ?? legado.visao.value)
+// a do legado só vale para o payload que a pediu (revisão da leva 2b, A2)
+const doLegado = useLegadoDoPayload(() => props.payload, () => conectada.value, legado)
+const visao = computed(() => props.payload.visao ?? chegando.visao.value ?? doLegado.visao.value)
 watch(() => props.payload, (atual, anterior) => {
   // payload novo: a visão que chegou para o anterior não vale mais (revisão da leva 2a, C1)
   chegando.reiniciar()
-  if (!conectada.value || atual.visao || atual.visaoPendente) return
-  if (!anterior.agora || anterior.visao) void legado.refresh()
+  doLegado.aoTrocar(atual, anterior)
 })
 const mockDoDev = computed(() => import.meta.dev && !!route.query.cenario)
 // na espera: a visão ainda não veio e a espera não terminou sem ela
