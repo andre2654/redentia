@@ -6,6 +6,7 @@ import {
   candidatosFiis,
   recorteDyFiis,
   recorteLiquidezFiis,
+  volumesDasLinhas,
   type LinhaBruta,
 } from '~/utils/rankingsRecorte'
 import {
@@ -47,19 +48,22 @@ const { data: pacote } = await useAsyncData('rankings-fiis', async () => {
     degradada()
   }
   let volumes: Record<string, VolumeLido> | null = null
-  const candidatos = candidatosFiis(rows)
-  if (candidatos.length) {
+  // Com o volume na própria linha (backend da leva 2b, #74), nenhum pedido a mais;
+  // sem ele, /tickers/{t} só dos que faltam (backend antigo: todos, como antes).
+  const { volumes: daLinha, faltam } = volumesDasLinhas(rows, candidatosFiis(rows))
+  if (faltam.length) {
     try {
-      volumes = await $fetch<Record<string, VolumeLido>>('/api/volumes-tickers', {
-        query: { tickers: candidatos.join(',') },
+      const lidos = await $fetch<Record<string, VolumeLido>>('/api/volumes-tickers', {
+        query: { tickers: faltam.join(',') },
         timeout: 8000,
       })
+      volumes = { ...daLinha, ...lidos }
     } catch {
       volumes = null
       degradada()
     }
   } else {
-    volumes = {}
+    volumes = daLinha
   }
   return {
     dy: recorteDyFiis(rows),
