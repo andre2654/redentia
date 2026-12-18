@@ -18,7 +18,7 @@
 // Robustez (11/11/2026): o cabeçalho e as linhas entram ao rolar (v-revelar,
 // as linhas em cascata), o ritmo é o da base (seção clamp 72–128px, título →
 // lista 40–56px, linhas a 12px) e o "Já tenho conta" do convite é o NuLinkSeta.
-import { TESE_ABERTA } from '~/utils/teseDoVisitante'
+import { ATIVOS_ABERTOS_AO_VISITANTE, ATIVOS_TRANCADOS_DE_AMOSTRA, TESE_ABERTA } from '~/utils/teseDoVisitante'
 import type { TeseAtivoVM, TeseEvalBadgeVariant, TeseEvalCardVM, TeseStudyVM } from '~/types/tese'
 import type { TeseLinhaVM } from './TeseAtivoLinha.vue'
 import { partesDoCatalyst, partesDoStatus, primeirosPeriodos, revisoesDaMaisNova } from '~/utils/teseTexto'
@@ -104,8 +104,8 @@ const linhas = computed<TeseLinhaVM[]>(() => {
   }))
 })
 
-const FREE = 2 // ativos que abrem para o visitante
-const TEASE = 3 // ativos trancados de amostra antes do convite
+const FREE = ATIVOS_ABERTOS_AO_VISITANTE // ativos que abrem para o visitante
+const TEASE = ATIVOS_TRANCADOS_DE_AMOSTRA // ativos trancados de amostra antes do convite (a forma do visitante só traz esses)
 const total = computed(() => linhas.value.length)
 // Logado: todos. Visitante: os FREE abertos + alguns trancados.
 const visiveis = computed(() => (isAuthenticated.value ? linhas.value : linhas.value.slice(0, FREE + TEASE)))
