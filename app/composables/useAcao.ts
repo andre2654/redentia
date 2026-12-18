@@ -2095,7 +2095,7 @@ export async function useAcao(ticker: string) {
       const base = import.meta.server ? serverBase : clientBase
       // Só o 404 do perfil autoriza a segunda classe. Falha temporária continua 503.
       return loadAcao(base, ticker, shape === 'flex', conhecido)
-    }),
+    }, Date.now, { maxMs: 120_000 }),
     // voltar ao ativo reaproveita o que a página tinha por até o s-maxage dela (120 s; auditoria #87)
     { getCachedData: reaproveitarPor<AcaoPayload>(120_000) },
   )
