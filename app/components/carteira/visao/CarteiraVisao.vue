@@ -4,7 +4,7 @@
 import type { CarteiraPayload, CarteiraAgoraVM } from '~/types/carteira'
 import { CENARIOS as CENARIOS_MOCK, resultadoMock, visaoMock, type CenarioVisao } from '~/dev/carteiraVisaoMock'
 import type { CarteiraVisao as Visao } from '~/types/carteiraVisao'
-import { brl2, cobertura, distribuicaoPorClasse, ehRendaFixa, marcaNaResposta, nomeCurto, quandoAtualizou } from '~/utils/carteiraVisao'
+import { cobertura, topoDaVisao, distribuicaoPorClasse, ehRendaFixa, marcaNaResposta, nomeCurto, quandoAtualizou } from '~/utils/carteiraVisao'
 import { marcaNoTexto } from '~/utils/marcaNoTexto'
 import VisaoAtivos from './VisaoAtivos.vue'
 import VisaoClasses from './VisaoClasses.vue'
@@ -64,22 +64,17 @@ const grupos = computed(() => distribuicaoPorClasse(visao.value))
 usePerguntaDaAbertura(mock.value)
 const resultado = computed(() => props.payload.resultado ?? (mock.value ? resultadoMock() : null))
 /* ————— o topo ————— */
-const nf2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const agora = computed<CarteiraAgoraVM>(() => {
-  const a = props.payload.agora as CarteiraAgoraVM
-  const pct = a.carteiraPct
-  // o topo: o patrimônio da visão atual; na espera ou com a visão marcada, o da abertura
-  const base = props.topo != null && (props.espera || props.marcadaEm) ? props.topo : visao.value.patrimonio
-  // o R$ do dia sai do % do dia sobre o patrimônio do topo: o mesmo número do topo
-  const dia = pct != null ? (base * pct) / (100 + pct) : null
-  return {
-    ...a,
-    patrimonio: brl2(base),
-    ativos: props.espera ? a.ativos : `${visao.value.posicoes.length} ativos`,
-
-    diaValor: dia != null ? `${dia < 0 ? '−' : '+'}R$ ${nf2.format(Math.abs(dia))}` : a.diaValor,
-  }
-})
+const topoMontado = computed(() => topoDaVisao({
+  agora: props.payload.agora as CarteiraAgoraVM,
+  espera: !!props.espera,
+  marcada: !!props.marcadaEm,
+  topo: props.topo ?? null,
+  patrimonioDaVisao: visao.value.patrimonio,
+  ativosDaVisao: visao.value.posicoes.length,
+}))
+/** sem número no topo: esqueleto (revisão da leva 2a, C2: nunca R$ 0,00) */
+const semSaldo = computed(() => topoMontado.value.semSaldo)
+const agora = computed<CarteiraAgoraVM>(() => topoMontado.value.agora)
 /** com fonte velha, quem parou: 'a conexão Nubank' (o aviso do topo diz o resto) */
 const parada = computed(() => {
   const nome = visao.value.conexoes.find((c) => c.estado !== 'ok')?.instituicao
@@ -179,7 +174,7 @@ watch(lente, (l) => {
   <CarteiraMoldura class="cvi">
     <template #topo>
       <CarteiraAgora
-        id="hoje" aberto cartao sem-pe :agora="agora" :chart="payload.chart" :stats="[]"
+        id="hoje" aberto cartao sem-pe :sem-saldo="semSaldo" :agora="agora" :chart="payload.chart" :stats="[]"
         :visao="espera ? null : { avisos: visao.avisos, conexoes: visao.conexoes, ativos: visao.posicoes.length, dadosDe: visao.dadosDe, mock }"
         @connected="emit('connected')"
       />

@@ -265,3 +265,37 @@ export function pareceVisao(v: unknown): v is import('~/types/carteiraVisao').Ca
   const x = v as { patrimonio?: unknown; posicoes?: unknown; conexoes?: unknown; avisos?: { itens?: unknown } } | null
   return !!x && typeof x.patrimonio === 'number' && Array.isArray(x.posicoes) && Array.isArray(x.conexoes) && Array.isArray(x.avisos?.itens)
 }
+
+const nf2Topo = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+/**
+ * O topo da tela nova da Carteira. Com a visão atual, o patrimônio dela; na
+ * espera ou com a visão marcada, o `patrimonio` da abertura (`topo`). Sem ele
+ * (nulo ou não positivo: a leitura falhou no servidor), nenhum número: o topo
+ * fica no esqueleto e o dia sai só em % (revisão da leva 2a, C2). A visão
+ * inerte da espera nunca chega a um formatador de dinheiro.
+ */
+export function topoDaVisao(e: {
+  agora: import('~/types/carteira').CarteiraAgoraVM
+  espera: boolean
+  marcada: boolean
+  topo: number | null
+  patrimonioDaVisao: number
+  ativosDaVisao: number
+}): { semSaldo: boolean; agora: import('~/types/carteira').CarteiraAgoraVM } {
+  const a = e.agora
+  const daAbertura = e.espera || e.marcada
+  const semSaldo = daAbertura && !(e.topo != null && e.topo > 0)
+  const base = semSaldo ? null : daAbertura ? e.topo! : e.patrimonioDaVisao
+  const pct = a.carteiraPct
+  // o R$ do dia sai do % do dia sobre o patrimônio do topo: o mesmo número do topo
+  const dia = pct != null && base != null ? (base * pct) / (100 + pct) : null
+  return {
+    semSaldo,
+    agora: {
+      ...a,
+      patrimonio: base != null ? brl2(base) : '',
+      ativos: e.espera ? a.ativos : `${e.ativosDaVisao} ativos`,
+      diaValor: dia != null ? `${dia < 0 ? '−' : '+'}R$ ${nf2Topo.format(Math.abs(dia))}` : base != null ? a.diaValor : null,
+    },
+  }
+}

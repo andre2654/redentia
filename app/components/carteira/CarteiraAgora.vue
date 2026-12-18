@@ -50,7 +50,7 @@ interface AchadosDoTopo {
 }
 /** a /carteira nova (06/11/2026): os avisos do motor e o frescor de cada conexão; `mock` (só no dev) não grava nada */
 interface VisaoDoTopo { avisos: AvisosVisao; conexoes: ConexaoVisao[]; ativos: number; dadosDe: string | null; mock?: boolean }
-const props = defineProps<{ agora: CarteiraAgoraVM; chart: HomeChartVM | null; stats: CarteiraHeroVM['stats']; achados?: AchadosDoTopo | null; visao?: VisaoDoTopo | null; /** 24/11: a tela nova entra com o topo já aberto (o patrimônio, a fileira e o gráfico), como na tela antiga */ aberto?: boolean; /** 24/11 (o meio-termo): o topo vira um cartão dentro da página; o patrimônio e a fileira de números moram no trilho ao lado (CarteiraTrilho) */ cartao?: boolean; /** 24/11 (o Início do canvas): do cartão fica só o gráfico, com o título, a legenda e o período; o estado, o dia, os botões, as perguntas e as contas saem (o olho mora no trilho) */ soGrafico?: boolean; /** 24/11 (a /carteira no meio-termo): o pé sai do cartão; as contas moram no trilho (CarteiraContas) e a pergunta, na barra do chat. O período sobe para o cabeçalho do gráfico */ semPe?: boolean }>()
+const props = defineProps<{ agora: CarteiraAgoraVM; chart: HomeChartVM | null; stats: CarteiraHeroVM['stats']; achados?: AchadosDoTopo | null; visao?: VisaoDoTopo | null; /** 24/11: a tela nova entra com o topo já aberto (o patrimônio, a fileira e o gráfico), como na tela antiga */ aberto?: boolean; /** 24/11 (o meio-termo): o topo vira um cartão dentro da página; o patrimônio e a fileira de números moram no trilho ao lado (CarteiraTrilho) */ cartao?: boolean; /** 24/11 (o Início do canvas): do cartão fica só o gráfico, com o título, a legenda e o período; o estado, o dia, os botões, as perguntas e as contas saem (o olho mora no trilho) */ soGrafico?: boolean; /** 24/11 (a /carteira no meio-termo): o pé sai do cartão; as contas moram no trilho (CarteiraContas) e a pergunta, na barra do chat. O período sobe para o cabeçalho do gráfico */ semPe?: boolean; /** sem o número do topo (a abertura veio sem `patrimonio` e a visão ainda não chegou): esqueleto no lugar, nunca R$ 0,00 */ semSaldo?: boolean }>()
 const emit = defineEmits<{ (e: 'connected'): void }>()
 
 // os onMounted dos composables vêm antes do await
@@ -620,7 +620,7 @@ const olhouLinha = computed(() => {
         <span class="cto__pregao">{{ pregao.rotulo }}</span>
       </p>
       <!-- 10/11 (o dono, "estilo Nubank"): a primeira resposta é quanto você tem; o estado vira uma linha abaixo -->
-      <p class="tbo__preco cto__resumo-preco"><TopoPreco :key="Number(revelado)" :valor="patrimonio" /></p>
+      <p class="tbo__preco cto__resumo-preco"><NuSkeleton v-if="semSaldo" tone="navy" width="6ch" height=".8em" radius="chip" /><TopoPreco v-else :key="Number(revelado)" :valor="patrimonio" /></p>
       <p v-if="statusLinha" class="cto__status-linha">{{ statusLinha }}</p>
       <!-- estou indo bem? o % do CDI no período do gráfico -->
       <p v-if="bemPartes" class="cto__bem">
@@ -661,7 +661,8 @@ const olhouLinha = computed(() => {
     <div v-if="cartao" class="cto__saldo">
       <button type="button" class="tbo__preco" @click="alternarRevelado" :style="{ '--casas': Math.max(11, numero.length) }" :aria-label="revelado ? 'Patrimônio ' + patrimonio + '. Ocultar valores' : 'Revelar patrimônio'">
         <span aria-hidden="true">R$</span>
-        <TopoPreco :key="Number(revelado)" :valor="numero" :continuo="noHero && revelado" />
+        <NuSkeleton v-if="semSaldo" tone="navy" width="6ch" height=".8em" radius="chip" />
+        <TopoPreco v-else :key="Number(revelado)" :valor="numero" :continuo="noHero && revelado" />
       </button>
       <p class="tbo__dia">
         <template v-if="leitura">
@@ -686,7 +687,7 @@ const olhouLinha = computed(() => {
 
     <div class="cto__dia-linha">
       <div class="tbo__preco-linha cto__preco-linha">
-        <p class="tbo__preco"><TopoPreco :key="Number(revelado)" :valor="patrimonio" /></p>
+        <p class="tbo__preco"><NuSkeleton v-if="semSaldo" tone="navy" width="6ch" height=".8em" radius="chip" /><TopoPreco v-else :key="Number(revelado)" :valor="patrimonio" /></p>
         <p class="tbo__dia">
           <template v-if="leitura">
             <span class="tbo__delta" :class="`tbo__delta--${leitura.dir}`">{{ leitura.medida ? `${leitura.delta} (${leitura.var})` : leitura.var }}</span>
