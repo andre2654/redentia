@@ -65,6 +65,13 @@ test('flag desligada (404 visao_desligada): para na hora', async () => {
   assert.equal(b.pedidos.length, 1)
 })
 
+test('401 no meio da espera (sessão expirou): para na hora, sem repetir até o teto (revisão da leva 2a, B9)', async () => {
+  const b = bancada([{ status: 202 }, { status: 401 }, { status: 200, visao: visao(1) }])
+  assert.equal(await b.p, 'desistiu')
+  assert.equal(b.pedidos.length, 2)
+  assert.deepEqual(b.chegadas, [])
+})
+
 test('teto de tentativas: desiste sem pedir mais do que o teto', async () => {
   const b = bancada(Array.from({ length: 50 }, () => ({ status: 202 })))
   assert.equal(await b.p, 'desistiu')

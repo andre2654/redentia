@@ -9,6 +9,8 @@
  *  - 200 com `desatualizada: true` → a última publicada (cotação anterior):
  *                                    entra marcada e a espera continua até a atual;
  *  - 404 `visao_desligada`         → a flag deixou a pessoa de fora: para;
+ *  - 401                           → a sessão acabou no meio da espera: para
+ *                                    como no teto (repetir não traz a visão);
  *  - 503, 429, 5xx, rede           → espera e tenta de novo. Nunca vira tela de
  *                                    erro nem as nove leituras antigas.
  * Espera crescente, teto de tentativas e de tempo (o cálculo frio vai de ~3 s a
@@ -64,6 +66,8 @@ export async function esperarAVisao(o: {
       if (atual) return 'atual'
     } else if (r?.desligada) {
       return 'desligada'
+    } else if (r?.status === 401) {
+      return 'desistiu'
     }
     if (i === teto - 1 || agora() >= fim) break
     await o.dormir(esperas[Math.min(i, esperas.length - 1)]!, o.sinal)
