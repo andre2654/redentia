@@ -60,6 +60,8 @@ export default defineNuxtConfig({
   // e a janela do recado, preguiçosas, também; dentro do chunk do layout, ele o
   // virava namespace de novo.
   vite: {
+    // Auditoria #62: logos de ativo pelo próprio domínio (server/logos/servir.ts), desligado por padrão
+    define: { __APORTOU_LOGOS_PELO_DOMINIO__: JSON.stringify(process.env.APORTOU_LOGOS_PELO_DOMINIO === '1') },
     build: {
       rollupOptions: {
         output: {
