@@ -16,24 +16,35 @@ import type { SeriesPoint } from '~/types/acao'
 export const MESES_A_VISTA = 60
 export const FOLGA_MESES = 2
 /** as janelas que os gráficos recortam (meses) */
-const JANELAS = [1, 6, 12, 60]
+export const JANELAS = [1, 6, 12, 60]
 
-function mesesAtras(hoje: Date, meses: number): string {
-  const d = new Date(hoje.getTime())
+/** a data (AAAA-MM-DD) de `meses` atrás pelo relógio de `agora`: o início de cada período dos gráficos */
+export function corteDoPeriodo(meses: number, agora: Date = new Date()): string {
+  const d = new Date(agora.getTime())
   d.setMonth(d.getMonth() - meses)
   return d.toISOString().slice(0, 10)
 }
 
+/**
+ * O recorte de um período, o MESMO nos dois gráficos (CarteiraAgora e NuPortfolioChart) e
+ * no corte do payload: os pontos desde o início do período; com menos de 2, a curva inteira.
+ */
+export function fatiaDoPeriodo<P extends { t: string }>(points: P[], meses: number, agora: Date = new Date()): P[] {
+  const c = corteDoPeriodo(meses, agora)
+  const s = points.filter((p) => p.t.slice(0, 10) >= c)
+  return s.length >= 2 ? s : points
+}
+
 export function cortarCurvaAVista(points: SeriesPoint[], hoje: Date = new Date()): SeriesPoint[] {
-  const corte = mesesAtras(hoje, MESES_A_VISTA + FOLGA_MESES)
+  const corte = corteDoPeriodo(MESES_A_VISTA + FOLGA_MESES, hoje)
   const primeiro = points.findIndex((p) => p.t.slice(0, 10) >= corte)
   if (primeiro <= 0) return points // nada a cortar (ou nada recente: fica como está)
   const cortada = points.slice(primeiro)
   // cada janela, aberta com uma folga de um dia para os dois lados do relógio, tem de achar
   // 2+ pontos na série cortada; senão a tela cairia na série inteira, e ela fica inteira
+  const amanha = new Date(hoje.getTime() + 86_400_000)
   for (const m of JANELAS) {
-    const c = mesesAtras(new Date(hoje.getTime() + 86_400_000), m)
-    if (cortada.filter((p) => p.t.slice(0, 10) >= c).length < 2) return points
+    if (cortada.filter((p) => p.t.slice(0, 10) >= corteDoPeriodo(m, amanha)).length < 2) return points
   }
   return cortada
 }
