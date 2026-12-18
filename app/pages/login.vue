@@ -26,6 +26,7 @@ import type { AppleCredencial } from '~/composables/useAppleAuth'
 import { emailValido, VERSAO_ACEITE_WHATSAPP } from '~/utils/assinatura'
 import type { PortaLogin } from '~/types/loginPorta'
 import { cabecalhosAtribuicaoDaSessao, dispararEventoAuth } from '~/utils/atribuicao'
+import { usuarioDaVerificacao, type UsuarioDaVerificacao } from '~/utils/usuarioDaVerificacao'
 
 definePageMeta({
   layout: false,
@@ -199,7 +200,7 @@ async function verifyPin(pin: string) {
         headers: cabecalhosAtribuicaoDaSessao(),
       })
       dispararEventoAuth('magic_pin', r.is_new_user === true)
-      await finishLogin(r.token, r.user?.id, r.user?.name, r.user?.email)
+      await finishLogin(r.token, r.user)
     } else {
       const r = await publicFetch<MagicLinkVerifyResponse>('/auth/magic-link/verify', {
         method: 'POST',
@@ -207,7 +208,7 @@ async function verifyPin(pin: string) {
         headers: cabecalhosAtribuicaoDaSessao(),
       })
       dispararEventoAuth('magic_link', r.is_new_user === true)
-      await finishLogin(r.access_token, r.user?.id, r.user?.name, r.user?.email)
+      await finishLogin(r.access_token, r.user)
     }
   } catch (e) {
     // 422 com mensagem pt-BR pronta (incorreto + tentativas restantes /
@@ -217,8 +218,17 @@ async function verifyPin(pin: string) {
   }
 }
 
-async function finishLogin(token: string, id?: number, name?: string | null, mail?: string | null) {
-  setSession(token, id ? { id, name: name ?? '', email: mail ?? undefined } : null)
+async function finishLogin(token: string, daVerificacao?: UsuarioDaVerificacao | null) {
+  // a verificação já trouxe o usuário inteiro (id, nome e e-mail): o /auth/me
+  // não acrescenta nada à sessão e o login segue sem esperá-lo (auditoria #106)
+  const pronto = usuarioDaVerificacao(daVerificacao)
+  if (pronto) {
+    setSession(token, pronto)
+    await navigateTo(redirectTarget, { replace: true })
+    return
+  }
+  const id = daVerificacao?.id
+  setSession(token, id ? { id, name: daVerificacao?.name ?? '', email: daVerificacao?.email ?? undefined } : null)
   try {
     const me = await authFetch<MeResponse>('/auth/me')
     user.value = { id: me.user.id, name: me.user.name ?? '', email: me.user.email ?? undefined }
@@ -294,7 +304,7 @@ async function onGoogleCredential(idToken: string) {
       headers: cabecalhosAtribuicaoDaSessao(),
     })
     dispararEventoAuth('google', r.is_new_user === true)
-    await finishLogin(r.access_token)
+    await finishLogin(r.access_token, r.user)
   } catch (e) {
     // 401 token inválido/aud errada · 422 e-mail não verificado · 503 tokeninfo fora
     googleError.value = apiMessage(e, 'Falha ao entrar com o Google. Tente novamente.')
@@ -316,7 +326,7 @@ async function onAppleCredential(cred: AppleCredencial) {
       headers: cabecalhosAtribuicaoDaSessao(),
     })
     dispararEventoAuth('apple', r.is_new_user === true)
-    await finishLogin(r.access_token)
+    await finishLogin(r.access_token, r.user)
   } catch (e) {
     googleError.value = apiMessage(e, 'Falha ao entrar com a Apple. Tente novamente.')
     googleSubmitting.value = false
