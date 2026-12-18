@@ -32,7 +32,8 @@ const serieDoIbov = defineCachedFunction(
 
 const historicoDaTese = defineCachedFunction(
   async (slug: string) => (await pegar<{ data?: { series?: { date: string; conviction: number }[] } }>(`/theses/${encodeURIComponent(slug)}/conviction-history`))?.data?.series ?? null,
-  { name: 'bolsa-historico-tese', maxAge: 3600, swr: true, getKey: (slug: string) => `v1-${chaveDaBase()}-${slug}` },
+  // falha (null) não é guardada 1 h: o padrão do Nitro guarda tudo que não é undefined (revisão da leva 2b, A4)
+  { name: 'bolsa-historico-tese', maxAge: 3600, swr: true, getKey: (slug: string) => `v1-${chaveDaBase()}-${slug}`, validate: (e) => Array.isArray(e.value) && e.value.length > 0 },
 )
 
 // O pregão minuto a minuto da própria B3 (público, sem chave; pede um
