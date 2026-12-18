@@ -17,17 +17,31 @@
  *
  * SO_HEAD=1 atrasa só os .css que o <head> já pede (o Vite não os espera ao
  * hidratar): o caso mais duro, com o .css da página chegando depois do JS.
+ *
+ * Dois casos, separados pelo teto do plugin (TETO_MS, o mesmo `cssEsperaMs`,
+ * 3 s; revisão da leva 2b, item 3 da leva 2e):
+ *  - ATRASO_MS abaixo do teto: a hidratação espera as folhas; nada pode abrir
+ *    sem estilo (diferença de captura falha o passo);
+ *  - ATRASO_MS acima do teto: a página não fica refém da folha; tem de hidratar
+ *    antes de a folha chegar (no teto) e o clique tem de responder. A captura
+ *    é registrada, mas a diferença é esperada e não falha.
+ * Atraso a menos de 500 ms do teto é recusado: é corrida na fronteira (o
+ * relógio do teto e o da folha começam em momentos diferentes) e não decide.
  * Bloqueia todo host que não seja 127.0.0.1. Sai com código 1 se algum passo divergir.
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { casoDoAtraso, passoOk } from './css-atrasado-veredito.mjs'
 
 const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.PW || 'playwright-core')
 const LADOS = { base: process.env.BASE, candidato: process.env.CANDIDATO }
 if (!LADOS.base || !LADOS.candidato) throw new Error('defina BASE e CANDIDATO')
 const SAIDA = process.argv[2] || 'css-atrasado'
-const ATRASO = Number(process.env.ATRASO_MS || 3000)
+const ATRASO = Number(process.env.ATRASO_MS || 2000)
+const TETO = Number(process.env.TETO_MS || 3000)
+const CASO = casoDoAtraso(ATRASO, TETO)
+const ACIMA_DO_TETO = CASO === 'acima'
 const LIMITE_PCT = Number(process.env.LIMITE_PCT || 0.05)
 const MAX_GATILHOS = Number(process.env.MAX_GATILHOS || 8)
 const ROTAS = (process.env.ROTAS || [
@@ -165,7 +179,8 @@ try {
         const pct = capturas.base && capturas.candidato ? await diferenca(comparador, capturas.base, capturas.candidato) : null
         // gatilho que nem a base consegue clicar (coberto, fora da tela) não mede nada: pula
         const pulado = !!info.base?.erro && !!info.candidato?.erro
-        const ok = pulado || (pct != null && pct <= LIMITE_PCT && !info.candidato?.erro)
+        // acima do teto: hidratou antes de a folha chegar e o clique respondeu (o estilo pode faltar)
+        const ok = passoOk({ caso: CASO, atrasoMs: ATRASO, pct, limitePct: LIMITE_PCT, base: info.base, candidato: info.candidato })
         if (!ok) falhas++
         // só discrimina se o candidato abriu com .css ainda a caminho (senão o estilo já estava lá)
         const discriminante = (info.candidato?.cssPendenteNaCaptura ?? 0) > 0
@@ -177,7 +192,7 @@ try {
   }
 } finally {
   await browser.close()
-  writeFileSync(`${SAIDA}/resultado.json`, JSON.stringify({ atrasoMs: ATRASO, limitePct: LIMITE_PCT, falhas, passos: linhas.length, discriminantes: linhas.filter(l => l.discriminante).length, linhas }, null, 1))
+  writeFileSync(`${SAIDA}/resultado.json`, JSON.stringify({ atrasoMs: ATRASO, tetoMs: TETO, acimaDoTeto: ACIMA_DO_TETO, limitePct: LIMITE_PCT, falhas, passos: linhas.length, discriminantes: linhas.filter(l => l.discriminante).length, linhas }, null, 1))
 }
 console.log(`${linhas.length} passos (${linhas.filter(l => l.discriminante).length} com .css a caminho no candidato), ${falhas} divergentes`)
 process.exit(falhas ? 1 : 0)
