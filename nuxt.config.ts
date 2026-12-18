@@ -47,6 +47,17 @@ export default defineNuxtConfig({
   // Os <link rel="stylesheet"> que sobram não bloqueiam: server/plugins/css-sem-bloquear.ts.
   features: { inlineStyles: true },
 
+  // Auditoria #18: o HTML deixa de carregar um <link rel="prefetch"> para cada
+  // import dinâmico (9–39 por página, 37–90 KB br baixados em toda visita). O
+  // prefetch dos NuxtLink por visibilidade continua (vem do roteador, não do
+  // manifesto), e os chunks preguiçosos de cadastro, quiz, painel e espiar
+  // descem na intenção (plugins/intencao.client.ts, #17).
+  hooks: {
+    'build:manifest': (manifest) => {
+      for (const chave of Object.keys(manifest)) manifest[chave]!.prefetch = false
+    },
+  },
+
   // ChatPilula é usada pelo layout (ChatBarra) e pelo ChatPainel, que é preguiçoso.
   // Sem chunk próprio, o Rollup a põe dentro do chunk do layout e passa a exportar
   // o layout como namespace: o manifesto perde a chave layouts/default.vue e o
