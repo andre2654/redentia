@@ -48,6 +48,7 @@ import type { AcaoStatRow, PriceMode, PricePointApi } from '~/types/acao'
 import { marcaNoTexto } from '~/utils/marcaNoTexto'
 import { compactarTese, expandirTese } from '~/utils/estadoTeseAgenda'
 import { teseDoVisitante } from '~/utils/teseDoVisitante'
+import { teseNaTela } from '~/utils/teseNaTela'
 
 /* ————— helpers ————— */
 
@@ -1010,7 +1011,7 @@ export async function useTese(slug: string) {
   // e o useAsyncData busca a outra forma (mantendo a atual na tela até a nova chegar).
   const { isAuthenticated } = useAuthState()
   const forma = () => (isAuthenticated.value ? 'completa' : 'visitante')
-  const { data: estado, error } = await useAsyncData(
+  const { data: estado, error, refresh } = await useAsyncData(
     () => (exemplo ? `tese:${slug}:exemplo` : `tese:${slug}:${forma()}`),
     async () => {
       const tese = await loadTese(import.meta.server ? serverBase : clientBase, slug, exemplo)
@@ -1018,6 +1019,30 @@ export async function useTese(slug: string) {
     },
   )
 
-  const data = computed(() => estado.value && expandirTese(estado.value))
+  const fonte = computed(() => estado.value && expandirTese(estado.value))
+  // a última tese boa fica na tela se a leitura da outra forma falhar (utils/teseNaTela)
+  const nuxtApp = useNuxtApp()
+  const data = teseNaTela({
+    fonte,
+    comConta: isAuthenticated,
+    falha: error,
+    tentarDeNovo: () => refresh(),
+    // sair da conta: a forma completa sai do payload e da entrada do useAsyncData (uma leitura
+    // dela ainda em voo é descartada pelo Nuxt) e a chave do visitante, que nasce com o valor da
+    // anterior, recebe a forma cortada
+    esquecerCompleta: () => {
+      if (exemplo) return
+      nuxtApp.runWithContext(() => clearNuxtData(`tese:${slug}:completa`))
+      const chave = `tese:${slug}:visitante`
+      const cortar = (c: ReturnType<typeof compactarTese> | undefined) => {
+        if (!c) return c
+        const t = expandirTese(c)
+        return t.paraVisitante ? c : compactarTese(teseDoVisitante(t))
+      }
+      const entrada = nuxtApp._asyncData[chave]
+      if (entrada) entrada.data.value = cortar(entrada.data.value as ReturnType<typeof compactarTese> | undefined)
+      if (nuxtApp.payload.data[chave]) nuxtApp.payload.data[chave] = cortar(nuxtApp.payload.data[chave])
+    },
+  })
   return { data, error }
 }
