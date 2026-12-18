@@ -29,7 +29,7 @@
  */
 
 import { symbolShape } from '../../app/utils/tickerClass.ts'
-import { HOME_NA_BORDA, HOME_PUBLICA, semCookiesDeSessao } from '../utils/home-na-borda.ts'
+import { HOME_NA_BORDA, HOME_PUBLICA, consultaMudaAHome, semCookiesDeSessao } from '../utils/home-na-borda.ts'
 
 const DIA = 'public, s-maxage=86400, stale-while-revalidate=604800'
 const HORA = 'public, s-maxage=3600, stale-while-revalidate=86400'
@@ -115,8 +115,9 @@ const PARAMETROS_DO_CONTEUDO_TETO = ['ticker', 'price']
 export function cacheControlDaRequisicao(caminho: string, cookies: Record<string, string | undefined>, homeNaBorda = HOME_NA_BORDA): string | null {
   const [pathname = '/', busca = ''] = (caminho || '/').split('?')
   const comSessao = !!(cookies['nu:token'] || cookies['nu:name'])
-  // home do visitante na borda (#54, desligada por padrão): sem a variável, '/' segue na routeRule (private, no-store)
-  if (homeNaBorda && (pathname || '/') === '/') return comSessao ? 'private, no-store' : HOME_PUBLICA
+  // home do visitante na borda (#54, desligada por padrão): sem a variável, '/' segue na routeRule (private, no-store);
+  // ligada, a consulta que muda o HTML (?recado=) também fica fora da borda, como a sessão
+  if (homeNaBorda && (pathname || '/') === '/') return comSessao || consultaMudaAHome(busca) ? 'private, no-store' : HOME_PUBLICA
   if ((pathname || '/') === '/calculadora/preco-teto' && busca) {
     const q = new URLSearchParams(busca)
     if (comSessao || PARAMETROS_DO_CONTEUDO_TETO.some(k => q.has(k))) return 'private, no-store'
@@ -139,8 +140,8 @@ export function apagarSessaoNoIsrDaHome(caminho: string, headers: Record<string,
 }
 
 export default defineEventHandler((event) => {
-  const homeNaBorda = Boolean(useRuntimeConfig().homeNaBorda)
-  apagarSessaoNoIsrDaHome(event.path || '/', event.node.req.headers, homeNaBorda)
-  const valor = cacheControlDaRequisicao(event.path || '/', parseCookies(event), homeNaBorda)
+  // o valor do build, o mesmo das rotas da Vercel (revisão final, B4): nenhuma variável de runtime o muda
+  apagarSessaoNoIsrDaHome(event.path || '/', event.node.req.headers)
+  const valor = cacheControlDaRequisicao(event.path || '/', parseCookies(event))
   if (valor) setResponseHeader(event, 'cache-control', valor)
 })

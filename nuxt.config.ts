@@ -10,13 +10,16 @@ const require = createRequire(import.meta.url)
 //  - deploy git→Vercel e organização por feature (Atlas)
 // Plano mestre: docs/redentia-nu/PLANO-REDENTIA-NU.md (repo raiz).
 import { CABECALHOS_JSON_DO_PROXY } from './server/utils/backend-proxy-json.ts'
-import { HOME_NA_BORDA, ROTAS_DA_SESSAO_NA_HOME } from './server/utils/home-na-borda.ts'
+import { ROTAS_DA_HOME_FORA_DO_ISR, homeNaBordaNoBuild, regraDaHome } from './server/utils/home-na-borda.ts'
 import { escoposDoEntry, lerEntryCss } from './scripts/escopos-do-entry.mjs'
 import { cssPorEscopoDosArquivos } from './server/utils/css-embutido-podado.ts'
 
 // Auditoria #52: cache dos defineCachedFunction compartilhado entre instâncias (server/cache/
 // compartilhado.ts). Desligado por padrão; só no preset da Vercel e com a variável no build.
 const CACHE_COMPARTILHADO = process.env.APORTOU_CACHE_COMPARTILHADO === '1' && (process.env.VERCEL === '1' || /^vercel/.test(process.env.NITRO_PRESET ?? ''))
+// Auditoria #54: home do visitante na borda, desligada por padrão. Lido UMA vez, no build: as rotas da
+// Vercel e o servidor (nitro.replace abaixo) usam o mesmo valor (revisão final, B4).
+const HOME_NA_BORDA = homeNaBordaNoBuild()
 
 /** Uma rota de app/pages/dev/ (a página ou o arquivo dela). */
 function paginaDeDev(p: { path: string; file?: string }): boolean {
@@ -126,9 +129,6 @@ export default defineNuxtConfig({
     // da Vercel. Vazia = desligada. Ver server/plugins/backend-front-key.ts.
     // Override: NUXT_BACKEND_FRONT_KEY.
     backendFrontKey: '',
-    // Home do visitante na borda (#54): o valor do BUILD (APORTOU_HOME_NA_BORDA=1)
-    // fica gravado aqui, para o middleware casar com as regras que saíram no build.
-    homeNaBorda: HOME_NA_BORDA,
     // Server-only: teto total de espera da base do Preço Teto geral no SSR (ms).
     // Depois dele a página sai no estado indisponível, sem cache compartilhado,
     // e o cliente completa. Override: NUXT_PRECO_TETO_ESPERA_MS.
@@ -231,7 +231,7 @@ export default defineNuxtConfig({
     // Home do visitante na borda (auditoria #54): desligada por padrão; com
     // APORTOU_HOME_NA_BORDA=1 no build, ISR de 10 min para o anônimo e as rotas
     // `has: cookie` (nitro.vercel.config) para quem tem sessão. server/utils/home-na-borda.ts.
-    '/': HOME_NA_BORDA ? { isr: { expiration: 600 } } : { headers: { 'cache-control': 'private, no-store' } },
+    '/': regraDaHome(HOME_NA_BORDA),
     '/busca': { headers: { 'cache-control': 'private, no-store' } },
     // a Conversa em tela cheia é de quem entrou (sessões do chat, ?sessao=<id>)
     '/conversa': { headers: { 'cache-control': 'private, no-store' } },
@@ -454,6 +454,8 @@ export default defineNuxtConfig({
   },
 
   nitro: {
+    // #54: o servidor lê a home na borda do build, nunca do ambiente da função (server/utils/home-na-borda.ts)
+    replace: { __APORTOU_HOME_NA_BORDA__: JSON.stringify(HOME_NA_BORDA) },
     ...(CACHE_COMPARTILHADO ? { storage: { cache: { driver: fileURLToPath(new URL('./server/cache/compartilhado.ts', import.meta.url)) } } } : {}),
     typescript: { tsConfig: importsDoNode },
     // Auditoria 17/12 (#N2): escopos [data-v-…] dos componentes cujo CSS vive no
@@ -487,7 +489,7 @@ export default defineNuxtConfig({
     // requisição em si não espera essa fila: devolve a última cópia boa.
     vercel: {
       functions: { maxDuration: 180 },
-      ...(HOME_NA_BORDA ? { config: { routes: ROTAS_DA_SESSAO_NA_HOME } } : {}),
+      ...(HOME_NA_BORDA ? { config: { routes: ROTAS_DA_HOME_FORA_DO_ISR } } : {}),
     },
     // Dev: browser fetches de /api/* vão pro VPS por default (dev funciona sem
     // backend local). Override: NUXT_BACKEND_URL / NUXT_CHAT_SERVICE_URL.
