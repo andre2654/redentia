@@ -46,6 +46,7 @@ const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' 
 const alvoFmt = computed(() => (temAlvo.value ? brl.format(props.alvo as number) : null))
 const corpo = computed(() => (papel.value ? corpoConvitePrecoTeto(papel.value, temAlvo.value ? alvoFmt.value : null) : ''))
 
+const raiz = ref<HTMLElement | null>(null)
 const {
   pending: alertaPendente,
   criar,
@@ -59,7 +60,7 @@ const {
   pedirCodigo,
   confirmarCodigo,
   ligarResumo,
-} = inject<ReturnType<typeof useAlertaPrecoTeto> | null>('alertaPaginaTeto', null) ?? useAlertaPrecoTeto(() => papel.value ?? '', () => (temAlvo.value ? (props.alvo as number) : null))
+} = useAlertaPrecoTeto(() => papel.value ?? '', () => (temAlvo.value ? (props.alvo as number) : null), raiz)
 
 const wl = useWatchlist()
 const { isAuthenticated } = useAuthState()
@@ -84,7 +85,6 @@ const rotulo = computed(() => {
   return rotuloBotaoConvitePrecoTeto(papel.value)
 })
 
-const raiz = ref<HTMLElement | null>(null)
 let io: IntersectionObserver | null = null
 let espera: ReturnType<typeof setTimeout> | undefined
 let vivo = true
@@ -213,6 +213,7 @@ async function enviar() {
   color: var(--nu-navy);
   border-radius: var(--nu-r-card);
   font-family: var(--nu-font);
+  scroll-margin-block: 90px 120px;
 }
 .ptc__titulo,
 .ptc__texto,

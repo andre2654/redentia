@@ -436,9 +436,11 @@ const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' 
  *  - volta logado com `?alerta=`: cria UMA vez e tira o parâmetro antes de
  *    qualquer await, como o `?seguir=1` do useSeguirAtivo;
  *  - sessão morta no meio (401/403): mesmo caminho do anônimo.
+ * `bloco` é o elemento que mostra a resposta: a página volta do login no topo,
+ * e no celular ele fica abaixo da dobra, então a resposta vem para a tela.
  * Client-only, como o resto deste arquivo: a página é cacheada na borda.
  */
-export function useAlertaPrecoTeto(ticker: MaybeRefOrGetter<string>, alvo: MaybeRefOrGetter<number | null>) {
+export function useAlertaPrecoTeto(ticker: MaybeRefOrGetter<string>, alvo: MaybeRefOrGetter<number | null>, bloco?: MaybeRefOrGetter<HTMLElement | null>) {
   const wl = useWatchlist()
   const { isAuthenticated } = useAuthState()
   const route = useRoute()
@@ -543,6 +545,9 @@ export function useAlertaPrecoTeto(ticker: MaybeRefOrGetter<string>, alvo: Maybe
     const i = intencao
     intencao = null
     await criar(i.alvo, i.ticker)
+    await nextTick()
+    // 'nearest' não mexe em nada quando ele já está à vista
+    toValue(bloco)?.scrollIntoView({ block: 'nearest' })
   }
 
   onMounted(async () => {
