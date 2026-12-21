@@ -109,3 +109,13 @@ export function mensagemDaFalhaAoAbrir(err: unknown): string {
   }
   return FRASE_SEM_CONEXAO
 }
+
+/**
+ * A frase de uma ação que falhou em /conta (conectar, reconectar, atualizar, desconectar). Quando o
+ * backend escreve para a pessoa, manda um `code` junto; sem ele a mensagem é da máquina ("[POST] …
+ * 500 Internal Server Error"), e a tela mostra a frase de quem chamou (21/12/2026).
+ */
+export function fraseDaFalha(err: unknown, reserva: string): string {
+  const m = (err as { data?: { message?: unknown } } | null)?.data?.message
+  return codigoDoErro(err) && typeof m === 'string' && m.trim() ? m : reserva
+}

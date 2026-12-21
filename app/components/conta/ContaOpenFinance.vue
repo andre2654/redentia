@@ -14,7 +14,7 @@
 // pronta; a lista carrega vazia (empty state) e o connect mostra erro até a
 // assinatura voltar. Design do Nu, sem Nuxt UI; feedback inline (sem toast).
 import type { PluggyConnection } from '~/types/pluggy'
-import { codigoDoErro, mensagemDaFalhaAoAbrir } from '~/utils/widget-open-finance'
+import { fraseDaFalha } from '~/utils/widget-open-finance'
 
 const pluggy = usePluggy()
 const { openWidget, isLoading: widgetLoading } = usePluggyWidget()
@@ -79,9 +79,7 @@ async function openConnectFlow() {
   await openWidget({
     onSuccess: async () => { notify('success', 'Conta conectada. A sincronização inicial já começou.'); await loadAll() },
     // o agregador recusou abrir (03/12/2026): a frase do backend, não o "[GET] … 503" do $fetch
-    onError: (err) => notify('error', codigoDoErro(err) === 'open_finance_indisponivel'
-      ? mensagemDaFalhaAoAbrir(err)
-      : (err as { message?: string })?.message || 'Não foi possível abrir o conector.'),
+    onError: (err) => notify('error', fraseDaFalha(err, 'Não conseguimos concluir a conexão agora. Tente de novo em alguns minutos.')),
   })
 }
 
@@ -111,10 +109,7 @@ async function reconnect(conn: PluggyConnection) {
       await loadAll()
     },
     onError: async (err) => {
-      const data = (err as { data?: { code?: string, message?: string } })?.data
-      notify('error', data?.message
-        || (err as { message?: string })?.message
-        || 'Não foi possível reautenticar.')
+      notify('error', fraseDaFalha(err, `Não conseguimos reconectar ${conn.institution_name} agora. Tente de novo em alguns minutos.`))
       // recarrega sempre: se o connect-token marcou ITEM_NOT_FOUND (410), o
       // card troca o selo pra "Reconecte" e o próximo clique usa o modo fresh.
       await loadAll()
@@ -138,13 +133,17 @@ async function syncOne(conn: PluggyConnection) {
       // com várias conexões.
       notify('error', `A conexão com ${conn.institution_name} expirou no Open Finance. Reconecte a conta para voltar a sincronizar.`)
     }
+    else if (result.status === 'needs_reconnect') {
+      // a autorização dada ao banco venceu: o loadAll abaixo troca o botão pra Reconectar
+      notify('error', `${conn.institution_name} pede uma nova autorização. Toque em Reconectar para voltar a atualizar.`)
+    }
     else {
       notify('success', `Buscando dados atualizados em ${conn.institution_name}.`)
     }
     await loadAll()
   }
   catch (err) {
-    notify('error', (err as { message?: string })?.message || 'Não foi possível iniciar a sincronização.')
+    notify('error', fraseDaFalha(err, 'Não conseguimos pedir a atualização ao banco agora. O que já está na sua carteira continua aqui. Tente de novo em alguns minutos.'))
   }
   finally {
     syncingIds.delete(conn.id)
@@ -163,7 +162,7 @@ async function disconnectOne(conn: PluggyConnection) {
     await loadAll()
   }
   catch (err) {
-    notify('error', (err as { message?: string })?.message || 'Não foi possível desconectar agora.')
+    notify('error', fraseDaFalha(err, `Não conseguimos desconectar ${conn.institution_name} agora. Tente de novo em alguns minutos.`))
   }
   finally {
     deletingIds.delete(conn.id)
