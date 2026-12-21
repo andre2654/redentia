@@ -123,8 +123,6 @@ test('a conversa vem antes do cadastro, com exemplo para cada assunto e sem envi
   assert.deepEqual(Object.keys(CONVERSAS).sort(), ['indo', 'proventos', 'queda', 'risco', 'somado'])
   const quiz = ler('app/components/assinatura/AssinaturaQuiz.vue')
   assert.match(quiz, /<ConversaAportou v-if="passo.pergunta.id === 'chamar'"[^>]*:assunto="retrato"/)
-  assert.ok(quiz.indexOf('class="aqz__plano"') > quiz.indexOf('id="aqz-email"'))
-  assert.match(quiz, /Primeira assinatura com cartão/)
   assert.match(fonte('HomeNovaFim.vue'), /Ative a assinatura/)
 })
 

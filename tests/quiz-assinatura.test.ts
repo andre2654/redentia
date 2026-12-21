@@ -1,8 +1,9 @@
 /**
  * O quiz da assinatura (Q1Quiz, 07/12/2026): três perguntas, o resultado com
  * o retrato parado, a conta antes do resultado (só para quem chega sem ela)
- * e os dados. O preço só aparece no resultado; nada recomenda comprar ou
- * vender; o evento que sobe ao backend só leva as chaves que ele aceita.
+ * e os dados. O preço só aparece no resultado, e só para quem já usou o teste
+ * e será cobrado no dia; nada recomenda comprar ou vender; o evento que sobe ao
+ * backend só leva as chaves que ele aceita.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -115,6 +116,23 @@ test('nenhuma frase do quiz, do retrato ou da oferta recomenda comprar ou vender
     const semAvisoLegal = ler(p).replaceAll('não recomenda compra ou venda', '')
     assert.doesNotMatch(semAvisoLegal, /\b(compre|venda|comprar|vender|recomendamos|recomenda)\b/i, p)
   }
+})
+
+test('quem chega pela primeira vez não lê preço, cartão, cobrança nem teste no quiz', () => {
+  const quiz = ler('app/components/assinatura/AssinaturaQuiz.vue')
+  const tpl = quiz.slice(quiz.indexOf('<template>'), quiz.indexOf('<style')).replace(/<!--[\s\S]*?-->/g, '')
+  // sai o que é só de quem já usou o teste (cobrado no dia) e só do /checkout-whatsapp
+  const primeiraVez = tpl
+    .replace(/<template v-else>\s*<div class="aqz__oferta-topo">[\s\S]*?<\/template>/, '')
+    .replace(/<p v-if="!primeiraAssinatura"[\s\S]*?<\/p>/g, '')
+    .replace(/primeiraAssinatura \? ('[^']*') : `[^`]*`/g, '$1')
+    .replace(/checkoutWhatsapp \? '[^']*' : /g, '')
+    .replace(/ @[a-z.]+="[^"]*"/g, '') // os nomes das funções não aparecem na tela
+  assert.doesNotMatch(primeiraVez, /PRECO_MENSAL|DIAS_GRATIS|R\$|\/mês|por mês|cartão|cobran|cobrad|grátis|\bteste\b|pagamento/i)
+  assert.match(primeiraVez, /'Continuar'/)
+  // quem já usou é cobrado no dia, e lê isso antes de seguir: no resultado e na barra do pé
+  assert.equal(tpl.match(/por mês, cobrado hoje no cartão/g)?.length, 2)
+  assert.equal(tpl.match(/primeiraAssinatura \? 'Continuar' : `Assinar por \$\{PRECO_MENSAL\}\/mês`/g)?.length, 2)
 })
 
 test('o retrato é uma ilustração parada: selo, nada clicável', () => {
