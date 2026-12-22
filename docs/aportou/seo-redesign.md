@@ -12,7 +12,7 @@ Search Console, pesquisa Web de 9 a 15 de dezembro contra 2 a 8 de dezembro. Som
 | Páginas por ativo | 31 → 15 | 978 → 716 | 3,17% → 2,09% |
 | B2C sem Preço Teto | 53 → 51 | 17.997 → 18.023 | 0,29% → 0,28% |
 
-A posição média da principal melhorou de 8,1 para 5,4 enquanto o CTR caiu. A intenção era manter o título e o H1 durante a janela de observação, mas a versão que subiu em 17/12 encurtou o H1 da principal. O texto de antes voltou em 22/12. Em 13/12, 324 endereços de Preço Teto constavam nas listas de exclusão. Desses, 215 estavam descobertos e 96 apareciam com noindex histórico. O relatório do Google pode refletir respostas antigas. Antes de alterar robots, comparar o HTML de hoje e a data do último rastreio.
+A posição média da principal melhorou de 8,1 para 5,4 enquanto o CTR caiu. A intenção era manter o título e o H1 durante a janela de observação, mas a versão que subiu em 17/12 encurtou o H1 da principal e o das páginas por ativo. Os textos de antes voltaram em 22/12. Em 13/12, 324 endereços de Preço Teto constavam nas listas de exclusão. Desses, 215 estavam descobertos e 96 apareciam com noindex histórico. O relatório do Google pode refletir respostas antigas. Antes de alterar robots, comparar o HTML de hoje e a data do último rastreio.
 
 ## O que acompanhar
 

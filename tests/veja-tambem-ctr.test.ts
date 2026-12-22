@@ -106,8 +106,8 @@ test('a seta e o H1 ficam na conta, com volta ao hub de preço teto no caso de u
   assert.equal(conta.match(/<h1\b/g)?.length, 1)
   const painel = ler('app/components/calc/CalcTetoPainel.vue')
   assert.match(painel, /<NuxtLink :to="ativo \? '\/calculadora\/preco-teto' : '\/calculadoras'"/)
-  assert.match(painel, /<h1 v-if="ativo">Preço teto<span[^>]*> de {{ ticker }}<\/span><\/h1>/)
-  // o H1 da calculadora geral é texto de busca: um redesenho já o encurtou uma vez
+  // os dois H1 são texto de busca: um redesenho já os encurtou uma vez
+  assert.match(painel, /<h1 v-if="ativo"[^>]*>Preço teto {{ ticker }} hoje<\/h1>/)
   assert.ok(painel.includes('<h1 v-else>Calculadora de Preço Teto e Preço Justo: <em>Graham, Bazin, P/L e VPA.</em></h1>'))
   assert.equal(painel.match(/<h1\b/g)?.length, 2)
 })
