@@ -112,13 +112,15 @@ const rotulo = computed(() => dataPreco.value ? 'Fechamento de ' + dataPreco.val
 </script>
 <template>
   <section id="teto" class="ctp" :aria-busy="origem === 'carregando'">
-    <div class="ctp__topo">
+    <div class="ctp__topo" :class="{ 'ctp__topo--busca': !ativo }">
       <div class="ctp__titulo">
         <NuxtLink :to="ativo ? '/calculadora/preco-teto' : '/calculadoras'"
           :aria-label="ativo ? 'Voltar à calculadora de preço teto' : 'Todas as calculadoras'">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m13 4-6 6 6 6" /></svg>
         </NuxtLink>
-        <h1><span v-if="!ativo" class="nu-sr">Calculadora de </span>Preço teto<span v-if="ativo" class="nu-sr"> de {{ ticker }}</span></h1>
+        <h1 v-if="ativo">Preço teto<span class="nu-sr"> de {{ ticker }}</span></h1>
+        <!-- texto de busca, igual ao de antes do redesenho de 17/12/2026, que o tinha encurtado: mudar só a pedido do dono -->
+        <h1 v-else>Calculadora de Preço Teto e Preço Justo: <em>Graham, Bazin, P/L e VPA.</em></h1>
       </div>
       <div class="ctp__acoes">
         <CalcCompartilhar v-if="teto" :link="link" :titulo="'Preço teto de ' + ticker" />
@@ -206,6 +208,11 @@ const rotulo = computed(() => dataPreco.value ? 'Fechamento de ' + dataPreco.val
 .ctp h1 {
   font: 300 clamp(30px, 3.25vw, 48px)/1.04 var(--nu-hn-serifa); margin: 5px 0 0; letter-spacing: -.035em;
 }
+/* o título inteiro cabe em dois tons: a frase na serifa e os métodos na linha de baixo, para a conta seguir na primeira tela */
+.ctp__topo--busca, .ctp__topo--busca .ctp__titulo { align-items: flex-start; }
+.ctp__topo--busca .ctp__titulo a { flex: none; }
+.ctp__topo--busca h1 { margin-top: calc((44px - 1.08em) / 2); font-size: clamp(22px, 13px + 1.75vw, 40px); line-height: 1.08; text-wrap: balance; }
+.ctp__topo--busca em { display: block; margin-top: 7px; color: #c6d7ff; font: 500 clamp(13px, 1.15vw, 16px)/1.4 var(--nu-font); letter-spacing: 0; }
 .ctp__titulo a { margin-left: -14px; width: 42px; height: 44px; display: grid; place-items: center; color: #c9d4ee; }
 .ctp__titulo svg, .ctp__links svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .ctp__acoes { gap: 8px; }
