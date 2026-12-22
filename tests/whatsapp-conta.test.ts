@@ -23,7 +23,7 @@ test('verificação exige a conta e um gesto em separado do login e do checkout'
 test('a confirmação permite Google e e-mail, sem opção de trocar para o PIN do WhatsApp', () => {
   const login = ler('components/login/LoginMinimo.vue')
   assert.match(login, /const temMarcas = !!\(useGoogleAuth\(\).clientId/)
-  assert.match(login, /<div v-if="temMarcas"[^>]*>\s*<span>ou<\/span>\s*<LoginGoogleButton[^>]*@credential="p.onGoogleCredential"/)
+  assert.match(login, /<div v-if="temMarcas"[^>]*>\s*<LoginGoogleButton[^>]*@credential="p.onGoogleCredential"/)
   assert.match(login, /<LoginCanais v-else-if="!p\.confirmarWhatsApp"[^>]*@update:model-value="trocarCanal"/)
   assert.match(ler('pages/login.vue'), /function toggleMethod\(\) \{\s*if \(confirmarWhatsApp\) return/)
 })
