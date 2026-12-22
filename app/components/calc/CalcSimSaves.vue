@@ -1,10 +1,11 @@
 <script setup lang="ts">
-// A estrela no canto da conta e o histórico junto às ações compartilham a mesma lista.
+// A estrela no canto da conta, o histórico junto às ações e o convite de quem ainda
+// não tem conta, no papel abaixo do cartão, compartilham a mesma lista.
 import type { CadastroContexto } from '~/composables/useCadastroFolha'
 import type { SimulationVM } from '~/composables/useSimulations'
 
 const props = defineProps<{
-  variant: 'save' | 'history'
+  variant: 'save' | 'history' | 'convite'
   calculator: string
   /** params ATUAIS dos sliders — o que o salvar grava e o deep-link aceita */
   params?: Record<string, number>
@@ -78,6 +79,12 @@ function simAtual() {
 async function guardarDepoisDaConta() {
   return sims.savePending()
 }
+/** o convite estaciona a simulação antes de pedir o código: é a que está na tela, não a do fim. Sem resultado (preço zero, série ainda chegando), nada a guardar */
+function estacionar() {
+  const sim = simAtual()
+  if (sim?.result) sims.stashPending(sim)
+}
+const convite = ref<{ emUso: boolean } | null>(null)
 async function pedir() {
   const sim = simAtual()
   if (!sim || sims.busy.value || salva.value) return
@@ -156,6 +163,14 @@ function dateTxt(s: SimulationVM): string {
     </button>
     <span class="nu-sr" role="status">{{ rotulo }}</span>
   </div>
+
+  <!-- Sem conta: guarda por e-mail aqui mesmo. A estrela sozinha não diz que dá para guardar. -->
+  <CadastroNaPagina
+    v-else-if="variant === 'convite' && props.params && props.label && (!isAuthenticated || convite?.emUso)" ref="convite"
+    chamada="Guarde esta simulação e volte a ela quando quiser" botao="Guardar" :rotulo="props.result ? `Guardar a simulação: ${props.label}` : 'Guardar a simulação'"
+    :contexto="props.folha ?? { gesto: 'geral' }" :antes="estacionar" :acao="guardarDepoisDaConta" :voltar="deepLink()"
+    :lugar="`calc-${calculator}`" pronto="Pronto. A simulação está em Salvas, nesta calculadora."
+  />
 
   <!-- Reabrir ou excluir uma simulação salva. -->
   <template v-else-if="variant === 'history'">

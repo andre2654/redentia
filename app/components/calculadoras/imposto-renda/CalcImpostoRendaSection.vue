@@ -338,6 +338,12 @@ const lossTxt = computed(() => brl(accumulatedLoss.value))
         </div>
       </CalcEse>
     </template>
+    <template #convite>
+      <CalcSimSaves
+        variant="convite" calculator="imposto-renda" :caminho="CAMINHO"
+        :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
+    </template>
   </CalcConta>
 </template>
 

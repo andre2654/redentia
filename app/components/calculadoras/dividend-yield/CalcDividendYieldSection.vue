@@ -851,6 +851,12 @@ function aplicar(p: Record<string, number>) {
         aviso="Um DY alto pode refletir uma queda no preço ou um pagamento extraordinário. Confira se os proventos são sustentáveis."
       />
     </template>
+    <template #convite>
+      <CalcSimSaves
+        variant="convite" calculator="dividend-yield" :caminho="CAMINHO"
+        :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
+    </template>
   </CalcConta>
 </template>
 

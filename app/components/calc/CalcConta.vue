@@ -13,6 +13,7 @@ const aberto = ref(false)
 const ajustes = ref(false)
 const painel = useId()
 const cartao = ref<HTMLElement>()
+const convite = ref<HTMLElement>()
 const ocupaRodape = ref(false)
 
 // Mantém a pergunta acessível após o simulador, sem encobrir controles,
@@ -21,13 +22,16 @@ let tamanho: ResizeObserver | undefined
 function medir() {
   if (!cartao.value) return
   const { bottom, top } = cartao.value.getBoundingClientRect()
+  // o campo do convite também não pode ficar debaixo da barra (vazio, ele mede zero)
+  const fim = Math.max(bottom, convite.value?.getBoundingClientRect().bottom ?? 0)
   const limite = window.innerHeight - (window.innerWidth <= 760 ? 76 : 94)
-  ocupaRodape.value = bottom > limite && top < window.innerHeight
+  ocupaRodape.value = fim > limite && top < window.innerHeight
 }
 onMounted(() => {
   medir()
   tamanho = new ResizeObserver(medir)
   tamanho.observe(cartao.value!)
+  if (convite.value) tamanho.observe(convite.value)
   window.addEventListener('scroll', medir, { passive: true })
   window.addEventListener('resize', medir)
 })
@@ -94,6 +98,7 @@ function fechar() {
         <slot name="depois" />
       </div>
     </div>
+    <div v-if="$slots.convite" ref="convite" class="cco__convite"><slot name="convite" /></div>
     <NuWhatsApp v-if="conversa" faixa :calculadora="conversa" :papeis="papeis" />
   </section>
 </template>
@@ -166,6 +171,8 @@ function fechar() {
 .cco__acoes :deep(.cpr__cabeca) { flex-wrap: wrap; }
 .cco__depois { margin-top: 18px; border-radius: 13px; padding: clamp(15px,2vw,26px); background: var(--nu-page); color: var(--nu-ink); }
 .cco__cartao :deep(button:focus-visible), .cco__voltar:focus-visible { outline: 2px solid #90b9ff; outline-offset: 2px; }
+.cco__convite { margin: 26px var(--nu-coluna) 0; }
+.cco__convite:empty { display: none; }
 .cco > :deep(.nwa) { margin: 26px var(--nu-coluna) 0; width: calc(100% - 2 * var(--nu-coluna)); }
 @media (max-width: 840px) {
   .cco__cartao { --lateral: clamp(16px,5vw,46px); padding-block: 14px 20px; }
@@ -174,6 +181,7 @@ function fechar() {
   .cco__leitura { grid-template-columns: minmax(0,1fr); gap: 22px; margin-top: 20px; }
   .cco__acoes { margin-top: 16px; gap: 8px; }
   .cco__ver, .cco__acoes :deep(:is(.cpr__botao,.csh-btn)) { font-size: 14px; padding: 0 10px; }
+  .cco__convite { margin-top: 22px; }
   .cco > :deep(.nwa) { margin-top: 18px; }
 }
 @media (max-width: 480px) {

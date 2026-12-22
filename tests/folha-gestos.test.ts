@@ -3,7 +3,8 @@
  * só mudam o selo, o título, as duas linhas e o botão. Regra do dono: a folha
  * diz o que a pessoa ganha AGORA e NUNCA fala de teste nem de preço; o rodapé
  * é "Grátis, sem cartão. Já tem conta? Entrar" em todas. O convite dentro da
- * página (C1NaPagina) segue a mesma regra e nada abre sozinho.
+ * página (C1NaPagina) segue a mesma regra, sem o "Grátis, sem cartão" (dono,
+ * 10/12/2026), e nada abre sozinho.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -97,13 +98,16 @@ test('a folha: selo, título, duas linhas, Google e Apple em cima, o e-mail emba
   assert.match(src, /\.ncf__alca \{ display: block; width: 38px; height: 5px;/)
 })
 
-test('o convite na página: a pílula com o e-mail, o botão da ação e "Grátis, sem cartão. Ou entre com Google ou Apple."', () => {
+test('o convite na página: a frase, o campo do e-mail com a ação e "Ou entre com Google ou Apple."', () => {
   const src = ler('app/components/cadastro/CadastroNaPagina.vue')
   const tpl = template(src)
-  assert.match(tpl, /class="cnp__pilula"/)
+  assert.match(tpl, /<p class="cnp__chamada">\{\{ chamada \}\}<\/p>/)
   assert.match(tpl, /type="email"/)
-  assert.match(tpl, /\{\{ RODAPE_DA_FOLHA \}\} Ou entre com <button[^>]*>Google<\/button> ou <button[^>]*>Apple<\/button>\./)
+  assert.match(tpl, /Ou entre com <button[^>]*>Google<\/button> ou <button[^>]*>Apple<\/button>\./)
+  assert.match(tpl, /Ao criar a conta, você aceita a <NuxtLink[^>]*to="\/institucional\/privacy">Privacidade<\/NuxtLink>\./)
+  // convite não fala de pagamento: nem venda, nem "grátis", nem "cartão"
   assert.doesNotMatch(tpl.replace(/\{\{[^}]*\}\}/g, ''), VENDA)
+  assert.doesNotMatch(tpl, /gr[áa]tis|cart[ãa]o|RODAPE_DA_FOLHA/i)
   // nada cobre a página nem abre sozinho: sem Teleport, sem diálogo, sem relógio
   assert.doesNotMatch(src, /<Teleport|role="dialog"|setTimeout|onMounted/)
   // o código chega na própria peça; só o Google e a Apple abrem a folha, no toque

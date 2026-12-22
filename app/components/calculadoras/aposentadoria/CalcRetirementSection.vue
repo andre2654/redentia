@@ -376,6 +376,12 @@ const inssTxt = computed(() => brl(inss.value) + '/mês')
     <template #depois>
       <CalcEse :itens="ese" aviso="Valores estimados. A meta usa a renda e a taxa de saque. A expectativa de vida não altera essa meta." />
     </template>
+    <template #convite>
+      <CalcSimSaves
+        variant="convite" calculator="aposentadoria" :caminho="CAMINHO"
+        :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
+    </template>
   </CalcConta>
 </template>
 

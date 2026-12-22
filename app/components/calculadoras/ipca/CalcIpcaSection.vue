@@ -224,6 +224,12 @@ function aplicar(p: Record<string, number>) {
         É uma simulação educativa, não recomendação.
       </p>
     </template>
+    <template #convite>
+      <CalcSimSaves
+        variant="convite" calculator="ipca" :caminho="CAMINHO"
+        :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
+    </template>
   </CalcConta>
 </template>
 

@@ -323,6 +323,12 @@ function aplicarTextos(t: Record<string, string>) {
         É uma simulação com a Selic informada, não promessa de rendimento nem recomendação.
       </p>
     </template>
+    <template #convite>
+      <CalcSimSaves
+        variant="convite" calculator="selic" :caminho="CAMINHO"
+        :params="simParams" :textos="simTextos" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
+    </template>
   </CalcConta>
 </template>
 
