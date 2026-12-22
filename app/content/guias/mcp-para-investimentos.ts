@@ -81,7 +81,7 @@ export const MCP_PARA_INVESTIMENTOS_GUIDE: GuideDoc = {
         {
           kind: 'steps',
           items: [
-            'Crie uma conta na Aportou e conecte a sua carteira pelo Open Finance, a conexão regulada pelo Banco Central.',
+            'Crie uma conta na Aportou. Para a IA ler a sua carteira, conecte os seus bancos pelo Open Finance, a conexão regulada pelo Banco Central, que faz parte da assinatura.',
             'Gere a sua chave gratuita do Aportou MCP em Configurações, na seção MCP.',
             'Escolha o seu assistente na página do MCP e cole a configuração pronta (Claude, Cursor, Raycast e outros clientes compatíveis).',
             'Comece a perguntar. A IA passa a responder com os seus dados reais, sem sair da conversa.',
@@ -125,7 +125,7 @@ export const MCP_PARA_INVESTIMENTOS_GUIDE: GuideDoc = {
     },
     {
       q: 'Quanto custa o Aportou MCP?',
-      a: 'A chave é gratuita. Basta ter uma conta na Aportou, conectar a carteira pelo Open Finance e gerar a chave.',
+      a: 'A chave é gratuita e vem com qualquer conta da Aportou: com ela, cotações, teses e notícias já respondem. Para a IA ler a sua carteira, você conecta os bancos pelo Open Finance, e essa conexão faz parte da assinatura.',
     },
     {
       q: 'Quais assistentes suportam MCP hoje?',

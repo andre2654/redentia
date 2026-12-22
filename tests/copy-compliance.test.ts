@@ -41,3 +41,18 @@ test('CV-17: o guia de MCP restringe o "somente leitura" à chave pessoal', () =
   assert.doesNotMatch(g, /O (Redentia|Aportou) MCP é <strong>somente leitura<\/strong>\./)
   assert.match(g, /Na chave pessoal, o Aportou MCP é <strong>somente leitura<\/strong>/)
 })
+
+/*
+ * CV-21: é a conexão com os bancos que traz a carteira, e ela faz parte da assinatura. A página do MCP e o
+ * guia dizem isso, e a lista de instituições só cita quem conecta pelo Open Finance.
+ */
+test('CV-21: o MCP diz que a carteira depende de conectar os bancos, que é da assinatura', () => {
+  const pagina = semComentarios(ler('pages/mcp.vue')).replace(/\s+/g, ' ')
+  assert.match(pagina, /q: 'Quanto custa\?', a: '[^']*conecta os seus bancos na Aportou, e essa conexão faz parte da assinatura/)
+  assert.match(pagina, /Com os seus bancos conectados, a sua IA responde com a sua carteira/)
+  assert.doesNotMatch(pagina, /'Nada\. A chave é gratuita|Grátis, somente leitura/)
+  assert.doesNotMatch(pagina, /Avenue/)
+
+  const guia = plano('content/guias/mcp-para-investimentos.ts')
+  assert.match(guia, /q: 'Quanto custa o Aportou MCP\?', a: '[^']*essa conexão faz parte da assinatura/)
+})
