@@ -9,14 +9,15 @@ import assert from 'node:assert/strict'
 import { brlInteiro, citaOutroPapel, curvaJuros, linhaDoMes, motivoCurto, pctTexto, pontoNaPolilinha, primeiraFrase, quandoDoPregao, seloDaCalculadora, textoDoGesto, totalJuros } from '../app/utils/cadastro.ts'
 import { compoundProjection } from '../app/components/calc/compound-math.ts'
 
-test('cada gesto tem selo, título, duas linhas, o botão com a ação e o rodapé grátis (C1FolhaVariantes)', () => {
+test('cada gesto tem selo, título, duas linhas e o botão com a ação (C1FolhaVariantes)', () => {
   for (const g of ['seguir', 'resumo', 'simulacao', 'aposentadoria', 'conta', 'carteira', 'pergunta', 'tese', 'geral'] as const) {
     const t = textoDoGesto(g, { ticker: 'wege3', minutos: 3 })
     assert.ok(t.selo.length > 0, g)
     assert.ok(t.titulo.endsWith('.'), g)
     assert.equal(t.linhas.length, 2, g)
     assert.ok(t.botao.length > 0 && !/criar conta/i.test(t.botao), g)
-    assert.equal(t.rodape, 'Grátis, sem cartão.', g)
+    // convite não fala de cartão nem de grátis (dono, 10/12/2026)
+    assert.doesNotMatch(JSON.stringify(t), /gr[áa]tis|cart[ãa]o/i, g)
   }
   const s = textoDoGesto('seguir', { ticker: 'wege3' })
   assert.equal(s.selo, 'WEGE3')
