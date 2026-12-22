@@ -20,6 +20,11 @@ const emit = defineEmits<{
   exemplo: []
   repetir: []
 }>()
+// O convite logo abaixo do número (de volta em 21/12/2026). Em 17/12 ele saiu da página e o alerta foi
+// para trás de um sino sem nome, e ninguém mais entrou por aqui: não tirar um nem outro sem medir.
+// Quem já assina não vê. O `de` separa a calculadora geral da página de cada papel.
+const { perfil } = useConvites()
+const convite = computed(() => '/assinar?quiz=1&de=' + (props.ativo ? 'preco-teto-ativo' : 'preco-teto-resultado'))
 const sugestoes = ['ITUB4', 'PETR4', 'VALE3', 'BBAS3', 'BBDC4', 'BBSE3']
 interface AssetItem { id: string; label: string; suffix?: string }
 const { data: assetsData, status: statusBusca, refresh: recarregar } = useAsyncData(
@@ -117,7 +122,6 @@ const rotulo = computed(() => dataPreco.value ? 'Fechamento de ' + dataPreco.val
       </div>
       <div class="ctp__acoes">
         <CalcCompartilhar v-if="teto" :link="link" :titulo="'Preço teto de ' + ticker" />
-        <CalcTetoAlerta v-if="!ativo || teto" :ticker="ticker" :alvo="teto || null" />
       </div>
     </div>
 
@@ -160,6 +164,10 @@ const rotulo = computed(() => dataPreco.value ? 'Fechamento de ' + dataPreco.val
           <button v-if="podeExemplo" type="button" @click="emit('exemplo')">Usar exemplo ilustrativo</button>
         </div>
 
+        <div v-if="perfil !== 'assinante' && (teto || origem === 'carregando')" class="ctp__convite">
+          <NuBotaoSeta :to="convite" variante="creme" tamanho="m">Testar a minha carteira</NuBotaoSeta>
+        </div>
+
         <div class="ctp__links">
           <button type="button" :aria-expanded="ativo ? undefined : editando" @click="emit('ajustar')">
             <svg v-if="editando" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M3 10l6-6M3 10l6 6"/></svg>
@@ -178,6 +186,8 @@ const rotulo = computed(() => dataPreco.value ? 'Fechamento de ' + dataPreco.val
       <div v-else-if="origem === 'carregando'" aria-hidden="true" class="ctp__linhas"><i v-for="i in 4" :key="i" /></div>
       <p v-else class="ctp__ajuda">Escolha outro ativo ou ajuste os valores para simular com os seus dados.</p>
     </div>
+    <!-- na página do papel, o mesmo alerta já está aberto logo abaixo do cartão -->
+    <CalcCapturaTeto v-if="!ativo" :ticker="ticker" :alvo="teto || null" />
     <p class="ctp__aviso">Estimativa educacional. Não prevê retornos nem recomenda compra ou venda.</p>
   </section>
 </template>
@@ -199,7 +209,7 @@ const rotulo = computed(() => dataPreco.value ? 'Fechamento de ' + dataPreco.val
 .ctp__titulo a { margin-left: -14px; width: 42px; height: 44px; display: grid; place-items: center; color: #c9d4ee; }
 .ctp__titulo svg, .ctp__links svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .ctp__acoes { gap: 8px; }
-.ctp__acoes :deep(:is(.ccp,.cta-sino)), .ctp__ativo :deep(.cfa__valor) {
+.ctp__acoes :deep(.ccp), .ctp__ativo :deep(.cfa__valor) {
   color: #fff; border: 1px solid #f2f6ff24; background: #e2eaff17;
 }
 .ctp__acoes :deep(.ccp--feito), .ctp__acoes :deep(button:hover), .ctp__ativo :deep(.cfa__valor:hover),
@@ -225,7 +235,9 @@ const rotulo = computed(() => dataPreco.value ? 'Fechamento de ' + dataPreco.val
 .ctp__cotacao span + span { color: #c6d7ff; border-left: 1px solid #c6d7ff50; padding-left: 14px; }
 .ctp__cotacao b { font-weight: 600; white-space: nowrap; }
 .ctp__data, .ctp__aviso { color: #b6c0d7; margin: 7px 0 0; font-size: 13px; line-height: 1.45; }
-.ctp__links { gap: 4px 22px; margin-top: 20px; flex-wrap: wrap; }
+.ctp__convite { display: flex; margin-top: 20px; }
+.ctp__convite :deep(.nbs) { border-radius: 9px; }
+.ctp__links { gap: 4px 22px; margin-top: 14px; flex-wrap: wrap; }
 .ctp__links a, .ctp__links button, .ctp__vazio button, .ctp__repetir {
   display: inline-flex; align-items: center; min-height: 44px; color: white; cursor: pointer; background: none;
   font: 550 15px/1.25 var(--nu-font); padding: 0; text-decoration: none; border: none; gap: 7px;

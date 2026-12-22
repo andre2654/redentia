@@ -107,7 +107,7 @@ test('/calculadora/preco-teto/{T} mantém o alerta e oferece a conversa sobre o 
   const veja = tpl.indexOf('<NuVejaTambem')
   assert.ok(resultado >= 0 && resultado < convite && convite < cta && cta < faq && faq < veja)
   const painel = template(ler('../app/components/calc/CalcTetoPainel.vue'))
-  assert.equal(painel.match(/<CalcTetoAlerta/g)?.length, 1)
+  assert.match(painel, /<CalcCapturaTeto v-if="!ativo"/)
   assert.doesNotMatch(painel, /<NuWhatsApp|<CtaConectarCarteira/)
   assert.equal(tpl.match(/<NuWhatsApp/g)?.length, 1)
   assert.match(tpl, /<NuWhatsApp faixa :aporte="aporteCarteira\(view\.ticker\)"/)

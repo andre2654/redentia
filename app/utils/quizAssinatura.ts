@@ -12,7 +12,7 @@
  *     aviso de exemplo do resultado.
  *
  * Depois vêm a conta (só para quem chega sem ela), o resultado (o retrato e
- * a oferta: plano e condições) e os dados do titular.
+ * o convite a continuar) e os dados do titular.
  *
  * Regras da casa:
  *  - nada de suitability: o quiz não recomenda investimento nenhum;
@@ -217,7 +217,7 @@ export const PASSOS: Passo[] = [
  * Os passos do quiz. Quem chega sem conta ganha o passo da conta ANTES do
  * resultado (10/12/2026). De 07/12 a 10/12 a conta ficou depois do resultado,
  * atrás do botão do teste: 12 pessoas viram o resultado e nenhuma criou a
- * conta; com a conta antes (30/11 a 06/12), 10 de 22 criaram. A conta mostra as condições antes do envio do e-mail.
+ * conta; com a conta antes (30/11 a 06/12), 10 de 22 criaram.
  */
 export function passosDoQuiz(semConta: boolean): Passo[] {
   if (!semConta) return PASSOS

@@ -37,3 +37,19 @@ test('o agregador recusou abrir: a frase é do backend, não a da internet da pe
   // a tela da carteira busca a falha guardada para oferecer o WhatsApp
   assert.match(ler('app/composables/usePluggyConnect.ts'), /=== 'open_finance_indisponivel'\) void conferirFalha\(\)/)
 })
+
+test('/conta: a falha de uma ação vira frase, nunca a mensagem da máquina', async () => {
+  const { fraseDaFalha } = await import('../app/utils/widget-open-finance.ts')
+  const reserva = 'Não conseguimos pedir a atualização ao banco agora.'
+  // o 500 do "Atualizar" como o $fetch o entregava à tela, de 07/12 a 21/12/2026
+  const cru = Object.assign(new Error('[POST] "/api/backend/pluggy/connections/7/sync": 500 Internal Server Error'), { data: { message: 'Server Error' } })
+  for (const err of [cru, new Error('fetch failed'), null, { data: { code: 'open_finance_indisponivel', message: ' ' } }]) {
+    assert.equal(fraseDaFalha(err, reserva), reserva)
+  }
+  // a recusa que o backend escreveu para a pessoa
+  assert.equal(fraseDaFalha({ data: { code: 'item_not_found', message: 'Essa conexão expirou.' } }, reserva), 'Essa conexão expirou.')
+  const tela = ler('app/components/conta/ContaOpenFinance.vue')
+  assert.doesNotMatch(tela, /as \{ message\?: string \}/)
+  assert.equal(tela.match(/notify\('error', fraseDaFalha\(err, /g)?.length, 4)
+  assert.match(tela, /result\.status === 'needs_reconnect'/)
+})

@@ -9,10 +9,15 @@
 //  3. Como você prefere acompanhar?  (um só, avança sozinha)
 //  4. A conta, só para quem chega sem ela: Apple, Google ou e-mail com o
 //     código de 6 números (useCadastroInline, o mesmo cadastro do /login).
-//     Distingue a conta do plano de carteira conectada.
 //  5. O resultado: o retrato do assunto escolhido (selo "Ilustração"), os
-//     bancos marcados, o aviso escolhido e as condições da assinatura.
+//     bancos marcados, o aviso escolhido e o convite a continuar.
 //  6. Os dados do titular (CPF, e-mail, celular).
+//
+// Preço, cartão e cobrança (pedido do dono, 10/12/2026): quem chega pela
+// primeira vez não lê nada disso aqui; as condições inteiras estão no Checkout
+// da Stripe, antes de qualquer pagamento. Quem já usou o teste é cobrado no
+// dia, e para ele o preço e a cobrança de hoje ficam no resultado. As frases
+// voltaram a aparecer para todos em 17/12/2026 e saíram de novo em 21/12.
 //
 // Gestos: escolha única avança sozinha (0,22 s para o toque aparecer); Enter
 // continua; Esc sai; "Sair" fica no topo em todo passo. Acessibilidade do
@@ -20,7 +25,7 @@
 // vai para o título (o leitor de tela anuncia a pergunta nova).
 // As regras e as frases estão em utils/quizAssinatura.
 import type { AppleCredencial } from '~/composables/useAppleAuth'
-import { DIAS_GRATIS, TEXTO_ACEITE_WHATSAPP, VERSAO_ACEITE_WHATSAPP, emailValido, oQueFaltaNoTitular, PRECO_MENSAL, cpfValido, formatarCelular, formatarCpf, normalizarCelular } from '~/utils/assinatura'
+import { TEXTO_ACEITE_WHATSAPP, VERSAO_ACEITE_WHATSAPP, emailValido, oQueFaltaNoTitular, PRECO_MENSAL, cpfValido, formatarCelular, formatarCpf, normalizarCelular } from '~/utils/assinatura'
 import { INSTITUICOES } from '~/content/instituicoes'
 import {
   passosDoQuiz,
@@ -91,7 +96,7 @@ function registrarRecusa() {
   const codigo = assinatura.codigoErro.value
   if (codigo) evento('quiz_checkout_recusado', { nome: codigo })
 }
-/** "Começar os 3 dias grátis" no resultado: a conta (se falta), os dados (se faltam) ou o cartão. */
+/** "Continuar" no resultado: a conta (se falta), os dados (se faltam) ou o cartão. */
 async function irParaPagamento() {
   evento('quiz_oferta', { nome: escolhasNoNome(respostas.value) }, respostas.value)
   erroDados.value = null
@@ -144,7 +149,7 @@ async function enviarDados() {
 }
 const { isAuthenticated } = useAuthState()
 // sem conta, a conta vem ANTES do resultado (passosDoQuiz): a pessoa cria a
-// conta grátis aqui mesmo e só então vê o retrato e o preço
+// conta grátis aqui mesmo e só então vê o retrato
 const semConta = ref(false)
 const PASSOS_ = computed(() => passosDoQuiz(semConta.value))
 const cad = useCadastroInline()
@@ -246,8 +251,8 @@ async function pedirCodigo() {
 /**
  * A conta acabou de abrir no quiz (03/12/2026): o snapshot da assinatura foi
  * lido deslogado (ent null), então o passo dos dados pediria o CPF a quem já
- * tem e prometeria 3 dias grátis a quem já usou. Relê agora; enquanto não
- * volta, o passo dos dados espera ("Conferindo os seus dados").
+ * tem, e o resultado não mostraria o preço a quem já usou o teste. Relê agora;
+ * enquanto não volta, o passo dos dados espera ("Conferindo os seus dados").
  */
 const relendo = ref(false)
 function releAssinatura() {
@@ -429,7 +434,7 @@ const ICONES: Record<string, string> = {
               </p>
               <div class="aqz__acoes">
                 <NuBotaoSeta largo :disabled="!marcados(passo.pergunta).length" @click="avancar">{{ rotuloDosBancos(marcados(passo.pergunta)) }}</NuBotaoSeta>
-                <p class="aqz__nota">Conexão após a assinatura.</p>
+                <p class="aqz__nota">3 perguntas rápidas.</p>
               </div>
             </template>
 
@@ -471,7 +476,7 @@ const ICONES: Record<string, string> = {
                   {{ linhaDosBancos(respostas) }}
                 </span>
                 <h1 :id="tituloId" ref="tituloRef" class="aqz__titulo aqz__titulo--ceu" tabindex="-1">{{ tituloDoRetrato(retrato) }}</h1>
-                <p class="aqz__sub aqz__sub--ceu">Assine e conecte o banco para ver seus dados.</p>
+                <p class="aqz__sub aqz__sub--ceu">É assim que a Aportou mostra. A sua aparece quando você conectar os bancos.</p>
               </div>
             </div>
 
@@ -479,10 +484,8 @@ const ICONES: Record<string, string> = {
               <AssinaturaQuizRetrato class="aqz__retrato" :retrato="retrato" :aviso="aviso" :conversa="respostas.chamar?.[0] === 'whatsapp'" :bancos="bancosMarcados" />
 
               <section class="aqz__oferta" aria-label="A oferta">
-                <template v-if="primeiraAssinatura">
-                  <h2 class="aqz__oferta-titulo">{{ respostas.chamar?.[0] === 'diario' ? 'Receba o resumo por e-mail' : 'Leve sua carteira para o WhatsApp' }}</h2>
-                  <p class="aqz__oferta-depois">{{ DIAS_GRATIS }} dias grátis, depois {{ PRECO_MENSAL }} por mês. Cartão no início. Cancele antes do fim do teste para evitar a cobrança.</p>
-                </template>
+                <!-- primeira vez: só o convite. Quem já usou o teste é cobrado hoje e lê o preço aqui -->
+                <h2 v-if="primeiraAssinatura" class="aqz__oferta-titulo">{{ respostas.chamar?.[0] === 'diario' ? 'Receba o resumo por e-mail' : 'Leve sua carteira para o WhatsApp' }}</h2>
                 <template v-else>
                   <div class="aqz__oferta-topo">
                     <span class="aqz__oferta-grande">{{ PRECO_MENSAL }}</span>
@@ -491,7 +494,7 @@ const ICONES: Record<string, string> = {
                   <div class="aqz__fio" />
                 </template>
                 <div :ref="vigiarBotaoDaOferta" class="aqz__oferta-botao">
-                  <NuBotaoSeta largo :loading="abrindo" @click="irParaPagamento">{{ abrindo ? 'Abrindo' : primeiraAssinatura ? 'Seguir para assinatura' : `Assinar por ${PRECO_MENSAL}/mês` }}</NuBotaoSeta>
+                  <NuBotaoSeta largo :loading="abrindo" @click="irParaPagamento">{{ abrindo ? 'Abrindo' : primeiraAssinatura ? 'Continuar' : `Assinar por ${PRECO_MENSAL}/mês` }}</NuBotaoSeta>
                 </div>
                 <p v-if="erro" class="aqz__erro" role="alert"><svg class="aqz__erro-icone" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg><span>{{ erro }}</span></p>
                 <p v-if="!primeiraAssinatura" class="aqz__oferta-letra">Cancele quando quiser, em Conta.</p>
@@ -513,7 +516,7 @@ const ICONES: Record<string, string> = {
                 <h1 :id="tituloId" ref="tituloRef" class="aqz__titulo" tabindex="-1">{{ tituloDaConta(respostas) }}</h1>
                 <ChatFigurinha breve chave="quase_la" :tamanho="72" aria-hidden="true" />
               </div>
-              <p class="aqz__sub">Crie uma conta grátis para ver o exemplo.</p>
+              <p class="aqz__sub">Crie a sua conta para ver o exemplo.</p>
               <LoginSocial
                 v-if="socialNoQuiz" class="aqz__social" divisor="ou com o e-mail" :disabled="cad.enviando.value"
                 @google="entrarSocial('google', $event)" @apple="entrarSocial('apple', $event)" @error="erroDoSocial = true; cad.erro.value = $event"
@@ -525,10 +528,6 @@ const ICONES: Record<string, string> = {
                 <p v-if="cad.erro.value" id="aqz-erro-contato" class="aqz__erro" role="alert"><svg class="aqz__erro-icone" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></svg><span>{{ cad.erro.value }}</span></p>
                 <NuBotaoSeta type="submit" variante="carvao" largo class="aqz__enviar" :loading="cad.enviando.value">{{ cad.enviando.value ? 'Enviando o código' : 'Receber código' }}</NuBotaoSeta>
               </form>
-              <div class="aqz__plano">
-                <strong>Para conectar seu banco</strong>
-                <p>Primeira assinatura com cartão. {{ DIAS_GRATIS }} dias grátis, depois <span class="aqz__preco">{{ PRECO_MENSAL }}/mês</span>. Cancele antes do fim do teste para não pagar.</p>
-              </div>
               <p class="aqz__miudo">Ao continuar, você aceita os <NuxtLink to="/institucional/terms" target="_blank">Termos</NuxtLink> e a <NuxtLink to="/institucional/privacy" target="_blank">Privacidade</NuxtLink>.</p>
             </template>
             <template v-else>
@@ -561,7 +560,7 @@ const ICONES: Record<string, string> = {
               <template v-if="falta.cpf">
                 <label class="aqz__rotulo" for="aqz-cpf">CPF</label>
                 <input id="aqz-cpf" :value="cpf" class="aqz__campo" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required aria-describedby="aqz-cpf-porque" @input="cpf = formatarCpf(($event.target as HTMLInputElement).value)">
-                <span id="aqz-cpf-porque" class="aqz__porque">{{ primeiraAssinatura ? 'Um teste grátis por CPF.' : 'Usado para identificar o titular da assinatura.' }}</span>
+                <span id="aqz-cpf-porque" class="aqz__porque">Usado para identificar o titular da assinatura.</span>
               </template>
               <template v-if="falta.email">
                 <label class="aqz__rotulo" :class="{ 'aqz__rotulo--depois': falta.cpf }" for="aqz-email-real">{{ falta.relay ? 'O seu e-mail de verdade' : 'E-mail' }}</label>
@@ -594,9 +593,8 @@ const ICONES: Record<string, string> = {
         <Transition name="aqz-fixa">
           <div v-if="barraDaOferta" class="aqz__fixa">
             <div class="aqz__fixa-miolo">
-              <p v-if="primeiraAssinatura" class="aqz__fixa-t">{{ DIAS_GRATIS }} dias grátis, depois {{ PRECO_MENSAL }}/mês. Cartão no início.</p>
-              <p v-else class="aqz__fixa-t"><strong>{{ PRECO_MENSAL }}</strong> por mês, cobrado hoje no cartão</p>
-              <NuBotaoSeta largo :loading="abrindo" @click="irParaPagamento">{{ abrindo ? 'Abrindo' : primeiraAssinatura ? 'Seguir para assinatura' : `Assinar por ${PRECO_MENSAL}/mês` }}</NuBotaoSeta>
+              <p v-if="!primeiraAssinatura" class="aqz__fixa-t"><strong>{{ PRECO_MENSAL }}</strong> por mês, cobrado hoje no cartão</p>
+              <NuBotaoSeta largo :loading="abrindo" @click="irParaPagamento">{{ abrindo ? 'Abrindo' : primeiraAssinatura ? 'Continuar' : `Assinar por ${PRECO_MENSAL}/mês` }}</NuBotaoSeta>
             </div>
           </div>
         </Transition>
@@ -813,10 +811,6 @@ const ICONES: Record<string, string> = {
 
 .aqz__conversa { width: min(560px, 100%); margin: 18px auto 0; }
 .aqz__conversa + .aqz__lista { margin-top: 16px; }
-.aqz__plano { margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--nu-line-2); font-size: 14px; line-height: 1.4; color: var(--nu-gray); }
-.aqz__preco { white-space: nowrap; }
-.aqz__plano strong { color: var(--nu-ink); font-weight: 600; }
-.aqz__plano p { margin: 5px 0 0; }
 .aqz :is(a, button, input):focus-visible { outline: 3px solid var(--nu-blue); outline-offset: 2px; }
 .aqz__sub, .aqz__opcao-txt { min-width: 0; overflow-wrap: anywhere; }
 .aqz .aqz__titulo { font-family: var(--nu-hn-serifa); font-weight: 300; line-height: 1.06; letter-spacing: -.025em; text-wrap: balance; }

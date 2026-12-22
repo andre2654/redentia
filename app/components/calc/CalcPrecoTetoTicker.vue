@@ -64,8 +64,6 @@ const veja = computed(() => linksVejaTambem({
 
 if (data.value) {
   const v = data.value
-  // Sino e convite devem refletir a mesma confirmação e consumir um único retorno do login.
-  provide('alertaPaginaTeto', useAlertaPrecoTeto(ticker, v.consenso > 0 ? v.consenso : null))
   usePageSeo({
     title: v.title,
     description: v.description,

@@ -25,10 +25,11 @@ export interface PluggyConnection {
   positions_value: number
 }
 
-/** POST /pluggy/connections/{id}/sync — rate-limit de 1h do Pluggy e item
- *  órfão (item_not_found) viram status próprio em vez de erro HTTP. */
+/** POST /pluggy/connections/{id}/sync — rate-limit de 1h do Pluggy, item órfão
+ *  (item_not_found) e autorização vencida no banco (needs_reconnect) viram
+ *  status próprio em vez de erro HTTP. */
 export interface PluggySyncResult {
-  status: 'rate_limited' | 'item_not_found' | string
+  status: 'rate_limited' | 'item_not_found' | 'needs_reconnect' | string
   retry_after_minutes?: number
   message?: string
 }
