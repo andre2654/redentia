@@ -118,8 +118,8 @@ const rotulo = computed(() => dataPreco.value ? 'Fechamento de ' + dataPreco.val
           :aria-label="ativo ? 'Voltar à calculadora de preço teto' : 'Todas as calculadoras'">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m13 4-6 6 6 6" /></svg>
         </NuxtLink>
-        <h1 v-if="ativo">Preço teto<span class="nu-sr"> de {{ ticker }}</span></h1>
-        <!-- texto de busca, igual ao de antes do redesenho de 17/12/2026, que o tinha encurtado: mudar só a pedido do dono -->
+        <!-- os dois são texto de busca, iguais aos de antes do redesenho de 17/12/2026, que os tinha encurtado: mudar só a pedido do dono -->
+        <h1 v-if="ativo" class="ctp__papel">Preço teto {{ ticker }} hoje</h1>
         <h1 v-else>Calculadora de Preço Teto e Preço Justo: <em>Graham, Bazin, P/L e VPA.</em></h1>
       </div>
       <div class="ctp__acoes">
@@ -288,6 +288,8 @@ const rotulo = computed(() => dataPreco.value ? 'Fechamento de ' + dataPreco.val
 }
 @media (max-width: 480px) {
   .ctp { margin: 5px; --lateral: 16px; border-radius: 14px; }
+  /* o título do papel ("Preço teto BPAC11 hoje") numa linha só */
+  .ctp h1.ctp__papel { font-size: clamp(22px, 6.5vw, 30px); }
   .ctp__acoes { gap: 6px; }
   .ctp__cotacao { font-size: 14px; }
 }
