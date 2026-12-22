@@ -17,11 +17,12 @@ const script = (src: string) => src.slice(src.indexOf('<script setup'), src.inde
 /** teste, testar, trial, preço, R$ 19 (o preço da assinatura; R$ 199.863 de uma conta não é), assinatura: nada disso cabe na folha */
 const VENDA = /\btest(?:e|es|ar|ando)?\b|\btrial\b|\bpre[çc]os?\b|R\$\s*19(?![\d.])|\b19,99\b|\bassin(?:e|ar|atura|ante)\b|\bpremium\b/i
 
-const GESTOS: CadastroGesto[] = ['seguir', 'resumo', 'simulacao', 'aposentadoria', 'conta', 'carteira', 'pergunta', 'tese', 'geral']
+const GESTOS: CadastroGesto[] = ['seguir', 'alerta', 'resumo', 'simulacao', 'aposentadoria', 'conta', 'carteira', 'pergunta', 'tese', 'geral']
 
 /** os dados que cada gesto pode receber, com números de verdade, para os textos montados */
 const DADOS = {
   ticker: 'PETR4',
+  alvo: 31.89,
   minutos: 3,
   calculadora: 'Juros compostos',
   inicial: 0,

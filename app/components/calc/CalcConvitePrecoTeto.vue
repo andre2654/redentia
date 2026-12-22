@@ -11,9 +11,10 @@
 //    preço (WatchlistDigestComposer).
 //  - Sem consenso, o clique só segue (POST /watchlist {ticker}), a mesma
 //    lista "Seguindo" do /asset. Aí o texto não fala de e-mail.
-// Sem folha e sem modal: quem não tem sessão vai ao /login que já existe
-// (?alerta= ou ?seguir=1). O caminho e os utm da primeira página da aba
-// não são reescritos; o login já manda o header.
+// Quem não tem conta cria aqui mesmo, na folha que os dois composables abrem
+// (22/12/2026); o /login (?alerta= ou ?seguir=1) ficou para a sessão que caiu
+// no meio. O caminho e os utm da primeira página da aba não são reescritos; o
+// cadastro já manda o header.
 //
 // O bloco nasce no HTML, junto do resultado. Sem lazy: um pedaço que entra
 // depois empurraria a tabela. Sem script novo. A view usa IntersectionObserver
@@ -64,7 +65,7 @@ const {
 
 const wl = useWatchlist()
 const { isAuthenticated } = useAuthState()
-const { following, pending: seguirPendente } = useSeguirAtivo(() => papel.value ?? '', () => route.path)
+const { following, pending: seguirPendente, toggle: seguir } = useSeguirAtivo(() => papel.value ?? '', () => route.path)
 
 const emailAlerta = ref('')
 const codigo = ref('')
@@ -140,7 +141,7 @@ async function enviar() {
       return
     }
     if (!isAuthenticated.value) {
-      await destinoLogin('seguir=1')
+      await seguir()
       return
     }
     const res = await wl.follow(papel.value)

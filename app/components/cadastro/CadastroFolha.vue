@@ -27,7 +27,7 @@ const ctx = computed(() => aberta.value?.contexto ?? null)
 const gesto = computed(() => ctx.value?.gesto ?? 'pergunta')
 const aberto = computed(() => !!aberta.value)
 const voltar = computed(() => aberta.value?.voltar ?? '/')
-const ticker = computed(() => (ctx.value?.gesto === 'seguir' ? ctx.value.ticker.toUpperCase() : ''))
+const ticker = computed(() => (ctx.value && 'ticker' in ctx.value ? ctx.value.ticker.toUpperCase() : ''))
 
 // contato e código são do cadastro (useCadastroInline); "pronto" é da folha
 const finalizado = ref(false)
@@ -56,6 +56,7 @@ const texto = computed(() => {
     ticker: ticker.value,
     minutos: resumo.value?.minutos,
     calculadora: seloDaCalculadora(route.path) ?? undefined,
+    ...(c?.gesto === 'alerta' ? { alvo: c.alvo } : {}),
     ...(c?.gesto === 'simulacao' ? { inicial: c.inicial, mensal: c.mensal, taxa: c.taxa, anos: c.anos } : {}),
     ...(c?.gesto === 'aposentadoria' ? { aposentaAos: c.aposentaAos, total: c.total, necessario: c.necessario } : {}),
     ...(c?.gesto === 'conta' ? { rotulo: c.rotulo, valor: c.valor } : {}),
@@ -96,7 +97,7 @@ watch(() => aberta.value?.id, async (id) => {
   const c = aberta.value?.contexto
   if (!c) return
   if (c.gesto === 'resumo') void cad.conferirCanais()
-  if (c.gesto === 'seguir') {
+  if ('ticker' in c) {
     const d = await dados.ativo(c.ticker)
     if (aberta.value?.id === id) ativo.value = d
   }
@@ -182,6 +183,7 @@ async function concluir() {
 /* ——— textos do código e do fim ——— */
 const fimDoCodigo = computed(() => ({
   seguir: `${ticker.value} fica seguida`,
+  alerta: 'o alerta é criado',
   resumo: 'você ativa o resumo diário',
   simulacao: 'a conta fica guardada',
   aposentadoria: 'a conta fica guardada',
@@ -200,6 +202,7 @@ const pronto = computed(() => {
   }
   return {
     seguir: { titulo: `Pronto. Você segue ${ticker.value}.`, linha: `O resumo das 19h chega ${onde}, no fim de cada pregão.` },
+    alerta: { titulo: 'Pronto. O alerta está criado.', linha: `O aviso chega ${onde} no fim do pregão em que ${ticker.value} cruzar esse valor.` },
     resumo: { titulo: 'Pronto. O resumo chega às 7h30.', linha: `A partir do próximo dia útil, ${onde}.` },
     simulacao: { titulo: 'Pronto. A conta está guardada.', linha: 'Ela fica no Histórico desta calculadora, pronta para reabrir.' },
     aposentadoria: { titulo: 'Pronto. A conta está guardada.', linha: 'Ela fica no Histórico desta calculadora, pronta para reabrir.' },

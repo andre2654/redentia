@@ -6,8 +6,8 @@
  * (/assinar?quiz=1&de=...). Nas páginas de ferramenta (calculadoras, rankings,
  * setores, Tesouro, proventos, quanto rende, a tese) o "Criar conta grátis"
  * abre a FOLHA DE CONTA com o gesto do assunto para o visitante; o quiz só
- * sobra como destino de quem já tem conta (`comConta`). Seguir e Acompanhar a
- * tese abrem a mesma folha (22/12/2026); Entrar e Criar alerta ficam no /login.
+ * sobra como destino de quem já tem conta (`comConta`). Seguir, Criar alerta e
+ * Acompanhar a tese abrem a mesma folha (22/12/2026); só o Entrar fica no /login.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -233,7 +233,7 @@ test('as ferramentas abrem a folha de conta com o gesto do assunto', () => {
   }
 })
 
-test('Entrar e Criar alerta continuam no /login, os outros gestos abrem a folha, e o topo e a preço teto seguem no quiz', () => {
+test('Entrar continua no /login, os gestos abrem a folha, e o topo e a preço teto seguem no quiz', () => {
   const header = ler('app/components/nu/NuHeader.vue')
   const menu = ler('app/components/nu/topo/NuTopoMenu.vue')
   assert.match(header, /<NuxtLink to="\/login" class="nuh__entrar">Entrar<\/NuxtLink>/)
@@ -249,6 +249,7 @@ test('Entrar e Criar alerta continuam no /login, os outros gestos abrem a folha,
   assert.doesNotMatch(semComentarios(fecho), /\/assinar\?quiz=1/)
   const seguir = ler('app/composables/useWatchlist.ts')
   assert.match(seguir, /folha\.abrir\(\{ gesto: 'seguir', ticker/)
+  assert.match(seguir, /folha\.abrir\(\{ gesto: 'alerta', ticker: papel, alvo: valor \}/)
   // o /login com o pedido na volta fica para a sessão que caiu no meio
   assert.match(seguir, /seguir=1/)
   assert.match(seguir, /alerta: valor\.toFixed\(2\)/)

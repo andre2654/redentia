@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // O alerta de preço no pé do cartão da calculadora, aberto (21/12/2026). De
 // 17/12 a 21/12 ele ficou atrás de um sino sem nome, e quem calculava não o via.
-// Pede conta: sem sessão, vai ao login levando o papel e o alvo, e o alerta é
-// criado na volta (useAlertaPrecoTeto). A newsletter permanece no rodapé.
+// Pede conta: sem sessão, a folha de conta sobe aqui com o papel e o alvo, e o
+// alerta é criado em seguida (useAlertaPrecoTeto). A newsletter permanece no rodapé.
 const props = defineProps<{
   ticker: string
   /** o preço teto médio do resultado; null some com o alerta */

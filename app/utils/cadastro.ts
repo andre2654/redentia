@@ -8,7 +8,7 @@
  * (tests/cadastro.test.ts): os textos de cada gesto e as contas dos gráficos.
  */
 
-export type CadastroGesto = 'seguir' | 'resumo' | 'simulacao' | 'aposentadoria' | 'conta' | 'carteira' | 'pergunta' | 'tese' | 'geral'
+export type CadastroGesto = 'seguir' | 'alerta' | 'resumo' | 'simulacao' | 'aposentadoria' | 'conta' | 'carteira' | 'pergunta' | 'tese' | 'geral'
 
 export type CadastroIcone =
   | 'envelope' | 'jornal' | 'calendario' | 'relogio' | 'conversa'
@@ -53,6 +53,8 @@ export interface CadastroTexto {
 
 export interface CadastroDadosDoTexto {
   ticker?: string
+  /** o alerta: o valor em reais que a cotação precisa cruzar */
+  alvo?: number
   minutos?: number | null
   /** a calculadora de onde a folha veio (o selo), pelo caminho: seloDaCalculadora */
   calculadora?: string
@@ -118,6 +120,21 @@ export function textoDoGesto(gesto: CadastroGesto, dados: CadastroDadosDoTexto =
         { icone: 'calendario', titulo: 'Antes da próxima data com', texto: `Os proventos de ${t} avisados antes da data.` },
       ],
       botao: `Seguir ${t}`,
+    }
+  }
+  // o alerta entra pela lista dos ativos seguidos: por isso vem junto o resumo das 19h, e a folha diz
+  if (gesto === 'alerta') {
+    const t = (dados.ticker ?? '').toUpperCase()
+    const valor = dados.alvo && dados.alvo > 0 ? brlCentavos(dados.alvo) : null
+    return {
+      selo: t,
+      seloIcone: 'sino',
+      titulo: valor ? `Avisamos quando ${t} cruzar ${valor}.` : `Crie o alerta de ${t}.`,
+      linhas: [
+        { icone: 'envelope', titulo: 'Um e-mail no fim do pregão', texto: 'No dia em que a cotação cruzar esse valor.' },
+        { icone: 'marcador', titulo: `${t} na sua lista`, texto: 'Com um resumo às 19h do que mexeu no papel.' },
+      ],
+      botao: 'Criar alerta',
     }
   }
   if (gesto === 'resumo') {
