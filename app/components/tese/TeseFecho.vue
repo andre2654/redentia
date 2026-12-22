@@ -2,8 +2,8 @@
 // O fecho da tese (11/11/2026, docs/aportou/tese.md): UM painel azul só, no
 // fim da página, para acompanhar a tese (quem entrou) ou criar a conta (o
 // visitante), e a linha que diz o que uma tese é. O comportamento do botão é o
-// de seguir de sempre (useThesisFollow, na página): o visitante vai ao /login
-// com a volta para esta tese.
+// de seguir de sempre (useThesisFollow, na página): para o visitante, a folha
+// de conta sobe aqui mesmo.
 // `painel: false` deixa só o aviso (o convite do visitante já está logo acima)
 // Robustez (11/11/2026): o painel entra ao rolar (v-revelar), na coluna de 1240.
 withDefaults(defineProps<{ following: boolean; pending: boolean; visitante: boolean; painel?: boolean }>(), { painel: true })

@@ -72,9 +72,9 @@ const isAuthenticated = teseAberta(comConta, tese)
 provide(TESE_ABERTA, isAuthenticated)
 
 // Seguir tese: persiste em /thesis-favorites (cross-device) via useThesisFollow;
-// anônimo → login com redirect. Uma instância só para a página (o topo, os
-// riscos e o fecho mostram o mesmo estado).
-const { following, pending, toggle: acompanhar } = useThesisFollow(() => slug)
+// anônimo → a folha de conta, aqui mesmo. Uma instância só para a página (o
+// topo, os riscos e o fecho mostram o mesmo estado).
+const { following, pending, toggle: acompanhar } = useThesisFollow(() => slug, () => totalDeAtivos.value)
 
 // "Perguntar à IA": abre o painel do chat com a tese anexada, sem pergunta
 const painel = useChatPainel()

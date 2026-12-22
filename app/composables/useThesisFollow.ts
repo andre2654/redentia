@@ -6,12 +6,14 @@
  * A página da tese é pública e SSR-first, então o estado inicial é hidratado no
  * CLIENT (só quando logado) — nada bloqueia o SSR nem vaza favorito no HTML
  * cacheado. O toggle é OTIMISTA (flip imediato) com revert se o backend falhar;
- * anônimo → /login preservando o destino. A Home já LÊ esses favoritos (PR7),
- * então seguir aqui aparece lá na próxima visita.
+ * anônimo → a folha de conta sobe na própria tese (22/12/2026) e, com a conta
+ * feita, a tese abre inteira e já fica seguida. A Home já LÊ esses favoritos
+ * (PR7), então seguir aqui aparece lá na próxima visita.
  */
-export function useThesisFollow(slug: MaybeRefOrGetter<string>) {
+export function useThesisFollow(slug: MaybeRefOrGetter<string>, ativos?: MaybeRefOrGetter<number>) {
   const { isAuthenticated } = useAuthState()
   const { authFetch } = useApi()
+  const folha = useCadastroFolha()
 
   const following = ref(false)
   const pending = ref(false)
@@ -31,7 +33,12 @@ export function useThesisFollow(slug: MaybeRefOrGetter<string>) {
   async function toggle() {
     const s = toValue(slug)
     if (!isAuthenticated.value) {
-      navigateTo(`/login?redirect=${encodeURIComponent(`/tese/${s}`)}`)
+      folha.abrir({ gesto: 'tese', ativos: toValue(ativos) }, async () => {
+        // quem já tinha conta pode já seguir esta tese: confere antes, para o clique não desfazer
+        await hydrate()
+        if (!following.value) await toggle()
+        return true
+      }, `/tese/${s}`)
       return
     }
     if (pending.value) return
