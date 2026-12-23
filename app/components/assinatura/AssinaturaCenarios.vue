@@ -30,7 +30,7 @@ const props = withDefaults(defineProps<{
   texto?: string
 }>(), {
   titulo: 'A sua carteira é boa? A gente testa em 2.000 cenários.',
-  texto: 'A Aportou junta os seus bancos e simula a carteira nos próximos cinco anos, em 2.000 futuros possíveis. Você vê o caminho pessimista, o do meio e o otimista, em reais de hoje, e para de investir no escuro.',
+  texto: 'A Aportou junta os seus bancos e simula a carteira nos próximos cinco anos, em 2.000 cenários possíveis. Você vê o caminho pessimista, o do meio e o otimista, em reais de hoje, e para de investir no escuro.',
 })
 
 const { perfil, origem } = useConvites()
@@ -40,7 +40,7 @@ const quiz = useQuizAssinatura()
 
 const whatsapp = linkDoWhatsapp(undefined, 'Como está minha carteira hoje?')
 const PONTOS = [
-  '2.000 futuros para os próximos 5 anos',
+  '2.000 cenários para os próximos 5 anos',
   'Pergunte sobre sua carteira no WhatsApp',
   'Só leitura, pelo Open Finance',
 ]

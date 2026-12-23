@@ -13,15 +13,15 @@ const copy: RankingCopy = {
     {
       h2: 'Como interpretar o ranking',
       paragraphs: [
-        'Estratégia momentum: comprar ações que subiram muito no último ano com aposta de continuidade. Funciona bem em mercados com tendência clara, mas perigoso em viradas de ciclo. Backtests mostram que ações com forte momentum tendem a manter alta por 3-12 meses adicionais antes de retornar à média.',
-        'Estratégia value contrarian: olhar a lista e EVITAR as primeiras posições, assumindo que a alta já precificou todo o bom da empresa e o risco de correção é alto. Mais prudente pra investidor de longo prazo, mas perde algumas das melhores oportunidades de continuação de alta.',
+        'Momentum é o nome da estratégia que compra o que subiu, apostando que a alta continua. O risco aparece na virada: quando a tendência muda, as ações que mais subiram podem estar entre as que mais caem.',
+        'A leitura oposta, chamada de contrarian, desconfia das primeiras posições: parte da ideia de que o preço já inclui as boas notícias. A lista não diz qual das duas leituras vale para cada ação. Ela mostra só a alta que já aconteceu.',
       ],
     },
     {
       h2: 'Limitações',
       paragraphs: [
-        'Performance passada não garante performance futura. Ações que dobram em 12 meses podem cair 30-50 por cento no ano seguinte por reversão à média. Sempre cruze com fundamentos atuais (P/L, ROE, margem) pra ver se a alta foi sustentada por melhora operacional ou apenas expansão de múltiplo.',
-        'Cuidado com small caps com pump artificial. Ações de baixa capitalização e baixa liquidez podem subir muito por movimentação concentrada de poucos players. Confira sempre o volume médio diário e a quantidade de cotistas antes de entrar em altas espetaculares.',
+        'Rentabilidade passada não garante a futura. Uma alta pode vir de um lucro maior ou de um múltiplo maior, quando o mercado passa a pagar mais por cada real de lucro. Comparar o lucro, o P/L e a margem de um ano para o outro mostra de onde a alta veio.',
+        'Ações de empresas pequenas e pouco negociadas (small caps de baixa liquidez) podem subir muito com poucos compradores. O volume médio diário ajuda a ver se a alta teve muita gente negociando.',
       ],
     },
   ],
@@ -34,19 +34,19 @@ const copy: RankingCopy = {
   faqItems: [
     {
       q: 'Comprar ações em alta funciona?',
-      a: 'A estratégia momentum tem evidência acadêmica de funcionar no curto-médio prazo (3-12 meses). Mas tem volatilidade alta, pode dar prejuízos significativos em viradas de ciclo. Não recomendado como estratégia única, melhor combinar com filtros de qualidade e disciplina de stop loss.',
+      a: 'Não há resposta única. Quem segue o momentum compra o que subiu porque espera que a alta continue por mais alguns meses. Às vezes ela continua, às vezes vira, e o que mais subiu pode cair mais. A alta de 12 meses, sozinha, não diz o que vem depois.',
     },
     {
       q: 'O que faz uma ação subir muito em 12 meses?',
-      a: 'Combinação de fatores: lucro crescendo acima do mercado, expansão de múltiplo (mercado paga mais por cada real de lucro), notícias positivas (aquisição, expansão, prêmio), mudança setorial (ciclo de commodities, política favorável), entrada de fluxo institucional. O melhor cenário combina lucro real + reconhecimento do mercado.',
+      a: 'Combinação de fatores: lucro crescendo acima do mercado, expansão de múltiplo (mercado paga mais por cada real de lucro), notícias positivas (aquisição, expansão, prêmio), mudança setorial (ciclo de commodities, política favorável), entrada de fluxo institucional. Os balanços mostram se o lucro acompanhou o preço.',
     },
     {
       q: 'Como saber se uma alta vai continuar?',
-      a: 'Não há fórmula garantida, mas indicadores ajudam: lucro crescendo no mesmo ritmo do preço (múltiplo estável), volume crescente em alta (confirmação institucional), ausência de divergências técnicas (preço subindo com força reduzindo). Cruze sempre com a tese fundamentalista da empresa.',
+      a: 'Não dá para saber. O que dá para ver é de onde a alta veio. Se o lucro cresceu no mesmo ritmo do preço, o P/L ficou parecido. Se só o preço subiu, o P/L ficou maior e a cotação passou a depender mais do que o mercado espera.',
     },
     {
       q: 'Vale a pena vender ações em alta?',
-      a: 'Depende da tese e do horizonte. Pra investidor buy and hold com tese sólida, mexer em alta tira você do composto de longo prazo. Pra investidor mais ativo, realização parcial (vender uma parte) em altas grandes faz sentido pra colher ganho e equilibrar risco. A regra de ouro é não deixar emoção decidir.',
+      a: 'A alta sozinha não responde. A decisão depende do motivo da compra, do prazo de cada pessoa, do peso da ação na carteira e do imposto sobre o ganho. Este ranking mostra o que já subiu. Ele não é um sinal de compra nem de venda.',
     },
   ],
 }

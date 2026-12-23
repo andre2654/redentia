@@ -9,7 +9,7 @@ export const criteriosRanking: Record<string, string> = {
   'mais-baratas-graham': 'A lista compara o valor da fórmula de Graham com a cotação. A diferença percentual usa a cotação como base.',
   'mais-baratas-bazin': 'O método divide o dividendo anual por 6%. A lista mostra a distância percentual entre esse valor e a cotação, usando a cotação como base.',
   'menores-pl': 'O P/L divide o preço pelo lucro por ação. A lista vai do menor ao maior múltiplo entre valores acima de 1 e abaixo de 100.',
-  'maior-potencial-upside': 'A média dos valores de Graham e Bazin é comparada com a cotação. A diferença aparece em percentual da cotação.',
+  'maior-potencial-upside': 'A média dos valores de Graham e Bazin é comparada com a cotação. A diferença aparece em percentual da cotação. Entram empresas com lucro, com dividendos e com valor de mercado a partir de R$ 1 bilhão.',
   'maiores-valor-mercado': 'A ordem segue o valor de mercado. Códigos diferentes da mesma empresa podem aparecer separados. Para fundos, usamos o valor das cotas em circulação quando disponível.',
   'maiores-receitas': 'A lista ordena as empresas pela receita em 12 meses. Quando há mais de uma classe de ação, aparece a mais negociada.',
   'maiores-lucros': 'A lista ordena as empresas pelo lucro líquido positivo em 12 meses. Quando há mais de uma classe de ação, aparece a mais negociada.',

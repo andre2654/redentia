@@ -6,6 +6,8 @@
 // linhas — não é barato; a regra do brief é "preview se barato").
 import { SETORES, SETORES_BY_API } from '~/content/setores'
 
+const ano = useAnoDaEdicao()
+
 // ————— contagens reais (SSR, degrade honesto) —————
 const { data: counts } = await useAsyncData(
   'setor-hub-counts',
@@ -39,7 +41,7 @@ const cards = computed(() => {
 
 // ————— SEO —————
 usePageSeo({
-  title: 'Setores da B3 2026: Ações e Fundos por Setor da Bolsa',
+  title: `Setores da B3 ${ano}: Ações e Fundos por Setor da Bolsa`,
   description:
     'Todos os setores da bolsa brasileira em um lugar: imobiliário, financeiro, consumo, indústria, tecnologia, saúde, energia e mais. Empresas, valor de mercado e variação do dia por setor.',
   path: '/setor',

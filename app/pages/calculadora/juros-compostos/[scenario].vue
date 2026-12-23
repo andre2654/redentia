@@ -183,7 +183,7 @@ const scenarios: Record<string, ScenarioConfig> = {
       { q: 'Quanto preciso poupar por mês para juntar R$ 100 mil em 3 anos?', a: 'A 10,5% ao ano, R$ 2.393 por mês: R$ 86.148 investidos e R$ 13.876 de juros. Em 3 anos, quase todo o valor vem do que você guarda.' },
       { q: 'Quanto preciso poupar por mês para juntar R$ 100 mil em 5 anos?', a: 'A 10,5% ao ano, R$ 1.291 por mês: R$ 77.460 investidos e R$ 22.580 de juros.' },
       { q: 'Quanto preciso poupar por mês para juntar R$ 100 mil em 10 anos?', a: 'A 10,5% ao ano, R$ 488 por mês: R$ 58.560 investidos e R$ 41.554 de juros. Dobrar o prazo de 5 para 10 anos reduz o aporte em 62%.' },
-      { q: 'Quanto o imposto de renda tira de R$ 100 mil em 5 anos?', a: 'A calculadora mostra o valor bruto. No CDB e no Tesouro Direto, o imposto de renda incide sobre o rendimento pela tabela regressiva, de 22,5% (até 180 dias) a 15% (depois de 720 dias). LCI e LCA são isentas de imposto de renda para pessoa física hoje. A calculadora de CDB, LCI e LCA faz a conta com o imposto.', link: { texto: 'calculadora de CDB, LCI e LCA', to: '/calculadora/cdb' } },
+      { q: 'Quanto o imposto de renda tira de R$ 100 mil em 5 anos?', a: 'A calculadora mostra o valor bruto. No CDB e no Tesouro Direto, o imposto de renda incide sobre o rendimento pela tabela regressiva, de 22,5% (até 180 dias) a 15% (depois de 720 dias). LCI e LCA emitidas até 31/12/2026 são isentas para pessoa física, e as emitidas a partir de 2027 pagam 5% (Lei 15.588/2026). A calculadora de CDB, LCI e LCA faz a conta com o imposto.', link: { texto: 'calculadora de CDB, LCI e LCA', to: '/calculadora/cdb' } },
       { q: 'Como calcular o aporte para outra meta?', a: 'Use a calculadora de quanto investir por mês: informe a meta, o prazo e a taxa, e ela mostra o aporte. Nesta página, mude o aporte até o valor final chegar à meta.', link: { texto: 'calculadora de quanto investir por mês', to: '/calculadora/quanto-investir' } },
     ],
     related: ['500-reais-por-mes', '1000-reais-por-mes', 'aposentar-com-1-milhao'],
@@ -257,7 +257,7 @@ const conta = useJurosCompostos(seed)
 // Data de atualização dinâmica (sinal de frescor pro Google — portado).
 const CONTENT_VERSION = '2026-12-10'
 const lastUpdated = new Date(CONTENT_VERSION)
-const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
+const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const lastUpdatedISO = lastUpdated.toISOString()
 
 const trilha = [

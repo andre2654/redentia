@@ -14,7 +14,7 @@ import type { RankingCopy } from '~/types/rankings'
 
 const copy: RankingCopy = {
   answerFirst:
-    'As ações que mais subiram no mês geralmente refletem 3 fatores: bons resultados trimestrais, mudanças setoriais (commodities, juros, política) ou momentum técnico (entrada de fluxo institucional). Este ranking lista as 50 ações e FIIs com maior valorização nos últimos 30 dias na B3. Importante: alta recente NÃO garante alta futura, exige análise dos fundamentos antes de comprar.',
+    'As ações que mais subiram no mês geralmente refletem 3 fatores: bons resultados trimestrais, mudanças setoriais (commodities, juros, política) ou momentum técnico (entrada de fluxo institucional). Este ranking lista as 50 ações, FIIs e BDRs com maior valorização nos últimos 30 dias na B3. A alta recente não garante a alta futura.',
 
   educationalSections: [
     {
@@ -42,7 +42,7 @@ const copy: RankingCopy = {
         'Alta acima do Ibov: outperformance. A ação subiu mais que o índice, indicando catalisador específico (resultado, fluxo, expectativa setorial).',
         'Alta acompanhando o Ibov: beta de mercado. A ação está apenas sendo arrastada pelo movimento geral, sem destaque próprio.',
         'Alta sozinha enquanto Ibov cai: catalisador específico forte. Pode ser resultado positivo, M&A, mudança regulatória favorável ou rotação setorial.',
-        'Use o ranking para encontrar candidatos de momentum, mas confirme sempre com análise fundamentalista antes de qualquer entrada.',
+        'Nenhum dos três casos diz para onde o preço vai. A comparação mostra se a alta veio da ação ou do mercado inteiro.',
       ],
     },
     {
@@ -56,19 +56,19 @@ const copy: RankingCopy = {
     {
       h2: 'Como Analisar uma Ação que Subiu Muito',
       paragraphs: [
-        'Antes de entrar em uma ação que aparece no topo do ranking, siga este checklist de 5 passos para evitar entrar tarde em movimento já esticado.',
+        'Cinco passos ajudam a entender de onde veio a alta de uma ação que aparece no topo do ranking.',
         '1. Verificar o trigger: o que causou a alta? Resultado trimestral, fusão e aquisição (M&A), nova regulação, lançamento de produto, dividendo extraordinário? Sem trigger identificável, desconfie.',
         '2. Olhar P/L atual vs setor: a ação ficou cara depois da alta? Compare o múltiplo Preço/Lucro (P/L) atual com a média do setor e com o histórico da própria empresa.',
         '3. Conferir o volume financeiro: alta com volume crescente é movimento real, com participação institucional. Alta sem volume costuma ser especulação ou manipulação de baixa liquidez.',
         '4. Analisar valor relativo: a ação subiu mais que pares do mesmo setor? Mais que o Ibovespa? Pode haver razão estrutural ou simples descolamento temporário.',
-        '5. Decidir: comprar ou esperar: tendência forte com fundamentos = entrada possível em pull-back (correção). Sem fundamentos = melhor passar e procurar próxima oportunidade.',
+        '5. Olhar um prazo maior: 30 dias é pouco tempo para julgar uma empresa. Compare com a variação em 12 meses e com os balanços do período.',
       ],
     },
     {
       h2: 'Glossário Rápido',
       paragraphs: [
         'Top gainers: Termo em inglês usado por traders para se referir aos ativos com maior alta percentual em um período.',
-        'Momentum: Tendência de continuação do movimento de preços. Ações em alta tendem a continuar subindo no curto prazo (3-12 meses).',
+        'Momentum: Ideia de que um preço em alta continua subindo por mais algum tempo. É a aposta de quem segue a estratégia, não uma garantia.',
         'Beta: Sensibilidade de uma ação em relação ao mercado. Beta acima de 1 indica ativo mais volátil que o Ibovespa.',
         'Outperformance / Underperformance: Quando o ativo sobe acima (out) ou abaixo (under) do índice de referência (Ibovespa).',
         'Catalisador: Evento específico que move o preço da ação: resultado, fusão, regulação, dividendo extraordinário.',
@@ -101,15 +101,15 @@ const copy: RankingCopy = {
   faqItems: [
     {
       q: 'O que faz uma ação subir muito em 30 dias?',
-      a: 'Quatro motivos principais: (1) trigger fundamental como resultado trimestral acima do esperado, (2) mudança setorial favorável (alta de commodities, queda de juros), (3) entrada de fluxo institucional comprador (estrangeiros, fundos), e (4) recuperação técnica após queda forte (efeito base). Sempre identifique o motivo antes de comprar.',
+      a: 'Quatro motivos principais: (1) trigger fundamental como resultado trimestral acima do esperado, (2) mudança setorial favorável (alta de commodities, queda de juros), (3) entrada de fluxo institucional comprador (estrangeiros, fundos), e (4) recuperação técnica após queda forte (efeito base). O motivo costuma aparecer nas notícias e nos balanços.',
     },
     {
       q: 'O que é momentum em investimentos?',
-      a: 'Momentum é a estratégia que aposta na continuação de tendências de preço. Estatisticamente comprovada em horizontes de 3 a 12 meses (estudos de Jegadeesh & Titman), funciona melhor em mercados com tendências claras. Pode reverter rápido quando o ciclo muda, exigindo gestão ativa e stop loss.',
+      a: 'Momentum é a estratégia que aposta na continuação de tendências de preço. O estudo mais conhecido é o de Jegadeesh e Titman, de 1993, com ações americanas e prazos de 3 a 12 meses. A tendência pode virar rápido quando o ciclo muda, e o resultado passado não garante o futuro.',
     },
     {
       q: 'Devo comprar a ação que mais subiu no mês?',
-      a: 'Não automaticamente. Verifique o trigger da alta, P/L atual versus setor, volume financeiro acompanhando o movimento, e fundamentos da empresa. Comprar simplesmente porque subiu é estratégia perdedora no longo prazo. Use o ranking como filtro, não como sinal de compra.',
+      a: 'A alta sozinha não responde. Ela diz quanto o preço mudou em 30 dias, não se a empresa melhorou. Uma ação que já subiu muito pode cair no mês seguinte. O motivo da alta está nas notícias, no volume negociado e nos balanços. Este ranking é um ponto de partida para a pesquisa, não um sinal de compra nem de venda.',
     },
     {
       q: 'Como o Ibovespa influencia o ranking?',

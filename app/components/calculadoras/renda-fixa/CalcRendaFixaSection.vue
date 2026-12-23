@@ -9,6 +9,8 @@
 // O cartão é o das calculadoras de renda fixa: CalcConta com a frase
 // (CalcFrase, CalcFraseCampo e CalcFraseOpcao), o CalcNumero, o CalcBarras e
 // o CalcPremissas.
+// O imposto da LCI ou LCA depende da emissão (useEmissaoLci): o campo diz de
+// quando é o título do valor inicial, e cada aporte entra com a própria data.
 import type { TaxasQuantoRendeValor } from '~/utils/quanto-rende-valor'
 import { numeroBrRf, pctRf, reaisDoLinkRf, reaisRf } from '~/utils/rendaFixa'
 import { mesesPorExtensoCdi } from '~/utils/cdi'
@@ -17,6 +19,7 @@ import { MESES_MAX_COMPARAR, compararRendaFixa, lciQueEmpata, type ProdutoRf } f
 
 const props = defineProps<{ sectionId?: string }>()
 const route = useRoute()
+const { hoje, emissao, rotuloEmissao, lerEmissao } = useEmissaoLci()
 
 /** as taxas de exemplo quando o Banco Central não responde (não são dado) */
 const CDI_EXEMPLO = 14
@@ -69,6 +72,7 @@ function lerQuery() {
   if (Number.isFinite(cdb) && cdb > 0 && cdb <= 300) cdbTxt.value = nf(cdb)
   const lci = numeroBrRf(txt(q.lci))
   if (Number.isFinite(lci) && lci > 0 && lci <= 300) lciTxt.value = nf(lci)
+  lerEmissao(txt(q.emitida))
 }
 lerQuery()
 watch(() => route.query, () => {
@@ -90,16 +94,30 @@ const entrada = computed(() => ({
   meses: meses.value,
   cdbPct: numeroBrRf(cdbTxt.value),
   lciPct: numeroBrRf(lciTxt.value),
+  emissao: emissao.value,
+  inicio: hoje.value,
   cdiAnual: numeroBrRf(cdiTxt.value),
   selicAnual: numeroBrRf(selicTxt.value),
   poupancaMensal: numeroBrRf(poupTxt.value),
 }))
+/** a emissão que se escolhe é a do título do valor inicial: só com aportes, vale a data de cada um */
+const comEmissao = computed(() => entrada.value.inicial > 0)
 const linhas = computed(() => compararRendaFixa(entrada.value))
-const empate = computed(() => (linhas.value ? lciQueEmpata(entrada.value) : null))
+/** quanto a LCI ou LCA de cada emissão precisa pagar para dar o líquido do CDB */
+const empate = computed(() => {
+  if (!linhas.value) return null
+  const ate2026 = lciQueEmpata({ ...entrada.value, emissao: 2026 })
+  const de2027 = lciQueEmpata({ ...entrada.value, emissao: 2027 })
+  if (ate2026 == null || de2027 == null) return null
+  // só com aportes, a emissão do valor inicial não entra: as duas taxas são a mesma
+  return nf(ate2026) === nf(de2027)
+    ? `${nf(de2027)}% do CDI`
+    : `${nf(ate2026)}% do CDI (emitida até 31/12/2026) ou ${nf(de2027)}% (emitida a partir de 2027)`
+})
 
 const nomeDe = (p: ProdutoRf) => ({
   cdb: `CDB a ${nf(entrada.value.cdbPct)}% do CDI`,
-  lci: `LCI ou LCA a ${nf(entrada.value.lciPct)}% do CDI`,
+  lci: `LCI ou LCA a ${nf(entrada.value.lciPct)}% do CDI${comEmissao.value ? `, emitida ${rotuloEmissao.value}` : ''}`,
   selic: 'Tesouro Selic',
   poupanca: 'Poupança',
 }[p])
@@ -129,9 +147,7 @@ const numeroDoAzul = computed(() => {
   if (!l) return null
   const maior = l[0]!
   const menor = l.at(-1)!
-  const empateTxt = empate.value != null
-    ? ` Uma LCI ou LCA empata com o ${nomeDe('cdb')} se pagar ${nf(empate.value)}% do CDI.`
-    : ''
+  const empateTxt = empate.value ? ` Uma LCI ou LCA empata com o ${nomeDe('cdb')} se pagar ${empate.value}.` : ''
   return {
     legenda: `${aplicadoEscrito.value} por ${prazoEscrito.value}. O maior saldo líquido desta conta:`,
     valor: reaisRf(maior.liquido),
@@ -206,7 +222,8 @@ function restaurarTaxas() {
   poupTxt.value = nf(taxas.value?.poupancaMensal ?? POUPANCA_EXEMPLO, 4)
 }
 
-// guardar, compartilhar e reabrir (o vocabulário do link: ?valor=&aporte=&prazo=&unidade=&cdb=&lci=)
+// guardar, compartilhar e reabrir (o vocabulário do link: ?valor=&aporte=&prazo=&unidade=&cdb=&lci=&emitida=)
+// `emitida` vai como número (2026 ou 2027): a conta guardada só aceita texto nos campos que já conhece
 const CAMINHO = '/calculadora/renda-fixa'
 const simParams = computed<Record<string, number>>(() => ({
   valor: entrada.value.inicial,
@@ -214,9 +231,10 @@ const simParams = computed<Record<string, number>>(() => ({
   prazo: numeroBrRf(prazoTxt.value),
   cdb: entrada.value.cdbPct,
   lci: entrada.value.lciPct,
+  ...(comEmissao.value ? { emitida: emissao.value } : {}),
 }))
 const simTextos = computed<Record<string, string>>(() => ({ unidade: unidade.value }))
-const simLabel = computed(() => `${aplicadoEscrito.value} por ${prazoEscrito.value}: CDB, LCI, Tesouro Selic e poupança`.slice(0, 120))
+const simLabel = computed(() => `${aplicadoEscrito.value} por ${prazoEscrito.value}: CDB, LCI${comEmissao.value ? ` ${rotuloEmissao.value}` : ''}, Tesouro Selic e poupança`.slice(0, 120))
 const simResult = computed<Record<string, number> | undefined>(() => (linhas.value ? { total: Math.round(linhas.value[0]!.liquido * 100) / 100 } : undefined))
 const link = computed(() => `${CAMINHO}?${Object.entries({ ...simParams.value, ...simTextos.value }).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')}`)
 const folhaConta = computed(() => {
@@ -237,6 +255,7 @@ function aplicar(p: Record<string, number>) {
   if (Number.isFinite(p.prazo)) prazoTxt.value = nf(p.prazo!)
   if (Number.isFinite(p.cdb) && p.cdb! > 0) cdbTxt.value = nf(p.cdb!)
   if (Number.isFinite(p.lci) && p.lci! > 0) lciTxt.value = nf(p.lci!)
+  lerEmissao(p.emitida)
 }
 function aplicarTextos(t: Record<string, string>) {
   if (t.unidade === 'meses' || t.unidade === 'anos') unidade.value = t.unidade
@@ -270,11 +289,12 @@ function aplicarTextos(t: Record<string, string>) {
         /> <CalcFraseOpcao v-model="unidade" rotulo="Unidade do prazo" :opcoes="opcoesPrazo" /> e comparo um CDB a <CalcFraseCampo
           v-model="cdbNum" rotulo="CDB (% do CDI)" :min="50" :max="150" :passo="1" livre
           :texto="`${nf(cdbNum)}%`" sufixo="% do CDI" :atalhos="cdbAtalhos"
-        /> do CDI com uma LCI ou LCA a <CalcFraseCampo
+        /> do CDI com uma LCI ou LCA<template v-if="comEmissao"> emitida <CalcFraseOpcao v-model="emissao" rotulo="Emitida" :opcoes="EMISSOES_LCI" />,</template> a <CalcFraseCampo
           v-model="lciNum" rotulo="LCI ou LCA (% do CDI)" :min="50" :max="120" :passo="1" livre
           :texto="`${nf(lciNum)}%`" sufixo="% do CDI" :atalhos="lciAtalhos"
         /> do CDI, o Tesouro Selic e a poupança.
       </CalcFrase>
+      <p class="crf__porque crf__ajuda">{{ AJUDA_EMISSAO_LCI }}<template v-if="entrada.mensal > 0"> Cada aporte é um título novo: os feitos a partir de 2027 pagam os 5%.</template></p>
       <p class="crf__porque crf__ajuda">O aporte entra no fim de cada mês; deixe 0 para só o valor inicial. Troque os percentuais pelos das ofertas que você tem em mãos.</p>
     </template>
 
@@ -329,7 +349,7 @@ function aplicarTextos(t: Record<string, string>) {
         <NuxtLink :to="CAMINHO_DE.poupanca">poupança</NuxtLink>.
       </p>
       <p class="crf__nota">
-        Cada aporte tem o próprio prazo: no CDB e no Tesouro Selic, o IR de 22,5% a 15% e o IOF dos primeiros 30 dias são calculados aplicação por aplicação. LCI, LCA e poupança são isentas de IR para pessoa física. O Tesouro Selic paga a custódia da B3 sobre o que passa de R$ 10.000.
+        Cada aporte tem o próprio prazo: no CDB e no Tesouro Selic, o IR de 22,5% a 15% e o IOF dos primeiros 30 dias são calculados aplicação por aplicação. LCI e LCA emitidas até 31/12/2026 são isentas de IR para pessoa física; as emitidas a partir de 2027 pagam 5%. A poupança é isenta. O Tesouro Selic paga a custódia da B3 sobre o que passa de R$ 10.000.
         A conta olha só o rendimento. Liquidez, prazo mínimo e garantia mudam de um produto para outro e ficam fora dela.
         É uma simulação com as taxas informadas, não promessa de rendimento nem recomendação.
       </p>
@@ -358,4 +378,8 @@ function aplicarTextos(t: Record<string, string>) {
   --nu-gray-3: #e3ebff;
   --nu-line: rgb(255 255 255 / 20%);
 }
+/* no celular, o nome da LCI (com a emissão) quebra em duas linhas; o saldo fica na coluna dos outros */
+.crf__quadro :deep(.cbr__linha) { flex-wrap: nowrap; }
+.crf__quadro :deep(.cbr__rotulo) { text-wrap: balance; }
+.crf__quadro :deep(.cbr__valor) { flex: none; }
 </style>

@@ -62,7 +62,8 @@ const copy: RankingCopy = {
   faqItems: [
     {
       q: 'Qual é a maior empresa da bolsa brasileira em valor de mercado?',
-      a: 'Em 2026, as três maiores empresas por market cap na B3 alternam entre Petrobras (PETR4), Vale (VALE3) e Itaú Unibanco (ITUB4), com valor de mercado tipicamente acima de R$ 400 bilhões cada uma. A ordenação varia conforme o preço do petróleo (Petrobras), do minério de ferro (Vale) e os resultados trimestrais dos bancos.',
+      // sem ano nem valor escrito à mão: a ordem e os números são os da lista viva
+      a: 'Petrobras (PETR4), Itaú Unibanco (ITUB4), Ambev (ABEV3) e Vale (VALE3) costumam aparecer entre as maiores, e a primeira posição muda com a cotação. O preço do petróleo pesa na Petrobras, o do minério de ferro pesa na Vale e os resultados trimestrais pesam nos bancos. Para ver a ordem do último pregão, escolha "Ações" no alto desta página.',
     },
     {
       q: 'O que é blue chip e como diferenciar de small cap?',

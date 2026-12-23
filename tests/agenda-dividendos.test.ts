@@ -144,8 +144,8 @@ test('a lista filtra pela data de pagamento e não inventa ticker nem valor', ()
 
   const jan = paginaDoMes(BASE, parseMesAgenda('janeiro-2027')!)!
   assert.equal(jan.dias[0]!.eventos[0]!.tipo, 'Amortização')
-  assert.equal(jan.dias[0]!.eventos[0]!.dataEx, null)
-  assert.equal(jan.dias[0]!.eventos[0]!.dataExTexto, 'Pregão seguinte à data com')
+  assert.equal(jan.dias[0]!.eventos[0]!.dataEx, '2027-01-05')
+  assert.equal(jan.dias[0]!.eventos[0]!.dataExTexto, '5 jan 2027')
 })
 
 test('feed cortado ou fora vira 503, e o hub não linka mês sem lista', () => {

@@ -103,7 +103,7 @@ const scenarios: Record<string, ScenarioConfig> = {
       {
         h3: 'Onde alocar para R$ 100 mil em 5 anos',
         paragraphs: [
-          'Em 5 anos, o tempo para se recuperar de uma queda é curto. Por isso metas desse prazo costumam ficar mais em renda fixa: títulos do Tesouro, CDBs cobertos pelo FGC e LCI/LCA, que são isentas de IR para a pessoa física. Na renda fixa tributada, o IR segue a tabela regressiva, de 22,5% até 180 dias a 15% acima de 720 dias.',
+          'Em 5 anos, o tempo para se recuperar de uma queda é curto. Por isso metas desse prazo costumam ficar mais em renda fixa: títulos do Tesouro, CDBs cobertos pelo FGC e LCI/LCA. No Tesouro e no CDB, o IR segue a tabela regressiva, de 22,5% até 180 dias a 15% acima de 720 dias. LCI e LCA emitidas até 31/12/2026 são isentas para a pessoa física, e as emitidas a partir de 2027 pagam 5%.',
           'Renda variável num prazo de 5 anos aumenta a chance de chegar à data com o patrimônio abaixo da meta: quedas de 30% ou mais já aconteceram na bolsa brasileira e levaram anos para se recuperar. Quanto da carteira fica em cada classe depende de quanta oscilação você aceita e não sai desta calculadora.',
         ],
       },
@@ -264,7 +264,7 @@ const seed = {
 // Data de atualização dinâmica (sinal de frescor pro Google — portado).
 const CONTENT_VERSION = '2026-12-08'
 const lastUpdated = new Date(CONTENT_VERSION)
-const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
+const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const lastUpdatedISO = lastUpdated.toISOString()
 
 usePageSeo({

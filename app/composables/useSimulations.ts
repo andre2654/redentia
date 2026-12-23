@@ -34,6 +34,16 @@ interface PendingSim {
   result?: Record<string, number>
 }
 
+/**
+ * A conta de LCI ou LCA guardada antes do campo "Emitida" (23/12/2026) só
+ * conhecia o título isento: ganha a emissão de 2026, e não a do dia em que
+ * reabre. A de CDB e a que só tem aportes não escolhem emissão: ficam como estão.
+ */
+export function completarEmissaoLci(calculator: string, params: SimulationVM['params']): SimulationVM['params'] {
+  const temLci = calculator === 'renda-fixa' || (['cdb', 'cdi'].includes(calculator) && params.titulo === 'lci')
+  return temLci && Number(params.valor) > 0 && params.emitida === undefined ? { ...params, emitida: 2026 } : params
+}
+
 export function useSimulations(calculator: string) {
   const { authFetch } = useApi()
   const { isAuthenticated } = useAuthState()
@@ -49,6 +59,8 @@ export function useSimulations(calculator: string) {
   const error = useState<string>(`nu:sims-err-${calculator}`, () => '')
   /** id da última salva/deduplicada — a lista destaca a linha. */
   const lastSavedId = useState<number | null>(`nu:sims-last-${calculator}`, () => null)
+  /** a API devolve a conta como foi guardada: completa aqui, e a estrela e o reabrir leem a mesma */
+  const daApi = (s: SimulationVM): SimulationVM => ({ ...s, params: completarEmissaoLci(calculator, s.params) })
 
   async function hydrate() {
     if (!isAuthenticated.value || hydrated.value) return
@@ -62,7 +74,7 @@ export function useSimulations(calculator: string) {
         {},
         { redirectOnAuthError: false },
       )
-      items.value = res?.simulations ?? []
+      items.value = (res?.simulations ?? []).map(daApi)
     } catch {
       hydrated.value = false // deixa tentar de novo na próxima montagem
       falhaLista.value = true
@@ -82,7 +94,7 @@ export function useSimulations(calculator: string) {
       if (res?.simulation) {
         lastSavedId.value = res.simulation.id
         const rest = items.value.filter((s) => s.id !== res.simulation.id)
-        items.value = [res.simulation, ...rest]
+        items.value = [daApi(res.simulation), ...rest]
       }
       return true
     } catch (e: unknown) {

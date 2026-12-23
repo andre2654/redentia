@@ -10,6 +10,7 @@
  *    h2, ferramentas relacionadas, FAQ). Copy vazia = seções somem
  *    graciosamente (o degrade é parte do contrato do template).
  */
+import type { TextoDaEdicao } from '~/utils/anoDaEdicao'
 
 /** Classe pro filtro do hub (?classe=) e pros chips dos cards. */
 export type RankingClasse = 'acoes' | 'fiis' | 'bdrs' | 'renda-fixa'
@@ -62,10 +63,11 @@ export interface RankingMeta {
   extraParams?: Record<string, string>
   /** DY com tab FIIs precisa de min_cap=0 (FIIs têm market_cap menor/null). */
   reitMinCapZero?: boolean
-  metaTitle: string
+  /** Função do ano quando ele marca a edição da lista (utils/anoDaEdicao). */
+  metaTitle: TextoDaEdicao
   metaDescription: string
-  /** H1 verbatim da página antiga. */
-  h1: string
+  /** H1 verbatim da página antiga. O ano, como no metaTitle. */
+  h1: TextoDaEdicao
   /** Lead (subtitle) verbatim da página antiga. */
   lead: string
   /** Chips do hero (trust badges antigos, só o texto). */

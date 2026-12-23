@@ -210,7 +210,8 @@ const TAX_RATE = 0.15 // IR estimado dos tributados (regressiva >2 anos / RV)
 const START_YEAR = 2026
 const START_MONTH = 9 // set/2026
 
-/** isento vs tributado (gap tributário, 25/08): FII rende isento; LCI e
+/** isento vs tributado (gap tributário, 25/08): FII rende isento; a LCI do
+ * catálogo (emitida até 2026: a de 2027 em diante paga 5%, Lei 15.588/2026) e as
  * incentivadas isentas; o resto paga IR estimado de 15% sobre o ganho. */
 function taxInfo(a: SimAsset): { tax: 'isento' | 'ir15'; label: string } {
   if (a.rf) return a.rf.isento ? { tax: 'isento', label: 'isenta de IR' } : { tax: 'ir15', label: 'IR 15%' }
@@ -358,7 +359,7 @@ export const ASSET_CATALOG: SimAsset[] = [
   // sensibilidade nominal). Taxas ilustrativas coerentes com Selic 13,9%. ———
   { ticker: 'TSELIC29', name: 'Tesouro Selic 2029', klass: 'Renda fixa', beta: 0, factors: {}, rf: { indexer: 'pos', ratePct: 0, cdiMult: 1 } },
   { ticker: 'CDB105', name: 'CDB 105% do CDI', klass: 'Renda fixa', beta: 0, factors: {}, rf: { indexer: 'pos', ratePct: 0, cdiMult: 1.05 } },
-  { ticker: 'LCI92', name: 'LCI 92% do CDI', klass: 'Renda fixa', beta: 0, factors: {}, rf: { indexer: 'pos', ratePct: 0, cdiMult: 0.92, isento: true } },
+  { ticker: 'LCI92', name: 'LCI emitida até 2026, 92% do CDI', klass: 'Renda fixa', beta: 0, factors: {}, rf: { indexer: 'pos', ratePct: 0, cdiMult: 0.92, isento: true } },
   { ticker: 'PRE29', name: 'Tesouro Prefixado 2029', klass: 'Renda fixa', beta: 0, factors: { juros: 0.62 }, rf: { indexer: 'pre', ratePct: 13.4, durationYears: 2.6 } },
   { ticker: 'IPCA35', name: 'Tesouro IPCA+ 2035', klass: 'Renda fixa', beta: 0, factors: { juros: 1.08 }, rf: { indexer: 'ipca', ratePct: 7, durationYears: 7 } },
   { ticker: 'DEBI32', name: 'Debênture incentivada IPCA+', klass: 'Renda fixa', beta: 0, factors: { juros: 0.77 }, rf: { indexer: 'ipca', ratePct: 6.6, durationYears: 5, isento: true } },

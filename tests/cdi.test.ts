@@ -26,7 +26,7 @@ import { SUFIXO_MARCA, TETO_DESCRICAO, TETO_TITULO } from '../app/utils/serp.ts'
 const ler = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')
 const perto = (a: number, b: number, tol = 0.005) => assert.ok(Math.abs(a - b) <= tol, `${a} ≠ ${b}`)
 
-const base: EntradaCdi = { inicial: 10_000, mensal: 0, meses: 12, percentual: 100, cdiAnual: 14, isento: false }
+const base: EntradaCdi = { inicial: 10_000, mensal: 0, meses: 12, percentual: 100, cdiAnual: 14, titulo: 'cdb' }
 
 test('sem aporte, é a mesma conta da calculadora de CDB', () => {
   const c = simularCdi(base)!
@@ -35,12 +35,12 @@ test('sem aporte, é a mesma conta da calculadora de CDB', () => {
   perto(c.ir, 245, 1e-6)
   perto(c.liquido, 11_155, 1e-6)
   perto(c.aliquotaMediaIr, 0.175, 1e-12)
-  const cdb = simularRendaFixa({ valor: 10_000, dias: 365, titulo: 'cdb', indexador: 'cdi', taxa: 110, premissas: { cdiAnual: 14, ipcaAnual: 0 } })!
+  const cdb = simularRendaFixa({ valor: 10_000, dias: 365, titulo: 'cdb', emissao: 2026, indexador: 'cdi', taxa: 110, premissas: { cdiAnual: 14, ipcaAnual: 0 } })!
   perto(simularCdi({ ...base, percentual: 110 })!.liquido, cdb.liquido, 1e-6)
 })
 
-test('isento: sem IR e sem IOF, líquido = bruto', () => {
-  const c = simularCdi({ ...base, isento: true, meses: 1 })!
+test('LCI emitida até 31/12/2026: sem IR e sem IOF, líquido = bruto', () => {
+  const c = simularCdi({ ...base, titulo: 'lci', emissao: 2026, inicio: '2026-12-23', meses: 1 })!
   assert.equal(c.ir, 0)
   assert.equal(c.iof, 0)
   perto(c.liquido, c.bruto, 1e-9)
@@ -159,16 +159,17 @@ test('quanto rende cada percentual: a taxa da conta e R$ 1.000 em 30 dias com IR
   assert.deepEqual(linhasPorPercentualCdi(Number.NaN), [])
 })
 
-test('quanto rende cada valor a 100% do CDI: 30 dias, 1 ano no CDB e 1 ano isento', () => {
+test('quanto rende cada valor a 100% do CDI: 30 dias, 1 ano no CDB e 1 ano na LCI de cada emissão', () => {
   const l = linhasPorValorCdi(14)
   assert.deepEqual(l.map((x) => x.valor), [...VALORES_TABELA_CDI])
   // R$ 10.000 por 1 ano: o exemplo do cabeçalho (R$ 1.400 brutos, R$ 1.155 líquidos de 17,5%)
   const dezMil = l.find((x) => x.valor === 10_000)!
   perto(dezMil.liquido1a, 1155, 1e-6)
-  perto(dezMil.isento1a, 1400, 1e-6)
+  perto(dezMil.lci2026, 1400, 1e-6)
+  perto(dezMil.lci2027, 1330, 1e-6)
   perto(dezMil.liquido30d, 83.91)
   for (const x of l) {
-    assert.ok(x.isento1a > x.liquido1a && x.liquido1a > x.liquido30d)
+    assert.ok(x.lci2026 > x.lci2027 && x.lci2027 > x.liquido1a && x.liquido1a > x.liquido30d)
     perto(x.liquido1a / x.valor, 0.1155, 1e-9)
   }
   assert.deepEqual(linhasPorValorCdi(-100), [])

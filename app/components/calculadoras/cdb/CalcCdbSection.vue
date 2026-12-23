@@ -6,6 +6,8 @@
 // Central, a mesma rota do /quanto-rende e do Tesouro Reserva). Sem a série,
 // os campos abrem com um número de exemplo, dito como exemplo. O IPCA não tem
 // série no site: é sempre informado, com um exemplo.
+// O imposto da LCI ou LCA depende da emissão (useEmissaoLci). O campo só aparece
+// quando ela é o título; no CDB, a comparação mostra as duas emissões.
 import ComposicaoResgate from '../cdi/ComposicaoResgate.vue'
 import type { TaxasQuantoRendeValor } from '~/utils/quanto-rende-valor'
 import {
@@ -25,6 +27,7 @@ import {
 
 const props = defineProps<{ sectionId?: string; trilha?: { name: string; path: string }[] }>()
 const route = useRoute()
+const { emissao, rotuloEmissao, lerEmissao } = useEmissaoLci()
 
 /** os números de exemplo quando o Banco Central não responde (não são dado) */
 const EXEMPLO = { cdi: 14, selic: 14.25, ipca: 4.5 }
@@ -63,7 +66,7 @@ function txt(v: unknown): string {
 }
 let lendoQuery = false
 const link = computed(() => linkSimulacao('/calculadora/cdb', {
-  valor: valorTxt.value, prazo: prazoTxt.value, unidade: unidade.value, titulo: titulo.value, tipo: indexador.value, taxa: taxaTxt.value, cdi: cdiTxt.value, ipca: ipcaTxt.value, selic: selicTxt.value, tr: trTxt.value,
+  valor: valorTxt.value, prazo: prazoTxt.value, unidade: unidade.value, titulo: titulo.value, emitida: titulo.value === 'lci' ? emissao.value : null, tipo: indexador.value, taxa: taxaTxt.value, cdi: cdiTxt.value, ipca: ipcaTxt.value, selic: selicTxt.value, tr: trTxt.value,
 }))
 function lerQuery() {
   const q = route.query
@@ -84,6 +87,7 @@ function lerQuery() {
   if (u === 'dias' || u === 'meses' || u === 'anos') unidade.value = u
   const t = txt(q.titulo)
   if (t === 'cdb' || t === 'lci') titulo.value = t
+  lerEmissao(txt(q.emitida))
   const i = txt(q.tipo)
   if (i === 'cdi' || i === 'pre' || i === 'ipca') indexador.value = i
   const taxa = numeroBrRf(txt(q.taxa))
@@ -109,15 +113,30 @@ const selic = computed(() => numeroBrRf(selicTxt.value))
 const tr = computed(() => numeroBrRf(trTxt.value))
 
 const entrada = computed(() => ({
-  valor: valor.value, dias: dias.value, titulo: titulo.value, indexador: indexador.value, taxa: taxa.value, premissas: premissas.value,
+  valor: valor.value, dias: dias.value, titulo: titulo.value, emissao: emissao.value, indexador: indexador.value, taxa: taxa.value, premissas: premissas.value,
 }))
 const conta = computed(() => {
   const resultado = simularRendaFixa(entrada.value)
   return resultado && Number.isFinite(resultado.liquido) ? resultado : null
 })
-const outro = computed<TituloRf>(() => (titulo.value === 'cdb' ? 'lci' : 'cdb'))
-const equivalente = computed(() => (conta.value ? equivalenciaRf(entrada.value, outro.value) : null))
-const contaOutroMesmaTaxa = computed(() => simularRendaFixa({ ...entrada.value, titulo: outro.value }))
+/** o mesmo dinheiro, prazo e taxa no CDB e na LCI ou LCA de cada emissão */
+const mesmaTaxa = computed(() => {
+  if (!conta.value) return []
+  return [
+    { lci: null, daFrase: titulo.value === 'cdb', conta: simularRendaFixa({ ...entrada.value, titulo: 'cdb' })! },
+    ...EMISSOES_LCI.map((o) => ({
+      lci: o, daFrase: titulo.value === 'lci' && emissao.value === o.value, conta: simularRendaFixa({ ...entrada.value, titulo: 'lci', emissao: o.value })!,
+    })),
+  ]
+})
+/** a taxa que empata: na LCI ou LCA, a do CDB; no CDB, a da LCI ou LCA de cada emissão */
+const empateNoCdb = computed(() => (conta.value && titulo.value === 'lci' ? equivalenciaRf(entrada.value, 'cdb') : null))
+const empateNaLci = computed(() => {
+  if (!conta.value || titulo.value === 'lci') return null
+  const ate2026 = equivalenciaRf({ ...entrada.value, emissao: 2026 }, 'lci')
+  const de2027 = equivalenciaRf({ ...entrada.value, emissao: 2027 }, 'lci')
+  return ate2026 == null || de2027 == null ? null : { ate2026, de2027 }
+})
 const poupanca = computed(() => (conta.value ? simularPoupancaRf(valor.value, dias.value, selic.value, tr.value) : null))
 
 const NOME: Record<TituloRf, string> = { cdb: 'CDB', lci: 'LCI ou LCA' }
@@ -150,7 +169,9 @@ const numeroDoAzul = computed(() => {
   if (!c) return null
   const imposto = c.titulo === 'cdb'
     ? `IR de ${pctRf(c.aliquotaIr, false, 1).replace(',0%', '%')} sobre o rendimento${c.iof > 0 ? ', depois do IOF' : ''}.`
-    : 'Sem IR para pessoa física.'
+    : emissao.value === 2026
+      ? 'Emitida até 31/12/2026: sem IR para pessoa física.'
+      : 'Emitida a partir de 2027: IR de 5% sobre o rendimento, na fonte.'
   return {
     legenda: (indexador.value === 'cdi' && cdiDoBc.value == null && numeroBrRf(cdiTxt.value) === EXEMPLO.cdi)
       || (indexador.value === 'ipca' && numeroBrRf(ipcaTxt.value) === EXEMPLO.ipca)
@@ -173,16 +194,13 @@ const colunasComparacao = [
   'Ao ano, líquido',
 ]
 const linhasComparacao = computed(() => {
-  const c = conta.value
-  const o = contaOutroMesmaTaxa.value
   const p = poupanca.value
-  if (!c || !o) return []
-  const cdb = c.titulo === 'cdb' ? c : o
-  const lci = c.titulo === 'lci' ? c : o
-  const linhas: string[][] = [
-    [`CDB a ${taxaEscrita(taxa.value)}`, reaisRf(cdb.ir + cdb.iof), reaisRf(cdb.liquido), pctRf(cdb.rentabilidadeLiquidaAno)],
-    [`LCI ou LCA a ${taxaEscrita(taxa.value)}`, 'Isenta', reaisRf(lci.liquido), pctRf(lci.rentabilidadeLiquidaAno)],
-  ]
+  const linhas: string[][] = mesmaTaxa.value.map(({ lci, conta: c }) => [
+    lci ? `LCI ou LCA a ${taxaEscrita(taxa.value)}, emitida ${lci.label}` : `CDB a ${taxaEscrita(taxa.value)}`,
+    lci?.value === 2026 ? 'Isenta' : reaisRf(c.ir + c.iof),
+    reaisRf(c.liquido),
+    pctRf(c.rentabilidadeLiquidaAno),
+  ])
   if (p) linhas.push([`Poupança a ${pctRf(p.taxaMensal, true, 4)} ao mês`, 'Isenta', reaisRf(p.liquido), pctRf(p.rentabilidadeLiquidaAno)])
   return linhas
 })
@@ -198,10 +216,10 @@ const referencia = computed(() => {
 })
 
 const rendimentos = computed(() => {
-  const c = conta.value
-  const o = contaOutroMesmaTaxa.value
-  if (!c || !o) return []
-  const linhas = [c, o].map(r => ({ nome: NOME[r.titulo], ganho: r.rendimentoLiquido }))
+  // o título da frase vem primeiro, na barra branca
+  const linhas = [...mesmaTaxa.value.filter((x) => x.daFrase), ...mesmaTaxa.value.filter((x) => !x.daFrase)]
+    .map((x) => ({ nome: x.lci ? `LCI ou LCA ${x.lci.label}` : 'CDB', ganho: x.conta.rendimentoLiquido }))
+  if (!linhas.length) return []
   if (poupanca.value && Number.isFinite(poupanca.value.rendimentoLiquido)) {
     linhas.push({ nome: 'Poupança', ganho: poupanca.value.rendimentoLiquido })
   }
@@ -277,11 +295,14 @@ function restaurarIndicadores() {
   trTxt.value = nf(trDoBc.value ?? 0, 4)
 }
 
-// guardar, compartilhar e reabrir (o vocabulário do link: ?valor=&prazo=&unidade=&titulo=&tipo=&taxa=)
+// guardar, compartilhar e reabrir (o vocabulário do link: ?valor=&prazo=&unidade=&titulo=&emitida=&tipo=&taxa=)
+// `emitida` vai como número (2026 ou 2027): a conta guardada só aceita texto nos campos que já conhece
 const CAMINHO = '/calculadora/cdb'
-const simParams = computed<Record<string, number>>(() => ({ valor: valor.value, prazo: numeroBrRf(prazoTxt.value), taxa: taxa.value }))
+const simParams = computed<Record<string, number>>(() => ({
+  valor: valor.value, prazo: numeroBrRf(prazoTxt.value), taxa: taxa.value, ...(titulo.value === 'lci' ? { emitida: emissao.value } : {}),
+}))
 const simTextos = computed<Record<string, string>>(() => ({ unidade: unidade.value, titulo: titulo.value, tipo: indexador.value }))
-const simLabel = computed(() => `${reaisRf(valor.value)} em ${NOME[titulo.value]} a ${taxaEscrita(taxa.value)} por ${prazoCurto.value}`.slice(0, 120))
+const simLabel = computed(() => `${reaisRf(valor.value)} em ${NOME[titulo.value]}${titulo.value === 'lci' ? ` emitida ${rotuloEmissao.value},` : ''} a ${taxaEscrita(taxa.value)} por ${prazoCurto.value}`.slice(0, 120))
 const simResult = computed<Record<string, number> | undefined>(() => (conta.value ? { total: Math.round(conta.value.liquido * 100) / 100 } : undefined))
 const folhaConta = computed(() => {
   const c = conta.value
@@ -298,6 +319,7 @@ function aplicar(p: Record<string, number>) {
   if (Number.isFinite(p.valor)) valorTxt.value = nf(p.valor!)
   if (Number.isFinite(p.prazo)) prazoTxt.value = nf(p.prazo!)
   if (Number.isFinite(p.taxa)) taxaTxt.value = nf(p.taxa!)
+  lerEmissao(p.emitida)
 }
 /** Vem depois do `aplicar`: trocar o tipo não pode trocar a taxa que acabou de voltar. */
 function aplicarTextos(t: Record<string, string>) {
@@ -327,7 +349,7 @@ function aplicarTextos(t: Record<string, string>) {
         Aplico <CalcFraseCampo
           v-model="valorNum" rotulo="Valor aplicado" :min="0" :max="1000000" :passo="500" livre
           :texto="reaisRf(valorNum)" prefixo="R$" :atalhos="valorAtalhos"
-        /> em <CalcFraseOpcao v-model="titulo" rotulo="Título" :opcoes="OPCOES_TITULO" /> a <CalcFraseCampo
+        /> em <CalcFraseOpcao v-model="titulo" rotulo="Título" :opcoes="OPCOES_TITULO" /><template v-if="titulo === 'lci'"> emitida <CalcFraseOpcao v-model="emissao" rotulo="Emitida" :opcoes="EMISSOES_LCI" />,</template> a <CalcFraseCampo
           v-model="taxaNum" :rotulo="`Taxa (${unidadeTaxa})`" :min="0" :max="indexador === 'cdi' ? 200 : 30" :passo="indexador === 'cdi' ? 1 : 0.25" :casas="2" livre
           :texto="nf(taxaNum)" :atalhos="taxaAtalhos"
         /> <CalcFraseOpcao v-model="indexador" rotulo="Rentabilidade" :opcoes="OPCOES_INDEXADOR" /> por <CalcFraseCampo
@@ -335,6 +357,7 @@ function aplicarTextos(t: Record<string, string>) {
           :texto="nf(prazoNum)" :atalhos="prazoAtalhos"
         /> <CalcFraseOpcao v-model="unidade" rotulo="Unidade do prazo" :opcoes="unidades" />.
       </CalcFrase>
+      <p v-if="titulo === 'lci'" class="cdb__porque cdb__ajuda">{{ AJUDA_EMISSAO_LCI }}</p>
     </template>
 
     <template #resultado>
@@ -348,7 +371,7 @@ function aplicarTextos(t: Record<string, string>) {
         <CalcBarras :itens="rendimentos" />
         <p v-if="dias < 90" class="cdb__fonte">Confira o prazo mínimo da oferta de LCI ou LCA.</p>
         <p v-if="!poupanca" class="cdb__fonte">Poupança indisponível para comparação.</p>
-        <p v-else class="cdb__fonte">CDB e LCI ou LCA à mesma taxa. Poupança com {{ selicDoBc == null && selic === EXEMPLO.selic ? 'Selic de exemplo' : 'Selic de ' + nf(selic) + '% ao ano' }} e TR de {{ nf(tr, 4) }}% ao mês.</p>
+        <p v-else class="cdb__fonte">CDB e LCI ou LCA à mesma taxa. A data é a da emissão do título. Poupança com {{ selicDoBc == null && selic === EXEMPLO.selic ? 'Selic de exemplo' : 'Selic de ' + nf(selic) + '% ao ano' }} e TR de {{ nf(tr, 4) }}% ao mês.</p>
       </div>
     </template>
 
@@ -374,7 +397,7 @@ function aplicarTextos(t: Record<string, string>) {
     </template>
 
     <template #depois>
-      <ComposicaoResgate v-if="conta && numeroDoAzul" :conta="conta" :isento="titulo === 'lci'">
+      <ComposicaoResgate v-if="conta && numeroDoAzul" :conta="conta" :isento="titulo === 'lci' && emissao === 2026">
         <p class="cdb__porque">{{ numeroDoAzul.detalhe }}</p>
       </ComposicaoResgate>
       <p class="cdb__porque">
@@ -383,14 +406,17 @@ function aplicarTextos(t: Record<string, string>) {
         <template v-else-if="indexador === 'pre'">A taxa fechada na aplicação, ao ano.</template>
         <template v-else>A taxa fixa que o título paga acima da inflação.</template>
       </p>
-      <p v-if="conta && equivalente != null" class="cdb__equivale">
-        <template v-if="titulo === 'lci'">Esta LCI ou LCA de {{ taxaEscrita(taxa) }} equivale a um CDB de <strong>{{ taxaEscrita(equivalente) }}</strong> neste prazo.</template>
-        <template v-else>Este CDB de {{ taxaEscrita(taxa) }} equivale a uma LCI ou LCA de <strong>{{ taxaEscrita(equivalente) }}</strong> neste prazo.</template>
-        Acima disso, o {{ titulo === 'lci' ? 'CDB' : 'título isento' }} entrega mais líquido; abaixo, menos.
+      <p v-if="empateNoCdb != null" class="cdb__equivale">
+        Esta LCI ou LCA de {{ taxaEscrita(taxa) }}, emitida {{ rotuloEmissao }}, equivale a um CDB de <strong>{{ taxaEscrita(empateNoCdb) }}</strong> neste prazo.
+        Acima dessa taxa, o CDB entrega mais líquido; abaixo, menos.
+      </p>
+      <p v-else-if="empateNaLci" class="cdb__equivale">
+        Este CDB de {{ taxaEscrita(taxa) }} equivale, neste prazo, a uma LCI ou LCA de <strong>{{ taxaEscrita(empateNaLci.ate2026) }}</strong> emitida até 31/12/2026 ou de <strong>{{ taxaEscrita(empateNaLci.de2027) }}</strong> emitida a partir de 2027.
+        Acima dessas taxas, a LCI ou LCA entrega mais líquido; abaixo, menos.
       </p>
       <div v-if="linhasComparacao.length" class="cdb__comparacao">
         <h3 class="cdb__quadro-titulo">CDB, LCI ou LCA e poupança no mesmo prazo</h3>
-        <p class="cdb__porque cdb__porque--mt">{{ reaisRf(valor) }} por {{ prazoEscrito }}. CDB e LCI ou LCA com a mesma taxa, para ver o peso do imposto.</p>
+        <p class="cdb__porque cdb__porque--mt">{{ reaisRf(valor) }} por {{ prazoEscrito }}. CDB e LCI ou LCA com a mesma taxa, para ver o peso do imposto. LCI e LCA emitidas a partir de 2027 pagam 5% sobre o rendimento.</p>
         <div class="cdb__comparacao-tabela">
           <CalcTableCard alinhar-numeros cards-mobile :columns="colunasComparacao" :rows="linhasComparacao" :accent-col="2" />
         </div>
@@ -415,6 +441,7 @@ function aplicarTextos(t: Record<string, string>) {
 .cdb__fonte { margin: 14px 0 0; color: #c6d7ff; font-size: 13px; line-height: 1.45; }
 .cdb__porque { margin: 10px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.5; }
 .cdb__porque--mt { margin-top: 10px; }
+.cdb__ajuda { color: #dbe5ff; }
 .cdb__vazio { margin: 0; color: #dbe5ff; font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.5; }
 
 .cdb__quadro-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: -0.01em; }

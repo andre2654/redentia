@@ -3,11 +3,12 @@
  * quatro lugares, lado a lado (15/12/2026). Não tem matemática própria: chama
  * as contas que já existem e põe os resultados na mesma régua.
  *   - CDB a X% do CDI, com IR e IOF: utils/cdi.ts (simularCdi);
- *   - LCI ou LCA a Y% do CDI, isenta de IR para pessoa física: utils/cdi.ts;
+ *   - LCI ou LCA a Y% do CDI, isenta se emitida até 31/12/2026 e com 5% de IR
+ *     se emitida a partir de 2027 (cada aporte pela sua data): utils/cdi.ts;
  *   - Tesouro Selic, com IR, IOF e a custódia da B3: utils/selic.ts;
  *   - poupança, isenta de IR: utils/poupanca.ts.
- * Pura: só importa esses três, que também são puros (o node --test importa
- * direto).
+ * Pura: fora um tipo, só importa esses três, que também são puros (o node
+ * --test importa direto).
  *
  * Convenções: as de cada conta (aporte no fim do mês, prazo em dias corridos
  * sobre 365 nos títulos, mês inteiro na poupança). "Descontos" é o que sai do
@@ -15,6 +16,7 @@
  * para o menor; em empate, vale a ordem CDB, LCI, Tesouro Selic, poupança.
  */
 import { simularCdi } from './cdi.ts'
+import type { EmissaoRf } from './rendaFixa.ts'
 import { simularSelic } from './selic.ts'
 import { simularPoupanca } from './poupanca.ts'
 
@@ -33,6 +35,10 @@ export interface EntradaComparar {
   cdbPct: number
   /** a LCI ou LCA, em % do CDI */
   lciPct: number
+  /** quando a LCI ou LCA do valor inicial foi emitida */
+  emissao: EmissaoRf
+  /** o dia 0 da conta (AAAA-MM-DD, em São Paulo): data cada aporte da LCI ou LCA */
+  inicio: string
   /** CDI em % ao ano */
   cdiAnual: number
   /** Selic efetiva em % ao ano */
@@ -59,8 +65,8 @@ const ORDEM: ProdutoRf[] = ['cdb', 'lci', 'selic', 'poupanca']
 export function compararRendaFixa(e: EntradaComparar): LinhaComparar[] | null {
   if (!Number.isInteger(e.meses) || e.meses < 1 || e.meses > MESES_MAX_COMPARAR) return null
   const dinheiro = { inicial: e.inicial, mensal: e.mensal, meses: e.meses }
-  const cdb = simularCdi({ ...dinheiro, percentual: e.cdbPct, cdiAnual: e.cdiAnual, isento: false })
-  const lci = simularCdi({ ...dinheiro, percentual: e.lciPct, cdiAnual: e.cdiAnual, isento: true })
+  const cdb = simularCdi({ ...dinheiro, percentual: e.cdbPct, cdiAnual: e.cdiAnual, titulo: 'cdb' })
+  const lci = simularCdi({ ...dinheiro, percentual: e.lciPct, cdiAnual: e.cdiAnual, titulo: 'lci', emissao: e.emissao, inicio: e.inicio })
   const selic = simularSelic({ ...dinheiro, selicAnual: e.selicAnual, adicional: 0, custodia: true })
   const poup = simularPoupanca({ ...dinheiro, taxaMensal: e.poupancaMensal })
   if (!cdb || !lci || !selic || !poup) return null
@@ -79,9 +85,9 @@ export function compararRendaFixa(e: EntradaComparar): LinhaComparar[] | null {
  */
 export function lciQueEmpata(e: EntradaComparar): number | null {
   const dinheiro = { inicial: e.inicial, mensal: e.mensal, meses: e.meses }
-  const alvo = simularCdi({ ...dinheiro, percentual: e.cdbPct, cdiAnual: e.cdiAnual, isento: false })?.liquido
+  const alvo = simularCdi({ ...dinheiro, percentual: e.cdbPct, cdiAnual: e.cdiAnual, titulo: 'cdb' })?.liquido
   if (alvo == null) return null
-  const liquidoCom = (pct: number) => simularCdi({ ...dinheiro, percentual: pct, cdiAnual: e.cdiAnual, isento: true })?.liquido ?? Number.NaN
+  const liquidoCom = (pct: number) => simularCdi({ ...dinheiro, percentual: pct, cdiAnual: e.cdiAnual, titulo: 'lci', emissao: e.emissao, inicio: e.inicio })?.liquido ?? Number.NaN
   let lo = 0
   let hi = Math.max(1, e.cdbPct)
   if (!(liquidoCom(hi) >= alvo)) return null

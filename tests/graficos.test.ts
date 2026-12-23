@@ -17,6 +17,7 @@ import {
   GRAFICOS_PAGINA,
   GRAFICOS_TITULO,
   anualizarCdiDiario,
+  assinaturaDoSite,
   codigoEmbed,
   datasetsJsonLd,
   graficoCdi,
@@ -26,10 +27,16 @@ import {
   pareceFii,
   semanaCivil,
 } from '../app/utils/graficos.ts'
-import { svgDoGrafico } from '../app/utils/graficos-svg.ts'
+import { alturaDoGrafico, svgDoGrafico } from '../app/utils/graficos-svg.ts'
+import { idOrganizacao } from '../app/utils/json-ld.ts'
+import { destinoNaAportou } from '../server/utils/destino-b2b.ts'
 import { pngDoGrafico } from '../server/utils/graficos-png.ts'
+import { globais, renderizar, urlDe } from './montar-sfc.ts'
 
 const ler = (caminho: string) => readFileSync(new URL(`../${caminho}`, import.meta.url), 'utf8')
+
+const SITE = 'https://aportou.com.br'
+const ASSINATURA = 'aportou.com.br'
 
 const SERIE_4389 = [{ data: '09/11/2026', valor: '13.65' }]
 const SERIE_12 = [{ data: '09/11/2026', valor: '0.050788' }]
@@ -144,26 +151,66 @@ test('FIIs ordenados por DY ficam no fundo imobiliário, com data de pregão e t
 
 test('o embed é uma imagem e um crédito dofollow para a âncora', () => {
   const g = graficoCdi(leituraCdi(SERIE_4389, null))!
-  const codigo = codigoEmbed(g, 640)
-  assert.match(codigo, /<img src="https:\/\/www\.redentia\.com\.br\/graficos\/cdi\.png"/)
-  assert.match(codigo, /<a href="https:\/\/www\.redentia\.com\.br\/graficos#cdi">Gráfico: Redentia<\/a>/)
+  const codigo = codigoEmbed(g, 640, `${SITE}/`)
+  assert.match(codigo, /<img src="https:\/\/aportou\.com\.br\/graficos\/cdi\.png"/)
+  assert.match(codigo, /<a href="https:\/\/aportou\.com\.br\/graficos#cdi">Gráfico: Aportou<\/a>/)
   assert.doesNotMatch(codigo, /nofollow|sponsored|ugc/)
+})
+
+test('a assinatura é a origem do site, sem protocolo e sem www', () => {
+  assert.equal(assinaturaDoSite(SITE), ASSINATURA)
+  assert.equal(assinaturaDoSite('https://www.aportou.com.br/'), ASSINATURA)
+})
+
+test('o painel assina e monta o código com o endereço da configuração do site', async () => {
+  globais({ useRuntimeConfig: () => ({ public: { siteUrl: SITE } }) })
+  const { default: GraficoPainel } = await import(urlDe('app/components/graficos/GraficoPainel.vue'))
+  const g = graficoCdi(leituraCdi(SERIE_4389, null))!
+  const html = await renderizar(GraficoPainel, { grafico: g })
+  assert.match(html, /<p class="gp-marca"[^>]*>aportou\.com\.br<\/p>/)
+  assert.ok(html.includes('src=&quot;https://aportou.com.br/graficos/cdi.png&quot;'))
+  assert.ok(html.includes('Gráfico: Aportou'))
+  assert.doesNotMatch(html, /redentia/i)
+})
+
+test('quem já incorporou um gráfico com o endereço antigo continua vendo a imagem', () => {
+  for (const host of ['www.redentia.com.br', 'redentia.com.br']) {
+    for (const id of ['cdi', 'proventos', 'fiis']) {
+      assert.equal(destinoNaAportou(`/graficos/${id}.png`, host), `${SITE}/graficos/${id}.png`)
+    }
+    assert.equal(destinoNaAportou('/graficos', host), `${SITE}/graficos`)
+  }
+})
+
+test('nada do que /graficos escreve traz a marca antiga nem um endereço fixo', () => {
+  for (const arquivo of [
+    'app/pages/graficos.vue',
+    'app/components/graficos/GraficoPainel.vue',
+    'app/utils/graficos.ts',
+    'app/utils/graficos-svg.ts',
+    'server/routes/graficos/[arquivo].ts',
+    'server/utils/graficos-png.ts',
+  ]) {
+    const codigo = ler(arquivo)
+    assert.doesNotMatch(codigo, /redentia/i, arquivo)
+    assert.doesNotMatch(codigo, /aportou\.com\.br/i, arquivo)
+  }
 })
 
 test('o JSON-LD é um Dataset por gráfico, com crédito e o PNG', () => {
   const g = graficoCdi(leituraCdi(SERIE_4389, null))!
-  const [dataset] = datasetsJsonLd('https://www.redentia.com.br/', [g])
+  const [dataset] = datasetsJsonLd(`${SITE}/`, [g])
   assert.equal(dataset!['@type'], 'Dataset')
   assert.equal(dataset!.name, g.nome)
-  const creator = dataset!.creator as { '@type': string, name: string }
-  assert.equal(creator['@type'], 'Organization')
-  assert.equal(creator.name, 'Redentia')
+  // a autoria aponta para a mesma organização que o app.vue declara
+  assert.deepEqual(dataset!.creator, { '@type': 'Organization', name: 'Aportou', '@id': idOrganizacao(SITE) })
+  assert.equal(dataset!.url, `${SITE}/graficos#cdi`)
   assert.equal(dataset!.usageInfo, 'uso livre com crédito')
   assert.equal(dataset!.temporalCoverage, '2026-11-09')
   assert.equal(dataset!.dateModified, '2026-11-09')
   const dist = dataset!.distribution as { contentUrl: string, encodingFormat: string }
   assert.equal(dist.encodingFormat, 'image/png')
-  assert.equal(dist.contentUrl, 'https://www.redentia.com.br/graficos/cdi.png')
+  assert.equal(dist.contentUrl, `${SITE}/graficos/cdi.png`)
 })
 
 test('o SVG leva marca, fonte, data e o aviso, sem caixas sobrepostas', () => {
@@ -175,8 +222,10 @@ test('o SVG leva marca, fonte, data e o aviso, sem caixas sobrepostas', () => {
     })!,
     graficoFiis([{ ticker: 'HGLG11', name: 'FII HGLG', type: 'REIT', market_price: 160, dividend_yield: 0.09, price_date: '2026-11-10' }])!,
   ]) {
-    const { svg } = svgDoGrafico(g)
-    assert.match(svg, /redentia\.com\.br/)
+    const { svg, height } = svgDoGrafico(g, ASSINATURA)
+    // a assinatura é a linha forte do rodapé: maior que a fonte e a data
+    assert.match(svg, /font-size="20" font-weight="800" text-anchor="start">aportou\.com\.br<\/text>/)
+    assert.equal(alturaDoGrafico(g, ASSINATURA), height)
     assert.match(svg, /Não é recomendação\./)
     assert.ok(svg.includes(g.fonte.split('. ')[0]!))
     assert.match(svg, new RegExp(g.dataTexto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
@@ -198,13 +247,13 @@ function eventoPng() {
 
 test('o PNG sai do servidor com a marca em pixels e o cabeçalho de arquivo', async () => {
   const g = graficoCdi(leituraCdi(SERIE_4389, null))!
-  const buf = await pngDoGrafico(g)
+  const buf = await pngDoGrafico(g, ASSINATURA)
   assert.equal(buf.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
   assert.equal(buf.readUInt32BE(16), 1200)
   assert.ok(buf.readUInt32BE(20) > 400)
   const { Resvg } = await import('@resvg/resvg-wasm')
   const fonte = readFileSync(new URL('../public/fonts/plus-jakarta-sans-latin.woff2', import.meta.url))
-  const { svg, width, height } = svgDoGrafico(g)
+  const { svg, width, height } = svgDoGrafico(g, ASSINATURA)
   const png = new Resvg(svg, {
     font: { fontBuffers: [fonte], defaultFontFamily: 'Plus Jakarta Sans' },
   }).render()
@@ -228,7 +277,7 @@ test('o PNG sai do servidor com a marca em pixels e o cabeçalho de arquivo', as
 test('a rota do PNG devolve a assinatura do arquivo e, se a raster falha, 503 sem HTML', async () => {
   const g = graficoCdi(leituraCdi(SERIE_4389, null))!
   const event = eventoPng()
-  const body = await responderGraficoPng(event, g)
+  const body = await responderGraficoPng(event, g, (x) => pngDoGrafico(x, ASSINATURA))
   assert.ok(Buffer.isBuffer(body))
   assert.equal(body.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
   assert.equal(getResponseHeader(event, 'content-type'), 'image/png')
@@ -286,6 +335,7 @@ test('a página entra no sitemap de páginas, no llms e no cache de um dia', () 
   assert.match(rota, /max-age=86400, s-maxage=86400/)
   assert.match(rota, /no-store/)
   assert.match(rota, /, 503,/)
+  assert.match(rota, /assinaturaDoSite\(String\(useRuntimeConfig\(event\)\.public\.siteUrl\)\)/)
   assert.doesNotMatch(rota, /setCookie|gtag|googletagmanager|clarity/)
   assert.match(raster, /from '@resvg\/resvg-wasm'/)
   assert.match(raster, /assets:fonts/)

@@ -292,7 +292,7 @@ test('as peças: o gráfico de antes por dentro, um pedido só do motor, o olho,
   // a abertura: os caminhos nascem em ordem aleatória, com o contador no lugar do convite; o resultado só chega depois
   assert.match(peca, /if \(!ordem \|\| ordem\.length !== c\.n\) ordem = embaralhar\(c\.n\)/)
   assert.match(peca, /contados\.value = Math\.floor\(nascidosEm\(t, c\.n\)\)/)
-  assert.match(peca, /<template v-if="contados != null"><span>futuros testados<\/span><b aria-hidden="true">\{\{ nfContador\.format\(contados\) \}\}<\/b>/)
+  assert.match(peca, /<template v-if="contados != null"><span>cenários testados<\/span><b aria-hidden="true">\{\{ nfContador\.format\(contados\) \}\}<\/b>/)
   assert.match(peca, /if \(t >= NASCER_EM_MS\) \{ terminarAbertura\(true\); return \}/)
   // quem entra no futuro no meio da abertura não espera; sem quadros (a aba escondida), o relógio fecha a conta
   assert.match(peca, /if \(pede > 0 && contados\.value != null\) terminarAbertura\(\)/)

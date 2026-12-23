@@ -5,9 +5,9 @@
 // vêm todos de content/estudos/imposto-dividendos-2026.ts; a regra legal é a
 // redação já publicada no site (REGRA_DIVIDENDO, de /quanto-rende).
 import {
-  ARQUIVO_CSV,
   AVISO_ESTUDO,
   COLUNAS_ESTUDO,
+  ADI_LIDA_EM,
   DADO_EM,
   EMPRESAS,
   ESTUDO_DESCRIPTION,
@@ -19,6 +19,7 @@ import {
   ESTUDO_PUBLICADO,
   ESTUDO_TITLE,
   LINHAS_ESTUDO,
+  PRECO_EM,
   URL_LEI_15270,
   URL_STF_ADI_7912,
   abaixoDe,
@@ -41,7 +42,7 @@ const cpfl = LINHAS_ESTUDO.find((l) => l.ticker === 'CPFE3')
 const petrobras = LINHAS_ESTUDO.find((l) => l.ticker === 'PETR4')
 
 const NUMEROS = [
-  { valor: reaisCurto(mediana), texto: 'numa única ação para passar de R$ 50 mil no mês, na mediana das empresas do índice.' },
+  { valor: reaisCurto(mediana), texto: 'numa única ação para passar de R$ 50 mil no mês, na mediana das empresas da tabela.' },
   { valor: `${EMPRESAS.comDividendoSujeito} de ${EMPRESAS.total}`, texto: 'empresas do Ibovespa pagaram, em 2026, dividendo que entra na regra.' },
   { valor: String(abaixoDeUmMilhao.length), texto: `empresas em que menos de R$ 1 milhão bastava: ${abaixoDeUmMilhao.map((l) => l.empresa).join(' e ')}.` },
 ]
@@ -89,6 +90,11 @@ usePageSeo({
           Multiplicada pelo preço, vira o tamanho da posição. Em nenhuma das {{ LINHAS_ESTUDO.length }} empresas com data de pagamento esse valor ficou abaixo de R$ 500 mil,
           e em {{ abaixoDe(2_000_000) }} delas ficou abaixo de R$ 2 milhões.
         </p>
+        <p>
+          <strong>Corrigido em 23/12/2026.</strong> A primeira versão desta página tratava o dividendo da CPFL Energia como um pagamento só, em dezembro, e dizia que cerca de R$ 558 mil em ações bastavam para passar do limite.
+          Ele foi pago em oito parcelas, de maio a dezembro, e o valor certo é cerca de R$ 1,9 milhão.
+          Refizemos a tabela inteira com a lista da B3 de 23/12/2026 e os preços de 22/12/2026: a mediana passou de R$ 3,8 milhões para R$ 3,7 milhões.
+        </p>
       </div>
     </CalcBand>
 
@@ -101,7 +107,7 @@ usePageSeo({
           <a :href="URL_LEI_15270" target="_blank" rel="noopener noreferrer">Lei 15.270/2025</a>.
           Uma liminar do Supremo Tribunal Federal, de 26/12/2025, estendeu esse prazo para 31/01/2026.
           O plenário ainda não julgou se mantém a liminar: o
-          <a :href="URL_STF_ADI_7912" target="_blank" rel="noopener noreferrer">andamento da ADI 7912</a>, lido em {{ dataBr(DADO_EM) }}, não registra decisão.
+          <a :href="URL_STF_ADI_7912" target="_blank" rel="noopener noreferrer">andamento da ADI 7912</a>, lido em {{ dataBr(ADI_LIDA_EM) }}, não registra decisão.
           Este estudo usa o prazo de 31/01/2026.
         </p>
         <p>
@@ -112,23 +118,22 @@ usePageSeo({
 
     <CalcBand tone="cream" title="Quanto era preciso ter de cada ação.">
       <template #dek>
-        <p>O mês de 2026 em que cada empresa pagou mais dividendo por ação, e quantas ações bastavam para passar de R$ 50 mil. Preço de {{ dataBr(DADO_EM) }}.</p>
+        <p>O mês de 2026 em que cada empresa pagou mais dividendo por ação, e quantas ações bastavam para passar de R$ 50 mil. Preço de {{ dataBr(PRECO_EM) }}.</p>
       </template>
       <div class="est__tabela">
         <CalcTableCard :columns="COLUNAS_ESTUDO" :rows="linhas" :accent-col="4" tone="white" cards-mobile alinhar-numeros />
       </div>
       <p class="est__nota">
-        "Agendado" é pagamento com data marcada entre {{ dataBr(DADO_EM) }} e 31/12/2026.
-        <a :href="ARQUIVO_CSV" download>Baixar a tabela em CSV</a>.
+        "Agendado" é pagamento de 2026 com data marcada para depois de {{ dataBr(DADO_EM) }}.
       </p>
     </CalcBand>
 
     <CalcBand tone="white" title="Dois casos.">
       <div class="est__prose">
         <p v-if="cpfl">
-          <strong>CPFL Energia.</strong> O dividendo de {{ reais(cpfl.dividendo, 2) }} por ação é do lucro de 2025, mas a assembleia o aprovou em 29/04/2026, depois do prazo.
-          Por isso ele entra na regra. Quem tinha {{ nf(acoesParaOLimite(cpfl)) }} ações, cerca de {{ reaisCurto(posicaoParaOLimite(cpfl)) }}, passou do limite.
-          É a menor posição do índice.
+          <strong>CPFL Energia.</strong> O dividendo de R$ 3,73 por ação é do lucro de 2025, mas a assembleia o aprovou em 29/04/2026, depois do prazo. Por isso ele entra na regra.
+          A empresa pagou em oito parcelas, e o limite é por mês: nos dois meses mais pesados, maio e novembro, foram {{ reais(cpfl.dividendo, 2) }} por ação.
+          Quem tinha {{ nf(acoesParaOLimite(cpfl)) }} ações, cerca de {{ reaisCurto(posicaoParaOLimite(cpfl)) }}, passou do limite.
         </p>
         <p v-if="petrobras">
           <strong>Petrobras em dezembro.</strong> Dois dividendos no mesmo mês, com pagamento em 21/12 e em 23/12, somam {{ reais(petrobras.dividendo, 2) }} por ação.
@@ -153,14 +158,15 @@ usePageSeo({
       <div class="est__prose">
         <p>
           Os proventos vêm da lista oficial da B3, que separa dividendo de juros sobre capital próprio e traz a data de aprovação, a data com e a data de pagamento de cada um, por classe de ação.
-          A leitura é de {{ dataBr(DADO_EM) }}, para as {{ EMPRESAS.total }} empresas do Ibovespa. O preço é o fechamento do mesmo dia.
+          A leitura é de {{ dataBr(DADO_EM) }}, para as {{ EMPRESAS.total }} empresas do Ibovespa. O preço é o fechamento de {{ dataBr(PRECO_EM) }}.
+          Quando a empresa paga em parcelas, a lista da B3 pode mostrar só o total, na data da última. Por isso cada linha foi conferida também numa segunda fonte de pagamentos.
         </p>
         <p>
           Entram os dividendos aprovados depois de 31/01/2026 e pagos em 2026, somados por papel e por mês de pagamento. A tabela mostra o mês mais pesado de cada empresa.
           Uma empresa, a CSN Mineração, tem dividendo com data de pagamento a definir e ficou fora da tabela.
         </p>
         <p>
-          O que a conta não faz: ela usa o preço de {{ dataBr(DADO_EM) }}, não o do dia de cada pagamento; olha um papel por vez, quando a lei soma as classes da mesma empresa;
+          O que a conta não faz: ela usa o preço de {{ dataBr(PRECO_EM) }}, não o do dia de cada pagamento; olha um papel por vez, quando a lei soma as classes da mesma empresa;
           e vale só para a pessoa física residente no Brasil com as ações no próprio CPF.
         </p>
       </div>

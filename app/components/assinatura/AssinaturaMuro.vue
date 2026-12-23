@@ -46,7 +46,7 @@ const NUMEROS = [
     texto: 'O mercado e a sua carteira num resumo, todo dia antes do pregão.',
   },
   {
-    k: 'futuros', icone: 'alta', numero: '2.000', rotulo: 'futuros testados',
+    k: 'cenarios', icone: 'alta', numero: '2.000', rotulo: 'cenários testados',
     texto: 'Onde a carteira pode estar daqui a 5 anos, em dinheiro de hoje.',
   },
 ] as const

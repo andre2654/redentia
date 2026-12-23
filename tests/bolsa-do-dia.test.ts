@@ -109,7 +109,8 @@ test('antes da abertura e feriado no meio da semana', () => {
 
 test('o calendário: o próximo pregão e o fechamento das 18h fora do horário de verão dos EUA', () => {
   assert.equal(proximoPregao('2026-10-30'), '2026-11-03')
-  assert.equal(proximoPregao('2026-12-30'), null) // 31/12 sem pregão e 2027 sem calendário
+  assert.equal(proximoPregao('2026-12-30'), '2027-01-04') // 31/12 e 01/01 sem pregão, e o fim de semana
+  assert.equal(proximoPregao('2027-12-30'), null) // 31/12 sem pregão e 2028 sem calendário
   // de 03/11 em diante a B3 fecha às 18h: às 17h30 a bolsa ainda está aberta
   assert.equal(momentoDaBolsa(new Date('2026-11-03T17:30:00-03:00')).estado, 'aberta')
   assert.equal(momentoDaBolsa(new Date('2026-10-30T17:30:00-03:00')).estado, 'fechada')

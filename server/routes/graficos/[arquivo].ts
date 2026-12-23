@@ -7,7 +7,7 @@
  */
 import type { H3Event } from 'h3'
 import { defineEventHandler, getRouterParam, setHeader, setResponseStatus } from 'h3'
-import { ehGraficoId, type Grafico } from '../../../app/utils/graficos.ts'
+import { assinaturaDoSite, ehGraficoId, type Grafico } from '../../../app/utils/graficos.ts'
 import { carregarGrafico } from '../../utils/graficos-dados.ts'
 import { pngDoGrafico } from '../../utils/graficos-png.ts'
 
@@ -24,7 +24,7 @@ function texto(event: H3Event, status: number, mensagem: string) {
 export async function responderGraficoPng(
   event: H3Event,
   grafico: Grafico | null,
-  raster: (g: Grafico) => Promise<Buffer> = pngDoGrafico,
+  raster: (g: Grafico) => Promise<Buffer>,
 ): Promise<Buffer | string> {
   if (!grafico) return texto(event, 404, 'Gráfico indisponível')
   let png: Buffer
@@ -51,7 +51,8 @@ export default defineEventHandler(async (event) => {
     const id = arquivo.endsWith('.png') ? arquivo.slice(0, -4) : ''
     if (!ehGraficoId(id)) return texto(event, 404, 'Gráfico não encontrado')
     const grafico = await carregarGrafico(id)
-    return await responderGraficoPng(event, grafico)
+    const assinatura = assinaturaDoSite(String(useRuntimeConfig(event).public.siteUrl))
+    return await responderGraficoPng(event, grafico, (g) => pngDoGrafico(g, assinatura))
   } catch {
     return texto(event, 503, 'Gráfico indisponível')
   }

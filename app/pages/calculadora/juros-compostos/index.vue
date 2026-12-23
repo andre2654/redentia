@@ -17,6 +17,7 @@ import {
   anosParaDobrar, anualDeMensal, jcCentavos, jcPct, jcReais, jurosSimples, mensalDeAnual, simularJuros,
 } from '~/utils/juros-compostos'
 import { INFLACAO_PADRAO, sementeDaQuery } from '~/composables/useJurosCompostos'
+import { cartaoDoLink } from '~/utils/cartao/contas'
 
 const route = useRoute()
 
@@ -24,9 +25,9 @@ const route = useRoute()
 const seed = computed(() => sementeDaQuery(route.query as Record<string, unknown>))
 const conta = useJurosCompostos(seed)
 
-const CONTENT_VERSION = '2026-12-17'
+const CONTENT_VERSION = '2026-12-23'
 const lastUpdated = new Date(CONTENT_VERSION + 'T12:00:00Z')
-const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
+const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const lastUpdatedISO = lastUpdated.toISOString()
 
 // ——— os exemplos do texto: todos calculados pela função da página ———
@@ -85,7 +86,7 @@ const faqItems = [
   { q: 'Como calcular juros compostos no Excel?', a: 'No Excel em português, use a função VF(taxa; nper; pgto; vp; tipo). A taxa é a do mês: se você tem a taxa ao ano, use a taxa mensal equivalente, (1 + taxa anual)^(1/12) − 1, e não a taxa anual dividida por 12. Nper é o número de meses, pgto o aporte mensal e vp o valor inicial, os dois com sinal negativo. Tipo 0 põe o aporte no fim do mês, como esta calculadora.' },
   { q: 'Como calcular juros compostos na HP 12C?', a: 'Na HP 12C, digite n (meses), i (taxa do mês em %), PV (valor inicial) e PMT (aporte mensal), os dois com sinal negativo (CHS), e aperte FV. Com a taxa ao ano, use a taxa mensal equivalente, (1 + taxa anual)^(1/12) − 1, e não a anual dividida por 12. O modo END (g 8) põe o aporte no fim do mês, como esta calculadora; o BEG (g 7), no começo.' },
   { q: 'Devo considerar a inflação no cálculo dos juros compostos?', a: 'Sim, para saber o poder de compra do total. A calculadora divide o valor final por (1 + inflação) elevado ao número de anos; o padrão é 3% ao ano, a meta do Conselho Monetário Nacional. R$ 1.000 mais R$ 500 por mês a 11% ao ano, por 20 anos, dão R$ 412.335, que com inflação de 3% ao ano valem R$ 228.300 de hoje.' },
-  { q: 'Os impostos afetam os juros compostos? Quanto?', a: 'Sim: a calculadora mostra o valor bruto, antes do imposto. No CDB e no Tesouro Direto, o imposto de renda segue a tabela regressiva sobre o rendimento: 22,5% até 180 dias, 20% até 360 dias, 17,5% até 720 dias e 15% depois disso. LCI e LCA são isentas de imposto de renda para pessoa física hoje; a calculadora de CDB, LCI e LCA faz a conta com o imposto.', link: { texto: 'calculadora de CDB, LCI e LCA', to: '/calculadora/cdb' } },
+  { q: 'Os impostos afetam os juros compostos? Quanto?', a: 'Sim: a calculadora mostra o valor bruto, antes do imposto. No CDB e no Tesouro Direto, o imposto de renda segue a tabela regressiva sobre o rendimento: 22,5% até 180 dias, 20% até 360 dias, 17,5% até 720 dias e 15% depois disso. LCI e LCA emitidas até 31/12/2026 são isentas para pessoa física, e as emitidas a partir de 2027 pagam 5% (Lei 15.588/2026); a calculadora de CDB, LCI e LCA faz a conta com o imposto.', link: { texto: 'calculadora de CDB, LCI e LCA', to: '/calculadora/cdb' } },
   { q: 'É melhor investir tudo no início ou fazer aportes mensais?', a: 'Com a mesma taxa, o valor aplicado no início rende mais, porque fica mais tempo investido. A 10% ao ano por 10 anos, R$ 60.000 de uma vez viram R$ 155.625; R$ 500 por mês, que somam os mesmos R$ 60.000, viram R$ 99.932. O aporte mensal é o caminho de quem guarda parte da renda todo mês.' },
   { q: 'Qual o impacto de aumentar o aporte mensal em 20%?', a: 'O valor final sobe os mesmos 20%, porque a conta é proporcional ao aporte. A 10% ao ano por 20 anos, R$ 500 por mês dão R$ 359.130 e R$ 600 por mês dão R$ 430.956: R$ 71.826 a mais. Em 30 anos, a diferença é de R$ 206.284.' },
   { q: 'Qual a importância de começar a investir cedo?', a: 'O prazo é o que mais pesa nos juros compostos. R$ 300 por mês a 10% ao ano dão R$ 215.478 em 20 anos, R$ 618.853 em 30 anos e R$ 1.665.104 em 40 anos. Cada década a mais multiplica o valor final por quase três.' },
@@ -111,6 +112,7 @@ usePageSeo({
   description:
     'Calcule juros compostos com aportes mensais e taxa ao mês ou ao ano. Veja quanto investiu, quanto ganhou em juros e o efeito da inflação ano a ano.',
   path: '/calculadora/juros-compostos',
+  cartao: () => cartaoDoLink('juros-compostos', route.query),
   breadcrumbs: trilha,
   structuredData: [
     {
@@ -277,7 +279,7 @@ usePageSeo({
           <template #title>Como escolher a taxa da simulação</template>
           <div class="jc__prose">
             <p>A calculadora não escolhe a taxa: você informa. Em renda fixa, use a taxa que a aplicação oferece. Em aplicação pós-fixada, a taxa futura não é conhecida, então qualquer número é uma hipótese. Em ações e fundos imobiliários não há taxa contratada: o resultado é só uma conta com o número que você escolheu.</p>
-            <p>O resultado é bruto, antes do imposto. No CDB e no Tesouro Direto, o imposto de renda sobre o rendimento vai de 22,5% (até 180 dias) a 15% (depois de 720 dias). LCI e LCA são isentas de imposto de renda para pessoa física hoje. Para comparar as três já com o imposto, use a <NuxtLink to="/calculadora/cdb">calculadora de CDB, LCI e LCA</NuxtLink>.</p>
+            <p>O resultado é bruto, antes do imposto. No CDB e no Tesouro Direto, o imposto de renda sobre o rendimento vai de 22,5% (até 180 dias) a 15% (depois de 720 dias). LCI e LCA emitidas até 31/12/2026 são isentas para pessoa física, e as emitidas a partir de 2027 pagam 5% (Lei 15.588/2026). Para comparar as três já com o imposto, use a <NuxtLink to="/calculadora/cdb">calculadora de CDB, LCI e LCA</NuxtLink>.</p>
             <p>A Selic e o IPCA de hoje estão no site do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a>. Para um objetivo com data, a <NuxtLink to="/calculadora/quanto-investir">calculadora de quanto investir por mês</NuxtLink> faz a conta ao contrário, e a <NuxtLink to="/calculadora/aposentadoria">calculadora de aposentadoria</NuxtLink> mostra quanto juntar até parar.</p>
           </div>
         </CalcSplit>
