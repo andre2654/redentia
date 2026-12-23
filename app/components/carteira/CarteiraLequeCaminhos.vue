@@ -44,7 +44,7 @@
 // O teste à vista (10/11/2026, o dono: "mostrar o impacto da Redentia de testar
 // em 2.000 cenários"):
 //  - a abertura deixa de ser a luz que varre e passa a ser os 2.000 nascendo,
-//    um a um, em ordem aleatória, com o contador "N futuros testados" no canto;
+//    um a um, em ordem aleatória, com o contador "N cenários testados" no canto;
 //    uma vez só, e com movimento reduzido o leque aparece pronto;
 //  - `destaque` acende um grupo de caminhos (os que terminam abaixo de hoje, os
 //    que caem 10% no caminho...) e apaga o resto: é como "O que o teste
@@ -962,8 +962,8 @@ onBeforeUnmount(() => {
       <canvas ref="cvBase" class="clc__cv" aria-hidden="true" />
       <canvas ref="cvTopo" class="clc__cv" aria-hidden="true" />
       <!-- a régua de hoje: o que fica acima dela terminou melhor do que você está hoje -->
-      <!-- o teste à vista: quantos futuros já foram desenhados (na abertura, contando) -->
-      <span v-if="visivel" class="clc__contador" aria-hidden="true" :style="{ left: `${X_HOJE}px` }"><b>{{ nfContador.format(contados ?? caminhos.n) }}</b> futuros testados</span>
+      <!-- o teste à vista: quantos cenários já foram desenhados (na abertura, contando) -->
+      <span v-if="visivel" class="clc__contador" aria-hidden="true" :style="{ left: `${X_HOJE}px` }"><b>{{ nfContador.format(contados ?? caminhos.n) }}</b> cenários testados</span>
       <!-- na ponta direita, embaixo da linha: ali passam só os poucos fios que terminam abaixo de hoje -->
       <span v-if="contraHoje" class="clc__hoje" aria-hidden="true" :style="{ top: `${ys.hoje}px`, left: `${xFim - 10}px` }">{{ celular ? 'hoje' : 'o que você tem hoje' }}</span>
 

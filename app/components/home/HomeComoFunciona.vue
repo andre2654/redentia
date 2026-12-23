@@ -4,7 +4,7 @@
 // bancos. Uma carteira.", a faixa das teses e o herói da pergunta). É a prova
 // da chamada do herói: o que acontece depois do botão.
 //  1. Junta os bancos (os logos reais de public/icons, os mesmos do botão);
-//  2. Testa 2.000 futuros (o leque, o momento assinatura da página);
+//  2. Testa 2.000 cenários (o leque, o momento assinatura da página);
 //  3. Chama só quando importa (os dois estados do Agora: "Tudo normal." e o
 //     aviso âmbar de quando um ativo passa do alerta).
 // A copy vem das promessas da entrada do app (IPhoneAgoraEntrada: "Uma
@@ -62,7 +62,7 @@ const BANCOS = [
           <HomeLeque tom="carvao" />
           <p class="hcf__tela-pe">2.000 cenários possíveis</p>
         </div>
-        <h3 class="hcf__nome">Testa 2.000 futuros.</h3>
+        <h3 class="hcf__nome">Testa 2.000 cenários.</h3>
         <p class="hcf__texto">A IA simula a sua carteira nos próximos cinco anos, em dinheiro de hoje, e mostra o caminho pessimista, o do meio e o otimista. Aí você sabe se ela é boa.</p>
       </article>
 

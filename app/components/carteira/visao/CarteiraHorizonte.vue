@@ -23,7 +23,7 @@
 //    sendo formadas, primeiro 1, depois outra e assim por diante, começando
 //    lento e indo mais rápido até 2k"): toda vez que a carteira abre, os
 //    caminhos nascem um a um em ordem aleatória, de hoje para a beira, com o
-//    contador "futuros testados" no lugar do convite; o total dobra a cada
+//    contador "cenários testados" no lugar do convite; o total dobra a cada
 //    mesmo intervalo (nascidosEm), então a primeira linha se desenha sozinha e
 //    no fim entram centenas por quadro. Só depois do último chegam as faixas, o
 //    mais provável e o convite. O ponteiro que entra no futuro no meio da
@@ -682,11 +682,11 @@ const vars = computed(() => ({
       </div>
     </div>
 
-    <!-- o convite: na abertura, o contador dos futuros testados; depois, o mais provável no fim do horizonte
+    <!-- o convite: na abertura, o contador dos cenários testados; depois, o mais provável no fim do horizonte
          e o botão que abre e fecha (no celular, embaixo do eixo) -->
     <div v-if="temFuturo && fim" class="cho__convite">
       <p class="cho__convite-t">
-        <template v-if="contados != null"><span>futuros testados</span><b aria-hidden="true">{{ nfContador.format(contados) }}</b><span class="nu-sr">Testando a carteira em {{ nfContador.format(futuro?.paths ?? 0) }} futuros.</span></template>
+        <template v-if="contados != null"><span>cenários testados</span><b aria-hidden="true">{{ nfContador.format(contados) }}</b><span class="nu-sr">Testando a carteira em {{ nfContador.format(futuro?.paths ?? 0) }} cenários.</span></template>
         <template v-else><span>mais provável em {{ fim.ano }}</span><b>{{ fim.valor }}</b></template>
       </p>
       <button ref="botao" type="button" class="cho__botao" :aria-pressed="aberto" @click="alternar">
