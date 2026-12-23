@@ -30,6 +30,9 @@ const pending = computed(() => busy.value || loading.value || status.value === n
 
 const hasKey = computed(() => status.value?.has_key ?? false)
 const mcpOn = computed(() => status.value?.enabled ?? false)
+// Sem chave, ou se ela não carregou, quem liga é o botão do painel: ele fica
+// fora do cinza e da trava de quem desligou a própria chave.
+const semChave = computed(() => loadFailed.value || status.value?.has_key === false)
 const keyMasked = computed(() => status.value?.key_masked ?? '')
 
 // Permissões locais espelhando o backend (sincroniza no hydrate/rotate).
@@ -116,14 +119,14 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
 </script>
 
 <template>
-  <section class="mcp" :class="{ 'mcp--off': !mcpOn }">
+  <section class="mcp" :class="{ 'mcp--off': !mcpOn, 'mcp--sem-chave': semChave }">
     <span class="mcp__corte nu-corte-fundo" aria-hidden="true"><MarcaCorte :largura="420" cor="var(--nu-white)" /></span>
 
     <div class="mcp__head">
       <div class="mcp__head-txt">
         <NuEyebrow sobre="azul">Novo</NuEyebrow>
         <h2 class="mcp__title">Aportou MCP</h2>
-        <p class="mcp__desc">Conecte sua carteira, o mercado e as teses ao seu assistente de IA. Pergunte sobre seus investimentos direto no Claude, ChatGPT ou Cursor: a Aportou responde com os seus dados.</p>
+        <p class="mcp__desc">Ligue a Aportou ao Claude, ao ChatGPT ou ao Cursor. Com a chave, o assistente responde cotações, teses e notícias. Para ele ler a sua carteira, conecte os seus bancos: essa conexão faz parte da assinatura.</p>
       </div>
       <button type="button" class="msw" :class="{ 'msw--on': mcpOn }" role="switch" :aria-checked="mcpOn" aria-label="Ativar Aportou MCP" @click="onToggleMain"><span class="msw__knob" /></button>
     </div>
@@ -151,12 +154,14 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
         </div>
         <p v-if="plainKey" class="mcp__key-warn">Copie agora. Por segurança, a chave não aparece de novo.</p>
         <div class="mcp__key-foot">
-          <button type="button" class="mcp__regen" :disabled="pending" @click="onRotate">
+          <button type="button" class="mcp__regen" :disabled="pending" aria-describedby="mcp-chave-nova" @click="onRotate">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5" /></svg>
             Gerar nova chave
           </button>
           <span v-if="metaText" class="mcp__key-meta">{{ metaText }}</span>
         </div>
+        <!-- a chave é uma por pessoa: gerar outra desliga o assistente que usava a antiga -->
+        <p id="mcp-chave-nova" class="mcp__key-nota">Se gerar outra, a atual para de valer e o assistente já ligado precisa da nova.</p>
       </template>
 
       <template v-else>
@@ -170,7 +175,7 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
       <div class="mcp__perm">
         <div class="mcp__perm-txt">
           <div class="mcp__perm-name">Carteira</div>
-          <div class="mcp__perm-desc">Posições, saldo e proventos, somente leitura.</div>
+          <div class="mcp__perm-desc">Posições, saldo e proventos dos bancos conectados, somente leitura.</div>
         </div>
         <button type="button" class="msw" :class="{ 'msw--on': perms.carteira }" role="switch" :aria-checked="perms.carteira" aria-label="Permissão carteira" @click="onTogglePerm('carteira')"><span class="msw__knob" /></button>
       </div>
@@ -238,6 +243,10 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
 .mcp--off .mcp__perms-label,
 .mcp--off .mcp__perms,
 .mcp--off .mcp__docs { filter: grayscale(1); opacity: .62; pointer-events: none; }
+/* sem chave não há o que religar: o botão do painel gera a primeira (ou tenta de novo), aceso como o
+   interruptor, e a documentação abre. As permissões seguem travadas: sem chave, não gravam nada */
+.mcp--sem-chave .mcp__panel,
+.mcp--sem-chave .mcp__docs { filter: none; opacity: 1; pointer-events: auto; }
 
 .mcp__head { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .mcp__head-txt { flex: 1 1 280px; max-width: 580px; min-width: 0; }
@@ -288,6 +297,7 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
 .mcp__regen:disabled { opacity: .5; cursor: default; }
 .mcp__key-meta { color: var(--nu-blue-on-blue-2); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
 .mcp__key-warn { margin: 10px 0 0; color: var(--nu-green-soft); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); }
+.mcp__key-nota { margin: 8px 0 0; color: var(--nu-blue-on-blue); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.5; }
 .mcp__key-empty { margin: 12px 0 0; color: var(--nu-blue-on-blue); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5; }
 .mcp__gerar { margin-top: 16px; }
 

@@ -234,7 +234,7 @@ export const TESOURO_RENDA_MAIS_EDUCA_MAIS_GUIDE: GuideDoc = {
         },
         {
           kind: 'p',
-          html: 'Para seguir daqui: a página de <a href="/tesouro">títulos do Tesouro</a> lista o que está disponível hoje com prazo e característica de cada papel, as <a href="/calculadoras">calculadoras da Aportou</a> transformam objetivo em aporte mensal, o <a href="/glossario">glossário</a> destrincha os termos citados, a <a href="/metodologia">metodologia</a> explica como a Aportou calcula os indicadores das páginas de ativo e a <a href="/carteira">carteira</a> reúne suas posições em um lugar só.',
+          html: 'Para seguir daqui: a página de <a href="/tesouro">títulos do Tesouro</a> lista o que está disponível hoje com prazo e característica de cada papel, as <a href="/calculadoras">calculadoras da Aportou</a> transformam objetivo em aporte mensal, o <a href="/glossario">glossário</a> destrincha os termos citados, a <a href="/metodologia">metodologia</a> explica como a Aportou calcula os indicadores das páginas de ativo e a <a href="/carteira">carteira</a> reúne suas posições em um lugar só. Conectar os bancos faz parte da assinatura.',
         },
       ],
     },

@@ -216,7 +216,7 @@ export const COMO_INVESTIR_EM_BDR_GUIDE: GuideDoc = {
         },
         {
           kind: 'p',
-          html: 'Com os limites claros, o BDR volta a ser o que ele tem de melhor: o caminho mais curto entre o seu home broker e uma empresa que não está listada aqui, sem abrir conta fora e sem remeter dinheiro. Para se aprofundar, o <a href="/glossario">glossário</a> destrincha os termos citados, a <a href="/metodologia">metodologia</a> explica como a Aportou calcula os indicadores das páginas de ativo, a <a href="/carteira">carteira</a> reúne suas posições em um lugar só, e o guia de <a href="/guias/como-investir-em-acoes">como investir em ações</a> cobre a abertura de conta e a primeira ordem, que é exatamente o mesmo caminho usado para comprar um BDR.',
+          html: 'Com os limites claros, o BDR volta a ser o que ele tem de melhor: o caminho mais curto entre o seu home broker e uma empresa que não está listada aqui, sem abrir conta fora e sem remeter dinheiro. Para se aprofundar, o <a href="/glossario">glossário</a> destrincha os termos citados, a <a href="/metodologia">metodologia</a> explica como a Aportou calcula os indicadores das páginas de ativo, e o guia de <a href="/guias/como-investir-em-acoes">como investir em ações</a> cobre a abertura de conta e a primeira ordem, que é exatamente o mesmo caminho usado para comprar um BDR. A <a href="/carteira">carteira</a> reúne suas posições em um lugar só. Conectar os bancos faz parte da assinatura.',
         },
       ],
     },

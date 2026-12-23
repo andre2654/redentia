@@ -106,7 +106,7 @@ usePageSeo({
       :secondary="{ label: 'Ver os rankings', to: '/rankings' }"
     >
       <template #title>Descubra os melhores ativos de cada setor</template>
-      <template #subtitle>Crie sua conta grátis e acompanhe as empresas de cada setor da B3 na sua carteira, com dados atualizados diariamente.</template>
+      <template #subtitle>Com a conta, você segue as empresas que escolher e recebe o resumo do mercado às 7h30, nos dias úteis.</template>
     </MercadoFecho>
   </div>
 </template>

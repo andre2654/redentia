@@ -185,7 +185,7 @@ export const COMO_INVESTIR_EM_ETF_GUIDE: GuideDoc = {
         },
         {
           kind: 'p',
-          html: 'Depois da compra, o acompanhamento é bem mais curto que o de uma carteira de ações escolhidas uma a uma. Você monitora se o fundo continua aderente ao índice, se a taxa mudou e se o volume negociado segue saudável. A <a href="/calculadora/juros-compostos">calculadora de juros compostos</a> ajuda a projetar o efeito dos aportes ao longo dos anos, e a página de <a href="/carteira">carteira</a> reúne suas posições em um lugar só.',
+          html: 'Depois da compra, o acompanhamento é bem mais curto que o de uma carteira de ações escolhidas uma a uma. Você monitora se o fundo continua aderente ao índice, se a taxa mudou e se o volume negociado segue saudável. A <a href="/calculadora/juros-compostos">calculadora de juros compostos</a> ajuda a projetar o efeito dos aportes ao longo dos anos, e a página de <a href="/carteira">carteira</a> reúne suas posições em um lugar só. Conectar os bancos faz parte da assinatura.',
         },
       ],
     },

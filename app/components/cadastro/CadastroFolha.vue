@@ -207,7 +207,7 @@ const pronto = computed(() => {
     simulacao: { titulo: 'Pronto. A conta está guardada.', linha: 'Ela fica no Histórico desta calculadora, pronta para reabrir.' },
     aposentadoria: { titulo: 'Pronto. A conta está guardada.', linha: 'Ela fica no Histórico desta calculadora, pronta para reabrir.' },
     conta: { titulo: 'Pronto. A conta está guardada.', linha: 'Ela fica no Histórico desta calculadora, pronta para reabrir.' },
-    carteira: { titulo: 'Pronto. Agora é conectar.', linha: 'Na sua carteira, toque em "Conectar pelo Open Finance" e autorize no app do seu banco.' },
+    carteira: { titulo: 'Pronto. Sua conta está criada.', linha: 'Na sua carteira, toque em "Conectar minha carteira" para continuar.' },
     pergunta: { titulo: 'Pronto. Sua conta está criada.', linha: 'A pergunta segue guardada. Continue para a Aportou responder.' },
     tese: { titulo: 'Pronto. A tese está aberta.', linha: 'Todos os ativos, os sinais de risco e o diário, nesta página.' },
     geral: { titulo: 'Pronto. Sua conta está criada.', linha: 'As contas que você guardar e os ativos que seguir ficam com você.' },
