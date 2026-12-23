@@ -32,7 +32,7 @@ test('sem aporte e sem custódia, é a mesma conta de 100% do CDI na calculadora
   perto(s.ir, 245, 1e-6)
   perto(s.liquido, 11_155, 1e-6)
   assert.equal(s.custodia, 0)
-  perto(s.liquido, simularCdi({ inicial: 10_000, mensal: 0, meses: 12, percentual: 100, cdiAnual: 14, isento: false })!.liquido, 1e-6)
+  perto(s.liquido, simularCdi({ inicial: 10_000, mensal: 0, meses: 12, percentual: 100, cdiAnual: 14, titulo: 'cdb' })!.liquido, 1e-6)
 })
 
 test('custódia: isenta até R$ 10.000, 0,20% ao ano sobre o que passa', () => {
@@ -59,7 +59,7 @@ test('aportes: o último não rende, cada um tem o próprio IR', () => {
   const so1 = simularSelic({ ...base, inicial: 0, mensal: 1_000, meses: 1 })!
   perto(so1.liquido, 1_000, 1e-9)
   const c = simularSelic({ ...base, inicial: 0, mensal: 1_000, meses: 12, custodia: false })!
-  const cdi = simularCdi({ inicial: 0, mensal: 1_000, meses: 12, percentual: 100, cdiAnual: 14, isento: false })!
+  const cdi = simularCdi({ inicial: 0, mensal: 1_000, meses: 12, percentual: 100, cdiAnual: 14, titulo: 'cdb' })!
   perto(c.bruto, cdi.bruto, 1e-6)
   perto(c.ir + c.iof, cdi.ir + cdi.iof, 1e-6)
   assert.equal(c.aplicacoes, 12)

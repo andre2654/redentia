@@ -91,7 +91,7 @@ const evolucao = computed(() => evolucaoPoupanca(entrada.value))
 const cdb100 = computed(() => {
   const cdi = taxas.value?.cdiAnual
   if (cdi == null) return null
-  return simularCdi({ inicial: entrada.value.inicial, mensal: entrada.value.mensal, meses: meses.value, percentual: 100, cdiAnual: cdi, isento: false })
+  return simularCdi({ inicial: entrada.value.inicial, mensal: entrada.value.mensal, meses: meses.value, percentual: 100, cdiAnual: cdi, titulo: 'cdb' })
 })
 const tesouroSelic = computed(() => {
   const selic = taxas.value?.selicAnual

@@ -16,18 +16,34 @@
  *     resgate, então o próprio IOF (resgate em menos de 30 dias) e a própria
  *     alíquota de IR da tabela regressiva (Lei 11.033/2004). É assim que o banco
  *     retém: aplicação por aplicação;
- *   - título isento (LCI e LCA para pessoa física): sem IR e sem IOF nesta conta.
+ *   - LCI e LCA: sem IOF nesta conta, e o IR sai da data de cada título (Lei
+ *     15.588/2026, em utils/rendaFixa.ts). Cada aporte é um título novo: numa
+ *     conta que começa isenta, o aporte feito de 2027 em diante paga 5%.
  */
 import {
+  emissaoNoDiaRf,
+  irLciLcaRf,
   irRegressivoRf,
   iofRegressivoRf,
   prazoEmDiasRf,
   taxaPercentualDoCdiRf,
+  type EmissaoRf,
 } from './rendaFixa.ts'
 
 export const MESES_MAX_CDI = 600
 
-export interface EntradaCdi {
+/** O título da conta. A LCI ou LCA diz também quando foi emitida e em que dia a conta começa. */
+export type TituloCdi =
+  | { titulo: 'cdb' }
+  | {
+    titulo: 'lci'
+    /** a emissão do título do valor inicial */
+    emissao: EmissaoRf
+    /** o dia 0 da conta (AAAA-MM-DD, em São Paulo): é dele que sai a data de cada aporte */
+    inicio: string
+  }
+
+export type EntradaCdi = TituloCdi & {
   /** valor aplicado no dia 0 (R$); pode ser 0 se houver aporte */
   inicial: number
   /** aporte no fim de cada mês (R$) */
@@ -38,8 +54,6 @@ export interface EntradaCdi {
   percentual: number
   /** CDI em % ao ano */
   cdiAnual: number
-  /** true: LCI ou LCA, sem IR para pessoa física */
-  isento: boolean
 }
 
 export interface ContaCdi {
@@ -75,6 +89,13 @@ export function taxasDoPercentualCdi(cdiAnual: number, percentual: number): { an
   return { anual, mensal }
 }
 
+/** O IR da aplicação feita no dia `dia` da conta e resgatada com `idade` dias. */
+function irDaAplicacao(e: EntradaCdi, dia: number, idade: number): number {
+  if (e.titulo !== 'lci') return irRegressivoRf(idade)
+  const aporteNovo = dia > 0 && emissaoNoDiaRf(e.inicio, dia) === 2027
+  return irLciLcaRf(aporteNovo ? 2027 : e.emissao)
+}
+
 export function simularCdi(e: EntradaCdi): ContaCdi | null {
   const inicial = Number.isFinite(e.inicial) && e.inicial > 0 ? e.inicial : 0
   const mensal = Number.isFinite(e.mensal) && e.mensal > 0 ? e.mensal : 0
@@ -86,19 +107,20 @@ export function simularCdi(e: EntradaCdi): ContaCdi | null {
   const dias = prazoEmDiasRf(e.meses, 'meses')
   const fatorAno = 1 + taxas.anual / 100
 
-  const lotes: { valor: number; idade: number }[] = []
-  if (inicial > 0) lotes.push({ valor: inicial, idade: dias })
-  if (mensal > 0) for (let k = 1; k <= e.meses; k++) lotes.push({ valor: mensal, idade: dias - diaDoAporteCdi(k) })
+  const lotes: { valor: number; dia: number }[] = []
+  if (inicial > 0) lotes.push({ valor: inicial, dia: 0 })
+  if (mensal > 0) for (let k = 1; k <= e.meses; k++) lotes.push({ valor: mensal, dia: diaDoAporteCdi(k) })
 
   let investido = 0
   let bruto = 0
   let iof = 0
   let ir = 0
   for (const l of lotes) {
-    const b = l.valor * fatorAno ** (l.idade / 365)
+    const idade = dias - l.dia
+    const b = l.valor * fatorAno ** (idade / 365)
     const rend = b - l.valor
-    const iofLote = !e.isento && rend > 0 ? rend * iofRegressivoRf(l.idade) : 0
-    const irLote = !e.isento && rend - iofLote > 0 ? (rend - iofLote) * irRegressivoRf(l.idade) : 0
+    const iofLote = e.titulo !== 'lci' && rend > 0 ? rend * iofRegressivoRf(idade) : 0
+    const irLote = rend - iofLote > 0 ? (rend - iofLote) * irDaAplicacao(e, l.dia, idade) : 0
     investido += l.valor
     bruto += b
     iof += iofLote
@@ -149,7 +171,7 @@ export function linhasPorPercentualCdi(cdiAnual: number, valor = 1_000): LinhaPe
   const linhas: LinhaPercentualCdi[] = []
   for (const percentual of PERCENTUAIS_TABELA_CDI) {
     const t = taxasDoPercentualCdi(cdiAnual, percentual)
-    const c = simularCdi({ inicial: valor, mensal: 0, meses: 1, percentual, cdiAnual, isento: false })
+    const c = simularCdi({ inicial: valor, mensal: 0, meses: 1, percentual, cdiAnual, titulo: 'cdb' })
     if (!t || !c) return []
     linhas.push({ percentual, anual: t.anual, mensal: t.mensal, liquido30d: c.rendimentoLiquido })
   }
@@ -161,8 +183,9 @@ export interface LinhaValorCdi {
   /** rendimento líquido num CDB em 30 dias (IR de 22,5%) e em 1 ano (IR de 17,5%) */
   liquido30d: number
   liquido1a: number
-  /** rendimento em 1 ano numa LCI ou LCA com a mesma taxa, sem IR */
-  isento1a: number
+  /** rendimento em 1 ano numa LCI ou LCA com a mesma taxa: emitida até 31/12/2026 (isenta) e a partir de 2027 (IR de 5%) */
+  lci2026: number
+  lci2027: number
 }
 
 /** Uma linha por valor aplicado de uma vez, sem aportes, a `percentual` do CDI. CDI inválido devolve []. */
@@ -170,11 +193,13 @@ export function linhasPorValorCdi(cdiAnual: number, percentual = 100): LinhaValo
   const linhas: LinhaValorCdi[] = []
   for (const valor of VALORES_TABELA_CDI) {
     const base = { inicial: valor, mensal: 0, percentual, cdiAnual }
-    const mes = simularCdi({ ...base, meses: 1, isento: false })
-    const ano = simularCdi({ ...base, meses: 12, isento: false })
-    const anoIsento = simularCdi({ ...base, meses: 12, isento: true })
-    if (!mes || !ano || !anoIsento) return []
-    linhas.push({ valor, liquido30d: mes.rendimentoLiquido, liquido1a: ano.rendimentoLiquido, isento1a: anoIsento.rendimentoLiquido })
+    const mes = simularCdi({ ...base, meses: 1, titulo: 'cdb' })
+    const ano = simularCdi({ ...base, meses: 12, titulo: 'cdb' })
+    // sem aporte, o dia em que a conta começa não entra: a emissão já diz tudo
+    const lci2026 = simularCdi({ ...base, meses: 12, titulo: 'lci', emissao: 2026, inicio: '2026-12-31' })
+    const lci2027 = simularCdi({ ...base, meses: 12, titulo: 'lci', emissao: 2027, inicio: '2027-01-01' })
+    if (!mes || !ano || !lci2026 || !lci2027) return []
+    linhas.push({ valor, liquido30d: mes.rendimentoLiquido, liquido1a: ano.rendimentoLiquido, lci2026: lci2026.rendimentoLiquido, lci2027: lci2027.rendimentoLiquido })
   }
   return linhas
 }

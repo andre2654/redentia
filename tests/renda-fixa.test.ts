@@ -34,6 +34,7 @@ const base: EntradaRf = {
   valor: 10_000,
   dias: 365,
   titulo: 'cdb',
+  emissao: 2026,
   indexador: 'cdi',
   taxa: 100,
   premissas: { cdiAnual: 14, ipcaAnual: 4.5 },
@@ -52,7 +53,7 @@ test('R$ 10.000 a 100% do CDI de 14% por 365 dias: bruto, IR de 17,5% e líquido
   perto(c.rentabilidadeLiquidaAno, 0.1155, 1e-6)
 })
 
-test('LCI/LCA: sem IR e sem IOF na conta', () => {
+test('LCI/LCA emitida até 31/12/2026: sem IR e sem IOF na conta', () => {
   const c = simularRendaFixa({ ...base, titulo: 'lci' })!
   assert.equal(c.ir, 0)
   assert.equal(c.iof, 0)
