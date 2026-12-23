@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { codigoEmbed, AVISO, type Grafico } from '~/utils/graficos'
+import { assinaturaDoSite, codigoEmbed, AVISO, type Grafico } from '~/utils/graficos'
 import { alturaDoGrafico } from '~/utils/graficos-svg'
 
 const props = defineProps<{ grafico: Grafico }>()
-const codigo = computed(() => codigoEmbed(props.grafico, alturaDoGrafico(props.grafico)))
+// o crédito leva o endereço do site, não o de quem respondeu (prévia, localhost)
+const site = String(useRuntimeConfig().public.siteUrl)
+const assinatura = assinaturaDoSite(site)
+const codigo = computed(() => codigoEmbed(props.grafico, alturaDoGrafico(props.grafico, assinatura), site))
 const copiado = ref(false)
 
 async function copiar() {
@@ -33,7 +36,7 @@ async function copiar() {
     <p class="gp-data">{{ grafico.dataTexto }}</p>
     <p class="gp-nota">{{ grafico.nota }}</p>
     <p class="gp-aviso">{{ AVISO }}</p>
-    <p class="gp-marca">redentia.com.br</p>
+    <p class="gp-marca">{{ assinatura }}</p>
     <div class="gp-acoes">
       <a class="gp-baixar" :href="grafico.pngPath" download>Baixar PNG</a>
     </div>
