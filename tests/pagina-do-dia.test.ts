@@ -406,9 +406,11 @@ test('cache público de até 5 minutos que nunca atravessa a meia-noite de São 
   assert.equal(cacheDaPaginaDoDia(sp('2026-12-24', '00:00')), 'public, max-age=0, s-maxage=120, stale-while-revalidate=180')
 })
 
-test('a rota sai com esse cache para o visitante e private, no-store para quem tem sessão', () => {
-  assert.match(cacheControlDaRequisicao('/hoje', {})!, /^(public, max-age=0, s-maxage=\d+, stale-while-revalidate=\d+|private, no-store)$/)
-  assert.equal(cacheControlDaRequisicao('/hoje?utm_source=x', {}), cacheControlDaRequisicao('/hoje', {}))
+test('a rota sai com esse cache para o visitante e private, no-store para quem tem sessão', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: sp('2026-12-23', '14:00').getTime() })
+  for (const caminho of ['/hoje', '/hoje?utm_source=x']) {
+    assert.equal(cacheControlDaRequisicao(caminho, {}), 'public, max-age=0, s-maxage=120, stale-while-revalidate=180', caminho)
+  }
   assert.equal(cacheControlDaRequisicao('/hoje', { 'nu:token': 'x' }), 'private, no-store')
   assert.equal(cacheControlDaRequisicao('/hoje', { 'nu:name': 'x' }), 'private, no-store')
 })
