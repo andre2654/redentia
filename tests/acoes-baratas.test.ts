@@ -13,8 +13,8 @@ import {
   ACOES_BARATAS_LINKS,
   ACOES_BARATAS_NOTA,
   ACOES_BARATAS_PATH,
-  ACOES_BARATAS_TITLE,
   acoesBaratasCabeNoSerp,
+  acoesBaratasTitulo,
 } from '../app/content/seo/acoes-baratas.ts'
 import { SUFIXO_MARCA, TETO_TITULO } from '../app/utils/serp.ts'
 import { topoDaLista } from '../app/utils/topoDaLista.ts'
@@ -27,9 +27,9 @@ const ORDEM = /\b(compre|venda|vai subir|garantia de)\b/i
 
 test('o título cabe no SERP e o H1 é o da página', () => {
   assert.equal(ACOES_BARATAS_H1, 'Ações baratas pelas fórmulas')
-  assert.equal(ACOES_BARATAS_TITLE, 'Ações Baratas 2026: Graham, Bazin e P/VP')
+  assert.equal(acoesBaratasTitulo(2026), 'Ações Baratas 2026: Graham, Bazin e P/VP')
   assert.equal(acoesBaratasCabeNoSerp(), true)
-  assert.ok(ACOES_BARATAS_TITLE.length + SUFIXO_MARCA.length <= TETO_TITULO)
+  assert.ok(acoesBaratasTitulo(2026).length + SUFIXO_MARCA.length <= TETO_TITULO)
   assert.match(ACOES_BARATAS_INTRO, /subvalorizadas/)
   assert.match(ACOES_BARATAS_INTRO, /P\/VP/)
   assert.equal(ACOES_BARATAS_NOTA, 'Estimativa educacional pela fórmula, não é recomendação de investimento.')

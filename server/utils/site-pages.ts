@@ -35,7 +35,7 @@ import { RANKINGS } from '../../app/content/rankings/registry'
 import {
   ACOES_BARATAS_DESCRIPTION,
   ACOES_BARATAS_PATH,
-  ACOES_BARATAS_TITLE,
+  acoesBaratasTitulo,
 } from '../../app/content/seo/acoes-baratas'
 import {
   ACOES_DIV_DESCRIPTION,
@@ -89,6 +89,7 @@ import {
   type QuantoRendeTicker,
   type TesouroSitemapRow,
 } from './quanto-rende-sitemap'
+import { anoDaEdicao } from '../../app/utils/anoDaEdicao.ts'
 import { spISODate } from '../../app/utils/format'
 import { pregaoMaisRecente, tickerDoSitemapDeAtivos } from '../../app/utils/tickerSitemap'
 import { PRECO_TETO_METODOS } from '../../app/content/calculadoras/preco-teto-metodos'
@@ -849,7 +850,7 @@ function rankingPages(marketDate: string | undefined): SitePage[] {
   }))
   listas.push({
     path: ACOES_BARATAS_PATH,
-    title: ACOES_BARATAS_TITLE,
+    title: acoesBaratasTitulo(anoDaEdicao()),
     description: ACOES_BARATAS_DESCRIPTION,
     lastmod: marketDate,
   })

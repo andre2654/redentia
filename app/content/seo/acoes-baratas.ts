@@ -10,8 +10,8 @@ import { SUFIXO_MARCA, TETO_DESCRICAO, TETO_TITULO } from '../../utils/serp.ts'
 
 export const ACOES_BARATAS_PATH = '/ranking/acoes-baratas'
 
-/** 40 caracteres. Com " · Aportou" fica em 50, abaixo de 60. */
-export const ACOES_BARATAS_TITLE = 'Ações Baratas 2026: Graham, Bazin e P/VP'
+/** 40 caracteres. Com " · Aportou" fica em 50, abaixo de 60. O ano é o da edição (utils/anoDaEdicao). */
+export const acoesBaratasTitulo = (ano: number) => `Ações Baratas ${ano}: Graham, Bazin e P/VP`
 
 export const ACOES_BARATAS_H1 = 'Ações baratas pelas fórmulas'
 
@@ -71,6 +71,6 @@ export const ACOES_BARATAS_FAQ = [
 ] as const
 
 export function acoesBaratasCabeNoSerp(): boolean {
-  return ACOES_BARATAS_TITLE.length + SUFIXO_MARCA.length <= TETO_TITULO
+  return acoesBaratasTitulo(2026).length + SUFIXO_MARCA.length <= TETO_TITULO
     && ACOES_BARATAS_DESCRIPTION.length <= TETO_DESCRICAO
 }

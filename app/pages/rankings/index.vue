@@ -72,7 +72,7 @@ const quantidade = computed(() => grupos.value.reduce((n, g) => n + g.items.leng
   + Object.values(especiais.value).filter(Boolean).length)
 
 usePageSeo({
-  title: 'Rankings da B3 2026: Top Ações, FIIs, BDRs e Tesouro',
+  title: `Rankings da B3 ${useAnoDaEdicao()}: Top Ações, FIIs, BDRs e Tesouro`,
   description: 'Todos os rankings da bolsa brasileira em um lugar: dividend yield, valor de mercado, Graham, Bazin, ROE, crescimento, Aportou Score e Tesouro Direto. Atualizados diariamente.',
   path: '/rankings',
   breadcrumbs: [

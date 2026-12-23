@@ -1,6 +1,7 @@
 /** Índice local da Busca. Cada fonte tem estado próprio e pode ser recarregada
  * sem desmontar os resultados das outras. Os preços nunca vão para o histórico. */
 import type { NuDir } from '~/types/market'
+import { useAnoDaEdicao } from '~/composables/useAnoDaEdicao'
 import { faixaNormalizada, type Casado } from '~/utils/buscaRanking'
 import type { BuscaRecente } from '~/utils/buscaRecentes'
 import { FEATURED_GUIDE, GUIDES, guideCardTo } from '~/content/guias/cartoes'
@@ -224,8 +225,6 @@ function teseItem(t: RawThesis): BuscaItem {
   return { id: `tese:${t.slug}`, tipo: 'tese', titulo: t.title, sub: t.meta, href: t.href, imagem: t.image }
 }
 
-const INDICE_DE_PAGINAS = indiceDePaginas()
-
 function paginaItem(p: ReturnType<typeof indiceDePaginas>[number]): BuscaItem {
   return { id: p.id, tipo: 'pagina', titulo: p.titulo, sub: p.sub, href: p.href, icone: p.icone }
 }
@@ -313,6 +312,7 @@ const GUIAS: RawGuide[] = [
 const BROWSE_PAGE = 30
 
 export function useBuscaIndex() {
+  const INDICE_DE_PAGINAS = indiceDePaginas(useAnoDaEdicao())
   // a Simulação pede conta: sem sessão, a busca não aponta para ela
   const { isAuthenticated: logado } = useAuthState()
   const assets = useState<RawAsset[]>('nu:busca:assets', () => [])
