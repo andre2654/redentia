@@ -123,7 +123,7 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
       <div class="mcp__head-txt">
         <NuEyebrow sobre="azul">Novo</NuEyebrow>
         <h2 class="mcp__title">Aportou MCP</h2>
-        <p class="mcp__desc">Conecte sua carteira, o mercado e as teses ao seu assistente de IA. Pergunte sobre seus investimentos direto no Claude, ChatGPT ou Cursor: a Aportou responde com os seus dados.</p>
+        <p class="mcp__desc">Ligue a Aportou ao Claude, ao ChatGPT ou ao Cursor. Com a chave, o assistente responde cotações, teses e notícias. Para ele ler a sua carteira, conecte os seus bancos: essa conexão faz parte da assinatura.</p>
       </div>
       <button type="button" class="msw" :class="{ 'msw--on': mcpOn }" role="switch" :aria-checked="mcpOn" aria-label="Ativar Aportou MCP" @click="onToggleMain"><span class="msw__knob" /></button>
     </div>
@@ -170,7 +170,7 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
       <div class="mcp__perm">
         <div class="mcp__perm-txt">
           <div class="mcp__perm-name">Carteira</div>
-          <div class="mcp__perm-desc">Posições, saldo e proventos, somente leitura.</div>
+          <div class="mcp__perm-desc">Posições, saldo e proventos dos bancos conectados, somente leitura.</div>
         </div>
         <button type="button" class="msw" :class="{ 'msw--on': perms.carteira }" role="switch" :aria-checked="perms.carteira" aria-label="Permissão carteira" @click="onTogglePerm('carteira')"><span class="msw__knob" /></button>
       </div>

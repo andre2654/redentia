@@ -154,7 +154,7 @@ const CORE_PAGES: SitePage[] = [
   // /asset/PETR4) não têm doc e já entram pela seção de ativos.
   ...guideDocPages(),
   { path: '/calculadoras', title: 'Hub de calculadoras', description: 'Todas as calculadoras financeiras gratuitas da Aportou.', lastmod: '2026-12-17' },
-  { path: '/mcp', title: 'Aportou MCP', description: 'Servidor MCP da Aportou: conecte sua carteira da B3, teses e dados de mercado ao Claude, ChatGPT e Cursor.' },
+  { path: '/mcp', title: 'Aportou MCP', description: 'Servidor MCP da Aportou: cotações, teses e notícias da B3 no Claude, no Cursor e no ChatGPT. Conectar a sua carteira faz parte da assinatura.', lastmod: '2026-12-23' },
   // A página do plano único (31/10/2026): R$ 19,99 por mês, 3 dias grátis.
   { path: '/assinar', title: 'Assinatura Aportou', description: 'Sua carteira de qualquer banco pelo Open Finance, testada em 2.000 cenários, com a IA que responde com os seus números.', lastmod: '2026-10-31' },
   { path: '/rankings', title: 'Hub de rankings', description: '22 rankings de ações, FIIs, BDRs e Tesouro Direto atualizados diariamente.' },

@@ -10,6 +10,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
+import { CONECTAR_CARTEIRA_AO_CHATGPT_GUIDE as CONECTAR } from '../app/content/guias/conectar-carteira-ao-chatgpt.ts'
+import { MCP_PARA_INVESTIMENTOS_GUIDE as MCP } from '../app/content/guias/mcp-para-investimentos.ts'
 
 const ler = (f: string) => readFileSync(new URL(`../app/${f}`, import.meta.url), 'utf8')
 // Junta quebras de linha do template para a frase não escapar do grep.
@@ -43,16 +45,81 @@ test('CV-17: o guia de MCP restringe o "somente leitura" à chave pessoal', () =
 })
 
 /*
- * CV-21: é a conexão com os bancos que traz a carteira, e ela faz parte da assinatura. A página do MCP e o
- * guia dizem isso, e a lista de instituições só cita quem conecta pelo Open Finance.
+ * CV-21: a chave do MCP vem com qualquer conta e responde cotações, teses e notícias. É a conexão com os
+ * bancos que traz a carteira, e ela faz parte da assinatura. A página do MCP, os dois guias, a janela da
+ * chave e o llms.txt dizem isso, e a lista de instituições só cita quem conecta pelo Open Finance.
  */
+const DE_GRACA = /gr[áa]tis|gratuit|sem custo|de graça/i
+const DA_ASSINATURA = /faz(em|er)? parte da assinatura/
+
 test('CV-21: o MCP diz que a carteira depende de conectar os bancos, que é da assinatura', () => {
   const pagina = semComentarios(ler('pages/mcp.vue')).replace(/\s+/g, ' ')
   assert.match(pagina, /q: 'Quanto custa\?', a: '[^']*conecta os seus bancos na Aportou, e essa conexão faz parte da assinatura/)
+  assert.match(pagina, /q: 'De onde vem a minha carteira\?', a: '[^']*faz parte da assinatura/)
   assert.match(pagina, /Com os seus bancos conectados, a sua IA responde com a sua carteira/)
-  assert.doesNotMatch(pagina, /'Nada\. A chave é gratuita|Grátis, somente leitura/)
+  assert.doesNotMatch(pagina, DE_GRACA)
   assert.doesNotMatch(pagina, /Avenue/)
-
-  const guia = plano('content/guias/mcp-para-investimentos.ts')
-  assert.match(guia, /q: 'Quanto custa o Aportou MCP\?', a: '[^']*essa conexão faz parte da assinatura/)
 })
+
+test('CV-21: nos dois guias a carteira conectada faz parte da assinatura, e nada é prometido de graça', () => {
+  for (const guia of [CONECTAR, MCP]) {
+    assert.doesNotMatch(JSON.stringify(guia), DE_GRACA, guia.slug)
+    // o que o Google mostra, o cartão do hub e o primeiro passo
+    assert.match(guia.description, DA_ASSINATURA, `${guia.slug}: description`)
+    assert.match(guia.summary, DA_ASSINATURA, `${guia.slug}: summary`)
+    assert.match(passosDe(guia)[0]!, DA_ASSINATURA, `${guia.slug}: passo 1`)
+    // a chave só aparece uma vez: quem não copia tem que gerar outra
+    assert.match(passosDe(guia)[1]!, /aparece uma única vez, copie na hora/, `${guia.slug}: passo 2`)
+  }
+  const pagar = 'A chave vem com qualquer conta da Aportou, e com ela cotações, teses e notícias já respondem. Para a IA ler a sua carteira, você conecta os seus bancos na Aportou, e essa conexão faz parte da assinatura.'
+  assert.equal(CONECTAR.faq.find((f) => f.q === 'Preciso pagar alguma coisa?')?.a, pagar)
+  assert.equal(MCP.faq.find((f) => f.q === 'Quanto custa o Aportou MCP?')?.a, pagar)
+})
+
+test('CV-21: o guia de conectar abre com a resposta: o que dá, o que precisa e quantos passos', () => {
+  assert.equal(CONECTAR.title, 'Como conectar sua carteira ao ChatGPT e ao Claude')
+  const primeira = CONECTAR.dek.split(/(?<=\.) /)[0]!
+  const extenso = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis'][passosDe(CONECTAR).length]!
+  assert.match(primeira, /sua carteira/)
+  assert.match(primeira, new RegExp(`em ${extenso} passos`), 'o número da abertura é o da lista de passos')
+  assert.match(primeira, /conta na Aportou/)
+  assert.match(primeira, DA_ASSINATURA)
+  assert.ok(primeira.length <= 160, `${primeira.length} caracteres`)
+})
+
+test('CV-21: o que não dá para garantir no ChatGPT é dito, sem os passos que mudaram', () => {
+  for (const [nome, texto] of Object.entries({
+    'guia de conectar': JSON.stringify(CONECTAR),
+    'guia do MCP': JSON.stringify(MCP),
+    'página /mcp': semComentarios(ler('pages/mcp.vue')),
+    'janela da chave': semComentarios(ler('components/mcp/McpConexaoModal.vue')),
+  })) {
+    assert.match(texto, /depende do seu plano no ChatGPT/, nome)
+    assert.doesNotMatch(texto, /modo desenvolvedor|[Dd]eveloper mode|mcp-remote|com prints/, nome)
+  }
+})
+
+test('CV-21: o llms.txt, a busca, o cartão do guia e a seção da conta contam a mesma história', () => {
+  const llms = readFileSync(new URL('../server/routes/llms.txt.ts', import.meta.url), 'utf8')
+  const inicio = llms.indexOf('## ${MARCA.nome} MCP')
+  const bloco = llms.slice(inicio, llms.indexOf('\n## ', inicio + 5))
+  assert.ok(inicio > 0 && bloco.length > 300)
+  assert.match(bloco, DA_ASSINATURA)
+  assert.doesNotMatch(bloco, DE_GRACA)
+
+  const paginas = readFileSync(new URL('../server/utils/site-pages.ts', import.meta.url), 'utf8')
+  assert.match(paginas.split('\n').find((l) => l.includes("path: '/mcp'"))!, /assinatura/)
+  const hub = ler('content/guias/index.ts')
+  assert.match(hub.slice(hub.indexOf("title: 'Como conectar sua carteira ao ChatGPT")).split('\n')[1]!, /assinatura/)
+
+  const conta = semComentarios(ler('components/conta/ContaMcp.vue'))
+  assert.match(/class="mcp__desc">([^<]+)</.exec(conta)![1]!, DA_ASSINATURA)
+  for (const f of ['components/conta/ContaMcp.vue', 'components/mcp/McpConexaoModal.vue'])
+    assert.doesNotMatch(semComentarios(ler(f)), DE_GRACA, f)
+})
+
+/** os passos numerados de um guia */
+function passosDe(guia: typeof CONECTAR): string[] {
+  for (const s of guia.sections) for (const b of s.blocks) if (b.kind === 'steps') return b.items
+  return []
+}
