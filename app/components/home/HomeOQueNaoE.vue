@@ -11,10 +11,10 @@
 //    cartão "Só leitura" do /assinar (AssinaturaBancos);
 //  - desconectar o banco quando quiser: o botão "Desconectar" da conta
 //    (ContaOpenFinance).
-// O quadro dizia "Você apaga a conta quando quiser". O site não tem esse
-// caminho (não há exclusão de conta em /conta, e a Política de Privacidade não
-// descreve o pedido), então a linha ficou de fora; no lugar dela, o que existe:
-// desconectar o banco. O "Não é guru" do quadro falava em "carteira
+// O quadro dizia "Você apaga a conta quando quiser". Em 11/11 o site não tinha
+// esse caminho, e a linha virou a de desconectar o banco. O caminho existe
+// desde 23/12/2026 (o fim da Segurança em /conta, e /excluir-conta), mas a
+// linha da home ficou como estava. O "Não é guru" do quadro falava em "carteira
 // recomendada"; aqui ficou só o que o site garante (não vende curso nem sala
 // de sinais, e não promete ganho: "Simulações não garantem resultado").
 //

@@ -39,20 +39,20 @@ const COMPARE: { q: string; cells: [Cell, Cell, Cell, Cell] }[] = [
 
 /* ——— FAQ (accordion padrão do site + FAQPage no JSON-LD) ——— */
 const FAQS = [
-  { q: 'O que é o Aportou MCP?', a: 'MCP (Model Context Protocol) é o padrão aberto que conecta assistentes de IA a fontes de dados externas. O Aportou MCP é o servidor oficial da Aportou nesse padrão: com ele, o Claude, o Cursor e outros clientes compatíveis respondem sobre a sua carteira, cotações da B3, teses e notícias com dados reais, não genéricos, e rodam o motor de projeções da Aportou sobre uma carteira.' },
+  { q: 'O que é o Aportou MCP?', a: 'MCP (Model Context Protocol) é o padrão aberto que conecta assistentes de IA a fontes de dados externas. O Aportou MCP é o servidor oficial da Aportou nesse padrão: com ele, o Claude, o Cursor e outros clientes compatíveis respondem sobre cotações da B3, teses e notícias com dados reais, não genéricos, leem a sua carteira quando os seus bancos estão conectados e rodam o motor de projeções da Aportou sobre uma carteira.' },
   { q: 'O que são os cenários e projeções?', a: 'É o motor de projeções da Aportou dentro da sua IA, em duas ferramentas: list_scenarios lista os cenários estudados pela Aportou, com fontes, e simulate_scenario aplica um cenário (ou um choque de dólar, Selic, bolsa, petróleo ou inflação montado na hora) sobre a carteira que você descreve na conversa e devolve a faixa do patrimônio em reais de hoje, com quem mais sente o choque e por quê. O escopo vem desligado: ligue em Configurações, seção MCP, em Cenários e projeções.' },
   { q: 'A Aportou prevê o mercado?', a: 'Não. Ela mostra a faixa do que pode acontecer com uma carteira num cenário, da ponta de baixo (p10) à de cima (p90), em reais de hoje e com as premissas abertas. Cenário estudado pela Aportou vem com fontes; cenário montado na hora vem rotulado assim, sem precedente histórico que o ancore. É faixa estatística, não previsão nem promessa de retorno, e não é recomendação.' },
-  { q: 'Quanto custa?', a: 'A chave vem com qualquer conta da Aportou, sem custo, e com ela a sua IA já responde cotações, teses e notícias. Para ela ler a sua carteira, você conecta os seus bancos na Aportou, e essa conexão faz parte da assinatura.' },
-  { q: 'Existe limite de uso?', a: 'Sim, um limite de uso justo: 50 consultas por dia e 60 por minuto por chave, que renovam sozinhos. A simulação de cenário é cálculo pesado e tem um sub-limite próprio, de 10 por dia e 3 por minuto, que também conta nas 50 do dia. É bem mais do que uma conversa sobre a sua carteira consome, e existe para manter a chave gratuita de pé para todo mundo. Escritório que usa o MCP como ferramenta de trabalho tem plano próprio na Redentia, o produto da mesma empresa para escritórios, com limite muito maior: redentia.com.br.' },
+  { q: 'Quanto custa?', a: 'A chave vem com qualquer conta da Aportou, e com ela a sua IA já responde cotações, teses e notícias. Para ela ler a sua carteira, você conecta os seus bancos na Aportou, e essa conexão faz parte da assinatura.' },
+  { q: 'Existe limite de uso?', a: 'Sim, um limite de uso justo: 50 consultas por dia e 60 por minuto por chave, que renovam sozinhos. A simulação de cenário é cálculo pesado e tem um sub-limite próprio, de 10 por dia e 3 por minuto, que também conta nas 50 do dia. É bem mais do que uma conversa sobre a sua carteira consome, e existe para manter a chave de pé para todo mundo. Escritório que usa o MCP como ferramenta de trabalho tem plano próprio na Redentia, o produto da mesma empresa para escritórios, com limite muito maior: redentia.com.br.' },
   { q: 'A IA consegue mexer na minha carteira?', a: 'Não. O acesso é somente leitura por design: o MCP responde consultas (posições, proventos, cotações, teses, notícias) e não executa nenhuma ação. Não existe ferramenta de compra, venda ou alteração de dados.' },
-  { q: 'Quais assistentes funcionam hoje?', a: 'O claude.ai conecta como conector personalizado: cole a URL, clique em Connect e autorize com a sua chave. O ChatGPT conecta pelo modo desenvolvedor da OpenAI, do mesmo jeito. Cursor, Claude Code e Raycast conectam direto com a chave; o Claude Desktop, pela ponte mcp-remote.' },
-  { q: 'De onde vem a minha carteira?', a: 'Do Open Finance, a conexão oficial regulada pelo Banco Central. Você conecta corretoras e bancos (XP, Nubank, Itaú, BTG e mais de 100 instituições) e a Aportou importa suas posições automaticamente, sempre somente leitura.' },
+  { q: 'Quais assistentes funcionam hoje?', a: 'O Claude conecta em qualquer plano, no navegador, e vale também no app: confira o endereço, clique em Conectar e cole a sua chave. Claude Code e Raycast conectam direto, com o endereço do servidor e a chave. No Cursor, depende da versão do aplicativo. Já o caminho da OpenAI depende do seu plano no ChatGPT: em dezembro de 2026, a ajuda dela cita Business, Enterprise e Edu, no navegador.' },
+  { q: 'De onde vem a minha carteira?', a: 'Do Open Finance, a conexão oficial regulada pelo Banco Central. Você conecta corretoras e bancos (XP, Nubank, Itaú, BTG e mais de 100 instituições) e a Aportou importa suas posições automaticamente, sempre somente leitura. Essa conexão faz parte da assinatura.' },
   { q: 'Como revogo o acesso?', a: 'Em Configurações, seção MCP: desligue o interruptor, gere uma nova chave (a antiga para de valer) ou desligue escopos individuais, como carteira ou cenários, mantendo o resto. A mudança vale em até um minuto, porque o servidor guarda a validação da chave por sessenta segundos.' },
 ]
 
 usePageSeo({
   title: `${MARCA.nome} MCP: sua carteira da B3 no Claude e no Cursor`,
-  description: `Servidor MCP oficial da ${MARCA.nome}: conecte sua carteira, cotações da B3, teses e notícias ao seu assistente de IA. Chave gratuita, acesso somente leitura.`,
+  description: `Servidor MCP oficial da ${MARCA.nome}: cotações da B3, teses e notícias no seu assistente de IA, somente leitura. Conectar a carteira faz parte da assinatura.`,
   path: '/mcp',
   breadcrumbs: [
     { name: 'Home', path: '/' },
@@ -64,7 +64,7 @@ usePageSeo({
       'name': `${MARCA.nome} MCP`,
       'applicationCategory': 'FinanceApplication',
       'operatingSystem': 'Web',
-      'description': `Servidor MCP (Model Context Protocol) da ${MARCA.nome}: carteira da B3 via Open Finance, cotações, teses de investimento e notícias para assistentes de IA.`,
+      'description': `Servidor MCP (Model Context Protocol) da ${MARCA.nome}: cotações, teses de investimento e notícias para assistentes de IA e, na assinatura, a carteira conectada pelo Open Finance.`,
       'provider': referenciaOrganizacao(entidade),
     },
     {
@@ -131,7 +131,7 @@ usePageSeo({
             <span class="mdoc__step-n">3</span>
             <div>
               <div class="mdoc__step-t">Pergunte</div>
-              <p class="mdoc__step-p">Cotações e notícias respondem na hora. "Como está a minha carteira hoje?", depois que você conecta os seus bancos na Aportou.</p>
+              <p class="mdoc__step-p">Cotações e notícias respondem na hora. "Como está a minha carteira hoje?", depois que você conecta os seus bancos na Aportou, o que faz parte da assinatura.</p>
             </div>
           </li>
         </ol>
@@ -155,7 +155,7 @@ usePageSeo({
           <h2 class="mdoc__h2">Como conectar</h2>
           <p class="mdoc__lead">
             Um passo a passo de um minuto, no formato do seu assistente: Claude ou ChatGPT.
-            A chave fica em <NuxtLink :to="ctaTo" class="mdoc__link">Configurações → MCP</NuxtLink>.
+            A chave é gerada em <NuxtLink :to="ctaTo" class="mdoc__link">Configurações → MCP</NuxtLink>.
           </p>
         </div>
         <div class="mdoc__porta-acao">
@@ -178,8 +178,8 @@ usePageSeo({
             <h2 class="mdoc__h2">Bancos e corretoras<br>suportadas.</h2>
             <p class="mdoc__lead">
               A carteira que a sua IA lê chega na Aportou pelo <strong>Open Finance</strong>, a conexão oficial
-              regulada pelo Banco Central. XP, Nubank, Itaú, BTG Pactual, Rico, Clear, Inter, C6, Bradesco,
-              Santander, Banco do Brasil, Toro, Ágora e mais de 100 outras instituições.
+              regulada pelo Banco Central. Dá para conectar XP, Nubank, Itaú, BTG Pactual, Rico, Clear, Inter, C6, Bradesco,
+              Santander, Banco do Brasil, Toro, Ágora e mais de 100 outras instituições. Essa conexão faz parte da assinatura.
             </p>
             <p class="mdoc__insts-note">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
@@ -210,7 +210,7 @@ usePageSeo({
           <NuEyebrow como="p" class="mdoc__eyebrow-centro">O que muda quando você conecta</NuEyebrow>
           <h2 class="mdoc__h2 mdoc__h2--center">O app da corretora <em>mostra</em> a carteira.<br>A sua IA com a Aportou <em>entende</em>.</h2>
           <p class="mdoc__lead mdoc__lead--center">
-            Compare o que você consegue fazer hoje com o que passa a conseguir depois de colar uma configuração no seu assistente.
+            Compare o que você consegue fazer hoje com o que passa a conseguir depois de conectar a Aportou ao seu assistente.
           </p>
         </div>
         <div v-revelar class="mdoc__cmp-card">

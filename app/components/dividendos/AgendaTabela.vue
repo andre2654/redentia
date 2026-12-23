@@ -29,7 +29,7 @@ const visivel = (evento: EventoAgenda) => props.filtro === 'todos' || evento.cla
               <span v-else class="agl__ticker">{{ evento.ticker }}</span>
             </span>
           </td>
-          <td class="agl__nome-td">{{ evento.nome }}</td>
+          <td class="agl__nome-td">{{ evento.nome === evento.ticker ? '' : evento.nome }}</td>
           <td>{{ evento.tipo }}</td>
           <td class="agl__num">{{ evento.valor }}</td>
           <td class="agl__num">{{ evento.dataComTexto }}</td>

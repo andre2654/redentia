@@ -88,14 +88,14 @@ export const GUIDE_DOCS: Record<string, GuideDoc> = {
 export const GUIDES: GuideMeta[] = [
   {
     title: 'Como conectar sua carteira ao ChatGPT e ao Claude',
-    description: 'A IA responde sobre a sua carteira real da B3, no Brasil, com acesso somente leitura.',
+    description: 'Quatro passos para a IA ler a sua carteira, sem poder mexer nela. Conectar os bancos faz parte da assinatura.',
     tag: 'Guia Aportou',
     minutes: 9,
     slug: 'conectar-carteira-ao-chatgpt',
   },
   {
     title: 'MCP para investimentos: o que é e como usar',
-    description: 'O padrão que conecta assistentes de IA aos seus dados da B3, sem jargão.',
+    description: 'O padrão que conecta assistentes de IA aos dados da B3, sem jargão.',
     tag: 'Guia Aportou',
     minutes: 8,
     slug: 'mcp-para-investimentos',

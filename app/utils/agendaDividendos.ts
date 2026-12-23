@@ -19,7 +19,7 @@
  * só "Pregão seguinte à data com".
  */
 import { MONTH_LONG_PT, MONTHS_PT } from './format.ts'
-import { nomeDaEmpresa } from './nomeB3.ts'
+import { nomeDaEmpresa, nomeDoBdrNoPregao, nomeDoFundo } from './nomeB3.ts'
 import { proximoPregao } from './pregao.ts'
 import { symbolShape } from './tickerClass.ts'
 import { PRECO_TETO_FICHA } from '../../server/data/preco-teto-lotes.ts'
@@ -480,7 +480,8 @@ export function limparCacheAgenda(): void {
   cacheFontes.clear()
 }
 
-function feedCobre(feed: FeedAgenda, desde: string, ate: string): boolean {
+/** A leitura trouxe inteiros todos os dias do período. */
+export function feedCobre(feed: FeedAgenda, desde: string, ate: string): boolean {
   return feed.ok && !feed.truncado && !!feed.desde && !!feed.ate && feed.desde <= desde && feed.ate >= ate
 }
 
@@ -523,14 +524,17 @@ export function itensDoMes(alvo: MesAlvo, fontes: FontesAgenda): ItemBruto[] {
 function eventoDe(item: ItemBruto): EventoAgenda {
   const dataCom = item.last_date_prior
   const dataEx = dataCom ? proximoPregao(dataCom) : null
-  const nome = item.name ? (nomeDaEmpresa(item.name) || item.ticker) : item.ticker
+  const classe = classeDe(item.type)
+  const nome = !item.name ? ''
+    : classe === 'fii' ? nomeDoFundo(item.name, item.ticker)
+      : classe === 'bdr' ? nomeDoBdrNoPregao(item.name) : nomeDaEmpresa(item.name)
   return {
     ticker: item.ticker,
-    nome,
+    nome: nome || item.ticker,
     tipo: rotuloDoAviso(item.label),
     valor: `R$ ${nfValor.format(item.rate)}`,
     rate: item.rate,
-    classe: classeDe(item.type),
+    classe,
     pagamento: item.payment_date,
     pagamentoTexto: dataCurtaAgenda(item.payment_date),
     dataCom,
@@ -541,7 +545,7 @@ function eventoDe(item: ItemBruto): EventoAgenda {
   }
 }
 
-function agrupar(itens: ItemBruto[]): DiaAgenda[] {
+export function agrupar(itens: ItemBruto[]): DiaAgenda[] {
   const dias: DiaAgenda[] = []
   for (const item of itens) {
     const evento = eventoDe(item)

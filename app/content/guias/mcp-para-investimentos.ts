@@ -2,8 +2,11 @@
  * Guia: MCP para investimentos (o que é, como usar). Captura a intenção "MCP
  * investimentos", hoje poluída no SERP por fundos homônimos (FIDC MCP, Mindful
  * Capital). Explica o Model Context Protocol para o investidor brasileiro e
- * mostra o caminho prático via Redentia MCP. Conteúdo honesto, sem número
+ * mostra o caminho prático via Aportou MCP. Conteúdo honesto, sem número
  * inventado. HTML dos blocos só usa <strong>.
+ *
+ * A chave vem com a conta; a carteira depende dos bancos conectados, que é da
+ * assinatura (CV-21 em tests/copy-compliance.test.ts).
  */
 import type { GuideDoc } from '~/types/guias'
 
@@ -13,15 +16,15 @@ export const MCP_PARA_INVESTIMENTOS_GUIDE: GuideDoc = {
   title: 'MCP para investimentos: o que é e como usar',
   dek: 'O padrão que conecta assistentes de IA aos seus dados financeiros, explicado sem jargão, com o caminho prático para usar na sua carteira da B3.',
   description:
-    'O que é MCP (Model Context Protocol) e como usar para investimentos no Brasil. O padrão aberto que conecta o Claude e o Cursor à sua carteira da B3, cotações, teses e notícias, com acesso somente leitura via Aportou MCP.',
+    'O que é MCP (Model Context Protocol) e como levar cotações, teses e notícias da B3 ao Claude e ao Cursor. A carteira conectada faz parte da assinatura.',
   summary:
-    'MCP (Model Context Protocol) é o padrão aberto que conecta assistentes de IA a fontes de dados. Aplicado a investimentos, ele leva a sua carteira da B3, as cotações e as teses para dentro do Claude e do Cursor. Veja o que é e como usar.',
+    'MCP (Model Context Protocol) é o padrão aberto que conecta assistentes de IA a fontes de dados. Aplicado a investimentos, ele leva as cotações, as teses e as notícias da B3 para dentro do Claude e do Cursor e, com os seus bancos conectados, a sua carteira. Essa conexão faz parte da assinatura.',
   minutes: 8,
   author: 'Equipe Aportou',
   datePublished: '2026-07-19',
-  dateModified: '2026-07-19',
-  updatedLine: 'Atualizado em 19 jul 2026 · 8 min de leitura',
-  updatedShort: 'atualizado em jul 2026',
+  dateModified: '2026-12-23',
+  updatedLine: 'Atualizado em 23 dez 2026 · 8 min de leitura',
+  updatedShort: 'atualizado em dez 2026',
   sections: [
     {
       id: 'sec-1',
@@ -62,7 +65,7 @@ export const MCP_PARA_INVESTIMENTOS_GUIDE: GuideDoc = {
         {
           kind: 'checks',
           items: [
-            'Carteira: posições, saldo e proventos da sua carteira real, conectada via Open Finance, somente leitura.',
+            'Carteira: posições, saldo e proventos dos bancos que você conectou pelo Open Finance, somente leitura. Essa conexão faz parte da assinatura.',
             'Mercado: cotações e fundamentos de ações, FIIs e BDRs da B3, e o placar do dia.',
             'Teses: as teses de investimento da Aportou, com composição e convicção atualizadas.',
             'Notícias: notícias do mercado com a leitura da Aportou e os relatórios das teses.',
@@ -82,14 +85,14 @@ export const MCP_PARA_INVESTIMENTOS_GUIDE: GuideDoc = {
           kind: 'steps',
           items: [
             'Crie uma conta na Aportou. Para a IA ler a sua carteira, conecte os seus bancos pelo Open Finance, a conexão regulada pelo Banco Central, que faz parte da assinatura.',
-            'Gere a sua chave gratuita do Aportou MCP em Configurações, na seção MCP.',
-            'Escolha o seu assistente na página do MCP e cole a configuração pronta (Claude, Cursor, Raycast e outros clientes compatíveis).',
-            'Comece a perguntar. A IA passa a responder com os seus dados reais, sem sair da conversa.',
+            'Gere a sua chave do Aportou MCP em Configurações, na seção MCP. Ela aparece uma única vez, copie na hora.',
+            'Ligue a Aportou ao seu assistente. Na janela da chave, o botão Abrir no Claude leva o endereço já preenchido; para o ChatGPT, há um passo a passo.',
+            'Comece a perguntar. Cotações, teses e notícias já respondem; a sua carteira entra quando os seus bancos estiverem conectados.',
           ],
         },
         {
           kind: 'p',
-          html: 'Os blocos de configuração de cada cliente, com prints do passo a passo, ficam na <a href="/mcp">página do Aportou MCP</a>.',
+          html: 'O endereço do servidor, que o Cursor, o Claude Code e o Raycast pedem junto com a chave, fica na <a href="/mcp">página do Aportou MCP</a>.',
         },
       ],
     },
@@ -103,14 +106,14 @@ export const MCP_PARA_INVESTIMENTOS_GUIDE: GuideDoc = {
         },
         {
           kind: 'p',
-          html: 'A carteira chega pelo Open Finance, com consentimento explícito e sem compartilhar senha. E você controla tudo pela chave: escopos individuais, revogação num clique e uma nova chave que invalida a anterior na hora. Se um dia quiser tirar a IA de perto dos dados, é um interruptor.',
+          html: 'A carteira chega pelo Open Finance, com consentimento explícito e sem compartilhar senha. E você controla tudo pela chave: escopos individuais, revogação num clique e uma nova chave que invalida a anterior em até um minuto. Se um dia quiser tirar a IA de perto dos dados, é um interruptor.',
         },
       ],
     },
   ],
   cta: {
     title: 'Experimente o MCP na sua carteira',
-    subtitle: 'Gere a chave gratuita do Aportou MCP e conecte o seu assistente de IA aos seus dados da B3.',
+    subtitle: 'Gere a chave do Aportou MCP e conecte o seu assistente de IA aos dados da B3.',
     to: '/mcp',
   },
   faqTitle: 'Perguntas frequentes',
@@ -121,15 +124,15 @@ export const MCP_PARA_INVESTIMENTOS_GUIDE: GuideDoc = {
     },
     {
       q: 'Preciso saber programar para usar?',
-      a: 'Não. Você gera a chave em Configurações e cola um bloco de configuração pronto no seu assistente. A página do Aportou MCP tem o bloco de cada cliente, com prints, pronto para copiar.',
+      a: 'Não. Você gera a chave em Configurações, e a janela que mostra a chave leva até o fim: o Claude abre com o endereço já preenchido, e o ChatGPT tem um passo a passo.',
     },
     {
       q: 'Quanto custa o Aportou MCP?',
-      a: 'A chave é gratuita e vem com qualquer conta da Aportou: com ela, cotações, teses e notícias já respondem. Para a IA ler a sua carteira, você conecta os bancos pelo Open Finance, e essa conexão faz parte da assinatura.',
+      a: 'A chave vem com qualquer conta da Aportou, e com ela cotações, teses e notícias já respondem. Para a IA ler a sua carteira, você conecta os seus bancos na Aportou, e essa conexão faz parte da assinatura.',
     },
     {
       q: 'Quais assistentes suportam MCP hoje?',
-      a: 'O claude.ai conecta como conector personalizado (cole a URL, clique em Connect e autorize com a chave); o ChatGPT, pelo modo desenvolvedor da OpenAI, do mesmo jeito. Cursor, Claude Code e Raycast conectam direto com a chave, e o Claude Desktop pela ponte mcp-remote.',
+      a: 'O Claude conecta em qualquer plano: confira o endereço, clique em Conectar e cole a chave. Claude Code e Raycast usam o endereço do servidor e a chave. No Cursor, depende da versão do aplicativo. Já o caminho da OpenAI depende do seu plano no ChatGPT: em dezembro de 2026, a ajuda dela cita Business, Enterprise e Edu, no navegador.',
     },
     {
       q: 'A IA consegue movimentar a minha carteira?',

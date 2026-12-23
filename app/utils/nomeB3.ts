@@ -163,3 +163,53 @@ export function nomeDoBdr(companyName: string | null | undefined): string | null
   }
   return nome.length >= 2 ? nome : null
 }
+
+const SIGLA_DE_FORA = /\b(?:3m|Ab|Aig|Bkr|Bp|Cme|Etf|Ft|Gsk|Gx|Hca|Hp|Hsbc|Ibm|Lkq|Lpl|Msci|Reit|Sp|Tal|Uk|Ups|Us|Xp)\b/g
+
+/** O nome do BDR no pregão, com a sigla em maiúsculas: 'HSBC HOLDINGDRN' → 'HSBC Holding'. */
+export function nomeDoBdrNoPregao(bruto: string): string {
+  return nomeDaEmpresa(bruto).replace(SIGLA_DE_FORA, (s) => s.toUpperCase())
+}
+
+// O nome do fundo vem na mesma coluna de 12, com o tipo na frente e a classe CI no lugar da ON e da
+// PN: 'FII XP MALLSCI  ES'. Quem não tem nome de pregão vem com a razão social inteira.
+const TIPO_DO_FUNDO = new Set(['FII', 'FIAGRO', 'FIP', 'FIRF', 'FIC', 'FI', 'INFRA', 'INFR', 'IE', 'AGRO', 'DE', '-', '–'])
+const FIM_DO_FUNDO = new Set(['FII', 'FIC', 'FI', '-', '–'])
+const RAZAO_DO_FUNDO = /\b(?:FUNDO|FUND\.?|FDO\.?)\s+(?:DE\s+)?INV(?:EST(?:IMENTO)?)?\.?\s+IMOB(?:ILI[ÁA]RIO)?\.?(?:\s+DE\s+CRI\b)?/i
+const RESPONSABILIDADE = /\bRES(?:P(?:ONSABILIDADE|\.)?)?\s+LIM(?:ITADA)?\b/i
+const SIGLA = /^(?:.{1,3}|IPCA|.*\d.*|[^AEIOUYÁÉÍÓÚÂÊÔÃÕ]{3}.*)$/
+const CURTA_SEM_SER_SIGLA = new Set(['LOG', 'MAX', 'PAX', 'GEN', 'TEL', 'END', 'CAP', 'RET', 'INV', 'DOM', 'OF'])
+/** O nome que a gente fala, quando a coluna de 12 cola ou corta as palavras. */
+const FUNDO_CERTO: Record<string, string> = {
+  'GGRCOVEP': 'GGR Covepi',
+  'HEDGEBS': 'Hedge BS',
+  'HEDGELOG': 'Hedge Log',
+  'HEDGEREC': 'Hedge Rec',
+  'HTOPFOF3': 'Hedge Top FOF 3',
+  'KINEAFOF': 'Kinea FOF',
+  'MAXI REN': 'Maxi Renda',
+  'VALORAIP': 'Valora IP',
+  'VALREIII': 'Valora RE III',
+}
+
+/**
+ * 'FII XP MALLSCI  ES' → 'XP Malls'; 'BARRA MALLS FUNDO DE INVESTIMENTO IMOBILIÁRIO' → 'Barra Malls'.
+ * Vazio quando o nome só repete o código ('FII BTLG    CI'): a tela mostra o código e mais nada.
+ */
+export function nomeDoFundo(bruto: string, ticker: string): string {
+  const raiz = ticker.replace(/\d+$/, '')
+  const pregao = /^CI(\s|$)/.test(bruto) ? '' : /^CI(\s|$)/.test(bruto.slice(12)) ? bruto.slice(0, 12) : bruto
+  const nome = pregao.replace(RAZAO_DO_FUNDO, ' ').replace(RESPONSABILIDADE, ' ')
+  const caixaAlta = nome === nome.toUpperCase()
+  const palavras = nome.split(/\s+/).filter(Boolean)
+  while (caixaAlta && TIPO_DO_FUNDO.has(palavras[0] ?? '')) palavras.shift()
+  while (FIM_DO_FUNDO.has(palavras.at(-1) ?? '')) palavras.pop()
+  const limpo = palavras.join(' ')
+  if (raiz.startsWith(limpo)) return ''
+  if (!caixaAlta) return limpo
+  return FUNDO_CERTO[limpo] ?? palavras.map((p, i) => {
+    if (i && PEQUENAS.has(p.toLowerCase())) return p.toLowerCase()
+    if (p === raiz || (SIGLA.test(p) && !CURTA_SEM_SER_SIGLA.has(p))) return p
+    return p.charAt(0) + p.slice(1).toLowerCase()
+  }).join(' ')
+}

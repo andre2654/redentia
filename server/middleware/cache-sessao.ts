@@ -29,6 +29,7 @@
  */
 
 import { symbolShape } from '../../app/utils/tickerClass.ts'
+import { cacheDaPaginaDoDia } from '../utils/cache-da-pagina-do-dia.ts'
 import { HOME_NA_BORDA, HOME_PUBLICA, consultaMudaAHome, semCookiesDeSessao } from '../utils/home-na-borda.ts'
 
 const DIA = 'public, s-maxage=86400, stale-while-revalidate=604800'
@@ -65,8 +66,11 @@ const EXATAS: Record<string, string> = {
   '/setores': QUINZE_MIN,
   // Legais/editoriais que quase nunca mudam.
   '/metodologia': DIA,
+  '/excluir-conta': DIA,
   // /jcp: texto estável e a lista de avisos, que muda com a base da B3.
   '/jcp': HORA,
+  // O índice do IR: lista e texto fixos, do arquivo de conteúdo.
+  '/imposto-de-renda': HORA,
   // O estudo do imposto sobre dividendos: texto e tabela fixos, do arquivo de conteúdo.
   '/estudos/imposto-sobre-dividendos-2026': HORA,
 }
@@ -90,6 +94,8 @@ const PREFIXOS: Array<[string, string]> = [
 
 /** Valor público da rota (anônimo), ou null se a rota não é cacheável na borda. */
 function cachePublicoDaRota(pathname: string): string | null {
+  // A página do dia não pode atravessar a meia-noite na borda: o prazo encurta conforme a hora.
+  if (pathname === '/hoje') return cacheDaPaginaDoDia()
   // Página por ticker traz cotação. 15 min, não a hora das calculadoras estáticas.
   // Método (bazin, graham…) não tem forma de ticker e segue o prefixo geral.
   const slug = /^\/calculadora\/preco-teto\/([^/]+)$/.exec(pathname)?.[1]

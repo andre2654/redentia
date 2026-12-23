@@ -196,8 +196,8 @@ export const COMO_DECLARAR_INVESTIMENTOS_NO_IR_GUIDE: GuideDoc = {
     },
   ],
   cta: {
-    title: 'Tenha seus investimentos organizados o ano inteiro',
-    subtitle: 'Acompanhe aportes, proventos e resultados num só lugar · grátis para começar',
+    title: 'Faça a conta do imposto antes de declarar',
+    subtitle: 'Imposto de renda, dividendos e JCP nas calculadoras da Aportou · sem cadastro para simular',
     to: '/calculadoras',
   },
   faqTitle: 'Perguntas frequentes',

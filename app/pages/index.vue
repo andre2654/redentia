@@ -6,7 +6,7 @@
 // HomeContent (useAuthState), e esta página só cuida do SEO.
 // A carteira completa segue página separada em /carteira (privada).
 //
-// SEO: '/' é a URL pública canônica (o /mercado 301a pra cá), head único,
+// SEO: '/' é a URL pública canônica (o /mercado vai para /hoje), head único,
 // indexável; pro logado a variação de seção NÃO muda o head. O routeRules já
 // serve '/' com private/no-store (rota com variante logada: CDN não varia
 // por cookie, regra dura documentada).

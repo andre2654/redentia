@@ -56,6 +56,7 @@ import {
   SMALL_CAPS_TITLE,
 } from '../../app/content/seo/rankings-small-caps'
 import { SETORES } from '../../app/content/setores'
+import { IR_DADO_EM, IR_DESCRIPTION, IR_PATH, IR_TITLE } from '../../app/content/imposto-de-renda/indice'
 import { JCP_DESCRIPTION, JCP_TITLE } from '../../app/content/jcp'
 import { DADO_EM as ESTUDO_DIVIDENDOS_DADO_EM, ESTUDO_DESCRIPTION, ESTUDO_PATH, ESTUDO_TITLE } from '../../app/content/estudos/imposto-dividendos-2026'
 import {
@@ -142,10 +143,11 @@ export interface SiteSection {
 }
 
 const CORE_PAGES: SitePage[] = [
-  // fusão home+carteira (2026-07-13): /mercado morreu (301 → '/') e a home
-  // pública herdou o panorama do mercado — 1 entrada só.
-  // lastmod de '/', '/noticias' e '/teses' sai do dado em getSiteSections
+  // fusão home+carteira (2026-07-13): o hub /mercado saiu e a home pública
+  // herdou o panorama. Desde 23/12/2026 o /mercado leva à página do dia (/hoje).
+  // lastmod de '/', '/hoje', '/noticias' e '/teses' sai do dado em getSiteSections
   { path: '/', title: 'Home', description: 'Panorama diário do mercado brasileiro: índices, altas, baixas, Tesouro Direto, notícias e a IA da Aportou.' },
+  { path: '/hoje', title: 'A bolsa hoje', description: 'O Ibovespa com a hora do dado, o que mexeu na bolsa, quem paga proventos hoje e o próximo pregão da B3.' },
   { path: '/noticias', title: 'Notícias', description: 'Notícias do mercado financeiro brasileiro curadas e comentadas.' },
   { path: '/teses', title: 'Teses de investimento', description: 'Teses temáticas com empresas, score de convicção e fontes, revalidadas diariamente.' },
   { path: '/guias', title: 'Guias', description: 'Conteúdo educacional sobre investimentos no Brasil.' },
@@ -155,7 +157,7 @@ const CORE_PAGES: SitePage[] = [
   // /asset/PETR4) não têm doc e já entram pela seção de ativos.
   ...guideDocPages(),
   { path: '/calculadoras', title: 'Hub de calculadoras', description: 'Todas as calculadoras financeiras gratuitas da Aportou.', lastmod: '2026-12-17' },
-  { path: '/mcp', title: 'Aportou MCP', description: 'Servidor MCP da Aportou: conecte sua carteira da B3, teses e dados de mercado ao Claude, ChatGPT e Cursor.' },
+  { path: '/mcp', title: 'Aportou MCP', description: 'Servidor MCP da Aportou: cotações, teses e notícias da B3 no Claude, no Cursor e no ChatGPT. Conectar a sua carteira faz parte da assinatura.', lastmod: '2026-12-23' },
   // A página do plano único (31/10/2026): R$ 19,99 por mês, 3 dias grátis.
   { path: '/assinar', title: 'Assinatura Aportou', description: 'Sua carteira de qualquer banco pelo Open Finance, testada em 2.000 cenários, com a IA que responde com os seus números.', lastmod: '2026-10-31' },
   { path: '/rankings', title: 'Hub de rankings', description: '22 rankings de ações, FIIs, BDRs e Tesouro Direto atualizados diariamente.' },
@@ -932,6 +934,7 @@ export async function getSiteSections(): Promise<SiteSection[]> {
   const marketDate = latestDate(universoCru.filter((e) => B3_TYPES.has(e.type ?? '')).map((e) => e.priceDate))
   const coreLastmod: Record<string, string | undefined> = {
     '/': marketDate,
+    '/hoje': marketDate,
     '/noticias': latestNews ?? undefined,
     '/teses': latestDate(teses.map((t) => t.lastmod)),
     '/tesouro': latestDate(tesouro.map((t) => t.lastmod)),
@@ -1082,7 +1085,7 @@ export async function getSiteSections(): Promise<SiteSection[]> {
       id: 'imposto-de-renda',
       title: 'Como declarar no Imposto de Renda',
       description: 'Como declarar no IR as ações e os fundos imobiliários mais negociados e mais procurados, com o CNPJ de cada um. Conteúdo educativo, não é consultoria tributária.',
-      pages: impostoRenda,
+      pages: [{ path: IR_PATH, title: IR_TITLE, description: IR_DESCRIPTION, lastmod: IR_DADO_EM }, ...impostoRenda],
     })
   }
 

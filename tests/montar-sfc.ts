@@ -87,8 +87,12 @@ export function ladoDoNuxt(lado: 'server' | 'client' | null) {
  * Devolve o texto montado e a desmontagem.
  */
 export async function montarNoCliente(comp: Component, registrados: Record<string, Component> = {}) {
-  type No = { tipo: string; texto: string; filhos: No[]; pai: No | null; props: Record<string, unknown> }
-  const novo = (tipo: string, texto = ''): No => ({ tipo, texto, filhos: [], pai: null, props: {} })
+  type No = { tipo: string; texto: string; filhos: No[]; pai: No | null; props: Record<string, unknown>; focus: () => void }
+  let focado: No | null = null
+  const novo = (tipo: string, texto = ''): No => {
+    const n: No = { tipo, texto, filhos: [], pai: null, props: {}, focus: () => { focado = n } }
+    return n
+  }
   const { createApp } = vue.createRenderer<No, No>({
     createElement: (t) => novo(t),
     createText: (t) => novo('#text', t),
@@ -106,6 +110,8 @@ export async function montarNoCliente(comp: Component, registrados: Record<strin
     parentNode: (n) => n.pai,
     nextSibling: (n) => (n.pai ? n.pai.filhos[n.pai.filhos.indexOf(n) + 1] ?? null : null),
     patchProp: (n, chave, _antes, depois) => { n.props[chave] = depois },
+    // o alvo do <Teleport to="body">: o que vai para lá também conta como tela
+    querySelector: () => raizNo,
   })
   const raizNo = novo('raiz')
   let erro: unknown = null
@@ -124,18 +130,41 @@ export async function montarNoCliente(comp: Component, registrados: Record<strin
     for (const f of n.filhos) { const a = achar(f, classe); if (a) return a }
     return null
   }
+  const caminhoDe = (n: No): string[][] => [...(n.pai ? caminhoDe(n.pai) : []), String(n.props.class ?? '').split(/\s+/)]
   return {
     texto: () => { if (erro) throw erro; return texto(raizNo) },
-    /** chama o ouvinte `on<Evento>` do primeiro elemento com a classe (o evento borbulha até ele) */
-    disparar: (classe: string, evento: string) => {
+    /** os atributos do primeiro elemento com a classe (null quando ele não está na tela) */
+    props: (classe: string) => achar(raizNo, classe)?.props ?? null,
+    /** a classe do elemento que recebeu o último `.focus()` */
+    foco: () => String(focado?.props.class ?? ''),
+    /** chama o ouvinte `on<Evento>` do primeiro elemento com a classe (o evento borbulha até ele); `dados` entra no evento (`{ target: { value } }`) */
+    disparar: (classe: string, evento: string, dados: Record<string, unknown> = {}) => {
       const n = achar(raizNo, classe)
       if (!n) throw new Error(`sem elemento .${classe}`)
       const f = n.props['on' + evento[0]!.toUpperCase() + evento.slice(1)]
       if (typeof f !== 'function') throw new Error(`.${classe} sem ouvinte de ${evento}`)
-      f({ type: evento })
+      f({ type: evento, preventDefault: () => {}, stopPropagation: () => {}, ...dados })
     },
     desmontar: () => app.unmount(),
     erro: () => erro,
+    /**
+     * todos os elementos com a classe, na ordem da tela. De cada um: o texto, os atributos, as classes de
+     * quem está por fora até ele (`caminho`) e o clique, que leva o foco ao elemento como no navegador
+     */
+    todos: (classe: string) => {
+      const achados: No[] = []
+      const varrer = (n: No) => {
+        if (String(n.props.class ?? '').split(/\s+/).includes(classe)) achados.push(n)
+        n.filhos.forEach(varrer)
+      }
+      varrer(raizNo)
+      return achados.map((n) => ({
+        texto: texto(n).replace(/\s+/g, ' ').trim(),
+        props: n.props,
+        caminho: caminhoDe(n),
+        clicar: async () => { n.focus(); (n.props.onClick as () => void)(); await vue.nextTick() },
+      }))
+    },
   }
 }
 

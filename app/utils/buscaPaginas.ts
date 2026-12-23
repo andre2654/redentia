@@ -60,12 +60,14 @@ const CALCULADORAS: Omit<PaginaDaBusca, 'id' | 'grupo'>[] = [
 
 /** Páginas que não estão no menu do topo e têm rota própria. */
 const PAGINAS_EXTRAS: Omit<PaginaDaBusca, 'id' | 'grupo'>[] = [
+  { titulo: 'A bolsa hoje', sub: 'O Ibovespa, o que mexeu e quem paga proventos', href: '/hoje', icone: 'noticia', kw: 'ibovespa mercado pregao resumo do dia fechamento' },
   { titulo: 'Agenda de dividendos', sub: 'Quem paga proventos no mês, dia a dia', href: '/dividendos/agenda', icone: 'calendario', kw: 'proventos datas pagamento jcp' },
   { titulo: 'Teses', sub: 'As teses vivas da Aportou, com convicção e catalisadores', href: '/teses', icone: 'tese' },
   { titulo: 'Tesouro Direto', sub: 'Os títulos públicos e as taxas de hoje', href: '/tesouro', icone: 'tesouro', kw: 'selic ipca prefixado renda fixa' },
   { titulo: 'JCP', sub: 'Juros sobre capital próprio, como funciona', href: '/jcp', icone: 'livro', kw: 'juros sobre capital proprio proventos' },
   { titulo: 'Ações que pagam dividendos todo mês', sub: 'Quem paga provento mensal na B3', href: '/acoes-que-pagam-dividendos-mensais', icone: 'ranking', kw: 'mensais proventos renda' },
   { titulo: 'Planilha de preço teto', sub: 'A conta do preço teto numa planilha', href: '/planilha/preco-teto', icone: 'calc', kw: 'excel bazin graham' },
+  { titulo: 'CNPJ para o Imposto de Renda', sub: 'O CNPJ de ações e FIIs e o texto da declaração', href: '/imposto-de-renda', icone: 'imposto', kw: 'declarar declaracao irpf acoes fiis informe de rendimentos bens e direitos' },
   { titulo: 'Metodologia', sub: 'De onde vêm os números da Aportou', href: '/metodologia', icone: 'pagina', kw: 'fontes dados' },
 ]
 
