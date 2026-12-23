@@ -25,6 +25,7 @@ const REESCRITAS = ['menores-pl', 'maior-potencial-upside', 'maiores-altas-mes',
 const guias: Record<string, RankingCopy> = Object.fromEntries(await Promise.all(
   REESCRITAS.map(async slug => [slug, (await import(`../app/content/rankings/copy/${slug}.ts`)).default]),
 ))
+const { default: dividendos } = await import('../app/content/rankings/copy/maiores-dividend-yield.ts')
 /** O apoio da linha na busca do site: a primeira frase do lead. */
 const naBusca = (slug: string) => indiceDePaginas(2026).find(p => p.href === `/ranking/${slug}`)!.sub
 
@@ -101,4 +102,6 @@ test('as palavras que a pessoa busca continuam nos textos', () => {
     const guia = JSON.stringify(guias[slug]).toLowerCase()
     for (const termo of termos) assert.ok(guia.includes(termo.toLowerCase()), `${slug}: ${termo}`)
   }
+  const secoes = dividendos.educationalSections.map(s => s.h2)
+  assert.ok(secoes.some(h2 => /^Ações Pagadoras de Dividendos/.test(h2 ?? '')), secoes.join(' | '))
 })
