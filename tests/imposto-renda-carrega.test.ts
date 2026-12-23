@@ -3,13 +3,12 @@
  * e o texto saem do arquivo fixo da CVM; só a saída da bolsa e a troca de
  * código tiram a página do ar. O carregador de verdade, com a API simulada.
  */
-import { test } from 'node:test'
+import { afterEach, mock, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createJiti } from 'jiti'
 import type { ImpostoRendaPayload } from '../app/composables/useImpostoRendaTicker.ts'
 import { renamedTargetOfError } from '../app/utils/delisted.ts'
-import { spISODate } from '../app/utils/format.ts'
 import { symbolShape } from '../app/utils/tickerClass.ts'
 
 const g = globalThis as Record<string, unknown>
@@ -36,8 +35,13 @@ async function abrir(ticker: string, perfil: unknown, proventos: unknown) {
   return { pacote: data.value, erro: error.value, pedidos }
 }
 const vivo = (ticker: string) => ({ data: { ticker, name: ticker, type: 'STOCK' } })
-const hoje = spISODate()
-const pagou = { data: [{ label: 'JCP', ex_date: hoje, payment_date: hoje, rate: 0.12 }] }
+const pago = (dia: string) => ({ label: 'JCP', ex_date: dia, payment_date: dia, rate: 0.12 })
+/** O arquivo é o de 2026: o relógio do teste também, senão ele quebra na virada do ano. */
+const em = (instante: string) => { mock.timers.reset(); mock.timers.enable({ apis: ['Date'], now: new Date(instante) }) }
+em('2026-12-23T15:00:00Z')
+afterEach(() => em('2026-12-23T15:00:00Z'))
+const hoje = '2026-12-23'
+const pagou = { data: [pago(hoje)] }
 
 test('papel que negocia: o CNPJ do arquivo e os proventos da API', async () => {
   const { pacote, erro } = await abrir('ITSA4', vivo('ITSA4'), pagou)
@@ -47,6 +51,20 @@ test('papel que negocia: o CNPJ do arquivo e os proventos da API', async () => {
   assert.equal(pacote?.pagina.proventos.linhas.length, 1)
   assert.equal(pacote?.dataDate, hoje)
   assert.deepEqual(pacote?.existe, { ativo: true, dividendos: true })
+  assert.equal(pacote?.incompleto, false)
+})
+
+// a declaração de março é do ano que acabou, e a data da página é a do último pagamento dele
+test('virou o ano: os pagamentos e a data continuam os do ano que se declara', async () => {
+  const historico = { data: ['2027-03-10', '2026-12-28', '2026-12-29', '2026-06-20', '2025-12-30'].map(pago) }
+  // 1º de janeiro no relógio do servidor (UTC), ainda 31 de dezembro em São Paulo; depois, a virada e a temporada
+  for (const instante of ['2027-01-01T01:30:00Z', '2027-01-01T12:00:00Z', '2027-03-20T12:00:00Z']) {
+    em(instante)
+    const { pacote } = await abrir('PETR4', vivo('PETR4'), historico)
+    assert.deepEqual(pacote?.pagina.proventos.linhas.map(([dia]) => dia), ['29 dez 2026', '28 dez 2026', '20 jun 2026'], instante)
+    assert.equal(pacote?.dataDate, '2026-12-29', instante)
+    assert.equal(pacote?.pagina.faq.at(-1)?.q, 'Quais proventos de PETR4 pagos em 2026 a página lista?', instante)
+  }
 })
 
 test('papel vivo e 30 dias sem pregão: a API dá 404 e a página fica', async () => {
@@ -54,6 +72,8 @@ test('papel vivo e 30 dias sem pregão: a API dá 404 e a página fica', async (
   assert.equal(erro, null)
   assert.equal(pacote?.pagina.cnpj, '35.689.497/0001-81')
   assert.deepEqual(pacote?.existe, { ativo: false, dividendos: false })
+  // o 404 é resposta, não falha
+  assert.equal(pacote?.incompleto, false)
 })
 
 test('papel sem provento na base: não aponta para /dividendos, que responde 404', async () => {
@@ -71,6 +91,20 @@ test('com a API fora do ar, o CNPJ e o texto continuam lá', async () => {
   assert.match(pacote?.pagina.proventos.vazio ?? '', /não está disponível agora/)
   assert.equal(pacote?.dataDate, null)
   assert.deepEqual(pacote?.existe, { ativo: true, dividendos: true })
+})
+
+test('basta uma leitura falhar para a página sair marcada como incompleta', async () => {
+  const marca = async (perfil: unknown, proventos: unknown) => (await abrir('PETR4', perfil, proventos)).pacote?.incompleto
+  assert.equal(await marca(falha(503), falha(503)), true)
+  assert.equal(await marca(vivo('PETR4'), falha(500)), true, 'sem os proventos')
+  assert.equal(await marca(falha(429), pagou), true, 'sem saber se o papel ainda está na bolsa')
+  assert.equal(await marca(vivo('PETR4'), {}), true, 'corpo sem a lista')
+  assert.equal(await marca(vivo('PETR4'), { data: [] }), false, 'papel sem provento está completo')
+})
+
+test('corpo sem a lista não vira "a base não registra provento"', async () => {
+  const { pacote } = await abrir('PETR4', vivo('PETR4'), {})
+  assert.match(pacote?.pagina.proventos.vazio ?? '', /não está disponível agora/)
 })
 
 test('papel que saiu da bolsa: 410, com a data, venha do perfil ou dos proventos', async () => {

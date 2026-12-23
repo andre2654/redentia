@@ -69,7 +69,7 @@ function limpar() {
       </div>
       <p class="iri__conta" role="status">
         <template v-if="!achados">{{ total }} papéis, pelo cadastro da CVM de {{ emBr(IR_DADO_EM) }}</template>
-        <template v-else-if="total">{{ total }} {{ total === 1 ? 'papel' : 'papéis' }} para “{{ busca.trim() }}”</template>
+        <template v-else-if="total">{{ total }} {{ total === 1 ? 'papel' : 'papéis' }} para “{{ busca.trim() }}”{{ achados.some((p) => p.deAntes) ? ', pelo nome ou código antigo' : '' }}</template>
         <template v-else>Nenhum papel da lista para “{{ busca.trim() }}”. O CNPJ também vem no informe de rendimentos.</template>
       </p>
       <p v-if="!achados" class="iri__atalhos">

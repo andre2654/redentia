@@ -36,7 +36,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 LISTA = RAIZ / 'app/utils/impostoRendaLiquidos.ts'
 DESTINO = RAIZ / 'app/content/imposto-de-renda/cadastro.ts'
 
-# O ano que a próxima declaração cobre. Troque na virada, junto com a rodada.
+# O ano que a próxima declaração cobre. Troque em junho, com a temporada encerrada, e não em janeiro:
+# até maio se declara o ano que passou, e a página lista os proventos dele.
 ANO_BASE = 2026
 
 CVM = 'https://dados.cvm.gov.br'
@@ -73,6 +74,21 @@ A_MAO = {
     'PMLL11': '26.499.833/0001-32',  # o ISIN ainda é o do código antigo, BRMALLCTF007
     'XLPR11': '35.689.733/0001-60',  # o ISIN ainda é o do código antigo, BRRRCICTF005
     'ONDA11': '52.966.340/0001-75',  # o ISIN ainda é o do código antigo, BRONDVCTF002
+}
+
+# Código que saiu de cena e que os formulários deste ano e do anterior não ligam ao CNPJ do papel de
+# agora: quem declara copia do ano passado. A data é o primeiro pregão do código novo, lida em 23/12/2026
+# nos ofícios e no arquivo de cotações da B3, na RI da empresa ou na notícia do aviso ao mercado.
+CODIGOS_DE_ANTES = {
+    'AZZA3': ['ARZZ3', 'SOMA3'],  # 01/08/2024, a Arezzo incorporou o Grupo Soma
+    'ISAE4': ['TRPL4'],  # 18/11/2024, a CTEEP passou a se chamar ISA Energia
+    'MOTV3': ['CCRO3'],  # 02/05/2025, a CCR passou a se chamar Motiva
+    'NATU3': ['NTCO3'],  # 02/07/2025, a Natura incorporou a holding, a Natura &Co
+    'MBRF3': ['BRFS3', 'MRFG3'],  # 23/09/2025, a Marfrig incorporou a BRF
+    'WDCN3': ['LVTC3'],  # 01/10/2025, só o código mudou
+    'EMBJ3': ['EMBR3'],  # 03/11/2025, só o código mudou
+    'AUAU3': ['PETZ3'],  # 05/01/2026, a Petz se juntou à Cobasi
+    'AXIA3': ['AXIA5', 'AXIA6'],  # 08/06/2026, as preferenciais viraram ordinárias
 }
 
 # O final do código diz o tipo da ação. As exceções vieram do arquivo de cotações da B3 (22/12/2026).
@@ -467,6 +483,7 @@ def companhias(pasta):
 
     def de_antes(cnpj, ticker):
         velhos = {c for c in codigos[cnpj] if c[:4] != ticker[:4] or c in encerrados} - {ticker}
+        velhos.update(CODIGOS_DE_ANTES.get(ticker, []))
         return ' '.join([nome_antes.get(cnpj, ''), *sorted(velhos)])
 
     return por_raiz, registro, informe, de_antes

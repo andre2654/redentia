@@ -25,7 +25,10 @@ definePageMeta({
 const route = useRoute()
 const ticker = String(route.params.ticker ?? '').toUpperCase()
 proverSobreDoContexto(ticker)
+const cacheDaResposta = import.meta.server ? useResponseHeader('cache-control') : null
 const { data, error } = await useImpostoRendaTicker(ticker)
+// com a API falhando faltam os proventos, ou a notícia de que o papel saiu da bolsa: a borda não guarda
+if (cacheDaResposta && data.value?.incompleto) cacheDaResposta.value = 'private, no-store'
 
 const renamedTo = renamedTargetOfError(error.value)
 if (renamedTo) {

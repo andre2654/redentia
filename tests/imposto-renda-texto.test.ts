@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { CADASTRO_IR, type TipoDoPapel } from '../app/content/imposto-de-renda/cadastro.ts'
-import { lerNumeroDigitado, textoDaDiscriminacao } from '../app/utils/impostoRendaTexto.ts'
+import { faltaNaDiscriminacao, lerNumeroDigitado, textoDaDiscriminacao } from '../app/utils/impostoRendaTexto.ts'
 
 const ler = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 const papel = (ticker: string) => ({ ticker, ...CADASTRO_IR[ticker]! })
@@ -51,6 +51,22 @@ test('o que falta vira lacuna, nunca zero nem número inventado', () => {
     textoDaDiscriminacao(semCnpj, 100, 1050),
     '100 ações preferenciais de Itaúsa (ITSA4), CNPJ ____, custo de R$ 1.050,00',
   )
+})
+
+test('o aviso da cópia diz o que ainda é lacuna, na ordem do texto', () => {
+  const semCnpj = { ...papel('ITSA4'), cnpj: null }
+  assert.equal(faltaNaDiscriminacao(papel('ITSA4'), 100, 1050), '')
+  assert.equal(faltaNaDiscriminacao(papel('ITSA4'), null, 1050), 'a quantidade')
+  assert.equal(faltaNaDiscriminacao(papel('ITSA4'), 100, null), 'o custo')
+  assert.equal(faltaNaDiscriminacao(papel('ITSA4'), null, null), 'a quantidade e o custo')
+  assert.equal(faltaNaDiscriminacao(semCnpj, 100, 1050), 'o CNPJ')
+  assert.equal(faltaNaDiscriminacao(semCnpj, null, null), 'a quantidade, o CNPJ e o custo')
+  // falta exatamente quando o texto tem lacuna
+  for (const p of [papel('ITSA4'), semCnpj]) {
+    for (const [q, c] of [[null, null], [100, null], [null, 1050], [100, 1050]] as const) {
+      assert.equal(faltaNaDiscriminacao(p, q, c) !== '', textoDaDiscriminacao(p, q, c).includes('____'), `${p.cnpj} ${q} ${c}`)
+    }
+  }
 })
 
 test('o número digitado do jeito brasileiro vira número; vazio, zero e letra não', () => {

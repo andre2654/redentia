@@ -19,6 +19,7 @@ import {
   montarPaginaImpostoRenda,
   tituloImpostoRenda,
   type ClasseIr,
+  type LinhaProventoIr,
 } from '../app/utils/impostoRendaPagina.ts'
 
 const ler = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
@@ -92,7 +93,7 @@ test('com o CNPJ no cadastro, o title e a description dizem CNPJ, e a página o 
       assert.match(desc, /não é consultoria tributária/)
     }
   }
-  const base = { ticker: 'PETR4', nome: 'Petrobras', classe: 'acao' as const, hoje: '2026-11-24', rows: [] as const }
+  const base = { ticker: 'PETR4', nome: 'Petrobras', classe: 'acao' as const, anoDoCadastro: 2026, hoje: '2026-11-24', rows: [] as const }
   const com = montarPaginaImpostoRenda({ ...base, cnpj: '33.000.167/0001-01' })
   assert.equal(com.cnpj, '33.000.167/0001-01')
   assert.equal(com.seo.title, 'PETR4 no Imposto de Renda: CNPJ e como declarar')
@@ -173,6 +174,7 @@ test('proventos do ano saem só da base, com data de pagamento até hoje', () =>
     nome: 'Petrobras',
     classe: 'acao',
     cnpj: '33.000.167/0001-01',
+    anoDoCadastro: 2026,
     hoje: '2026-11-24',
     rows: [
       { payDate: '2026-06-15', rate: 0.5, label: 'Dividendo' },
@@ -191,22 +193,54 @@ test('proventos do ano saem só da base, com data de pagamento até hoje', () =>
   assert.equal(pago.secoes.some((s) => s.id === 'jcp'), true)
 
   const semCnpj = montarPaginaImpostoRenda({
-    ticker: 'VALE3', nome: 'Vale', classe: 'acao', cnpj: null, hoje: '2026-11-24', rows: [],
+    ticker: 'VALE3', nome: 'Vale', classe: 'acao', cnpj: null, anoDoCadastro: 2026, hoje: '2026-11-24', rows: [],
   })
   assert.match(JSON.stringify(semCnpj.secoes), /não traz o CNPJ/)
   assert.equal(semCnpj.proventos.linhas.length, 0)
   assert.match(semCnpj.proventos.vazio ?? '', /não registra provento de VALE3/)
 
   const fora = montarPaginaImpostoRenda({
-    ticker: 'ITUB4', nome: 'Itaú', classe: 'acao', cnpj: null, hoje: '2026-11-24', rows: null,
+    ticker: 'ITUB4', nome: 'Itaú', classe: 'acao', cnpj: null, anoDoCadastro: 2026, hoje: '2026-11-24', rows: null,
   })
   assert.equal(fora.proventos.linhas.length, 0)
   assert.match(fora.proventos.vazio ?? '', /não está disponível/)
   assert.doesNotMatch(JSON.stringify(fora.proventos), /R\$/)
 })
 
+// de janeiro a maio se declara o ano que acabou. Pelo relógio, a tabela sumiria
+// no dia 1º, e em março listaria o que ainda não se declara
+test('na temporada a página segue no ano do cadastro, com o ano inteiro na tabela', () => {
+  const doBanco: LinhaProventoIr[] = [
+    { payDate: '2027-03-01', rate: 0.3, label: 'JCP' },
+    { payDate: '2027-01-01', rate: 0.1, label: 'JCP' },
+    { payDate: '2026-12-28', rate: 0.25, label: 'JCP' },
+    { payDate: '2026-06-15', rate: 0.5, label: 'Dividendo' },
+    { payDate: '2025-12-30', rate: 2, label: 'Dividendo' },
+  ]
+  const em = (hoje: string, rows = doBanco) => montarPaginaImpostoRenda({
+    ticker: 'PETR4', nome: 'Petrobras', classe: 'acao', cnpj: null, anoDoCadastro: 2026, hoje, rows,
+  })
+  const dias = (hoje: string) => em(hoje).proventos.linhas.map(([dia]) => dia)
+  // com o ano aberto, só o que já foi pago
+  assert.deepEqual(dias('2026-12-23'), ['15 jun 2026'])
+  assert.match(em('2026-12-23').proventos.nota, /pagamento em 2026, até 23 dez 2026, na base/)
+  assert.match(em('2026-12-23', []).proventos.vazio ?? '', /pagamento em 2026 até 23 dez 2026\.$/)
+
+  for (const hoje of ['2027-01-01', '2027-03-20', '2027-05-31']) {
+    const { proventos, faq } = em(hoje)
+    assert.equal(proventos.titulo, 'Proventos de PETR4 pagos em 2026', hoje)
+    assert.deepEqual(dias(hoje), ['28 dez 2026', '15 jun 2026'], hoje)
+    assert.equal(proventos.ultimo, '2026-12-28', hoje)
+    assert.match(proventos.nota, /pagamento em 2026, na base/, 'ano encerrado não tem "até hoje"')
+    assert.match(em(hoje, []).proventos.vazio ?? '', /pagamento em 2026\.$/, hoje)
+    assert.equal(faq.at(-1)?.q, 'Quais proventos de PETR4 pagos em 2026 a página lista?')
+    assert.match(faq.at(-1)?.a ?? '', /^A tabela lista 2 pagamentos de PETR4 em 2026,/)
+    assert.doesNotMatch(JSON.stringify([proventos, faq]), /2027/, hoje)
+  }
+})
+
 test('cada classe cita a regra já usada no site e não inventa código de grupo', () => {
-  const base = { nome: 'Papel', cnpj: null, hoje: '2026-11-24', rows: [] as const }
+  const base = { nome: 'Papel', cnpj: null, anoDoCadastro: 2026, hoje: '2026-11-24', rows: [] as const }
   const acao = montarPaginaImpostoRenda({ ...base, ticker: 'PETR4', classe: 'acao' })
   const fii = montarPaginaImpostoRenda({ ...base, ticker: 'KNCR11', classe: 'fii' })
   const bdr = montarPaginaImpostoRenda({ ...base, ticker: 'AURA33', classe: 'bdr' })

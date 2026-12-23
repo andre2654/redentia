@@ -1,7 +1,8 @@
 /**
  * /imposto-de-renda, o índice: a lista inteira, a busca que filtra na hora, os
  * passos com o que não muda de um ano para o outro, e o registro no sitemap, na
- * busca do site, no llms.txt e no cache.
+ * busca do site, no llms.txt e no cache. A página montada fica em
+ * imposto-renda-montagem.test.ts.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -61,6 +62,7 @@ test('a busca acha pelo código, pelo nome, pela razão social e pelo CNPJ', () 
   assert.deepEqual(achados('VALE ON'), ['VALE3'])
   assert.deepEqual(achados('taesa unt'), ['TAEE11'])
   assert.deepEqual(achados('fundos imobiliários')?.length, 75)
+  assert.equal(achados('ação')?.length, achados('ações')?.length)
   // letra solta não casa com qualquer palavra da razão social
   assert.deepEqual(achados('c&a'), ['CEAB3'])
   assert.deepEqual(achados('plano e plano'), ['PLPL3'])
@@ -78,9 +80,53 @@ test('o nome e o código de antes acham o papel de agora', () => {
   assert.deepEqual(achados('itsa 4'), ['ITSA4'])
 })
 
-test('fora da lista não há resultado parecido, e sem nada digitado vale a lista inteira', () => {
-  for (const q of ['BOVA11', 'xyz', 'AAPL34', '99.999.999/0001-99', '0001-15']) assert.deepEqual(achados(q), [], q)
-  for (const q of ['', '   ', 'cnpj', 'CNPJ ', '.']) assert.equal(achados(q), null, q)
+// trocas de código entre 2024 e 2026, que os arquivos da CVM não ligam ao papel
+// de agora: a lista, com o dia de cada uma, está no script que gera o cadastro
+test('os códigos trocados nos últimos anos acham o papel de agora, e a tela fica sabendo', () => {
+  const trocas: Record<string, string> = {
+    ARZZ3: 'AZZA3', SOMA3: 'AZZA3', TRPL4: 'ISAE4', CCRO3: 'MOTV3', NTCO3: 'NATU3', BRFS3: 'MBRF3', MRFG3: 'MBRF3',
+    LVTC3: 'WDCN3', EMBR3: 'EMBJ3', PETZ3: 'AUAU3', AXIA5: 'AXIA3', AXIA6: 'AXIA3',
+  }
+  for (const [velho, novo] of Object.entries(trocas)) {
+    assert.deepEqual(achados(velho), [novo], velho)
+    assert.deepEqual(achados(`${velho.toLowerCase()} imposto de renda`), [novo], velho)
+    assert.equal(buscarPapel(velho)?.[0]?.deAntes, true, velho)
+  }
+  assert.ok(buscarPapel('eletrobras')?.every((p) => p.deAntes))
+  assert.ok(buscarPapel('axia')?.every((p) => !p.deAntes))
+  // o CNPJ é o da empresa de agora, não o da que foi incorporada
+  assert.equal(buscarPapel('BRFS3')?.[0]?.cnpj, CADASTRO_IR.MBRF3!.cnpj)
+})
+
+test('a busca entende a frase: vale o código, ou o nome sem as palavras do assunto', () => {
+  for (const q of ['itsa4 imposto de renda', 'cnpj itsa4 para imposto de renda', 'qual o cnpj da ITSA4?', 'como declarar itsa4 no ir 2027', 'informe de rendimentos itsa4', 'cnpj itsa 4']) {
+    assert.deepEqual(achados(q), ['ITSA4'], q)
+  }
+  // o F do mercado fracionário e o ponto que outros sites põem
+  assert.deepEqual([achados('ITSA4F'), achados('petr4f'), achados('petr4.sa')], [['ITSA4'], ['PETR4'], ['PETR4']])
+  assert.deepEqual(achados('itsa4 e petr4'), ['ITSA4', 'PETR4'])
+  for (const q of ['ação petrobras', 'qual o cnpj da petrobras', 'petrobras imposto de renda', 'ações da petrobras']) {
+    assert.deepEqual(achados(q), ['PETR3', 'PETR4'], q)
+  }
+  assert.equal(achados('cnpj do banco do brasil')?.[0], 'BBAS3')
+  assert.deepEqual(achados('c&a imposto de renda'), ['CEAB3'])
+  // palavra do assunto que também é nome de fundo continua achando o fundo
+  for (const q of ['maxi renda', 'cnpj da maxi renda', 'maxi renda imposto de renda']) assert.deepEqual(achados(q), ['MXRF11'], q)
+  assert.deepEqual(achados('kinea rendimentos'), ['KNCR11'])
+  // a marca que a pessoa conhece
+  assert.deepEqual([achados('magalu'), achados('vivo'), achados('rd saúde')], [['MGLU3'], ['VIVT3'], ['RADL3']])
+  // a nota de corretagem inteira, com o nome colado e a sigla do segmento
+  assert.deepEqual([achados('PETROBRAS PN N2'), achados('VALE ON NM'), achados('ITAUUNIBANCO PN N1')], [['PETR4'], ['VALE3'], ['ITUB4']])
+})
+
+test('enquanto a pessoa termina de escrever o assunto, o resultado não some', () => {
+  const frase = 'petrobras imposto de renda 2027'
+  for (let i = 'petrobras'.length; i <= frase.length; i++) assert.deepEqual(achados(frase.slice(0, i)), ['PETR3', 'PETR4'], frase.slice(0, i))
+})
+
+test('fora da lista não há resultado parecido, e sem papel na frase vale a lista inteira', () => {
+  for (const q of ['BOVA11', 'BOVA11F', 'xyz', 'AAPL34', '99.999.999/0001-99', '0001-15', 'cnpj xyz', 'tesouro selic']) assert.deepEqual(achados(q), [], q)
+  for (const q of ['', '   ', 'cnpj', 'CNPJ ', '.', 'imposto de renda', 'como declarar', 'informe de rendimentos 2026']) assert.equal(achados(q), null, q)
 })
 
 test('title e description cabem; os passos não têm código, linha nem data que muda', () => {
@@ -94,20 +140,11 @@ test('title e description cabem; os passos não têm código, linha nem data que
   assert.equal(IR_DADO_EM, Object.values(FONTES_DO_CADASTRO).map((f) => f.data).sort().at(-1))
 })
 
-test('a página abre com a busca, traz a lista no HTML do servidor e não abre nada sozinha', () => {
+test('a página não pede nada à rede, nem a página de cada papel antes de a pessoa apontar para ela', () => {
   const pagina = ler('app/pages/imposto-de-renda/index.vue')
   assert.match(pagina, /usePageSeo\(/)
-  assert.match(pagina, /<template #title>\{\{ IR_TITLE \}\}<\/template>/)
-  assert.match(pagina, /type="search"/)
-  assert.match(pagina, /v-for="g in grupos"/)
-  assert.match(pagina, /:to="`\$\{IR_PATH\}\/\$\{p\.ticker\}`"/)
-  // 262 links: a página de cada papel só desce quando a pessoa aponta para ela
   assert.match(pagina, /prefetch-on="interaction"/)
   assert.doesNotMatch(pagina, /ClientOnly|useFetch|\$fetch|\/api\/|<form[\s>]/)
-  // o caminho do passo a passo e da conta do imposto continua a um toque
-  assert.match(pagina, /\/guias\/como-declarar-investimentos-no-ir/)
-  assert.match(pagina, /\/calculadora\/imposto-renda/)
-  assert.match(pagina, /não é recomendação de compra ou venda/i)
 })
 
 test('o índice está no sitemap, na busca do site, no llms.txt e no cache', () => {

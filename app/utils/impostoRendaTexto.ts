@@ -47,3 +47,12 @@ export function textoDaDiscriminacao(p: PapelDoTexto, quantidade: number | null,
   const reais = custo === null ? LACUNA : nfCusto.format(custo)
   return `${qtd} ${papel} ${p.nome} (${p.ticker}), CNPJ ${p.cnpj ?? LACUNA}, custo de R$ ${reais}`
 }
+
+/** O que ainda é lacuna no texto, para o aviso da cópia: "a quantidade e o custo". Vazio quando nada falta. */
+export function faltaNaDiscriminacao(p: PapelDoTexto, quantidade: number | null, custo: number | null): string {
+  return new Intl.ListFormat('pt-BR').format([
+    ...(quantidade === null ? ['a quantidade'] : []),
+    ...(p.cnpj === null ? ['o CNPJ'] : []),
+    ...(custo === null ? ['o custo'] : []),
+  ])
+}

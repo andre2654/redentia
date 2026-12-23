@@ -113,10 +113,15 @@ test('a fonte é a CVM, com o dia do arquivo, e o script que gera está no repos
     assert.match(f.url, /^https:\/\/dados\.cvm\.gov\.br\/dataset\//)
     assert.match(f.data, /^\d{4}-\d{2}-\d{2}$/)
     assert.ok(f.nome)
-    // o cadastro é do ano que a declaração cobre, ou do começo do seguinte
-    assert.ok([ANO_DO_CADASTRO, ANO_DO_CADASTRO + 1].includes(Number(f.data.slice(0, 4))), f.data)
   }
   const fonte = readFileSync(new URL('../app/content/imposto-de-renda/cadastro.ts', import.meta.url), 'utf8')
   const script = /GERADO por (scripts\/[\w.-]+)/.exec(fonte)?.[1]
   assert.ok(script && existsSync(new URL(`../${script}`, import.meta.url)))
+})
+
+// a página lista os proventos deste ano: trocado em janeiro, ela some com os que
+// a pessoa declara até maio; esquecido em junho, fica parada no ano já entregue
+test('o ano do cadastro é o que se declara com esta fonte: até maio, o anterior', () => {
+  const [ano, mes] = Object.values(FONTES_DO_CADASTRO).map((f) => f.data).sort().at(-1)!.split('-').map(Number)
+  assert.equal(ANO_DO_CADASTRO, mes! <= 5 ? ano! - 1 : ano)
 })

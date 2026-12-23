@@ -9,8 +9,9 @@
  * Nome, CNPJ e quem manda o informe: do cadastro fixo, com o dia do arquivo da
  * CVM (content/imposto-de-renda/cadastro). O loader entrega; aqui só entra o tipo.
  *
- * Proventos: só linha com data de pagamento no ano, até hoje, vinda da base.
- * Histórico ausente não vira tabela.
+ * Proventos: só linha com data de pagamento no ano que se declara, até hoje,
+ * vinda da base. Histórico ausente não vira tabela. O ano é o do cadastro e não
+ * o do relógio: em março a pessoa lança o que recebeu no ano que já acabou.
  */
 import type { FONTES_DO_CADASTRO, PapelDoCadastro, TipoDoPapel } from '../content/imposto-de-renda/cadastro.ts'
 import { MONTHS_PT } from './format.ts'
@@ -36,6 +37,8 @@ export interface ProventosIrAno {
   linhas: string[][]
   nota: string
   vazio: string | null
+  /** o pagamento mais novo da lista, 'YYYY-MM-DD' */
+  ultimo: string | null
 }
 
 export interface FaqIr {
@@ -68,7 +71,8 @@ export interface EntradaImpostoRenda extends Partial<Pick<PapelDoCadastro, 'regi
   classe: ClasseIr
   cnpj: string | null
   fontes?: typeof FONTES_DO_CADASTRO
-  anoDoCadastro?: number
+  /** o ano que a declaração cobre (ANO_DO_CADASTRO) */
+  anoDoCadastro: number
   /** null = o GET /dividends falhou. [] = a base respondeu sem linha. */
   rows: readonly LinhaProventoIr[] | null
   hoje: string
@@ -316,7 +320,7 @@ function secaoRendimentos(e: EntradaImpostoRenda): SecaoIr {
       titulo: `Rendimento de ${papel}`,
       paragrafos: [
         [t('A isenção mensal de vendas de ações não vale para ETF. A calculadora de IR da Aportou registra isso ao lado da isenção de R$ 20 mil, que fica restrita às ações no swing trade.')],
-        [t('ETF não distribui JCP. Se a base registrar provento pago no ano, a tabela abaixo lista data, tipo e valor. Sem linha, a página não completa o ano com outro número.')],
+        [t('ETF não distribui JCP. Se a base registrar provento pago no ano, a tabela de proventos lista data, tipo e valor. Sem linha, a página não completa o ano com outro número.')],
       ],
     }
   }
@@ -349,7 +353,7 @@ function secaoJcp(e: EntradaImpostoRenda): SecaoIr | null {
         t('art. 8º da Lei Complementar 224/2025', URL_LC_224),
         t('. O art. 14, III, produzirá efeitos a partir de 1º de janeiro de 2026 em relação aos demais dispositivos, e o art. 8º está nesse grupo.'),
       ],
-      [t('A retenção é na fonte, sem a faixa de R$ 50 mil dos dividendos. O valor por ação na tabela abaixo, quando a base tiver JCP pago no ano, é o valor informado, antes de qualquer conta de líquido por investidor.')],
+      [t('A retenção é na fonte, sem a faixa de R$ 50 mil dos dividendos. O valor por ação na tabela de proventos, quando a base tiver JCP pago no ano, é o valor informado, antes de qualquer conta de líquido por investidor.')],
     ],
   }
 }
@@ -441,7 +445,9 @@ function secaoGanho(e: EntradaImpostoRenda): SecaoIr {
 }
 
 function proventosDoAno(e: EntradaImpostoRenda): ProventosIrAno {
-  const ano = e.hoje.slice(0, 4)
+  const ano = e.anoDoCadastro
+  // com o ano encerrado a lista está completa, e "até hoje" não diz nada
+  const ate = e.hoje <= `${ano}-12-31` ? `até ${dataCurta(e.hoje)}` : ''
   const titulo = `Proventos de ${e.ticker} pagos em ${ano}`
   const u = unidade(e.classe)
   if (e.rows === null) {
@@ -449,6 +455,7 @@ function proventosDoAno(e: EntradaImpostoRenda): ProventosIrAno {
       titulo,
       colunas: ['Pagamento', 'Tipo', `Valor por ${u}`],
       linhas: [],
+      ultimo: null,
       nota: '',
       vazio: `O histórico de proventos de ${e.ticker} não está disponível agora. Esta página não completa ${ano} com data ou valor de outra fonte.`,
     }
@@ -457,20 +464,22 @@ function proventosDoAno(e: EntradaImpostoRenda): ProventosIrAno {
     .filter((r) => r.payDate.startsWith(`${ano}-`) && r.payDate <= e.hoje && r.rate > 0)
     .slice()
     .sort((a, b) => b.payDate.localeCompare(a.payDate) || a.label.localeCompare(b.label))
-  const nota = `Proventos com data de pagamento em ${ano}, até ${dataCurta(e.hoje)}, na base de proventos da Aportou. Evento sem data de pagamento não entra. O valor é o informado por ${u}.`
+  const nota = `Proventos com data de pagamento em ${ano}, ${ate && `${ate}, `}na base de proventos da Aportou. Evento sem data de pagamento não entra. O valor é o informado por ${u}.`
   if (!pagos.length) {
     return {
       titulo,
       colunas: ['Pagamento', 'Tipo', `Valor por ${u}`],
       linhas: [],
+      ultimo: null,
       nota,
-      vazio: `A base não registra provento de ${e.ticker} com data de pagamento em ${ano} até ${dataCurta(e.hoje)}.`,
+      vazio: `A base não registra provento de ${e.ticker} com data de pagamento em ${ano}${ate && ` ${ate}`}.`,
     }
   }
   return {
     titulo,
     colunas: ['Pagamento', 'Tipo', `Valor por ${u}`],
     linhas: pagos.map((r) => [dataCurta(r.payDate), r.label.trim() || 'Provento', dinheiro(r.rate)]),
+    ultimo: pagos[0]!.payDate,
     nota,
     vazio: null,
   }
@@ -478,7 +487,7 @@ function proventosDoAno(e: EntradaImpostoRenda): ProventosIrAno {
 
 function faqDe(e: EntradaImpostoRenda, proventos: ProventosIrAno): FaqIr[] {
   const papel = e.ticker
-  const ano = e.hoje.slice(0, 4)
+  const ano = e.anoDoCadastro
   const onde = e.classe === 'fii'
     ? `A cota de ${papel} entra em Bens e Direitos, no tipo Fundos de Investimento Imobiliário (FII), pelo manual de bens financeiros da Receita Federal. A página oficial não imprime número de grupo, e esta também não.`
     : e.classe === 'etf'
@@ -512,7 +521,7 @@ function faqDe(e: EntradaImpostoRenda, proventos: ProventosIrAno): FaqIr[] {
     { q: `Onde declarar ${papel} em Bens e Direitos?`, a: onde },
     { q: e.classe === 'acao' ? `Os dividendos de ${papel} são isentos?` : `Os rendimentos de ${papel} são isentos?`, a: rendimento },
     { q: `Como é o ganho na venda de ${papel}?`, a: ganho },
-    { q: `Quais proventos de ${papel} a página lista em ${ano}?`, a: lista },
+    { q: `Quais proventos de ${papel} pagos em ${ano} a página lista?`, a: lista },
   ]
 }
 

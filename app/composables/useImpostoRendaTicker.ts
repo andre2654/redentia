@@ -2,11 +2,12 @@
  * Dados de /imposto-de-renda/{TICKER}. Nome, tipo, CNPJ e quem manda o informe
  * saem do cadastro fixo da CVM, que só desce quando a página abre. Os proventos
  * vêm do mesmo GET /dividends do /dividendos. Sem histórico, a página segue e
- * diz isso.
+ * diz que ele falta.
  *
  * O perfil da API só responde se o papel saiu da bolsa (410) ou mudou de código
  * (301). Se ela falha, a página fica: quem tem o papel precisa declarar do mesmo
- * jeito. O 404 dela é o papel vivo que passou 30 dias sem pregão.
+ * jeito. O 404 dela é o papel vivo que passou 30 dias sem pregão. A página feita
+ * com a API falhando sai marcada `incompleto`, e a borda não guarda.
  */
 import type { PaginaImpostoRenda } from '~/utils/impostoRendaPagina'
 import type { PapelDoTexto } from '~/utils/impostoRendaTexto'
@@ -32,6 +33,8 @@ export interface ImpostoRendaPayload {
   dataDate: string | null
   /** /asset e /dividendos do papel respondem 404 sem perfil, e /dividendos também sem provento */
   existe: { ativo: boolean; dividendos: boolean }
+  /** a API não disse os proventos, ou não disse se o papel ainda está na bolsa */
+  incompleto: boolean
 }
 
 function statusOf(e: unknown): number | null {
@@ -60,8 +63,9 @@ async function loadImpostoRenda(base: string, ticker: string): Promise<ImpostoRe
     }
   }
   const ativo = perfilR.status === 'fulfilled' || statusOf(perfilR.reason) !== 404
-  const rows = proventosR.status === 'fulfilled' ? parseProventos(proventosR.value?.data) : null
-  const hoje = spISODate()
+  // corpo sem a lista é falha, não papel sem provento
+  const lista = proventosR.status === 'fulfilled' ? proventosR.value?.data : null
+  const rows = Array.isArray(lista) ? parseProventos(lista) : null
   const pagina = montarPaginaImpostoRenda({
     ticker,
     ...papel,
@@ -69,17 +73,14 @@ async function loadImpostoRenda(base: string, ticker: string): Promise<ImpostoRe
     fontes: FONTES_DO_CADASTRO,
     anoDoCadastro: ANO_DO_CADASTRO,
     rows,
-    hoje,
+    hoje: spISODate(),
   })
-  const datas = pagina.proventos.linhas.length
-    ? (rows ?? []).map((r) => r.payDate).filter((d) => d.startsWith(hoje.slice(0, 4)) && d <= hoje).sort()
-    : []
-  const dataDate = datas.at(-1) ?? null
   return {
     pagina,
     papel: { ticker, nome: papel.nome, tipo: papel.tipo, cnpj: papel.cnpj },
-    dataDate,
+    dataDate: pagina.proventos.ultimo,
     existe: { ativo, dividendos: ativo && rows?.length !== 0 },
+    incompleto: rows === null || (ativo && perfilR.status === 'rejected'),
   }
 }
 

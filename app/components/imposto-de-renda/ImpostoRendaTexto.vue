@@ -4,7 +4,7 @@
 // O que ela digita não sai do navegador: sem formulário, sem endereço, sem medição.
 // A gravação de tela não lê o cartão (data-clarity-mask), e o chat, que recebe o
 // pedaço da página que a pessoa aponta, fica com o texto em branco.
-import { lerNumeroDigitado, textoDaDiscriminacao, type PapelDoTexto } from '~/utils/impostoRendaTexto'
+import { faltaNaDiscriminacao, lerNumeroDigitado, textoDaDiscriminacao, type PapelDoTexto } from '~/utils/impostoRendaTexto'
 
 const props = defineProps<{ papel: PapelDoTexto }>()
 
@@ -13,7 +13,8 @@ const custo = ref('')
 useDigitadoAntes('ir-quantidade', quantidade)
 useDigitadoAntes('ir-custo', custo)
 
-const texto = computed(() => textoDaDiscriminacao(props.papel, lerNumeroDigitado(quantidade.value), lerNumeroDigitado(custo.value)))
+const digitados = computed(() => [lerNumeroDigitado(quantidade.value), lerNumeroDigitado(custo.value)] as const)
+const texto = computed(() => textoDaDiscriminacao(props.papel, ...digitados.value))
 const contexto = computed(() => ({
   id: `ir-texto:${props.papel.ticker}`,
   tipo: 'secao',
@@ -38,6 +39,13 @@ async function copiar() {
 }
 watch(texto, () => { estado.value = '' })
 onBeforeUnmount(() => clearTimeout(volta))
+const aviso = computed(() => {
+  if (!estado.value) return 'O que você digita fica só no seu navegador.'
+  // com lacuna, "é só colar" mandaria "____" para a declaração
+  const falta = faltaNaDiscriminacao(props.papel, ...digitados.value)
+  if (estado.value === 'copiado') return falta ? `Texto copiado. Falta completar ${falta}.` : 'Texto copiado. Agora é só colar na declaração.'
+  return falta ? `Texto selecionado. Copie e complete ${falta}.` : 'Texto selecionado. Agora é só copiar.'
+})
 </script>
 
 <template>
@@ -69,9 +77,7 @@ onBeforeUnmount(() => clearTimeout(volta))
       <p ref="frase" class="irx__texto">{{ texto }}</p>
       <p v-if="!papel.cnpj" class="irx__apoio">O cadastro da CVM não traz o CNPJ deste papel. Confira no informe de rendimentos.</p>
       <NuPillButton class="irx__copiar" @click="copiar">{{ estado === 'copiado' ? 'Texto copiado' : 'Copiar texto' }}</NuPillButton>
-      <p class="irx__nota" role="status">
-        {{ estado === 'copiado' ? 'Texto copiado. Agora é só colar na declaração.' : estado === 'selecionado' ? 'Texto selecionado. Agora é só copiar.' : 'O que você digita fica só no seu navegador.' }}
-      </p>
+      <p class="irx__nota" role="status">{{ aviso }}</p>
     </div>
   </CalcSplit>
 </template>
