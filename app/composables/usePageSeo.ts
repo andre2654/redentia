@@ -14,6 +14,12 @@ import { breadcrumbJsonLd, referenciaOrganizacao } from '../utils/json-ld.ts'
 
 interface Breadcrumb { name: string; path: string }
 
+/**
+ * As páginas de preço teto não mudam até 25/01/2027 e ficam sem a diretiva de
+ * imagem grande. Depois da data, apague esta exceção.
+ */
+const PRECO_TETO = /^\/(?:calculadora|planilha)\/preco-teto(?:\/|$)/
+
 interface PageSeoInput {
   title: MaybeRefOrGetter<string>
   description: MaybeRefOrGetter<string>
@@ -34,7 +40,8 @@ interface PageSeoInput {
   /**
    * Override completo da meta robots (ex.: 'noindex, follow' em telas de
    * auth — não rankeiam, mas os links internos continuam rastreáveis).
-   * Vence o default 'noindex, nofollow' do flag noindex.
+   * Vence o default 'noindex, nofollow' do flag noindex. Sem um dos dois, a
+   * página é indexável e sai com 'max-image-preview:large'.
    */
   robots?: string
   /**
@@ -81,6 +88,10 @@ export function usePageSeo(input: PageSeoInput) {
   const tituloDaPrevia = computed(() => cartao?.frase ?? title.value)
   const descricaoDaPrevia = computed(() => cartao?.descricao ?? description.value)
   const logoDaMarca = `${origin}/icone-aportou.svg`
+  // Com a diretiva o Google pode mostrar a imagem grande da página (busca e Discover); sem ela, a prévia sai no tamanho padrão.
+  const robots = input.robots
+    || (input.noindex && 'noindex, nofollow')
+    || (!PRECO_TETO.test(path.value) && 'max-image-preview:large')
 
   useSeoMeta({
     title,
@@ -98,11 +109,7 @@ export function usePageSeo(input: PageSeoInput) {
     twitterTitle: tituloDaPrevia,
     twitterDescription: descricaoDaPrevia,
     twitterImage: image,
-    ...(input.robots
-      ? { robots: input.robots }
-      : input.noindex
-        ? { robots: 'noindex, nofollow' }
-        : {}),
+    ...(robots ? { robots } : {}),
   })
 
   // Mesma origem do nó global em app.vue, para o @id resolver na página.

@@ -5,9 +5,17 @@
  * h1/lead/chips/metaTitle/metaDescription = VERBATIM das páginas antigas
  * (Frontend/app/pages/ranking/*) — contrato de SEO, não reescrever.
  * Exceções documentadas: redentia-score adaptado da escala 0-10 pra /100
- * (decisão PR2 — mesma régua do /asset), tesouro-direto (ranking novo) e,
+ * (decisão PR2 — mesma régua do /asset), tesouro-direto (ranking novo),
  * em 26/10/2026, só o metaTitle/metaDescription de maiores-lucros e
- * maiores-baixas-mes (CTR no Search Console; o h1 visível não mudou).
+ * maiores-baixas-mes (CTR no Search Console; o h1 visível não mudou), e, em
+ * 23/12/2026, as frases que falavam em "oportunidade" (menores-pl,
+ * maior-potencial-upside, maiores-baixas-mes e as duas de 12 meses), que
+ * passaram a dizer o que a lista é e quem entra nela: o piso de valor de
+ * mercado do upside e os BDRs das quatro listas de altas e baixas. O guia
+ * dessas seis páginas segue a mesma regra (tests/rankings-dizem-o-que-sao).
+ *
+ * O ano no metaTitle e no h1 é o da edição e vira sozinho: `ano => ...`
+ * (utils/anoDaEdicao). Só fica escrito à mão onde é um fato (maiores-lucros).
  *
  * Buy and hold descreve os cinco critérios efetivos de RankingService.
  * Endpoints validados ao vivo (19 GET /rankings/* + derivação /tesouro):
@@ -29,7 +37,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
     endpoint: 'redentia-score',
     // metaTitle/lead ADAPTADOS da antiga SÓ na escala (0-10 → 0-100,
     // decisão PR2); resto verbatim, sem trocas lexicais.
-    metaTitle: 'Aportou Score 2026: Score 0-100 para Ações da B3',
+    metaTitle: ano => `Aportou Score ${ano}: Score 0-100 para Ações da B3`,
     metaDescription:
       'Score proprietário 0 a 100 que mede a qualidade fundamentalista de ações da B3 cruzando 15 rankings: dividend yield, ROE, Graham, Bazin, crescimento, e mais.',
     h1: 'Aportou Score',
@@ -50,7 +58,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
     slug: 'buy-and-hold',
     title: 'Ações para buy and hold',
     endpoint: 'buy-and-hold',
-    metaTitle: 'Melhores Ações Buy and Hold 2026 | Score 0-10',
+    metaTitle: ano => `Melhores Ações Buy and Hold ${ano} | Score 0-10`,
     metaDescription:
       'Score de 0 a 10 que combina ROE, dividend yield, margem líquida, P/L e endividamento. Top 50 ações para estratégia de longo prazo na bolsa brasileira.',
     h1: 'Melhores Ações para Buy and Hold',
@@ -68,7 +76,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
     slug: 'maiores-roe',
     title: 'Maiores retornos sobre o patrimônio',
     endpoint: 'top-roe',
-    metaTitle: 'Maiores ROEs da Bolsa Brasileira 2026',
+    metaTitle: ano => `Maiores ROEs da Bolsa Brasileira ${ano}`,
     metaDescription:
       'Top 50 ações com maior ROE (Return on Equity) da B3. Mostra quanto a empresa lucra sobre o capital próprio. Indicador chave de qualidade.',
     h1: 'Maiores ROEs da Bolsa Brasileira',
@@ -86,7 +94,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
     slug: 'maiores-margem-liquida',
     title: 'Maiores margens líquidas',
     endpoint: 'top-net-margin',
-    metaTitle: 'Maiores Margens Líquidas da B3 2026',
+    metaTitle: ano => `Maiores Margens Líquidas da B3 ${ano}`,
     metaDescription:
       'Top 50 empresas brasileiras com maior margem líquida (lucro ÷ receita). Mostra eficiência operacional e poder de geração de caixa por real vendido.',
     h1: 'Maiores Margens Líquidas da Bolsa',
@@ -104,7 +112,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
     slug: 'nunca-tiveram-prejuizo',
     title: 'Empresas com lucro por 5 anos ou mais',
     endpoint: 'never-loss',
-    metaTitle: 'Empresas que Nunca Tiveram Prejuízo na B3 2026',
+    metaTitle: ano => `Empresas que Nunca Tiveram Prejuízo na B3 ${ano}`,
     metaDescription:
       'Empresas da B3 que mantiveram lucro líquido positivo todos os anos nos últimos 5+ anos. Ativos resilientes ao ciclo econômico. Top 50.',
     h1: 'Empresas que Nunca Tiveram Prejuízo (Últimos 5+ Anos)',
@@ -126,7 +134,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
     title: 'Maiores dividend yields',
     endpoint: 'top-dividend-yield',
     reitMinCapZero: true,
-    metaTitle: 'Maiores Dividend Yields da Bolsa 2026',
+    metaTitle: ano => `Maiores Dividend Yields da Bolsa ${ano}`,
     metaDescription:
       'Top 50 ações e FIIs com maiores Dividend Yields da B3. Bancos, seguradoras, transmissão, FIIs de tijolo e papel. Renda passiva mensal. Atualizado diário.',
     h1: 'Maiores Dividend Yields',
@@ -149,7 +157,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
     slug: 'mais-baratas-graham',
     title: 'Preço pela fórmula de Graham',
     endpoint: 'graham-discount',
-    metaTitle: 'Ações Mais Baratas pela Fórmula de Graham 2026',
+    metaTitle: ano => `Ações Mais Baratas pela Fórmula de Graham ${ano}`,
     metaDescription:
       'Top 50 ações com maior desconto pela Fórmula de Graham (raiz de 22.5 × LPA × VPA). Estratégia value clássica de Benjamin Graham aplicada à B3.',
     h1: 'Ações Mais Baratas pela Fórmula de Graham',
@@ -167,7 +175,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
     slug: 'mais-baratas-bazin',
     title: 'Preço pelo método Bazin',
     endpoint: 'bazin-discount',
-    metaTitle: 'Ações Mais Baratas pela Fórmula de Bazin 2026',
+    metaTitle: ano => `Ações Mais Baratas pela Fórmula de Bazin ${ano}`,
     metaDescription:
       'Top 50 ações descontadas pela Fórmula de Bazin (dividendo anual ÷ 6%). Estratégia de Décio Bazin para investidor de renda passiva e dividendos.',
     h1: 'Ações Mais Baratas pela Fórmula de Bazin',
@@ -185,12 +193,12 @@ export const RANKINGS: Record<string, RankingMeta> = {
     slug: 'menores-pl',
     title: 'Menores relações preço/lucro',
     endpoint: 'low-pe',
-    metaTitle: 'Menores P/Ls da Bolsa Brasileira 2026',
+    metaTitle: ano => `Menores P/Ls da Bolsa Brasileira ${ano}`,
     metaDescription:
       'Top 50 ações com menor P/L (preço sobre lucro) da B3. Empresas potencialmente baratas em relação ao lucro. Atenção: P/L baixo pode ser value trap.',
     h1: 'Menores P/Ls da Bolsa Brasileira',
     lead:
-      'As 50 ações da B3 com menor P/L (preço sobre lucro), indicador clássico de quanto o mercado paga pra cada real de lucro da empresa. Pode revelar oportunidades de value, mas também armadilhas.',
+      'As 50 ações da B3 com menor P/L (preço sobre lucro), indicador clássico de quanto o mercado paga pra cada real de lucro da empresa. O P/L pode estar baixo porque a cotação caiu ou porque o mercado espera um lucro menor.',
     chips: ['Atualizado diariamente', 'Dados B3', 'Top 50', 'Value trap?'],
     columns: ['pe', 'dy', 'marketCap', 'change'],
     primaryMetric: 'pe',
@@ -203,12 +211,12 @@ export const RANKINGS: Record<string, RankingMeta> = {
     slug: 'maior-potencial-upside',
     title: 'Potencial pela média de Graham e Bazin',
     endpoint: 'upside-potential',
-    metaTitle: 'Maior Potencial de Upside da Bolsa B3 2026',
+    metaTitle: ano => `Maior Potencial de Upside da Bolsa B3 ${ano}`,
     metaDescription:
-      'Top 50 ações com maior upside em relação ao preço justo. Combina Fórmula de Graham e Bazin pra mostrar maiores oportunidades de valorização teórica.',
+      'As 50 ações com maior upside sobre o preço justo de Graham e Bazin, entre empresas da B3 que valem R$ 1 bilhão ou mais. Estimativa, não é recomendação.',
     h1: 'Maior Potencial de Upside',
     lead:
-      'As 50 ações com maior potencial de valorização teórica em relação ao preço justo, combinando Fórmulas de Graham e Bazin. Lista as oportunidades de maior margem de segurança no momento.',
+      'As 50 ações com maior potencial de valorização teórica em relação ao preço justo de Graham e Bazin, entre empresas com valor de mercado a partir de R$ 1 bilhão. A ordem segue a margem de segurança: a diferença entre o valor da conta e a cotação. A conta não diz para onde o preço vai.',
     chips: ['Atualizado diariamente', 'Dados B3', 'Top 50', 'Margem de segurança'],
     columns: ['upsidePct', 'grahamPrice', 'bazinPrice', 'marketCap'],
     primaryMetric: 'upsidePct',
@@ -224,7 +232,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
     slug: 'maiores-valor-mercado',
     title: 'Maiores valores de mercado',
     endpoint: 'top-market-cap',
-    metaTitle: 'Maiores Valor de Mercado da B3 2026',
+    metaTitle: ano => `Maiores Valor de Mercado da B3 ${ano}`,
     metaDescription:
       'Top 50 maiores empresas por valor de mercado da bolsa brasileira: Petrobras, Vale, Itaú, Ambev, Bradesco. Atualizado diariamente com cotação e indicadores.',
     h1: 'Maiores Empresas por Valor de Mercado',
@@ -242,7 +250,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
     slug: 'maiores-receitas',
     title: 'Maiores receitas',
     endpoint: 'top-revenue',
-    metaTitle: 'Maiores Receitas da Bolsa Brasileira 2026',
+    metaTitle: ano => `Maiores Receitas da Bolsa Brasileira ${ano}`,
     metaDescription:
       'Top 50 empresas com maior receita anual da B3, Petrobras, Vale, JBS, Marfrig, Ambev. Faturamento líquido dos últimos 12 meses, ranking atualizado.',
     h1: 'Maiores Receitas da Bolsa Brasileira',
@@ -260,6 +268,9 @@ export const RANKINGS: Record<string, RankingMeta> = {
     slug: 'maiores-lucros',
     title: 'Maiores lucros',
     endpoint: 'top-net-income',
+    // Ano escrito à mão de propósito: é o do lucro, não o da edição. A lista soma
+    // os últimos 12 meses de balanço, que terminam em 2026 até sair o 1º trimestre
+    // de 2027, em maio. Reveja o título nessa data.
     metaTitle: 'Quem lucrou mais na B3 em 2026',
     metaDescription:
       'Ranking das empresas com maior lucro líquido na B3: Petrobras, Itaú, Vale e os bancos. Atualizado com o último balanço.',
@@ -278,7 +289,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
     slug: 'maiores-caixa',
     title: 'Maiores posições de caixa',
     endpoint: 'top-cash',
-    metaTitle: 'Maiores Posições de Caixa da Bolsa B3 2026',
+    metaTitle: ano => `Maiores Posições de Caixa da Bolsa B3 ${ano}`,
     metaDescription:
       'Top 50 empresas com maior caixa disponível na B3. Saúde financeira, capacidade de aquisições, dividendos extraordinários e resiliência em crises.',
     h1: 'Maiores Posições de Caixa da Bolsa',
@@ -299,7 +310,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
     slug: 'crescimento-receita-5-anos',
     title: 'Crescimento da receita em 5 anos',
     endpoint: 'revenue-growth-5y',
-    metaTitle: 'Maior Crescimento de Receita em 5 Anos na B3 2026',
+    metaTitle: ano => `Maior Crescimento de Receita em 5 Anos na B3 ${ano}`,
     metaDescription:
       'Empresas da B3 que mais cresceram em receita nos últimos 5 anos. CAGR calculado a partir de balanços anuais oficiais. Top 50 atualizados.',
     h1: 'Empresas com Maior Crescimento de Receita em 5 Anos',
@@ -317,7 +328,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
     slug: 'crescimento-lucro-5-anos',
     title: 'Crescimento do lucro em 5 anos',
     endpoint: 'net-income-growth-5y',
-    metaTitle: 'Maior Crescimento de Lucro em 5 Anos na B3 2026',
+    metaTitle: ano => `Maior Crescimento de Lucro em 5 Anos na B3 ${ano}`,
     metaDescription:
       'Empresas que mais cresceram em lucro líquido nos últimos 5 anos na B3. Ranking pelo CAGR calculado de balanços anuais. Top 50 atualizados.',
     h1: 'Empresas com Maior Crescimento de Lucro em 5 Anos',
@@ -339,12 +350,12 @@ export const RANKINGS: Record<string, RankingMeta> = {
     title: 'Maiores altas em 30 dias',
     endpoint: 'monthly-change',
     extraParams: { side: 'top' },
-    metaTitle: 'Maiores Altas do Mês na Bolsa Brasileira 2026',
+    metaTitle: ano => `Maiores Altas do Mês na Bolsa Brasileira ${ano}`,
     metaDescription:
-      'Ranking das 50 ações e FIIs que mais subiram nos últimos 30 dias na B3. Top gainers, momentum, comparativo com Ibovespa. Atualizado diário.',
-    h1: 'Maiores Altas do Mês: Ações que Mais Subiram na Bolsa B3 2026',
+      'Ranking das 50 ações, FIIs e BDRs que mais subiram nos últimos 30 dias na B3. Top gainers, momentum, comparativo com Ibovespa. Atualizado diário.',
+    h1: ano => `Maiores Altas do Mês: Ações que Mais Subiram na Bolsa B3 ${ano}`,
     lead:
-      'As 50 ações e FIIs que mais subiram nos últimos 30 dias na B3 (Bolsa, Brasil, Balcão), com performance comparada ao Ibovespa e desempenho setorial. Top gainers da semana e do mês incluem ações de bancos, FIIs de logística e papel, blue chips brasileiras como VALE3, ITUB4, ABEV3, B3SA3 e fundos imobiliários como HGLG11, XPML11, KNIP11. Atualizado diariamente após pregão.',
+      'As 50 ações, FIIs e BDRs que mais subiram nos últimos 30 dias na B3 (Bolsa, Brasil, Balcão), com performance comparada ao Ibovespa e desempenho setorial. Top gainers da semana e do mês incluem ações de bancos, FIIs de logística e papel, blue chips brasileiras como VALE3, ITUB4, ABEV3, B3SA3 e fundos imobiliários como HGLG11, XPML11, KNIP11. Atualizado diariamente após pregão.',
     chips: ['Atualizado diário', 'Variação 30 dias', 'Dados oficiais B3', 'Comparativo Ibov'],
     columns: ['change', 'marketCap'],
     primaryMetric: 'change',
@@ -361,11 +372,11 @@ export const RANKINGS: Record<string, RankingMeta> = {
     extraParams: { side: 'bottom' },
     metaTitle: 'Ações que mais caíram no mês na B3',
     metaDescription:
-      'As 50 ações e FIIs que mais caíram em 30 dias na B3, com a variação e o valor de mercado. Atualizado após o pregão.',
-    h1: 'Maiores Baixas do Mês: Ações que Mais Caíram na Bolsa B3 2026',
+      'As 50 ações, FIIs e BDRs que mais caíram em 30 dias na B3, com a variação e o valor de mercado. Atualizado após o pregão.',
+    h1: ano => `Maiores Baixas do Mês: Ações que Mais Caíram na Bolsa B3 ${ano}`,
     lead:
-      'As 50 ações e FIIs que mais caíram nos últimos 30 dias na B3, ordenadas por queda percentual. Lista pode revelar oportunidades de compra (ações baratas, value plays) OU armadilhas de valor (value traps). Inclui blue chips em correção (VALE3, BBDC4, ITUB4, ABEV3), FIIs em desconto (HGLG11, MXRF11, KNIP11) e ativos com problemas específicos. Atualizado diariamente após pregão.',
-    chips: ['Atualizado diário', 'Variação 30 dias', 'Dados oficiais B3', 'Oportunidade ou armadilha'],
+      'As 50 ações, FIIs e BDRs que mais caíram nos últimos 30 dias na B3, ordenadas por queda percentual. A lista mostra o que já aconteceu com o preço, não o motivo da queda nem para onde ele vai. Atualizado diariamente após pregão.',
+    chips: ['Atualizado diário', 'Variação 30 dias', 'Dados oficiais B3', 'Da maior para a menor queda'],
     columns: ['change', 'marketCap'],
     primaryMetric: 'change',
     changeLabel: '30d',
@@ -382,12 +393,12 @@ export const RANKINGS: Record<string, RankingMeta> = {
     title: 'Maiores altas em 12 meses',
     endpoint: 'yearly-change',
     extraParams: { side: 'top' },
-    metaTitle: 'Maiores Altas em 12 Meses da Bolsa B3 2026',
+    metaTitle: ano => `Maiores Altas em 12 Meses da Bolsa B3 ${ano}`,
     metaDescription:
-      'Top 50 ações que mais subiram nos últimos 12 meses na B3. Performance anualizada, ações em momentum e oportunidades de continuação de alta.',
+      'As 50 ações, FIIs e BDRs que mais subiram nos últimos 12 meses na B3, com a variação, o valor de mercado e o dividend yield. Atualizado após o pregão.',
     h1: 'Maiores Altas em 12 Meses',
     lead:
-      'As 50 ações e FIIs que mais subiram nos últimos 12 meses na B3. Indica quem está em momentum forte e pode entregar continuação ou virar. Atualizado diariamente após pregão.',
+      'As 50 ações, FIIs e BDRs que mais subiram nos últimos 12 meses na B3. A lista mostra a alta que já aconteceu, não para onde a cotação vai. Atualizado diariamente após pregão.',
     chips: ['Atualizado diariamente', 'Dados B3', 'Top 50', 'Momentum'],
     // P/L saiu (23/09/2026): FII não tem P/L, e a página lista ações E FIIs —
     // com a coluna, todo FII virava "—" ou sumia da tabela.
@@ -404,13 +415,13 @@ export const RANKINGS: Record<string, RankingMeta> = {
     title: 'Maiores baixas em 12 meses',
     endpoint: 'yearly-change',
     extraParams: { side: 'bottom' },
-    metaTitle: 'Maiores Baixas em 12 Meses da Bolsa B3 2026',
+    metaTitle: ano => `Maiores Baixas em 12 Meses da Bolsa B3 ${ano}`,
     metaDescription:
-      'Top 50 ações que mais caíram nos últimos 12 meses na B3. Possíveis oportunidades de turnaround, mas exige análise fundamentalista cuidadosa antes.',
+      'As 50 ações, FIIs e BDRs que mais caíram nos últimos 12 meses na B3, com a variação, o valor de mercado e o dividend yield. Atualizado após o pregão.',
     h1: 'Maiores Baixas em 12 Meses',
     lead:
-      'As 50 ações e FIIs que mais caíram nos últimos 12 meses na B3. Pode revelar oportunidades de turnaround ou armadilhas de valor. Atualizado diariamente após pregão.',
-    chips: ['Atualizado diariamente', 'Dados B3', 'Top 50', 'Turnaround?'],
+      'As 50 ações, FIIs e BDRs que mais caíram nos últimos 12 meses na B3. A lista mostra a queda que já aconteceu, não o motivo dela nem para onde a cotação vai. Atualizado diariamente após pregão.',
+    chips: ['Atualizado diariamente', 'Dados B3', 'Top 50', 'Variação 12 meses'],
     // P/L saiu (23/09/2026): FII não tem P/L, e a página lista ações E FIIs —
     // com a coluna, todo FII virava "—" ou sumia da tabela.
     columns: ['change', 'marketCap', 'dy'],
@@ -426,7 +437,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
     title: 'Mais citados nas notícias',
     endpoint: 'news-mentions',
     extraParams: { days: '30' },
-    metaTitle: 'Ações Mais Citadas em Notícias da B3 2026',
+    metaTitle: ano => `Ações Mais Citadas em Notícias da B3 ${ano}`,
     metaDescription:
       'Ações e FIIs mais mencionados em notícias do mercado financeiro brasileiro nos últimos 30 dias. Termômetro de atenção do investidor.',
     h1: 'Tickers Mais Mencionados em Notícias (Últimos 30 Dias)',
@@ -447,7 +458,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
     slug: 'tesouro-direto',
     title: 'Taxas do Tesouro Direto',
     endpoint: 'tesouro',
-    metaTitle: 'Ranking do Tesouro Direto 2026: Melhores Taxas de Hoje',
+    metaTitle: ano => `Ranking do Tesouro Direto ${ano}: Melhores Taxas de Hoje`,
     metaDescription:
       'Títulos do Tesouro Direto ordenados pelas melhores taxas de hoje: Tesouro IPCA+, Prefixado e Selic. Taxa, vencimento e preço atualizados diariamente.',
     h1: 'Ranking do Tesouro Direto: Melhores Taxas de Hoje',

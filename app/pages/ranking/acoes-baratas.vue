@@ -13,7 +13,7 @@ import {
   ACOES_BARATAS_LINKS,
   ACOES_BARATAS_NOTA,
   ACOES_BARATAS_PATH,
-  ACOES_BARATAS_TITLE,
+  acoesBaratasTitulo,
 } from '~/content/seo/acoes-baratas'
 import type { RankingRowApi, RankingColumnKey } from '~/types/rankings'
 import { topoDaLista } from '~/utils/topoDaLista'
@@ -28,7 +28,7 @@ const topoGraham = computed<Topo>(() => topoDaLista(grahamRows.value, grahamColu
 const topoBazin = computed<Topo>(() => topoDaLista(bazinRows.value, bazinColumns.value))
 
 usePageSeo({
-  title: ACOES_BARATAS_TITLE,
+  title: acoesBaratasTitulo(useAnoDaEdicao()),
   description: ACOES_BARATAS_DESCRIPTION,
   path: ACOES_BARATAS_PATH,
   breadcrumbs: [

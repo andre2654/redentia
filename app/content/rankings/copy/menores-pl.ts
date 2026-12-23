@@ -13,7 +13,7 @@ const copy: RankingCopy = {
     {
       h2: 'Como interpretar o ranking',
       paragraphs: [
-        'P/L típico do Ibovespa fica entre 8-15. Abaixo de 8 indica desconto significativo, mas geralmente tem motivo (problemas setoriais, ciclo de baixa, governança). Acima de 20 indica empresa com expectativa de crescimento ou setor "premium" (tecnologia, varejo de luxo). Cada setor tem sua média histórica, sempre vale conferir.',
+        'O P/L típico do Ibovespa fica entre 8 e 15. Abaixo de 8, geralmente há um motivo: problema no setor, ciclo de baixa ou dúvida sobre a governança. Acima de 20, o mercado costuma esperar crescimento, como em tecnologia e varejo de luxo. Cada setor tem a própria média histórica.',
         'Petrobras com P/L de 4 em ciclo de petróleo alto é caso clássico: lucro recorde no momento, mas mercado precifica que o ciclo vai virar. Quando o petróleo cai, o lucro despenca e o P/L sobe abruptamente. Por isso P/L de empresa cíclica precisa ser olhado com horizonte longo, não snapshot.',
       ],
     },
@@ -21,7 +21,7 @@ const copy: RankingCopy = {
       h2: 'Atenção ao value trap',
       paragraphs: [
         'Value trap é uma ação com P/L baixo porque o lucro vai cair (não porque a ação está descontada). Sinais de alerta: setor em declínio estrutural, perda de market share, dívida crescente, queda de margem trimestre a trimestre, fuga de talentos, mudança regulatória.',
-        'Antes de comprar pelo P/L baixo, faça as perguntas: por que está barato, esse lucro é sustentável, qual o histórico de pagamento de dividendos, qual a qualidade do management. P/L baixo isolado é gatilho pra investigação, não pra compra automática. Use a calculadora de preço teto pra cruzar com Graham e Bazin.',
+        'Um P/L baixo levanta perguntas: por que o preço está baixo? O lucro deve se manter? Como é o histórico de dividendos? Como é a gestão? O número sozinho é um ponto de partida para a pesquisa. A calculadora de preço teto faz as contas de Graham e Bazin para cada ação.',
       ],
     },
   ],
@@ -34,7 +34,7 @@ const copy: RankingCopy = {
   faqItems: [
     {
       q: 'Qual P/L é considerado bom?',
-      a: 'Depende do setor. P/L abaixo da média do setor pode ser sinal de oportunidade. No agregado da bolsa brasileira, P/L histórico médio fica em torno de 10-13. P/L abaixo de 8 merece investigação extra (oportunidade real ou armadilha). P/L acima de 20 sinaliza expectativa de crescimento que pode ou não se concretizar.',
+      a: 'Depende do setor. Um P/L abaixo da média do setor pode querer dizer que a cotação caiu ou que o mercado espera um lucro menor. No agregado da bolsa brasileira, o P/L médio histórico fica em torno de 10 a 13. Acima de 20, o mercado costuma esperar crescimento, que pode ou não vir. O número sozinho não diz se a ação está barata e não é um sinal de compra nem de venda.',
     },
     {
       q: 'Por que bancos têm P/L tão baixo?',

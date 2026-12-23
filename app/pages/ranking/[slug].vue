@@ -24,6 +24,7 @@ proverSobreDoContexto(() => meta?.title)
 if (!meta) {
   throw createError({ statusCode: 404, statusMessage: 'Ranking não encontrado', fatal: true })
 }
+const ano = useAnoDaEdicao()
 
 // ————— copy (lazy-import por slug: 1 chunk por ranking, SSR-safe) —————
 const EMPTY_COPY: RankingCopy = { answerFirst: '', educationalSections: [], crossLinks: [], faqItems: [] }
@@ -97,7 +98,7 @@ const itemListScript = computed(() => {
 useHead({ script: itemListScript })
 
 usePageSeo({
-  title: meta.metaTitle,
+  title: textoDaEdicao(meta.metaTitle, ano),
   description: meta.metaDescription,
   path: `/ranking/${slug}`,
   dateModified: dataDate,

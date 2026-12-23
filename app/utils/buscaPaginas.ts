@@ -18,6 +18,7 @@
  */
 import { NAV_DO_TOPO } from './topo.ts'
 import { RANKINGS } from '../content/rankings/registry.ts'
+import { anoDaEdicao, textoDaEdicao } from './anoDaEdicao.ts'
 import { normBusca } from './buscaRanking.ts'
 
 export type IconeDaBusca =
@@ -77,9 +78,10 @@ function primeiraFrase(t: string): string {
 
 /**
  * Todas as páginas que a busca acha. A ordem é a de leitura de cada grupo
- * (calculadoras, rankings, páginas) e vale como desempate.
+ * (calculadoras, rankings, páginas) e vale como desempate. O ano entra só nas
+ * palavras-chave dos rankings ("maiores altas 2026").
  */
-export function indiceDePaginas(): PaginaDaBusca[] {
+export function indiceDePaginas(ano = anoDaEdicao()): PaginaDaBusca[] {
   const saida: PaginaDaBusca[] = []
   const vistos = new Set<string>()
   const por = (grupo: PaginaDaBusca['grupo'], p: Omit<PaginaDaBusca, 'id' | 'grupo'>) => {
@@ -103,7 +105,7 @@ export function indiceDePaginas(): PaginaDaBusca[] {
     }
   }
   for (const m of Object.values(RANKINGS)) {
-    por('ranking', { titulo: m.title, sub: primeiraFrase(m.lead), href: `/ranking/${m.slug}`, icone: 'ranking', kw: m.h1 })
+    por('ranking', { titulo: m.title, sub: primeiraFrase(m.lead), href: `/ranking/${m.slug}`, icone: 'ranking', kw: textoDaEdicao(m.h1, ano) })
   }
   for (const p of PAGINAS_EXTRAS) por(ehRanking(p.href) ? 'ranking' : 'pagina', p)
   return saida

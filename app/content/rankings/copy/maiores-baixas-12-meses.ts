@@ -13,15 +13,15 @@ const copy: RankingCopy = {
     {
       h2: 'Como interpretar o ranking',
       paragraphs: [
-        'Estratégia contrarian: comprar ações em forte queda apostando em recuperação. Funciona quando a queda foi por motivo temporário e os fundamentos seguem sólidos. Não funciona quando a queda foi por motivo estrutural permanente. A diferenciação exige análise profunda do release trimestral, contexto setorial e qualidade da gestão.',
-        'Use o ranking como ponto de partida pra investigar. Se uma ação caiu 60 por cento, pergunte: a queda de receita foi proporcional, a margem se manteve, o endividamento aumentou, houve mudança de gestão, o setor inteiro caiu (problema macro) ou só essa empresa (problema específico).',
+        'Contrarian é o nome da estratégia que compra o que caiu, apostando na recuperação. O resultado depende do motivo da queda: um problema passageiro pode ficar para trás, uma mudança permanente no negócio não. A lista mostra quanto o preço caiu, não o motivo.',
+        'O ranking é um ponto de partida para a pesquisa. Se uma ação caiu 60%, as perguntas são: a receita caiu junto? A margem se manteve? A dívida aumentou? A gestão mudou? O setor inteiro caiu ou só a empresa?',
       ],
     },
     {
       h2: 'Atenção',
       paragraphs: [
-        'Pegar facão caindo é o erro clássico. Ação que caiu 50 por cento pode cair mais 50 por cento. Sem catalisador claro de virada (resultados melhorando, novo CEO competente, mudança regulatória favorável), comprar só porque está barato é speculação, não investimento.',
-        'Diversificação importa muito em estratégia contrarian. Se você comprar 5 ações em forte queda, é normal que 2-3 continuem caindo e 2-3 se recuperem. O erro é colocar tudo em uma só esperando recuperação certeira. Espalhe risco pra ter chance de capturar os turnarounds que de fato acontecem.',
+        'Uma ação que caiu 50% pode cair outros 50%. O mercado chama de "pegar faca caindo" a compra feita só porque o preço baixou. Um preço menor do que o de um ano atrás não prova que a ação está barata: o lucro pode ter diminuído junto.',
+        'Algumas das ações que mais caem se recuperam, o chamado turnaround. Outras continuam caindo. Não dá para saber de antemão qual é qual. Quem concentra a carteira em uma só fica mais exposto ao erro.',
       ],
     },
   ],
@@ -34,19 +34,19 @@ const copy: RankingCopy = {
   faqItems: [
     {
       q: 'Comprar ações em queda funciona?',
-      a: 'Funciona se você acertar o fundo e a tese de virada. Erra se comprar e a queda continuar. Estatisticamente, ações em queda forte tendem a continuar caindo no curto prazo (momentum negativo) e podem reverter no médio-longo prazo (12-24 meses) se houver recuperação fundamentalista.',
+      a: 'Não há resposta única. Depende do motivo da queda, que não aparece no preço. Algumas ações voltam à cotação antiga, outras não voltam. A queda de 12 meses, sozinha, não diz qual é o caso.',
     },
     {
       q: 'O que faz uma ação cair 50 por cento ou mais em 12 meses?',
       a: 'Combinação de motivos: queda de lucro real (problema operacional), mudança de regulação (perda de margem), perda de competitividade (concorrente novo), escândalo de governança (perda de confiança), virada de ciclo (commodities, juros, política). Investigar a causa principal é o passo um.',
     },
     {
-      q: 'Como diferenciar turnaround real de armadilha?',
-      a: 'Turnaround real geralmente vem com nova gestão, plano claro de reestruturação, primeiros sinais de melhora operacional (margem subindo, dívida controlada). Armadilha mantém os mesmos problemas trimestre após trimestre sem catalisador de virada. Leia 4-6 releases trimestrais antes de investir em uma situação especial.',
+      q: 'Como diferenciar um turnaround de uma armadilha de valor?',
+      a: 'No turnaround, a empresa em crise melhora e os balanços mostram: margem subindo, dívida sob controle, prejuízo que vira lucro. Na armadilha de valor, os mesmos problemas se repetem trimestre após trimestre. Os balanços dos últimos 4 a 6 trimestres ajudam a separar os dois casos, sem garantia.',
     },
     {
       q: 'Vale a pena comprar bancos quando estão em forte queda?',
-      a: 'Bancos brasileiros costumam cair em ciclos de Selic alta (margem cai), aumento de inadimplência (provisões sobem) ou choque macro (Brasil instável). Em geral, são casos clássicos de oportunidade contrarian, dado o histórico de recuperação. Mas exige paciência: ciclos podem durar 2-3 anos antes de virar.',
+      a: 'A queda sozinha não responde. Ações de bancos costumam cair quando a inadimplência aumenta e as provisões para calote crescem, ou em uma crise da economia. A inadimplência, as provisões e o ROE de cada balanço mostram se o problema está aumentando ou diminuindo. A recuperação não tem prazo e pode não acontecer. Este ranking não é um sinal de compra nem de venda.',
     },
   ],
 }
