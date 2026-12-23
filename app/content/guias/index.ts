@@ -206,7 +206,7 @@ export const GUIDES: GuideMeta[] = [
   },
   {
     title: 'CDB, LCI e LCA: como escolher a renda fixa do banco',
-    description: 'O que o FGC cobre, por que a isenção nem sempre vence e como comparar duas ofertas pelo líquido.',
+    description: 'O que o FGC cobre, quanto de imposto cada um paga e como comparar duas ofertas pelo líquido.',
     tag: 'Renda fixa',
     minutes: 10,
     slug: 'cdb-lci-lca',

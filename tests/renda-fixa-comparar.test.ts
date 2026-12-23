@@ -18,12 +18,12 @@ import { SUFIXO_MARCA, TETO_DESCRICAO, TETO_TITULO } from '../app/utils/serp.ts'
 const ler = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')
 const perto = (a: number, b: number, tol = 0.005) => assert.ok(Math.abs(a - b) <= tol, `${a} ≠ ${b}`)
 
-const base: EntradaComparar = { inicial: 10_000, mensal: 0, meses: 12, cdbPct: 100, lciPct: 90, cdiAnual: 14, selicAnual: 14, poupancaMensal: 0.6 }
+const base: EntradaComparar = { inicial: 10_000, mensal: 0, meses: 12, cdbPct: 100, lciPct: 90, emissao: 2026, inicio: '2026-12-23', cdiAnual: 14, selicAnual: 14, poupancaMensal: 0.6 }
 const linha = (e: EntradaComparar, p: string) => compararRendaFixa(e)!.find((l) => l.produto === p)!
 
 test('cada linha é a conta da calculadora do produto', () => {
-  const cdb = simularCdi({ inicial: 10_000, mensal: 0, meses: 12, percentual: 100, cdiAnual: 14, isento: false })!
-  const lci = simularCdi({ inicial: 10_000, mensal: 0, meses: 12, percentual: 90, cdiAnual: 14, isento: true })!
+  const cdb = simularCdi({ inicial: 10_000, mensal: 0, meses: 12, percentual: 100, cdiAnual: 14, titulo: 'cdb' })!
+  const lci = simularCdi({ inicial: 10_000, mensal: 0, meses: 12, percentual: 90, cdiAnual: 14, titulo: 'lci', emissao: 2026, inicio: '2026-12-23' })!
   const selic = simularSelic({ inicial: 10_000, mensal: 0, meses: 12, selicAnual: 14, adicional: 0, custodia: true })!
   const poup = simularPoupanca({ inicial: 10_000, mensal: 0, meses: 12, taxaMensal: 0.6 })!
   perto(linha(base, 'cdb').liquido, cdb.liquido, 1e-9)
@@ -55,6 +55,18 @@ test('a ordem é do maior líquido para o menor, e bruto − descontos = líquid
   assert.equal(linhas.at(-1)!.produto, 'poupanca')
 })
 
+test('o exemplo da página nomeia certo o maior e o menor saldo', () => {
+  const pagina = ler('app/pages/calculadora/renda-fixa/index.vue')
+  const constante = (nome: string) => Number(pagina.match(new RegExp(`const ${nome} = ([\\d.]+)`))![1])
+  const cdi = constante('CDI_EXEMPLO')
+  const ordem = compararRendaFixa({
+    ...base, cdiAnual: cdi, selicAnual: cdi, cdbPct: constante('CDB_EXEMPLO'), lciPct: constante('LCI_EXEMPLO'), poupancaMensal: constante('POUPANCA_EXEMPLO'),
+  })!.map((l) => l.produto)
+  assert.match(pagina, /no maior saldo, o da LCI a .+ emitida até 31\/12\/2026, e a .+ no menor, o da poupança\./)
+  assert.equal(ordem[0], 'lci')
+  assert.equal(ordem.at(-1), 'poupanca')
+})
+
 test('com aporte mensal, todos partem do mesmo total investido', () => {
   const linhas = compararRendaFixa({ ...base, mensal: 500, meses: 24 })!
   for (const l of linhas) assert.equal(l.investido, 22_000)
@@ -72,7 +84,7 @@ test('em empate de líquido vale a ordem CDB, LCI, Tesouro Selic, poupança', ()
 test('a LCI que empata com o CDB: em 12 meses fica perto de 100% × (1 − 17,5%)', () => {
   const pct = lciQueEmpata(base)!
   assert.ok(pct > 82 && pct < 84, String(pct))
-  const lci = simularCdi({ inicial: 10_000, mensal: 0, meses: 12, percentual: pct, cdiAnual: 14, isento: true })!
+  const lci = simularCdi({ inicial: 10_000, mensal: 0, meses: 12, percentual: pct, cdiAnual: 14, titulo: 'lci', emissao: 2026, inicio: '2026-12-23' })!
   perto(lci.liquido, linha(base, 'cdb').liquido, 0.001)
   // prazo mais longo, IR menor: a LCI precisa pagar mais para empatar
   assert.ok(lciQueEmpata({ ...base, meses: 36 })! > pct)

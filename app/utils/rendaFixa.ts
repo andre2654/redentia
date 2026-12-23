@@ -13,8 +13,13 @@
  * corridos: 22,5% até 180, 20% de 181 a 360, 17,5% de 361 a 720, 15% acima de 720.
  * A base é o rendimento líquido do IOF (Lei 8.981/1995, art. 65, § 1º).
  * IOF: a tabela do anexo do Decreto 6.306/2007, de 96% do rendimento no 1º dia
- * a 0% no 30º. Só entra na conta do CDB. LCI e LCA: isentas de IR para pessoa
- * física (o guia /guias/cdb-lci-lca), e a conta não aplica IOF nelas.
+ * a 0% no 30º. Só entra na conta do CDB; a conta não aplica IOF em LCI e LCA.
+ *
+ * IR (LCI e LCA, pessoa física): depende de quando o título foi emitido (Lei
+ * 15.588/2026, arts. 36, 38 e 40, IV). Emitido e pago até 31/12/2026: isento,
+ * mesmo se revendido depois. Emitido a partir de 1º/01/2027: 5% na fonte sobre o
+ * rendimento, em qualquer prazo. A regra é a mesma para CRI, CRA e LIG; a lei não
+ * cita LCD nem debênture incentivada.
  *
  * Poupança (Lei 8.177/1991, art. 12, redação da Lei 12.703/2012): com a meta da
  * Selic acima de 8,5% ao ano, 0,5% ao mês; igual ou abaixo, 70% da meta
@@ -27,6 +32,8 @@
 export type UnidadePrazoRf = 'dias' | 'meses' | 'anos'
 export type IndexadorRf = 'cdi' | 'pre' | 'ipca'
 export type TituloRf = 'cdb' | 'lci'
+/** Quando a LCI ou LCA foi emitida: 2026 é até 31/12/2026; 2027, daí em diante. */
+export type EmissaoRf = 2026 | 2027
 
 /** Os indicadores da conta, em % ao ano. */
 export interface PremissasRf {
@@ -63,6 +70,22 @@ export function irRegressivoRf(dias: number): number {
   return 0.15
 }
 
+/** A alíquota de IR da LCI ou LCA, pela emissão. Lei 15.588/2026, arts. 36 e 38. */
+export function irLciLcaRf(emissao: EmissaoRf): number {
+  return emissao === 2027 ? 0.05 : 0
+}
+
+/** A emissão de um título feito `dias` corridos depois de `inicio` (AAAA-MM-DD, o dia em São Paulo). */
+export function emissaoNoDiaRf(inicio: string, dias = 0): EmissaoRf {
+  return Date.parse(inicio) + dias * 86_400_000 >= Date.parse('2027-01-01') ? 2027 : 2026
+}
+
+/** O `emitida` do link ou da conta guardada. Outro valor não escolhe nada. */
+export function emissaoDoLinkRf(v: unknown): EmissaoRf | null {
+  const n = Number(v)
+  return n === 2026 || n === 2027 ? n : null
+}
+
 /** Fração do rendimento retida de IOF num resgate com `dias` corridos. */
 export function iofRegressivoRf(dias: number): number {
   if (!Number.isFinite(dias) || dias < 1) return 0
@@ -92,6 +115,8 @@ export interface EntradaRf {
   valor: number
   dias: number
   titulo: TituloRf
+  /** quando a LCI ou LCA foi emitida; no CDB não muda a conta */
+  emissao: EmissaoRf
   indexador: IndexadorRf
   taxa: number
   premissas: PremissasRf
@@ -127,10 +152,10 @@ export function simularRendaFixa(e: EntradaRf): ContaRf | null {
   if (taxaAnual == null || !Number.isFinite(taxaAnual)) return null
   const bruto = e.valor * (1 + taxaAnual / 100) ** (e.dias / 365)
   const rendimentoBruto = bruto - e.valor
-  const tributado = e.titulo === 'cdb'
-  const aliquotaIof = tributado ? iofRegressivoRf(e.dias) : 0
+  const lci = e.titulo === 'lci'
+  const aliquotaIof = lci ? 0 : iofRegressivoRf(e.dias)
   const iof = rendimentoBruto > 0 ? rendimentoBruto * aliquotaIof : 0
-  const aliquotaIr = tributado ? irRegressivoRf(e.dias) : 0
+  const aliquotaIr = lci ? irLciLcaRf(e.emissao) : irRegressivoRf(e.dias)
   const ir = rendimentoBruto - iof > 0 ? (rendimentoBruto - iof) * aliquotaIr : 0
   const liquido = bruto - iof - ir
   return {
@@ -154,7 +179,8 @@ export function simularRendaFixa(e: EntradaRf): ContaRf | null {
 /**
  * A taxa que o OUTRO tipo de título (mesmo indexador, mesmo prazo) precisa
  * para entregar o mesmo líquido. LCI de 85% do CDI em 365 dias → o CDB de
- * Y% do CDI que empata. Busca por bisseção (a conta é monótona na taxa).
+ * Y% do CDI que empata; `e.emissao` diz de quando é a LCI, nos dois sentidos.
+ * Busca por bisseção (a conta é monótona na taxa).
  */
 export function equivalenciaRf(e: EntradaRf, para: TituloRf): number | null {
   const base = simularRendaFixa(e)

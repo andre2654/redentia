@@ -21,6 +21,9 @@
  * mesmo padrão de reserva-de-emergencia.ts. As alíquotas da tabela regressiva
  * entram como regra geral com a ressalva de confirmar a vigente, no padrão do
  * guia de IR e do guia de ETFs. Números nos stat cards são estruturais.
+ * LCI e LCA (23/12/2026): a Lei 15.588/2026 cobra 5% das emitidas a partir de
+ * 2027, e as emitidas até 31/12/2026 seguem isentas para pessoa física. O texto
+ * diz as duas datas e não depende do dia da leitura.
  *
  * HTML dos blocos é local e confiável: só <strong> e <a href> internos.
  * Todas as rotas linkadas existem (glossário, tesouro, calculadoras, guias
@@ -34,15 +37,15 @@ export const CDB_LCI_LCA_GUIDE: GuideDoc = {
   title: 'CDB, LCI e LCA: como escolher a renda fixa do banco',
   dek: 'As três siglas dividem a mesma mecânica e mudam em três pontos que decidem tudo: quem garante, quanto o imposto leva e quando o dinheiro volta.',
   description:
-    'CDB, LCI e LCA explicados sem jargão: como o título bancário funciona, a diferença entre pós-fixado, prefixado e IPCA+, o que o FGC cobre, por que a isenção de LCI e LCA nem sempre vence e como comparar duas ofertas pelo retorno líquido. Guia claro e honesto da Aportou.',
+    'CDB, LCI e LCA explicados sem jargão: como o título bancário funciona, a diferença entre pós-fixado, prefixado e IPCA+, o que o FGC cobre, o imposto de LCI e LCA emitidas até 31/12/2026 e a partir de 2027 e como comparar duas ofertas pelo retorno líquido. Guia claro e honesto da Aportou.',
   summary:
     'A renda fixa do banco não é uma coisa só. Entenda o que você compra em um CDB, o que muda em LCI e LCA, até onde vai a garantia do FGC e o roteiro para comparar ofertas sem se deixar levar pela taxa da vitrine.',
   minutes: 10,
   author: 'Equipe Aportou',
   datePublished: '2026-08-04',
-  dateModified: '2026-08-04',
-  updatedLine: 'Atualizado em 4 ago 2026 · 10 min de leitura',
-  updatedShort: 'atualizado em ago 2026',
+  dateModified: '2026-12-23',
+  updatedLine: 'Atualizado em 23 dez 2026 · 10 min de leitura',
+  updatedShort: 'atualizado em dez 2026',
   sections: [
     {
       id: 'sec-1',
@@ -122,20 +125,20 @@ export const CDB_LCI_LCA_GUIDE: GuideDoc = {
       blocks: [
         {
           kind: 'p',
-          html: 'As regras a seguir são o desenho geral que vigora há anos, mas tributação muda por lei. Trate como referência e confirme o que vale no momento da sua aplicação, principalmente no caso das letras isentas, que voltam ao debate legislativo com frequência.',
+          html: 'As regras do CDB são o desenho geral que vigora há anos. As de LCI e LCA mudaram em dezembro de 2026: a Lei 15.588/2026 passou a cobrar imposto dos títulos emitidos a partir de 2027. Tributação muda por lei, então trate como referência e confirme o que vale no momento da sua aplicação.',
         },
         {
           kind: 'checks',
           items: [
             '<strong>CDB tem imposto de renda sobre o rendimento</strong>, retido na fonte no resgate ou no vencimento, pela tabela regressiva: a alíquota de referência começa em 22,5% para prazos curtos e cai até 15% depois de dois anos. Não incide sobre o valor investido, só sobre o que ele rendeu.',
             '<strong>IOF nos primeiros 30 dias.</strong> Resgate feito no primeiro mês sofre uma cobrança adicional que consome boa parte do rendimento do período. Na prática, título de renda fixa não é lugar para dinheiro de trinta dias.',
-            '<strong>LCI e LCA são isentas de imposto de renda para pessoa física</strong>, e é daí que vem a fama de renderem mais. A isenção é real, mas o emissor sabe dela e a embute na taxa que oferece.',
+            '<strong>Em LCI e LCA, o imposto depende da data de emissão.</strong> Emitidas e pagas até 31/12/2026: isentas de imposto de renda para pessoa física, mesmo se revendidas depois. A partir de 1º/01/2027: 5% de imposto sobre o rendimento, na fonte (Lei 15.588/2026). Contam as duas datas: o título reservado em dezembro e pago em janeiro já entra nos 5%. É do imposto menor que vem a fama de renderem mais. A vantagem é real, mas o emissor sabe dela e a embute na taxa que oferece.',
             '<strong>Taxa aparente não é o que você recebe.</strong> Não há custódia ou administração cobradas à parte nesses papéis; o custo está dentro da taxa. A comparação honesta é sempre entre valores líquidos, depois do imposto, no prazo em que você pretende ficar.',
           ],
         },
         {
           kind: 'p',
-          html: 'É por isso que a pergunta "isento rende mais?" não tem resposta fixa. Uma LCI isenta com taxa menor pode perder de um CDB tributado com taxa maior, e o inverso também acontece; o ponto de virada depende do prazo, porque a alíquota do CDB cai com o tempo. Faça a conta nos dois casos com o prazo real que você tem em mente. A <a href="/calculadora/cdb">calculadora de CDB, LCI e LCA</a> faz essa conta com o IR e o IOF e mostra a taxa que empata os dois. As outras <a href="/calculadoras">calculadoras da Aportou</a> ajudam a projetar o valor final, e o guia de <a href="/guias/como-declarar-investimentos-no-ir">como declarar investimentos no IR</a> cobre o que aparece na declaração anual, inclusive os papéis isentos, que também são declarados.',
+          html: 'É por isso que a pergunta "LCI rende mais que CDB?" não tem resposta fixa. Uma LCI com taxa menor pode perder de um CDB com taxa maior, mesmo pagando menos imposto, e o inverso também acontece; o ponto de virada depende da emissão da LCI e do prazo, porque a alíquota do CDB cai com o tempo. Faça a conta nos dois casos com o prazo real que você tem em mente. A <a href="/calculadora/cdb">calculadora de CDB, LCI e LCA</a> faz essa conta com o IR e o IOF, nas duas emissões, e mostra a taxa que empata os dois. As outras <a href="/calculadoras">calculadoras da Aportou</a> ajudam a projetar o valor final, e o guia de <a href="/guias/como-declarar-investimentos-no-ir">como declarar investimentos no IR</a> cobre o que aparece na declaração anual, inclusive os papéis isentos, que também são declarados.',
         },
       ],
     },
@@ -176,14 +179,14 @@ export const CDB_LCI_LCA_GUIDE: GuideDoc = {
             'Identifique a forma de remuneração antes de olhar o número. Comparar um prefixado com um pós-fixado pela taxa aparente não produz informação, são apostas diferentes.',
             'Veja quem é o emissor e some o que você já tem naquele mesmo conglomerado. Se a nova aplicação ultrapassa o limite vigente do FGC, o excedente muda de categoria de risco.',
             'Leia a liquidez real: existe carência, qual é o vencimento e o que acontece se você precisar sair antes.',
-            'Traga tudo para valor líquido, depois do imposto, no prazo que você pretende ficar. É o único terreno em que papel isento e papel tributado se comparam.',
+            'Traga tudo para valor líquido, depois do imposto, no prazo que você pretende ficar. É o único terreno em que papéis com impostos diferentes se comparam.',
             'Compare com a alternativa pública de prazo parecido. O prêmio do título bancário precisa pagar o risco de crédito e a menor flexibilidade de saída; se o ganho for marginal, o título público entrega mais tranquilidade pelo mesmo dinheiro.',
             'Anote o vencimento no calendário. Título que vence sem instrução deixa de render e o valor fica parado na conta, o que já custou muito rendimento a muita gente.',
           ],
         },
         {
           kind: 'p',
-          html: 'Três armadilhas aparecem com frequência. A primeira é <strong>escolher pela taxa mais alta da lista</strong>, que quase sempre pertence ao papel de prazo mais longo ou ao emissor de risco maior. A segunda é <strong>tratar isenção como sinônimo de vantagem</strong>, sem fazer a conta líquida. A terceira é <strong>concentrar tudo em um emissor</strong> porque a oferta dele é a melhor, ignorando que a garantia tem teto.',
+          html: 'Três armadilhas aparecem com frequência. A primeira é <strong>escolher pela taxa mais alta da lista</strong>, que quase sempre pertence ao papel de prazo mais longo ou ao emissor de risco maior. A segunda é <strong>tratar imposto menor como sinônimo de vantagem</strong>, sem fazer a conta líquida. A terceira é <strong>concentrar tudo em um emissor</strong> porque a oferta dele é a melhor, ignorando que a garantia tem teto.',
         },
       ],
     },
@@ -228,7 +231,7 @@ export const CDB_LCI_LCA_GUIDE: GuideDoc = {
     },
     {
       q: 'CDB, LCI ou LCA: qual rende mais?',
-      a: 'Não existe resposta fixa. LCI e LCA são isentas de imposto de renda para pessoa física e o CDB é tributado, mas os emissores sabem disso e costumam oferecer taxas menores nas letras. A comparação só faz sentido em valor líquido, depois do imposto, no prazo em que você pretende ficar. Como a alíquota do CDB cai com o tempo, o vencedor muda conforme o prazo, o que torna a conta obrigatória caso a caso.',
+      a: 'Não existe resposta fixa. LCI e LCA pagam menos imposto que o CDB: as emitidas e pagas até 31/12/2026 são isentas para pessoa física; a partir de 1º/01/2027, pagam 5%. Os emissores levam a diferença em conta e costumam oferecer taxas menores nas letras. A comparação só faz sentido em valor líquido, depois do imposto, no prazo em que você pretende ficar. Como a alíquota do CDB cai com o tempo, o vencedor muda conforme o prazo, o que torna a conta obrigatória caso a caso.',
     },
     {
       q: 'CDB é seguro? O que o FGC cobre?',
@@ -240,7 +243,7 @@ export const CDB_LCI_LCA_GUIDE: GuideDoc = {
     },
     {
       q: 'Preciso pagar imposto sobre CDB, LCI e LCA?',
-      a: 'Como regra geral, o CDB tem imposto de renda retido na fonte sobre o rendimento, pela tabela regressiva, com alíquota de referência que começa em 22,5% para prazos curtos e chega a 15% após dois anos, além de IOF nos primeiros 30 dias. LCI e LCA são isentas de imposto de renda para pessoa física. Regras tributárias mudam por lei, então confirme as vigentes antes de aplicar. Mesmo os papéis isentos entram na declaração anual.',
+      a: 'Como regra geral, o CDB tem imposto de renda retido na fonte sobre o rendimento, pela tabela regressiva, com alíquota de referência que começa em 22,5% para prazos curtos e chega a 15% após dois anos, além de IOF nos primeiros 30 dias. LCI e LCA emitidas e pagas até 31/12/2026 são isentas de imposto de renda para pessoa física; a partir de 1º/01/2027, pagam 5% sobre o rendimento, na fonte (Lei 15.588/2026). Regras tributárias mudam por lei, então confirme as vigentes antes de aplicar. Mesmo os papéis isentos entram na declaração anual.',
     },
     {
       q: 'Posso resgatar um CDB antes do vencimento?',

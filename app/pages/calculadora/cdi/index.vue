@@ -1,18 +1,21 @@
 <script setup lang="ts">
 // As tabelas usam a mesma referência da calculadora. Os exemplos didáticos têm taxa fixa.
+// LCI e LCA: os textos dizem as duas emissões (até 31/12/2026 e a partir de 2027)
+// e não dependem do relógio; os exemplos com aporte são de quem aporta de 2027 em diante.
 import type { TaxasQuantoRendeValor } from '~/utils/quanto-rende-valor'
 import { FAIXAS_IR_RENDA_FIXA, pctRf, reaisRf } from '~/utils/rendaFixa'
-import { linhasPorPercentualCdi, linhasPorValorCdi, simularCdi, taxasDoPercentualCdi, type EntradaCdi } from '~/utils/cdi'
+import { linhasPorPercentualCdi, linhasPorValorCdi, simularCdi, taxasDoPercentualCdi } from '~/utils/cdi'
 
-const CONTENT_VERSION = '2026-12-17'
+const CONTENT_VERSION = '2026-12-23'
 const lastUpdated = new Date(`${CONTENT_VERSION}T12:00:00Z`)
 const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 /** o CDI das tabelas de texto: um exemplo, não o dado de hoje */
 const CDI_EXEMPLO = 14
-const base: EntradaCdi = { inicial: 0, mensal: 1_000, meses: 60, percentual: 100, cdiAnual: CDI_EXEMPLO, isento: false }
-const exemplo5Anos = simularCdi(base)!
-const exemplo5AnosIsento = simularCdi({ ...base, isento: true })!
+const base = { inicial: 0, mensal: 1_000, meses: 60, percentual: 100, cdiAnual: CDI_EXEMPLO }
+const NA_LCI = { titulo: 'lci', emissao: 2027, inicio: '2027-01-01' } as const
+const exemplo5Anos = simularCdi({ ...base, titulo: 'cdb' })!
+const exemplo5AnosLci = simularCdi({ ...base, ...NA_LCI })!
 
 const fmt = (n: number, casas = 2) => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas }).format(n)
 
@@ -41,10 +44,11 @@ const mensal100 = computed(() => taxasDoPercentualCdi(cdiDaTabela.value, 100)?.m
 const linhasPercentual = computed(() => linhasPorPercentualCdi(cdiDaTabela.value).map((l) => [
   `${fmt(l.percentual, 0)}% do CDI`, `${fmt(l.mensal, 3)}%`, `${fmt(l.anual)}%`, reaisRf(l.liquido30d),
 ]))
-// quanto rende cada valor a 100% do CDI, de uma vez, sem aportes
-const linhasValor = computed(() => linhasPorValorCdi(cdiDaTabela.value).map((l) => [
-  fmt(l.valor, 0), fmt(l.liquido30d), fmt(l.liquido1a), fmt(l.isento1a),
-]))
+// quanto rende cada valor a 100% do CDI, de uma vez, sem aportes: o CDB e, em
+// tabela própria (cinco colunas não cabem no celular), a LCI ou LCA de cada emissão
+const porValor = computed(() => linhasPorValorCdi(cdiDaTabela.value))
+const linhasValor = computed(() => porValor.value.map((l) => [fmt(l.valor, 0), fmt(l.liquido30d), fmt(l.liquido1a)]))
+const linhasValorLci = computed(() => porValor.value.map((l) => [fmt(l.valor, 0), fmt(l.lci2026), fmt(l.lci2027)]))
 // atalhos: a conta abre preenchida (a CalcCdiSection lê taxa, valor, aporte e prazo da URL)
 const atalhosPercentual = [90, 100, 110, 120, 130, 150]
 const atalhosValor = [5_000, 10_000, 50_000, 100_000]
@@ -54,8 +58,8 @@ const taxa100 = taxasDoPercentualCdi(CDI_EXEMPLO, 100)!
 // R$ 1.000 por mês a 100% do CDI
 const prazosRende = [{ rotulo: '1 ano', meses: 12 }, { rotulo: '5 anos', meses: 60 }, { rotulo: '10 anos', meses: 120 }]
 const linhasRende = prazosRende.map((p) => {
-  const cdb = simularCdi({ ...base, meses: p.meses })!
-  const lci = simularCdi({ ...base, meses: p.meses, isento: true })!
+  const cdb = simularCdi({ ...base, meses: p.meses, titulo: 'cdb' })!
+  const lci = simularCdi({ ...base, meses: p.meses, ...NA_LCI })!
   return [p.rotulo, reaisRf(cdb.investido), reaisRf(cdb.liquido), reaisRf(lci.liquido)]
 })
 
@@ -81,11 +85,11 @@ const faqItems = [
   },
   {
     q: 'Como o IR incide quando faço aportes todo mês?',
-    a: 'Cada aporte é uma aplicação com a própria data, e o banco retém o IR de cada uma pela idade dela no resgate. Num resgate de tudo depois de 2 anos, o primeiro aporte paga 15% e o último paga 22,5%. Por isso a alíquota média de quem aporta todo mês fica acima de 15% mesmo em prazos longos. A calculadora faz essa conta aplicação por aplicação.',
+    a: 'Cada aporte é uma aplicação com a própria data, e o banco retém o IR de cada uma pela idade dela no resgate. Num resgate de tudo depois de 2 anos, o primeiro aporte paga 15% e o último paga 22,5%. Por isso a alíquota média de quem aporta todo mês fica acima de 15% mesmo em prazos longos. Na LCI e na LCA, cada aporte é um título novo: os feitos até 31/12/2026 são isentos para pessoa física e os feitos a partir de 2027 pagam 5%, em qualquer prazo (Lei 15.588/2026). A calculadora faz essa conta aplicação por aplicação.',
   },
   {
     q: 'Quanto rende R$ 1.000 por mês a 100% do CDI?',
-    a: `Com o CDI de exemplo de ${fmt(CDI_EXEMPLO, 0)}% ao ano, R$ 1.000 por mês num CDB por 5 anos somam ${reaisRf(exemplo5Anos.investido)} investidos e chegam a ${reaisRf(exemplo5Anos.liquido)} líquidos de IR. Numa LCI ou LCA com a mesma taxa, isenta, seriam ${reaisRf(exemplo5AnosIsento.liquido)}. Com o CDI de hoje, use a calculadora. É simulação, não promessa de rendimento.`,
+    a: `Com o CDI de exemplo de ${fmt(CDI_EXEMPLO, 0)}% ao ano, R$ 1.000 por mês num CDB por 5 anos somam ${reaisRf(exemplo5Anos.investido)} investidos e chegam a ${reaisRf(exemplo5Anos.liquido)} líquidos de IR. Numa LCI ou LCA com a mesma taxa e os aportes feitos a partir de 2027, com IR de 5%, seriam ${reaisRf(exemplo5AnosLci.liquido)}. Com o CDI de hoje, use a calculadora. É simulação, não promessa de rendimento.`,
   },
   {
     q: 'Onde ver o CDI de hoje?',
@@ -113,12 +117,12 @@ usePageSeo({
       inLanguage: 'pt-BR',
       dateModified: `${CONTENT_VERSION}T12:00:00Z`,
       description:
-        'Calcula quanto rende um percentual do CDI com valor inicial e aporte mensal, com o IR regressivo e o IOF de cada aplicação, em CDB ou em LCI e LCA isentas, e mostra a evolução mês a mês ou ano a ano.',
+        'Calcula quanto rende um percentual do CDI com valor inicial e aporte mensal, com o IR e o IOF de cada aplicação, em CDB ou em LCI e LCA emitidas até 31/12/2026 ou a partir de 2027, e mostra a evolução mês a mês ou ano a ano.',
       featureList: [
         'Rendimento de um percentual do CDI com aporte mensal',
         'Taxa ao ano e ao mês de qualquer percentual do CDI',
         'IR e IOF calculados aplicação por aplicação',
-        'Comparação entre CDB e LCI ou LCA isentas',
+        'LCI e LCA emitidas até 31/12/2026, isentas para pessoa física, ou a partir de 2027, com IR de 5%',
         'Evolução do valor líquido por mês ou por ano',
         'CDI do Banco Central, editável',
       ],
@@ -153,14 +157,21 @@ usePageSeo({
 
             <h3 class="cdip__h3 cdip__h3--mt">Rendimento líquido a 100% do CDI em reais</h3>
             <CalcTableCard class="ctc--compacta" alinhar-numeros tone="cream"
-              :columns="['Valor (R$)', 'CDB em 30 dias', 'CDB em 1 ano', 'LCI ou LCA em 1 ano']"
+              :columns="['Valor (R$)', 'CDB em 30 dias', 'CDB em 1 ano']"
               :rows="linhasValor"
-              note="Valor aplicado de uma vez, sem aportes. No CDB, o IR é de 22,5% em 30 dias e de 17,5% em 1 ano. LCI e LCA são isentas de IR para pessoa física. Simulação, não promessa de rendimento."
+              note="Valor aplicado de uma vez, sem aportes. O IR é de 22,5% em 30 dias e de 17,5% em 1 ano. Simulação, não promessa de rendimento."
             />
             <p class="cdip__atalhos">
               <span class="cdip__atalhos-rotulo">Fazer a conta com</span>
               <NuLinkSeta v-for="v in atalhosValor" :key="v" :to="`/calculadora/cdi?valor=${v}&aporte=0&prazo=1&unidade=anos&taxa=100&titulo=cdb&cdi=${cdiDaTabela}#cdi`">R$ {{ fmt(v, 0) }}</NuLinkSeta>
             </p>
+
+            <h3 class="cdip__h3 cdip__h3--mt">LCI ou LCA a 100% do CDI por 1 ano em reais</h3>
+            <CalcTableCard class="ctc--compacta" alinhar-numeros tone="cream"
+              :columns="['Valor (R$)', 'Emitida até 31/12/2026', 'Emitida a partir de 2027']"
+              :rows="linhasValorLci"
+              note="Rendimento líquido em 1 ano, sem aportes. Emitidas e pagas até 31/12/2026: isentas para pessoa física. A partir de 1º/01/2027: 5% de imposto na fonte (Lei 15.588/2026)."
+            />
           </div>
         </CalcBand>
 
@@ -172,7 +183,7 @@ usePageSeo({
             <p>
               Um investimento que paga um percentual do CDI rende esse percentual sobre o CDI de cada dia útil.
               Com um CDI de exemplo de {{ fmt(CDI_EXEMPLO, 0) }}% ao ano, R$ 1.000 por mês a 100% do CDI por 5 anos somam {{ reaisRf(exemplo5Anos.investido) }} investidos e chegam a <strong>{{ reaisRf(exemplo5Anos.liquido) }} líquidos</strong> num CDB, depois de {{ reaisRf(exemplo5Anos.ir) }} de IR.
-              Numa LCI ou LCA com a mesma taxa não há IR, e o líquido é {{ reaisRf(exemplo5AnosIsento.liquido) }}.
+              Numa LCI ou LCA com a mesma taxa, cada aporte feito a partir de 2027 paga 5% de imposto sobre o rendimento, e o líquido é {{ reaisRf(exemplo5AnosLci.liquido) }}.
             </p>
           </div>
         </CalcSplit>
@@ -181,10 +192,10 @@ usePageSeo({
             <p>Aporte no fim de cada mês, com um CDI de exemplo de {{ fmt(CDI_EXEMPLO, 0) }}% ao ano. Para o CDI de hoje e o seu percentual, use a calculadora.</p>
           </template>
           <div class="cdip__corpo">
-            <CalcTableCard alinhar-numeros
-              :columns="['Prazo', 'Investido', 'CDB líquido', 'LCI ou LCA']"
+            <CalcTableCard class="ctc--compacta" alinhar-numeros cards-mobile
+              :columns="['Prazo', 'Investido', 'CDB líquido', 'LCI ou LCA líquida']"
               :rows="linhasRende"
-              note="No CDB, o IR de cada aporte vai pela idade dele no resgate. LCI e LCA são isentas de IR para pessoa física. Simulação, não promessa de rendimento."
+              note="No CDB, o IR de cada aporte vai pela idade dele no resgate. Na LCI e na LCA, cada aporte é um título novo; a conta supõe os aportes feitos a partir de 2027, com 5% de imposto. Simulação, não promessa de rendimento."
             />
           </div>
         </CalcBand>
@@ -197,7 +208,7 @@ usePageSeo({
             <CalcTableCard alinhar-numeros tone="cream"
               :columns="['Prazo da aplicação', 'Alíquota do IR']"
               :rows="linhasIr"
-              note="Resgate nos primeiros 30 dias também paga IOF sobre o rendimento (Decreto 6.306/2007)."
+              note="Resgate nos primeiros 30 dias também paga IOF sobre o rendimento (Decreto 6.306/2007). A tabela não vale para LCI e LCA: o aporte feito a partir de 2027 paga 5% em qualquer prazo (Lei 15.588/2026)."
             />
             <div class="cdip__prosa cdip__prosa--mt">
               <p>
@@ -231,7 +242,7 @@ usePageSeo({
           </div>
           <aside class="cdip__fontes">
             <p class="cdip__fontes-titulo">De onde vem a conta</p>
-            <p class="cdip__fontes-p">IR: <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033compilado.htm" target="_blank" rel="noopener nofollow">Lei 11.033/2004</a>, art. 1º. IOF: <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener nofollow">Decreto 6.306/2007</a>, anexo.</p>
+            <p class="cdip__fontes-p">IR: <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033compilado.htm" target="_blank" rel="noopener nofollow">Lei 11.033/2004</a>, art. 1º. IOF: <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener nofollow">Decreto 6.306/2007</a>, anexo. IR de LCI e LCA: <a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm" target="_blank" rel="noopener nofollow">Lei 15.588/2026</a>, arts. 36, 38 e 40.</p>
             <p class="cdip__fontes-p">CDI: SGS do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a> (séries 12 e 4389). Prazo em dias corridos sobre 365; o % do CDI sobre o CDI por dia útil, base 252. Simulação educativa, não recomendação.</p>
           </aside>
         </CalcBand>

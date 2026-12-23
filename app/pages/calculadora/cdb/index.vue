@@ -7,8 +7,10 @@
 // A conta mora em utils/rendaFixa.ts (tests/renda-fixa.test.ts). Os fatos de
 // imposto e de regra desta página são os do guia /guias/cdb-lci-lca e os já
 // publicados no Tesouro Reserva (Lei 11.033/2004, Decreto 6.306/2007, Lei
-// 12.703/2012, Lei 8.981/1995). As tabelas de texto usam um CDI de EXEMPLO de
-// 14% ao ano, dito como exemplo; a ferramenta usa o CDI do Banco Central.
+// 12.703/2012, Lei 8.981/1995), mais a Lei 15.588/2026: LCI e LCA emitidas a
+// partir de 2027 pagam 5% de IR. Os textos dizem as duas emissões lado a lado e
+// não dependem do relógio. As tabelas de texto usam um CDI de EXEMPLO de 14% ao
+// ano, dito como exemplo; a ferramenta usa o CDI do Banco Central.
 import {
   FAIXAS_IR_RENDA_FIXA,
   TABELA_IOF_REGRESSIVO,
@@ -20,15 +22,19 @@ import {
   type EntradaRf,
 } from '~/utils/rendaFixa'
 
-const CONTENT_VERSION = '2026-12-17'
+const CONTENT_VERSION = '2026-12-23'
 const lastUpdated = new Date(`${CONTENT_VERSION}T12:00:00Z`)
 const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 /** o CDI das tabelas de texto: um exemplo, não o dado de hoje */
 const CDI_EXEMPLO = 14
-const exemplo: EntradaRf = { valor: 10_000, dias: 365, titulo: 'cdb', indexador: 'cdi', taxa: 100, premissas: { cdiAnual: CDI_EXEMPLO, ipcaAnual: 0 } }
+const exemplo: EntradaRf = { valor: 10_000, dias: 365, titulo: 'cdb', emissao: 2026, indexador: 'cdi', taxa: 100, premissas: { cdiAnual: CDI_EXEMPLO, ipcaAnual: 0 } }
 const contaExemplo = simularRendaFixa(exemplo)!
-const lciDoExemplo = equivalenciaRf(exemplo, 'lci')!
+/** a LCI ou LCA de cada emissão: o líquido com a mesma taxa do CDB e a taxa que empata com ele */
+const lciDoExemplo = {
+  ate2026: { liquido: simularRendaFixa({ ...exemplo, titulo: 'lci' })!.liquido, empate: equivalenciaRf(exemplo, 'lci')! },
+  de2027: { liquido: simularRendaFixa({ ...exemplo, titulo: 'lci', emissao: 2027 })!.liquido, empate: equivalenciaRf({ ...exemplo, emissao: 2027 }, 'lci')! },
+}
 
 const fmt = (n: number, casas = 2) => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas }).format(n)
 
@@ -45,12 +51,15 @@ const linhasIof = [0, 1, 2].map((b) => {
   return TABELA_IOF_REGRESSIVO.slice(ini, ini + 10).map((p, j) => `Dia ${ini + j + 1}: ${p}%`)
 })
 
-// a equivalência LCI → CDB por prazo
+// a equivalência LCI → CDB por prazo, uma tabela para cada emissão
 const prazosEq = [180, 360, 720, 1080]
-const linhasEquivalencia = [85, 90, 95, 100].map((lci) => [
-  `${lci}% do CDI`,
-  ...prazosEq.map((dias) => `${fmt(equivalenciaRf({ ...exemplo, titulo: 'lci', taxa: lci, dias }, 'cdb')!)}%`),
-])
+const equivalencias = EMISSOES_LCI.map((o) => ({
+  titulo: `LCI ou LCA emitida ${o.label}`,
+  linhas: [85, 90, 95, 100].map((lci) => [
+    `${lci}% do CDI`,
+    ...prazosEq.map((dias) => `${fmt(equivalenciaRf({ ...exemplo, titulo: 'lci', emissao: o.value, taxa: lci, dias }, 'cdb')!)}%`),
+  ]),
+}))
 
 // quanto rende R$ 1.000, R$ 10.000 e R$ 100.000
 const prazosRende = [{ rotulo: '6 meses', dias: 183 }, { rotulo: '1 ano', dias: 365 }, { rotulo: '2 anos', dias: 730 }]
@@ -61,7 +70,7 @@ const linhasRende = [1_000, 10_000, 100_000].map((valor) => [
 const poupancaExemplo = simularPoupancaRf(10_000, 365, 15, 0)!
 
 const linhasDiferencas = [
-  ['Imposto de renda', 'Retido na fonte, tabela regressiva de 22,5% a 15%', 'Isentas para pessoa física', 'Isenta para pessoa física'],
+  ['Imposto de renda', 'Retido na fonte, tabela regressiva de 22,5% a 15%', 'Emitidas até 31/12/2026: isentas para pessoa física. A partir de 2027: 5% na fonte', 'Isenta para pessoa física'],
   ['IOF', 'No resgate nos primeiros 30 dias', 'Não entra nesta conta', 'Não entra nesta conta'],
   ['Liquidez', 'Depende do papel: há CDB com liquidez diária, com carência ou só no vencimento', 'Prazo mínimo definido em regulação', 'Rende no aniversário mensal do depósito'],
   ['Garantia do FGC', 'Sim, até o limite vigente por CPF e por instituição', 'Sim, até o limite vigente por CPF e por instituição', 'Sim, até o limite vigente por CPF e por instituição'],
@@ -75,11 +84,11 @@ const faqItems = [
   },
   {
     q: 'CDB ou LCI: qual rende mais?',
-    a: `Não há resposta fixa. A LCI e a LCA são isentas de IR para pessoa física, o CDB não, e os emissores costumam pagar taxa menor nas letras. Compare o líquido no prazo em que você vai ficar. Em 365 dias, com o IR de 17,5%, um CDB de 100% do CDI empata com uma LCI de cerca de ${fmt(lciDoExemplo, 1)}% do CDI, no CDI de exemplo de ${fmt(CDI_EXEMPLO, 0)}%.`,
+    a: `Não há resposta fixa. O CDB paga IR de 22,5% a 15%. A LCI e a LCA emitidas até 31/12/2026 são isentas para pessoa física, e as emitidas a partir de 2027 pagam 5%. Em troca, os emissores costumam pagar taxa menor nas letras. Compare o líquido no prazo em que você vai ficar. Em 365 dias, com o IR de 17,5%, um CDB de 100% do CDI empata com uma LCI de cerca de ${fmt(lciDoExemplo.ate2026.empate, 1)}% do CDI emitida até 31/12/2026 ou de ${fmt(lciDoExemplo.de2027.empate, 1)}% emitida a partir de 2027, no CDI de exemplo de ${fmt(CDI_EXEMPLO, 0)}%.`,
   },
   {
     q: 'Como calcular a equivalência entre LCI e CDB?',
-    a: 'Divida a taxa da LCI pela parte que o IR deixa: taxa do CDB = taxa da LCI ÷ (1 − alíquota do IR). Com o IR de 17,5%, divida por 0,825. A regra é exata para o rendimento do período; em % do CDI ela é uma aproximação, porque o percentual incide sobre o CDI de cada dia útil. A calculadora faz a conta exata.',
+    a: 'Divida a taxa da LCI pela parte que o IR do CDB deixa: taxa do CDB = taxa da LCI ÷ (1 − alíquota do IR). Com o IR de 17,5%, divida por 0,825. A conta direta vale para a LCI emitida até 31/12/2026, isenta para pessoa física. A emitida a partir de 2027 paga 5%: multiplique antes a taxa dela por 0,95. A regra é exata para o rendimento do período; em % do CDI ela é uma aproximação, porque o percentual incide sobre o CDI de cada dia útil. A calculadora faz a conta exata.',
   },
   {
     q: 'Qual o imposto de renda do CDB?',
@@ -91,7 +100,7 @@ const faqItems = [
   },
   {
     q: 'LCI e LCA pagam imposto de renda?',
-    a: 'São isentas de IR para pessoa física. Mesmo isentas, entram na declaração anual. A isenção é um dos motivos de a taxa delas costumar ser menor que a de um CDB do mesmo prazo.',
+    a: 'Depende de quando o título foi emitido. As emitidas e pagas até 31/12/2026 são isentas de IR para pessoa física, mesmo se revendidas depois. A partir de 1º/01/2027, pagam 5% sobre o rendimento, na fonte (Lei 15.588/2026). O título reservado em dezembro e pago em janeiro já entra nos 5%. Mesmo as isentas entram na declaração anual. O imposto menor é um dos motivos de a taxa delas costumar ser menor que a de um CDB do mesmo prazo.',
   },
   {
     q: 'A poupança rende mais que o CDB?',
@@ -119,10 +128,10 @@ usePageSeo({
       inLanguage: 'pt-BR',
       dateModified: `${CONTENT_VERSION}T12:00:00Z`,
       description:
-        'Calcula o valor bruto, o IOF, o IR regressivo e o valor líquido de CDB, LCI e LCA em % do CDI, prefixados ou IPCA +, a equivalência entre o título tributado e o isento, e a poupança no mesmo prazo.',
+        'Calcula o valor bruto, o IOF, o IR e o valor líquido de CDB, LCI e LCA em % do CDI, prefixados ou IPCA +, com LCI e LCA emitidas até 31/12/2026 ou a partir de 2027, a equivalência entre elas e o CDB, e a poupança no mesmo prazo.',
       featureList: [
         'Valor bruto, IOF, IR e valor líquido do CDB',
-        'LCI e LCA isentas de IR para pessoa física',
+        'LCI e LCA emitidas até 31/12/2026, isentas para pessoa física, ou a partir de 2027, com IR de 5%',
         'Rentabilidade em % do CDI, prefixada ou IPCA +',
         'Equivalência entre LCI ou LCA e CDB no mesmo prazo',
         'Comparação com a poupança',
@@ -147,7 +156,7 @@ usePageSeo({
             <p>
               Um CDB rende a taxa contratada sobre o valor aplicado, e o IR leva uma parte do rendimento no resgate.
               Com um CDI de exemplo de {{ fmt(CDI_EXEMPLO, 0) }}% ao ano, R$ 10.000 a 100% do CDI por 1 ano chegam a {{ reaisRf(contaExemplo.bruto) }} brutos e <strong>{{ reaisRf(contaExemplo.liquido) }} líquidos</strong>, depois de {{ reaisRf(contaExemplo.ir) }} de IR (17,5%).
-              Numa LCI ou LCA com a mesma taxa não há IR, e o líquido é o bruto.
+              Uma LCI ou LCA com a mesma taxa chega a {{ reaisRf(lciDoExemplo.ate2026.liquido) }} líquidos se emitida até 31/12/2026, isenta para pessoa física, e a {{ reaisRf(lciDoExemplo.de2027.liquido) }} se emitida a partir de 2027, com IR de 5%.
             </p>
           </div>
         </CalcSplit>
@@ -161,7 +170,7 @@ usePageSeo({
             <CalcTableCard alinhar-numeros tone="cream"
               :columns="['Prazo da aplicação', 'Alíquota do IR', `Exemplo: R$ 10.000 a 100% do CDI de ${fmt(CDI_EXEMPLO, 0)}%`]"
               :rows="linhasIr"
-              note="LCI e LCA: isentas de IR para pessoa física. Poupança: isenta para pessoa física."
+              note="LCI e LCA emitidas e pagas até 31/12/2026: isentas para pessoa física. A partir de 1º/01/2027: 5% de imposto na fonte, em qualquer prazo (Lei 15.588/2026). Poupança: isenta para pessoa física."
             />
           </div>
         </CalcBand>
@@ -185,21 +194,23 @@ usePageSeo({
             <CalcFormulaCard
               :terms="[
                 { sym: 'Taxa do CDB', desc: 'a taxa que o CDB precisa para dar o mesmo líquido' },
-                { sym: 'Taxa da LCI', desc: 'a taxa da LCI ou LCA, isenta de IR' },
-                { sym: 'Alíquota do IR', desc: '22,5%, 20%, 17,5% ou 15%, pelo prazo' },
+                { sym: 'Taxa da LCI', desc: 'a taxa da LCI ou LCA' },
+                { sym: 'IR da LCI', desc: 'zero se emitida até 31/12/2026, 5% se emitida a partir de 2027' },
+                { sym: 'IR do CDB', desc: '22,5%, 20%, 17,5% ou 15%, pelo prazo' },
               ]"
-            >Taxa do CDB = Taxa da LCI ÷ (1 − Alíquota do IR)</CalcFormulaCard>
+            >Taxa do CDB = Taxa da LCI × (1 − IR da LCI) ÷ (1 − IR do CDB)</CalcFormulaCard>
             <div class="cdbp__prosa cdbp__prosa--mt">
               <p>
-                Em 1 ano, o IR do CDB é de 17,5%, e o divisor é 0,825. Uma LCI que rende 8,25% no período empata com um CDB que rende 10% (8,25 ÷ 0,825).
-                Em % do CDI a regra é uma aproximação, porque o percentual incide sobre o CDI de cada dia útil: com um CDI de exemplo de {{ fmt(CDI_EXEMPLO, 0) }}%, um CDB de 100% do CDI em 365 dias empata com uma LCI de {{ fmt(lciDoExemplo) }}% do CDI.
-                A tabela abaixo faz a conta exata para quatro taxas de LCI e quatro prazos.
+                Em 1 ano, o IR do CDB é de 17,5%, e o divisor é 0,825. Uma LCI emitida até 31/12/2026 que rende 8,25% no período empata com um CDB que rende 10% (8,25 ÷ 0,825). A emitida a partir de 2027 precisa render 8,68% (8,68 × 0,95 ÷ 0,825).
+                Em % do CDI a regra é uma aproximação, porque o percentual incide sobre o CDI de cada dia útil: com um CDI de exemplo de {{ fmt(CDI_EXEMPLO, 0) }}%, um CDB de 100% do CDI em 365 dias empata com uma LCI de {{ fmt(lciDoExemplo.ate2026.empate) }}% do CDI emitida até 31/12/2026 ou de {{ fmt(lciDoExemplo.de2027.empate) }}% emitida a partir de 2027.
+                As tabelas abaixo fazem a conta exata para quatro taxas de LCI e quatro prazos.
               </p>
             </div>
-            <div class="cdbp__tabela">
-              <CalcTableCard alinhar-numeros tone="cream"
+            <div v-for="t in equivalencias" :key="t.titulo" class="cdbp__tabela">
+              <h3 class="cdbp__h3">{{ t.titulo }}</h3>
+              <CalcTableCard class="ctc--compacta" alinhar-numeros tone="cream"
                 :columns="['LCI ou LCA a', '180 dias', '360 dias', '720 dias', '1.080 dias']"
-                :rows="linhasEquivalencia"
+                :rows="t.linhas"
                 :note="`O CDB equivalente, em % do CDI, com um CDI de exemplo de ${fmt(CDI_EXEMPLO, 0)}% ao ano.`"
               />
             </div>
@@ -262,7 +273,7 @@ usePageSeo({
           </div>
           <aside class="cdbp__fontes">
             <p class="cdbp__fontes-titulo">De onde vem a conta</p>
-            <p class="cdbp__fontes-p">IR: <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033compilado.htm" target="_blank" rel="noopener nofollow">Lei 11.033/2004</a>, art. 1º. IOF: <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener nofollow">Decreto 6.306/2007</a>, anexo. Base do IR sem o IOF e poupança isenta: <a href="https://www.planalto.gov.br/ccivil_03/leis/l8981.htm" target="_blank" rel="noopener nofollow">Lei 8.981/1995</a>, arts. 65 e 68. Poupança: <a href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12703.htm" target="_blank" rel="noopener nofollow">Lei 12.703/2012</a>.</p>
+            <p class="cdbp__fontes-p">IR: <a href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033compilado.htm" target="_blank" rel="noopener nofollow">Lei 11.033/2004</a>, art. 1º. IOF: <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm" target="_blank" rel="noopener nofollow">Decreto 6.306/2007</a>, anexo. Base do IR sem o IOF e poupança isenta: <a href="https://www.planalto.gov.br/ccivil_03/leis/l8981.htm" target="_blank" rel="noopener nofollow">Lei 8.981/1995</a>, arts. 65 e 68. IR de LCI e LCA: <a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm" target="_blank" rel="noopener nofollow">Lei 15.588/2026</a>, arts. 36, 38 e 40. Poupança: <a href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12703.htm" target="_blank" rel="noopener nofollow">Lei 12.703/2012</a>.</p>
             <p class="cdbp__fontes-p">CDI, Selic meta e TR: SGS do <a href="https://www.bcb.gov.br" target="_blank" rel="noopener nofollow">Banco Central</a> (séries 4389, 432 e 195). Prazo em dias corridos sobre 365; o % do CDI sobre o CDI por dia útil, base 252. Simulação educativa, não recomendação.</p>
           </aside>
         </CalcBand>
@@ -290,7 +301,8 @@ usePageSeo({
 .cdbp__prosa strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
 .cdbp__prosa a { color: var(--nu-blue-text); font-weight: var(--nu-w-medio); text-decoration: underline; text-underline-offset: 3px; }
 .cdbp__prosa--mt { margin-top: 18px; }
-.cdbp__tabela { margin-top: 18px; }
+.cdbp__tabela { margin-top: clamp(26px, 3vw, 36px); }
+.cdbp__h3 { margin: 0 0 12px; color: var(--nu-ink); font-size: var(--nu-fs-lg); font-weight: var(--nu-w-forte); letter-spacing: -.2px; }
 .cdbp__iof { margin: 0; padding-left: 18px; color: var(--nu-gray-3); font-size: 15px; line-height: 1.7; font-variant-numeric: tabular-nums; }
 .cdbp__corpo { max-width: 980px; margin-left: auto; margin-right: auto; }
 /* cartões de link (Continue a leitura), como os das outras calculadoras */

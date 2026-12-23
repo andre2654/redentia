@@ -71,7 +71,9 @@ Frase obrigatória quando você assumiu a base:
 | Prefixado | `{kind: "rf", indexer: "pre", value, rate_pct, duration_years}`; 12,5% a.a. é `rate_pct: 12.5` |
 | IPCA+ | `{kind: "rf", indexer: "ipca", value, rate_pct, duration_years}`; IPCA + 6% é `rate_pct: 6` |
 
-LCI, LCA e debênture incentivada levam `isento: true`. Prazo desconhecido no prefixado ou IPCA+: pergunte. Sem `duration_years` o motor não aplica a marcação a mercado do choque de juros, e a linha sai mais estável do que é. `label` dá nome legível à linha ("CDB Banco X").
+LCI e LCA emitidas e pagas até 31/12/2026 e debênture incentivada levam `isento: true`. LCI e LCA de 2027 em diante pagam 5% na fonte (Lei 15.588/2026), e o motor só conhece isento ou 15%: marque `isento: true` também e diga que o cenário não desconta esses 5%.
+
+Prazo desconhecido no prefixado ou IPCA+: pergunte. Sem `duration_years` o motor não aplica a marcação a mercado do choque de juros, e a linha sai mais estável do que é. `label` dá nome legível à linha ("CDB Banco X").
 
 Limites: 1 a 60 posições. Acima de 60, peça um recorte ou agrupe a cauda.
 

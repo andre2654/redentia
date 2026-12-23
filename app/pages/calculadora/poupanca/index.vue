@@ -52,7 +52,7 @@ const linhasRegra = [6, 7, 8.5, 10, SELIC_EXEMPLO].map((s) => {
 })
 
 // a comparação do exemplo: R$ 10.000 por 1 ano
-const cdbExemplo = simularCdi({ inicial: 10_000, mensal: 0, meses: 12, percentual: 100, cdiAnual: SELIC_EXEMPLO, isento: false })!
+const cdbExemplo = simularCdi({ inicial: 10_000, mensal: 0, meses: 12, percentual: 100, cdiAnual: SELIC_EXEMPLO, titulo: 'cdb' })!
 const selicExemplo = simularSelic({ inicial: 10_000, mensal: 0, meses: 12, selicAnual: SELIC_EXEMPLO, adicional: 0, custodia: true })!
 const ipca12 = ipca12Meses(SERIE_IPCA_GUARDADA)!
 const ipcaAte = mesPorExtenso(ultimoMesIpca(SERIE_IPCA_GUARDADA))
