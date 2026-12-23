@@ -290,7 +290,7 @@ function tentarDeNovo() { void refreshNuxtData(`setor-${entry!.ptSlug}`) }
       :secondary="{ label: 'Ver todos os setores', to: '/setor' }"
     >
       <template #title>Acompanhe o setor {{ entry.name.toLowerCase() }} na sua carteira</template>
-      <template #subtitle>Crie sua conta grátis e veja como as empresas deste setor aparecem em cada ranking, com dados atualizados diariamente.</template>
+      <template #subtitle>Com a conta, você segue as empresas que escolher e recebe o resumo do mercado às 7h30, nos dias úteis. A carteira conectada faz parte da assinatura.</template>
     </MercadoFecho>
   </div>
 </template>

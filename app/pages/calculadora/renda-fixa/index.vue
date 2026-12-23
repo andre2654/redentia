@@ -225,10 +225,8 @@ usePageSeo({
     </CalcDuvidas>
 
     <CalcFaixaCta
-      titulo="Quer ver os seus investimentos num lugar só?"
-      texto="Com a conta grátis da Aportou, você guarda as suas contas e acompanha a carteira com os seus números de verdade."
+      titulo="Guarde esta simulação"
       :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=renda-fixa' }"
-      :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
     />
   </div>
 </template>

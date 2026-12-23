@@ -196,10 +196,8 @@ usePageSeo({
     </CalcDuvidas>
 
     <CalcFaixaCta
-      titulo="Quer saber se a sua carteira ganha da inflação?"
-      texto="Com a conta grátis da Aportou, você guarda as suas contas e acompanha a carteira com os seus números de verdade."
+      titulo="Guarde esta simulação"
       :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=ipca' }"
-      :secundario="{ label: 'Ver mais calculadoras', to: '/calculadoras' }"
     />
   </div>
 </template>

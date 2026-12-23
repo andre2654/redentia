@@ -12,6 +12,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { CONECTAR_CARTEIRA_AO_CHATGPT_GUIDE as CONECTAR } from '../app/content/guias/conectar-carteira-ao-chatgpt.ts'
 import { MCP_PARA_INVESTIMENTOS_GUIDE as MCP } from '../app/content/guias/mcp-para-investimentos.ts'
+import { conversasCalculadoras } from '../app/utils/conversasCalculadoras.ts'
 
 const ler = (f: string) => readFileSync(new URL(`../app/${f}`, import.meta.url), 'utf8')
 // Junta quebras de linha do template para a frase não escapar do grep.
@@ -116,6 +117,26 @@ test('CV-21: o llms.txt, a busca, o cartão do guia e a seção da conta contam 
   assert.match(/class="mcp__desc">([^<]+)</.exec(conta)![1]!, DA_ASSINATURA)
   for (const f of ['components/conta/ContaMcp.vue', 'components/mcp/McpConexaoModal.vue'])
     assert.doesNotMatch(semComentarios(ler(f)), DE_GRACA, f)
+})
+
+test('CV-21: onde o site convida a conectar a carteira, diz que a conexão é da assinatura', () => {
+  for (const f of [
+    'components/cta/CtaConectarCarteira.vue', 'components/conta/ContaOpenFinance.vue', 'components/nu/NuWhatsApp.vue',
+    'pages/noticias.vue', 'pages/institucional/contact.vue', 'content/guias/reserva-de-emergencia.ts',
+    'pages/tesouro/index.vue', 'pages/tesouro/[slug].vue', 'pages/setor/index.vue', 'pages/setor/[slug].vue',
+  ]) assert.match(semComentarios(ler(f)), DA_ASSINATURA, f)
+  // aqui o botão guarda a conta da calculadora: o convite não fala da carteira
+  for (const c of ['poupanca', 'renda-fixa', 'ipca'])
+    assert.doesNotMatch(semComentarios(ler(`pages/calculadora/${c}/index.vue`)), /num lugar só|sua carteira ganha da inflação|conta grátis da Aportou/, c)
+  for (const c of Object.values(conversasCalculadoras)) assert.doesNotMatch(c.beneficio, /bancos conectados/, c.beneficio)
+})
+
+test('CV-21: a folha de conta, que não fala da assinatura, manda ao botão que o muro da carteira mostra', () => {
+  const folha = semComentarios(ler('components/cadastro/CadastroFolha.vue'))
+  const muro = semComentarios(ler('components/assinatura/AssinaturaMuro.vue'))
+  const botao = /carteira: \{ titulo: '[^']+', linha: 'Na sua carteira, toque em "([^"]+)"/.exec(folha)?.[1]
+  assert.ok(botao && muro.includes(`>${botao}</NuBotaoSeta>`), botao)
+  assert.match(muro, /Conecte seus bancos com a assinatura\./)
 })
 
 /** os passos numerados de um guia */

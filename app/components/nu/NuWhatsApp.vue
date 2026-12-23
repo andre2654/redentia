@@ -30,6 +30,9 @@ const dialogo = ref<HTMLDialogElement>()
 const aberto = ref(false)
 const { estado, consultar, whatsapp, aporteDisponivel, linkCalculadora, linkRanking } = usePreviaWhatsApp(assunto)
 const habilitado = computed(() => assinatura.ent.value?.whatsapp_conversa === true)
+// O exemplo é a carteira de alguém: quem ainda não assina lê o que a resposta com os números dele pede.
+// As páginas de preço teto não mudam de texto agora.
+const avisaAssinatura = computed(() => !habilitado.value && !route.path.startsWith('/calculadora/preco-teto'))
 const gesto = computed(() => props.ranking ? props.ranking.canal : props.calculadora ? 'calc-' + props.calculadora : props.aporte ? 'aporte-carteira' : assunto.value)
 // O canal só fornece o rascunho. O contato já está disponível no primeiro toque.
 const contato = computed(() => props.ranking
@@ -122,6 +125,7 @@ watch(() => route.fullPath, () => dialogo.value?.close())
           <button type="button" aria-label="Fechar" @click="dialogo?.close()">×</button>
         </div>
         <ConversaAportou :assunto="aporte ? 'risco' : assunto" :exemplo="cena" compacta />
+        <p v-if="avisaAssinatura" class="nwa-modal__nota">A resposta com os seus investimentos faz parte da assinatura.</p>
         <a class="nwa-modal__abrir" :href="linkContextual ?? contato" :data-destino="destino" target="_blank" rel="noopener noreferrer" @click="registrar">
           Abrir WhatsApp <HomeNovaSeta />
         </a>
@@ -157,6 +161,7 @@ watch(() => route.fullPath, () => dialogo.value?.close())
 .nwa-modal__topo button { flex: none; }
 .nwa-modal__topo h2 { margin: 0; font: 300 clamp(25px, 7vw, 32px)/1.1 var(--nu-hn-serifa); text-wrap:balance; }
 .nwa-modal__topo button { cursor: pointer; width: 44px; height: 44px; border-radius: 50%; color: inherit; background: var(--nu-white); border: 1px solid var(--nu-hn-fio); font-size: 24px; }
+.nwa-modal__nota { margin: 12px 0 0; color: var(--nu-hn-cinza); font-size: 14px; line-height: 1.4; text-align: center; text-wrap: balance; }
 .nwa-modal__abrir { position:sticky; bottom:0; box-shadow:0 12px 0 12px var(--nu-hn-papel); gap: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; min-height: 46px; text-decoration: none; font-size: 15px; text-align: center; margin-top: 16px; background: var(--nu-hn-tinta); color: var(--nu-white); border-radius: 8px; padding: 8px; }
 @media (max-width: 700px) {
   .nwa--faixa { display: grid; grid-template-columns: 1fr 60px; padding: 18px 18px 10px; gap: 4px 10px; }

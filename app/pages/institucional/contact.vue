@@ -28,7 +28,7 @@ const SUPPORT_EMAIL = 'relacionamento@redentia.com.br'
 const faqs: NuFaqItem[] = [
   {
     q: 'Como posso conectar minha corretora?',
-    a: 'Você pode conectar seus bancos e corretoras pelo Open Finance, autorizando o compartilhamento no aplicativo da própria instituição.',
+    a: 'Você pode conectar seus bancos e corretoras pelo Open Finance, autorizando o compartilhamento no aplicativo da própria instituição. A conexão faz parte da assinatura.',
   },
   {
     q: 'Meus dados estão seguros?',

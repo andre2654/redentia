@@ -89,6 +89,7 @@ usePageSeo({
           {{ isAuthenticated
             ? 'Conecte sua corretora para filtrar o feed pelos seus ativos: só o que afeta o seu dinheiro.'
             : 'Entre na sua conta e conecte a carteira para ver só o que afeta os seus ativos.' }}
+          A conexão faz parte da assinatura.
         </div>
         <NuBotaoSeta :to="isAuthenticated ? '/' : '/login?redirect=/noticias'" variante="azul" tamanho="m" class="nof__empty-cta">
           {{ isAuthenticated ? 'Conectar carteira' : 'Entrar na Aportou' }}

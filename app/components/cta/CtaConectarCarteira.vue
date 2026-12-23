@@ -32,7 +32,7 @@ function clicar() {
     <div class="ccc__bloco">
       <div class="ccc__copy">
         <p class="ccc__titulo">{{ titulo }}</p>
-        <p class="ccc__texto">{{ corpo }}</p>
+        <p class="ccc__texto">{{ corpo }} A carteira conectada faz parte da assinatura.</p>
       </div>
       <div class="ccc__acao">
         <NuBotaoSeta :to="gesto ? undefined : to" variante="azul" tamanho="m" @click="clicar">Conectar carteira</NuBotaoSeta>

@@ -178,7 +178,7 @@ export const RESERVA_DE_EMERGENCIA_GUIDE: GuideDoc = {
         },
         {
           kind: 'p',
-          html: 'Para acompanhar onde cada parte do seu dinheiro está e se a reserva continua do tamanho certo, a <a href="/carteira">carteira da Aportou</a> reúne as suas posições em uma visão só.',
+          html: 'Para acompanhar onde cada parte do seu dinheiro está e se a reserva continua do tamanho certo, a <a href="/carteira">carteira da Aportou</a> reúne as suas posições em uma visão só. Conectar os bancos faz parte da assinatura.',
         },
       ],
     },
