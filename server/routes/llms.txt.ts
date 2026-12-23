@@ -74,7 +74,8 @@ Estas páginas são mantidas com dados atualizados, conteúdo answer-first e est
 
 ### Mercado (atualizado diariamente após o pregão)
 
-- [Home, terminal de investimentos](${o}/): panorama do dia na B3 com cotações, altas, baixas, Tesouro Direto, notícias e o briefing de fechamento do dia
+- [Home, terminal de investimentos](${o}/): panorama do dia na B3 com cotações, altas, baixas, Tesouro Direto e notícias
+- [A bolsa hoje](${o}/hoje): o Ibovespa com a hora do dado, o texto do último fechamento, quem paga proventos hoje e o próximo pregão da B3
 - [Notícias](${o}/noticias): notícias do mercado financeiro brasileiro curadas e comentadas
 - [Busca de ativos](${o}/busca): busca por qualquer ação, FII ou índice da B3
 

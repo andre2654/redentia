@@ -32,7 +32,7 @@ const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,80}$/
  * entra nesta regra.
  */
 const REDIRECT_EXATO: Record<string, string> = {
-  '/mercado': '/',
+  '/mercado': '/hoje',
   '/raio-x': '/',
   '/calculadora': '/calculadoras',
   '/ranking': '/rankings',
@@ -60,7 +60,7 @@ const REDIRECT_EXATO: Record<string, string> = {
   '/tesouro/tesouro-renda-aposentadoria-extra-2063': '/tesouro/tesouro-renda-aposentadoria-extra-2060',
   '/tesouro/tesouro-renda-aposentadoria-extra-2068': '/tesouro/tesouro-renda-aposentadoria-extra-2065',
   '/tesouro/tesouro-ipca-com-juros-semestrais-2028': '/tesouro/tesouro-ipca-com-juros-semestrais-2030',
-  '/mercado-completo': '/',
+  '/mercado-completo': '/hoje',
   '/legal/terms': '/institucional/terms',
   '/legal/privacy': '/institucional/privacy',
   '/legal/cookies': '/institucional/cookies',

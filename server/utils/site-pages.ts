@@ -144,10 +144,11 @@ export interface SiteSection {
 }
 
 const CORE_PAGES: SitePage[] = [
-  // fusão home+carteira (2026-07-13): /mercado morreu (301 → '/') e a home
-  // pública herdou o panorama do mercado — 1 entrada só.
-  // lastmod de '/', '/noticias' e '/teses' sai do dado em getSiteSections
+  // fusão home+carteira (2026-07-13): o hub /mercado saiu e a home pública
+  // herdou o panorama. Desde 23/12/2026 o /mercado leva à página do dia (/hoje).
+  // lastmod de '/', '/hoje', '/noticias' e '/teses' sai do dado em getSiteSections
   { path: '/', title: 'Home', description: 'Panorama diário do mercado brasileiro: índices, altas, baixas, Tesouro Direto, notícias e a IA da Aportou.' },
+  { path: '/hoje', title: 'A bolsa hoje', description: 'O Ibovespa com a hora do dado, o que mexeu na bolsa, quem paga proventos hoje e o próximo pregão da B3.' },
   { path: '/noticias', title: 'Notícias', description: 'Notícias do mercado financeiro brasileiro curadas e comentadas.' },
   { path: '/teses', title: 'Teses de investimento', description: 'Teses temáticas com empresas, score de convicção e fontes, revalidadas diariamente.' },
   { path: '/guias', title: 'Guias', description: 'Conteúdo educacional sobre investimentos no Brasil.' },
@@ -935,6 +936,7 @@ export async function getSiteSections(): Promise<SiteSection[]> {
   const marketDate = latestDate(universoCru.filter((e) => B3_TYPES.has(e.type ?? '')).map((e) => e.priceDate))
   const coreLastmod: Record<string, string | undefined> = {
     '/': marketDate,
+    '/hoje': marketDate,
     '/noticias': latestNews ?? undefined,
     '/teses': latestDate(teses.map((t) => t.lastmod)),
     '/tesouro': latestDate(tesouro.map((t) => t.lastmod)),

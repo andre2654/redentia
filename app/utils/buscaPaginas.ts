@@ -60,6 +60,7 @@ const CALCULADORAS: Omit<PaginaDaBusca, 'id' | 'grupo'>[] = [
 
 /** Páginas que não estão no menu do topo e têm rota própria. */
 const PAGINAS_EXTRAS: Omit<PaginaDaBusca, 'id' | 'grupo'>[] = [
+  { titulo: 'A bolsa hoje', sub: 'O Ibovespa, o que mexeu e quem paga proventos', href: '/hoje', icone: 'noticia', kw: 'ibovespa mercado pregao resumo do dia fechamento' },
   { titulo: 'Agenda de dividendos', sub: 'Quem paga proventos no mês, dia a dia', href: '/dividendos/agenda', icone: 'calendario', kw: 'proventos datas pagamento jcp' },
   { titulo: 'Teses', sub: 'As teses vivas da Aportou, com convicção e catalisadores', href: '/teses', icone: 'tese' },
   { titulo: 'Tesouro Direto', sub: 'Os títulos públicos e as taxas de hoje', href: '/tesouro', icone: 'tesouro', kw: 'selic ipca prefixado renda fixa' },

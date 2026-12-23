@@ -244,11 +244,11 @@ export default defineNuxtConfig({
     // Barra no fim: /caminho/ cai no middleware sem-barra
     // (server/utils/sem-barra.ts), que manda para o MESMO destino da regra
     // daqui, num salto. Regra nova tem de entrar lá — tests/sem-barra.test.ts cobra.
-    // Home única (dono, 2026-07-13): o MERCADO é a home `/` pros dois casos
-    // (anônimo e logado — só variam SEÇÕES); /mercado 301a pra raiz (regra
-    // EXATA; '/' já é private/no-store acima). A carteira segue página
-    // separada e privada — NÃO redireciona.
-    '/mercado': { redirect: { to: '/', statusCode: 301 } },
+    // Home única (dono, 2026-07-13): a home é `/` pros dois casos (anônimo e
+    // logado — só variam SEÇÕES), e a carteira segue página separada e
+    // privada — NÃO redireciona. O /mercado ia para a raiz, que não mostra o
+    // texto do dia; desde 23/12/2026 vai para a página que mostra (regra EXATA).
+    '/mercado': { redirect: { to: '/hoje', statusCode: 301 } },
     // Raio-X aposentado no Nu (existia no Frontend antigo): 301 pra home,
     // preserva o link equity e evita 404 das URLs indexadas. Regra exata +
     // curinga pra qualquer sub-path/variante que o Google tenha pego.
@@ -361,8 +361,8 @@ export default defineNuxtConfig({
     '/tesouro/tesouro-renda-aposentadoria-extra-2063': { redirect: { to: '/tesouro/tesouro-renda-aposentadoria-extra-2060', statusCode: 301 } },
     '/tesouro/tesouro-renda-aposentadoria-extra-2068': { redirect: { to: '/tesouro/tesouro-renda-aposentadoria-extra-2065', statusCode: 301 } },
     '/tesouro/tesouro-ipca-com-juros-semestrais-2028': { redirect: { to: '/tesouro/tesouro-ipca-com-juros-semestrais-2030', statusCode: 301 } },
-    // direto pra raiz (o /mercado também 301a pra '/' — evita corrente de 301)
-    '/mercado-completo': { redirect: { to: '/', statusCode: 301 } },
+    // direto pra página do dia, sem passar pelo /mercado (evita corrente de 301)
+    '/mercado-completo': { redirect: { to: '/hoje', statusCode: 301 } },
     // /legal/* → /institucional/* (mesmos 3 slugs; a antiga tinha ~471
     // 404s de /legal/* reportados no Search Console — não herdar isso).
     '/legal/terms': { redirect: { to: '/institucional/terms', statusCode: 301 } },

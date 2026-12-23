@@ -29,6 +29,7 @@
  */
 
 import { symbolShape } from '../../app/utils/tickerClass.ts'
+import { cacheDaPaginaDoDia } from '../utils/cache-da-pagina-do-dia.ts'
 import { HOME_NA_BORDA, HOME_PUBLICA, consultaMudaAHome, semCookiesDeSessao } from '../utils/home-na-borda.ts'
 
 const DIA = 'public, s-maxage=86400, stale-while-revalidate=604800'
@@ -94,6 +95,8 @@ const PREFIXOS: Array<[string, string]> = [
 
 /** Valor público da rota (anônimo), ou null se a rota não é cacheável na borda. */
 function cachePublicoDaRota(pathname: string): string | null {
+  // A página do dia não pode atravessar a meia-noite na borda: o prazo encurta conforme a hora.
+  if (pathname === '/hoje') return cacheDaPaginaDoDia()
   // Página por ticker traz cotação. 15 min, não a hora das calculadoras estáticas.
   // Método (bazin, graham…) não tem forma de ticker e segue o prefixo geral.
   const slug = /^\/calculadora\/preco-teto\/([^/]+)$/.exec(pathname)?.[1]
