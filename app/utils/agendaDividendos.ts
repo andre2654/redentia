@@ -541,7 +541,7 @@ function eventoDe(item: ItemBruto): EventoAgenda {
   }
 }
 
-function agrupar(itens: ItemBruto[]): DiaAgenda[] {
+export function agrupar(itens: ItemBruto[]): DiaAgenda[] {
   const dias: DiaAgenda[] = []
   for (const item of itens) {
     const evento = eventoDe(item)

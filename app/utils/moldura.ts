@@ -57,14 +57,14 @@ const CALCULADORAS: ItemDaMoldura = {
 }
 const RANKINGS: ItemDaMoldura = { rotulo: 'Rankings', to: '/rankings', icone: 'rankings', tambem: ['/rankings/', '/ranking/', '/acoes-que-pagam-dividendos', '/acoes-que-pagam-dividendos-mensais'] }
 /**
- * "Mercado" não tem página própria (o /mercado virou a home em 07/2026). O item
- * leva ao mapa da bolsa por setor e acende em tudo o que é dado de mercado: o
- * ativo, os setores, os proventos, o Tesouro, os fundos e as notícias (no
+ * "Mercado" não tem página própria (o /mercado saiu em 07/2026). O item leva ao
+ * mapa da bolsa por setor e acende em tudo o que é dado de mercado: a página do
+ * dia, o ativo, os setores, os proventos, o Tesouro, os fundos e as notícias (no
  * A1Ativo o item aceso na página do ativo é este).
  */
 const MERCADO: ItemDaMoldura = {
   rotulo: 'Mercado', to: '/setor', icone: 'mercado',
-  tambem: ['/setor/', '/setores', '/asset/', '/dividendos', '/jcp', '/tesouro', '/fiis', '/noticias', '/graficos'],
+  tambem: ['/hoje', '/setor/', '/setores', '/asset/', '/dividendos', '/jcp', '/tesouro', '/fiis', '/noticias', '/graficos'],
 }
 const GUIAS: ItemDaMoldura = { rotulo: 'Guias', to: '/guias', icone: 'guias', tambem: ['/guias/', '/glossario', '/metodologia'] }
 

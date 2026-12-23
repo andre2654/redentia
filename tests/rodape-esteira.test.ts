@@ -113,7 +113,7 @@ test('o mapa substitui o fecho gigante e mantém o acesso aos links em telas peq
   for (const ramo of [publica, logada]) {
     const mapa = colunas.replace(variacao, ramo)
     const destinos = [...mapa.matchAll(/to: '([^']+)'/g)].map(x => x[1])
-    assert.equal(destinos.length, ramo === publica ? 25 : 26)
+    assert.equal(destinos.length, ramo === publica ? 26 : 27)
     assert.equal(new Set(destinos).size, destinos.length)
   }
 })
