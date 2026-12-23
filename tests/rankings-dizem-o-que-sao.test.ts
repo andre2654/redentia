@@ -14,7 +14,7 @@ import { indiceDePaginas } from '../app/utils/buscaPaginas.ts'
 import { TETO_DESCRICAO } from '../app/utils/serp.ts'
 import { urlDe } from './montar-sfc.ts'
 
-const CONVITE = /oportunidade|continuação de alta|value plays?|pechincha|barganha|hora de comprar|comprar (?:gradualmente|barato|ou esperar)|zonas? de entrada|entrada (?:de baixo risco|possível)|compra com desconto|começa a ser interessante|realização parcial|chance de capturar/i
+const CONVITE = /oportunidade|continuação de alta|value plays?|pechincha|barganha|hora de comprar|comprar (?:gradualmente|barato|ou esperar)|zonas? de entrada|entrada (?:de baixo risco|possível)|compra com desconto|começa a ser interessante|realização parcial|chance de capturar|antes de (?:comprar|qualquer entrada)|candidatos de|desconto significativo|tendem a continuar|estratégia perdedora/i
 /** No topo da lista "turnaround" promete a virada. No guia é um assunto, com pergunta própria. */
 const VIRADA = /turnaround/i
 /** Ganho apoiado numa evidência que a página não diz de onde veio. */
@@ -47,6 +47,7 @@ test('o guia dessas páginas também não convida a comprar nem a vender', () =>
 
 test('as perguntas de compra e venda continuam, e a variação sozinha não responde', () => {
   for (const [slug, perguntas] of Object.entries({
+    'maiores-altas-mes': ['Devo comprar a ação que mais subiu no mês?'],
     'maiores-baixas-mes': ['Devo comprar a ação que mais caiu?'],
     'maiores-altas-12-meses': ['Comprar ações em alta funciona?', 'Vale a pena vender ações em alta?'],
     'maiores-baixas-12-meses': ['Comprar ações em queda funciona?', 'Vale a pena comprar bancos quando estão em forte queda?'],

@@ -42,7 +42,7 @@ const copy: RankingCopy = {
     },
     {
       q: 'Quanto tempo leva para o upside se concretizar?',
-      a: 'Não há prazo, e pode nunca acontecer. A diferença diminui quando a cotação sobe, mas também quando o lucro ou os dividendos caem e o valor da conta fica menor. No segundo caso, a ação sai da lista sem ter subido.',
+      a: 'Não há prazo, e pode nunca acontecer. A diferença diminui quando a cotação sobe, mas também quando o lucro ou os dividendos caem e o valor da conta fica menor. No segundo caso, a ação pode sair da lista sem ter subido.',
     },
     {
       q: 'Como combinar este ranking com os outros?',
