@@ -106,7 +106,7 @@ export const MCP_PARA_INVESTIMENTOS_GUIDE: GuideDoc = {
         },
         {
           kind: 'p',
-          html: 'A carteira chega pelo Open Finance, com consentimento explícito e sem compartilhar senha. E você controla tudo pela chave: escopos individuais, revogação num clique e uma nova chave que invalida a anterior na hora. Se um dia quiser tirar a IA de perto dos dados, é um interruptor.',
+          html: 'A carteira chega pelo Open Finance, com consentimento explícito e sem compartilhar senha. E você controla tudo pela chave: escopos individuais, revogação num clique e uma nova chave que invalida a anterior em até um minuto. Se um dia quiser tirar a IA de perto dos dados, é um interruptor.',
         },
       ],
     },
@@ -132,7 +132,7 @@ export const MCP_PARA_INVESTIMENTOS_GUIDE: GuideDoc = {
     },
     {
       q: 'Quais assistentes suportam MCP hoje?',
-      a: 'O Claude conecta em qualquer plano: confira o endereço, clique em Conectar e cole a chave. Cursor, Claude Code e Raycast usam o endereço do servidor e a chave. Já o caminho da OpenAI depende do seu plano no ChatGPT: em dezembro de 2026, a ajuda dela cita Business, Enterprise e Edu, no navegador.',
+      a: 'O Claude conecta em qualquer plano: confira o endereço, clique em Conectar e cole a chave. Claude Code e Raycast usam o endereço do servidor e a chave. No Cursor, depende da versão do aplicativo. Já o caminho da OpenAI depende do seu plano no ChatGPT: em dezembro de 2026, a ajuda dela cita Business, Enterprise e Edu, no navegador.',
     },
     {
       q: 'A IA consegue movimentar a minha carteira?',

@@ -73,17 +73,24 @@ const titulo = computed(() => {
   return temChave.value ? 'Copie a chave e abra no Claude.' : 'Gere a sua chave.'
 })
 
+/** Troca a tela e leva o foco ao título novo: o botão que estava em foco some com a
+ *  anterior, e sem isto o leitor de tela não anuncia o passo. */
+const tituloRef = ref<HTMLElement | null>(null)
+function irPara(n: number) {
+  idx.value = n
+  nextTick(() => tituloRef.value?.focus())
+}
 function escolher(a: Assistente) {
   assistente.value = a
-  idx.value = 1
+  irPara(1)
 }
 function voltar() {
-  if (idx.value <= 1) { idx.value = 0; assistente.value = null; return }
-  idx.value--
+  if (idx.value <= 1) { assistente.value = null; irPara(0); return }
+  irPara(idx.value - 1)
 }
 function avancar() {
   if (idx.value >= caminho.value.length) { emit('close'); return }
-  idx.value++
+  irPara(idx.value + 1)
 }
 
 /* copiar com feedback; clipboard pode estar bloqueado e o timer se limpa */
@@ -147,7 +154,7 @@ onBeforeUnmount(() => {
           <p class="rbcx__prog-txt">Passo {{ idx }} de {{ caminho.length }}</p>
         </template>
 
-        <h4 :id="titleId" class="rbcx__title">{{ titulo }}</h4>
+        <h4 :id="titleId" ref="tituloRef" class="rbcx__title" tabindex="-1">{{ titulo }}</h4>
 
         <!-- ——— a escolha ——— -->
         <div v-if="telaId === 'escolha'" class="rbcx__body">
@@ -299,7 +306,7 @@ onBeforeUnmount(() => {
   padding: 36px 40px 34px; box-shadow: var(--nu-shadow-day-modal);
   animation: rbcxrise .24s var(--nu-ease-saida);
 }
-.rbcx__card:focus { outline: none; }
+.rbcx__card:focus, .rbcx__title:focus { outline: none; }
 @keyframes rbcxfade { from { opacity: 0; } }
 @keyframes rbcxrise { from { opacity: 0; transform: translateY(14px) scale(.98); } }
 

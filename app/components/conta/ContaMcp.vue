@@ -30,6 +30,9 @@ const pending = computed(() => busy.value || loading.value || status.value === n
 
 const hasKey = computed(() => status.value?.has_key ?? false)
 const mcpOn = computed(() => status.value?.enabled ?? false)
+// Sem chave, ou se ela não carregou, quem liga é o botão do painel: ele fica
+// fora do cinza e da trava de quem desligou a própria chave.
+const semChave = computed(() => loadFailed.value || status.value?.has_key === false)
 const keyMasked = computed(() => status.value?.key_masked ?? '')
 
 // Permissões locais espelhando o backend (sincroniza no hydrate/rotate).
@@ -116,7 +119,7 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
 </script>
 
 <template>
-  <section class="mcp" :class="{ 'mcp--off': !mcpOn }">
+  <section class="mcp" :class="{ 'mcp--off': !mcpOn, 'mcp--sem-chave': semChave }">
     <span class="mcp__corte nu-corte-fundo" aria-hidden="true"><MarcaCorte :largura="420" cor="var(--nu-white)" /></span>
 
     <div class="mcp__head">
@@ -240,6 +243,10 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
 .mcp--off .mcp__perms-label,
 .mcp--off .mcp__perms,
 .mcp--off .mcp__docs { filter: grayscale(1); opacity: .62; pointer-events: none; }
+/* sem chave não há o que religar: o botão do painel gera a primeira (ou tenta de novo), aceso como o
+   interruptor, e a documentação abre. As permissões seguem travadas: sem chave, não gravam nada */
+.mcp--sem-chave .mcp__panel,
+.mcp--sem-chave .mcp__docs { filter: none; opacity: 1; pointer-events: auto; }
 
 .mcp__head { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .mcp__head-txt { flex: 1 1 280px; max-width: 580px; min-width: 0; }

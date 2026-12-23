@@ -99,7 +99,7 @@ test('CV-21: o guia de conectar abre com a resposta: o que dá, o que precisa e 
   assert.ok(primeira.length <= 160, `${primeira.length} caracteres`)
 })
 
-test('CV-21: o que não dá para garantir no ChatGPT é dito, sem os passos que mudaram', () => {
+test('CV-21: o que não dá para garantir no ChatGPT e no Cursor é dito, sem os passos que mudaram', () => {
   for (const [nome, texto] of Object.entries({
     'guia de conectar': JSON.stringify(CONECTAR),
     'guia do MCP': JSON.stringify(MCP),
@@ -108,6 +108,21 @@ test('CV-21: o que não dá para garantir no ChatGPT é dito, sem os passos que 
   })) {
     assert.match(texto, /depende do seu plano no ChatGPT/, nome)
     assert.doesNotMatch(texto, /modo desenvolvedor|[Dd]eveloper mode|mcp-remote|com prints/, nome)
+    // a janela só tem o Claude e o ChatGPT
+    if (nome !== 'janela da chave') assert.match(texto, /No Cursor, depende da versão do aplicativo/, nome)
+    assert.doesNotMatch(texto, /Cursor[^.]*(conectam|é) direto|use o[^.]*Cursor/, nome)
+  }
+})
+
+test('CV-21: trocar ou desligar a chave vale em até um minuto, e nenhum texto promete na hora', () => {
+  // o servidor guarda a validação da chave por sessenta segundos: até lá, a antiga ainda responde
+  const textos: [string, string][] = [CONECTAR, MCP].flatMap((g) => textosDe(g).map((t): [string, string] => [g.slug, t]))
+  for (const [, r] of ler('pages/mcp.vue').matchAll(/, a: '([^']+)' \}/g)) textos.push(['/mcp', r!])
+  const daTroca = textos.filter(([, t]) => /chave/.test(t) && /\b(antiga|anterior)\b/.test(t))
+  assert.deepEqual(daTroca.map(([onde]) => onde), [CONECTAR.slug, CONECTAR.slug, MCP.slug, '/mcp'])
+  for (const [onde, t] of daTroca) {
+    assert.match(t, /em até um minuto/, onde)
+    assert.doesNotMatch(t, /na hora|no ato|imediat/i, onde)
   }
 })
 

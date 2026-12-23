@@ -106,13 +106,13 @@ export const CONECTAR_CARTEIRA_AO_CHATGPT_GUIDE: GuideDoc = {
           items: [
             'O Claude conecta no navegador e vale também no app: confira o endereço, clique em Conectar e cole a chave na página da Aportou.',
             'No Claude, o conector próprio funciona em qualquer plano. No Free cabe um só; no Team e no Enterprise, quem administra a conta adiciona primeiro.',
-            'Cursor, Claude Code e Raycast conectam direto, com o endereço do servidor e a chave.',
+            'Claude Code e Raycast conectam direto, com o endereço do servidor e a chave. No Cursor, depende da versão do aplicativo.',
             'Já o caminho da OpenAI depende do seu plano no ChatGPT. Quando a opção aparece, você cria um plugin com o endereço do servidor, escolhe OAuth, instala e cola a chave na página da Aportou.',
           ],
         },
         {
           kind: 'p',
-          html: 'Sobre o ChatGPT: em dezembro de 2026, a página de ajuda da OpenAI cita os planos <strong>Business, Enterprise e Edu</strong>, no navegador. Se a opção de adicionar um servidor não aparecer na sua conta, use o Claude ou o Cursor. Quem prefere não ligar assistente nenhum conversa com a IA da Aportou, que vem na mesma assinatura.',
+          html: 'Sobre o ChatGPT: em dezembro de 2026, a página de ajuda da OpenAI cita os planos <strong>Business, Enterprise e Edu</strong>, no navegador. Se a opção de adicionar um servidor não aparecer na sua conta, use o Claude. Quem prefere não ligar assistente nenhum conversa com a IA da Aportou, que vem na mesma assinatura.',
         },
       ],
     },
@@ -126,21 +126,21 @@ export const CONECTAR_CARTEIRA_AO_CHATGPT_GUIDE: GuideDoc = {
         },
         {
           kind: 'p',
-          html: 'Você também controla o escopo: pode liberar só o mercado e as teses e deixar a carteira de fora, ou desligar tudo num clique. E a chave é revogável a qualquer momento, gerar uma nova invalida a anterior na hora.',
+          html: 'Você também controla o escopo: pode liberar só o mercado e as teses e deixar a carteira de fora, ou desligar tudo num clique. E a chave é revogável a qualquer momento: gerar uma nova invalida a anterior em até um minuto.',
         },
       ],
     },
   ],
   cta: {
     title: 'Coloque a sua carteira dentro da sua IA',
-    subtitle: 'Gere a chave do Aportou MCP e conecte ao Claude, ao Cursor ou ao Raycast.',
+    subtitle: 'Gere a chave do Aportou MCP e conecte ao Claude ou a outro assistente compatível.',
     to: '/mcp',
   },
   faqTitle: 'Perguntas frequentes',
   faq: [
     {
       q: 'O ChatGPT consegue ver a minha carteira brasileira?',
-      a: 'Pelo recurso oficial da OpenAI, não: o ChatGPT Finances funciona via Plaid e cobre instituições dos Estados Unidos. Dá para ligar um servidor de dados, como o Aportou MCP, mas a opção depende do seu plano no ChatGPT. No Claude, no Cursor e no Raycast, o caminho é direto.',
+      a: 'Pelo recurso oficial da OpenAI, não: o ChatGPT Finances funciona via Plaid e cobre instituições dos Estados Unidos. Dá para ligar um servidor de dados, como o Aportou MCP, mas a opção depende do seu plano no ChatGPT. No Claude e no Raycast, o caminho é direto.',
     },
     {
       q: 'Preciso pagar alguma coisa?',
@@ -152,7 +152,7 @@ export const CONECTAR_CARTEIRA_AO_CHATGPT_GUIDE: GuideDoc = {
     },
     {
       q: 'Como eu desconecto?',
-      a: 'Em Configurações, na seção MCP: desligue o interruptor para suspender na hora, gere uma nova chave (a antiga morre no ato) ou desligue escopos individuais, como a carteira, mantendo o resto.',
+      a: 'Em Configurações, na seção MCP: desligue o interruptor, gere uma nova chave (a antiga para de valer) ou desligue escopos individuais, como a carteira, mantendo o resto. A mudança vale em até um minuto.',
     },
     {
       q: 'Que dados a IA passa a acessar?',
