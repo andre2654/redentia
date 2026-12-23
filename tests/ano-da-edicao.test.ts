@@ -59,10 +59,20 @@ const TITULOS: Record<string, string> = {
 }
 /** Não viram: a primeira diz o ano do lucro, um fato; a segunda não tem ano. */
 const FIXOS = new Set(['/ranking/maiores-lucros', '/ranking/maiores-baixas-mes'])
+/**
+ * "Melhores pagadoras em 2026", num texto de lista viva: o título viraria e o
+ * texto não. "Desde 2026" (uma lei) e "em 2020" (uma conta de exemplo) são fatos.
+ */
+const EDICAO_A_MAO = /\bem 20(?:2[6-9]|[3-9]\d)\b/i
 const em2027 = (endereco: string) => FIXOS.has(endereco) ? TITULOS[endereco]! : TITULOS[endereco]!.replace('2026', '2027')
 
-// o guia de cada ranking entra por import.meta.glob, que só existe no Vite
+// o guia de cada ranking entra por import.meta.glob, que só existe no Vite, e o
+// catálogo dos guias da busca é um arquivo que o Nuxt gera no prepare
 registerHooks({
+  resolve(especificador, contexto, proximo) {
+    if (!especificador.startsWith('#build/')) return proximo(especificador, contexto)
+    return { url: new URL(`../.nuxt/${especificador.slice(7)}.ts`, import.meta.url).href, shortCircuit: true }
+  },
   load(url, contexto, proximo) {
     const r = proximo(url, contexto)
     if (!decodeURIComponent(url).endsWith('/ranking/[slug].vue')) return r
@@ -208,9 +218,18 @@ for (const endereco of Object.keys(TITULOS)) {
       // só o título muda: o resto do head e o corpo inteiro são os mesmos
       assert.equal(depois.cabeca, hoje.cabeca.replaceAll(TITULOS[endereco]!, em2027(endereco)), fuso)
       assert.equal(depois.corpo, hoje.corpo, fuso)
+      // e o corpo não fica com a edição velha embaixo do título novo
+      if (!FIXOS.has(endereco)) assert.doesNotMatch(depois.corpo, EDICAO_A_MAO, fuso)
     }
   })
 }
+
+test('nenhum guia traz a edição escrita à mão, nem nas perguntas', async () => {
+  for (const slug of Object.keys(RANKINGS)) {
+    const { default: guia } = await import(urlDe(`app/content/rankings/copy/${slug}.ts`))
+    assert.doesNotMatch(JSON.stringify(guia), EDICAO_A_MAO, slug)
+  }
+})
 
 test('HTML gerado às 23h59 e aberto depois da meia-noite: o navegador mantém o ano do servidor', async () => {
   for (const endereco of ['/rankings', '/setor', ACOES_BARATAS_PATH, '/ranking/maiores-roe']) {
@@ -229,4 +248,22 @@ test('a busca do site acha as listas do mês pelo ano da edição, sem mostrar o
   assert.deepEqual(achadas('maiores baixas 2027', 2027), ['/ranking/maiores-baixas-mes'])
   assert.deepEqual(achadas('maiores altas 2026', 2027), [])
   for (const p of indiceDePaginas(2027)) assert.doesNotMatch(`${p.titulo} ${p.sub} ${p.kw ?? ''}`, /2026|=>|\$\{/, p.href)
+})
+
+test('a caixa de busca vira junto com o título', async () => {
+  globais(...autoImportados, ...await Promise.all([
+    'app/utils/buscaRanking.ts', 'app/utils/format.ts', 'app/utils/nomeB3.ts', 'app/composables/useTesouro.ts',
+  ].map(m => import(urlDe(m)))), {
+    useAuthState: () => ({ isAuthenticated: ref(false) }),
+    useState: (_chave: string, inicial: () => unknown) => ref(inicial()),
+  })
+  const { useBuscaIndex } = await import(urlDe('app/composables/useBuscaIndex.ts'))
+  const achadas = (q: string, instante: string) => {
+    quando(instante)
+    const { grupos } = useBuscaIndex().search(q, 'todos')
+    return grupos.flatMap((g: { itens: { href: string }[] }) => g.itens.map(i => i.href))
+  }
+  assert.deepEqual(achadas('maiores altas 2026', ULTIMO_MINUTO), ['/ranking/maiores-altas-mes'])
+  assert.deepEqual(achadas('maiores altas 2027', PRIMEIRO_MINUTO), ['/ranking/maiores-altas-mes'])
+  assert.deepEqual(achadas('maiores altas 2026', PRIMEIRO_MINUTO), [])
 })

@@ -58,8 +58,9 @@ test('preço teto sai como estava: sem a meta nas indexáveis e com o noindex da
   for (const path of ['/calculadora/preco-teto', '/calculadora/preco-teto/bazin', '/calculadora/preco-teto/PETR4', PRECO_TETO_FII_PATH, PLANILHA_PRECO_TETO_PATH]) {
     assert.deepEqual(await robotsDe(path), [], path)
     // o caminho que vale é o canônico que a página declara, não o endereço digitado
-    assert.deepEqual(await robotsDe(path, {}, '/calculadora/preco-teto/petr4'), [], path)
+    assert.deepEqual(await robotsDe(path, {}, '/apelido'), [], path)
   }
+  assert.deepEqual(await robotsDe('/ranking/maiores-roe', {}, '/calculadora/preco-teto/petr4'), ['max-image-preview:large'])
   assert.equal(robotsDePrecoTeto('PETR4'), undefined)
   assert.deepEqual(await robotsDe('/calculadora/preco-teto/HGLG11', { robots: robotsDePrecoTeto('HGLG11') }), ['noindex, follow'])
   // um caminho parecido não entra na exceção

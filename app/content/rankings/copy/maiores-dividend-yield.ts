@@ -31,7 +31,8 @@ const copy: RankingCopy = {
       ],
     },
     {
-      h2: 'Melhores Ações Pagadoras de Dividendos em 2026',
+      // lista escrita à mão, pelo histórico: sem ano, que envelheceria calado na virada
+      h2: 'Ações com Histórico de Dividendos',
       paragraphs: [
         'Lista das ações brasileiras com histórico mais consistente de pagamento de dividendos, usadas como núcleo de carteiras de renda passiva. Ordem foca em consistência (5+ anos pagando) mais do que em DY pico do momento.',
         { linkText: 'ITUB4', href: '/asset/ITUB4', text: ' (Itaú Unibanco): Payout consistente de 50-60%, DY histórico 5-8%. Distribui via JCP, paga em ciclos mensais e trimestrais.' },
