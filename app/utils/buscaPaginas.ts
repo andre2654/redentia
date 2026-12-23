@@ -65,6 +65,7 @@ const PAGINAS_EXTRAS: Omit<PaginaDaBusca, 'id' | 'grupo'>[] = [
   { titulo: 'JCP', sub: 'Juros sobre capital próprio, como funciona', href: '/jcp', icone: 'livro', kw: 'juros sobre capital proprio proventos' },
   { titulo: 'Ações que pagam dividendos todo mês', sub: 'Quem paga provento mensal na B3', href: '/acoes-que-pagam-dividendos-mensais', icone: 'ranking', kw: 'mensais proventos renda' },
   { titulo: 'Planilha de preço teto', sub: 'A conta do preço teto numa planilha', href: '/planilha/preco-teto', icone: 'calc', kw: 'excel bazin graham' },
+  { titulo: 'CNPJ para o Imposto de Renda', sub: 'O CNPJ de ações e FIIs e o texto da declaração', href: '/imposto-de-renda', icone: 'imposto', kw: 'declarar declaracao irpf acoes fiis informe de rendimentos bens e direitos' },
   { titulo: 'Metodologia', sub: 'De onde vêm os números da Aportou', href: '/metodologia', icone: 'pagina', kw: 'fontes dados' },
 ]
 

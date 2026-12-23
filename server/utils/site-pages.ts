@@ -56,6 +56,7 @@ import {
   SMALL_CAPS_TITLE,
 } from '../../app/content/seo/rankings-small-caps'
 import { SETORES } from '../../app/content/setores'
+import { IR_DADO_EM, IR_DESCRIPTION, IR_PATH, IR_TITLE } from '../../app/content/imposto-de-renda/indice'
 import { JCP_DESCRIPTION, JCP_TITLE } from '../../app/content/jcp'
 import { DADO_EM as ESTUDO_DIVIDENDOS_DADO_EM, ESTUDO_DESCRIPTION, ESTUDO_PATH, ESTUDO_TITLE } from '../../app/content/estudos/imposto-dividendos-2026'
 import {
@@ -1081,7 +1082,7 @@ export async function getSiteSections(): Promise<SiteSection[]> {
       id: 'imposto-de-renda',
       title: 'Como declarar no Imposto de Renda',
       description: 'Como declarar no IR as ações e os fundos imobiliários mais negociados e mais procurados, com o CNPJ de cada um. Conteúdo educativo, não é consultoria tributária.',
-      pages: impostoRenda,
+      pages: [{ path: IR_PATH, title: IR_TITLE, description: IR_DESCRIPTION, lastmod: IR_DADO_EM }, ...impostoRenda],
     })
   }
 
