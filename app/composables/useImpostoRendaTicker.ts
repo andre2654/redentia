@@ -1,18 +1,19 @@
 /**
- * Dados de /imposto-de-renda/{TICKER}. A página educativa existe para os 50
- * mais líquidos. O perfil decide a classe. Os proventos vêm do mesmo
- * GET /dividends do /dividendos. Sem histórico, a página segue e diz isso.
+ * Dados de /imposto-de-renda/{TICKER}. Nome, tipo, CNPJ e quem manda o informe
+ * saem do cadastro fixo da CVM, que só desce quando a página abre. Os proventos
+ * vêm do mesmo GET /dividends do /dividendos. Sem histórico, a página segue e
+ * diz isso.
+ *
+ * O perfil da API só responde se o papel saiu da bolsa (410) ou mudou de código
+ * (301). Se ela falha, a página fica: quem tem o papel precisa declarar do mesmo
+ * jeito. O 404 dela é o papel vivo que passou 30 dias sem pregão.
  */
 import type { PaginaImpostoRenda } from '~/utils/impostoRendaPagina'
+import type { PapelDoTexto } from '~/utils/impostoRendaTexto'
 import { parseProventos } from '~/utils/proventos'
 import { spISODate } from '~/utils/format'
-import {
-  cnpjDoCadastro,
-  classeDeImpostoRenda,
-  montarPaginaImpostoRenda,
-} from '~/utils/impostoRendaPagina'
+import { classeDoPapel, montarPaginaImpostoRenda } from '~/utils/impostoRendaPagina'
 import { tickerNaListaImpostoRenda } from '~/utils/impostoRendaLiquidos'
-import { nomeDaEmpresa, nomeDoBdr } from '~/utils/nomeB3'
 import {
   delistedAtOf,
   delistedAtOfError,
@@ -21,12 +22,16 @@ import {
   renamedError,
   renamedTargetOf,
 } from '~/utils/delisted'
-import { acaoFetchDividends, acaoFetchOverview, acaoFetchProfile } from '~/services/acao'
+import { acaoFetchDividends, acaoFetchProfile } from '~/services/acao'
 
 export interface ImpostoRendaPayload {
   pagina: PaginaImpostoRenda
+  /** o que o texto pronto para copiar precisa */
+  papel: PapelDoTexto
   /** data do provento mais recente listado, quando há linha */
   dataDate: string | null
+  /** /asset e /dividendos do papel respondem 404 sem perfil, e /dividendos também sem provento */
+  existe: { ativo: boolean; dividendos: boolean }
 }
 
 function statusOf(e: unknown): number | null {
@@ -35,47 +40,34 @@ function statusOf(e: unknown): number | null {
 }
 
 async function loadImpostoRenda(base: string, ticker: string): Promise<ImpostoRendaPayload> {
-  if (!tickerNaListaImpostoRenda(ticker)) {
+  const { ANO_DO_CADASTRO, CADASTRO_IR, FONTES_DO_CADASTRO } = await import('~/content/imposto-de-renda/cadastro')
+  const papel = CADASTRO_IR[ticker]
+  if (!papel) {
     throw createError({ statusCode: 404, statusMessage: 'Ativo não encontrado' })
   }
-  let res: Awaited<ReturnType<typeof acaoFetchProfile>>
-  try {
-    res = await acaoFetchProfile(base, ticker)
-  } catch (e) {
-    const status = statusOf(e)
-    if (status === 404) throw createError({ statusCode: 404, statusMessage: `Ativo ${ticker} não encontrado` })
-    if (status === 410) throw delistedError(ticker, delistedAtOfError(e))
-    throw createError({ statusCode: 503, statusMessage: 'Dados temporariamente indisponíveis' })
-  }
-  if (isDelistedEnvelope(res)) throw delistedError(ticker, delistedAtOf(res))
-  const renamedTo = renamedTargetOf(res, ticker)
-  if (renamedTo) {
-    throw renamedError(ticker, renamedTo, tickerNaListaImpostoRenda(renamedTo) ? 'mesma' : 'asset')
-  }
-  const profile = res.data
-  const [overviewR, dividendsR] = await Promise.allSettled([
-    acaoFetchOverview(base, ticker),
+  const [perfilR, proventosR] = await Promise.allSettled([
+    acaoFetchProfile(base, ticker),
     acaoFetchDividends(base, ticker),
   ])
-  if (dividendsR.status === 'rejected' && statusOf(dividendsR.reason) === 410) {
-    throw delistedError(ticker, delistedAtOfError(dividendsR.reason))
+  for (const r of [perfilR, proventosR]) {
+    if (r.status === 'rejected' && statusOf(r.reason) === 410) throw delistedError(ticker, delistedAtOfError(r.reason))
   }
-  const overview = overviewR.status === 'fulfilled' ? overviewR.value?.data ?? null : null
-  const se = overview?.scrape_extras
-  const classe = classeDeImpostoRenda({
-    assetType: se?.asset_type,
-    profileType: profile.type,
-    nomeB3: profile.name,
-  })
-  const nome = (classe === 'bdr' ? nomeDoBdr(se?.identity?.company_name) : null)
-    ?? nomeDaEmpresa(profile.name, se?.fii?.trading_name ?? null)
-  const rows = dividendsR.status === 'fulfilled' ? parseProventos(dividendsR.value?.data) : null
+  if (perfilR.status === 'fulfilled') {
+    if (isDelistedEnvelope(perfilR.value)) throw delistedError(ticker, delistedAtOf(perfilR.value))
+    const renamedTo = renamedTargetOf(perfilR.value, ticker)
+    if (renamedTo) {
+      throw renamedError(ticker, renamedTo, tickerNaListaImpostoRenda(renamedTo) ? 'mesma' : 'asset')
+    }
+  }
+  const ativo = perfilR.status === 'fulfilled' || statusOf(perfilR.reason) !== 404
+  const rows = proventosR.status === 'fulfilled' ? parseProventos(proventosR.value?.data) : null
   const hoje = spISODate()
   const pagina = montarPaginaImpostoRenda({
     ticker,
-    nome,
-    classe,
-    cnpj: cnpjDoCadastro(se?.identity?.cnpj ?? se?.etf?.cnpj),
+    ...papel,
+    classe: classeDoPapel(papel.tipo),
+    fontes: FONTES_DO_CADASTRO,
+    anoDoCadastro: ANO_DO_CADASTRO,
     rows,
     hoje,
   })
@@ -83,7 +75,12 @@ async function loadImpostoRenda(base: string, ticker: string): Promise<ImpostoRe
     ? (rows ?? []).map((r) => r.payDate).filter((d) => d.startsWith(hoje.slice(0, 4)) && d <= hoje).sort()
     : []
   const dataDate = datas.at(-1) ?? null
-  return { pagina, dataDate }
+  return {
+    pagina,
+    papel: { ticker, nome: papel.nome, tipo: papel.tipo, cnpj: papel.cnpj },
+    dataDate,
+    existe: { ativo, dividendos: ativo && rows?.length !== 0 },
+  }
 }
 
 export async function useImpostoRendaTicker(ticker: string) {

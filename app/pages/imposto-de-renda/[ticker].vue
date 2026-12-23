@@ -58,6 +58,11 @@ const resto = computed(() => ir.value.secoes.filter((s) => s.id !== 'bens'))
 const bens = computed(() => ir.value.secoes.find((s) => s.id === 'bens') ?? null)
 const faqTone = computed<'cream' | 'white'>(() => (resto.value.length % 2 === 0 ? 'white' : 'cream'))
 const linksTone = computed<'cream' | 'white'>(() => (faqTone.value === 'cream' ? 'white' : 'cream'))
+const trilha = [
+  { name: 'Início', path: '/' },
+  { name: 'Imposto de Renda', path: '/imposto-de-renda' },
+  { name: ticker, path: `/imposto-de-renda/${ticker}` },
+]
 
 if (data.value) {
   usePageSeo({
@@ -65,11 +70,7 @@ if (data.value) {
     description: ir.value.seo.description,
     path: `/imposto-de-renda/${ticker}`,
     dateModified: pacote.value.dataDate,
-    breadcrumbs: [
-      { name: 'Início', path: '/' },
-      { name: ticker, path: `/asset/${ticker}` },
-      { name: 'Imposto de Renda', path: `/imposto-de-renda/${ticker}` },
-    ],
+    breadcrumbs: trilha,
   })
 }
 </script>
@@ -77,10 +78,13 @@ if (data.value) {
 <template>
   <div v-if="data" class="ir-t">
     <NuPageHero :eyebrow="`${ir.classeRotulo} · ${ticker}`" subtitle="Ficha, rendimentos e ganho de capital, com a regra que o site já cita e os proventos que a base registra.">
+      <template #trilha><NuTrilha :crumbs="trilha" /></template>
       <template #title>Como declarar {{ ticker }} no IR.</template>
       <p v-if="ir.cnpj" class="ir-t__cnpj">CNPJ <strong>{{ ir.cnpj }}</strong></p>
       <p class="ir-t__aviso">{{ ir.aviso }}</p>
     </NuPageHero>
+
+    <ImpostoRendaTexto :papel="pacote.papel" />
 
     <CalcSplit v-if="bens" tone="white">
       <template #title>{{ bens.titulo }}</template>
@@ -132,7 +136,7 @@ if (data.value) {
 
     <CalcBand :tone="linksTone" title="Continue a leitura.">
       <div v-revelar="{ alvo: 'filhos' }" class="ir-t__links">
-        <NuxtLink :to="`/dividendos/${ticker}`" class="ir-t__link" :class="{ 'ir-t__link--white': linksTone === 'cream' }">
+        <NuxtLink v-if="pacote.existe.dividendos" :to="`/dividendos/${ticker}`" class="ir-t__link" :class="{ 'ir-t__link--white': linksTone === 'cream' }">
           <h3>Dividendos de {{ ticker }}</h3>
           <p>Histórico, datas e o dividend yield na página de proventos.</p>
           <span class="ir-t__link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
@@ -147,7 +151,7 @@ if (data.value) {
           <p>O que é JCP, a diferença para o dividendo e a retenção de 17,5% desde 2026.</p>
           <span class="ir-t__link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
         </NuxtLink>
-        <NuxtLink :to="`/asset/${ticker}`" class="ir-t__link" :class="{ 'ir-t__link--white': linksTone === 'cream' }">
+        <NuxtLink v-if="pacote.existe.ativo" :to="`/asset/${ticker}`" class="ir-t__link" :class="{ 'ir-t__link--white': linksTone === 'cream' }">
           <h3>Página de {{ ticker }}</h3>
           <p>Cotação, fundamentos e o histórico de proventos no ativo.</p>
           <span class="ir-t__link-ir">Abrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" /></svg></span>
