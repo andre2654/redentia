@@ -23,13 +23,20 @@ export interface EstudoDaLista {
 }
 
 export const ESTUDOS: readonly EstudoDaLista[] = [
-  // Bolsa e cidades: frase e data escritas à mão até a página de cada um entrar; depois,
-  // trocar pelas constantes do estudo, como na linha do imposto.
-  { path: '/estudos/bolsa-2026', achado: 'Quantas das 76 ações do Ibovespa ganharam do CDI em 2026', dadoAte: '2026-12-22', fonte: 'B3 e Banco Central' },
-  { path: '/estudos/quem-entrou-no-tesouro-direto-por-cidade-2026', achado: 'Mais de um em cada três novos investidores do Tesouro Direto em 2026 tem de 16 a 19 anos', dadoAte: '2026-11', fonte: 'Tesouro Nacional' },
-  // o espaço que não quebra segura "R$ 3,8 milhões" numa linha só
-  { path: ESTUDO_PATH, achado: `O imposto novo sobre dividendos só alcançou quem tinha, na mediana do Ibovespa, ${reaisCurto(medianaDaPosicao()).replaceAll(' ', '\u00a0')} numa única ação`, dadoAte: DADO_EM, fonte: 'B3' },
+  // Bolsa e cidades: frase e data escritas à mão até a página de cada um entrar; depois, trocar
+  // pelas constantes do estudo, como na linha do imposto. A da bolsa sai de ano-2026.ts, até CHEGADA:
+  // `${CONTAGEM.ganharamDoCdi} das ${CONTAGEM.acoes} ações que estavam no Ibovespa em ${dataDoDado(CARTEIRA_DE)} ganharam do CDI em 2026, com proventos`
+  { path: '/estudos/bolsa-2026', achado: 'Quantas das 76 ações que estavam no Ibovespa em 23/12/2026 ganharam do CDI em 2026', dadoAte: '2026-12-22', fonte: 'B3 e Banco Central' },
+  // "e já investiu" sustenta a frase: entre todos os que se cadastraram no Tesouro no ano, a parte de 16 a 19 anos cai pela metade
+  { path: '/estudos/quem-entrou-no-tesouro-direto-por-cidade-2026', achado: 'Mais de um terço de quem entrou no Tesouro Direto em 2026 e já investiu tem de 16 a 19 anos', dadoAte: '2026-11', fonte: 'Tesouro Nacional' },
+  // "a retenção", e não "o imposto": a mesma lei tem a tributação mínima anual, que o estudo não mede
+  { path: ESTUDO_PATH, achado: `A retenção de 10% sobre dividendos só alcançou quem tinha, na mediana do Ibovespa, ${reaisCurto(medianaDaPosicao())} numa única ação`, dadoAte: DADO_EM, fonte: 'B3' },
 ]
+
+/** O achado como a página mostra: "R$ 3,8 milhões" e "16 a 19 anos" não se partem no fim da linha. */
+export function achadoNaTela(achado: string): string {
+  return achado.replace(/R\$\s[\d.,]+\s\S+|\d+ a \d+ \S+/g, (n) => n.replace(/\s/g, '\u00a0'))
+}
 
 /** "22/12/2026" para o dia; "novembro de 2026" para o mês. */
 export function dataDoDado(iso: string): string {

@@ -4,7 +4,7 @@
 // Tudo sai de content/estudos/index.ts: estudo novo entra com uma linha lá.
 // Abertura só de papel e tipografia; a linha é a da lista de ferramentas da
 // home (HomeNovaFim), maior, porque aqui a frase é o conteúdo.
-import { ESTUDOS, ESTUDOS_DESCRIPTION, ESTUDOS_PATH, ESTUDOS_TITLE, dataDoDado } from '~/content/estudos'
+import { ESTUDOS, ESTUDOS_DESCRIPTION, ESTUDOS_PATH, ESTUDOS_TITLE, achadoNaTela, dataDoDado } from '~/content/estudos'
 
 const origin = useSiteOrigin()
 
@@ -38,7 +38,7 @@ usePageSeo({
     <ul class="esi__lista">
       <li v-for="e in ESTUDOS" :key="e.path">
         <NuxtLink :to="e.path" class="esi__linha">
-          <h2 class="esi__achado">{{ e.achado }}</h2>
+          <h2 class="esi__achado">{{ achadoNaTela(e.achado) }}</h2>
           <p class="esi__fonte">
             <span>{{ e.fonte }}</span>
             <span>Dados até {{ dataDoDado(e.dadoAte) }}</span>
@@ -51,7 +51,7 @@ usePageSeo({
     <CalcSplit tone="cream">
       <template #title>Como citar</template>
       <p class="esi__citar">
-        Cite o estudo como levantamento da Aportou, com o link da página.
+        Cite o estudo como levantamento da Aportou, com a fonte do dado e o link da página.
         Para falar sobre um número, escreva para <a :href="`mailto:${EMAIL_SUPORTE}`">{{ EMAIL_SUPORTE }}</a>.
       </p>
     </CalcSplit>
