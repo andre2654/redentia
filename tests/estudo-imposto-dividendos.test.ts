@@ -6,10 +6,9 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { SUFIXO_MARCA, TETO_DESCRICAO, TETO_TITULO } from '../app/utils/serp.ts'
 import {
-  ARQUIVO_CSV,
   COLUNAS_ESTUDO,
   EMPRESAS,
   ESTUDO_DESCRIPTION,
@@ -82,7 +81,7 @@ test('title, description, perguntas e links', () => {
   for (const link of ESTUDO_LINKS) assert.match(link.to, /^\//)
 })
 
-test('a página, o sitemap, o cache e a planilha', () => {
+test('a página, o sitemap, o cache e o endereço antigo da tabela', () => {
   const pagina = ler('app/pages/estudos/imposto-sobre-dividendos-2026.vue')
   assert.match(pagina, /usePageSeo\(/)
   assert.match(pagina, /REGRA_DIVIDENDO/)
@@ -95,7 +94,9 @@ test('a página, o sitemap, o cache e a planilha', () => {
   assert.equal(ESTUDO_PATH, '/estudos/imposto-sobre-dividendos-2026')
   // /estudo/<algo> é do B2B; /estudos/ (plural) fica na Aportou
   assert.match(ler('server/utils/destino-b2b.ts'), /\\\/estudo\\\/\[\^\/\?\]/)
-  const csv = ler(`public${ARQUIVO_CSV}`).trim().split('\n')
-  assert.equal(csv.length, LINHAS_ESTUDO.length + 1)
-  assert.match(csv[1]!, /^CPFL Energia;CPFE3;2026-12;sim;/)
+  // a tabela fica na página: não há arquivo para baixar, e quem guardou o endereço dele chega aqui
+  assert.match(pagina, /<CalcTableCard :columns="COLUNAS_ESTUDO" :rows="linhas"/)
+  assert.doesNotMatch(pagina, /\.csv|\bdownload\b/i)
+  assert.ok(!existsSync(new URL(`../public${ESTUDO_PATH}.csv`, import.meta.url)), 'o arquivo venceria o redirecionamento')
+  assert.match(ler('nuxt.config.ts'), /'\/estudos\/imposto-sobre-dividendos-2026\.csv': \{ redirect: \{ to: '\/estudos\/imposto-sobre-dividendos-2026', statusCode: 301 \} \}/)
 })

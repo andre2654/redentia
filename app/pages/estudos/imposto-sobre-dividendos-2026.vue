@@ -5,7 +5,6 @@
 // vêm todos de content/estudos/imposto-dividendos-2026.ts; a regra legal é a
 // redação já publicada no site (REGRA_DIVIDENDO, de /quanto-rende).
 import {
-  ARQUIVO_CSV,
   AVISO_ESTUDO,
   COLUNAS_ESTUDO,
   DADO_EM,
@@ -119,7 +118,6 @@ usePageSeo({
       </div>
       <p class="est__nota">
         "Agendado" é pagamento com data marcada entre {{ dataBr(DADO_EM) }} e 31/12/2026.
-        <a :href="ARQUIVO_CSV" download>Baixar a tabela em CSV</a>.
       </p>
     </CalcBand>
 

@@ -122,6 +122,11 @@ test('cada redirect do routeRules, com barra, termina no destino dele', () => {
       assert.equal(destinoSemBarra('/auth/google/callback/'), null, de)
       continue
     }
+    // arquivo com extensão fica fora desta regra: só o routeRules responde por ele
+    if (/\.[a-z0-9]{1,8}$/.test(de)) {
+      assert.equal(destinoSemBarra(`${de}/`), null, de)
+      continue
+    }
     if (de.endsWith('/**')) {
       const base = de.slice(0, -2)
       assert.equal(destinoSemBarra(`${base}qualquer-coisa/`), para, de)
