@@ -17,6 +17,7 @@ import {
   anosParaDobrar, anualDeMensal, jcCentavos, jcPct, jcReais, jurosSimples, mensalDeAnual, simularJuros,
 } from '~/utils/juros-compostos'
 import { INFLACAO_PADRAO, sementeDaQuery } from '~/composables/useJurosCompostos'
+import { cartaoDoLink } from '~/utils/cartao/contas'
 
 const route = useRoute()
 
@@ -111,6 +112,7 @@ usePageSeo({
   description:
     'Calcule juros compostos com aportes mensais e taxa ao mês ou ao ano. Veja quanto investiu, quanto ganhou em juros e o efeito da inflação ano a ano.',
   path: '/calculadora/juros-compostos',
+  cartao: () => cartaoDoLink('juros-compostos', route.query),
   breadcrumbs: trilha,
   structuredData: [
     {

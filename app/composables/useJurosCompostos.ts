@@ -15,97 +15,21 @@ import {
   anualDeMensal, mensalDeAnual, simularJuros,
   type ResultadoJuros, type UnidadePrazo, type UnidadeTaxa,
 } from '~/utils/juros-compostos'
+import {
+  INFLACAO_PADRAO, JUROS_PADRAO, PRAZO_MAX_ANOS, PRAZO_MAX_MESES, estadoComSemente,
+  type EstadoJurosCompostos, type SementeJuros,
+} from '~/utils/juros/semente'
 
-export interface SementeJuros {
-  initial?: number
-  monthly?: number
-  rate?: number
-  rateUnit?: UnidadeTaxa
-  years?: number
-  months?: number
-  inflation?: number
-  correct?: boolean
-}
-
-export interface EstadoJurosCompostos {
-  inicial: number
-  mensal: number
-  taxa: number
-  unidadeTaxa: UnidadeTaxa
-  prazo: number
-  unidadePrazo: UnidadePrazo
-  inflacao: number
-  corrigirAporte: boolean
-}
-
-/** A inflação padrão: a meta contínua de 3% ao ano do Conselho Monetário Nacional. */
-export const INFLACAO_PADRAO = 3
-
-export const JUROS_PADRAO: Readonly<EstadoJurosCompostos> = Object.freeze({
-  inicial: 1000,
-  mensal: 500,
-  taxa: 11,
-  unidadeTaxa: 'ano',
-  prazo: 20,
-  unidadePrazo: 'anos',
-  inflacao: INFLACAO_PADRAO,
-  corrigirAporte: false,
-})
-
-const PRAZO_MAX_ANOS = 40
-const PRAZO_MAX_MESES = PRAZO_MAX_ANOS * 12
+export { INFLACAO_PADRAO, JUROS_PADRAO, sementeDaQuery } from '~/utils/juros/semente'
+export type { EstadoJurosCompostos, SementeJuros } from '~/utils/juros/semente'
 
 const arred = (v: number, casas: number) => Number(v.toFixed(casas))
-
-/** Lê a query (?initial=&monthly=…) no vocabulário da semente. */
-export function sementeDaQuery(q: Record<string, unknown>): SementeJuros | undefined {
-  const num = (v: unknown): number | undefined => {
-    const raw = Array.isArray(v) ? v[0] : v
-    if (typeof raw !== 'string' || raw.trim() === '') return undefined
-    const n = Number(raw.replace(',', '.'))
-    return Number.isFinite(n) ? n : undefined
-  }
-  const txt = (v: unknown) => (Array.isArray(v) ? v[0] : v)
-  const s: SementeJuros = {
-    initial: num(q.initial),
-    monthly: num(q.monthly),
-    rate: num(q.rate),
-    years: num(q.years),
-    months: num(q.months),
-    inflation: num(q.inflation),
-  }
-  const unidade = txt(q.rateUnit)
-  if (unidade === 'mes' || unidade === 'ano') s.rateUnit = unidade
-  const mensalQ = txt(q.rateMonthly)
-  if (mensalQ === '1') s.rateUnit = 'mes'
-  else if (mensalQ === '0') s.rateUnit = 'ano'
-  const corr = txt(q.correct)
-  if (corr === '1' || corr === 'true') s.correct = true
-  return Object.values(s).some((v) => v !== undefined) ? s : undefined
-}
 
 export function useJurosCompostos(semente?: MaybeRefOrGetter<SementeJuros | undefined>) {
   const estado = reactive<EstadoJurosCompostos>({ ...JUROS_PADRAO })
 
   function aplicar(s?: SementeJuros) {
-    if (!s) return
-    if (Number.isFinite(s.initial)) estado.inicial = Math.max(0, s.initial!)
-    if (Number.isFinite(s.monthly)) estado.mensal = Math.max(0, s.monthly!)
-    // taxa sem unidade é ao ano (o link de sempre)
-    if (Number.isFinite(s.rate)) {
-      estado.unidadeTaxa = s.rateUnit ?? 'ano'
-      estado.taxa = Math.max(0, s.rate!)
-    }
-    if (Number.isFinite(s.months) && !Number.isFinite(s.years)) {
-      estado.unidadePrazo = 'meses'
-      estado.prazo = Math.max(1, Math.min(PRAZO_MAX_MESES, Math.round(s.months!)))
-    }
-    else if (Number.isFinite(s.years)) {
-      estado.unidadePrazo = 'anos'
-      estado.prazo = Math.max(1, Math.min(PRAZO_MAX_ANOS, Math.round(s.years!)))
-    }
-    if (Number.isFinite(s.inflation)) estado.inflacao = Math.max(0, s.inflation!)
-    if (s.correct !== undefined) estado.corrigirAporte = s.correct
+    if (s) Object.assign(estado, estadoComSemente(estado, s))
   }
   aplicar(toValue(semente))
   watch(() => toValue(semente), (s) => aplicar(s), { deep: true })
