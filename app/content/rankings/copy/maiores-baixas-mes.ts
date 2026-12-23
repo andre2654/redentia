@@ -2,6 +2,8 @@
  * Copy do /ranking/maiores-baixas-mes — adaptada da página dedicada
  * da Redentia antiga (Frontend/app/pages/ranking/maiores-baixas-mes.vue),
  * A abertura usa um exemplo curto da métrica na Aportou.
+ * Em 23/12/2026 o texto passou a dizer o que a lista é e como ler uma queda,
+ * sem falar em oportunidade nem em ponto de entrada.
  * Links re-mapeados: /ranking (hub) → /rankings · demais mantidos.
  * NOTA de flattening (limites do modelo RankingCopy):
  * h3 usa a variante { h3 } e a lista "Como usar este ranking" a variante
@@ -14,7 +16,7 @@ import type { RankingCopy } from '~/types/rankings'
 
 const copy: RankingCopy = {
   answerFirst:
-    'As ações que mais caíram no mês podem representar 2 cenários: oportunidade (mercado exagerou na queda, fundamentos intactos = compra com desconto) ou armadilha de valor (queda reflete deterioração real dos fundamentos = continuará caindo). Este ranking lista as 50 maiores quedas dos últimos 30 dias. Sempre investigue O PORQUÊ da queda antes de comprar.',
+    'As 50 ações, FIIs e BDRs que mais caíram na B3 nos últimos 30 dias, da maior para a menor queda. A lista mostra quanto o preço mudou, não o motivo. A queda pode ser um susto passageiro ou uma armadilha de valor, quando a empresa piorou de verdade. Os balanços e as notícias ajudam a separar um caso do outro.',
 
   educationalSections: [
     {
@@ -37,21 +39,21 @@ const copy: RankingCopy = {
       ],
     },
     {
-      h2: 'Oportunidades de Compra vs Armadilhas de Valor (Value Traps)',
+      h2: 'Queda Passageira ou Armadilha de Valor (Value Trap)?',
       paragraphs: [
-        'Distinguir uma oportunidade real de uma armadilha de valor (value trap) é a habilidade mais importante do investidor de longo prazo. Os dois cenários parecem iguais na superfície (ação caiu, P/L baixo), mas o desfecho é diametralmente oposto: oportunidade vira retorno, armadilha vira prejuízo permanente.',
-        'Oportunidade: Empresa boa, queda exagerada por evento de curto prazo (notícia ruim, crise setorial passageira, ciclo macro adverso). Sinais: P/L baixo versus histórico, fundamentos intactos (receita estável ou crescente, margens preservadas), gestão competente, vantagem competitiva preservada. Estratégia: comprar gradualmente em níveis técnicos (preço médio), com horizonte de 2-5 anos.',
-        'Value Trap (Armadilha de Valor): Queda reflete deterioração real e estrutural (perda de market share, problema regulatório, mudança de hábito do consumidor, disrupção tecnológica). Sinais: receita caindo de forma consistente, margem comprimida, dívida crescente, payout caindo, gestão sem credibilidade. Estratégia: evitar mesmo que o P/L pareça atrativo. P/L baixo é sintoma, não solução.',
+        'Duas quedas iguais na lista podem ter causas opostas. Em uma, o preço cai por um susto e o negócio segue o mesmo. Na outra, o preço acompanha uma empresa que está piorando. No dia da queda as duas se parecem: a cotação caiu e o P/L ficou mais baixo. A diferença aparece nos balanços.',
+        'Queda passageira: Vem de um evento de curto prazo (notícia ruim, crise do setor, ciclo da economia). Sinais: receita estável ou crescente, margens preservadas, dívida sob controle e P/L abaixo do histórico sem piora no lucro.',
+        'Armadilha de valor (value trap): Acompanha uma piora de verdade no negócio (perda de mercado, problema regulatório, mudança de hábito do consumidor, tecnologia nova). Sinais: receita caindo de forma consistente, margem menor, dívida crescente e dividendo em queda. Nesse caso, o P/L baixo só reflete um lucro que o mercado espera ver menor.',
       ],
     },
     {
       h2: 'Stop Loss, Suporte e Resistência: Análise Técnica em Quedas',
       paragraphs: [
-        'Análise técnica não é sinal de compra ou venda isolado, mas ferramenta complementar de gestão de risco. Em ações caindo, ela ajuda a identificar zonas de entrada com risco controlado e a definir pontos de saída em caso de erro.',
+        'A análise técnica descreve o caminho do preço no gráfico. Não é sinal de compra nem de venda e não diz por que a ação caiu. Em uma queda, três termos aparecem muito.',
         'Suporte: preço onde a ação encontra demanda (compradores aparecem). Em tendências de queda, o rompimento de um suporte importante costuma acelerar a queda.',
         'Resistência: preço onde a ação encontra oferta (vendedores aparecem). Em recuperações, a quebra de uma resistência confirma reversão de tendência.',
         'Stop loss: ordem automática de venda para limitar perdas. Geralmente posicionada 5-10% abaixo do preço de entrada, ajustada conforme volatilidade do ativo (ATR).',
-        'Em ações em queda, identificar suporte ajuda a achar entrada de baixo risco (perto do suporte, com stop logo abaixo).',
+        'Suporte e resistência saem de preços passados. Os dois podem ser rompidos a qualquer momento.',
       ],
     },
     {
@@ -101,12 +103,12 @@ const copy: RankingCopy = {
       a: 'É uma ação que parece barata pelo múltiplo (P/L baixo, dividend yield alto), mas continua caindo porque os fundamentos estão se deteriorando estruturalmente. O investidor entra atraído pelo "preço barato", mas o preço continua caindo porque a empresa está perdendo valor de verdade. Comum em setores em disrupção ou empresas com problemas de gestão.',
     },
     {
-      q: 'Como diferenciar oportunidade de armadilha de valor?',
-      a: 'Oportunidade tem fundamentos intactos (receita estável ou crescente, margens preservadas, gestão competente) e queda causada por evento de curto prazo (notícia ruim, ciclo macro). Armadilha tem deterioração real (receita caindo de forma consistente, margens comprimidas, perda de market share, dívida crescente). Olhe os 4-8 últimos trimestres antes de decidir.',
+      q: 'Como diferenciar uma queda passageira de uma armadilha de valor?',
+      a: 'Na queda passageira, o motivo é de curto prazo (notícia ruim, ciclo da economia) e o negócio segue igual: receita estável ou crescente e margens preservadas. Na armadilha de valor, a empresa piora: receita caindo de forma consistente, margens menores, perda de mercado e dívida crescente. Os balanços dos últimos 4 a 8 trimestres ajudam a separar os dois casos.',
     },
     {
       q: 'Devo comprar a ação que mais caiu?',
-      a: 'Só após investigar profundamente o porquê da queda. Se for evento curto e fundamentos intactos, sim, é oportunidade. Se for deterioração estrutural, não, é armadilha. Comprar simplesmente porque caiu (estratégia "catch a falling knife") é receita de prejuízo. Use o ranking como filtro inicial, não como sinal de compra.',
+      a: 'A queda sozinha não responde. Ela diz quanto o preço mudou em 30 dias, não se a empresa melhorou ou piorou. Uma ação que já caiu muito pode continuar caindo. O motivo está nas notícias e nos balanços. Este ranking é um ponto de partida para a pesquisa, não um sinal de compra nem de venda.',
     },
     {
       q: 'O que é stop loss e como definir?',
