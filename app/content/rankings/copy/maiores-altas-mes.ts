@@ -56,12 +56,12 @@ const copy: RankingCopy = {
     {
       h2: 'Como Analisar uma Ação que Subiu Muito',
       paragraphs: [
-        'Antes de entrar em uma ação que aparece no topo do ranking, siga este checklist de 5 passos para evitar entrar tarde em movimento já esticado.',
+        'Cinco passos ajudam a entender de onde veio a alta de uma ação que aparece no topo do ranking.',
         '1. Verificar o trigger: o que causou a alta? Resultado trimestral, fusão e aquisição (M&A), nova regulação, lançamento de produto, dividendo extraordinário? Sem trigger identificável, desconfie.',
         '2. Olhar P/L atual vs setor: a ação ficou cara depois da alta? Compare o múltiplo Preço/Lucro (P/L) atual com a média do setor e com o histórico da própria empresa.',
         '3. Conferir o volume financeiro: alta com volume crescente é movimento real, com participação institucional. Alta sem volume costuma ser especulação ou manipulação de baixa liquidez.',
         '4. Analisar valor relativo: a ação subiu mais que pares do mesmo setor? Mais que o Ibovespa? Pode haver razão estrutural ou simples descolamento temporário.',
-        '5. Decidir: comprar ou esperar: tendência forte com fundamentos = entrada possível em pull-back (correção). Sem fundamentos = melhor passar e procurar próxima oportunidade.',
+        '5. Olhar um prazo maior: 30 dias é pouco tempo para julgar uma empresa. Compare com a variação em 12 meses e com os balanços do período. A alta do mês, sozinha, não é um sinal de compra nem de venda.',
       ],
     },
     {
@@ -105,7 +105,7 @@ const copy: RankingCopy = {
     },
     {
       q: 'O que é momentum em investimentos?',
-      a: 'Momentum é a estratégia que aposta na continuação de tendências de preço. Estatisticamente comprovada em horizontes de 3 a 12 meses (estudos de Jegadeesh & Titman), funciona melhor em mercados com tendências claras. Pode reverter rápido quando o ciclo muda, exigindo gestão ativa e stop loss.',
+      a: 'Momentum é a estratégia que aposta na continuação de tendências de preço. O estudo mais conhecido é o de Jegadeesh e Titman, de 1993, com ações americanas e prazos de 3 a 12 meses. A tendência pode virar rápido quando o ciclo muda, e o resultado passado não garante o futuro.',
     },
     {
       q: 'Devo comprar a ação que mais subiu no mês?',

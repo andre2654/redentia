@@ -34,7 +34,7 @@ const copy: RankingCopy = {
   faqItems: [
     {
       q: 'Qual P/L é considerado bom?',
-      a: 'Depende do setor. P/L abaixo da média do setor pode ser sinal de oportunidade. No agregado da bolsa brasileira, P/L histórico médio fica em torno de 10-13. P/L abaixo de 8 merece investigação extra (oportunidade real ou armadilha). P/L acima de 20 sinaliza expectativa de crescimento que pode ou não se concretizar.',
+      a: 'Depende do setor. Um P/L abaixo da média do setor pode querer dizer que a cotação caiu ou que o mercado espera um lucro menor. No agregado da bolsa brasileira, o P/L médio histórico fica em torno de 10 a 13. Acima de 20, o mercado costuma esperar crescimento, que pode ou não vir. O número sozinho não diz se a ação está barata e não é um sinal de compra nem de venda.',
     },
     {
       q: 'Por que bancos têm P/L tão baixo?',

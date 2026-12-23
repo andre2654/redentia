@@ -13,15 +13,15 @@ const copy: RankingCopy = {
     {
       h2: 'Como interpretar o ranking',
       paragraphs: [
-        'Upside acima de 30 por cento começa a ser interessante. Acima de 50 por cento sinaliza desconto significativo (vale investigação). Acima de 100 por cento é raro fora de momentos de crise extrema ou empresas com problemas reais (cuidado).',
-        'Os números mostrados aqui são teóricos, baseados em fórmulas tradicionais. O mercado pode estar "errado" e dar oportunidade real de comprar barato, ou pode estar precificando algo que as fórmulas não capturam (perda de competitividade, mudança regulatória, problema setorial). Sempre faça leitura crítica dos números.',
+        'Um upside de 50% quer dizer que o valor da conta está 50% acima da cotação. Não quer dizer que a ação vai subir 50%. Acima de 100%, a cotação é menor do que a metade do valor calculado. A distância entre o valor da conta e a cotação também é chamada de margem de segurança.',
+        'A distância pode existir porque a cotação caiu ou porque o mercado já espera algo que as fórmulas não enxergam: perda de competitividade, mudança de regra, problema no setor. A lista não diz qual é o caso.',
       ],
     },
     {
       h2: 'Limitações',
       paragraphs: [
-        'Upside calculado por Graham assume LPA e VPA estáveis no longo prazo. Empresas em prejuízo, em transição ou em setores cíclicos podem ter upside enganoso (lucro caiu temporariamente, vai voltar). Sempre cruze com tendência de lucro dos últimos 5 anos.',
-        'Convergência ao preço justo pode levar muitos anos, ou nunca acontecer se o mercado estiver corretamente precificando deterioração. Use o upside como triagem, não como garantia. A combinação ideal é upside alto + qualidade dos fundamentos (ROE alto, margem estável, payout sustentável).',
+        'A fórmula de Graham usa o lucro e o patrimônio por ação (LPA e VPA) dos últimos balanços, como se fossem estáveis. A de Bazin usa os dividendos de 12 meses. Um lucro fora do comum ou um dividendo extraordinário aumenta o valor da conta, mesmo que não se repita. Empresas com prejuízo ou sem dividendos não entram na lista.',
+        'A cotação pode levar anos para chegar perto do valor da conta, ou nunca chegar, se a empresa piorar. O upside é um ponto de partida para a pesquisa, não uma garantia.',
       ],
     },
   ],
@@ -37,16 +37,16 @@ const copy: RankingCopy = {
       a: 'Combinamos as fórmulas de Graham (raiz de 22,5 × LPA × VPA) e Bazin (dividendo anual ÷ 6 por cento) pra estimar preço justo. Upside é a diferença percentual entre preço justo médio e preço atual. Quanto maior, mais "barata" a ação parece pelas metodologias clássicas de value.',
     },
     {
-      q: 'Upside alto sempre é boa oportunidade?',
-      a: 'Não. Upside alto pode indicar desconto real (oportunidade) ou problema fundamental que as fórmulas não capturam (armadilha). Antes de comprar, investigue o motivo do desconto: setor, governança, perda de market share, virada de ciclo. Use o ranking como filtro inicial, não como decisão automática.',
+      q: 'Upside alto quer dizer que a ação está barata?',
+      a: 'Não necessariamente. O percentual compara a cotação com o resultado de duas fórmulas. Ele pode ser alto porque o preço caiu mais do que o lucro ou porque o mercado já espera um lucro menor, a chamada armadilha de valor. O motivo está nos balanços, nas notícias e no setor. Este ranking é um ponto de partida para a pesquisa, não um sinal de compra nem de venda.',
     },
     {
-      q: 'Quanto tempo leva pro upside se concretizar?',
-      a: 'Não há regra fixa. Em alguns casos, o mercado reprecifica em meses (após release positivo, mudança de gestão). Em outros, leva anos (mudança de ciclo macro, recuperação setorial). Pesquisas mostram que estratégias de value tem horizonte natural de 3-5 anos pra dar resultado significativo.',
+      q: 'Quanto tempo leva para o upside se concretizar?',
+      a: 'Não há prazo, e pode nunca acontecer. A diferença diminui quando a cotação sobe, mas também quando o lucro ou os dividendos caem e o valor da conta fica menor. No segundo caso, a ação sai da lista sem ter subido.',
     },
     {
       q: 'Como combinar este ranking com os outros?',
-      a: 'Cruze o ranking de upside com o de Buy and Hold (qualidade) e Maiores ROEs. Empresas que aparecem com upside alto E qualidade alta são as melhores oportunidades estatisticamente. Empresas com upside alto MAS qualidade baixa devem ser tratadas como apostas, não como investimento de longo prazo.',
+      a: 'Cada ranking olha para um lado da empresa. O de buy and hold dá pontos por dividend yield, ROE, margem líquida, P/L e dívida. O de ROE compara o lucro com o patrimônio. Uma empresa pode aparecer bem em um e mal em outro. Nenhum deles garante retorno, nem os três juntos.',
     },
   ],
 }

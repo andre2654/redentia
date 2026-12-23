@@ -10,7 +10,9 @@
  * maiores-baixas-mes (CTR no Search Console; o h1 visível não mudou), e, em
  * 23/12/2026, as frases que falavam em "oportunidade" (menores-pl,
  * maior-potencial-upside, maiores-baixas-mes e as duas de 12 meses), que
- * passaram a dizer o que a lista é.
+ * passaram a dizer o que a lista é e quem entra nela: o piso de valor de
+ * mercado do upside e os BDRs das quatro listas de altas e baixas. O guia
+ * dessas seis páginas segue a mesma regra (tests/rankings-dizem-o-que-sao).
  *
  * O ano no metaTitle e no h1 é o da edição e vira sozinho: `ano => ...`
  * (utils/anoDaEdicao). Só fica escrito à mão onde é um fato (maiores-lucros).
@@ -211,10 +213,10 @@ export const RANKINGS: Record<string, RankingMeta> = {
     endpoint: 'upside-potential',
     metaTitle: ano => `Maior Potencial de Upside da Bolsa B3 ${ano}`,
     metaDescription:
-      'As 50 ações da B3 com maior upside em relação ao preço justo, pela média das fórmulas de Graham e Bazin. Estimativa educacional, não é recomendação.',
+      'As 50 ações com maior upside sobre o preço justo de Graham e Bazin, entre empresas da B3 que valem R$ 1 bilhão ou mais. Estimativa, não é recomendação.',
     h1: 'Maior Potencial de Upside',
     lead:
-      'As 50 ações com maior potencial de valorização teórica em relação ao preço justo, combinando Fórmulas de Graham e Bazin. A ordem segue a margem de segurança: a diferença entre o valor da conta e a cotação. A conta não diz para onde o preço vai.',
+      'As 50 ações com maior potencial de valorização teórica em relação ao preço justo de Graham e Bazin, entre empresas com valor de mercado a partir de R$ 1 bilhão. A ordem segue a margem de segurança: a diferença entre o valor da conta e a cotação. A conta não diz para onde o preço vai.',
     chips: ['Atualizado diariamente', 'Dados B3', 'Top 50', 'Margem de segurança'],
     columns: ['upsidePct', 'grahamPrice', 'bazinPrice', 'marketCap'],
     primaryMetric: 'upsidePct',
@@ -350,10 +352,10 @@ export const RANKINGS: Record<string, RankingMeta> = {
     extraParams: { side: 'top' },
     metaTitle: ano => `Maiores Altas do Mês na Bolsa Brasileira ${ano}`,
     metaDescription:
-      'Ranking das 50 ações e FIIs que mais subiram nos últimos 30 dias na B3. Top gainers, momentum, comparativo com Ibovespa. Atualizado diário.',
+      'Ranking das 50 ações, FIIs e BDRs que mais subiram nos últimos 30 dias na B3. Top gainers, momentum, comparativo com Ibovespa. Atualizado diário.',
     h1: ano => `Maiores Altas do Mês: Ações que Mais Subiram na Bolsa B3 ${ano}`,
     lead:
-      'As 50 ações e FIIs que mais subiram nos últimos 30 dias na B3 (Bolsa, Brasil, Balcão), com performance comparada ao Ibovespa e desempenho setorial. Top gainers da semana e do mês incluem ações de bancos, FIIs de logística e papel, blue chips brasileiras como VALE3, ITUB4, ABEV3, B3SA3 e fundos imobiliários como HGLG11, XPML11, KNIP11. Atualizado diariamente após pregão.',
+      'As 50 ações, FIIs e BDRs que mais subiram nos últimos 30 dias na B3 (Bolsa, Brasil, Balcão), com performance comparada ao Ibovespa e desempenho setorial. Top gainers da semana e do mês incluem ações de bancos, FIIs de logística e papel, blue chips brasileiras como VALE3, ITUB4, ABEV3, B3SA3 e fundos imobiliários como HGLG11, XPML11, KNIP11. Atualizado diariamente após pregão.',
     chips: ['Atualizado diário', 'Variação 30 dias', 'Dados oficiais B3', 'Comparativo Ibov'],
     columns: ['change', 'marketCap'],
     primaryMetric: 'change',
@@ -370,10 +372,10 @@ export const RANKINGS: Record<string, RankingMeta> = {
     extraParams: { side: 'bottom' },
     metaTitle: 'Ações que mais caíram no mês na B3',
     metaDescription:
-      'As 50 ações e FIIs que mais caíram em 30 dias na B3, com a variação e o valor de mercado. Atualizado após o pregão.',
+      'As 50 ações, FIIs e BDRs que mais caíram em 30 dias na B3, com a variação e o valor de mercado. Atualizado após o pregão.',
     h1: ano => `Maiores Baixas do Mês: Ações que Mais Caíram na Bolsa B3 ${ano}`,
     lead:
-      'As 50 ações e FIIs que mais caíram nos últimos 30 dias na B3, ordenadas por queda percentual. A lista mostra o que já aconteceu com o preço, não o motivo da queda nem para onde ele vai. Atualizado diariamente após pregão.',
+      'As 50 ações, FIIs e BDRs que mais caíram nos últimos 30 dias na B3, ordenadas por queda percentual. A lista mostra o que já aconteceu com o preço, não o motivo da queda nem para onde ele vai. Atualizado diariamente após pregão.',
     chips: ['Atualizado diário', 'Variação 30 dias', 'Dados oficiais B3', 'Da maior para a menor queda'],
     columns: ['change', 'marketCap'],
     primaryMetric: 'change',
@@ -396,7 +398,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
       'As 50 ações, FIIs e BDRs que mais subiram nos últimos 12 meses na B3, com a variação, o valor de mercado e o dividend yield. Atualizado após o pregão.',
     h1: 'Maiores Altas em 12 Meses',
     lead:
-      'As 50 ações e FIIs que mais subiram nos últimos 12 meses na B3. A lista mostra a alta que já aconteceu, não para onde a cotação vai. Atualizado diariamente após pregão.',
+      'As 50 ações, FIIs e BDRs que mais subiram nos últimos 12 meses na B3. A lista mostra a alta que já aconteceu, não para onde a cotação vai. Atualizado diariamente após pregão.',
     chips: ['Atualizado diariamente', 'Dados B3', 'Top 50', 'Momentum'],
     // P/L saiu (23/09/2026): FII não tem P/L, e a página lista ações E FIIs —
     // com a coluna, todo FII virava "—" ou sumia da tabela.
@@ -418,7 +420,7 @@ export const RANKINGS: Record<string, RankingMeta> = {
       'As 50 ações, FIIs e BDRs que mais caíram nos últimos 12 meses na B3, com a variação, o valor de mercado e o dividend yield. Atualizado após o pregão.',
     h1: 'Maiores Baixas em 12 Meses',
     lead:
-      'As 50 ações e FIIs que mais caíram nos últimos 12 meses na B3. A lista mostra a queda que já aconteceu, não o motivo dela nem para onde a cotação vai. Atualizado diariamente após pregão.',
+      'As 50 ações, FIIs e BDRs que mais caíram nos últimos 12 meses na B3. A lista mostra a queda que já aconteceu, não o motivo dela nem para onde a cotação vai. Atualizado diariamente após pregão.',
     chips: ['Atualizado diariamente', 'Dados B3', 'Top 50', 'Variação 12 meses'],
     // P/L saiu (23/09/2026): FII não tem P/L, e a página lista ações E FIIs —
     // com a coluna, todo FII virava "—" ou sumia da tabela.
