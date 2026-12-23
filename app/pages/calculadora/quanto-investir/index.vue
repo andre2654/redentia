@@ -52,7 +52,7 @@ watch(
 )
 
 // Data de atualização dinâmica (sinal de frescor — portado da página antiga).
-const CONTENT_VERSION = '2026-12-17'
+const CONTENT_VERSION = '2026-12-23'
 const lastUpdated = new Date(CONTENT_VERSION + 'T12:00:00Z')
 const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const lastUpdatedISO = lastUpdated.toISOString().slice(0, 10)
@@ -96,7 +96,7 @@ const reserveItems = [
 ]
 
 const profileCards = [
-  { title: 'Conservador', body: 'Quem aceita pouca oscilação. A renda fixa é a classe que oscila menos: títulos do Tesouro, CDBs e LCI/LCA, que são isentas de IR para a pessoa física e têm prazo mínimo de resgate.', note: 'Oscila pouco; o risco é de crédito, de prazo e de a taxa não vencer a inflação.' },
+  { title: 'Conservador', body: 'Quem aceita pouca oscilação. A renda fixa é a classe que oscila menos: títulos do Tesouro, CDBs e LCI/LCA, que têm prazo mínimo de resgate e pagam menos imposto: isentas para a pessoa física se emitidas até 31/12/2026, 5% se emitidas a partir de 2027.', note: 'Oscila pouco; o risco é de crédito, de prazo e de a taxa não vencer a inflação.' },
   { title: 'Moderado', body: 'Quem aceita alguma oscilação em troca de parte do dinheiro em renda variável. Costuma combinar renda fixa com FIIs e ações, em proporções que dependem do prazo da meta e da reserva já montada.', note: 'Oscila mais que a renda fixa pura; uma parte pode cair numa crise.' },
   { title: 'Arrojado', body: 'Quem aceita oscilação forte, com a maior parte em renda variável: ações, FIIs e ETFs. Faz mais sentido quando o dinheiro não vai ser usado por muitos anos.', note: 'Oscila muito; quedas de 30% ou mais já aconteceram na bolsa brasileira.' },
 ]
@@ -309,7 +309,7 @@ usePageSeo({
               tone="cream"
               :columns="['Critério', 'Tesouro Direto', 'CDB']"
               :rows="cdbTesouroRows"
-              note="Na prática, a diferença está no emissor e na garantia: o Tesouro tem o risco do governo federal, e o CDB tem o risco do banco, com o FGC cobrindo até R$ 250 mil por instituição. CDBs pagam percentuais do CDI que variam de banco para banco e de prazo para prazo. LCI e LCA são isentas de IR para a pessoa física, o que muda a comparação."
+              note="Na prática, a diferença está no emissor e na garantia: o Tesouro tem o risco do governo federal, e o CDB tem o risco do banco, com o FGC cobrindo até R$ 250 mil por instituição. CDBs pagam percentuais do CDI que variam de banco para banco e de prazo para prazo. LCI e LCA pagam menos imposto, o que muda a comparação: são isentas para a pessoa física se emitidas até 31/12/2026 e pagam 5% se emitidas a partir de 2027."
             />
           </div>
         </CalcBand>

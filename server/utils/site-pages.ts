@@ -190,7 +190,7 @@ const INSTITUCIONAL_PAGES: SitePage[] = [
 ]
 
 const CALCULADORA_PAGES: SitePage[] = [
-  { path: '/calculadora/juros-compostos', title: 'Calculadora de Juros Compostos', description: 'Simulador com aportes mensais. Fórmula M = C×(1+i)^n aplicada com gráfico e tabela.', lastmod: '2026-12-17' },
+  { path: '/calculadora/juros-compostos', title: 'Calculadora de Juros Compostos', description: 'Simulador com aportes mensais. Fórmula M = C×(1+i)^n aplicada com gráfico e tabela.', lastmod: '2026-12-23' },
   { path: '/calculadora/preco-teto', title: 'Calculadora de Preço Teto', description: 'Graham, Bazin, P/L Setorial e VPA aplicados na hora a qualquer ação da B3.', lastmod: '2026-12-17' },
   { path: PRECO_TETO_FII_PATH, title: PRECO_TETO_FII_TITLE, description: PRECO_TETO_FII_DESCRIPTION, lastmod: '2026-11-29' },
   { path: PLANILHA_PRECO_TETO_PATH, title: PLANILHA_PRECO_TETO_TITLE, description: PLANILHA_PRECO_TETO_DESCRIPTION, lastmod: '2026-11-29' },
@@ -204,7 +204,7 @@ const CALCULADORA_PAGES: SitePage[] = [
   { path: '/calculadora/renda-fixa', title: 'Simulador de renda fixa', description: 'Compara o mesmo dinheiro em CDB, LCI ou LCA, Tesouro Selic e poupança, com aporte mensal, o imposto de cada um e o percentual do CDI que faz a LCI empatar com o CDB.', lastmod: '2026-12-17' },
   { path: '/calculadora/ipca', title: 'Calculadora do IPCA', description: 'Corrige um valor pela inflação do IPCA entre dois meses, de julho de 1994 até o último mês publicado, com o índice de correção, a média ao ano e a correção ano a ano.', lastmod: '2026-12-17' },
   { path: '/calculadora/aposentadoria', title: 'Calculadora de Aposentadoria', description: 'Regra dos 4% aplicada com inflação, INSS e expectativa de vida (FIRE).', lastmod: '2026-05-01' },
-  { path: '/calculadora/quanto-investir', title: 'Calculadora: Quanto Investir por Mês', description: 'Quanto aportar pra atingir uma meta financeira em prazo definido.', lastmod: '2026-12-17' },
+  { path: '/calculadora/quanto-investir', title: 'Calculadora: Quanto Investir por Mês', description: 'Quanto aportar pra atingir uma meta financeira em prazo definido.', lastmod: '2026-12-23' },
   { path: '/calculadora/planejamento', title: 'Planejamento Patrimonial', description: 'Carteira recomendada da B3 baseada em dados históricos reais.', lastmod: '2026-05-01' },
   { path: '/calculadora/acoes', title: 'Simulador de Ações e Dividendos', description: 'Backtest com PETR4, ITUB4, VALE3 e dividendos reinvestidos.', lastmod: '2026-10-20' },
 ]
