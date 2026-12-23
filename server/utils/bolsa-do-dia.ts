@@ -40,11 +40,14 @@ const historicoDaTese = defineCachedFunction(
 // User-Agent de navegador): Ibovespa, IFIX e o mini dólar futuro. Falhou, a
 // linha daquele mercado some.
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
+/** A resposta crua de um ativo, sem guarda: a página do dia (server/api/hoje.get.ts) também lê por aqui e guarda do jeito dela. */
+export const lerDaB3 = (ativo: string, opcoes: { timeout?: number } = {}): Promise<unknown> =>
+  $fetch(`https://cotacao.b3.com.br/mds/api/v1/DailyFluctuationHistory/${ativo}`, {
+    headers: { Accept: 'application/json', 'User-Agent': UA }, timeout: 8_000, retry: 0, ...opcoes,
+  })
 const daB3 = defineCachedFunction(
   async (ativo: string) => {
-    const r: unknown = await $fetch(`https://cotacao.b3.com.br/mds/api/v1/DailyFluctuationHistory/${ativo}`, {
-      headers: { Accept: 'application/json', 'User-Agent': UA }, timeout: 8_000, retry: 0,
-    }).catch(() => null)
+    const r = await lerDaB3(ativo).catch(() => null)
     return r != null && typeof r === 'object' ? (r as SerieDaB3) : null
   },
   { name: 'bolsa-b3', maxAge: 120, swr: true, getKey: (ativo: string) => `v1-${ativo}`, validate: (e) => Boolean((e.value as SerieDaB3 | null)?.TradgFlr?.date) },

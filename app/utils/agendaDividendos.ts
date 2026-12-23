@@ -480,7 +480,8 @@ export function limparCacheAgenda(): void {
   cacheFontes.clear()
 }
 
-function feedCobre(feed: FeedAgenda, desde: string, ate: string): boolean {
+/** A leitura trouxe inteiros todos os dias do período. */
+export function feedCobre(feed: FeedAgenda, desde: string, ate: string): boolean {
   return feed.ok && !feed.truncado && !!feed.desde && !!feed.ate && feed.desde <= desde && feed.ate >= ate
 }
 

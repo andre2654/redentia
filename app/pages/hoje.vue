@@ -3,13 +3,16 @@
 // como está a bolsa. Pública, igual para todo mundo e inteira no HTML do servidor.
 // As frases são contas de utils/paginaDoDia.ts sobre uma leitura só (/api/hoje);
 // o que não veio some da tela, e a página fica de pé mesmo sem leitura nenhuma.
+// A lista de pagamentos é a exceção: ela avisa, porque sumir pareceria que ninguém paga.
 // Fora do menu do topo de propósito: o menu é desenho do dono.
 import { RENOVA_MS } from '~/composables/useReguaDaBolsa'
 import {
+  agendaDoMes,
   amanhaNaBolsa,
   dataDaPagina,
   estadoDaBolsaHoje,
   fraseDoIbovespa,
+  ibovMaisNovo,
   quandoFoiOTexto,
   quandoPorExtenso,
   quandoSaiOTexto,
@@ -30,8 +33,11 @@ async function conferir() {
   if (document.visibilityState !== 'visible' || agora.value - lidoEm < RENOVA_MS) return
   lidoEm = agora.value
   const nova = await $fetch<PaginaDoDia>('/api/hoje').catch(() => null)
-  // leitura pela metade não apaga a inteira do mesmo dia
-  if (nova && (!nova.parcial || pagina.value.parcial || nova.hoje !== pagina.value.hoje)) data.value = nova
+  if (!nova) return
+  const antes = pagina.value
+  // leitura pela metade não apaga a inteira do mesmo dia; o Ibovespa, sozinho, fica sempre com o número mais novo
+  const fica = nova.parcial && !antes.parcial && nova.hoje === antes.hoje ? antes : nova
+  data.value = { ...fica, ibov: ibovMaisNovo(nova.ibov, antes.ibov, relogioDaPagina(nova.hoje, agora.value)) }
 }
 onMounted(() => {
   void conferir()
@@ -51,7 +57,7 @@ const { data } = await useAsyncData('pagina-do-dia', () => {
 lidoEm = agora.value
 
 const pagina = computed<PaginaDoDia>(() => data.value ?? {
-  hoje: agoraEmSP(new Date(agora.value)).iso, ibov: null, texto: null, pagamentos: { hoje: null, proximaData: null, depois: null }, parcial: true,
+  hoje: agoraEmSP(new Date(agora.value)).iso, ibov: null, texto: null, pagamentos: { hoje: [], inteira: false, proximaData: null, depois: null }, parcial: true,
 })
 // leitura que falhou não fica na borda
 if (cacheDaResposta && pagina.value.parcial) cacheDaResposta.value = 'private, no-store'
@@ -61,7 +67,9 @@ const estado = computed(() => estadoDaBolsaHoje(hora.value))
 const ibov = computed(() => fraseDoIbovespa(pagina.value, hora.value))
 const amanha = computed(() => amanhaNaBolsa(pagina.value.hoje))
 const texto = computed(() => pagina.value.texto)
+const textoNovo = computed(() => quandoSaiOTexto(pagina.value.hoje, texto.value))
 const pagamentos = computed(() => pagina.value.pagamentos)
+const agenda = computed(() => agendaDoMes(pagina.value.hoje))
 
 usePageSeo({
   title: 'Bolsa hoje: Ibovespa e o que mexeu no mercado',
@@ -83,7 +91,7 @@ usePageSeo({
       <p v-if="estado || ibov?.nota" class="hj__estado"><template v-if="estado">{{ estado.texto }}. </template>{{ ibov?.nota }}</p>
     </NuPageHero>
 
-    <div v-if="texto || pagamentos.hoje" class="hj__dia" :class="{ 'hj__dia--uma': !texto || !pagamentos.hoje }">
+    <div class="hj__dia" :class="{ 'hj__dia--uma': !texto }">
       <section v-if="texto" aria-labelledby="hj-mexeu">
         <h2 id="hj-mexeu" class="hj__h2">O que mexeu</h2>
         <p class="hj__quando">{{ quandoFoiOTexto(texto.data, pagina.hoje) }}</p>
@@ -96,12 +104,15 @@ usePageSeo({
         </dl>
       </section>
 
-      <section v-if="pagamentos.hoje" aria-labelledby="hj-paga">
+      <section aria-labelledby="hj-paga">
         <h2 id="hj-paga" class="hj__h2">Quem paga hoje</h2>
-        <template v-if="pagamentos.hoje.length">
-          <HojePagamentos class="hj__lista" :itens="pagamentos.hoje" />
-          <NuLinkSeta to="/dividendos/hoje" class="hj__ir">Ver todos os pagamentos de hoje</NuLinkSeta>
+        <HojePagamentos v-if="pagamentos.hoje.length" class="hj__lista" :itens="pagamentos.hoje" />
+        <template v-if="!pagamentos.inteira">
+          <p v-if="pagamentos.hoje.length" class="hj__apoio">A lista de hoje não carregou inteira. Podem faltar nomes.</p>
+          <p v-else class="hj__frase">A lista de pagamentos não carregou.</p>
+          <NuLinkSeta :to="agenda.to" class="hj__ir">{{ agenda.rotulo }}</NuLinkSeta>
         </template>
+        <NuLinkSeta v-else-if="pagamentos.hoje.length" to="/dividendos/hoje" class="hj__ir">Ver todos os pagamentos de hoje</NuLinkSeta>
         <template v-else>
           <p class="hj__frase">Nenhum pagamento anunciado para hoje.<template v-if="pagamentos.proximaData"> O próximo é {{ quandoPorExtenso(pagamentos.proximaData) }}.</template></p>
           <NuLinkSeta v-if="pagamentos.proximaData" to="/dividendos/hoje" class="hj__ir">Ver os próximos pagamentos</NuLinkSeta>
@@ -109,11 +120,11 @@ usePageSeo({
       </section>
     </div>
 
-    <section class="hj__amanha" :class="{ 'hj__amanha--uma': !pagamentos.depois }" aria-labelledby="hj-amanha">
-      <div>
-        <h2 id="hj-amanha" class="hj__h2">Amanhã</h2>
+    <section class="hj__amanha" :class="{ 'hj__amanha--uma': !pagamentos.depois || !(amanha || textoNovo) }" aria-label="Amanhã">
+      <div v-if="amanha || textoNovo">
+        <h2 class="hj__h2">Amanhã</h2>
         <p v-if="amanha" class="hj__frase">{{ amanha }}</p>
-        <p class="hj__apoio">{{ quandoSaiOTexto(pagina.hoje, texto) }}</p>
+        <p v-if="textoNovo" class="hj__apoio">{{ textoNovo }}</p>
       </div>
       <div v-if="pagamentos.depois">
         <h3 class="hj__h3">Quem paga {{ quandoPorExtenso(pagamentos.depois.data) }}</h3>

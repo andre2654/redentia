@@ -6,17 +6,28 @@
  *  - o que falta some, e o que não se prova não se diz: "a bolsa abriu" só num
  *    ano com o calendário da B3, "fechou" só com um número de depois do
  *    fechamento, variação só com o dia do número certo;
- *  - o número diz de quando é. A leitura do Ibovespa atrasa (é comum a bolsa
- *    abrir e o número ainda ser o da véspera), e a frase muda junto.
+ *  - o número diz de quando é. O da série da B3 traz o próprio minuto. O da API
+ *    traz só a hora em que ela leu, e o número é mais velho que essa hora: a
+ *    frase fala em leitura e, passados 20 minutos, vai para o passado.
  *
  * Sem Nuxt e sem a agenda de proventos (que é pesada e só o servidor usa).
  */
-import { pontosTruncados, type BolsaDoDia } from './bolsaDoDia.ts'
+import { pontosTruncados } from './bolsaDoDia.ts'
 import { MONTH_LONG_PT } from './format.ts'
 import { ANOS_COM_CALENDARIO, FERIADOS_B3, agoraEmSP, estadoDoPregao, horaDoFechamento, proximoPregao, semPregao, type EstadoDoPregao } from './pregao.ts'
 import { NOTA_DO_ATRASO } from './topo.ts'
 
 /* ————— os fatos (o que /api/hoje devolve) ————— */
+
+export interface IbovDoDia {
+  pontos: number
+  pct: number
+  /** o pregão do número, 'YYYY-MM-DD' */
+  data: string
+  /** 'b3': `asOf` é o minuto do próprio número. 'api': é a hora da leitura, e o número já nasce uns 15 minutos mais velho */
+  fonte: 'b3' | 'api'
+  asOf: string | null
+}
 
 export interface TextoDoDia {
   /** o pregão de que o texto fala, 'YYYY-MM-DD' */
@@ -40,11 +51,13 @@ export interface PagadorDoDia {
 export interface PaginaDoDia {
   /** o dia da leitura em São Paulo */
   hoje: string
-  ibov: BolsaDoDia['ibov']
+  ibov: IbovDoDia | null
   texto: TextoDoDia | null
   pagamentos: {
-    /** vazia: ninguém paga hoje. null: a lista não chegou inteira, e não dá para dizer */
-    hoje: PagadorDoDia[] | null
+    /** até cinco nomes que pagam hoje */
+    hoje: PagadorDoDia[]
+    /** a lista de hoje chegou inteira. Sem isso, `hoje` vazio não quer dizer que ninguém paga */
+    inteira: boolean
     /** o próximo dia com pagamento, depois de hoje */
     proximaData: string | null
     /** quem paga no próximo pregão */
@@ -92,6 +105,12 @@ export function relogioDaPagina(hoje: string, agoraMs: number): Date {
   return new Date(Math.min(Math.max(agoraMs, comeco), comeco + 86_399_000))
 }
 
+/** A agenda do mês desse dia, para quando a lista de hoje não chegou. O endereço não leva acento: 'marco-2027'. */
+export function agendaDoMes(iso: string): { to: string; rotulo: string } {
+  const mes = MONTH_LONG_PT[Number(iso.slice(5, 7)) - 1]!
+  return { to: `/dividendos/agenda/${mes.replace('ç', 'c')}-${iso.slice(0, 4)}`, rotulo: `Ver a agenda de ${mes}` }
+}
+
 /* ————— a bolsa hoje e amanhã ————— */
 
 /** 'não tem pregão: véspera de Natal', 'é sábado e não tem pregão' */
@@ -125,10 +144,15 @@ export function amanhaNaBolsa(hoje: string): string | null {
   return `${motivo[0]!.toUpperCase()}${motivo.slice(1)}.${proximo ? ` A bolsa volta ${quandoPorExtenso(proximo)}, às 10h.` : ''}`
 }
 
-/** Quando sai o texto seguinte: na noite de hoje ou, sem pregão hoje (ou com o texto de hoje já na tela), na do próximo pregão. */
-export function quandoSaiOTexto(hoje: string, texto: TextoDoDia | null): string {
-  const proximo = semPregao(hoje) || texto?.data === hoje ? proximoPregao(hoje) : null
-  return `O texto novo sai ${proximo ? `${naSemana(proximo)} ` : ''}à noite, depois do fechamento.`
+/**
+ * Quando sai o texto seguinte: na noite de hoje ou, sem pregão hoje (ou com o
+ * texto de hoje já na tela), na do próximo pregão. null quando não se sabe que
+ * dia é esse, porque o calendário da B3 não chega lá.
+ */
+export function quandoSaiOTexto(hoje: string, texto: TextoDoDia | null): string | null {
+  if (temCalendario(hoje) && !semPregao(hoje) && texto?.data !== hoje) return 'O texto novo sai à noite, depois do fechamento.'
+  const proximo = proximoPregao(hoje)
+  return proximo && `O texto novo sai ${naSemana(proximo)} à noite, depois do fechamento.`
 }
 
 /* ————— o Ibovespa ————— */
@@ -142,17 +166,61 @@ export interface FraseDoIbovespa {
   nota: string | null
 }
 
-const UMA_HORA = 3_600_000
-/** Do fim do pregão até o número oficial chegar à fonte (o leilão, mais o atraso dela). Antes disso, "fechou" seria chute. */
-const MINUTOS_ATE_O_FECHAMENTO = 40
+const MINUTO = 60_000
+/** Passado este tempo, o número deixa de ser "agora" (o mesmo prazo da home). */
+const MINUTOS_DE_AGORA = 20
+/**
+ * Do fim do pregão até o número ser o oficial. Na série da B3 ele ainda muda uns
+ * dez minutos, com o leilão; na API chega mais tarde, porque a fonte dela atrasa.
+ * Antes disso, "fechou" seria chute.
+ */
+const MINUTOS_ATE_O_FECHAMENTO = { b3: 15, api: 40 }
 const horaMinuto = (t: { hora: number; minuto: number }) => `${t.hora}h${t.minuto ? String(t.minuto).padStart(2, '0') : ''}`
+
+/** A hora do dado. null sem hora, ou quando ela é de outro dia (de manhã, o número de ontem vem carimbado hoje). */
+function horaDoDado(ib: IbovDoDia): { hora: number; minuto: number } | null {
+  if (!ib.asOf || Number.isNaN(Date.parse(ib.asOf))) return null
+  const sp = agoraEmSP(new Date(ib.asOf))
+  return sp.iso === ib.data ? sp : null
+}
+
+/** O dia do número se prova: já houve pregão nele, num ano com o calendário da B3. */
+function diaSeProva(ib: IbovDoDia, agora: Date): boolean {
+  const sp = agoraEmSP(agora)
+  if (ib.data > sp.iso || semPregao(ib.data) || !temCalendario(ib.data)) return false
+  return (ib.data < sp.iso || sp.hora >= 10) && (horaDoDado(ib)?.hora ?? 10) >= 10
+}
+
+/** O número já é o do fechamento do pregão dele. */
+function ehFechamento(ib: IbovDoDia, agora: Date): boolean {
+  const hora = horaDoDado(ib)
+  if (!hora) return ib.data < agoraEmSP(agora).iso
+  return hora.hora * 60 + hora.minuto >= horaDoFechamento(ib.data) * 60 + MINUTOS_ATE_O_FECHAMENTO[ib.fonte]
+}
+
+/** A ordem dos números no tempo: o dia que não se prova vem antes de todos, e o fechamento vence qualquer ponto do mesmo pregão. */
+function deQuando(ib: IbovDoDia, agora: Date): number {
+  if (!diaSeProva(ib, agora)) return 0
+  if (ehFechamento(ib, agora)) return Date.parse(`${ib.data}T23:59:59-03:00`)
+  const lido = Date.parse(ib.asOf ?? '') || Date.parse(`${ib.data}T10:00:00-03:00`)
+  return ib.fonte === 'b3' ? lido : lido - MINUTOS_DE_AGORA * MINUTO
+}
+
+/**
+ * De dois números do Ibovespa, o mais novo; no empate, o primeiro. Escolhe entre a
+ * B3 e a API e, na aba aberta, impede que uma resposta guardada volte no tempo.
+ */
+export function ibovMaisNovo(a: IbovDoDia | null, b: IbovDoDia | null, agora: Date): IbovDoDia | null {
+  if (!a || !b) return a ?? b
+  return deQuando(b, agora) > deQuando(a, agora) ? b : a
+}
 
 /**
  * Os pontos como o resto do site escreve (sem arredondar), a não ser que o
  * texto do dia, logo abaixo, tenha arredondado o mesmo fechamento: aí vale o
  * dele, para a tela não mostrar dois números para a mesma coisa.
  */
-function pontosDaPagina(ib: NonNullable<BolsaDoDia['ibov']>, texto: TextoDoDia | null): string {
+function pontosDaPagina(ib: IbovDoDia, texto: TextoDoDia | null): string {
   const arredondado = pontosTruncados(Math.round(ib.pontos))
   const noTexto = texto?.data === ib.data && [texto.manchete, ...texto.partes.map((x) => x.texto)].some((t) => t.includes(arredondado))
   return noTexto ? arredondado : pontosTruncados(ib.pontos)
@@ -163,24 +231,22 @@ export function fraseDoIbovespa(p: Pick<PaginaDoDia, 'ibov' | 'texto'>, agora: D
   const ib = p.ibov
   if (!ib) return null
   const pontos = pontosDaPagina(ib, p.texto)
-  const sp = agoraEmSP(agora)
-  const deHoje = ib.data === sp.iso
-  // a hora só vale quando é do próprio dia do número (de manhã, o número de ontem vem carimbado hoje)
-  const lidoEm = ib.asOf && !Number.isNaN(Date.parse(ib.asOf)) ? agoraEmSP(new Date(ib.asOf)) : null
-  const hora = lidoEm?.iso === ib.data ? lidoEm : null
-
-  // o dia do número não se prova (sem pregão, no futuro, fora do calendário ou de hoje antes de abrir): fica só o nível
-  if (ib.data > sp.iso || semPregao(ib.data) || !temCalendario(ib.data) || (deHoje && (sp.hora < 10 || (hora && hora.hora < 10)))) {
+  // sem pregão, no futuro, fora do calendário ou de hoje antes de abrir: fica só o nível
+  if (!diaSeProva(ib, agora)) {
     return { antes: `O último número do Ibovespa é de ${pontos} pontos.`, variacao: '', depois: '', sentido: null, nota: null }
   }
 
+  const deHoje = ib.data === agoraEmSP(agora).iso
+  const hora = horaDoDado(ib)
   const estado = estadoDaBolsaHoje(agora)?.estado
-  const fechou = hora ? hora.hora * 60 + hora.minuto >= horaDoFechamento(ib.data) * 60 + MINUTOS_ATE_O_FECHAMENTO : !deHoje
-  const aoVivo = deHoje && estado === 'aberta' && !(hora && agora.getTime() - Date.parse(ib.asOf!) > UMA_HORA)
+  const fechou = ehFechamento(ib, agora)
+  const aoVivo = deHoje && estado === 'aberta' && !!hora && agora.getTime() - Date.parse(ib.asOf!) <= MINUTOS_DE_AGORA * MINUTO
   const sentido = Math.abs(ib.pct) < 0.005 ? null : ib.pct > 0 ? 'alta' : 'queda'
   // espaço fixo: a data, a hora e os pontos não se partem na quebra de linha
   const dia = deHoje ? 'hoje' : `${naSemana(ib.data)},\u00a0${ddmm(ib.data)}`
-  const quando = fechou || !hora ? dia : `às\u00a0${horaMinuto(hora)}${deHoje ? '' : ` de ${dia.slice(3)}`}`
+  const quando = fechou || !hora
+    ? dia
+    : `${ib.fonte === 'b3' ? 'às' : 'na leitura das'}\u00a0${horaMinuto(hora)}${deHoje ? '' : ` de ${dia.slice(3)}`}`
 
   let verbo: string
   if (fechou) verbo = sentido ? `fechou em ${sentido} de` : 'fechou estável'
@@ -189,10 +255,10 @@ export function fraseDoIbovespa(p: Pick<PaginaDoDia, 'ibov' | 'texto'>, agora: D
   else verbo = sentido === 'alta' ? 'subia' : 'caía'
 
   let nota: string | null = null
-  if (deHoje && estado === 'aberta') nota = NOTA_DO_ATRASO
-  else if (deHoje && fechou && hora) nota = `Dado das ${horaMinuto(hora)}.`
-  else if (deHoje && hora) nota = 'O número do fechamento ainda não chegou.'
-  else if (estado === 'aberta' || estado === 'fechada') nota = 'O número de hoje ainda não chegou.'
+  if (!deHoje) nota = estado === 'aberta' || estado === 'fechada' ? 'O número de hoje ainda não chegou.' : null
+  else if (aoVivo) nota = ib.fonte === 'api' ? NOTA_DO_ATRASO : null
+  else if (fechou && hora) nota = `Dado das ${horaMinuto(hora)}.`
+  else if (estado === 'fechada') nota = 'O número do fechamento ainda não chegou.'
 
   const fim = ` ${quando}, aos\u00a0${pontos}\u00a0pontos.`
   return sentido
