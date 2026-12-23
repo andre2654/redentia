@@ -135,6 +135,11 @@ watch(() => route.path, () => { aberto.value = null })
   .nfa__servicos nav { gap: 0 16px; }
   .nfa__servicos { font-size: 13px; }
 }
+/* com "Excluir a conta", as políticas e o link dos escritórios dividem as linhas: o quinto link não abre outra */
+@media (max-width: 600px) {
+  .nfa__servicos:has(a[href="/excluir-conta"]) { justify-content: flex-start; gap: 0 16px; }
+  .nfa__servicos:has(a[href="/excluir-conta"]) nav { display: contents; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .nfa__links--aberto { animation: nu-fade var(--nu-dur-media) var(--nu-ease-saida); }
 }

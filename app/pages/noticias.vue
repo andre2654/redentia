@@ -69,7 +69,10 @@ usePageSeo({
       subtitle="Veja quais ativos cada notícia pode afetar e por quê."
     >
       <template #title>Notícias do mercado</template>
-      <NuTrilho :opcoes="opcoesDoTrilho" :model-value="tab" rotulo="Filtrar notícias" @update:model-value="setTab" />
+      <div class="nof__topo">
+        <NuTrilho :opcoes="opcoesDoTrilho" :model-value="tab" rotulo="Filtrar notícias" @update:model-value="setTab" />
+        <NuLinkSeta to="/hoje">A bolsa hoje</NuLinkSeta>
+      </div>
     </NuPageHero>
 
     <section class="nof">
@@ -107,6 +110,8 @@ usePageSeo({
 </template>
 
 <style scoped>
+/* o filtro e, na outra ponta, a página do dia; no celular ela desce para a linha de baixo */
+.nof__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 24px; }
 /* Aportou: o feed corre sobre o creme da página (não há faixa branca) */
 .nof {
   background: var(--nu-page);

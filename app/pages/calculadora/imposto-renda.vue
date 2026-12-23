@@ -387,7 +387,7 @@ usePageSeo({
     <!-- ============ Evite estes erros (texto verbatim) ============ -->
 
 
-    <NuVejaTambem :links="[...veja, { href: '/calculadoras', label: 'Ver mais calculadoras' }]" />
+    <NuVejaTambem :links="[...veja, { href: '/imposto-de-renda', label: 'Imposto de renda por ação' }, { href: '/calculadoras', label: 'Ver mais calculadoras' }]" />
     <CalcFaixaCta
       titulo="Guarde esta simulação"
       :primario="{ label: 'Criar conta grátis', gesto: 'guardar', comConta: '/assinar?quiz=1&de=calc-ir' }"

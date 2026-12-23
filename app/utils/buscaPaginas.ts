@@ -67,6 +67,7 @@ const PAGINAS_EXTRAS: Omit<PaginaDaBusca, 'id' | 'grupo'>[] = [
   { titulo: 'Ações que pagam dividendos todo mês', sub: 'Quem paga provento mensal na B3', href: '/acoes-que-pagam-dividendos-mensais', icone: 'ranking', kw: 'mensais proventos renda' },
   { titulo: 'Planilha de preço teto', sub: 'A conta do preço teto numa planilha', href: '/planilha/preco-teto', icone: 'calc', kw: 'excel bazin graham' },
   { titulo: 'Metodologia', sub: 'De onde vêm os números da Aportou', href: '/metodologia', icone: 'pagina', kw: 'fontes dados' },
+  { titulo: 'Estudos', sub: 'O que a Aportou achou nos dados públicos, com a fonte', href: '/estudos', icone: 'livro', kw: 'pesquisa levantamento imprensa citar' },
 ]
 
 const ehRanking = (to: string) => /^\/(ranking|rankings|acoes-que-pagam)/.test(to)

@@ -144,6 +144,7 @@ const opcoesSetor = computed(() => [{ valor: '', rotulo: 'Todos os setores' }, .
       { href: '/dividendos/agenda', label: 'Agenda de dividendos' },
       { href: '/calculadora/ir-dividendos-jcp', label: 'IR sobre dividendos e JCP' },
       { href: '/ranking/maiores-dividend-yield', label: 'Ranking de dividend yield' },
+      { href: '/estudos/bolsa-2026', label: 'A bolsa em 2026, ação por ação' },
       { href: '/guias/acoes-fiis-dividendos-todo-mes', label: 'Guia de dividendos todo mês' },
     ]" />
     <MercadoFecho integrado :primary="{ label: 'Criar conta grátis', gesto: 'resumo', comConta: '/assinar?quiz=1&de=ranking' }" />

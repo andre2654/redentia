@@ -107,8 +107,10 @@ const proventosHrefs = computed(() => hrefsDeProventos({
 }))
 const quantoRendeHref = computed(() => proventosHrefs.value.quantoRende)
 const vejaCtr = linksVejaTambem({ pagina: 'asset', ticker, proprioJaLinkado: true })
+// só os papéis com página de imposto de renda: fora da lista ela responde 404
+const irDoPapel = tickerNaListaImpostoRenda(ticker) ? [{ href: `/imposto-de-renda/${ticker}`, label: `Como declarar ${ticker} no IR` }] : []
 const relacionados = computed(() => relacionadosComProventos(
-  [...(data.value?.relacionados ?? []), ...vejaCtr],
+  [...(data.value?.relacionados ?? []), ...irDoPapel, ...vejaCtr],
   proventosHrefs.value,
   ticker,
 ))

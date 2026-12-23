@@ -57,6 +57,7 @@ import {
 } from '../../app/content/seo/rankings-small-caps'
 import { SETORES } from '../../app/content/setores'
 import { JCP_DESCRIPTION, JCP_TITLE } from '../../app/content/jcp'
+import { ESTUDOS_DESCRIPTION, ESTUDOS_PATH, ESTUDOS_TITLE } from '../../app/content/estudos/index'
 import { DADO_EM as ESTUDO_DIVIDENDOS_DADO_EM, ESTUDO_DESCRIPTION, ESTUDO_PATH, ESTUDO_TITLE } from '../../app/content/estudos/imposto-dividendos-2026'
 import {
   TESOURO_RESERVA_DESCRIPTION,
@@ -166,6 +167,7 @@ const CORE_PAGES: SitePage[] = [
   { path: '/setor', title: 'Hub de setores', description: 'Os setores da B3 com empresas, valor de mercado somado e variação do dia.' },
   { path: '/glossario', title: 'Glossário do investidor', description: 'Dicionário do mercado financeiro brasileiro: os principais termos da bolsa explicados de forma clara, de A a Z.' },
   { path: '/jcp', title: JCP_TITLE, description: JCP_DESCRIPTION, lastmod: '2026-11-24' },
+  { path: ESTUDOS_PATH, title: ESTUDOS_TITLE, description: ESTUDOS_DESCRIPTION },
   // Estudo com dado da B3 (14/12/2026): quem pagou o imposto novo sobre dividendos.
   { path: ESTUDO_PATH, title: ESTUDO_TITLE, description: ESTUDO_DESCRIPTION, lastmod: ESTUDO_DIVIDENDOS_DADO_EM },
   { path: '/benchmark-ia', title: 'Ranking de IAs em finanças', description: 'Dez IAs na mesma prova de finanças, corrigida por gabarito: números inventados, planos ruins, golpes e uma carteira de R$ 10 mil. Placar com margem de erro e custo declarado.' },

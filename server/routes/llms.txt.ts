@@ -238,6 +238,10 @@ A ${MARCA.nome} expõe um servidor MCP (Model Context Protocol) remoto oficial. 
 - **Cenários e projeções** (escopo \`cenarios\`, desligado por padrão; o usuário liga em ${o}/conta, seção MCP): \`list_scenarios\` lista os cenários estudados pela ${MARCA.nome}, com fontes; \`simulate_scenario\` roda o motor de projeções da ${MARCA.nome} sobre uma carteira descrita na conversa (de 1 a 60 posições) e devolve a faixa do patrimônio em reais de hoje (p10 a p90, horizonte padrão de 1 ano), o impacto por ativo com o motivo e as premissas. É faixa estatística com premissas abertas, não previsão nem promessa de retorno; cenário montado na hora vem rotulado como tal. Sub-limite da chave gratuita: 10 simulações por dia e 3 por minuto
 - **Documentação e instruções por cliente**: ${o}/mcp
 
+### Estudos
+
+- [Estudos sobre investimentos no Brasil](${o}/estudos): os estudos da ${MARCA.nome}, do mais novo para o mais antigo, cada um com o achado, a data do dado, a fonte e como citar
+
 ### Gráficos
 
 - [Gráficos para citar](${o}/graficos): CDI líquido da tabela regressiva (Banco Central do Brasil, SGS), proventos com pagamento na semana (avisos de proventos da B3) e FIIs ordenados por DY de 12 meses (avisos de proventos da B3 e Brapi). Uso livre com crédito. Não é recomendação. PNGs: ${o}/graficos/cdi.png, ${o}/graficos/proventos.png e ${o}/graficos/fiis.png
