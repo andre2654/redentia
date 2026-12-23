@@ -13,7 +13,8 @@ import { proximoPregao } from '../../app/utils/pregao.ts'
 const DIAS_DO_TEXTO = 5
 const NOMES = 5
 
-const limpo = (s: string | null | undefined) => (s ?? '').replace(/\{\/?mark\}/g, '').replace(/\s+/g, ' ').trim()
+/** Sem a marcação e com espaço fixo no cifrão: "R$" não se separa do número na quebra de linha. */
+const limpo = (s: string | null | undefined) => (s ?? '').replace(/\{\/?mark\}/g, '').replace(/\s+/g, ' ').replace(/R\$ (?=\d)/g, 'R$\u00a0').trim()
 const semPonto = (s: string) => s.replace(/\.$/, '')
 
 /** A manchete e as quatro partes do texto do dia. null quando não há texto, a data não se lê ou ele já passou do prazo. */

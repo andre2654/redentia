@@ -43,7 +43,7 @@ const texto22 = {
   headline: 'O juro futuro caiu e a bolsa não acompanhou. O Ibovespa perdeu 0,86%, aos 165.945 pontos.',
   date: '2026-12-22',
   sections: {
-    placar: { stat: '-0,86%', title: null, blurb: 'Ibovespa a 165.945 pontos, com 64 quedas e 12 altas.' },
+    placar: { stat: '-0,86%', title: null, blurb: 'Ibovespa a 165.945 pontos, com 64 quedas e 12 altas. Dólar a R$ 5,6534.' },
     puxou: { title: 'Petróleo e Vamos.', blurb: 'Brent subiu 3,1% e levou Prio a ganhar 1,61%.' },
     ficou: { title: 'O doméstico e a Vale.', blurb: 'Hapvida caiu 8,84% e {mark}MRV, 5,09%{/mark}.' },
     leitura: { title: 'A leitura.', blurb: 'O juro caiu por causa de nomes, e a bolsa quer ver a conta.' },
@@ -251,6 +251,7 @@ test('o texto do dia: a manchete e as quatro partes, com a data à vista e sem m
   assert.match(t.manchete, /^O juro futuro caiu/)
   assert.deepEqual(t.partes.map((x) => x.rotulo), ['O placar', 'Petróleo e Vamos', 'O doméstico e a Vale', 'A leitura'])
   assert.equal(t.partes[2]!.texto, 'Hapvida caiu 8,84% e MRV, 5,09%.')
+  assert.match(t.partes[0]!.texto, /R\$\u00a05,6534/, 'o cifrão não se separa do número')
   assert.equal(quandoFoiOTexto(t.data, '2026-12-23'), 'Pregão de terça, 22/12')
   assert.equal(quandoFoiOTexto(t.data, '2026-12-22'), 'Pregão de hoje, 22/12')
 })
