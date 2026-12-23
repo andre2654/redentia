@@ -58,6 +58,7 @@ const especiais = computed(() => {
     baratas: acoes && inclui('Ações baratas valuation preço justo Graham Bazin'),
     fiis: fundos && inclui('FIIs por renda e volume fundos imobiliários dy dividendos'),
     small: acoes && inclui('Small caps pequenas empresas'),
+    bolsa: acoes && inclui('A bolsa em 2026, ação por ação estudo Ibovespa CDI'),
     guia: fundos && inclui('Guia de FIIs fundos imobiliários'),
   }
 })
@@ -156,11 +157,12 @@ const { data: itens, pending } = await useAsyncData(
         <NuxtLink v-if="especiais.frequencia && g.tema === 'Renda e dividendos'" to="/acoes-que-pagam-dividendos-mensais">Frequência de dividendos <HomeNovaSeta /></NuxtLink>
         <NuxtLink v-if="especiais.baratas && g.tema === 'Valuation e preço justo'" to="/ranking/acoes-baratas">Ações baratas <HomeNovaSeta /></NuxtLink>
       </section>
-      <section v-if="especiais.fiis || especiais.small || especiais.guia">
+      <section v-if="especiais.fiis || especiais.small || especiais.guia || especiais.bolsa">
         <h2>Listas especiais</h2>
         <NuxtLink v-if="especiais.fiis" to="/rankings/fiis">FIIs por renda e volume <HomeNovaSeta /></NuxtLink>
         <NuxtLink v-if="especiais.small" to="/rankings/small-caps">Small caps <HomeNovaSeta /></NuxtLink>
         <NuxtLink v-if="especiais.guia" to="/fiis">Guia de FIIs <HomeNovaSeta /></NuxtLink>
+        <NuxtLink v-if="especiais.bolsa" to="/estudos/bolsa-2026">A bolsa em 2026, ação por ação <HomeNovaSeta /></NuxtLink>
       </section>
     </nav>
     <MercadoFecho integrado :primary="{ label: 'Criar conta grátis', gesto: 'resumo', comConta: '/assinar?quiz=1&de=rankings' }" />
