@@ -3,6 +3,7 @@
  * bruto da B3. Até 20/10/2026, 50 ações tinham a classe grudada no nome:
  * "Itauunibancopn · ITUB4", "Raiadrogasilon · RADL3".
  */
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { nomeDaEmpresa, nomeDoBdr, nomeDoBdrNoPregao, nomeDoFundo } from '../app/utils/nomeB3.ts'
@@ -116,4 +117,10 @@ test('fundo: nome que não diz nada além do código sai vazio, para a tela most
   assert.equal(nomeDoFundo('FII IVCI', 'IVCI11'), '')
   assert.equal(nomeDoFundo('CI  ER', 'KNHF11'), '')
   assert.equal(nomeDoFundo('', 'XPML11'), '')
+})
+
+test('a agenda não repete o código quando o fundo não tem outro nome', () => {
+  const le = (f: string) => readFileSync(new URL(`../app/components/dividendos/${f}`, import.meta.url), 'utf8')
+  assert.match(le('AgendaCartoes.vue'), /v-if="evento\.nome !== evento\.ticker" class="agl__nome"/)
+  assert.match(le('AgendaTabela.vue'), /evento\.nome === evento\.ticker \? '' : evento\.nome/)
 })
