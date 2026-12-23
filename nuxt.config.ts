@@ -265,6 +265,8 @@ export default defineNuxtConfig({
     // Configurações: pessoal e atrás de login → private/no-store (a página já é
     // noindex). Página única com seções ancoradas (sem sub-rotas).
     '/conta': { headers: { 'cache-control': 'private, no-store' } },
+    // A tela que confirma a exclusão da conta: o servidor olha a sessão para decidir se ela vale.
+    '/conta-excluida': { headers: { 'cache-control': 'private, no-store' } },
     // Os avisos (a tela do "Escolher avisos" do WhatsApp): pessoal, noindex,
     // e o link assinado vem no fragmento, que nunca chega ao servidor.
     '/verificar-whatsapp': { headers: { 'cache-control': 'private, no-store', 'referrer-policy': 'no-referrer' } },

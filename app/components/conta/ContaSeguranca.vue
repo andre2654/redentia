@@ -134,6 +134,11 @@ function relativeTimePt(iso: string): string {
         </div>
       </div>
     </div>
+
+    <div class="sg-div" />
+
+    <!-- Excluir a conta: a última coisa da página -->
+    <ContaExcluir />
   </ContaSection>
 </template>
 
