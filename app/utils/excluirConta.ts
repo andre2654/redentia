@@ -15,11 +15,17 @@ import { EMAIL_SUPORTE } from './json-ld.ts'
 export const CONTA_EXCLUIDA = '/conta-excluida'
 /** O /login devolve ao bloco quem ainda não entrou, com a âncora, e manda direto quem já entrou. */
 export const ENTRAR_PARA_EXCLUIR = `/login?redirect=${encodeURIComponent('/conta#excluir-conta')}`
-export const ESCREVER_PARA_EXCLUIR = `mailto:${EMAIL_SUPORTE}?subject=${encodeURIComponent('Excluir a conta')}`
+const escreverPara = (assunto: string) => `mailto:${EMAIL_SUPORTE}?subject=${encodeURIComponent(assunto)}`
+export const ESCREVER_PARA_EXCLUIR = escreverPara('Excluir a conta')
+export const ESCREVER_PARA_DEVOLUCAO = escreverPara('Devolução do valor pago')
 
-/** O que a API apaga junto com o cadastro. A confirmação em /conta e a página pública leem a mesma lista. */
+/**
+ * O que a API apaga junto com o cadastro. A confirmação em /conta e a página pública leem a mesma lista.
+ * A carteira aparece pelo que sai dela, porque o histórico do valor não sai: os dois lugares dizem que ele fica
+ * (`cxc__fica` e a seção "O que não sai junto"), e as duas linhas somem quando a API passar a apagá-lo.
+ */
 export const APAGADO_COM_A_CONTA = [
-  'A sua carteira',
+  'A lista de ativos e movimentações da carteira',
   'As conexões com os bancos',
   'As suas simulações',
   'Os ativos e as teses que você segue',
@@ -41,6 +47,17 @@ export function linhaDaAssinaturaAoExcluir(ent: EntitlementsApi | null): string 
   return ASSINATURA_VIVA.includes(ent.subscription?.status ?? '')
     ? 'A sua assinatura é encerrada na hora, sem esperar o fim do período.'
     : null
+}
+
+/**
+ * A devolução que os Termos de Uso dão a quem cancela em até 7 dias (VI, Cancelamento pelo Usuário). Ela é pedida por
+ * e-mail, então quem tem direito precisa saber antes de excluir. Quem mostra a frase fecha com o e-mail do suporte.
+ */
+export const DEVOLUCAO_AO_EXCLUIR = 'Se você assinou, renovou ou mudou de plano nos últimos 7 dias, tem direito à devolução do valor pago. Ela não é automática: escreva para'
+
+/** Só a assinatura ativa pode ter um pagamento recente. Sem a leitura do plano a frase aparece: ela já é condicional. */
+export function podeTerDevolucao(ent: EntitlementsApi | null): boolean {
+  return !ent || ent.subscription?.status === 'active'
 }
 
 /* ————— as respostas ————— */
@@ -110,6 +127,12 @@ export interface DepsDaExclusao {
 export function criarControleExclusao({ estado, pedir, limpar, encerrarSessao, irPara }: DepsDaExclusao) {
   let jaFicouSemResposta = false
 
+  /** A limpeza que falha não segura o que vem depois. */
+  function limparSemParar() {
+    try { limpar() }
+    catch { /* segue */ }
+  }
+
   function abrir() { estado.aberto.value = true }
 
   function voltar() {
@@ -127,14 +150,15 @@ export function criarControleExclusao({ estado, pedir, limpar, encerrarSessao, i
     catch (erro) {
       const falha = falhaDaExclusao(statusHttpDoErro(erro), jaFicouSemResposta)
       if (falha === 'rede') jaFicouSemResposta = true
+      // A conta pode já ter saído: o que é dela sai do navegador. A sessão não termina aqui, porque o fim dela
+      // recarrega a página (plugins/sessao-trocou) e levaria o aviso junto.
+      if (falha === 'talvez') limparSemParar()
       estado.falha.value = falha
       estado.enviando.value = false
       return
     }
-    // A conta já não existe: a limpeza que falha não segura o fim da sessão, e o botão segue travado até
-    // a página sair.
-    try { limpar() }
-    catch { /* segue */ }
+    // A conta já não existe, e o botão segue travado até a página sair.
+    limparSemParar()
     encerrarSessao()
     await irPara(CONTA_EXCLUIDA)
   }

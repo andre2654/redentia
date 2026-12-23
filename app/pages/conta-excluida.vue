@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // A última tela de quem excluiu a conta (23/12/2026). Usa a mesma moldura simples das passagens do WhatsApp:
-// sem layout, sem menu e sem nenhum pedido à API. Quem chega aqui já não tem sessão.
+// sem layout, sem menu e sem nenhum pedido à API. Quem chega aqui já não tem sessão. A frase diz só o que o 200
+// garante; a lista do que é apagado e a do que fica a pessoa já leu, antes de confirmar.
 definePageMeta({
   layout: false,
   middleware: [
@@ -17,7 +18,7 @@ useHead({ title: 'Conta excluída', meta: [{ name: 'robots', content: 'noindex,n
 <template>
   <WhatsappPassagem
     etapa="Sua conta" titulo="Sua conta foi excluída."
-    texto="A sua carteira e as conexões com os bancos foram apagadas. A sessão terminou em todos os aparelhos."
+    texto="O seu cadastro foi apagado. A sessão terminou em todos os aparelhos."
     :ocupado="false" feito
   >
     <NuBotaoSeta variante="carvao" largo to="/">Ir para a página inicial</NuBotaoSeta>

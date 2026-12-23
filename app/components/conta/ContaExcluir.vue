@@ -9,8 +9,8 @@
 //    foco, e quem usa teclado ou leitor de tela ficaria sem saber onde está.
 import { apagarCookiesDeRastreio } from '~/utils/consent'
 import {
-  APAGADO_COM_A_CONTA, AVISOS_DA_EXCLUSAO, ENTRAR_PARA_EXCLUIR, ESCREVER_PARA_EXCLUIR,
-  criarControleExclusao, limparNavegador, linhaDaAssinaturaAoExcluir, palavraConfere,
+  APAGADO_COM_A_CONTA, AVISOS_DA_EXCLUSAO, DEVOLUCAO_AO_EXCLUIR, ENTRAR_PARA_EXCLUIR, ESCREVER_PARA_DEVOLUCAO, ESCREVER_PARA_EXCLUIR,
+  criarControleExclusao, limparNavegador, linhaDaAssinaturaAoExcluir, palavraConfere, podeTerDevolucao,
   type FalhaDaExclusao,
 } from '~/utils/excluirConta'
 import { EMAIL_SUPORTE } from '~/utils/json-ld'
@@ -38,6 +38,7 @@ const controle = criarControleExclusao({
 
 const confere = computed(() => palavraConfere(palavra.value))
 const assinatura = computed(() => linhaDaAssinaturaAoExcluir(ent.value))
+const devolucao = computed(() => podeTerDevolucao(ent.value))
 const aviso = computed(() => (falha.value ? AVISOS_DA_EXCLUSAO[falha.value] : null))
 
 // O foco acompanha a troca: abrir leva à confirmação, voltar devolve ao botão que a abriu.
@@ -68,7 +69,7 @@ function entrarDeNovo() {
     <h3 class="cxc__titulo">Excluir a conta</h3>
 
     <template v-if="!aberto">
-      <p class="cxc__texto">A exclusão apaga a sua carteira, as conexões com os bancos e o que você segue. Não dá para desfazer.</p>
+      <p class="cxc__texto">A exclusão apaga o seu cadastro, a lista de ativos da carteira, as conexões com os bancos e o que você segue. Não dá para desfazer.</p>
       <button ref="botaoAbrir" type="button" class="cxc__botao cxc__abrir" @click="abrir">Excluir a conta</button>
     </template>
 
@@ -79,9 +80,14 @@ function entrarDeNovo() {
       </ul>
       <p class="cxc__forte">Não dá para desfazer.</p>
       <p v-if="assinatura" class="cxc__assinatura">{{ assinatura }}</p>
+      <p v-if="devolucao" class="cxc__assinatura">{{ DEVOLUCAO_AO_EXCLUIR }} <a class="cxc__email cxc__devolver" :href="ESCREVER_PARA_DEVOLUCAO">{{ EMAIL_SUPORTE }}</a>.</p>
       <p class="cxc__nota">
         As conversas com a IA não saem junto com a conta. Se quiser, apague antes.
         <NuLinkSeta class="cxc__conversas" seta="nenhuma" @click="abrirConversas">Ver as conversas</NuLinkSeta>
+      </p>
+      <p class="cxc__nota">
+        O histórico do valor da carteira também fica guardado, sem o seu nome.
+        <NuLinkSeta class="cxc__fica" seta="nenhuma" to="/excluir-conta#o-que-nao-sai-junto">Ver tudo o que não sai junto</NuLinkSeta>
       </p>
 
       <!-- autocapitalize e autocorrect no form valem para o campo: o teclado do celular já abre em maiúsculas e
@@ -129,11 +135,11 @@ function entrarDeNovo() {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px;
   color: var(--nu-gray-3); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.4;
 }
-.cxc__lista li { position: relative; padding-left: 20px; }
+.cxc__lista li { position: relative; padding-left: 20px; text-wrap: pretty; }
 .cxc__lista li::before { content: ''; position: absolute; left: 0; top: .66em; width: 10px; height: 2px; border-radius: 1px; background: var(--nu-red); }
 .cxc__forte { margin: 20px 0 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); line-height: 1.5; }
 .cxc__assinatura { margin: 4px 0 0; max-width: 62ch; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.5; text-wrap: pretty; }
-.cxc__nota { margin: 12px 0 0; max-width: 62ch; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5; }
+.cxc__nota { margin: 12px 0 0; max-width: 80ch; color: var(--nu-gray); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5; }
 
 .cxc__form { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--nu-line-2); }
 /* a palavra vale em qualquer caixa; na tela ela aparece como a pessoa leu no rótulo */

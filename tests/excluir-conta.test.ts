@@ -13,15 +13,17 @@ import {
   APAGADO_COM_A_CONTA,
   AVISOS_DA_EXCLUSAO,
   CONTA_EXCLUIDA,
+  DEVOLUCAO_AO_EXCLUIR,
   ENTRAR_PARA_EXCLUIR,
   criarControleExclusao,
   falhaDaExclusao,
   limparNavegador,
   linhaDaAssinaturaAoExcluir,
   palavraConfere,
+  podeTerDevolucao,
   type FalhaDaExclusao,
 } from '../app/utils/excluirConta.ts'
-import { CONSENT_STORAGE_KEY } from '../app/utils/consent.ts'
+import { CONSENT_COOKIE, CONSENT_STORAGE_KEY } from '../app/utils/consent.ts'
 import { EMAIL_SUPORTE } from '../app/utils/json-ld.ts'
 import { sanitizeRedirect } from '../app/utils/auth.ts'
 import { EMPRESA } from '../shared/utils/empresa.ts'
@@ -81,6 +83,17 @@ test('a assinatura só aparece quando está viva; sem a leitura do plano, a fras
   }
   for (const s of ['canceled', 'incomplete_expired', null]) assert.equal(linhaDaAssinaturaAoExcluir(plano(s)), null, String(s))
   assert.equal(linhaDaAssinaturaAoExcluir(null), 'Se você tem assinatura, ela é encerrada na hora.')
+})
+
+test('a devolução é dita a quem pode ter pago há pouco, e não a quem ainda não pagou nada', () => {
+  assert.equal(podeTerDevolucao(plano('active')), true)
+  assert.equal(podeTerDevolucao(null), true, 'sem a leitura do plano, a frase já é condicional')
+  for (const s of ['trialing', 'past_due', 'incomplete', 'canceled', 'incomplete_expired', null]) assert.equal(podeTerDevolucao(plano(s)), false, String(s))
+  // a frase é a dos Termos: se o prazo ou os casos mudarem lá, mudam aqui
+  assert.match(DEVOLUCAO_AO_EXCLUIR, /assinou, renovou ou mudou de plano nos últimos 7 dias/)
+  assert.match(ler('app/pages/institucional/terms.vue'), /em até 7 \(sete\) dias da aquisição, renovação ou alteração do Plano/)
+  // um fato, sem pergunta nem oferta
+  assert.doesNotMatch(DEVOLUCAO_AO_EXCLUIR, /\?|desconto|—|–/)
 })
 
 /** Um Storage de mentira que se comporta como o do navegador: tirar uma chave muda o índice das outras. */
@@ -165,7 +178,7 @@ test('o segundo toque, com o pedido no ar, não manda outro; voltar também espe
   c.estado.palavra.value = 'excluir'
   const primeiro = c.confirmar()
   assert.equal(c.estado.enviando.value, true)
-  await c.confirmar()
+  void c.confirmar() // sem esperar: um segundo pedido nunca teria resposta, e o teste ficaria preso em vez de falhar
   c.voltar()
   assert.deepEqual(c.ordem, ['pedir'])
   assert.equal(c.estado.aberto.value, true, 'a confirmação não fecha com o pedido no ar')
@@ -195,9 +208,22 @@ test('tentar de novo apaga o aviso velho; 401 depois de um pedido sem resposta v
   c.estado.palavra.value = 'EXCLUIR'
   await c.confirmar()
   assert.equal(c.estado.falha.value, 'rede')
+  assert.deepEqual(c.ordem, ['pedir'], 'a rede que caiu não limpa nada: a conta pode estar de pé')
   await c.confirmar()
   assert.equal(c.estado.falha.value, 'talvez')
   assert.deepEqual(vistos, [null, null], 'com o pedido no ar não sobra aviso da tentativa anterior')
+  // a conta pode já ter saído: o navegador é limpo, e a sessão fica, porque o fim dela recarrega a página e leva o aviso
+  assert.deepEqual(c.ordem, ['pedir', 'pedir', 'limpar'])
+  assert.deepEqual([c.estado.aberto.value, c.estado.palavra.value, c.estado.enviando.value], [true, 'EXCLUIR', false])
+})
+
+test('limpeza que falha não engole o aviso de que a conta pode já ter saído', async () => {
+  const respostas = [undefined, 401]
+  const c = montarControle(async () => { throw erroHttp(respostas.shift()) }, () => { throw new Error('bloqueado') })
+  c.estado.palavra.value = 'EXCLUIR'
+  await c.confirmar()
+  await c.confirmar()
+  assert.deepEqual([c.estado.falha.value, c.estado.enviando.value], ['talvez', false])
 })
 
 test('voltar fecha a confirmação e esquece a palavra e o aviso', async () => {
@@ -237,6 +263,7 @@ globais({
   definePageMeta: (m: typeof meta) => { meta = m },
   usePageSeo: (s: typeof seo) => { seo = s },
   useHead: (s: typeof cabeca) => { cabeca = s },
+  resolveComponent: () => Link, // o NuxtLink que o NuLinkSeta pede quando tem `to`
 })
 const componente = async (p: string) => (await import(urlDe(p))).default
 const ContaField = await componente('app/components/conta/ContaField.vue')
@@ -245,11 +272,27 @@ const ContaExcluir = await componente('app/components/conta/ContaExcluir.vue')
 const Casca = defineComponent({ setup: (_p, { slots }) => () => h('div', slots.default?.()) })
 const Link = defineComponent({ props: ['to', 'href'], setup: (p, { slots }) => () => h('a', { href: p.to ?? p.href }, slots.default?.()) })
 
+/** Um document.cookie de mentira: lê todos, grava um, e o Max-Age=0 apaga, como no navegador. */
+function pote(inicial: Record<string, string>) {
+  const m = new Map(Object.entries(inicial))
+  return {
+    nomes: () => [...m.keys()],
+    get cookie() { return [...m].map(([nome, valor]) => `${nome}=${valor}`).join('; ') },
+    set cookie(linha: string) {
+      const [par, ...atributos] = linha.split(';').map((s) => s.trim())
+      const [nome, valor] = par!.split('=')
+      if (atributos.includes('Max-Age=0')) m.delete(nome!)
+      else m.set(nome!, valor ?? '')
+    },
+  }
+}
+const DO_NAVEGADOR = ['window', 'document', 'location'] as const
 function navegadorDeMentira() {
   const local = armazem({ 'nu:hidden-values': '1', [CONSENT_STORAGE_KEY]: '1.denied' })
   const sessao = armazem({ 'nu:visita-convites': '1' })
-  ;(globalThis as Record<string, unknown>).window = { localStorage: local, sessionStorage: sessao }
-  return { local, sessao }
+  const cookies = pote({ _ga: 'GA1.1.1.1', _clck: 'x', [CONSENT_COOKIE]: '1.granted' })
+  Object.assign(globalThis, { window: { localStorage: local, sessionStorage: sessao }, document: cookies, location: { hostname: 'aportou.com.br' } })
+  return { local, sessao, cookies }
 }
 async function abrirEmConta(assinatura: EntitlementsApi | null = plano(null)) {
   token.value = 'sessao-de-teste'
@@ -267,7 +310,7 @@ async function abrirEmConta(assinatura: EntitlementsApi | null = plano(null)) {
     tocar: async (classe: string) => { m.disparar(classe, 'click'); await nextTick(); await nextTick() },
     digitar: async (valor: string) => { m.disparar('cfl__input', 'input', { target: { value: valor } }); await nextTick() },
     enviar: async () => { m.disparar('cxc__form', 'submit'); await new Promise((r) => setTimeout(r, 0)); await nextTick() },
-    fim: () => { m.desmontar(); ladoDoNuxt(null); delete (globalThis as Record<string, unknown>).window },
+    fim: () => { m.desmontar(); ladoDoNuxt(null); for (const nome of DO_NAVEGADOR) delete (globalThis as Record<string, unknown>)[nome] },
   }
 }
 
@@ -315,6 +358,8 @@ test('o que não sai junto é dito antes, com o caminho para apagar', async () =
   const c = await abrirEmConta()
   await c.tocar('cxc__abrir')
   assert.match(c.m.texto(), /As conversas com a IA não saem junto com a conta\. Se quiser, apague antes\./)
+  assert.match(c.m.texto(), /O histórico do valor da carteira também fica guardado, sem o seu nome\./)
+  assert.equal(c.m.props('cxc__fica')!.href, '/excluir-conta#o-que-nao-sai-junto')
   await c.tocar('cxc__conversas')
   assert.deepEqual(ordem, ['conversas'])
   assert.ok(c.m.props('cxc__painel'), 'a confirmação continua aberta')
@@ -332,6 +377,32 @@ test('a linha da assinatura só aparece para quem tem uma viva', async () => {
   assert.match(com.m.texto(), /A sua assinatura é encerrada na hora, sem esperar o fim do período\./)
   assert.ok(com.m.props('cxc__assinatura'), 'numa linha própria, não colada na frase de antes')
   com.fim()
+})
+
+test('a devolução dos 7 dias vem com o e-mail como link, só para quem tem assinatura paga', async () => {
+  const paga = await abrirEmConta(plano('active'))
+  await paga.tocar('cxc__abrir')
+  assert.ok(paga.m.texto().includes(`${DEVOLUCAO_AO_EXCLUIR} ${EMAIL_SUPORTE}.`), paga.m.texto())
+  const email = String(paga.m.props('cxc__devolver')!.href)
+  assert.match(email, new RegExp(`^mailto:${EMAIL_SUPORTE}\\?subject=`))
+  assert.doesNotMatch(decodeURIComponent(email), /excluir/i, 'o assunto é a devolução, não a exclusão')
+  paga.fim()
+  for (const status of ['trialing', 'past_due', null]) {
+    const c = await abrirEmConta(plano(status))
+    await c.tocar('cxc__abrir')
+    assert.equal(c.m.props('cxc__devolver'), null, String(status))
+    assert.doesNotMatch(c.m.texto(), /devolução/, String(status))
+    c.fim()
+  }
+})
+
+test('o campo ajuda quem digita no celular: maiúsculas, sem correção, e a palavra como está no rótulo', async () => {
+  const c = await abrirEmConta()
+  await c.tocar('cxc__abrir')
+  const form = c.m.props('cxc__form')!
+  assert.deepEqual([form.autocapitalize, form.autocorrect], ['characters', 'off'])
+  assert.match(ler('app/components/conta/ContaExcluir.vue'), /\.cxc__form :deep\(\.cfl__input\) \{[^}]*text-transform: uppercase/)
+  c.fim()
 })
 
 test('o botão só acende com a palavra certa', async () => {
@@ -353,6 +424,10 @@ test('confirmar manda um DELETE /auth/me com a sessão, trava o segundo toque e 
   responderApi = () => new Promise((r) => { responder = r })
   await c.tocar('cxc__abrir')
   await c.digitar('excluir')
+  // o lugar do anúncio já está na página, vazio: o leitor de tela só lê o que muda dentro dele
+  assert.equal(c.m.props('nu-sr')!.role, 'status')
+  assert.doesNotMatch(c.m.texto(), /Excluindo/)
+  assert.equal(c.m.props('cxc__voltar')!.disabled, false)
   await c.enviar()
   assert.equal(rede.length, 1)
   assert.deepEqual([rede[0]!.url, rede[0]!.method, rede[0]!.headers, rede[0]!.retry], ['/auth/me', 'DELETE', { Authorization: 'Bearer sessao-de-teste' }, 0])
@@ -360,7 +435,8 @@ test('confirmar manda um DELETE /auth/me com a sessão, trava o segundo toque e 
   const botao = c.m.props('cxc__excluir')!
   assert.deepEqual([botao.disabled, botao['aria-disabled'], botao['aria-busy']], [false, true, true])
   assert.equal(c.m.props('cfl__input')!.readonly, true)
-  assert.match(c.m.texto(), /Excluindo a conta/)
+  assert.match(c.m.texto(), /Excluindo a contaVoltarExcluindo a conta\.$/, 'no botão e no anúncio')
+  assert.equal(c.m.props('cxc__voltar')!.disabled, true)
   await c.enviar()
   assert.equal(rede.length, 1, 'o segundo toque não manda outro pedido')
   assert.deepEqual(ordem, [])
@@ -371,6 +447,7 @@ test('confirmar manda um DELETE /auth/me com a sessão, trava o segundo toque e 
   assert.equal(token.value, null)
   assert.deepEqual(c.navegador.local.chaves(), [CONSENT_STORAGE_KEY])
   assert.deepEqual(c.navegador.sessao.chaves(), [])
+  assert.deepEqual(c.navegador.cookies.nomes(), [CONSENT_COOKIE], 'os cookies de medição saem; a escolha fica')
   c.fim()
 })
 
@@ -391,6 +468,7 @@ test('409: o suporte com o e-mail como link; 503: tente de novo; a confirmação
   assert.match(c.m.texto(), /Não deu para excluir a conta agora\. Tente de novo em instantes\./)
   assert.equal(c.m.props('cxc__email'), null)
   assert.equal(c.m.props('cxc__excluir')!.disabled, false)
+  assert.equal(c.m.props('cxc__voltar')!.disabled, false)
   assert.deepEqual(c.navegador.sessao.chaves(), ['nu:visita-convites'], 'nada foi limpo do navegador')
   c.fim()
 })
@@ -417,11 +495,15 @@ test('rede fora: a frase pede para conferir a internet; o 401 seguinte não diz 
   responderApi = async () => { throw erroHttp() }
   await c.enviar()
   assert.match(c.m.texto(), /A resposta não chegou\. Confira a sua internet e tente de novo\./)
+  assert.deepEqual(c.navegador.sessao.chaves(), ['nu:visita-convites'], 'a rede que caiu não limpa nada')
   responderApi = async () => { throw erroHttp(401) }
   await c.enviar()
   assert.match(c.m.texto(), /a conta pode já ter sido excluída/)
   assert.ok(c.m.texto().includes(EMAIL_SUPORTE))
   assert.equal(c.m.props('cxc__entrar'), null, 'entrar de novo criaria outra conta')
+  // a conta pode já ter saído: o navegador fica limpo como no 200, e a página não sai do lugar com o aviso
+  assert.deepEqual([c.navegador.local.chaves(), c.navegador.sessao.chaves(), c.navegador.cookies.nomes()], [[CONSENT_STORAGE_KEY], [], [CONSENT_COOKIE]])
+  assert.deepEqual([token.value, ordem], ['sessao-de-teste', []])
   c.fim()
 })
 
@@ -445,6 +527,8 @@ test('/conta-excluida confirma, sem layout, fora do Google e sem rota com sessã
   const html = await renderizar(Pagina, {}, { WhatsappPassagem, NuTopoMarca: Casca, HomeNovaSeta: Casca, NuBotaoSeta: Link, NuxtLink: Link })
   ladoDoNuxt(null)
   assert.match(html, /role="status"[^>]*>\s*<h1[^>]*>Sua conta foi excluída\.<\/h1>/)
+  assert.match(limpo(html), /O seu cadastro foi apagado\. A sessão terminou em todos os aparelhos\./)
+  assert.doesNotMatch(limpo(html), /carteira|banco|tudo/i, 'só o que o 200 garante')
   assert.match(html, /<a href="\/"/)
   assert.equal(meta.layout, false)
   assert.deepEqual(cabeca.meta, [{ name: 'robots', content: 'noindex,nofollow' }])
@@ -492,7 +576,7 @@ test('/excluir-conta diz o caminho no site e no aplicativo, o que é apagado, o 
   assert.match(html, /<h1[^>]*>Excluir a conta<\/h1>/)
   assert.match(t, /Aportou/)
   assert.deepEqual([...html.matchAll(/<h2 id="([^"]+)">([^<]+)</g)].map((m) => m[2]), [
-    'Pelo site', 'Pelo aplicativo no iPhone', 'O que é apagado', 'Em quanto tempo', 'O que não sai junto', 'Se você não consegue entrar',
+    'Pelo site', 'Pelo aplicativo no iPhone', 'O que é apagado', 'A assinatura', 'Em quanto tempo', 'O que não sai junto', 'Se você não consegue entrar',
   ])
   // a mesma lista da confirmação em /conta, e as mesmas palavras dos botões
   for (const item of APAGADO_COM_A_CONTA) assert.ok(t.includes(item), item)
@@ -503,9 +587,34 @@ test('/excluir-conta diz o caminho no site e no aplicativo, o que é apagado, o 
   assert.ok(html.includes(`href="mailto:${EMAIL_SUPORTE}`))
   assert.ok(html.includes('href="/institucional/privacy'))
   assert.match(t, /na hora/)
-  // o que fica é dito: a página não promete que "tudo" some
-  assert.match(t, /conversas com a IA/)
+  // a página não promete que "tudo" some
   assert.doesNotMatch(t, /apagad[ao]s? tudo|tudo (?:é|será) apagado|—|–/i)
+})
+
+test('/excluir-conta diz o que não sai junto, a devolução e quem confirma a conta sem acesso ao e-mail', async () => {
+  const Pagina = await componente('app/pages/excluir-conta.vue')
+  const html = await renderizar(Pagina, {}, { LegalHero, LegalDoc, LegalBlocks, LegalText })
+  const secao = (id: string) => {
+    const daqui = html.slice(html.indexOf(`<h2 id="${id}"`))
+    const fim = daqui.indexOf('<h2', 3)
+    return fim < 0 ? daqui : daqui.slice(0, fim)
+  }
+  // o histórico da carteira sobrevive à exclusão: não pode estar na lista do que sai, e tem de estar na do que fica
+  assert.ok(!APAGADO_COM_A_CONTA.some((item) => item === 'A sua carteira' || /histórico/.test(item)))
+  const fica = limpo(secao('o-que-nao-sai-junto'))
+  assert.match(fica, /conversas com a IA/)
+  assert.match(fica, /histórico da sua carteira: o valor em cada dia, com os ativos que ela tinha, e a última vez que você a abriu/)
+  assert.match(fica, new RegExp(`Para apagar também as conversas, as anotações e o histórico da carteira, escreva para ${EMAIL_SUPORTE} antes de excluir a conta\\.`))
+  // a devolução é a dos Termos, e a página leva à cláusula
+  const assinatura = secao('assinatura')
+  assert.match(limpo(assinatura), /encerrada na hora/)
+  assert.ok(limpo(assinatura).includes(`${DEVOLUCAO_AO_EXCLUIR} ${EMAIL_SUPORTE}`))
+  assert.match(assinatura, /href="\/institucional\/terms#cancelamento-usuario"/)
+  assert.match(ler('app/pages/institucional/terms.vue'), /id: 'cancelamento-usuario'/)
+  // a confirmação é do suporte: a página não pede dado pessoal a ninguém
+  const semAcesso = limpo(secao('sem-acesso'))
+  assert.match(semAcesso, /antes de excluir, o suporte confirma que a conta é sua/)
+  assert.doesNotMatch(semAcesso, /celular|CPF|telefone|nome completo|nascimento/i)
 })
 
 test('/excluir-conta fica fora do Google, do sitemap e da busca, e tem o cache das páginas de texto', async () => {
@@ -526,4 +635,14 @@ test('a Política de Privacidade leva à página de exclusão', async () => {
   const html = await renderizar(Pagina, {}, { LegalHero, LegalDoc, LegalBlocks, LegalText })
   const contatos = html.slice(html.indexOf('id="contatos"'))
   assert.match(contatos, /<a[^>]*href="\/excluir-conta"[^>]*>Excluir a conta<\/a>/)
+})
+
+test('os Termos levam à página de exclusão, sem mudar a cláusula do cancelamento por e-mail', async () => {
+  const Pagina = await componente('app/pages/institucional/terms.vue')
+  const html = await renderizar(Pagina, {}, { LegalHero, LegalDoc, LegalBlocks, LegalText })
+  const daqui = html.slice(html.indexOf('id="cancelamento-usuario"'))
+  const clausula = daqui.slice(0, daqui.indexOf('<h2'))
+  assert.match(clausula, /<a[^>]*href="\/excluir-conta"[^>]*>Excluir a conta<\/a>/)
+  assert.match(limpo(clausula), /deverá enviar um e-mail com a solicitação para relacionamento@redentia\.com\.br/)
+  assert.match(limpo(clausula), /reembolsará integralmente o valor pago pelo Usuário/)
 })
