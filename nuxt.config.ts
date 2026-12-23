@@ -338,6 +338,8 @@ export default defineNuxtConfig({
     '/small-caps': { redirect: { to: '/rankings/small-caps', statusCode: 301 } },
     // As duas grafias da busca. A canônica é a com hífen, para não duplicar.
     '/acoes-que-pagam-dividendos/mensais': { redirect: { to: '/acoes-que-pagam-dividendos-mensais', statusCode: 301 } },
+    // A tabela deste estudo fica na página: o endereço antigo do arquivo leva a ela.
+    '/estudos/imposto-sobre-dividendos-2026.csv': { redirect: { to: '/estudos/imposto-sobre-dividendos-2026', statusCode: 301 } },
     // /tesouro e /tesouro/[slug]: páginas reais em construção (frente
     // paralela) — os redirects provisórios pro ranking saíram; as regras de
     // cache vivem no bloco de cache acima.

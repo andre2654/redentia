@@ -25,7 +25,6 @@ export const ESTUDO_PUBLICADO = '2026-12-14'
 /** o dia da leitura da B3 e do preço */
 export const DADO_EM = '2026-12-14'
 export const LIMITE_MENSAL = 50_000
-export const ARQUIVO_CSV = '/estudos/imposto-sobre-dividendos-2026.csv'
 export const AVISO_ESTUDO = 'Conteúdo educativo. Não é consultoria tributária e não é recomendação de compra ou venda.'
 
 export const URL_LEI_15270 = 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm'

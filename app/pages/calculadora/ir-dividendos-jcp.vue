@@ -141,7 +141,7 @@ usePageSeo({
             </NuxtLink>
             <NuxtLink to="/estudos/imposto-sobre-dividendos-2026" class="irj-page__link">
               <h3>Imposto sobre dividendos no Ibovespa em 2026</h3>
-              <p>Consulte os pagamentos por empresa e baixe a tabela do estudo.</p>
+              <p>Quanto cada empresa pagou e quantas ações bastavam para passar do limite do mês.</p>
             </NuxtLink>
             <NuxtLink to="/calculadora/dividend-yield" class="irj-page__link">
               <h3>Calculadora de dividend yield</h3>
