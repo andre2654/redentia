@@ -106,6 +106,8 @@ export async function montarNoCliente(comp: Component, registrados: Record<strin
     parentNode: (n) => n.pai,
     nextSibling: (n) => (n.pai ? n.pai.filhos[n.pai.filhos.indexOf(n) + 1] ?? null : null),
     patchProp: (n, chave, _antes, depois) => { n.props[chave] = depois },
+    // o alvo do <Teleport to="body">: o que vai para lá também conta como tela
+    querySelector: () => raizNo,
   })
   const raizNo = novo('raiz')
   let erro: unknown = null
@@ -133,6 +135,20 @@ export async function montarNoCliente(comp: Component, registrados: Record<strin
       const f = n.props['on' + evento[0]!.toUpperCase() + evento.slice(1)]
       if (typeof f !== 'function') throw new Error(`.${classe} sem ouvinte de ${evento}`)
       f({ type: evento })
+    },
+    /** todos os elementos com a classe, na ordem da tela: o texto, os atributos e o clique de cada um */
+    todos: (classe: string) => {
+      const achados: No[] = []
+      const varrer = (n: No) => {
+        if (String(n.props.class ?? '').split(/\s+/).includes(classe)) achados.push(n)
+        n.filhos.forEach(varrer)
+      }
+      varrer(raizNo)
+      return achados.map((n) => ({
+        texto: texto(n).replace(/\s+/g, ' ').trim(),
+        props: n.props,
+        clicar: async () => { (n.props.onClick as () => void)(); await vue.nextTick() },
+      }))
     },
     desmontar: () => app.unmount(),
     erro: () => erro,

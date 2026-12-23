@@ -6,25 +6,25 @@
  *
  * FORMATO WIZARD (direção do dono 2026-08-25: "passos simples e em formato
  * de wizard steps", e "de opção apenas claude e chatgpt, tire o resto"):
- * uma pergunta por tela, um artefato por tela, botão grande. Cinco telas:
+ * uma pergunta por tela, um artefato por tela, botão grande. Primeiro a
+ * escolha (clicar já avança); depois, o caminho de cada um, conferido na
+ * documentação oficial dos dois em 23/12/2026:
  *
- *   1. Escolha o assistente (Claude ou ChatGPT — clicar já avança)
- *   2. Preparar (Claude: abrir os conectores · ChatGPT: ligar o dev mode)
- *   3. Criar o conector (nome + URL copiável)
- *   4. Autorizar (a CHAVE REAL copiável; sem chave, o aviso com o link para a /conta)
- *   5. Testar com uma frase pronta — Concluir
+ *   Claude    a chave e o botão que abre o conector preenchido → testar
+ *   ChatGPT   abrir os plugins → criar com a URL → instalar e autorizar com
+ *             a chave → testar
  *
- * O passo 5 era instalar o pack de skills; saiu em 24/10/2026: o servidor MCP
- * já ensina o assistente na conexão e devolve telas prontas. A frase do
- * passo 5 é FRASE_DO_TESTE (era a primeira da lista sem clientes do
- * escritório, a mesma desde então).
+ * A última tela era instalar o pack de skills; saiu em 24/10/2026: o servidor
+ * MCP já ensina o assistente na conexão e devolve telas prontas. A frase dela
+ * é FRASE_DO_TESTE (era a primeira da lista sem clientes do escritório, a
+ * mesma desde então).
  *
  * Cursor/Claude Code/Claude Desktop saíram do modal por decisão do dono;
  * as instruções deles continuam vivas na /mcp.
  *
  * Shell forkado do padrão AcaoEtfXrayModal (Teleport + useModalA11y +
  * Escape + scroll-lock). plainKey null = aberto por CTA sem chave nova: a
- * chave pessoal vive na /conta, e o passo 4 vira um link para lá.
+ * chave só aparece ao ser gerada, na /conta, e a tela dela vira um link para lá.
  */
 const props = defineProps<{
   open: boolean
@@ -35,41 +35,36 @@ const emit = defineEmits<{
   (e: 'close'): void
 }>()
 
-/** A frase do teste no passo 5: o que a pessoa cola e o que aparece depois. */
+/** A frase do teste na última tela: o que a pessoa cola e o que aparece depois. */
 const FRASE_DO_TESTE = {
   // começa pelo nome que a pessoa deu ao conector (nomeConector, a Aportou)
   texto: `${MARCA.nome}, o que mudou hoje em PETR4, VALE3 e HGLG11?`,
   resultado: 'As cotações numa tela só, com a notícia de quem se mexeu.',
 }
 
-const ENDPOINT = 'https://redentia-api.saraivada.com/mcp'
 const temChave = computed(() => props.plainKey !== null)
 
 type Assistente = 'claude' | 'chatgpt'
+type Tela = 'prep' | 'url' | 'chave' | 'fim'
+// o Claude tem um link que abre o conector preenchido; o ChatGPT não tem, e segue à mão
+const CAMINHOS: Record<Assistente, Tela[]> = { claude: ['chave', 'fim'], chatgpt: ['prep', 'url', 'chave', 'fim'] }
 const assistente = ref<Assistente | null>(null)
-/** 0 = escolha; 1..4 = prep, url, chave, fim */
+/** 0 = a escolha; 1 em diante = as telas do caminho */
 const idx = ref(0)
-const TOTAL = 5
+const caminho = computed(() => (assistente.value ? CAMINHOS[assistente.value] : []))
 
 const NOME: Record<Assistente, string> = { claude: 'Claude', chatgpt: 'ChatGPT' }
 // o nome que a pessoa digita no conector (11/11/2026)
 const nomeConector = MARCA.nome
 
-const TITULOS: Record<string, string> = {
-  'prep-claude': 'Abra os conectores.',
-  'prep-chatgpt': 'Ligue o modo desenvolvedor.',
-  url: 'Crie o conector.',
-  chave: 'Autorize com a chave.',
-  fim: 'Pronto. Agora é só perguntar.',
-}
-const telaId = computed(() => {
-  if (idx.value === 0) return 'escolha'
-  const passo = ['prep', 'url', 'chave', 'fim'][idx.value - 1]
-  return passo === 'prep' ? `prep-${assistente.value}` : passo!
-})
+const telaId = computed(() => caminho.value[idx.value - 1] ?? 'escolha')
 const titulo = computed(() => {
   if (telaId.value === 'escolha') return 'Onde você pergunta?'
-  return TITULOS[telaId.value] ?? ''
+  if (telaId.value === 'prep') return 'Abra os plugins do ChatGPT.'
+  if (telaId.value === 'url') return `Crie o plugin da ${nomeConector}.`
+  if (telaId.value === 'fim') return 'Pronto. Agora é só perguntar.'
+  if (assistente.value === 'chatgpt') return 'Instale o plugin e cole a chave.'
+  return temChave.value ? 'Copie a chave e abra no Claude.' : 'Gere a sua chave.'
 })
 
 function escolher(a: Assistente) {
@@ -81,7 +76,7 @@ function voltar() {
   idx.value--
 }
 function avancar() {
-  if (idx.value >= TOTAL - 1) { emit('close'); return }
+  if (idx.value >= caminho.value.length) { emit('close'); return }
   idx.value++
 }
 
@@ -137,96 +132,117 @@ onBeforeUnmount(() => {
           <button type="button" class="rbcx__close" aria-label="Fechar" @click="emit('close')">✕</button>
         </div>
 
-        <!-- progresso: contador + barras, o mesmo idioma dos passadores do hero -->
-        <div class="rbcx__prog" aria-hidden="true">
-          <span v-for="n in TOTAL" :key="n" class="rbcx__prog-bar" :class="{ 'rbcx__prog-bar--on': n <= idx + 1 }" />
-        </div>
-        <p class="rbcx__prog-txt">Passo {{ idx + 1 }} de {{ TOTAL }}</p>
+        <!-- progresso: contador + barras, o mesmo idioma dos passadores do hero.
+             Só depois da escolha: cada assistente tem a sua conta de passos -->
+        <template v-if="assistente">
+          <div class="rbcx__prog" aria-hidden="true">
+            <span v-for="n in caminho.length" :key="n" class="rbcx__prog-bar" :class="{ 'rbcx__prog-bar--on': n <= idx }" />
+          </div>
+          <p class="rbcx__prog-txt">Passo {{ idx }} de {{ caminho.length }}</p>
+        </template>
 
         <h4 :id="titleId" class="rbcx__title">{{ titulo }}</h4>
 
-        <!-- ——— 1 · escolha ——— -->
+        <!-- ——— a escolha ——— -->
         <div v-if="telaId === 'escolha'" class="rbcx__body">
-          <p class="rbcx__dek">O passo a passo muda conforme o assistente. Dá pra conectar os dois, um de cada vez.</p>
+          <p class="rbcx__dek">
+            O passo a passo muda conforme o assistente. Dá para conectar os dois, um de cada vez.
+            <template v-if="!temChave">Nos dois você usa a sua chave, gerada em Configurações, na seção MCP.</template>
+          </p>
           <div class="rbcx__opcoes">
             <button type="button" class="rbcx__opcao" @click="escolher('claude')">
               <span class="rbcx__opcao-nome">Claude</span>
-              <span class="rbcx__opcao-hint">claude.ai, no navegador ou no app</span>
+              <span class="rbcx__opcao-hint">no navegador e no app, em qualquer plano</span>
               <span class="rbcx__opcao-seta" aria-hidden="true">→</span>
             </button>
             <button type="button" class="rbcx__opcao" @click="escolher('chatgpt')">
               <span class="rbcx__opcao-nome">ChatGPT</span>
-              <span class="rbcx__opcao-hint">pelo modo desenvolvedor, em plano pago</span>
+              <span class="rbcx__opcao-hint">no navegador, depende do seu plano no ChatGPT</span>
               <span class="rbcx__opcao-seta" aria-hidden="true">→</span>
             </button>
           </div>
         </div>
 
-        <!-- ——— 2 · preparar ——— -->
-        <div v-else-if="telaId === 'prep-claude'" class="rbcx__body">
+        <!-- ——— ChatGPT: abrir os plugins ——— -->
+        <div v-else-if="telaId === 'prep'" class="rbcx__body">
           <p class="rbcx__dek">
-            Abra as configurações de conectores do Claude e clique em
-            <strong>Add custom connector</strong>.
+            Na página de plugins, clique no <strong>+</strong> e escolha
+            <strong>Adicionar servidor MCP personalizado</strong> (em inglês, Add custom MCP server).
           </p>
-          <a href="https://claude.ai/settings/connectors" target="_blank" rel="noopener" class="rbcx__acao">
-            Abrir claude.ai/settings/connectors
+          <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener" class="rbcx__acao">
+            Abrir os plugins do ChatGPT
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
           </a>
-          <p class="rbcx__nota">O botão fica no fim da lista de conectores.</p>
-        </div>
-
-        <div v-else-if="telaId === 'prep-chatgpt'" class="rbcx__body">
-          <p class="rbcx__dek">
-            No ChatGPT, vá em <strong>Settings → Apps &amp; Connectors → Advanced settings</strong>
-            e ligue o <strong>Developer mode</strong>.
+          <p class="rbcx__nota">
+            A opção não aparece? Ela depende do seu plano no ChatGPT e, numa conta de empresa,
+            de quem administra.
           </p>
-          <p class="rbcx__nota">Precisa de plano pago da OpenAI. O interruptor fica no fim da tela de Advanced.</p>
         </div>
 
-        <!-- ——— 3 · criar o conector ——— -->
+        <!-- ——— ChatGPT: criar o plugin ——— -->
         <div v-else-if="telaId === 'url'" class="rbcx__body">
-          <p v-if="assistente === 'claude'" class="rbcx__dek">
-            No <strong>Name</strong>, digite <code class="rbcx__inline">{{ nomeConector }}</code>.
-            Na <strong>URL</strong>, cole o endereço abaixo. Conclua com <strong>Add</strong>
-            e clique em <strong>Connect</strong>.
-          </p>
-          <p v-else class="rbcx__dek">
-            Clique em <strong>Create</strong>, nomeie <code class="rbcx__inline">{{ nomeConector }}</code>,
-            cole a URL abaixo e escolha <strong>OAuth</strong> na autenticação.
+          <p class="rbcx__dek">
+            No nome, digite <code class="rbcx__inline">{{ nomeConector }}</code>. Em
+            <strong>Server URL</strong>, cole o endereço abaixo e, na autenticação, escolha
+            <strong>OAuth</strong>.
           </p>
           <div class="rbcx__code-wrap">
-            <button type="button" class="rbcx__copy" @click="copiar('url', ENDPOINT)">{{ copiado === 'url' ? 'Copiado' : 'Copiar' }}</button>
-            <pre class="rbcx__code"><code>{{ ENDPOINT }}</code></pre>
+            <button type="button" class="rbcx__copy" @click="copiar('url', MCP_ENDPOINT)">{{ copiado === 'url' ? 'Copiado' : 'Copiar' }}</button>
+            <pre class="rbcx__code rbcx__code--wrap"><code>{{ MCP_ENDPOINT }}</code></pre>
           </div>
+          <p class="rbcx__nota">
+            Leia o aviso, marque <strong>Entendo e quero continuar</strong> e clique em
+            <strong>Criar como plugin</strong> (em inglês, Create as a plugin).
+          </p>
         </div>
 
-        <!-- ——— 4 · autorizar ——— -->
+        <!-- ——— a chave: no Claude, com o botão que abre o conector preenchido ——— -->
         <div v-else-if="telaId === 'chave'" class="rbcx__body">
-          <p class="rbcx__dek">
-            A página de autorização da {{ nomeConector }} abre sozinha. Cole a chave e clique em
-            <strong>Autorizar</strong>.
+          <p v-if="assistente === 'chatgpt'" class="rbcx__dek">
+            Instale o plugin que você criou. Quando a página de autorização da {{ nomeConector }}
+            abrir, cole a chave e clique em <strong>Autorizar</strong>.
           </p>
           <template v-if="temChave">
             <div class="rbcx__code-wrap">
               <button type="button" class="rbcx__copy" @click="copiar('chave', plainKey!)">{{ copiado === 'chave' ? 'Copiada' : 'Copiar' }}</button>
               <pre class="rbcx__code rbcx__code--wrap" data-clarity-mask="true"><code>{{ plainKey }}</code></pre>
             </div>
-            <p class="rbcx__nota">Ela não aparece de novo depois que você sair do painel. Se perder, revogue e gere outra.</p>
+            <p class="rbcx__nota">Ela não aparece de novo depois que você sair desta página. Se perder, gere outra.</p>
+            <div v-if="assistente === 'claude'" class="rbcx__claude">
+              <p class="rbcx__dek">
+                O Claude abre uma janela para você conferir o endereço. Clique em Conectar e cole a sua chave.
+              </p>
+              <a :href="linkConectorClaude(nomeConector)" target="_blank" rel="noopener" class="rbcx__acao">
+                Abrir no Claude
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
+              </a>
+              <p class="rbcx__nota">O endereço certo é <code class="rbcx__inline">{{ MCP_ENDPOINT }}</code></p>
+            </div>
           </template>
-          <div v-else class="rbcx__aviso" role="status">
-            <p class="rbcx__aviso-p">
-              A sua chave pessoal (rdt_mcp_…) fica em Configurações, seção MCP. Copie de lá e
-              cole na página de autorização.
+          <template v-else>
+            <div class="rbcx__aviso" role="status">
+              <p class="rbcx__aviso-p">
+                A chave é gerada em Configurações, na seção MCP, e aparece uma única vez. Lá, este
+                passo a passo abre de novo com ela pronta para copiar.
+              </p>
+              <NuxtLink to="/conta#mcp" class="rbcx__aviso-btn" @click="emit('close')">Abrir Configurações</NuxtLink>
+            </div>
+            <p v-if="assistente === 'claude'" class="rbcx__nota">
+              Já guardou a sua chave?
+              <a :href="linkConectorClaude(nomeConector)" target="_blank" rel="noopener" class="rbcx__link">Abra o conector no Claude</a>,
+              clique em Conectar e cole a chave.
             </p>
-            <NuxtLink to="/conta" class="rbcx__aviso-btn" @click="emit('close')">Abrir Configurações</NuxtLink>
-          </div>
+          </template>
         </div>
 
-        <!-- ——— 5 · testar com uma frase pronta ——— -->
+        <!-- ——— testar com uma frase pronta ——— -->
         <div v-else class="rbcx__body">
-          <p class="rbcx__dek">
-            Abra uma conversa nova e cole a frase abaixo. O {{ assistente ? NOME[assistente] : 'assistente' }} já sabe
-            quando chamar a {{ nomeConector }}, e a resposta vem pronta. Não precisa instalar nada.
+          <p v-if="assistente === 'chatgpt'" class="rbcx__dek">
+            Abra uma conversa nova, digite <strong>@</strong>, escolha <strong>{{ nomeConector }}</strong> e cole a frase abaixo.
+          </p>
+          <p v-else class="rbcx__dek">
+            Abra uma conversa nova e cole a frase abaixo. O Claude já sabe quando chamar a
+            {{ nomeConector }}, e a resposta vem pronta. Não precisa instalar nada.
           </p>
           <div class="rbcx__code-wrap">
             <button type="button" class="rbcx__copy" @click="copiar('frase', FRASE_DO_TESTE.texto)">{{ copiado === 'frase' ? 'Copiada' : 'Copiar' }}</button>
@@ -240,7 +256,7 @@ onBeforeUnmount(() => {
         <div v-if="telaId !== 'escolha'" class="rbcx__foot">
           <button type="button" class="rbcx__btn rbcx__btn--ghost" @click="voltar">Voltar</button>
           <button type="button" class="rbcx__btn" @click="avancar">
-            {{ idx >= TOTAL - 1 ? 'Concluir' : 'Continuar' }}
+            {{ idx >= caminho.length ? 'Concluir' : 'Continuar' }}
           </button>
         </div>
       </div>
@@ -290,10 +306,13 @@ onBeforeUnmount(() => {
 .rbcx__dek { margin: 0; color: var(--nu-gray-2); font-size: var(--nu-fs-md); font-weight: 500; line-height: 1.65; }
 .rbcx__dek strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
 .rbcx__nota { margin: 14px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: 500; line-height: 1.6; }
+.rbcx__nota strong { color: var(--nu-ink); font-weight: var(--nu-w-forte); }
 .rbcx__inline {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere;
   font-size: .92em; color: var(--nu-blue-deep); background: var(--nu-cream); padding: 1px 6px; border-radius: 5px;
 }
+/* a segunda parte da tela da chave: depois de copiar, abrir no Claude */
+.rbcx__claude { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--nu-line-2); }
 .rbcx__link { color: var(--nu-blue-deep); font-weight: var(--nu-w-forte); text-decoration: underline; text-underline-offset: 3px; }
 .rbcx__link:hover { color: var(--nu-blue-hover); }
 .rbcx__link:focus-visible { outline: 2px solid var(--nu-blue); outline-offset: 2px; }
@@ -330,7 +349,8 @@ onBeforeUnmount(() => {
   color: var(--nu-blue-soft); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: var(--nu-fs-sm); line-height: 1.65; white-space: pre;
 }
-.rbcx__code--wrap { white-space: pre-wrap; word-break: break-all; }
+/* a chave quebra em qualquer letra; a frase e o endereço, entre as palavras */
+.rbcx__code--wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
 .rbcx__copy {
   position: absolute; top: 8px; right: 10px; border: 0; border-radius: var(--nu-r-pill);
   cursor: pointer; font-family: inherit;
