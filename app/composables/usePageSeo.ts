@@ -9,6 +9,7 @@
  *    obrigatórios pra ninguém esquecer campo de rich snippet)
  */
 import type { CartaoDoLink } from '../utils/cartao/contas.ts'
+import { imagemPadraoDoLink } from '../utils/imagemDoLink.ts'
 import { breadcrumbJsonLd, referenciaOrganizacao } from '../utils/json-ld.ts'
 
 interface Breadcrumb { name: string; path: string }
@@ -75,7 +76,7 @@ export function usePageSeo(input: PageSeoInput) {
   // a marca que assina a página (as telas de escritório, que assinavam Redentia, saíram em 12/11/2026)
   const marca = MARCA.nome
   const cartao = toValue(input.cartao)
-  const image = cartao ? `${origin}${cartao.src}` : input.image ?? `${origin}/og-aportou.png`
+  const image = cartao ? `${origin}${cartao.src}` : input.image ?? `${origin}${imagemPadraoDoLink(path.value)}`
   const altDaImagem = cartao ? cartao.frase ?? title.value : `${marca}: investir fica mais claro`
   const tituloDaPrevia = computed(() => cartao?.frase ?? title.value)
   const descricaoDaPrevia = computed(() => cartao?.descricao ?? description.value)

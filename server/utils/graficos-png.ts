@@ -27,10 +27,10 @@ export async function bytesDaFonte(): Promise<Uint8Array> {
   return new Uint8Array(readFileSync(fileURLToPath(new URL('../../public/fonts/plus-jakarta-sans-latin.woff2', import.meta.url))))
 }
 
-export async function pngDoGrafico(g: Grafico, fonte?: Uint8Array): Promise<Buffer> {
+export async function pngDoGrafico(g: Grafico, assinatura: string, fonte?: Uint8Array): Promise<Buffer> {
   await iniciarResvg()
   const bytes = fonte ?? await bytesDaFonte()
-  const { svg } = svgDoGrafico(g)
+  const { svg } = svgDoGrafico(g, assinatura)
   const resvg = new Resvg(svg, {
     font: {
       fontBuffers: [bytes],

@@ -80,6 +80,9 @@ import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+// Os dias sem pregão na B3 e os anos que o site já tem: a mesma lista do topo e
+// da home. Ano fora dela: o script avisa e trata dia útil como dia de pregão.
+import { ANOS_COM_CALENDARIO, SEM_PREGAO_B3 } from '../app/utils/pregao.ts'
 
 const API = 'https://redentia-api.saraivada.com/api'
 const SITE = 'https://www.redentia.com.br'
@@ -91,18 +94,6 @@ const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 // O fechamento oficial do índice entra às 20h20 (fim de dia da B3 no
 // fundamentals-scraper). Antes disso o pregão do dia é número intradiário.
 const FECHAMENTO_OFICIAL_MIN = 20 * 60 + 30
-
-/**
- * Dias sem pregão na B3 (fim de semana fora). A mesma lista do
- * app/composables/useSeguirGancho.ts, tirada do ofício da B3 de 2026. Ano fora
- * de ANOS_COM_CALENDARIO: o script avisa e trata dia útil como dia de pregão.
- * Quando a B3 publicar o calendário de 2027, some as datas aqui e lá.
- */
-const SEM_PREGAO_B3 = new Set([
-  '2026-01-01', '2026-02-16', '2026-02-17', '2026-04-03', '2026-04-21', '2026-05-01', '2026-06-04',
-  '2026-09-07', '2026-10-12', '2026-11-02', '2026-11-20', '2026-12-24', '2026-12-25', '2026-12-31',
-])
-const ANOS_COM_CALENDARIO = new Set([2026])
 
 /** FIIs conhecidos: os mesmos do FEATURED_TICKERS (server/utils/site-pages.ts). */
 const FIIS_CONHECIDOS = ['MXRF11', 'HGLG11', 'KNIP11', 'KNCR11', 'XPML11', 'VISC11', 'BTLG11', 'HGRE11']
@@ -341,7 +332,7 @@ async function secaoIbovespa(sem, mercadoHoje) {
   if (abertas.length) out.avisos.push(`O pregão de ${dataBr(abertas[0])} ainda não tem o fechamento oficial (entra às 20h20 de Brasília) e ficou de fora.`)
   for (let d = sem.seg; d <= sem.sex; d = soma(d, 1)) if (SEM_PREGAO_B3.has(d)) out.feriados.push(d)
   for (const ano of new Set([sem.seg.slice(0, 4), sem.sex.slice(0, 4)])) {
-    if (!ANOS_COM_CALENDARIO.has(Number(ano))) out.avisos.push(`O script não tem o calendário de feriados da B3 de ${ano}: dia útil sem pregão vira "furo na série". Some as datas em SEM_PREGAO_B3.`)
+    if (!ANOS_COM_CALENDARIO.has(Number(ano))) out.avisos.push(`O script não tem o calendário de feriados da B3 de ${ano}: dia útil sem pregão vira "furo na série". Some as datas em app/utils/pregao.ts.`)
   }
   const anteriores = datas.filter((d) => d < sem.seg)
   if (!out.sessoes.length) { out.motivo = 'nenhum pregão da semana tem fechamento oficial ainda'; return out }
@@ -1287,4 +1278,4 @@ async function principal() {
 // Rodado pela linha de comando, monta o rascunho; importado (teste), só expõe as conferências de texto.
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await principal()
 
-export { afirmacoesIbov, afirmacoesPapel, bate, leituraSemTese, linhasDeProvento, numerosFortes, percentualDoPregao, proibida, varrer }
+export { afirmacoesIbov, afirmacoesPapel, bate, leituraSemTese, linhasDeProvento, numerosFortes, percentualDoPregao, proibida, ultimoDiaUtil, varrer }

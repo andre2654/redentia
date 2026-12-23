@@ -10,19 +10,23 @@
  */
 
 /**
- * Dias úteis SEM pregão na B3 em 2026 — Quadro A do Ofício Circular
- * 003/2026-VNC, de 08/01/2026 (errata que revogou o 054/2025-VNC), o
- * calendário OFICIAL:
- * https://www.b3.com.br/data/files/FC/55/3B/12/7FE9B9109B5E99B9AC094EA8/OC%20003-2026-VNC%20ERRATA_CALENDARIO%20DE%20FERIADOS%20EM%202026%20E%20FUNCIONAMENTO%20DA%20B3%20EM%2018022026%20QUARTAFEIRA%20DE%20CINZAS_PT.pdf
- * (o mesmo quadro está em https://www.b3.com.br/pt_br/solucoes/plataformas/puma-trading-system/para-participantes-e-traders/calendario-de-negociacao/feriados/).
+ * Dias úteis SEM pregão na B3, o calendário OFICIAL (Quadro A de cada ofício):
+ *  - 2026: Ofício Circular 003/2026-VNC, de 08/01/2026 (errata que revogou o
+ *    054/2025-VNC):
+ *    https://www.b3.com.br/data/files/FC/55/3B/12/7FE9B9109B5E99B9AC094EA8/OC%20003-2026-VNC%20ERRATA_CALENDARIO%20DE%20FERIADOS%20EM%202026%20E%20FUNCIONAMENTO%20DA%20B3%20EM%2018022026%20QUARTAFEIRA%20DE%20CINZAS_PT.pdf
+ *  - 2027: Ofício Circular 057/2026-VNC, de 17/11/2026:
+ *    https://www.b3.com.br/data/files/30/44/54/98/ECAE1A108E6A2C1AAC094EA8/OC%20057-2026-VNC%20CALENDARIO%20DE%20FERIADOS%20EM%202027%20E%20FUNCIONAMENTO%20DA%20B3%20EM%2010022027%20QUARTAFEIRA%20DE%20CINZAS_PT.pdf
+ * (os mesmos quadros estão em https://www.b3.com.br/pt_br/solucoes/plataformas/puma-trading-system/para-participantes-e-traders/calendario-de-negociacao/feriados/).
  * Entram 24/12 e 31/12, que são "sem sessão de negociação". Ficam de fora os
- * feriados só de São Paulo (Quadro B: a B3 funciona normalmente) e a
- * Quarta-feira de Cinzas, que tem pregão à tarde.
+ * feriados só de São Paulo (Quadro B: a B3 funciona normalmente), a
+ * Quarta-feira de Cinzas, que tem pregão à tarde (18/02/2026 e 10/02/2027), e o
+ * feriado que cai em fim de semana (em 2027: 01/05, 20/11 e 25/12).
  *
- * 2027: a B3 ainda NÃO publicou o calendário (conferido em 29/09/2026; o de
- * 2026 saiu em 04/12/2025). Quando sair, some o ano em ANOS_COM_CALENDARIO e
- * as datas aqui. Até lá, qualquer conta que atravesse um ano sem calendário
- * responde "no próximo pregão, às 19h" em vez de chutar o dia.
+ * 2028: a B3 ainda não publicou o calendário (o de 2026 saiu em 04/12/2025; o
+ * de 2027, em 17/11/2026). Quando sair, some o ano em ANOS_COM_CALENDARIO e as
+ * datas aqui: o site e a newsletter leem só esta lista. Até lá, qualquer conta
+ * que atravesse um ano sem calendário responde "no próximo pregão, às 19h" em
+ * vez de chutar o dia.
  */
 export const FERIADOS_B3: Readonly<Record<string, string>> = {
   '2026-01-01': 'Confraternização Universal',
@@ -39,9 +43,21 @@ export const FERIADOS_B3: Readonly<Record<string, string>> = {
   '2026-12-24': 'Véspera de Natal',
   '2026-12-25': 'Natal',
   '2026-12-31': 'Último dia do ano',
+  '2027-01-01': 'Confraternização Universal',
+  '2027-02-08': 'Carnaval',
+  '2027-02-09': 'Carnaval',
+  '2027-03-26': 'Sexta-feira Santa',
+  '2027-04-21': 'Tiradentes',
+  '2027-05-27': 'Corpus Christi',
+  '2027-09-07': 'Independência',
+  '2027-10-12': 'Nossa Senhora Aparecida',
+  '2027-11-02': 'Finados',
+  '2027-11-15': 'Proclamação da República',
+  '2027-12-24': 'Véspera de Natal',
+  '2027-12-31': 'Último dia do ano',
 }
 export const SEM_PREGAO_B3 = new Set(Object.keys(FERIADOS_B3))
-export const ANOS_COM_CALENDARIO = new Set([2026])
+export const ANOS_COM_CALENDARIO = new Set([2026, 2027])
 
 const DIA_DA_SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'] as const
 

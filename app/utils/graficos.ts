@@ -7,7 +7,9 @@
  * do Banco Central (SGS). Sem fonte, o gráfico não existe: a função devolve
  * null e a página deixa a faixa de fora.
  */
+import { MARCA } from '../../shared/utils/marca.ts'
 import { MONTH_LONG_PT, MONTHS_PT } from './format.ts'
+import { idOrganizacao, origemLimpa } from './json-ld.ts'
 import { isCapitalLabel } from './proventos.ts'
 
 export const GRAFICOS_PATH = '/graficos'
@@ -21,8 +23,10 @@ export const GRAFICOS_PAGINA = {
   description: GRAFICOS_DESCRICAO,
 }
 
-/** Origem fixa do código de embed: o trecho copiado aponta para o site, mesmo numa prévia. */
-export const GRAFICOS_EMBED_ORIGEM = 'https://www.redentia.com.br'
+/** O endereço que assina o painel e a imagem: a origem do site, sem protocolo e sem www. */
+export function assinaturaDoSite(site: string): string {
+  return origemLimpa(site).replace(/^https?:\/\/(?:www\.)?/, '')
+}
 
 export const AVISO = 'Não é recomendação.'
 
@@ -391,15 +395,17 @@ export function graficoFiis(rows: readonly LinhaFii[] | null): Grafico | null {
   }
 }
 
-export function codigoEmbed(g: Grafico, altura: number): string {
-  const src = `${GRAFICOS_EMBED_ORIGEM}${g.pngPath}`
-  const href = `${GRAFICOS_EMBED_ORIGEM}${GRAFICOS_PATH}#${g.ancora}`
+/** `site` é o `public.siteUrl`: o trecho copiado aponta para o site, mesmo numa prévia. */
+export function codigoEmbed(g: Grafico, altura: number, site: string): string {
+  const origem = origemLimpa(site)
+  const src = `${origem}${g.pngPath}`
+  const href = `${origem}${GRAFICOS_PATH}#${g.ancora}`
   const alt = g.alt.replace(/"/g, '')
-  return `<img src="${src}" alt="${alt}" width="1200" height="${altura}">\n<a href="${href}">Gráfico: Redentia</a>`
+  return `<img src="${src}" alt="${alt}" width="1200" height="${altura}">\n<a href="${href}">Gráfico: ${MARCA.nome}</a>`
 }
 
 export function datasetsJsonLd(origem: string, graficos: readonly Grafico[]): Record<string, unknown>[] {
-  const site = origem.replace(/\/+$/, '')
+  const site = origemLimpa(origem)
   return graficos.map((g) => ({
     '@type': 'Dataset',
     name: g.nome,
@@ -407,8 +413,8 @@ export function datasetsJsonLd(origem: string, graficos: readonly Grafico[]): Re
     url: `${site}${GRAFICOS_PATH}#${g.ancora}`,
     creator: {
       '@type': 'Organization',
-      name: 'Redentia',
-      '@id': `${site}/#organization`,
+      name: MARCA.nome,
+      '@id': idOrganizacao(site),
     },
     usageInfo: 'uso livre com crédito',
     temporalCoverage: g.temporalCoverage,

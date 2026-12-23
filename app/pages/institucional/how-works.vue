@@ -12,7 +12,7 @@
 const steps = [
   { title: 'Ferramentas abertas', description: 'O mercado do dia, as calculadoras, os rankings e os guias são grátis e não pedem conta.' },
   { title: 'Conecte a carteira', description: 'Pelo Open Finance, só leitura. A carteira conectada, os 2.000 cenários e a IA fazem parte da assinatura: R$ 19,99 por mês. Os 3 primeiros dias são grátis; o cartão é pedido no começo e a primeira cobrança vem no fim do teste.' },
-  { title: 'Testa 2.000 futuros', description: 'A IA simula a sua carteira nos próximos cinco anos, em dinheiro de hoje. É uma simulação, não uma promessa de rendimento.' },
+  { title: 'Testa 2.000 cenários', description: 'A IA simula a sua carteira nos próximos cinco anos, em dinheiro de hoje. É uma simulação, não uma promessa de rendimento.' },
   { title: 'Chama só quando importa', description: 'Abra e saiba numa frase se está tudo normal. Quando algo pede você, ela avisa na hora.' },
 ]
 

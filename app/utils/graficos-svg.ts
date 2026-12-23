@@ -97,7 +97,8 @@ function cruza(a: Caixa, b: Caixa): boolean {
     && a.y + a.h > b.y + 0.5
 }
 
-export function svgDoGrafico(g: Grafico): SvgGrafico {
+/** `assinatura` é o endereço que credita a imagem (assinaturaDoSite). */
+export function svgDoGrafico(g: Grafico, assinatura: string): SvgGrafico {
   const conteudo = PNG_LARGURA - PAD * 2
   const textos: Texto[] = []
   const caixas: Caixa[] = []
@@ -153,13 +154,16 @@ export function svgDoGrafico(g: Grafico): SvgGrafico {
   }
 
   y += 12
-  const rodape = [ 'redentia.com.br', g.fonte, g.dataTexto, AVISO ]
-  for (const bloco of rodape) {
-    const linhas = quebrar(bloco, conteudo, bloco === 'redentia.com.br' ? 20 : 16)
-    const size = bloco === 'redentia.com.br' ? 20 : 16
-    for (const linha of linhas) {
+  const rodape = [
+    { texto: assinatura, size: 20, weight: 800 },
+    { texto: g.fonte, size: 16, weight: 500 },
+    { texto: g.dataTexto, size: 16, weight: 500 },
+    { texto: AVISO, size: 16, weight: 800 },
+  ]
+  for (const { texto, size, weight } of rodape) {
+    for (const linha of quebrar(texto, conteudo, size)) {
       const baseline = y + size
-      textos.push({ texto: linha, x: PAD, baseline, fontSize: size, weight: bloco === AVISO || bloco === 'redentia.com.br' ? 800 : 500, anchor: 'start', maxW: conteudo })
+      textos.push({ texto: linha, x: PAD, baseline, fontSize: size, weight, anchor: 'start', maxW: conteudo })
       y = baseline + 12
     }
     y += 4
@@ -214,6 +218,6 @@ export function svgDoGrafico(g: Grafico): SvgGrafico {
   return { svg: partes.join(''), width: PNG_LARGURA, height, caixas }
 }
 
-export function alturaDoGrafico(g: Grafico): number {
-  return svgDoGrafico(g).height
+export function alturaDoGrafico(g: Grafico, assinatura: string): number {
+  return svgDoGrafico(g, assinatura).height
 }
