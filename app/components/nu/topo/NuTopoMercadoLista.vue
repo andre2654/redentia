@@ -31,7 +31,8 @@ defineProps<{ itens: CotacaoDoTopo[]; mercado: MercadoDoTopo | null; titulo?: st
 .nml { display: flex; flex-direction: column; }
 .nml__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 4px 10px; }
 .nml__titulo { color: var(--nu-ink); font-size: var(--nu-fs-xs); font-weight: var(--nu-w-medio); letter-spacing: var(--nu-ls-caixa); text-transform: uppercase; }
-.nml__estado { font-size: var(--nu-fs-dense); }
+/* o nome comprido do feriado quebra em duas linhas no celular estreito, em vez de sair cortado */
+.nml .nml__estado { font-size: var(--nu-fs-dense); white-space: normal; }
 .nml__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .nml__linha {
   display: grid; grid-template-columns: 1fr auto 72px; align-items: baseline; gap: 12px;
