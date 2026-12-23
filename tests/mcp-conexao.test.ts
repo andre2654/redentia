@@ -3,19 +3,25 @@
  * na mão, o Claude abre já preenchido, pelo link oficial dele. O ChatGPT não
  * tem um link assim: segue à mão, e a janela avisa que depende do plano. A
  * chave nunca entra num endereço.
+ *
+ * A chave é uma por pessoa: gerar outra desliga o assistente que usava a
+ * atual. A janela e a seção MCP de Configurações avisam antes do clique.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { defineComponent, h, toRef } from 'vue'
+import { defineComponent, h, ref, toRef } from 'vue'
 import { MCP_ENDPOINT, linkConectorClaude } from '../app/utils/mcpConexao.ts'
 import { MARCA } from '../shared/utils/marca.ts'
 import { globais, ladoDoNuxt, montarNoCliente, urlDe } from './montar-sfc.ts'
 
 const CHAVE = 'rdt_mcp_chave_inventada_do_teste'
 
-globais({ toRef, MARCA, MCP_ENDPOINT, linkConectorClaude, useModalA11y: () => {} })
+/** o que a seção MCP de Configurações lê; cada teste dela troca */
+let conta: Record<string, unknown> = {}
+globais({ toRef, MARCA, MCP_ENDPOINT, linkConectorClaude, useModalA11y: () => {}, useMcp: () => conta })
 const Janela = (await import(urlDe('app/components/mcp/McpConexaoModal.vue'))).default
+const SecaoMcp = (await import(urlDe('app/components/conta/ContaMcp.vue'))).default
 const NuxtLink = defineComponent({ props: ['to'], setup: (p, { slots }) => () => h('a', { href: p.to }, slots.default?.()) })
 
 async function abrir(plainKey: string | null) {
@@ -36,6 +42,24 @@ async function abrir(plainKey: string | null) {
   }
 }
 
+type Assistente = 'Claude' | 'ChatGPT'
+/** os dois assistentes, com e sem a chave na mão */
+const CASOS: [Assistente, string | null][] = [['Claude', CHAVE], ['Claude', null], ['ChatGPT', CHAVE], ['ChatGPT', null]]
+
+/** todas as telas de um caminho, da escolha à última, como a pessoa lê */
+async function percorrer(assistente: Assistente, plainKey: string | null) {
+  const j = await abrir(plainKey)
+  const telas = [j.tela()]
+  await j.opcao(assistente).clicar()
+  telas.push(j.tela())
+  while (telas.length < 8 && j.seguir().texto !== 'Concluir') {
+    await j.seguir().clicar()
+    telas.push(j.tela())
+  }
+  j.fim()
+  return telas
+}
+
 test('o link do Claude leva o nome e o endereço, no formato da documentação oficial', () => {
   const u = new URL(linkConectorClaude('Aportou'))
   assert.equal(u.origin + u.pathname, 'https://claude.ai/customize/connectors')
@@ -50,13 +74,14 @@ test('o link do Claude leva o nome e o endereço, no formato da documentação o
 test('Claude, com a chave: copia a chave, abre preenchido e testa', async () => {
   const j = await abrir(CHAVE)
   assert.doesNotMatch(j.tela(), /Passo \d/, 'antes da escolha, a conta de passos ainda não existe')
+  assert.match(j.opcao('Claude').texto, /em conta de empresa, quem administra adiciona/)
   await j.opcao('Claude').clicar()
 
   assert.match(j.tela(), /Passo 1 de 2/)
   assert.ok(j.tela().includes(CHAVE))
   assert.ok(j.tela().includes('O Claude abre uma janela para você conferir o endereço. Clique em Conectar e cole a sua chave.'))
-  // quem confere o endereço precisa saber qual é o certo
-  assert.ok(j.tela().includes(MCP_ENDPOINT))
+  // quem confere o endereço precisa saber qual é o certo, e o Claude tem duas etapas antes de Conectar
+  assert.ok(j.tela().includes(`O endereço certo é ${MCP_ENDPOINT}. Se aparecerem Continuar e Adicionar, clique neles antes de Conectar.`))
 
   const botoes = j.todos('rbcx__acao')
   assert.equal(botoes.length, 1)
@@ -85,10 +110,11 @@ test('ChatGPT, com a chave: cria o plugin, instala, cola a chave e chama pelo @'
   for (let n = 1; n <= 4; n++) {
     assert.match(j.tela(), new RegExp(`Passo ${n} de 4`))
     telas.push(j.tela())
-    links.push(...j.todos('rbcx__acao').map((a) => a.props.href))
+    links.push(...[...j.todos('rbcx__acao'), ...j.todos('rbcx__link')].map((a) => a.props.href))
     if (n < 4) await j.seguir().clicar()
   }
-  assert.deepEqual(links, ['https://chatgpt.com/plugins'], 'um link só, o da página oficial, e sem a chave')
+  assert.deepEqual(links, ['https://chatgpt.com/plugins', 'https://chatgpt.com/plugins?view=personal'],
+    'só as páginas oficiais, a de criar e a de instalar, e sem a chave')
   assert.match(telas[0]!, /Add custom MCP server/)
   assert.match(telas[0]!, /depende do seu plano/)
   assert.ok(telas[1]!.includes(MCP_ENDPOINT))
@@ -96,8 +122,9 @@ test('ChatGPT, com a chave: cria o plugin, instala, cola a chave e chama pelo @'
   assert.match(telas[1]!, /Create as a plugin/)
   assert.ok(telas[2]!.includes(CHAVE))
   assert.match(telas[2]!, /[Ii]nstale o plugin/)
+  assert.match(telas[2]!, /abra o que você criou e clique no \+ para instalar/)
   assert.match(telas[2]!, /Autorizar/)
-  assert.match(telas[3]!, /digite @/)
+  assert.match(telas[3]!, /Se aparecerem as opções Chat e Work, escolha Work\. Digite @/)
   for (const t of telas) {
     assert.doesNotMatch(t, /Abrir no Claude|modo desenvolvedor|[Dd]eveloper mode|Não precisa instalar nada/)
   }
@@ -114,8 +141,85 @@ test('sem a chave na mão, a janela manda gerar a chave e não mostra o botão d
     // a chave só aparece ao ser gerada: não dá para copiar depois
     assert.match(j.tela(), /aparece uma única vez/, assistente)
     assert.doesNotMatch(j.tela(), /Copie de lá/, assistente)
+    // o gesto da tela é gerar a chave: seguir é de quem já ligou, e fica em segundo plano
+    assert.equal(j.seguir().texto, 'Já conectei', assistente)
+    assert.match(String(j.seguir().props.class), /rbcx__btn--ghost/, assistente)
     j.fim()
   }
+})
+
+test('a última tela diz de onde vem a carteira, e nenhuma outra fala dela', async () => {
+  const nota = 'Para o assistente ler a sua carteira, conecte os seus bancos na Aportou. A conexão faz parte da assinatura.'
+  for (const [assistente, chave] of CASOS) {
+    const caso = `${assistente}, ${chave ? 'com' : 'sem'} a chave`
+    const telas = await percorrer(assistente, chave)
+    assert.equal(telas.length, assistente === 'Claude' ? 3 : 5, caso)
+    assert.ok(telas.at(-1)!.includes(nota), caso)
+    // a frase pronta também fica fora: ela responde com qualquer chave
+    for (const t of telas) assert.doesNotMatch(t.replace(nota, ''), /carteira/i, caso)
+  }
+})
+
+test('a chave serve nos dois assistentes: a janela manda usar a mesma e avisa que gerar outra derruba a atual', async () => {
+  for (const [assistente, chave] of CASOS) {
+    const caso = `${assistente}, ${chave ? 'com' : 'sem'} a chave`
+    const telas = await percorrer(assistente, chave)
+    assert.match(telas[0]!, /conectar os dois com a mesma chave/, caso)
+    const daChave = telas.at(-2)!
+    if (chave) {
+      assert.match(daChave, /Guarde a chave: ela não aparece de novo depois que você sair desta página\. Se gerar outra, esta para de valer\./, caso)
+    } else {
+      assert.match(daChave, /Já guardou a sua chave\? Use a mesma/, caso)
+      assert.match(daChave, /Se gerar outra, a antiga para de valer e o assistente já ligado precisa da nova\./, caso)
+    }
+  }
+})
+
+test('em Configurações, o aviso vem ao lado de "Gerar nova chave", antes do clique', async () => {
+  const slot = (tag: string) => defineComponent({ setup: (_, { slots }) => () => h(tag, slots.default?.()) })
+  // no lugar da janela, só o que ela recebe
+  let recebido: Record<string, unknown> = {}
+  const McpConexaoModal = defineComponent({
+    props: ['open', 'plainKey'],
+    setup: (p) => () => { recebido = { open: p.open, plainKey: p.plainKey }; return h('i') },
+  })
+  const montar = async (temChave: boolean) => {
+    const status = ref<Record<string, unknown> | null>(null)
+    const plainKey = ref<string | null>(null)
+    const estado = { has_key: temChave, enabled: temChave, key_masked: temChave ? 'rdt_mcp_••••' : null, last_used_at: null, permissions: { carteira: true, mercado: true, teses: true, news: true } }
+    let geradas = 0
+    conta = {
+      status, plainKey, busy: ref(false), loading: ref(false),
+      hydrate: async () => { status.value = estado },
+      rotate: async () => { geradas++; plainKey.value = CHAVE; status.value = { ...estado, has_key: true, enabled: true } },
+    }
+    ladoDoNuxt('client')
+    const m = await montarNoCliente(SecaoMcp, {
+      NuxtLink, McpConexaoModal, NuBotaoSeta: slot('button'), NuEyebrow: slot('span'), NuLinkSeta: slot('a'), MarcaCorte: slot('i'),
+    })
+    await new Promise((r) => setTimeout(r, 0))
+    return { ...m, geradas: () => geradas, fim: () => { ladoDoNuxt('server'); m.desmontar(); ladoDoNuxt(null) } }
+  }
+
+  const comChave = await montar(true)
+  const aviso = comChave.todos('mcp__key-nota')[0]
+  const botao = comChave.todos('mcp__regen')[0]!
+  assert.equal(botao.texto, 'Gerar nova chave')
+  assert.equal(aviso?.texto, 'Se gerar outra, a atual para de valer e o assistente já ligado precisa da nova.')
+  assert.equal(botao.props['aria-describedby'], aviso.props.id, 'o leitor de tela lê o aviso junto do botão')
+  assert.equal(comChave.geradas(), 0)
+  assert.equal(recebido.open, false)
+  await botao.clicar()
+  await new Promise((r) => setTimeout(r, 0))
+  assert.equal(comChave.geradas(), 1)
+  assert.deepEqual(recebido, { open: true, plainKey: CHAVE }, 'a janela abre com a chave nova')
+  comChave.fim()
+
+  // a primeira chave não derruba nada: sem aviso
+  const semChave = await montar(false)
+  assert.match(semChave.texto(), /Você ainda não tem uma chave/)
+  assert.equal(semChave.todos('mcp__key-nota').length, 0)
+  semChave.fim()
 })
 
 test('voltar do primeiro passo devolve a escolha do assistente', async () => {

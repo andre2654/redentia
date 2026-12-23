@@ -25,6 +25,10 @@
  * Shell forkado do padrão AcaoEtfXrayModal (Teleport + useModalA11y +
  * Escape + scroll-lock). plainKey null = aberto por CTA sem chave nova: a
  * chave só aparece ao ser gerada, na /conta, e a tela dela vira um link para lá.
+ *
+ * A chave é uma por pessoa e serve nos dois assistentes; gerar outra derruba a
+ * antiga em até um minuto. Por isso a janela manda usar a mesma. E ela não traz
+ * a carteira: a última tela diz o que falta (CV-21 em copy-compliance.test.ts).
  */
 const props = defineProps<{
   open: boolean
@@ -58,6 +62,8 @@ const NOME: Record<Assistente, string> = { claude: 'Claude', chatgpt: 'ChatGPT' 
 const nomeConector = MARCA.nome
 
 const telaId = computed(() => caminho.value[idx.value - 1] ?? 'escolha')
+// sem a chave na mão, o gesto da tela dela é gerar em Configurações: só segue quem já ligou
+const faltaChave = computed(() => telaId.value === 'chave' && !temChave.value)
 const titulo = computed(() => {
   if (telaId.value === 'escolha') return 'Onde você pergunta?'
   if (telaId.value === 'prep') return 'Abra os plugins do ChatGPT.'
@@ -146,13 +152,13 @@ onBeforeUnmount(() => {
         <!-- ——— a escolha ——— -->
         <div v-if="telaId === 'escolha'" class="rbcx__body">
           <p class="rbcx__dek">
-            O passo a passo muda conforme o assistente. Dá para conectar os dois, um de cada vez.
-            <template v-if="!temChave">Nos dois você usa a sua chave, gerada em Configurações, na seção MCP.</template>
+            O passo a passo muda conforme o assistente. Dá para conectar os dois com a mesma chave.
+            <template v-if="!temChave">Ela é gerada em Configurações, na seção MCP.</template>
           </p>
           <div class="rbcx__opcoes">
             <button type="button" class="rbcx__opcao" @click="escolher('claude')">
               <span class="rbcx__opcao-nome">Claude</span>
-              <span class="rbcx__opcao-hint">no navegador e no app, em qualquer plano</span>
+              <span class="rbcx__opcao-hint">no navegador e no app; em conta de empresa, quem administra adiciona</span>
               <span class="rbcx__opcao-seta" aria-hidden="true">→</span>
             </button>
             <button type="button" class="rbcx__opcao" @click="escolher('chatgpt')">
@@ -199,15 +205,19 @@ onBeforeUnmount(() => {
         <!-- ——— a chave: no Claude, com o botão que abre o conector preenchido ——— -->
         <div v-else-if="telaId === 'chave'" class="rbcx__body">
           <p v-if="assistente === 'chatgpt'" class="rbcx__dek">
-            Instale o plugin que você criou. Quando a página de autorização da {{ nomeConector }}
-            abrir, cole a chave e clique em <strong>Autorizar</strong>.
+            Na <a href="https://chatgpt.com/plugins?view=personal" target="_blank" rel="noopener" class="rbcx__link">página dos seus plugins</a>,
+            abra o que você criou e clique no <strong>+</strong> para instalar. Quando a página de
+            autorização da {{ nomeConector }} abrir, cole a chave e clique em <strong>Autorizar</strong>.
           </p>
           <template v-if="temChave">
             <div class="rbcx__code-wrap">
               <button type="button" class="rbcx__copy" @click="copiar('chave', plainKey!)">{{ copiado === 'chave' ? 'Copiada' : 'Copiar' }}</button>
               <pre class="rbcx__code rbcx__code--wrap" data-clarity-mask="true"><code>{{ plainKey }}</code></pre>
             </div>
-            <p class="rbcx__nota">Ela não aparece de novo depois que você sair desta página. Se perder, gere outra.</p>
+            <p class="rbcx__nota">
+              Guarde a chave: ela não aparece de novo depois que você sair desta página. Se gerar outra,
+              esta para de valer.
+            </p>
             <div v-if="assistente === 'claude'" class="rbcx__claude">
               <p class="rbcx__dek">
                 O Claude abre uma janela para você conferir o endereço. Clique em Conectar e cole a sua chave.
@@ -216,21 +226,28 @@ onBeforeUnmount(() => {
                 Abrir no Claude
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
               </a>
-              <p class="rbcx__nota">O endereço certo é <code class="rbcx__inline">{{ MCP_ENDPOINT }}</code></p>
+              <p class="rbcx__nota">
+                O endereço certo é <code class="rbcx__inline">{{ MCP_ENDPOINT }}</code>. Se aparecerem
+                <strong>Continuar</strong> e <strong>Adicionar</strong>, clique neles antes de Conectar.
+              </p>
             </div>
           </template>
           <template v-else>
             <div class="rbcx__aviso" role="status">
               <p class="rbcx__aviso-p">
-                A chave é gerada em Configurações, na seção MCP, e aparece uma única vez. Lá, este
-                passo a passo abre de novo com ela pronta para copiar.
+                A chave é gerada em Configurações, na seção MCP, e aparece uma única vez. Ao gerar,
+                este passo a passo abre de novo, com ela pronta para copiar.
               </p>
               <NuxtLink to="/conta#mcp" class="rbcx__aviso-btn" @click="emit('close')">Abrir Configurações</NuxtLink>
             </div>
-            <p v-if="assistente === 'claude'" class="rbcx__nota">
-              Já guardou a sua chave?
-              <a :href="linkConectorClaude(nomeConector)" target="_blank" rel="noopener" class="rbcx__link">Abra o conector no Claude</a>,
-              clique em Conectar e cole a chave.
+            <p class="rbcx__nota">
+              Já guardou a sua chave? Use a mesma:
+              <template v-if="assistente === 'claude'">
+                <a :href="linkConectorClaude(nomeConector)" target="_blank" rel="noopener" class="rbcx__link">abra o conector no Claude</a>
+                e cole a chave na página da {{ nomeConector }}.
+              </template>
+              <template v-else>ela vale nos dois assistentes.</template>
+              Se gerar outra, a antiga para de valer e o assistente já ligado precisa da nova.
             </p>
           </template>
         </div>
@@ -238,7 +255,8 @@ onBeforeUnmount(() => {
         <!-- ——— testar com uma frase pronta ——— -->
         <div v-else class="rbcx__body">
           <p v-if="assistente === 'chatgpt'" class="rbcx__dek">
-            Abra uma conversa nova, digite <strong>@</strong>, escolha <strong>{{ nomeConector }}</strong> e cole a frase abaixo.
+            Abra uma conversa nova. Se aparecerem as opções Chat e Work, escolha <strong>Work</strong>.
+            Digite <strong>@</strong>, escolha <strong>{{ nomeConector }}</strong> e cole a frase abaixo.
           </p>
           <p v-else class="rbcx__dek">
             Abra uma conversa nova e cole a frase abaixo. O Claude já sabe quando chamar a
@@ -251,12 +269,16 @@ onBeforeUnmount(() => {
           <p class="rbcx__nota">
             {{ FRASE_DO_TESTE.resultado }}
           </p>
+          <p class="rbcx__nota">
+            Para o assistente ler a sua carteira, conecte os seus bancos na {{ nomeConector }}. A conexão
+            faz parte da assinatura.
+          </p>
         </div>
 
         <div v-if="telaId !== 'escolha'" class="rbcx__foot">
           <button type="button" class="rbcx__btn rbcx__btn--ghost" @click="voltar">Voltar</button>
-          <button type="button" class="rbcx__btn" @click="avancar">
-            {{ idx >= caminho.length ? 'Concluir' : 'Continuar' }}
+          <button type="button" class="rbcx__btn" :class="{ 'rbcx__btn--ghost': faltaChave }" @click="avancar">
+            {{ idx >= caminho.length ? 'Concluir' : faltaChave ? 'Já conectei' : 'Continuar' }}
           </button>
         </div>
       </div>

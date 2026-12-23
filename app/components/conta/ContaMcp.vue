@@ -151,12 +151,14 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
         </div>
         <p v-if="plainKey" class="mcp__key-warn">Copie agora. Por segurança, a chave não aparece de novo.</p>
         <div class="mcp__key-foot">
-          <button type="button" class="mcp__regen" :disabled="pending" @click="onRotate">
+          <button type="button" class="mcp__regen" :disabled="pending" aria-describedby="mcp-chave-nova" @click="onRotate">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5" /></svg>
             Gerar nova chave
           </button>
           <span v-if="metaText" class="mcp__key-meta">{{ metaText }}</span>
         </div>
+        <!-- a chave é uma por pessoa: gerar outra desliga o assistente que usava a antiga -->
+        <p id="mcp-chave-nova" class="mcp__key-nota">Se gerar outra, a atual para de valer e o assistente já ligado precisa da nova.</p>
       </template>
 
       <template v-else>
@@ -288,6 +290,7 @@ onBeforeUnmount(() => { clearTimeout(tTimer) })
 .mcp__regen:disabled { opacity: .5; cursor: default; }
 .mcp__key-meta { color: var(--nu-blue-on-blue-2); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); font-variant-numeric: tabular-nums; }
 .mcp__key-warn { margin: 10px 0 0; color: var(--nu-green-soft); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-medio); }
+.mcp__key-nota { margin: 8px 0 0; color: var(--nu-blue-on-blue); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.5; }
 .mcp__key-empty { margin: 12px 0 0; color: var(--nu-blue-on-blue); font-size: var(--nu-fs-sm); font-weight: var(--nu-w-texto); line-height: 1.5; }
 .mcp__gerar { margin-top: 16px; }
 
