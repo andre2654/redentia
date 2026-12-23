@@ -54,7 +54,7 @@ watch(
 // Data de atualização dinâmica (sinal de frescor — portado da página antiga).
 const CONTENT_VERSION = '2026-12-17'
 const lastUpdated = new Date(CONTENT_VERSION + 'T12:00:00Z')
-const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
+const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const lastUpdatedISO = lastUpdated.toISOString().slice(0, 10)
 
 // Cenários populares — long-tail SEO via deep-links (texto/URLs verbatim).

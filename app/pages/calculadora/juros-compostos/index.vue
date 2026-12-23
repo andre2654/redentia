@@ -26,7 +26,7 @@ const conta = useJurosCompostos(seed)
 
 const CONTENT_VERSION = '2026-12-17'
 const lastUpdated = new Date(CONTENT_VERSION + 'T12:00:00Z')
-const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
+const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const lastUpdatedISO = lastUpdated.toISOString()
 
 // ——— os exemplos do texto: todos calculados pela função da página ———

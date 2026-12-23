@@ -257,7 +257,7 @@ const conta = useJurosCompostos(seed)
 // Data de atualização dinâmica (sinal de frescor pro Google — portado).
 const CONTENT_VERSION = '2026-12-10'
 const lastUpdated = new Date(CONTENT_VERSION)
-const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
+const lastUpdatedText = lastUpdated.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const lastUpdatedISO = lastUpdated.toISOString()
 
 const trilha = [
