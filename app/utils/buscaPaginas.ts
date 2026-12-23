@@ -69,7 +69,6 @@ const PAGINAS_EXTRAS: Omit<PaginaDaBusca, 'id' | 'grupo'>[] = [
   { titulo: 'Planilha de preço teto', sub: 'A conta do preço teto numa planilha', href: '/planilha/preco-teto', icone: 'calc', kw: 'excel bazin graham' },
   { titulo: 'CNPJ para o Imposto de Renda', sub: 'O CNPJ de ações e FIIs e o texto da declaração', href: '/imposto-de-renda', icone: 'imposto', kw: 'declarar declaracao irpf acoes fiis informe de rendimentos bens e direitos' },
   { titulo: 'Metodologia', sub: 'De onde vêm os números da Aportou', href: '/metodologia', icone: 'pagina', kw: 'fontes dados' },
-  { titulo: 'Estudos', sub: 'O que a Aportou achou nos dados públicos, com a fonte', href: '/estudos', icone: 'livro', kw: 'pesquisa levantamento imprensa citar' },
 ]
 
 const ehRanking = (to: string) => /^\/(ranking|rankings|acoes-que-pagam)/.test(to)

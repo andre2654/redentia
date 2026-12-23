@@ -17,7 +17,7 @@ const { isAuthenticated } = useAuthState()
 // aparecem. Depois da data, apague daqui até `semOsNovos` e o `.map` no fim das colunas.
 const route = useRoute()
 const PRECO_TETO = /^\/(?:calculadora|planilha)\/preco-teto(?:\/|$)/
-const NOVOS = ['/hoje', '/estudos', '/dividendos/hoje', '/imposto-de-renda', '/excluir-conta']
+const NOVOS = ['/hoje', '/imposto-de-renda', '/excluir-conta']
 const semOsNovos = (c: { title: string; links: { label: string; to: string }[] }) =>
   PRECO_TETO.test(route.path) ? { ...c, links: c.links.filter(l => !NOVOS.includes(l.to)) } : c
 const COLUMNS = computed(() => [
@@ -26,8 +26,8 @@ const COLUMNS = computed(() => [
     { label: 'Rankings', to: '/rankings' }, { label: 'Teses', to: '/teses' }, { label: 'Aportou MCP', to: '/mcp' }] },
   // Direto pras calculadoras, não só pro hub: são as URLs que sustentam o site.
   { title: 'Calculadoras', links: [{ label: 'Preço teto', to: '/calculadora/preco-teto' }, { label: 'Simulador de ações e dividendos', to: '/calculadora/acoes' }, { label: 'Dividend yield', to: '/calculadora/dividend-yield' }, { label: 'Juros compostos', to: '/calculadora/juros-compostos' }, { label: 'Imposto de renda', to: '/calculadora/imposto-renda' }] },
-  { title: 'Conteúdo', links: [{ label: 'A bolsa hoje', to: '/hoje' }, { label: 'Notícias', to: '/noticias' }, { label: 'Guias', to: '/guias' }, { label: 'Glossário', to: '/glossario' }, { label: 'Tesouro Direto', to: '/tesouro' }, { label: 'Estudos', to: '/estudos' }] },
-  { title: 'Bolsa', links: [{ label: 'Fundos imobiliários', to: '/fiis' }, { label: 'Rankings de FIIs', to: '/rankings/fiis' }, { label: 'Small caps', to: '/rankings/small-caps' }, { label: 'Ações que pagam dividendos', to: '/acoes-que-pagam-dividendos' }, { label: 'Quem paga hoje', to: '/dividendos/hoje' }, { label: 'Setores da B3', to: '/setor' }, { label: 'Imposto de renda por ação', to: '/imposto-de-renda' }] },
+  { title: 'Conteúdo', links: [{ label: 'A bolsa hoje', to: '/hoje' }, { label: 'Notícias', to: '/noticias' }, { label: 'Guias', to: '/guias' }, { label: 'Glossário', to: '/glossario' }, { label: 'Tesouro Direto', to: '/tesouro' }] },
+  { title: 'Bolsa', links: [{ label: 'Fundos imobiliários', to: '/fiis' }, { label: 'Rankings de FIIs', to: '/rankings/fiis' }, { label: 'Small caps', to: '/rankings/small-caps' }, { label: 'Ações que pagam dividendos', to: '/acoes-que-pagam-dividendos' }, { label: 'Setores da B3', to: '/setor' }, { label: 'Imposto de renda por ação', to: '/imposto-de-renda' }] },
   { title: 'Empresa', links: [{ label: 'Sobre', to: '/institucional/about' }, { label: 'Como funciona', to: '/institucional/how-works' }, { label: 'Metodologia', to: '/metodologia' }, { label: 'Contato', to: '/institucional/contact' }] },
   { title: 'Legal', links: [{ label: 'Privacidade', to: '/institucional/privacy' }, { label: 'Cookies', to: '/institucional/cookies' }, { label: 'Termos de Uso', to: '/institucional/terms' }, { label: 'Excluir a conta', to: '/excluir-conta' }] },
 ].map(semOsNovos))

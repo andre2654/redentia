@@ -164,5 +164,4 @@ export const ESTUDO_LINKS = [
   { to: '/guias/imposto-sobre-dividendos', titulo: 'Guia do imposto sobre dividendos', texto: 'A regra, os prazos e o que muda na declaração.' },
   { to: '/jcp', titulo: 'Juros sobre capital próprio', texto: 'O que é JCP, a diferença para o dividendo e a retenção de 17,5%.' },
   { to: '/dividendos/agenda', titulo: 'Agenda de dividendos', texto: 'Data com, data ex e data de pagamento dos próximos proventos.' },
-  { to: '/estudos', titulo: 'Todos os estudos', texto: 'O achado de cada um, com a data do dado, a fonte e como citar.' },
 ]

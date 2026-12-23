@@ -275,12 +275,6 @@ const doc: LegalDocData = {
             { text: 'relacionamento@redentia.com.br', href: 'mailto:relacionamento@redentia.com.br' },
             { text: ' ou acionar pelos canais de atendimento descritos na Plataforma.' },
           ] },
-          // 23/12/2026: o caminho sem e-mail. As duas cláusulas em volta ficaram como estavam.
-          { kind: 'p', text: [
-            { text: 'O Usuário também pode excluir a própria conta pelo Site ou pelo aplicativo, sem enviar e-mail. O caminho está em ' },
-            { text: 'Excluir a conta', href: '/excluir-conta' },
-            { text: '.' },
-          ] },
           { kind: 'p', text: [
             { text: 'Para cancelamentos realizados em até 7 (sete) dias da aquisição, renovação ou alteração do Plano, a ' },
             { text: 'Redentia', bold: true },

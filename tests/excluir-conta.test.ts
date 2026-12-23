@@ -629,20 +629,3 @@ test('/excluir-conta fica fora do Google, do sitemap e da busca, e tem o cache d
   assert.equal(cacheControlDaRequisicao('/excluir-conta', { 'nu:token': 'x' }), 'private, no-store')
   assert.equal(cacheControlDaRequisicao('/conta-excluida', {}), null)
 })
-
-test('a Política de Privacidade leva à página de exclusão', async () => {
-  const Pagina = await componente('app/pages/institucional/privacy.vue')
-  const html = await renderizar(Pagina, {}, { LegalHero, LegalDoc, LegalBlocks, LegalText })
-  const contatos = html.slice(html.indexOf('id="contatos"'))
-  assert.match(contatos, /<a[^>]*href="\/excluir-conta"[^>]*>Excluir a conta<\/a>/)
-})
-
-test('os Termos levam à página de exclusão, sem mudar a cláusula do cancelamento por e-mail', async () => {
-  const Pagina = await componente('app/pages/institucional/terms.vue')
-  const html = await renderizar(Pagina, {}, { LegalHero, LegalDoc, LegalBlocks, LegalText })
-  const daqui = html.slice(html.indexOf('id="cancelamento-usuario"'))
-  const clausula = daqui.slice(0, daqui.indexOf('<h2'))
-  assert.match(clausula, /<a[^>]*href="\/excluir-conta"[^>]*>Excluir a conta<\/a>/)
-  assert.match(limpo(clausula), /deverá enviar um e-mail com a solicitação para relacionamento@redentia\.com\.br/)
-  assert.match(limpo(clausula), /reembolsará integralmente o valor pago pelo Usuário/)
-})

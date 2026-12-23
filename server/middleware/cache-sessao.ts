@@ -45,8 +45,6 @@ const EXATAS: Record<string, string> = {
   '/guias': HORA,
   // Glossário: dicionário, conteúdo estável → 24h na borda.
   '/glossario': DIA,
-  // /estudos: a lista dos estudos, texto e datas fixos, do arquivo de conteúdo.
-  '/estudos': HORA,
   // /teses: SSR 100% público (seed do design; favoritos hidratam client-side).
   '/teses': CINCO_MIN,
   '/calculadoras': HORA,

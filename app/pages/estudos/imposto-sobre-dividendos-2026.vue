@@ -63,7 +63,6 @@ usePageSeo({
   }],
   breadcrumbs: [
     { name: 'Início', path: '/' },
-    { name: 'Estudos', path: '/estudos' },
     { name: 'Imposto sobre dividendos em 2026', path: ESTUDO_PATH },
   ],
 })

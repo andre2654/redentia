@@ -259,7 +259,7 @@ test('pregão aberto: o número, a data, o texto, quem paga, amanhã e um pedido
     'O Ibovespa cai 0,42% às 14h39, aos 165.247 pontos.',
     'Bolsa aberta, fecha às 18h. O que mexeu', 'Pregão de terça, 22/12', 'O juro futuro caiu e a bolsa não acompanhou.',
     'O placar', 'Foram 64 quedas e 12 altas.', 'Petróleo', 'Prio subiu 1,61%.', 'A leitura', 'A bolsa quer ver a conta.',
-    'Quem paga hoje', 'PETR4 Petrobras R$ 0,50 JCP por ação', 'AAPL34 R$ 0,50 dividendo por BDR', 'No JCP, o valor é antes do imposto.', 'Ver todos os pagamentos de hoje',
+    'Quem paga hoje', 'PETR4 Petrobras R$ 0,50 JCP por ação', 'AAPL34 R$ 0,50 dividendo por BDR', 'No JCP, o valor é antes do imposto.', 'Ver a agenda de dezembro',
     'Amanhã', 'Não tem pregão: véspera de Natal. A bolsa volta na segunda, 28 de dezembro, às 10h.', 'O texto novo sai à noite, depois do fechamento.',
     'Quem paga na segunda, 28 de dezembro', 'ITUB4 Itaú Unibanco R$ 0,50 dividendo por ação',
     'É uma leitura dos dados, não uma recomendação.',
@@ -267,7 +267,7 @@ test('pregão aberto: o número, a data, o texto, quem paga, amanhã e um pedido
   ])
   assert.equal(html.match(/<h1/g)?.length, 1)
   assert.match(html, /<h1[^>]*>A bolsa hoje<span class="nu-sr">, <\/span><time class="hj__data" datetime="2026-12-23">/)
-  assert.match(html, /href="\/dividendos\/hoje"/)
+  assert.match(html, /href="\/dividendos\/agenda\/dezembro-2026"/)
   assert.match(html, /href="\/dividendos\/PETR4"/)
   assert.equal(html.match(/data-gesto=/g)?.length, 1, 'um pedido só')
   assert.match(html, /data-gesto="resumo" data-conta="\/conta#notificacoes"/)
@@ -305,7 +305,7 @@ test('24 e 25/12: não tem pregão, o último fechamento com a data dele e a pr�
     naOrdem(texto, [
       'O Ibovespa fechou em alta de 0,09% na quarta, 23/12, aos 166.100 pontos.', `Hoje não tem pregão: ${feriado}.`,
       'Pregão de quarta, 23/12',
-      'Quem paga hoje', 'Nenhum pagamento anunciado para hoje. O próximo é na segunda, 28 de dezembro.', 'Ver os próximos pagamentos',
+      'Quem paga hoje', 'Nenhum pagamento anunciado para hoje. O próximo é na segunda, 28 de dezembro.', 'Ver a agenda de dezembro',
       'A bolsa volta na segunda, 28 de dezembro, às 10h.', 'O texto novo sai na segunda à noite, depois do fechamento.', 'ITUB4',
     ])
     assert.doesNotMatch(texto, /Bolsa aberta|abre hoje|fechou às/, dia)
@@ -354,7 +354,7 @@ test('sem pagamento nenhum anunciado: diz que não há para hoje e não inventa 
 })
 
 test('cada parte fora do ar: a página fica de pé sem ela e não vai para a borda; a lista de pagamentos avisa', async () => {
-  const partes = { ibov: /O Ibovespa/, texto: /O que mexeu/, futuros: /Ver todos os pagamentos de hoje|Quem paga na/ }
+  const partes = { ibov: /O Ibovespa/, texto: /O que mexeu/, futuros: /PETR4 Petrobras|Quem paga na/ }
   const fora = { ibov: SEM_IBOV, texto: { texto: null }, futuros: { futuros: null } }
   for (const qual of Object.keys(partes) as (keyof typeof partes)[]) {
     em('2026-12-23T14:40', fora[qual])
@@ -379,7 +379,7 @@ test('lista de hoje que chegou com falta: os nomes aparecem, com o aviso e a age
   const { html, texto } = await noServidor()
   naOrdem(texto, ['Quem paga hoje', 'PETR4', 'A lista de hoje não carregou inteira. Podem faltar nomes.', 'Ver a agenda de dezembro', 'Amanhã'])
   assert.match(html, /href="\/dividendos\/agenda\/dezembro-2026"/)
-  assert.doesNotMatch(texto, /Ver todos os pagamentos de hoje|Nenhum pagamento|Quem paga na/)
+  assert.doesNotMatch(texto, /Nenhum pagamento|Quem paga na/)
 })
 
 test('tudo fora do ar, e a própria leitura fora do ar: a página fica de pé com o dia e o próximo pregão', async () => {
@@ -461,7 +461,7 @@ test('a aba aberta relê a cada 2 minutos e troca o número; a leitura pela meta
     p.esquecer()
     fontes = { ...NOVA, ...queda }
     await p.passar(120_000)
-    assert.match(p.texto(), /cai 0,03% às 14h41.*O que mexeu.*Quem paga hoje.*Ver todos os pagamentos de hoje/s, JSON.stringify(queda))
+    assert.match(p.texto(), /cai 0,03% às 14h41.*O que mexeu.*Quem paga hoje.*Ver a agenda de dezembro/s, JSON.stringify(queda))
   }
 
   fontes = NORMAL

@@ -48,7 +48,6 @@ const agora = computed(() => mesesDeAgora(hub.value))
       <h1 class="agd__h1">{{ hub.titulo }}</h1>
       <p class="agd__lead">{{ hub.lead }}</p>
       <p class="agd__nota">{{ hub.nota }}</p>
-      <NuLinkSeta to="/dividendos/hoje" class="agd__hoje">Quem paga hoje</NuLinkSeta>
     </section>
 
     <CalcBand tone="cream" title="Meses com pagamento anunciado.">
@@ -145,7 +144,6 @@ const agora = computed(() => mesesDeAgora(hub.value))
 }
 .agd__lead { margin: 20px 0 0; max-width: 52ch; color: var(--nu-gray-3); font-size: clamp(18px, 1.5vw, 21px); font-weight: var(--nu-w-texto); letter-spacing: var(--nu-ls-texto); line-height: 1.45; text-wrap: pretty; }
 .agd__nota { margin: 16px 0 0; max-width: 58ch; color: var(--nu-gray); font-size: 14px; line-height: 1.5; }
-.agd__hoje { margin-top: 20px; font-size: var(--nu-fs-lg); }
 
 .agd__agora { list-style: none; display: flex; flex-direction: column; gap: 10px; max-width: 1080px; margin: clamp(24px, 3vw, 32px) auto 0; padding: 0; }
 .agd__agora li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }

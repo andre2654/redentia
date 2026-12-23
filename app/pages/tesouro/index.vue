@@ -118,7 +118,6 @@ usePageSeo({
         conhecida na compra e os atrelados à Selic acompanham a taxa básica de juros. A tabela acima mostra a taxa,
         o vencimento e o preço de compra de cada título disponível hoje.
       </p>
-      <NuLinkSeta to="/estudos/quem-entrou-no-tesouro-direto-por-cidade-2026" class="tsh__estudo">Quem entrou no Tesouro Direto em 2026</NuLinkSeta>
     </section>
 
     <!-- ============ Educacional curto ============ -->
@@ -207,7 +206,6 @@ usePageSeo({
   margin: 8px 0 0; max-width: 76ch;
   color: var(--nu-gray-3); font-size: clamp(16px, 1.4vw, 18px); font-weight: var(--nu-w-texto); line-height: 1.6;
 }
-.tsh__estudo { align-self: flex-start; font-size: clamp(16px, 1.4vw, 18px); }
 
 /* ——— prosa educacional (mesma família das calculadoras/rankings) ——— */
 .tsh__prose p {

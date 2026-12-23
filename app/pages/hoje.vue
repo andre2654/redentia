@@ -112,10 +112,10 @@ usePageSeo({
           <p v-else class="hj__frase">A lista de pagamentos não carregou.</p>
           <NuLinkSeta :to="agenda.to" class="hj__ir">{{ agenda.rotulo }}</NuLinkSeta>
         </template>
-        <NuLinkSeta v-else-if="pagamentos.hoje.length" to="/dividendos/hoje" class="hj__ir">Ver todos os pagamentos de hoje</NuLinkSeta>
+        <NuLinkSeta v-else-if="pagamentos.hoje.length" :to="agenda.to" class="hj__ir">{{ agenda.rotulo }}</NuLinkSeta>
         <template v-else>
           <p class="hj__frase">Nenhum pagamento anunciado para hoje.<template v-if="pagamentos.proximaData"> O próximo é {{ quandoPorExtenso(pagamentos.proximaData) }}.</template></p>
-          <NuLinkSeta v-if="pagamentos.proximaData" to="/dividendos/hoje" class="hj__ir">Ver os próximos pagamentos</NuLinkSeta>
+          <NuLinkSeta v-if="pagamentos.proximaData" :to="agendaDoMes(pagamentos.proximaData).to" class="hj__ir">{{ agendaDoMes(pagamentos.proximaData).rotulo }}</NuLinkSeta>
         </template>
       </section>
     </div>
