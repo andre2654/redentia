@@ -252,6 +252,11 @@ const doc: LegalDocData = {
             { text: '.' },
           ] },
           { text: `A ${EMPRESA.razaoSocial}, inscrita no CNPJ sob o nº ${EMPRESA.cnpj}, é a controladora e responsável pelos Dados Pessoais dos Usuários.` },
+          { text: [
+            { text: 'O Usuário pode excluir a própria conta a qualquer momento. O caminho, o que é apagado e o prazo estão em ' },
+            { text: 'Excluir a conta', href: '/excluir-conta' },
+            { text: '.' },
+          ] },
         ] },
       ],
     },

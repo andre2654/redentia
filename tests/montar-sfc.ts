@@ -87,8 +87,12 @@ export function ladoDoNuxt(lado: 'server' | 'client' | null) {
  * Devolve o texto montado e a desmontagem.
  */
 export async function montarNoCliente(comp: Component, registrados: Record<string, Component> = {}) {
-  type No = { tipo: string; texto: string; filhos: No[]; pai: No | null; props: Record<string, unknown> }
-  const novo = (tipo: string, texto = ''): No => ({ tipo, texto, filhos: [], pai: null, props: {} })
+  type No = { tipo: string; texto: string; filhos: No[]; pai: No | null; props: Record<string, unknown>; focus: () => void }
+  let focado: No | null = null
+  const novo = (tipo: string, texto = ''): No => {
+    const n: No = { tipo, texto, filhos: [], pai: null, props: {}, focus: () => { focado = n } }
+    return n
+  }
   const { createApp } = vue.createRenderer<No, No>({
     createElement: (t) => novo(t),
     createText: (t) => novo('#text', t),
@@ -126,13 +130,17 @@ export async function montarNoCliente(comp: Component, registrados: Record<strin
   }
   return {
     texto: () => { if (erro) throw erro; return texto(raizNo) },
-    /** chama o ouvinte `on<Evento>` do primeiro elemento com a classe (o evento borbulha até ele) */
-    disparar: (classe: string, evento: string) => {
+    /** os atributos do primeiro elemento com a classe (null quando ele não está na tela) */
+    props: (classe: string) => achar(raizNo, classe)?.props ?? null,
+    /** a classe do elemento que recebeu o último `.focus()` */
+    foco: () => String(focado?.props.class ?? ''),
+    /** chama o ouvinte `on<Evento>` do primeiro elemento com a classe (o evento borbulha até ele); `dados` entra no evento (`{ target: { value } }`) */
+    disparar: (classe: string, evento: string, dados: Record<string, unknown> = {}) => {
       const n = achar(raizNo, classe)
       if (!n) throw new Error(`sem elemento .${classe}`)
       const f = n.props['on' + evento[0]!.toUpperCase() + evento.slice(1)]
       if (typeof f !== 'function') throw new Error(`.${classe} sem ouvinte de ${evento}`)
-      f({ type: evento })
+      f({ type: evento, preventDefault: () => {}, stopPropagation: () => {}, ...dados })
     },
     desmontar: () => app.unmount(),
     erro: () => erro,
