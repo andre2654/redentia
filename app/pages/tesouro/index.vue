@@ -177,7 +177,7 @@ usePageSeo({
       :secondary="{ label: 'Ver rankings', to: '/rankings' }"
     >
       <template #title>Acompanhe a renda fixa na sua carteira</template>
-      <template #subtitle>A carteira conectada reúne renda fixa, ações e FIIs, e faz parte da assinatura. Com a conta, você recebe o resumo do mercado às 7h30, nos dias úteis.</template>
+      <template #subtitle>Cadastre-se e veja renda fixa, ações e FIIs em uma carteira só, com análises automáticas e dados atualizados diariamente.</template>
     </MercadoFecho>
   </div>
 </template>

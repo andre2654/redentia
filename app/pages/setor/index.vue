@@ -104,7 +104,7 @@ usePageSeo({
       :secondary="{ label: 'Ver os rankings', to: '/rankings' }"
     >
       <template #title>Descubra os melhores ativos de cada setor</template>
-      <template #subtitle>Com a conta, você segue as empresas que escolher e recebe o resumo do mercado às 7h30, nos dias úteis. A carteira conectada faz parte da assinatura.</template>
+      <template #subtitle>Com a conta, você segue as empresas que escolher e recebe o resumo do mercado às 7h30, nos dias úteis.</template>
     </MercadoFecho>
   </div>
 </template>

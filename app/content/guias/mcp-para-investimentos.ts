@@ -16,7 +16,7 @@ export const MCP_PARA_INVESTIMENTOS_GUIDE: GuideDoc = {
   title: 'MCP para investimentos: o que é e como usar',
   dek: 'O padrão que conecta assistentes de IA aos seus dados financeiros, explicado sem jargão, com o caminho prático para usar na sua carteira da B3.',
   description:
-    'O que é MCP (Model Context Protocol) e como usar para investir: cotações, teses e notícias da B3 no Claude e no Cursor. A carteira conectada faz parte da assinatura.',
+    'O que é MCP (Model Context Protocol) e como levar cotações, teses e notícias da B3 ao Claude e ao Cursor. A carteira conectada faz parte da assinatura.',
   summary:
     'MCP (Model Context Protocol) é o padrão aberto que conecta assistentes de IA a fontes de dados. Aplicado a investimentos, ele leva as cotações, as teses e as notícias da B3 para dentro do Claude e do Cursor e, com os seus bancos conectados, a sua carteira. Essa conexão faz parte da assinatura.',
   minutes: 8,

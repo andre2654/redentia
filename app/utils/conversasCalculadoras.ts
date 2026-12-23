@@ -21,7 +21,7 @@ export const conversasCalculadoras = {
   },
   plano: {
     tema: 'indo', titulo: 'Progresso da meta',
-    chamada: 'Quanto falta para a minha meta?', beneficio: 'Com a assinatura, some os seus bancos e acompanhe seu progresso.',
+    chamada: 'Quanto falta para a minha meta?', beneficio: 'Some os investimentos dos bancos conectados e acompanhe seu progresso.',
     pergunta: 'Já passei da metade dos R$ 100 mil?', destaque: 'Sim, você chegou a 62%.', detalhe: 'São R$ 37 mil em um banco e R$ 25 mil no outro. Faltam R$ 38 mil.',
     acao: 'Simular mais 12 aportes', pessoal: 'Some meus investimentos nos bancos conectados e pergunte minha meta de patrimônio. Quanto já alcancei e quanto falta?',
   },
@@ -63,7 +63,7 @@ export const conversasCalculadoras = {
   },
   jcp: {
     tema: 'proventos', titulo: 'Pagamentos do mês',
-    chamada: 'Quanto entrou em dividendos e JCP?', beneficio: 'Com a assinatura, confira cada pagamento por empresa e data.',
+    chamada: 'Quanto entrou em dividendos e JCP?', beneficio: 'Confira os pagamentos por empresa e data nos bancos conectados.',
     pergunta: 'O que recebi de proventos este mês?', destaque: 'Entraram R$ 860.', detalhe: 'Foram R$ 600 em dividendos e R$ 260 em JCP, somando os bancos.',
     acao: 'Ver as datas dos créditos', pessoal: 'Quais pagamentos de dividendos e JCP recebi neste mês? Mostre as datas e os valores creditados por empresa, sem presumir retenções.',
   },

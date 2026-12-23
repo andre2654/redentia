@@ -52,7 +52,7 @@ const FAQS = [
 
 usePageSeo({
   title: `${MARCA.nome} MCP: sua carteira da B3 no Claude e no Cursor`,
-  description: `Servidor MCP oficial da ${MARCA.nome}: cotações da B3, teses e notícias no seu assistente de IA, somente leitura. Conectar a sua carteira faz parte da assinatura.`,
+  description: `Servidor MCP oficial da ${MARCA.nome}: cotações da B3, teses e notícias no seu assistente de IA, somente leitura. Conectar a carteira faz parte da assinatura.`,
   path: '/mcp',
   breadcrumbs: [
     { name: 'Home', path: '/' },

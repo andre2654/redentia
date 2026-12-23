@@ -18,7 +18,7 @@ export const CONECTAR_CARTEIRA_AO_CHATGPT_GUIDE: GuideDoc = {
   title: 'Como conectar sua carteira ao ChatGPT e ao Claude',
   dek: 'Dá para conectar a sua carteira ao Claude ou ao ChatGPT em quatro passos, com uma conta na Aportou e os seus bancos conectados, o que faz parte da assinatura. No ChatGPT, depende também do seu plano.',
   description:
-    'Como conectar a carteira de investimentos ao ChatGPT e ao Claude no Brasil, pelo Open Finance, somente leitura. Conectar os bancos na Aportou faz parte da assinatura.',
+    'Como conectar sua carteira ao ChatGPT e ao Claude no Brasil, pelo Open Finance, somente leitura. Conectar os bancos faz parte da assinatura.',
   summary:
     'A IA não conhece a sua carteira. O ChatGPT Finances da OpenAI existe, mas só nos EUA. No Brasil, o Open Finance e o Aportou MCP levam a carteira para o Claude e o Cursor, somente leitura. Conectar os bancos faz parte da assinatura e, no ChatGPT, depende também do seu plano.',
   minutes: 9,
