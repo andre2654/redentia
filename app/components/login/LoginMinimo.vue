@@ -6,6 +6,10 @@ const props = defineProps<{ porta: PortaLogin }>()
 const p = props.porta
 const amostraMarcas = import.meta.dev && useRoute().query['entrar-marcas'] === '1'
 const temMarcas = !!(useGoogleAuth().clientId || useAppleAuth().clientId || amostraMarcas)
+// Google e Apple primeiro, como era até 17/12/2026: no computador é um clique, sem
+// esperar código. O campo continua antes delas no celular, onde ele e o botão cabem
+// acima do teclado, e para quem veio do WhatsApp, que precisa da conta daquele número.
+const campoAntes = p.confirmarWhatsApp || p.checkoutWhatsApp
 const ocupado = computed(() => p.sending || p.googleSubmitting)
 const contato = computed({
   get: () => p.isPhone ? p.phone : p.email,
@@ -40,15 +44,22 @@ async function enviar() {
       <NuxtLink to="/institucional/contact">Ajuda <HomeNovaSeta /></NuxtLink>
     </header>
 
-    <main class="lmi__coluna">
+    <main class="lmi__coluna" :class="{ 'lmi__coluna--campo-antes': campoAntes }">
       <AssinaturaJornada v-if="p.vemDaAssinatura" :passo="1" compacto />
       <template v-if="p.step === 'identifier'">
         <div :key="p.mode" class="lmi__entrada" aria-live="polite">
           <h1>{{ p.confirmarWhatsApp ? 'Entre para confirmar seu WhatsApp' : p.checkoutWhatsApp ? 'Entre para assinar' : p.titulo }}</h1>
           <p v-if="p.confirmarWhatsApp">Use o e-mail da sua conta Aportou. Você vai confirmar o número na próxima tela.</p>
           <p v-else-if="p.checkoutWhatsApp">Use a conta vinculada ao número que recebeu o link de pagamento.</p>
-          <p v-else>{{ p.isCad ? 'Salve simulações e acompanhe seus ativos.' : 'Receba um código de acesso, sem senha.' }}</p>
+          <p v-else>{{ p.isCad ? 'Salve simulações e acompanhe seus ativos.' : temMarcas ? 'Com o Google, a Apple ou um código. Sem senha.' : 'Receba um código de acesso, sem senha.' }}</p>
         </div>
+        <div v-if="temMarcas" class="lmi__marcas">
+          <LoginGoogleButton :disabled="ocupado" @credential="p.onGoogleCredential" @error="p.googleError = $event" />
+          <LoginAppleButton tom="contorno" :disabled="ocupado" @credential="p.onAppleCredential" @error="p.googleError = $event" />
+          <p v-if="p.googleSubmitting" role="status">{{ p.socialEntrando === 'apple' ? 'Entrando com a Apple…' : 'Entrando com o Google…' }}</p>
+          <p v-else-if="p.googleError" class="lmi__erro" role="alert">{{ p.googleError }}</p>
+        </div>
+        <p v-if="temMarcas" class="lmi__ou">ou</p>
         <p v-if="p.whatsappDown" class="lmi__aviso" role="status">{{ p.whatsappNotice }}</p>
         <LoginCanais v-else-if="!p.confirmarWhatsApp" :model-value="p.isPhone ? 'whatsapp' : 'email'" :disabled="ocupado" @update:model-value="trocarCanal" />
         <form ref="bloco" novalidate @submit.prevent="enviar">
@@ -58,13 +69,6 @@ async function enviar() {
           <p v-if="p.isPhone" class="lmi__aviso" id="lmi-canal">{{ TEXTO_ACEITE_WHATSAPP }}</p>
           <NuBotaoSeta type="submit" variante="carvao" largo :disabled="p.googleSubmitting" :loading="p.sending">{{ p.mainCta }}</NuBotaoSeta>
         </form>
-        <div v-if="temMarcas" class="lmi__marcas">
-          <span>ou</span>
-          <LoginGoogleButton :disabled="ocupado" @credential="p.onGoogleCredential" @error="p.googleError = $event" />
-          <LoginAppleButton tom="contorno" :disabled="ocupado" @credential="p.onAppleCredential" @error="p.googleError = $event" />
-          <p v-if="p.googleSubmitting" role="status">{{ p.socialEntrando === 'apple' ? 'Entrando com a Apple…' : 'Entrando com o Google…' }}</p>
-          <p v-else-if="p.googleError" class="lmi__erro" role="alert">{{ p.googleError }}</p>
-        </div>
         <p v-if="!p.confirmarWhatsApp" class="lmi__modo">{{ p.altLabel }} <button type="button" :disabled="ocupado" @click="p.toggleMode()">{{ p.altCta }}</button></p>
         <p v-if="p.isCad" class="lmi__plano">Carteira conectada e IA exigem assinatura. {{ DIAS_GRATIS }} dias grátis, depois {{ PRECO_MENSAL }}/mês.</p>
       </template>
@@ -105,7 +109,7 @@ async function enviar() {
 .lmi__topo .hn-seta { transform: rotate(-45deg); }
 .lmi__pe { color: var(--nu-hn-cinza); font-size: 13px; padding: 6px 0; }
 .lmi__pe span { margin-right: auto; }
-.lmi__coluna { width: min(100% - 72px, 410px); margin: auto; padding: 36px 0; }
+.lmi__coluna { width: min(100% - 72px, 410px); margin: auto; padding: 36px 0; display: flex; flex-direction: column; }
 .lmi__coluna p { margin: 0; }
 .lmi__entrada { margin-bottom: 26px; }
 .lmi__entrada h1 { margin: 0; font: 300 clamp(44px, 4.25vw, 56px)/1.03 var(--nu-hn-serifa); letter-spacing: -.04em; }
@@ -123,8 +127,12 @@ async function enviar() {
 .lmi__coluna .lmi__plano { margin: 8px auto 0; max-width: 340px; font-size: 13px; text-align: center; text-wrap: balance; color: var(--nu-hn-cinza); }
 .lmi__aviso { font-size: 14px; color: var(--nu-hn-cinza-2); }
 .lmi__marcas { display: grid; gap: 10px; text-align: center; font-size: 14px; }
-.lmi__marcas > span { display: flex; gap: 14px; align-items: center; color: var(--nu-hn-cinza); margin: 14px 0 4px; }
-.lmi__marcas > span::before, .lmi__marcas > span::after { content: ''; height: 1px; background: var(--nu-line); flex: 1; }
+.lmi__coluna .lmi__ou { display: flex; gap: 14px; align-items: center; margin: 18px 0; font-size: 14px; color: var(--nu-hn-cinza); }
+.lmi__ou::before, .lmi__ou::after { content: ''; height: 1px; background: var(--nu-line); flex: 1; }
+/* o campo antes das marcas: a ordem é a do celular (abaixo), em qualquer largura */
+.lmi__coluna--campo-antes .lmi__ou { order: 1; }
+.lmi__coluna--campo-antes .lmi__marcas { order: 2; }
+.lmi__coluna--campo-antes :is(.lmi__modo, .lmi__plano) { order: 3; }
 .lmi__pin { color: var(--nu-hn-cinza-2); font-size: 15px; }
 .lmi__pin p { margin-top: 14px; }
 .lmi__acoes { margin-top: 16px; }
@@ -133,6 +141,9 @@ async function enviar() {
   .lmi { padding: 16px clamp(18px, 5vw, 40px) max(8px, env(safe-area-inset-bottom)); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; }
   .lmi__topo, .lmi__pe { padding: 0; margin: 0; gap: 14px; }
   .lmi__coluna { width: min(100%, 410px); }
+  .lmi__ou { order: 1; }
+  .lmi__marcas { order: 2; }
+  .lmi__modo, .lmi__plano { order: 3; }
   .lmi__entrada h1 { font-size: clamp(38px, 11.5vw, 50px); }
   .lmi__exemplo { grid-area: auto; justify-self: center; }
   .lmi--codigo .lmi__exemplo { display: none; }

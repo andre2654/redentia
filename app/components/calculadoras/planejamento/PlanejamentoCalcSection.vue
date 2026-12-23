@@ -330,6 +330,12 @@ function aplicar(p: Record<string, number>) {
         </div>
       </CalcEse>
     </template>
+    <template #convite>
+      <CalcSimSaves
+        variant="convite" calculator="planejamento" :caminho="CAMINHO"
+        :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
+    </template>
   </CalcConta>
 </template>
 

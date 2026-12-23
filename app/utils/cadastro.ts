@@ -8,7 +8,7 @@
  * (tests/cadastro.test.ts): os textos de cada gesto e as contas dos gráficos.
  */
 
-export type CadastroGesto = 'seguir' | 'resumo' | 'simulacao' | 'aposentadoria' | 'conta' | 'carteira' | 'pergunta' | 'tese' | 'geral'
+export type CadastroGesto = 'seguir' | 'alerta' | 'resumo' | 'simulacao' | 'aposentadoria' | 'conta' | 'carteira' | 'pergunta' | 'tese' | 'geral'
 
 export type CadastroIcone =
   | 'envelope' | 'jornal' | 'calendario' | 'relogio' | 'conversa'
@@ -38,9 +38,6 @@ export const ICONES: Record<CadastroIcone, string[]> = {
   cadeado: ['M7.5 10.5h9a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18v-5a2.5 2.5 0 0 1 2.5-2.5z', 'M8 10.5V8a4 4 0 0 1 8 0v2.5'],
 }
 
-/** O rodapé de toda folha de conta (C1Folha, 07/12/2026): nunca teste, nunca preço. */
-export const RODAPE_DA_FOLHA = 'Grátis, sem cartão.'
-
 export interface CadastroTexto {
   /** a pílula do alto: o assunto ("PETR4", "Juros compostos", "Conversa") */
   selo: string
@@ -52,12 +49,12 @@ export interface CadastroTexto {
   linhas: [CadastroLinha, CadastroLinha]
   /** o botão diz a ação, não "criar conta" */
   botao: string
-  /** "Grátis, sem cartão." em todas */
-  rodape: string
 }
 
 export interface CadastroDadosDoTexto {
   ticker?: string
+  /** o alerta: o valor em reais que a cotação precisa cruzar */
+  alvo?: number
   minutos?: number | null
   /** a calculadora de onde a folha veio (o selo), pelo caminho: seloDaCalculadora */
   calculadora?: string
@@ -104,19 +101,17 @@ const NO_HISTORICO = 'A conta fica no Histórico da calculadora.'
 /**
  * Os textos da folha de conta para cada gesto (C1FolhaVariantes, 07/12/2026):
  * uma folha só, e só mudam o selo, o título, as duas linhas e o botão. A folha
- * diz o que a pessoa ganha AGORA e nunca fala de teste nem de preço (regra do
- * dono); o rodapé é "Grátis, sem cartão." em todas.
+ * diz o que a pessoa ganha AGORA e nunca fala de teste, preço, cartão nem de
+ * grátis (regra do dono, 07 e 10/12/2026).
  * O ticker vai sem artigo ("Siga WEGE3."): não sabemos o gênero do papel.
  * Só existem aqui os gestos que têm backend hoje: "Guardar o ranking" e
  * "Avisar antes da data com" (o aviso solto, sem seguir) ficaram de fora,
  * porque não há endpoint para cumprir.
  */
 export function textoDoGesto(gesto: CadastroGesto, dados: CadastroDadosDoTexto = {}): CadastroTexto {
-  const base = { rodape: RODAPE_DA_FOLHA }
   if (gesto === 'seguir') {
     const t = (dados.ticker ?? '').toUpperCase()
     return {
-      ...base,
       selo: t,
       seloIcone: 'grafico',
       titulo: `Siga ${t}. Avisamos do que mexer no papel e dos proventos.`,
@@ -127,10 +122,24 @@ export function textoDoGesto(gesto: CadastroGesto, dados: CadastroDadosDoTexto =
       botao: `Seguir ${t}`,
     }
   }
+  // o alerta entra pela lista dos ativos seguidos: por isso vem junto o resumo das 19h, e a folha diz
+  if (gesto === 'alerta') {
+    const t = (dados.ticker ?? '').toUpperCase()
+    const valor = dados.alvo && dados.alvo > 0 ? brlCentavos(dados.alvo) : null
+    return {
+      selo: t,
+      seloIcone: 'sino',
+      titulo: valor ? `Avisamos quando ${t} cruzar ${valor}.` : `Crie o alerta de ${t}.`,
+      linhas: [
+        { icone: 'envelope', titulo: 'Um e-mail no fim do pregão', texto: 'No dia em que a cotação cruzar esse valor.' },
+        { icone: 'marcador', titulo: `${t} na sua lista`, texto: 'Com um resumo às 19h do que mexeu no papel.' },
+      ],
+      botao: 'Criar alerta',
+    }
+  }
   if (gesto === 'resumo') {
     const min = dados.minutos && dados.minutos > 0 ? dados.minutos : null
     return {
-      ...base,
       selo: 'Resumo diário',
       seloIcone: 'relogio',
       titulo: 'O que mexeu com o mercado ontem.',
@@ -144,7 +153,6 @@ export function textoDoGesto(gesto: CadastroGesto, dados: CadastroDadosDoTexto =
   // conectar a carteira: o que o /carteira faz, e a objeção de quem conecta o banco respondida
   if (gesto === 'carteira') {
     return {
-      ...base,
       selo: 'Carteira',
       seloIcone: 'carteira',
       titulo: 'Junte seus bancos numa carteira só.',
@@ -165,7 +173,6 @@ export function textoDoGesto(gesto: CadastroGesto, dados: CadastroDadosDoTexto =
         ? `Guarde a conta: ${brlInteiro(mensal)} por mês vira ${brlCentavos(total)}.`
         : `Guarde a conta: ${brlInteiro(inicial)} vira ${brlCentavos(total)}.`
     return {
-      ...base,
       selo: dados.calculadora || 'Juros compostos',
       seloIcone: 'calculadora',
       titulo,
@@ -180,7 +187,6 @@ export function textoDoGesto(gesto: CadastroGesto, dados: CadastroDadosDoTexto =
     const { aposentaAos, total, necessario } = dados
     const temConta = typeof aposentaAos === 'number' && typeof total === 'number'
     return {
-      ...base,
       selo: dados.calculadora || 'Aposentadoria',
       seloIcone: 'calculadora',
       titulo: temConta ? `Guarde a conta: aos ${aposentaAos}, ${brlInteiro(total!)} guardados.` : 'Guarde a conta da sua aposentadoria.',
@@ -193,7 +199,6 @@ export function textoDoGesto(gesto: CadastroGesto, dados: CadastroDadosDoTexto =
   }
   if (gesto === 'conta') {
     return {
-      ...base,
       selo: dados.calculadora || 'Calculadora',
       seloIcone: 'calculadora',
       titulo: dados.valor ? `Guarde a conta: ${dados.valor}.` : 'Guarde esta conta.',
@@ -208,10 +213,9 @@ export function textoDoGesto(gesto: CadastroGesto, dados: CadastroDadosDoTexto =
   if (gesto === 'tese') {
     const n = dados.ativos && dados.ativos > 0 ? dados.ativos : null
     return {
-      ...base,
       selo: dados.tese ? `Tese · ${dados.tese}` : 'Tese',
       seloIcone: 'jornal',
-      titulo: 'Abra a tese completa com a conta grátis.',
+      titulo: 'Crie a conta e abra a tese completa.',
       linhas: [
         { icone: 'grafico', titulo: n ? `A avaliação dos ${n} ativos` : 'A avaliação de todos os ativos', texto: 'Com os sinais de risco e o risco central.' },
         { icone: 'historico', titulo: 'O diário da tese', texto: 'Revalidado todo dia pela Aportou.' },
@@ -222,7 +226,6 @@ export function textoDoGesto(gesto: CadastroGesto, dados: CadastroDadosDoTexto =
   // a chamada geral (o fim do hub de calculadoras): o que qualquer conta já dá
   if (gesto === 'geral') {
     return {
-      ...base,
       selo: 'Aportou',
       seloIcone: 'marcador',
       titulo: 'Guarde as suas contas e siga os seus ativos.',
@@ -236,10 +239,9 @@ export function textoDoGesto(gesto: CadastroGesto, dados: CadastroDadosDoTexto =
   // a conversa: a pergunta fica guardada e segue depois de entrar
   const p = (dados.pergunta ?? '').trim()
   return {
-    ...base,
     selo: 'Conversa',
     seloIcone: 'brilho',
-    titulo: 'Continue a conversa com a conta grátis.',
+    titulo: 'Crie a conta e continue a conversa.',
     linhas: [
       { icone: 'conversa', titulo: 'A sua pergunta fica guardada', texto: p ? `“${p.replace(/^[“"]|[”"]$/g, '')}”` : 'Ela segue com você depois de entrar.' },
       { icone: 'grafico', titulo: 'Com os dados do pregão', texto: 'A resposta usa as cotações e as notícias do dia.' },

@@ -12,6 +12,8 @@ import { marcarJanela } from '~/utils/convites'
 import { medirNaVercel } from '~/utils/funilVercel'
 export type CadastroContexto =
   | { gesto: 'seguir'; ticker: string }
+  // o "Criar alerta" da calculadora de preço teto: o papel e o valor que a pessoa viu
+  | { gesto: 'alerta'; ticker: string; alvo: number }
   | { gesto: 'resumo' }
   | { gesto: 'simulacao'; inicial: number; mensal: number; taxa: number; anos: number }
   | { gesto: 'aposentadoria'; idade: number; aposentaAos: number; total: number; necessario: number; serie: number[] }

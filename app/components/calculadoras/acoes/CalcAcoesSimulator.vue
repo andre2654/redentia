@@ -586,6 +586,12 @@ function aplicarTextos(t: Record<string, string>) {
         </div>
       </CalcEse>
     </template>
+    <template #convite>
+      <CalcSimSaves
+        variant="convite" calculator="acoes" :caminho="CAMINHO"
+        :params="simParams" :textos="simTextos" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
+    </template>
   </CalcConta>
 </template>
 

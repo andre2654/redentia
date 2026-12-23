@@ -9,19 +9,28 @@ import assert from 'node:assert/strict'
 import { brlInteiro, citaOutroPapel, curvaJuros, linhaDoMes, motivoCurto, pctTexto, pontoNaPolilinha, primeiraFrase, quandoDoPregao, seloDaCalculadora, textoDoGesto, totalJuros } from '../app/utils/cadastro.ts'
 import { compoundProjection } from '../app/components/calc/compound-math.ts'
 
-test('cada gesto tem selo, título, duas linhas, o botão com a ação e o rodapé grátis (C1FolhaVariantes)', () => {
-  for (const g of ['seguir', 'resumo', 'simulacao', 'aposentadoria', 'conta', 'carteira', 'pergunta', 'tese', 'geral'] as const) {
+test('cada gesto tem selo, título, duas linhas e o botão com a ação (C1FolhaVariantes)', () => {
+  for (const g of ['seguir', 'alerta', 'resumo', 'simulacao', 'aposentadoria', 'conta', 'carteira', 'pergunta', 'tese', 'geral'] as const) {
     const t = textoDoGesto(g, { ticker: 'wege3', minutos: 3 })
     assert.ok(t.selo.length > 0, g)
     assert.ok(t.titulo.endsWith('.'), g)
     assert.equal(t.linhas.length, 2, g)
     assert.ok(t.botao.length > 0 && !/criar conta/i.test(t.botao), g)
-    assert.equal(t.rodape, 'Grátis, sem cartão.', g)
+    // convite não fala de cartão nem de grátis (dono, 10/12/2026)
+    assert.doesNotMatch(JSON.stringify(t), /gr[áa]tis|cart[ãa]o/i, g)
   }
   const s = textoDoGesto('seguir', { ticker: 'wege3' })
   assert.equal(s.selo, 'WEGE3')
   assert.equal(s.titulo, 'Siga WEGE3. Avisamos do que mexer no papel e dos proventos.')
   assert.equal(s.botao, 'Seguir WEGE3')
+  // o alerta diz o papel e o valor; sem o valor, a frase continua inteira
+  const a = textoDoGesto('alerta', { ticker: 'itub4', alvo: 31.89 })
+  assert.equal(a.selo, 'ITUB4')
+  assert.match(a.titulo, /^Avisamos quando ITUB4 cruzar R\$\s31,89\.$/)
+  assert.equal(a.botao, 'Criar alerta')
+  // quem cria o alerta passa a seguir o papel: o resumo das 19h vem junto, e a folha avisa
+  assert.match(a.linhas[1]!.texto, /resumo às 19h/)
+  assert.equal(textoDoGesto('alerta', { ticker: 'itub4' }).titulo, 'Crie o alerta de ITUB4.')
   // o resumo das 19h só sai com o tópico ligado: a linha precisa dizer isso
   assert.match(s.linhas[0]!.titulo, /resumo às 19h/)
   assert.equal(textoDoGesto('resumo', { minutos: 3 }).linhas[0]!.texto, 'Três minutos de leitura antes de o pregão abrir.')

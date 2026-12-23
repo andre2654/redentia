@@ -2,9 +2,9 @@
 import { TEXTO_ACEITE_WHATSAPP } from '~/utils/assinatura'
 // A folha de conta (C1Folha, 07/12/2026). Uma folha só para todos os gatilhos:
 // mudam o selo, o título, as duas linhas e o botão (C1FolhaVariantes); Google,
-// Apple e o e-mail ficam sempre no mesmo lugar, e o rodapé é "Grátis, sem
-// cartão. Já tem conta? Entrar". A folha diz o que a pessoa ganha AGORA e nunca
-// fala de teste nem de preço (regra do dono). Só abre depois de um clique.
+// Apple e o e-mail ficam sempre no mesmo lugar, com "Já tem conta? Entrar" no
+// pé. A folha diz o que a pessoa ganha AGORA e nunca fala de teste, preço,
+// cartão nem de grátis (regra do dono). Só abre depois de um clique.
 // O código de 6 números chega na mesma folha; confirmado, a conta é criada e a
 // ação do gatilho roda sozinha (seguir, guardar, ligar o resumo, a conversa).
 // No computador é um cartão de 400px no centro; no celular, a folha sobe do pé
@@ -27,7 +27,7 @@ const ctx = computed(() => aberta.value?.contexto ?? null)
 const gesto = computed(() => ctx.value?.gesto ?? 'pergunta')
 const aberto = computed(() => !!aberta.value)
 const voltar = computed(() => aberta.value?.voltar ?? '/')
-const ticker = computed(() => (ctx.value?.gesto === 'seguir' ? ctx.value.ticker.toUpperCase() : ''))
+const ticker = computed(() => (ctx.value && 'ticker' in ctx.value ? ctx.value.ticker.toUpperCase() : ''))
 
 // contato e código são do cadastro (useCadastroInline); "pronto" é da folha
 const finalizado = ref(false)
@@ -56,6 +56,7 @@ const texto = computed(() => {
     ticker: ticker.value,
     minutos: resumo.value?.minutos,
     calculadora: seloDaCalculadora(route.path) ?? undefined,
+    ...(c?.gesto === 'alerta' ? { alvo: c.alvo } : {}),
     ...(c?.gesto === 'simulacao' ? { inicial: c.inicial, mensal: c.mensal, taxa: c.taxa, anos: c.anos } : {}),
     ...(c?.gesto === 'aposentadoria' ? { aposentaAos: c.aposentaAos, total: c.total, necessario: c.necessario } : {}),
     ...(c?.gesto === 'conta' ? { rotulo: c.rotulo, valor: c.valor } : {}),
@@ -96,7 +97,7 @@ watch(() => aberta.value?.id, async (id) => {
   const c = aberta.value?.contexto
   if (!c) return
   if (c.gesto === 'resumo') void cad.conferirCanais()
-  if (c.gesto === 'seguir') {
+  if ('ticker' in c) {
     const d = await dados.ativo(c.ticker)
     if (aberta.value?.id === id) ativo.value = d
   }
@@ -182,6 +183,7 @@ async function concluir() {
 /* ——— textos do código e do fim ——— */
 const fimDoCodigo = computed(() => ({
   seguir: `${ticker.value} fica seguida`,
+  alerta: 'o alerta é criado',
   resumo: 'você ativa o resumo diário',
   simulacao: 'a conta fica guardada',
   aposentadoria: 'a conta fica guardada',
@@ -200,6 +202,7 @@ const pronto = computed(() => {
   }
   return {
     seguir: { titulo: `Pronto. Você segue ${ticker.value}.`, linha: `O resumo das 19h chega ${onde}, no fim de cada pregão.` },
+    alerta: { titulo: 'Pronto. O alerta está criado.', linha: `O aviso chega ${onde} no fim do pregão em que ${ticker.value} cruzar esse valor.` },
     resumo: { titulo: 'Pronto. O resumo chega às 7h30.', linha: `A partir do próximo dia útil, ${onde}.` },
     simulacao: { titulo: 'Pronto. A conta está guardada.', linha: 'Ela fica no Histórico desta calculadora, pronta para reabrir.' },
     aposentadoria: { titulo: 'Pronto. A conta está guardada.', linha: 'Ela fica no Histórico desta calculadora, pronta para reabrir.' },
@@ -271,7 +274,6 @@ const linkLogin = computed(() => `/login?redirect=${encodeURIComponent(voltar.va
                 </p>
               </Transition>
               <div class="ncf__pe">
-                <span>{{ texto.rodape }}</span>
                 <span class="ncf__entrar">Já tem conta? <NuxtLink :to="linkLogin" @click="fechar">Entrar</NuxtLink></span>
               </div>
               <!-- o aceite fica: criar a conta é aceitar a política de privacidade -->
@@ -383,7 +385,7 @@ const linkLogin = computed(() => `/login?redirect=${encodeURIComponent(voltar.va
 /* o aceite, discreto, no pé da folha */
 .ncf__aceite { margin: 8px 0 0; color: var(--nu-gray); font-size: 12px; line-height: 1.45; }
 .ncf__aceite a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-/* o rodapé: "Grátis, sem cartão." e "Já tem conta? Entrar" */
+/* o rodapé: "Já tem conta? Entrar" */
 .ncf__pe {
   display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap;
   margin-top: 14px; color: var(--nu-gray); font-size: 13px; line-height: 1.45;

@@ -7,7 +7,7 @@ import * as frase from '../app/utils/calculadora-frase.ts'
 const { brlCurto, curvaDaConta } = frase
 const ler = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
-test('nenhuma calculadora abre a folha sozinha: a folha só abre ao salvar', () => {
+test('nenhuma calculadora abre a folha sozinha: ela só abre no toque', () => {
   assert.equal(existsSync(new URL('../app/composables/useConviteDaConta.ts', import.meta.url)), false)
   assert.equal('podeConvidarConta' in frase, false)
   assert.equal(Object.keys(frase).some((k) => k.startsWith('CONTA_CONVITE_')), false)
@@ -27,7 +27,8 @@ test('nenhuma calculadora abre a folha sozinha: a folha só abre ao salvar', () 
   }
   // O botão do fim e o da conta usam a mesma simulação.
   const salvar = ler('app/components/calc/CalcSimSaves.vue')
-  assert.doesNotMatch(salvar, /<CadastroNaPagina/)
+  // o convite por e-mail voltou para baixo do cartão (22/12/2026): mora na página e não abre nada
+  assert.match(salvar, /<CadastroNaPagina\s+v-else-if="variant === 'convite'/)
   assert.match(salvar, /@click="pedir\(\)"/)
   assert.match(salvar, /folha\.abrir\(props\.folha, guardarDepoisDaConta, deepLink\(\)\)/)
   assert.match(salvar, /gestos\.registrar\('guardar', pedir\)/)

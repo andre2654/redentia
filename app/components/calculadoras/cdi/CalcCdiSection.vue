@@ -308,6 +308,12 @@ function aplicarTextos(t: Record<string, string>) {
         É uma simulação com o CDI informado, não promessa de rendimento nem recomendação.
       </p>
     </template>
+    <template #convite>
+      <CalcSimSaves
+        variant="convite" calculator="cdi" :caminho="CAMINHO"
+        :params="simParams" :textos="simTextos" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
+    </template>
   </CalcConta>
 </template>
 

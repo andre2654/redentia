@@ -430,12 +430,14 @@ const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' 
  * Alerta "avise quando cruzar o preço teto" da calculadora (21/10/2026). O
  * aviso sai no e-mail das 19h dos ativos seguidos, no pregão em que o
  * fechamento cruzar o alvo (Backend: WatchlistDigestComposer), uma vez.
- *  - anônimo: vai pro /login levando o papel e o alvo que a pessoa viu
- *    (`?ticker=T&alerta=31.89`). O alvo vai na URL porque os sliders da
- *    calculadora podem chegar diferentes depois do recarregamento;
+ *  - anônimo: a folha de conta sobe na própria página, com o papel e o alvo
+ *    que a pessoa viu (22/12/2026; antes ia pro /login, longe do que ela
+ *    pediu). Quem prefere o /login leva os dois na URL (`?ticker=T&alerta=31.89`),
+ *    porque os sliders da calculadora podem chegar diferentes depois do
+ *    recarregamento;
  *  - volta logado com `?alerta=`: cria UMA vez e tira o parâmetro antes de
  *    qualquer await, como o `?seguir=1` do useSeguirAtivo;
- *  - sessão morta no meio (401/403): mesmo caminho do anônimo.
+ *  - sessão morta no meio (401/403): vai pro /login com os mesmos parâmetros.
  * `bloco` é o elemento que mostra a resposta: a página volta do login no topo,
  * e no celular ele fica abaixo da dobra, então a resposta vem para a tela.
  * Client-only, como o resto deste arquivo: a página é cacheada na borda.
@@ -449,20 +451,31 @@ export function useAlertaPrecoTeto(ticker: MaybeRefOrGetter<string>, alvo: Maybe
   const t = computed(() => toValue(ticker).trim().toUpperCase())
   const pending = computed(() => wl.isPending(t.value))
   const { authFetch } = useApi()
+  const folha = useCadastroFolha()
   /** alerta criado nesta visita (o botão vira confirmação) e se o aviso vai chegar */
   const criado = ref<{ ticker: string; alvo: number; entrega: AlertaEntrega } | null>(null)
   const erro = ref<string | null>(null)
 
-  function toLogin(valor: number, papel: string) {
+  /** a página de volta, com o papel e o alvo que a pessoa viu */
+  function volta(valor: number, papel: string) {
     const q = new URLSearchParams({ ticker: papel, alerta: valor.toFixed(2) })
-    return navigateTo(`/login?redirect=${encodeURIComponent(`${route.path}?${q}`)}`)
+    return `${route.path}?${q}`
+  }
+
+  function toLogin(valor: number, papel: string) {
+    return navigateTo(`/login?redirect=${encodeURIComponent(volta(valor, papel))}`)
   }
 
   async function criar(valor: number | null = toValue(alvo), papel: string = t.value) {
     if (valor == null || !(valor > 0) || !papel) return
     erro.value = null
     if (!isAuthenticated.value) {
-      await toLogin(valor, papel)
+      folha.abrir({ gesto: 'alerta', ticker: papel, alvo: valor }, async () => {
+        await criar(valor, papel)
+        // a folha anunciou o e-mail: quem já tinha conta com ele desligado religa aqui
+        if (criado.value?.entrega === 'desligado') await ligarResumo()
+        return criado.value?.entrega === 'email'
+      }, volta(valor, papel))
       return
     }
     if (wl.isPending(papel)) return

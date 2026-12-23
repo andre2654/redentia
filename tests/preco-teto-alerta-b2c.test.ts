@@ -142,9 +142,11 @@ test('o bloco reaproveita o texto e o fluxo do hub, sem promessa', () => {
   const inicio = fluxo.indexOf('export function useAlertaPrecoTeto')
   const proximo = fluxo.indexOf('\nexport function', inicio + 10)
   const fn = fluxo.slice(inicio, proximo === -1 ? undefined : proximo)
-  assert.match(fn, /\/login\?redirect=\$\{encodeURIComponent\(`\$\{route\.path\}\?\$\{q\}`\)\}/)
+  // sem conta, a folha sobe aqui com o papel e o alvo; o /login é da sessão que caiu no meio
+  assert.match(fn, /if \(!isAuthenticated\.value\) \{\s+folha\.abrir\(\{ gesto: 'alerta', ticker: papel, alvo: valor \}/)
+  assert.match(fn, /else if \(res\.auth\) await toLogin\(valor, papel\)/)
+  assert.match(fn, /\/login\?redirect=\$\{encodeURIComponent\(volta\(valor, papel\)\)\}/)
   assert.match(fn, /alerta: valor\.toFixed\(2\)/)
-  assert.match(fn, /if \(!isAuthenticated\.value\)/)
   // a volta do login traz a resposta para a tela, nas duas páginas
   assert.match(fn, /await criar\(i\.alvo, i\.ticker\)\n\s+await nextTick\(\)[\s\S]*toValue\(bloco\)\?\.scrollIntoView/)
   assert.match(ler('../app/components/calc/CalcConvitePrecoTeto.vue'), /: null\), raiz\)/)

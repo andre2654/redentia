@@ -205,5 +205,11 @@ const porMes = (v: number) => `${brl(v)}/mês`
         :aviso="`A cada mês, a taxa usada é ${pct(rate)} dividida por 12. Os cenários mudam uma condição por vez.`"
       />
     </template>
+    <template #convite>
+      <CalcSimSaves
+        variant="convite" calculator="quanto-investir" :caminho="CAMINHO"
+        :params="simParams" :label="simLabel" :result="simResult" :folha="folhaConta"
+      />
+    </template>
   </CalcConta>
 </template>
