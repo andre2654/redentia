@@ -6,13 +6,18 @@
  * Receita (gov.br), que nomeia o tipo e não imprime número de grupo. Sem
  * número na página oficial, a ficha sai sem código.
  *
- * Proventos: só linha com data de pagamento no ano, até hoje, vinda da base.
- * Histórico ausente não vira tabela.
+ * Nome, CNPJ e quem manda o informe: do cadastro fixo, com o dia do arquivo da
+ * CVM (content/imposto-de-renda/cadastro). O loader entrega; aqui só entra o tipo.
+ *
+ * Proventos: só linha com data de pagamento no ano que se declara, até hoje,
+ * vinda da base. Histórico ausente não vira tabela. O ano é o do cadastro e não
+ * o do relógio: em março a pessoa lança o que recebeu no ano que já acabou.
  */
+import type { FONTES_DO_CADASTRO, PapelDoCadastro, TipoDoPapel } from '../content/imposto-de-renda/cadastro.ts'
 import { MONTHS_PT } from './format.ts'
 import { TETO_DESCRICAO, TETO_TITULO_PAGINA } from './serp.ts'
 
-export type ClasseIr = 'acao' | 'fii' | 'bdr' | 'etf'
+export type ClasseIr = 'acao' | 'fii' | 'bdr' | 'bonus' | 'etf'
 
 export interface TrechoIr {
   texto: string
@@ -21,7 +26,7 @@ export interface TrechoIr {
 }
 
 export interface SecaoIr {
-  id: 'bens' | 'rendimentos' | 'jcp' | 'ganho'
+  id: 'bens' | 'informe' | 'rendimentos' | 'jcp' | 'ganho'
   titulo: string
   paragrafos: TrechoIr[][]
 }
@@ -32,6 +37,8 @@ export interface ProventosIrAno {
   linhas: string[][]
   nota: string
   vazio: string | null
+  /** o pagamento mais novo da lista, 'YYYY-MM-DD' */
+  ultimo: string | null
 }
 
 export interface FaqIr {
@@ -58,11 +65,14 @@ export interface LinhaProventoIr {
   label: string
 }
 
-export interface EntradaImpostoRenda {
+export interface EntradaImpostoRenda extends Partial<Pick<PapelDoCadastro, 'registro' | 'informe' | 'informeAntes'>> {
   ticker: string
   nome: string
   classe: ClasseIr
   cnpj: string | null
+  fontes?: typeof FONTES_DO_CADASTRO
+  /** o ano que a declaração cobre (ANO_DO_CADASTRO) */
+  anoDoCadastro: number
   /** null = o GET /dividends falhou. [] = a base respondeu sem linha. */
   rows: readonly LinhaProventoIr[] | null
   hoje: string
@@ -76,6 +86,8 @@ export const URL_LC_224 = 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp224
 export const URL_LEI_8668 = 'https://www.planalto.gov.br/ccivil_03/leis/l8668.htm'
 export const URL_LEI_14754 = 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14754.htm'
 export const URL_LEI_14130 = 'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14130.htm'
+export const URL_LEI_9779 = 'https://www.planalto.gov.br/ccivil_03/leis/l9779.htm'
+export const URL_PERGUNTAS_RECEITA = 'https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/dirpf'
 
 const AVISO = 'Conteúdo educativo. Não é consultoria tributária e não é recomendação de compra ou venda.'
 
@@ -83,6 +95,7 @@ const ROTULO: Record<ClasseIr, string> = {
   acao: 'Ação',
   fii: 'FII',
   bdr: 'BDR',
+  bonus: 'Bônus de subscrição',
   etf: 'ETF',
 }
 
@@ -90,33 +103,9 @@ function t(texto: string, href?: string): TrechoIr {
   return href ? { texto, href } : { texto }
 }
 
-/**
- * Classe da ficha. O overview manda, como em useAcao. AURA33 chega como
- * STOCK, e a coluna de classe da B3 é DR3: nomeB3.ts já trata DRN, DR1, DR2
- * e DR3 como a classe do BDR.
- */
-export function classeDeImpostoRenda(e: {
-  assetType?: string | null
-  profileType?: string | null
-  nomeB3?: string | null
-}): ClasseIr {
-  const asset = (e.assetType ?? '').toLowerCase()
-  const profile = (e.profileType ?? '').toUpperCase()
-  if (asset === 'fii' || profile === 'REIT') return 'fii'
-  if (asset === 'etf' || profile === 'ETF' || profile === 'US_ETF') return 'etf'
-  if (asset === 'bdr' || profile === 'BDR') return 'bdr'
-  if (/\s{2,}DR[N123]\b/.test(e.nomeB3 ?? '')) return 'bdr'
-  return 'acao'
-}
-
-/** CNPJ mascarado. Qualquer outro texto do cadastro não vira CNPJ. */
-export function cnpjDoCadastro(bruto: unknown): string | null {
-  if (typeof bruto !== 'string') return null
-  const limpo = bruto.trim()
-  if (!/^[\d./-]+$/.test(limpo)) return null
-  const digitos = limpo.replace(/\D/g, '')
-  if (digitos.length !== 14) return null
-  return `${digitos.slice(0, 2)}.${digitos.slice(2, 5)}.${digitos.slice(5, 8)}/${digitos.slice(8, 12)}-${digitos.slice(12)}`
+/** A classe da ficha, pelo tipo do papel no cadastro fixo. */
+export function classeDoPapel(tipo: TipoDoPapel): ClasseIr {
+  return tipo === 'fii' || tipo === 'bdr' || tipo === 'bonus' ? tipo : 'acao'
 }
 
 /**
@@ -143,6 +132,7 @@ export function descricaoImpostoRenda(ticker: string, classe: ClasseIr, temCnpj 
       acao: `CNPJ de ${papel} para o IR e como declarar: ação em Bens e Direitos, dividendos, JCP e ganho de capital. Conteúdo educativo, não é consultoria tributária.`,
       fii: `CNPJ de ${papel} para o IR e como declarar: FII em Bens e Direitos, rendimento isento e ganho na venda. Conteúdo educativo, não é consultoria tributária.`,
       bdr: `CNPJ de ${papel} para o IR e como declarar: BDR em Bens e Direitos, dividendo do exterior e ganho. Conteúdo educativo, não é consultoria tributária.`,
+      bonus: `CNPJ de ${papel} para o IR e como declarar: bônus de subscrição em Bens e Direitos e ganho na venda. Conteúdo educativo, não é consultoria tributária.`,
       etf: `CNPJ de ${papel} para o IR e como declarar: ETF em Bens e Direitos e ganho, sem a isenção das ações. Conteúdo educativo, não é consultoria tributária.`,
     }
     if (comCnpj[classe].length <= TETO_DESCRICAO) return comCnpj[classe]
@@ -151,6 +141,7 @@ export function descricaoImpostoRenda(ticker: string, classe: ClasseIr, temCnpj 
     acao: `Como declarar ${papel} no IR: ação em Bens e Direitos, dividendos, JCP e ganho de capital com DARF. Conteúdo educativo, não é consultoria tributária.`,
     fii: `Como declarar ${papel} no IR: FII em Bens e Direitos, rendimento isento nas condições da lei e o ganho. Conteúdo educativo, não é consultoria tributária.`,
     bdr: `Como declarar ${papel} no IR: BDR em Bens e Direitos, dividendo do exterior e ganho na venda do recibo. Conteúdo educativo, não é consultoria tributária.`,
+    bonus: `Como declarar ${papel} no IR: bônus de subscrição em Bens e Direitos e ganho na venda, com DARF. Conteúdo educativo, não é consultoria tributária.`,
     etf: `Como declarar ${papel} no IR: ETF em Bens e Direitos e ganho na venda, sem a isenção mensal das ações. Conteúdo educativo, não é consultoria tributária.`,
   }
   const texto = corpo[classe]
@@ -166,6 +157,12 @@ function dataCurta(iso: string): string {
   return `${Number(d)} ${MONTHS_PT[Number(m) - 1] ?? m} ${y}`
 }
 
+/** "registro de fundos da CVM de 23/12/2026". Sem as fontes, só "cadastro da CVM". */
+function cadastroDaCvm(e: EntradaImpostoRenda, fonte: keyof typeof FONTES_DO_CADASTRO): string {
+  const f = e.fontes?.[fonte]
+  return f ? `${f.nome} da CVM de ${f.data.split('-').reverse().join('/')}` : 'cadastro da CVM'
+}
+
 const nf24 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })
 
 function dinheiro(n: number): string {
@@ -175,6 +172,7 @@ function dinheiro(n: number): string {
 function unidade(classe: ClasseIr): string {
   if (classe === 'fii') return 'cota'
   if (classe === 'bdr') return 'BDR'
+  if (classe === 'bonus') return 'bônus'
   if (classe === 'etf') return 'cota'
   return 'ação'
 }
@@ -183,9 +181,11 @@ function secaoBens(e: EntradaImpostoRenda): SecaoIr {
   const papel = e.ticker
   const nome = e.nome || papel
   const manual = t('manual de bens financeiros da Receita Federal', URL_BENS_RECEITA)
+  // a empresa estrangeira do BDR não está no cadastro de companhias, só no formulário
+  const fonte = e.classe === 'fii' || e.classe === 'etf' ? 'fundos' : e.classe === 'bdr' ? 'formulario' : 'companhias'
   const cnpj = e.cnpj
-    ? [t(`O cadastro deste ativo traz o CNPJ ${e.cnpj}.`)]
-    : [t('O cadastro consultado não traz o CNPJ do emissor. O informe de rendimentos da corretora é a fonte do CNPJ do pagador.')]
+    ? [t(`O CNPJ é ${e.cnpj},${e.registro ? ` em nome de ${e.registro},` : ''} no ${cadastroDaCvm(e, fonte)}.`)]
+    : [t('O cadastro da CVM não traz o CNPJ deste papel. Confira no informe de rendimentos.')]
   const abertura = [t(`${nome} (${papel}) entra na ficha Bens e Direitos pelo tipo que o `), manual, t(' dá à classe. A página oficial lista o nome do tipo e não imprime número de grupo. Sem esse número na fonte, esta página não publica código.')]
 
   if (e.classe === 'fii') {
@@ -225,6 +225,17 @@ function secaoBens(e: EntradaImpostoRenda): SecaoIr {
       ],
     }
   }
+  if (e.classe === 'bonus') {
+    return {
+      id: 'bens',
+      titulo: `Onde ${papel} entra em Bens e Direitos`,
+      paragrafos: [
+        abertura,
+        [t(`${papel} é bônus de subscrição, o direito de comprar ação nova da empresa. Em Aplicações e Investimentos, o manual traz o tipo Ativos Negociados em Bolsa no Brasil, Exceto Ações e Fundos. O valor é o custo de aquisição.`)],
+        cnpj,
+      ],
+    }
+  }
   return {
     id: 'bens',
     titulo: `Onde ${papel} entra em Bens e Direitos`,
@@ -235,6 +246,39 @@ function secaoBens(e: EntradaImpostoRenda): SecaoIr {
       [t('Na declaração de 2026, ano-base 2025, a calculadora de IR da Aportou registra os dividendos em Rendimentos Isentos e Não Tributáveis, linha 9, e o JCP em Rendimentos Sujeitos à Tributação Exclusiva, linha 6. O programa do exercício seguinte pode renumerar a linha.')],
     ],
   }
+}
+
+/** "o Banco Bradesco", "a Itaú Corretora de Valores": banco é masculino; corretora e distribuidora, não. */
+function comArtigo(instituicao: string): string {
+  return `${/^(Banco|BTG|Itaú Unibanco)/.test(instituicao) ? 'o' : 'a'} ${instituicao}`
+}
+
+/** Quem manda o informe: o administrador no fundo (Lei 9.779/1999, art. 4º), o escriturador na ação e no BDR. */
+function secaoInforme(e: EntradaImpostoRenda): SecaoIr {
+  const fundo = e.classe === 'fii' || e.classe === 'etf'
+  const bdr = e.classe === 'bdr'
+  const quem = fundo ? 'o administrador do fundo' : bdr ? 'o escriturador dos BDRs' : 'o escriturador da empresa'
+  const paragrafos: TrechoIr[][] = []
+  if (e.informe) {
+    const p = [t(`O informe de rendimentos de ${e.ticker} vem d${comArtigo(e.informe)}, ${quem} segundo o ${cadastroDaCvm(e, fundo ? 'fundos' : 'formulario')}.`)]
+    if (fundo) p.push(t(' Pelo '), t('art. 4º da Lei 9.779/1999', URL_LEI_9779), t(', as obrigações tributárias do fundo são do administrador.'))
+    else p.push(t(` O escriturador cuida do registro de quem tem ${bdr ? 'os BDRs' : 'as ações'} e informa o que foi pago no ano.`))
+    paragrafos.push(p)
+    // quem trocou no ano ouve os dois nomes: podem chegar dois informes
+    if (e.informeAntes) {
+      paragrafos.push([t(`No começo de ${e.anoDoCadastro}, era ${comArtigo(e.informeAntes)}. Se um informe não trouxer o ano inteiro, procure também o outro.`)])
+    }
+  } else {
+    paragrafos.push([t(fundo
+      ? 'Quem manda é o administrador do fundo; o nome vem no próprio informe.'
+      : 'Quem manda é o banco escriturador da empresa; o nome vem no próprio informe.')])
+  }
+  paragrafos.push([
+    t('Pelo '),
+    t('Perguntas e Respostas da Receita', URL_PERGUNTAS_RECEITA),
+    t(`, o informe deve chegar até o último dia útil de fevereiro e pode vir pela internet. Se não chegar, peça ${fundo ? 'ao administrador' : bdr ? 'ao escriturador' : 'ao escriturador ou à empresa'}.`),
+  ])
+  return { id: 'informe', titulo: `Quem manda o informe de ${e.ticker}`, paragrafos }
 }
 
 function secaoRendimentos(e: EntradaImpostoRenda): SecaoIr {
@@ -276,7 +320,7 @@ function secaoRendimentos(e: EntradaImpostoRenda): SecaoIr {
       titulo: `Rendimento de ${papel}`,
       paragrafos: [
         [t('A isenção mensal de vendas de ações não vale para ETF. A calculadora de IR da Aportou registra isso ao lado da isenção de R$ 20 mil, que fica restrita às ações no swing trade.')],
-        [t('ETF não distribui JCP. Se a base registrar provento pago no ano, a tabela abaixo lista data, tipo e valor. Sem linha, a página não completa o ano com outro número.')],
+        [t('ETF não distribui JCP. Se a base registrar provento pago no ano, a tabela de proventos lista data, tipo e valor. Sem linha, a página não completa o ano com outro número.')],
       ],
     }
   }
@@ -309,7 +353,7 @@ function secaoJcp(e: EntradaImpostoRenda): SecaoIr | null {
         t('art. 8º da Lei Complementar 224/2025', URL_LC_224),
         t('. O art. 14, III, produzirá efeitos a partir de 1º de janeiro de 2026 em relação aos demais dispositivos, e o art. 8º está nesse grupo.'),
       ],
-      [t('A retenção é na fonte, sem a faixa de R$ 50 mil dos dividendos. O valor por ação na tabela abaixo, quando a base tiver JCP pago no ano, é o valor informado, antes de qualquer conta de líquido por investidor.')],
+      [t('A retenção é na fonte, sem a faixa de R$ 50 mil dos dividendos. O valor por ação na tabela de proventos, quando a base tiver JCP pago no ano, é o valor informado, antes de qualquer conta de líquido por investidor.')],
     ],
   }
 }
@@ -349,6 +393,24 @@ function secaoGanho(e: EntradaImpostoRenda): SecaoIr {
       ],
     }
   }
+  if (e.classe === 'bonus') {
+    return {
+      id: 'ganho',
+      titulo: `Ganho na venda de ${papel} e o DARF`,
+      paragrafos: [
+        [
+          t('A venda do bônus com lucro paga IR. A isenção de vendas de até R$ 20 mil no mês é para ações, pelo '),
+          t('art. 3º, I, da Lei 11.033/2004', URL_LEI_11033),
+          t('.'),
+        ],
+        [
+          t('A '),
+          calc,
+          t(' traz o DARF das operações em bolsa de pessoa física, o 6015, com vencimento no último dia útil do mês seguinte.'),
+        ],
+      ],
+    }
+  }
   if (e.classe === 'etf') {
     return {
       id: 'ganho',
@@ -383,7 +445,9 @@ function secaoGanho(e: EntradaImpostoRenda): SecaoIr {
 }
 
 function proventosDoAno(e: EntradaImpostoRenda): ProventosIrAno {
-  const ano = e.hoje.slice(0, 4)
+  const ano = e.anoDoCadastro
+  // com o ano encerrado a lista está completa, e "até hoje" não diz nada
+  const ate = e.hoje <= `${ano}-12-31` ? `até ${dataCurta(e.hoje)}` : ''
   const titulo = `Proventos de ${e.ticker} pagos em ${ano}`
   const u = unidade(e.classe)
   if (e.rows === null) {
@@ -391,6 +455,7 @@ function proventosDoAno(e: EntradaImpostoRenda): ProventosIrAno {
       titulo,
       colunas: ['Pagamento', 'Tipo', `Valor por ${u}`],
       linhas: [],
+      ultimo: null,
       nota: '',
       vazio: `O histórico de proventos de ${e.ticker} não está disponível agora. Esta página não completa ${ano} com data ou valor de outra fonte.`,
     }
@@ -399,20 +464,22 @@ function proventosDoAno(e: EntradaImpostoRenda): ProventosIrAno {
     .filter((r) => r.payDate.startsWith(`${ano}-`) && r.payDate <= e.hoje && r.rate > 0)
     .slice()
     .sort((a, b) => b.payDate.localeCompare(a.payDate) || a.label.localeCompare(b.label))
-  const nota = `Proventos com data de pagamento em ${ano}, até ${dataCurta(e.hoje)}, na base de proventos da Aportou. Evento sem data de pagamento não entra. O valor é o informado por ${u}.`
+  const nota = `Proventos com data de pagamento em ${ano}, ${ate && `${ate}, `}na base de proventos da Aportou. Evento sem data de pagamento não entra. O valor é o informado por ${u}.`
   if (!pagos.length) {
     return {
       titulo,
       colunas: ['Pagamento', 'Tipo', `Valor por ${u}`],
       linhas: [],
+      ultimo: null,
       nota,
-      vazio: `A base não registra provento de ${e.ticker} com data de pagamento em ${ano} até ${dataCurta(e.hoje)}.`,
+      vazio: `A base não registra provento de ${e.ticker} com data de pagamento em ${ano}${ate && ` ${ate}`}.`,
     }
   }
   return {
     titulo,
     colunas: ['Pagamento', 'Tipo', `Valor por ${u}`],
     linhas: pagos.map((r) => [dataCurta(r.payDate), r.label.trim() || 'Provento', dinheiro(r.rate)]),
+    ultimo: pagos[0]!.payDate,
     nota,
     vazio: null,
   }
@@ -420,35 +487,41 @@ function proventosDoAno(e: EntradaImpostoRenda): ProventosIrAno {
 
 function faqDe(e: EntradaImpostoRenda, proventos: ProventosIrAno): FaqIr[] {
   const papel = e.ticker
-  const ano = e.hoje.slice(0, 4)
+  const ano = e.anoDoCadastro
   const onde = e.classe === 'fii'
     ? `A cota de ${papel} entra em Bens e Direitos, no tipo Fundos de Investimento Imobiliário (FII), pelo manual de bens financeiros da Receita Federal. A página oficial não imprime número de grupo, e esta também não.`
     : e.classe === 'etf'
       ? `A cota de ${papel} entra em Bens e Direitos, em Fundos. O manual lista ETF - Entidade de investimento e Fundos de Índice de Renda Fixa, entre outros. Sem um código único para todo ETF na página oficial, a ficha não traz número.`
       : e.classe === 'bdr'
         ? `${papel} é BDR. A Receita lista o BDR na página de renda variável. Em Bens e Direitos, o manual tem o tipo Ativos Negociados em Bolsa no Brasil, Exceto Ações e Fundos, sem número de grupo publicado nessa página.`
-        : `${papel} entra em Bens e Direitos, em Participações Societárias, no tipo Ações (inclusive as listadas em Bolsa). O manual da Receita nomeia o tipo e não imprime o número do grupo nessa página.`
+        : e.classe === 'bonus'
+          ? `${papel} é bônus de subscrição. Em Bens e Direitos, o manual tem o tipo Ativos Negociados em Bolsa no Brasil, Exceto Ações e Fundos, sem número de grupo publicado nessa página.`
+          : `${papel} entra em Bens e Direitos, em Participações Societárias, no tipo Ações (inclusive as listadas em Bolsa). O manual da Receita nomeia o tipo e não imprime o número do grupo nessa página.`
   const rendimento = e.classe === 'fii'
     ? `O art. 3º, III, da Lei 11.033/2004 isenta o rendimento do FII para a pessoa física quando as cotas negociam só em bolsa ou balcão organizado, o fundo tem no mínimo 100 cotistas e o cotista não tem 10% ou mais das cotas ou dos rendimentos.`
     : e.classe === 'bdr'
       ? `Não tem a isenção do dividendo de ação brasileira. O valor chega depois do imposto retido no país de origem e segue regra própria de declaração.`
       : e.classe === 'etf'
         ? `A isenção de vendas de até R$ 20 mil no mês não vale para ETF. ETF não distribui JCP.`
-        : `Pela Lei 15.270/2025, em vigor desde 1º de janeiro de 2026, o dividendo segue sem retenção até R$ 50 mil pagos pela mesma empresa no mês. Acima disso, a empresa retém 10% sobre o total do mês.`
+        : e.classe === 'bonus'
+          ? 'Não há rendimento para declarar: o bônus de subscrição não paga dividendo nem JCP. Quem recebe é quem tem a ação.'
+          : `Pela Lei 15.270/2025, em vigor desde 1º de janeiro de 2026, o dividendo segue sem retenção até R$ 50 mil pagos pela mesma empresa no mês. Acima disso, a empresa retém 10% sobre o total do mês.`
   const ganho = e.classe === 'fii'
     ? `O ganho na venda da cota paga 20%, pelo art. 18 da Lei 8.668/1993. Não há a isenção de R$ 20 mil das ações. O DARF da calculadora é o 6015.`
     : e.classe === 'bdr'
       ? `A venda com lucro não usa a isenção de R$ 20 mil das ações. A calculadora de IR apura operações em bolsa no DARF 6015.`
       : e.classe === 'etf'
         ? `Não há isenção de R$ 20 mil. O lucro das vendas paga 15%. O DARF das operações em bolsa na calculadora é o 6015.`
-        : `Swing trade: 15% sobre o lucro, com isenção se as vendas de ações no mês ficam até R$ 20 mil (Lei 11.033/2004, art. 3º, I). Day trade: 20%, sem essa isenção. Os dois usam o DARF 6015, no último dia útil do mês seguinte.`
+        : e.classe === 'bonus'
+          ? 'A venda com lucro paga IR. A isenção de R$ 20 mil em vendas no mês é para ações. A calculadora de IR apura operações em bolsa no DARF 6015.'
+          : `Swing trade: 15% sobre o lucro, com isenção se as vendas de ações no mês ficam até R$ 20 mil (Lei 11.033/2004, art. 3º, I). Day trade: 20%, sem essa isenção. Os dois usam o DARF 6015, no último dia útil do mês seguinte.`
   const lista = proventos.vazio
     ?? `A tabela lista ${proventos.linhas.length} ${proventos.linhas.length === 1 ? 'pagamento' : 'pagamentos'} de ${papel} em ${ano}, com a data de pagamento que a base registra.`
   return [
     { q: `Onde declarar ${papel} em Bens e Direitos?`, a: onde },
     { q: e.classe === 'acao' ? `Os dividendos de ${papel} são isentos?` : `Os rendimentos de ${papel} são isentos?`, a: rendimento },
     { q: `Como é o ganho na venda de ${papel}?`, a: ganho },
-    { q: `Quais proventos de ${papel} a página lista em ${ano}?`, a: lista },
+    { q: `Quais proventos de ${papel} pagos em ${ano} a página lista?`, a: lista },
   ]
 }
 
@@ -456,7 +529,9 @@ export function montarPaginaImpostoRenda(e: EntradaImpostoRenda): PaginaImpostoR
   const classe = e.classe
   const proventos = proventosDoAno(e)
   const jcp = secaoJcp(e)
-  const secoes = [secaoBens(e), secaoRendimentos(e), ...(jcp ? [jcp] : []), secaoGanho(e)]
+  // o bônus não paga nada a quem tem: sem rendimento, sem informe
+  const pagos = classe === 'bonus' ? [] : [secaoInforme(e), secaoRendimentos(e), ...(jcp ? [jcp] : [])]
+  const secoes = [secaoBens(e), ...pagos, secaoGanho(e)]
   return {
     classe,
     classeRotulo: ROTULO[classe],

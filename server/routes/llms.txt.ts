@@ -21,6 +21,7 @@
  * /sitemap.xml), sem esperar a fila ao vivo. A prosa curada segue à mão:
  * a escolha do que priorizar é editorial, não derivável.
  */
+import { pathsImpostoRenda } from '../../app/utils/impostoRendaLiquidos'
 import { contagemDaSemente } from '../utils/llms-inventario'
 
 export default defineEventHandler((event) => {
@@ -31,7 +32,8 @@ export default defineEventHandler((event) => {
   const nRankings = contagemDaSemente('rankings')
   const nTesouro = contagemDaSemente('tesouro')
   const nDividendos = contagemDaSemente('dividendos')
-  const nImpostoRenda = contagemDaSemente('imposto-de-renda')
+  // só os papéis: na semente o índice /imposto-de-renda conta junto
+  const nImpostoRenda = pathsImpostoRenda().length
   const nQuantoRende = contagemDaSemente('quanto-rende')
   const nTeses = contagemDaSemente('teses')
   const nGlossario = contagemDaSemente('glossario')
@@ -125,8 +127,9 @@ Cada pagadora relevante tem página própria em /dividendos/{TICKER} com histór
 
 ### Como declarar no Imposto de Renda (${nImpostoRenda} ativos)
 
-Páginas educativas de como declarar o papel no IR, só para os mais líquidos. Não é consultoria tributária e não é recomendação.
+Páginas educativas de como declarar o papel no IR: o CNPJ, quem manda o informe de rendimentos, o texto da discriminação e as regras de dividendo, JCP e venda. O CNPJ e quem manda o informe vêm dos cadastros abertos da CVM. Não é consultoria tributária e não é recomendação.
 
+- [CNPJ de ações e FIIs para o Imposto de Renda](${o}/imposto-de-renda): a lista inteira, com busca pelo código, pelo nome ou pelo CNPJ
 - [Como declarar PETR4 no IR](${o}/imposto-de-renda/PETR4)
 - [Como declarar VALE3 no IR](${o}/imposto-de-renda/VALE3)
 - [Como declarar ITUB4 no IR](${o}/imposto-de-renda/ITUB4)
