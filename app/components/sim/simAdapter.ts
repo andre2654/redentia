@@ -115,9 +115,9 @@ function adaptPositions(rows: SimResultApi['positions_impact']): SimPositionImpa
       : undefined,
     impactByYear: Array.isArray(p.impact_by_year) ? p.impact_by_year : undefined,
     tax: p.tax,
-    // o motor manda o código; o rótulo legível é decisão de UI. A LCI diz até
-    // quando: a emitida a partir de 2027 paga 5% (Lei 15.588/2026)
-    taxLabel: p.tax !== 'isento' ? 'IR 15%' : p.ticker.startsWith('LCI') ? 'isenta de IR, emitida até 2026' : 'isento de IR',
+    // o motor manda o código; o rótulo legível é decisão de UI. A LCI e a LCA
+    // dizem até quando: a emitida a partir de 2027 paga 5% (Lei 15.588/2026)
+    taxLabel: p.tax !== 'isento' ? 'IR 15%' : /^LC[IA]/.test(p.ticker) ? 'isenta de IR, emitida até 2026' : 'isento de IR',
     rfNote: p.rf_note ?? undefined,
   }))
 }

@@ -19,7 +19,7 @@ import { MESES_MAX_COMPARAR, compararRendaFixa, lciQueEmpata, type ProdutoRf } f
 
 const props = defineProps<{ sectionId?: string }>()
 const route = useRoute()
-const { hoje, emissao, lerEmissao } = useEmissaoLci()
+const { hoje, emissao, rotuloEmissao, lerEmissao } = useEmissaoLci()
 
 /** as taxas de exemplo quando o Banco Central não responde (não são dado) */
 const CDI_EXEMPLO = 14
@@ -100,6 +100,8 @@ const entrada = computed(() => ({
   selicAnual: numeroBrRf(selicTxt.value),
   poupancaMensal: numeroBrRf(poupTxt.value),
 }))
+/** a emissão que se escolhe é a do título do valor inicial: só com aportes, vale a data de cada um */
+const comEmissao = computed(() => entrada.value.inicial > 0)
 const linhas = computed(() => compararRendaFixa(entrada.value))
 /** quanto a LCI ou LCA de cada emissão precisa pagar para dar o líquido do CDB */
 const empate = computed(() => {
@@ -115,7 +117,7 @@ const empate = computed(() => {
 
 const nomeDe = (p: ProdutoRf) => ({
   cdb: `CDB a ${nf(entrada.value.cdbPct)}% do CDI`,
-  lci: `LCI ou LCA a ${nf(entrada.value.lciPct)}% do CDI`,
+  lci: `LCI ou LCA a ${nf(entrada.value.lciPct)}% do CDI${comEmissao.value ? `, emitida ${rotuloEmissao.value}` : ''}`,
   selic: 'Tesouro Selic',
   poupanca: 'Poupança',
 }[p])
@@ -229,10 +231,10 @@ const simParams = computed<Record<string, number>>(() => ({
   prazo: numeroBrRf(prazoTxt.value),
   cdb: entrada.value.cdbPct,
   lci: entrada.value.lciPct,
-  emitida: emissao.value,
+  ...(comEmissao.value ? { emitida: emissao.value } : {}),
 }))
 const simTextos = computed<Record<string, string>>(() => ({ unidade: unidade.value }))
-const simLabel = computed(() => `${aplicadoEscrito.value} por ${prazoEscrito.value}: CDB, LCI, Tesouro Selic e poupança`.slice(0, 120))
+const simLabel = computed(() => `${aplicadoEscrito.value} por ${prazoEscrito.value}: CDB, LCI${comEmissao.value ? ` ${rotuloEmissao.value}` : ''}, Tesouro Selic e poupança`.slice(0, 120))
 const simResult = computed<Record<string, number> | undefined>(() => (linhas.value ? { total: Math.round(linhas.value[0]!.liquido * 100) / 100 } : undefined))
 const link = computed(() => `${CAMINHO}?${Object.entries({ ...simParams.value, ...simTextos.value }).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')}`)
 const folhaConta = computed(() => {
@@ -287,12 +289,13 @@ function aplicarTextos(t: Record<string, string>) {
         /> <CalcFraseOpcao v-model="unidade" rotulo="Unidade do prazo" :opcoes="opcoesPrazo" /> e comparo um CDB a <CalcFraseCampo
           v-model="cdbNum" rotulo="CDB (% do CDI)" :min="50" :max="150" :passo="1" livre
           :texto="`${nf(cdbNum)}%`" sufixo="% do CDI" :atalhos="cdbAtalhos"
-        /> do CDI com uma LCI ou LCA emitida <CalcFraseOpcao v-model="emissao" rotulo="Emitida" :opcoes="EMISSOES_LCI" />, a <CalcFraseCampo
+        /> do CDI com uma LCI ou LCA<template v-if="comEmissao"> emitida <CalcFraseOpcao v-model="emissao" rotulo="Emitida" :opcoes="EMISSOES_LCI" />,</template> a <CalcFraseCampo
           v-model="lciNum" rotulo="LCI ou LCA (% do CDI)" :min="50" :max="120" :passo="1" livre
           :texto="`${nf(lciNum)}%`" sufixo="% do CDI" :atalhos="lciAtalhos"
         /> do CDI, o Tesouro Selic e a poupança.
       </CalcFrase>
-      <p class="crf__porque crf__ajuda">O aporte entra no fim de cada mês; deixe 0 para só o valor inicial. Na LCI ou LCA, cada aporte é um título novo: os feitos a partir de 2027 pagam 5% de imposto sobre o rendimento. Troque os percentuais pelos das ofertas que você tem em mãos.</p>
+      <p class="crf__porque crf__ajuda">{{ AJUDA_EMISSAO_LCI }}<template v-if="entrada.mensal > 0"> Cada aporte é um título novo: os feitos a partir de 2027 pagam os 5%.</template></p>
+      <p class="crf__porque crf__ajuda">O aporte entra no fim de cada mês; deixe 0 para só o valor inicial. Troque os percentuais pelos das ofertas que você tem em mãos.</p>
     </template>
 
     <template #resultado>
@@ -375,4 +378,8 @@ function aplicarTextos(t: Record<string, string>) {
   --nu-gray-3: #e3ebff;
   --nu-line: rgb(255 255 255 / 20%);
 }
+/* no celular, o nome da LCI (com a emissão) quebra em duas linhas; o saldo fica na coluna dos outros */
+.crf__quadro :deep(.cbr__linha) { flex-wrap: nowrap; }
+.crf__quadro :deep(.cbr__rotulo) { text-wrap: balance; }
+.crf__quadro :deep(.cbr__valor) { flex: none; }
 </style>

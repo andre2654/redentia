@@ -6,7 +6,9 @@
  */
 import { test, type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { defineComponent, h, nextTick, ref, type Ref } from 'vue'
 import { globais, montarNoCliente, renderizar, urlDe } from './montar-sfc.ts'
 import {
@@ -22,6 +24,8 @@ import {
 import { evolucaoCdi, linhasPorValorCdi, simularCdi, type EntradaCdi } from '../app/utils/cdi.ts'
 import { compararRendaFixa, lciQueEmpata, type EntradaComparar } from '../app/utils/rendaFixaComparar.ts'
 import { linkSimulacao, numeroSimulacao } from '../app/utils/linkSimulacao.ts'
+import { completarEmissaoLci, useSimulations } from '../app/composables/useSimulations.ts'
+import { CDB_LCI_LCA_GUIDE } from '../app/content/guias/cdb-lci-lca.ts'
 
 const raiz = new URL('../', import.meta.url)
 const ler = (f: string) => readFileSync(new URL(f, raiz), 'utf8')
@@ -47,6 +51,22 @@ test('o link só aceita as duas emissões; vazio ou lixo não escolhe nada', () 
   for (const v of ['2026', 2026]) assert.equal(emissaoDoLinkRf(v), 2026)
   for (const v of ['2027', 2027]) assert.equal(emissaoDoLinkRf(v), 2027)
   for (const v of ['', undefined, null, '2025', '2028', '2027.5', 'lci', Number.NaN]) assert.equal(emissaoDoLinkRf(v), null, String(v))
+})
+
+test('a conta de LCI ou LCA guardada antes do campo ganha a emissão de 2026; a de CDB e a só de aportes, não', () => {
+  const lciGuardada = { valor: 10_000, prazo: 1, taxa: 100, unidade: 'anos', titulo: 'lci' }
+  const rf = { valor: 10_000, aporte: 0, prazo: 1, cdb: 100, lci: 90, unidade: 'anos' }
+  for (const calculadora of ['cdb', 'cdi']) {
+    assert.deepEqual(completarEmissaoLci(calculadora, lciGuardada), { ...lciGuardada, emitida: 2026 })
+    // quem já disse a emissão fica com a dela
+    assert.equal(completarEmissaoLci(calculadora, { ...lciGuardada, emitida: 2027 }).emitida, 2027)
+    assert.equal('emitida' in completarEmissaoLci(calculadora, { ...lciGuardada, titulo: 'cdb' }), false)
+  }
+  assert.deepEqual(completarEmissaoLci('renda-fixa', rf), { ...rf, emitida: 2026 })
+  assert.equal(completarEmissaoLci('renda-fixa', { ...rf, emitida: 2027 }).emitida, 2027)
+  for (const [calculadora, conta] of [['cdi', { ...lciGuardada, valor: 0, aporte: 500 }], ['renda-fixa', { ...rf, valor: 0, aporte: 500 }], ['acoes', { valor: 100, tickers: 'ITUB4' }]] as const) {
+    assert.equal(completarEmissaoLci(calculadora, conta), conta, calculadora)
+  }
 })
 
 /* ——— um valor só ——— */
@@ -217,6 +237,9 @@ const SECOES = {
   'renda-fixa': 'app/components/calculadoras/renda-fixa/CalcRendaFixaSection.vue',
 } as const
 type Conta = keyof typeof SECOES
+/** a ajuda do campo "Emitida": a lei pede as duas datas, a da emissão e a do pagamento (art. 38) */
+const AJUDA = 'LCI e LCA emitidas e pagas até 31/12/2026: isentas para pessoa física. A partir de 1º/01/2027: 5% de imposto na fonte (Lei 15.588/2026).'
+const DO_APORTE = /Cada aporte é um título novo: os feitos a partir de 2027 pagam os 5%\./
 /** no CDB e no CDI o campo só aparece quando o título é a LCI ou LCA */
 const LINK_ANTIGO: Record<Conta, string> = {
   cdb: '/calculadora/cdb?valor=10.000&prazo=1&unidade=anos&titulo=lci&tipo=cdi&taxa=100&cdi=14',
@@ -225,9 +248,8 @@ const LINK_ANTIGO: Record<Conta, string> = {
 }
 
 async function secao(conta: Conta) {
-  const { useEmissaoLci, EMISSOES_LCI } = await import(urlDe('app/composables/useEmissaoLci.ts'))
-  globais({
-    useEmissaoLci, EMISSOES_LCI, linkSimulacao, numeroSimulacao,
+  globais(await import(urlDe('app/composables/useEmissaoLci.ts')), {
+    linkSimulacao, numeroSimulacao,
     useRoute: () => ({ query }),
     useState: (chave: string, inicial: () => unknown) => {
       if (!payload.has(chave)) payload.set(chave, ref(inicial()))
@@ -255,6 +277,36 @@ async function noNavegador(t: TestContext, conta: Conta, agora: string) {
   await nextTick()
   assert.equal(tela.erro(), null)
   return tela
+}
+
+/** a lista de contas guardadas, com uma API que devolve o que tem e, ao salvar, o que recebeu */
+async function contasGuardadas(conta: Conta, guardadas: Props[]) {
+  const daApi = (params: Props, i: number) => ({ id: i, calculator: conta, label: 'guardada', params, result: null, created_at: null })
+  globais({
+    useSimulations,
+    useApi: () => ({ authFetch: async (_rota: string, pedido: Props) => (pedido.body ? { simulation: daApi(pedido.body.params, 99) } : { simulations: guardadas.map(daApi) }) }),
+    useAuthState: () => ({ isAuthenticated: ref(true) }),
+    useCadastroFolha: () => ({}), useGestoDaPagina: () => ({}), useModalA11y: () => {},
+  })
+  payload = new Map()
+  const sims = useSimulations(conta)
+  await sims.hydrate()
+  return sims
+}
+/** "Simulação salva" ou "Salvar simulação": a estrela de verdade, com a conta da tela e a lista acima */
+async function estrela() {
+  const { default: CalcSimSaves } = await import(urlDe('app/components/calc/CalcSimSaves.vue'))
+  const nada = { render: () => null }
+  const html = await renderizar(CalcSimSaves, { ...peca('CalcSimSaves', 'save') }, { CadastroNaPagina: nada, MarcaCorte: nada })
+  return /aria-label="([^"]+)"/.exec(html)![1]
+}
+/** o toque numa linha de "Salvas": os números e os textos vão em dois avisos (applyAndClose, em CalcSimSaves) */
+async function reabrir(params: Props) {
+  const historico = peca('CalcSimSaves', 'history')
+  const so = (tipo: string) => Object.fromEntries(Object.entries(params).filter(([, v]) => typeof v === tipo))
+  historico.onApply(so('number'))
+  historico.onApplyTextos(so('string'))
+  await nextTick()
 }
 
 for (const conta of Object.keys(SECOES) as Conta[]) {
@@ -307,20 +359,52 @@ for (const conta of Object.keys(SECOES) as Conta[]) {
     assert.equal(guardada.params.emitida, 2026)
     assert.deepEqual(peca('CalcSimSaves', 'convite').params, guardada.params)
 
-    const historico = peca('CalcSimSaves', 'history')
-    const reabrir = async (params: Props) => {
-      historico.onApply(params)
-      historico.onApplyTextos(guardada.textos)
-      await nextTick()
-    }
-    await reabrir({ ...guardada.params, emitida: 2027 })
+    await reabrir({ ...guardada.params, ...guardada.textos, emitida: 2027 })
     assert.equal(emitida(), 2027)
-    const { emitida: _sem, ...antiga } = guardada.params
-    await reabrir(antiga)
-    assert.equal(emitida(), 2027, 'a conta guardada antes do campo não mexe na emissão')
     tela.desmontar()
   })
+
+  test(`${conta}: a conta guardada antes do campo reabre com o mesmo número e a estrela acesa, dos dois lados da virada`, async (t) => {
+    await noServidor(t, conta, '2026-12-23T12:00:00-03:00')
+    const { params, textos } = peca('CalcSimSaves', 'save')
+    const { emitida: _sem, ...antiga } = { ...params, ...textos }
+    const numero = peca('CalcNumero').valor
+    for (const [dia, padrao] of [['2026-12-23T12:00:00-03:00', 2026], ['2027-01-05T12:00:00-03:00', 2027]] as const) {
+      await noServidor(t, conta, dia)
+      const tela = await noNavegador(t, conta, dia)
+      assert.equal(emitida(), padrao)
+      const { items, save } = await contasGuardadas(conta, [antiga])
+      // antes de reabrir, em janeiro, a tela mostra uma LCI de 2027: não é a conta guardada
+      assert.equal(await estrela(), padrao === 2026 ? 'Simulação salva' : 'Salvar simulação')
+      await reabrir(items.value[0]!.params)
+      assert.deepEqual([emitida(), peca('CalcNumero').valor], [2026, numero], dia)
+      assert.equal(await estrela(), 'Simulação salva', dia)
+      tela.desmontar()
+      // a que esperava no navegador desde antes do campo e só agora foi salva
+      await save({ label: 'guardada', params: antiga })
+      assert.deepEqual(items.value.map((s) => s.params.emitida), [2026, 2026])
+    }
+    if (conta === 'renda-fixa') return
+    // a conta de CDB não guarda emissão: a estrela dela segue como estava
+    await noServidor(t, conta, '2027-01-05T12:00:00-03:00', LINK_ANTIGO[conta].replace('titulo=lci', 'titulo=cdb'))
+    const doCdb = peca('CalcSimSaves', 'save')
+    assert.equal('emitida' in doCdb.params, false)
+    await contasGuardadas(conta, [{ ...doCdb.params, ...doCdb.textos }])
+    assert.equal(await estrela(), 'Simulação salva')
+  })
 }
+
+test('o link com tudo preenchido abre a LCI de 2027 com o imposto, e a tela devolve a mesma conta', async (t) => {
+  const link = '/calculadora/cdb?valor=10000&prazo=1&unidade=anos&titulo=lci&emitida=2027&tipo=cdi&taxa=90&cdi=13.65'
+  const naTela = () => [emitida(), ...[peca('CalcNumero').valor, ...peca('CalcNumero').comparar.map((c: Props) => c.valor)].map((v: string) => v.replace(/\s/g, ' '))]
+  for (const dia of ['2026-12-23T12:00:00-03:00', '2027-03-10T12:00:00-03:00']) {
+    await noServidor(t, 'cdb', dia, link)
+    // resgate, ganho e imposto: 5% de R$ 1.220,54
+    assert.deepEqual(naTela(), [2027, 'R$ 11.159,51', 'R$ 1.159,51', 'R$ 61,03'])
+    await noServidor(t, 'cdb', dia, linkDaTela())
+    assert.deepEqual(naTela(), [2027, 'R$ 11.159,51', 'R$ 1.159,51', 'R$ 61,03'])
+  }
+})
 
 test('as três telas mostram os números feitos à mão, nas duas emissões', async (t) => {
   const hoje = '2026-12-23T12:00:00-03:00'
@@ -346,27 +430,108 @@ test('as três telas mostram os números feitos à mão, nas duas emissões', as
   }
 
   const cdi = '/calculadora/cdi?valor=10.000&aporte=500&prazo=2&unidade=anos&taxa=100&cdi=14&titulo='
-  const FRASE = /Cada aporte é um título novo\. Os feitos a partir de 2027 pagam 5% de imposto sobre o rendimento\./
   for (const [titulo, esperado] of [['lci&emitida=2026', 'R$ 26.558,01'], ['lci&emitida=2027', 'R$ 26.408,21'], ['cdb', 'R$ 25.891,60']] as const) {
     const html = await noServidor(t, 'cdi', hoje, cdi + titulo)
     assert.equal(total(), esperado, titulo)
     if (titulo === 'cdb') assert.match(reais(html), /R\$ 26\.558,01<\/strong> se emitida até 31\/12\/2026 e <strong>R\$ 26\.408,21<\/strong> se emitida a partir de 2027/)
-    else assert.match(html, FRASE)
+    else assert.match(html, DO_APORTE)
   }
   // sem aporte não há o que explicar, e a emitida até 31/12/2026 aparece isenta
   const parado = await noServidor(t, 'cdi', hoje, cdi.replace('aporte=500', 'aporte=0') + 'lci&emitida=2026')
-  assert.doesNotMatch(parado, FRASE)
+  assert.doesNotMatch(parado, DO_APORTE)
   assert.deepEqual(peca('CalcNumero').comparar.at(-1), { nome: 'Imposto', valor: 'Isento' })
 
   const html = await noServidor(t, 'renda-fixa', hoje, '/calculadora/renda-fixa?valor=10000&aporte=500&prazo=2&cdb=100&lci=90&unidade=anos')
   assert.match(peca('CalcNumero').explica, /empata com o CDB a 100% do CDI se pagar 86,75% do CDI \(emitida até 31\/12\/2026\) ou 89,4% \(emitida a partir de 2027\)\.$/)
-  assert.match(html, /cada aporte é um título novo: os feitos a partir de 2027 pagam 5% de imposto sobre o rendimento/)
+  assert.match(html, DO_APORTE)
   // só com aportes, as duas emissões dão a mesma taxa: a tela diz uma só
   await noServidor(t, 'renda-fixa', hoje, '/calculadora/renda-fixa?valor=0&aporte=500&prazo=5&cdb=100&lci=90&unidade=anos')
   assert.match(peca('CalcNumero').explica, /se pagar [\d,]+% do CDI\.$/)
 })
 
+test('renda fixa: cada emissão tem o próprio nome no resultado, nas barras, na tabela e na conta guardada', async (t) => {
+  const link = '/calculadora/renda-fixa?valor=10000&aporte=500&prazo=2&unidade=anos&cdb=100&lci=95&emitida='
+  for (const [emissao, rotulo, saldo] of [[2026, 'até 31/12/2026', 'R$ 26.304,20'], [2027, 'a partir de 2027', 'R$ 26.162,86']] as const) {
+    await noServidor(t, 'renda-fixa', '2026-12-23T12:00:00-03:00', link + emissao)
+    const nome = `LCI ou LCA a 95% do CDI, emitida ${rotulo}`
+    const guardada = peca('CalcSimSaves', 'save')
+    assert.equal(peca('CalcNumero').valor.replace(/\s/g, ' '), saldo)
+    assert.deepEqual([peca('CalcNumero').selo, peca('CalcBarras').itens[0].rotulo, peca('CalcTableCard').rows[0][0], guardada.folha.selo], [nome, nome, nome, nome])
+    assert.match(guardada.label, new RegExp(`por 2 anos: CDB, LCI ${rotulo}, Tesouro Selic e poupança$`))
+  }
+  // o maior nome que a tela aceita chega inteiro: a API guarda até 120 letras
+  await noServidor(t, 'renda-fixa', '2026-12-23T12:00:00-03:00', '/calculadora/renda-fixa?valor=1000000&aporte=20000&prazo=359&unidade=meses&cdb=100&lci=95')
+  const { label } = peca('CalcSimSaves', 'save')
+  assert.match(label, /LCI até 31\/12\/2026, Tesouro Selic e poupança$/)
+  assert.ok(label.length <= 120, `${label.length} letras`)
+})
+
+test('só com aportes não há emissão para escolher: some da frase, do link, do nome e da conta guardada', async (t) => {
+  const casos = {
+    cdi: ['/calculadora/cdi?valor=0&aporte=500&prazo=1&unidade=anos&taxa=100&titulo=lci&cdi=14', 'R$ 6.357,01'],
+    'renda-fixa': ['/calculadora/renda-fixa?valor=0&aporte=500&prazo=1&unidade=anos&cdb=100&lci=100', 'R$ 6.357,01'],
+  } as const
+  for (const [conta, [link, saldo]] of Object.entries(casos) as [Conta, readonly [string, string]][]) {
+    for (const emissao of EMISSOES) {
+      const html = await noServidor(t, conta, '2026-12-23T12:00:00-03:00', `${link}&emitida=${emissao}`)
+      const guardada = peca('CalcSimSaves', 'save')
+      assert.equal(emitida(), undefined, conta)
+      assert.doesNotMatch(linkDaTela(), /emitida/)
+      assert.equal('emitida' in guardada.params, false)
+      assert.doesNotMatch(guardada.label, /emitida|2026|2027/)
+      // os aportes são os mesmos nas duas, e a tela ainda diz o imposto deles
+      assert.equal(peca('CalcNumero').valor.replace(/\s/g, ' '), saldo)
+      assert.ok(html.includes(AJUDA))
+      assert.match(html, DO_APORTE)
+    }
+  }
+  assert.doesNotMatch(peca('CalcNumero').selo, /emitida/)
+})
+
 /* ——— o que o site escreve ——— */
+
+test('a ajuda do campo, a pergunta principal e o guia dizem "emitidas e pagas": reservar em dezembro e pagar em janeiro já entra nos 5%', async (t) => {
+  for (const conta of Object.keys(SECOES) as Conta[]) {
+    assert.ok((await noServidor(t, conta, '2026-12-23T12:00:00-03:00')).includes(AJUDA), conta)
+    if (conta !== 'renda-fixa') assert.ok(!(await noServidor(t, conta, '2026-12-23T12:00:00-03:00', LINK_ANTIGO[conta].replace('titulo=lci', 'titulo=cdb'))).includes(AJUDA), `${conta} no CDB`)
+  }
+  const DUAS_DATAS = /emitidas e pagas até 31\/12\/2026/i
+  const VIRADA = /a partir de 1º\/01\/2027[,:] (pagam )?5%/i
+  const resposta = (arquivo: string, pergunta: string) => {
+    const s = ler(arquivo)
+    return /a: '([^']+)'/.exec(s.slice(s.indexOf(`'${pergunta}'`)))![1]!
+  }
+  const guia = JSON.stringify(CDB_LCI_LCA_GUIDE)
+  const onde = {
+    'a pergunta da calculadora de CDB': resposta('app/pages/calculadora/cdb/index.vue', 'LCI e LCA pagam imposto de renda?'),
+    'a pergunta do simulador de renda fixa': resposta('app/pages/calculadora/renda-fixa/index.vue', 'Como o imposto de renda entra na conta?'),
+    'o guia': guia,
+    'o glossário': ler('app/content/glossario/grupo-3.ts'),
+  }
+  for (const [nome, texto] of Object.entries(onde)) {
+    assert.match(texto, DUAS_DATAS, nome)
+    assert.match(texto, VIRADA, nome)
+  }
+  // no guia, as três respostas que falam do imposto
+  assert.equal(guia.match(new RegExp(DUAS_DATAS, 'gi'))!.length, 3)
+  for (const texto of [onde['a pergunta da calculadora de CDB'], guia]) assert.match(texto, /reservado em dezembro e pago em janeiro já entra nos 5%/)
+})
+
+test('o pacote baixável diz a mesma regra, na fonte e dentro do zip', () => {
+  const REGRA = /LCI e LCA emitidas e pagas até 31\/12\/2026 e debênture incentivada levam `isento: true`\. LCI e LCA de 2027 em diante pagam 5% na fonte/
+  assert.match(ler('skills-pack/redentia-cenarios/SKILL.md'), REGRA)
+  const zip = fileURLToPath(new URL('public/downloads/skills/redentia-cenarios.zip', raiz))
+  assert.match(execFileSync('unzip', ['-p', zip, 'SKILL.md'], { encoding: 'utf8' }), REGRA)
+})
+
+test('no simulador de cenários, só a LCI e a LCA dizem até quando a isenção vale', async () => {
+  const { adaptResult } = await import(urlDe('app/components/sim/simAdapter.ts'))
+  const { ASSET_CATALOG } = await import(urlDe('app/components/sim/simMock.ts'))
+  const linha = (ticker: string, tax: string) => ({ ticker, name: ticker, tax })
+  const { result } = adaptResult({ series: {}, positions_impact: [linha('LCI92', 'isento'), linha('LCA 95% do CDI', 'isento'), linha('DEBI32', 'isento'), linha('HGLG11', 'isento'), linha('CDB105', 'ir15')] })
+  assert.deepEqual(result.positions.map((p: Props) => p.taxLabel), ['isenta de IR, emitida até 2026', 'isenta de IR, emitida até 2026', 'isento de IR', 'isento de IR', 'IR 15%'])
+  assert.equal(ASSET_CATALOG.find((a: Props) => a.ticker === 'LCI92').name, 'LCI emitida até 2026, 92% do CDI')
+})
 
 test('nenhum texto chama LCI, LCA, CRI, CRA ou LIG de isenta sem dizer até quando', () => {
   // falam de outra regra (a base do imposto mínimo e o dividend yield) ou não são texto de tela
@@ -379,10 +544,10 @@ test('nenhum texto chama LCI, LCA, CRI, CRA ou LIG de isenta sem dizer até quan
   const SIGLA = /\b(LCI|LCA|CRI|CRA|LIG)s?\b/
   const ISENTA = /\bisen[tç]|\b(sem|livres? de) (IR|imposto)\b|não pagam? (IR|imposto)/i
   const soltas: string[] = []
-  for (const pasta of ['app', 'server']) {
+  for (const pasta of ['app', 'server', 'skills-pack']) {
     for (const nome of readdirSync(new URL(pasta, raiz), { recursive: true }) as string[]) {
       const arquivo = `${pasta}/${nome}`
-      if (!/\.(vue|ts)$/.test(arquivo) || FORA.has(arquivo)) continue
+      if (!/\.(vue|ts|md)$/.test(arquivo) || FORA.has(arquivo)) continue
       ler(arquivo).split('\n').forEach((linha, i) => {
         for (const frase of linha.split(/(?<=[.;?!])\s|<\//)) {
           // a pergunta não afirma nada: quem responde é a frase seguinte

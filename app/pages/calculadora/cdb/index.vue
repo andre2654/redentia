@@ -100,7 +100,7 @@ const faqItems = [
   },
   {
     q: 'LCI e LCA pagam imposto de renda?',
-    a: 'Depende de quando o título foi emitido. As emitidas e pagas até 31/12/2026 são isentas de IR para pessoa física, mesmo se revendidas depois. As emitidas a partir de 1º/01/2027 pagam 5% sobre o rendimento, na fonte (Lei 15.588/2026). Mesmo as isentas entram na declaração anual. O imposto menor é um dos motivos de a taxa delas costumar ser menor que a de um CDB do mesmo prazo.',
+    a: 'Depende de quando o título foi emitido. As emitidas e pagas até 31/12/2026 são isentas de IR para pessoa física, mesmo se revendidas depois. A partir de 1º/01/2027, pagam 5% sobre o rendimento, na fonte (Lei 15.588/2026). O título reservado em dezembro e pago em janeiro já entra nos 5%. Mesmo as isentas entram na declaração anual. O imposto menor é um dos motivos de a taxa delas costumar ser menor que a de um CDB do mesmo prazo.',
   },
   {
     q: 'A poupança rende mais que o CDB?',
@@ -170,7 +170,7 @@ usePageSeo({
             <CalcTableCard alinhar-numeros tone="cream"
               :columns="['Prazo da aplicação', 'Alíquota do IR', `Exemplo: R$ 10.000 a 100% do CDI de ${fmt(CDI_EXEMPLO, 0)}%`]"
               :rows="linhasIr"
-              note="LCI e LCA emitidas até 31/12/2026: isentas para pessoa física. Emitidas a partir de 1º/01/2027: 5% de imposto na fonte, em qualquer prazo (Lei 15.588/2026). Poupança: isenta para pessoa física."
+              note="LCI e LCA emitidas e pagas até 31/12/2026: isentas para pessoa física. A partir de 1º/01/2027: 5% de imposto na fonte, em qualquer prazo (Lei 15.588/2026). Poupança: isenta para pessoa física."
             />
           </div>
         </CalcBand>

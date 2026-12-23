@@ -170,7 +170,7 @@ usePageSeo({
             <CalcTableCard class="ctc--compacta" alinhar-numeros tone="cream"
               :columns="['Valor (R$)', 'Emitida até 31/12/2026', 'Emitida a partir de 2027']"
               :rows="linhasValorLci"
-              note="Rendimento líquido em 1 ano, sem aportes. Emitidas até 31/12/2026: isentas para pessoa física. Emitidas a partir de 1º/01/2027: 5% de imposto na fonte (Lei 15.588/2026)."
+              note="Rendimento líquido em 1 ano, sem aportes. Emitidas e pagas até 31/12/2026: isentas para pessoa física. A partir de 1º/01/2027: 5% de imposto na fonte (Lei 15.588/2026)."
             />
           </div>
         </CalcBand>

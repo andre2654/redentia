@@ -15,7 +15,7 @@ import { MESES_MAX_CDI, evolucaoCdi, mesesPorExtensoCdi, simularCdi, type Entrad
 
 const props = defineProps<{ sectionId?: string; trilha?: { name: string; path: string }[] }>()
 const route = useRoute()
-const { hoje, emissao, lerEmissao } = useEmissaoLci()
+const { hoje, emissao, rotuloEmissao, lerEmissao } = useEmissaoLci()
 
 /** o CDI de exemplo quando o Banco Central não responde (não é dado) */
 const CDI_EXEMPLO = 14
@@ -50,7 +50,7 @@ function txt(v: unknown): string {
   return typeof raw === 'string' ? raw.trim() : ''
 }
 const link = computed(() => linkSimulacao('/calculadora/cdi', {
-  valor: inicialTxt.value, aporte: mensalTxt.value, prazo: prazoTxt.value, unidade: unidade.value, taxa: percentualTxt.value, titulo: titulo.value, emitida: titulo.value === 'lci' ? emissao.value : null, cdi: cdiTxt.value,
+  valor: inicialTxt.value, aporte: mensalTxt.value, prazo: prazoTxt.value, unidade: unidade.value, taxa: percentualTxt.value, titulo: titulo.value, emitida: comEmissao.value ? emissao.value : null, cdi: cdiTxt.value,
 }))
 function lerQuery() {
   const q = route.query
@@ -93,6 +93,8 @@ const dinheiro = computed(() => ({
   percentual: percentual.value,
   cdiAnual: cdiAnual.value,
 }))
+/** a emissão que se escolhe é a do título do valor inicial: só com aportes, vale a data de cada um */
+const comEmissao = computed(() => titulo.value === 'lci' && dinheiro.value.inicial > 0)
 const noCdb = computed<EntradaCdi>(() => ({ ...dinheiro.value, titulo: 'cdb' }))
 const naLci = (e: EmissaoRf): EntradaCdi => ({ ...dinheiro.value, titulo: 'lci', emissao: e, inicio: hoje.value })
 const entrada = computed(() => (titulo.value === 'lci' ? naLci(emissao.value) : noCdb.value))
@@ -109,7 +111,7 @@ const contasNaLci = computed(() => {
   return ate2026 && de2027 ? { ate2026, de2027 } : null
 })
 /** a LCI ou LCA emitida até 31/12/2026 em que nenhum aporte pagou imposto */
-const isenta = computed(() => titulo.value === 'lci' && emissao.value === 2026 && conta.value?.ir === 0)
+const isenta = computed(() => comEmissao.value && emissao.value === 2026 && conta.value?.ir === 0)
 const evolucao = computed(() => evolucaoCdi(entrada.value))
 
 const prazoEscrito = computed(() => mesesPorExtensoCdi(meses.value))
@@ -123,11 +125,10 @@ const opcoesTitulo = [
   { valor: 'lci' as const, rotulo: 'LCI ou LCA' },
 ]
 
-const rotuloEmissao = computed(() => EMISSOES_LCI.find((o) => o.value === emissao.value)!.label)
 function impostoDaLci(ir: number): string {
   if (isenta.value) return 'Emitida até 31/12/2026: sem IR para pessoa física.'
-  if (emissao.value === 2027) return `${reaisRf(ir)} de imposto: 5% sobre o rendimento, na fonte.`
-  const inicialIsento = entrada.value.inicial > 0 ? ' O título do valor inicial, emitido até 31/12/2026, é isento.' : ''
+  if (comEmissao.value && emissao.value === 2027) return `${reaisRf(ir)} de imposto: 5% sobre o rendimento, na fonte.`
+  const inicialIsento = comEmissao.value ? ' O título do valor inicial, emitido até 31/12/2026, é isento.' : ''
   return `${reaisRf(ir)} de imposto: 5% sobre o rendimento dos aportes feitos a partir de 2027.${inicialIsento}`
 }
 
@@ -226,10 +227,10 @@ const simParams = computed<Record<string, number>>(() => ({
   aporte: entrada.value.mensal,
   prazo: numeroBrRf(prazoTxt.value),
   taxa: percentual.value,
-  ...(titulo.value === 'lci' ? { emitida: emissao.value } : {}),
+  ...(comEmissao.value ? { emitida: emissao.value } : {}),
 }))
 const simTextos = computed<Record<string, string>>(() => ({ unidade: unidade.value, titulo: titulo.value }))
-const simLabel = computed(() => `${aplicadoEscrito.value} em ${NOME[titulo.value]}${titulo.value === 'lci' ? ` emitida ${rotuloEmissao.value},` : ''} a ${nf(percentual.value)}% do CDI por ${prazoEscrito.value}`.slice(0, 120))
+const simLabel = computed(() => `${aplicadoEscrito.value} em ${NOME[titulo.value]}${comEmissao.value ? ` emitida ${rotuloEmissao.value},` : ''} a ${nf(percentual.value)}% do CDI por ${prazoEscrito.value}`.slice(0, 120))
 const simResult = computed<Record<string, number> | undefined>(() => (conta.value ? { total: Math.round(conta.value.liquido * 100) / 100 } : undefined))
 const folhaConta = computed(() => {
   const c = conta.value
@@ -281,12 +282,12 @@ function aplicarTextos(t: Record<string, string>) {
         /> por mês durante <CalcFraseCampo
           v-model="prazoNum" rotulo="Prazo" :min="1" :max="unidade === 'anos' ? MESES_MAX_CDI / 12 : MESES_MAX_CDI" :passo="1" livre
           :texto="nf(prazoNum)" :atalhos="prazoAtalhos"
-        /> <CalcFraseOpcao v-model="unidade" rotulo="Unidade do prazo" :opcoes="unidades" /> em <CalcFraseOpcao v-model="titulo" rotulo="Título" :opcoes="OPCOES_TITULO" /><template v-if="titulo === 'lci'"> emitida <CalcFraseOpcao v-model="emissao" rotulo="Emitida" :opcoes="EMISSOES_LCI" />,</template> a <CalcFraseCampo
+        /> <CalcFraseOpcao v-model="unidade" rotulo="Unidade do prazo" :opcoes="unidades" /> em <CalcFraseOpcao v-model="titulo" rotulo="Título" :opcoes="OPCOES_TITULO" /><template v-if="comEmissao"> emitida <CalcFraseOpcao v-model="emissao" rotulo="Emitida" :opcoes="EMISSOES_LCI" />,</template> a <CalcFraseCampo
           v-model="percentualNum" rotulo="Percentual do CDI" :min="0" :max="200" :passo="1" :casas="2" livre
           :texto="`${nf(percentualNum)}%`" sufixo="% do CDI" :atalhos="percentualAtalhos"
         /> do CDI.
       </CalcFrase>
-      <p v-if="titulo === 'lci' && entrada.mensal > 0" class="cdi__porque cdi__ajuda">Cada aporte é um título novo. Os feitos a partir de 2027 pagam 5% de imposto sobre o rendimento.</p>
+      <p v-if="titulo === 'lci'" class="cdi__porque cdi__ajuda">{{ AJUDA_EMISSAO_LCI }}<template v-if="entrada.mensal > 0"> Cada aporte é um título novo: os feitos a partir de 2027 pagam os 5%.</template></p>
     </template>
 
     <template #resultado>
@@ -314,7 +315,6 @@ function aplicarTextos(t: Record<string, string>) {
       <p class="cdi__porque">
         O aporte entra no fim de cada mês. Use zero para simular só o valor inicial. 100 é o CDI inteiro. 110 é 110% do CDI.
         <template v-if="titulo === 'cdb'">Com IR pela tabela regressiva, como CDB, LC e RDB.</template>
-        <template v-else>LCI e LCA emitidas até 31/12/2026 são isentas de IR para pessoa física. As emitidas a partir de 2027 pagam 5%.</template>
       </p>
       <p v-if="conta && contaNoCdb" class="cdi__equivale">
         Num CDB com a mesma taxa, depois do IR, o líquido seria <strong>{{ reaisRf(contaNoCdb.liquido) }}</strong>.

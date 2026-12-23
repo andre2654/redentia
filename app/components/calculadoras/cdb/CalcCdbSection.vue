@@ -27,7 +27,7 @@ import {
 
 const props = defineProps<{ sectionId?: string; trilha?: { name: string; path: string }[] }>()
 const route = useRoute()
-const { emissao, lerEmissao } = useEmissaoLci()
+const { emissao, rotuloEmissao, lerEmissao } = useEmissaoLci()
 
 /** os números de exemplo quando o Banco Central não responde (não são dado) */
 const EXEMPLO = { cdi: 14, selic: 14.25, ipca: 4.5 }
@@ -140,7 +140,6 @@ const empateNaLci = computed(() => {
 const poupanca = computed(() => (conta.value ? simularPoupancaRf(valor.value, dias.value, selic.value, tr.value) : null))
 
 const NOME: Record<TituloRf, string> = { cdb: 'CDB', lci: 'LCI ou LCA' }
-const rotuloEmissao = computed(() => EMISSOES_LCI.find((o) => o.value === emissao.value)!.label)
 const unidadeTaxa = computed(() => ({ cdi: '% do CDI', pre: '% ao ano', ipca: '% ao ano + IPCA' }[indexador.value]))
 function taxaEscrita(t: number): string {
   if (indexador.value === 'cdi') return `${nf(t)}% do CDI`
@@ -358,6 +357,7 @@ function aplicarTextos(t: Record<string, string>) {
           :texto="nf(prazoNum)" :atalhos="prazoAtalhos"
         /> <CalcFraseOpcao v-model="unidade" rotulo="Unidade do prazo" :opcoes="unidades" />.
       </CalcFrase>
+      <p v-if="titulo === 'lci'" class="cdb__porque cdb__ajuda">{{ AJUDA_EMISSAO_LCI }}</p>
     </template>
 
     <template #resultado>
@@ -441,6 +441,7 @@ function aplicarTextos(t: Record<string, string>) {
 .cdb__fonte { margin: 14px 0 0; color: #c6d7ff; font-size: 13px; line-height: 1.45; }
 .cdb__porque { margin: 10px 0 0; color: var(--nu-gray); font-size: var(--nu-fs-dense); font-weight: var(--nu-w-texto); line-height: 1.5; }
 .cdb__porque--mt { margin-top: 10px; }
+.cdb__ajuda { color: #dbe5ff; }
 .cdb__vazio { margin: 0; color: #dbe5ff; font-size: var(--nu-fs-md); font-weight: var(--nu-w-texto); line-height: 1.5; }
 
 .cdb__quadro-titulo { margin: 0; color: var(--nu-ink); font-size: var(--nu-fs-md); font-weight: var(--nu-w-forte); letter-spacing: -0.01em; }

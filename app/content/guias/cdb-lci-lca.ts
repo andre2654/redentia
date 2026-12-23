@@ -132,7 +132,7 @@ export const CDB_LCI_LCA_GUIDE: GuideDoc = {
           items: [
             '<strong>CDB tem imposto de renda sobre o rendimento</strong>, retido na fonte no resgate ou no vencimento, pela tabela regressiva: a alíquota de referência começa em 22,5% para prazos curtos e cai até 15% depois de dois anos. Não incide sobre o valor investido, só sobre o que ele rendeu.',
             '<strong>IOF nos primeiros 30 dias.</strong> Resgate feito no primeiro mês sofre uma cobrança adicional que consome boa parte do rendimento do período. Na prática, título de renda fixa não é lugar para dinheiro de trinta dias.',
-            '<strong>Em LCI e LCA, o imposto depende da data de emissão.</strong> Emitidas até 31/12/2026: isentas de imposto de renda para pessoa física, mesmo se revendidas depois. Emitidas a partir de 1º/01/2027: 5% sobre o rendimento, na fonte. É do imposto menor que vem a fama de renderem mais. A vantagem é real, mas o emissor sabe dela e a embute na taxa que oferece.',
+            '<strong>Em LCI e LCA, o imposto depende da data de emissão.</strong> Emitidas e pagas até 31/12/2026: isentas de imposto de renda para pessoa física, mesmo se revendidas depois. A partir de 1º/01/2027: 5% de imposto sobre o rendimento, na fonte (Lei 15.588/2026). Contam as duas datas: o título reservado em dezembro e pago em janeiro já entra nos 5%. É do imposto menor que vem a fama de renderem mais. A vantagem é real, mas o emissor sabe dela e a embute na taxa que oferece.',
             '<strong>Taxa aparente não é o que você recebe.</strong> Não há custódia ou administração cobradas à parte nesses papéis; o custo está dentro da taxa. A comparação honesta é sempre entre valores líquidos, depois do imposto, no prazo em que você pretende ficar.',
           ],
         },
@@ -231,7 +231,7 @@ export const CDB_LCI_LCA_GUIDE: GuideDoc = {
     },
     {
       q: 'CDB, LCI ou LCA: qual rende mais?',
-      a: 'Não existe resposta fixa. LCI e LCA pagam menos imposto que o CDB: as emitidas até 31/12/2026 são isentas para pessoa física, e as emitidas a partir de 2027 pagam 5%. Os emissores levam a diferença em conta e costumam oferecer taxas menores nas letras. A comparação só faz sentido em valor líquido, depois do imposto, no prazo em que você pretende ficar. Como a alíquota do CDB cai com o tempo, o vencedor muda conforme o prazo, o que torna a conta obrigatória caso a caso.',
+      a: 'Não existe resposta fixa. LCI e LCA pagam menos imposto que o CDB: as emitidas e pagas até 31/12/2026 são isentas para pessoa física; a partir de 1º/01/2027, pagam 5%. Os emissores levam a diferença em conta e costumam oferecer taxas menores nas letras. A comparação só faz sentido em valor líquido, depois do imposto, no prazo em que você pretende ficar. Como a alíquota do CDB cai com o tempo, o vencedor muda conforme o prazo, o que torna a conta obrigatória caso a caso.',
     },
     {
       q: 'CDB é seguro? O que o FGC cobre?',
@@ -243,7 +243,7 @@ export const CDB_LCI_LCA_GUIDE: GuideDoc = {
     },
     {
       q: 'Preciso pagar imposto sobre CDB, LCI e LCA?',
-      a: 'Como regra geral, o CDB tem imposto de renda retido na fonte sobre o rendimento, pela tabela regressiva, com alíquota de referência que começa em 22,5% para prazos curtos e chega a 15% após dois anos, além de IOF nos primeiros 30 dias. LCI e LCA emitidas até 31/12/2026 são isentas de imposto de renda para pessoa física; as emitidas a partir de 1º/01/2027 pagam 5% sobre o rendimento, na fonte (Lei 15.588/2026). Regras tributárias mudam por lei, então confirme as vigentes antes de aplicar. Mesmo os papéis isentos entram na declaração anual.',
+      a: 'Como regra geral, o CDB tem imposto de renda retido na fonte sobre o rendimento, pela tabela regressiva, com alíquota de referência que começa em 22,5% para prazos curtos e chega a 15% após dois anos, além de IOF nos primeiros 30 dias. LCI e LCA emitidas e pagas até 31/12/2026 são isentas de imposto de renda para pessoa física; a partir de 1º/01/2027, pagam 5% sobre o rendimento, na fonte (Lei 15.588/2026). Regras tributárias mudam por lei, então confirme as vigentes antes de aplicar. Mesmo os papéis isentos entram na declaração anual.',
     },
     {
       q: 'Posso resgatar um CDB antes do vencimento?',

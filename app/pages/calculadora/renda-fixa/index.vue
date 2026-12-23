@@ -82,7 +82,7 @@ const faqItems = [
   },
   {
     q: 'Como o imposto de renda entra na conta?',
-    a: 'CDB e Tesouro Selic pagam IR só sobre o rendimento, pela tabela regressiva: 22,5% até 180 dias, 20% até 360, 17,5% até 720 e 15% acima de 720. Resgate nos primeiros 30 dias também paga IOF. LCI e LCA emitidas até 31/12/2026 são isentas para pessoa física; as emitidas a partir de 1º/01/2027 pagam 5% sobre o rendimento, na fonte (Lei 15.588/2026). A poupança é isenta. Com aporte mensal, cada aporte tem a própria data, o próprio prazo e a própria alíquota.',
+    a: 'CDB e Tesouro Selic pagam IR só sobre o rendimento, pela tabela regressiva: 22,5% até 180 dias, 20% até 360, 17,5% até 720 e 15% acima de 720. Resgate nos primeiros 30 dias também paga IOF. LCI e LCA emitidas e pagas até 31/12/2026 são isentas para pessoa física; a partir de 1º/01/2027, pagam 5% sobre o rendimento, na fonte (Lei 15.588/2026). A poupança é isenta. Com aporte mensal, cada aporte tem a própria data, o próprio prazo e a própria alíquota.',
   },
   {
     q: 'O que é "% do CDI"?',

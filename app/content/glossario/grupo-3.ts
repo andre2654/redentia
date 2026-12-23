@@ -590,7 +590,7 @@ export const GRUPO_3: GlossaryTerm[] = [
     short:
       'LCI e LCA são títulos de renda fixa lastreados em crédito imobiliário e do agronegócio, com FGC. Para pessoa física, são isentos de IR se emitidos até 31/12/2026 e pagam 5% se emitidos depois.',
     body: [
-      'A <strong>LCI</strong> (Letra de Crédito Imobiliário) e a <strong>LCA</strong> (Letra de Crédito do Agronegócio) são títulos de renda fixa emitidos por bancos, muito parecidos com o <a href="/glossario/cdb">CDB</a>, com uma diferença que faz toda a diferença: o imposto. Os emitidos até 31/12/2026 são isentos de Imposto de Renda para a pessoa física, mesmo se revendidos depois. Os emitidos a partir de 1º/01/2027 pagam 5% sobre o rendimento, na fonte (Lei 15.588/2026).',
+      'A <strong>LCI</strong> (Letra de Crédito Imobiliário) e a <strong>LCA</strong> (Letra de Crédito do Agronegócio) são títulos de renda fixa emitidos por bancos, muito parecidos com o <a href="/glossario/cdb">CDB</a>, com uma diferença que faz toda a diferença: o imposto. Os emitidos e pagos até 31/12/2026 são isentos de Imposto de Renda para a pessoa física, mesmo se revendidos depois. A partir de 1º/01/2027, pagam 5% sobre o rendimento, na fonte (Lei 15.588/2026).',
       'A distinção entre as duas está apenas no lastro. A LCI é garantida por créditos imobiliários, como financiamentos de imóveis; a LCA, por créditos do agronegócio. Para o investidor, na prática, funcionam da mesma forma, e ambas contam com a proteção do FGC dentro dos limites por CPF e instituição.',
       'O imposto menor muda a comparação. No CDB, a mordida vai de 22,5% a 15% do rendimento, então uma LCI que paga um percentual menor do <a href="/glossario/cdi">CDI</a> pode render, no líquido, o mesmo que um CDB de percentual mais alto. Por isso, na hora de comparar renda fixa, o certo é olhar o rendimento líquido, e não a taxa bruta anunciada.',
       'Ressalva honesta: o imposto menor vem com contrapartidas. LCI e LCA costumam exigir aplicação mínima maior e têm carência, ou seja, prazo mínimo antes de poder resgatar, o que reduz a liquidez. <strong>Exemplo ilustrativo:</strong> em 1 ano, uma LCI de 90% do CDI pode superar um CDB de 100% do CDI depois do imposto, seja a isenta, emitida até 31/12/2026, seja a de 2027 em diante. Compare o líquido na <a href="/calculadora/cdb">calculadora de CDB, LCI e LCA</a>.',
@@ -603,7 +603,7 @@ export const GRUPO_3: GlossaryTerm[] = [
     faq: [
       {
         q: 'LCI e LCA são isentas de Imposto de Renda?',
-        a: 'Depende da data de emissão. As emitidas até 31/12/2026 são isentas para a pessoa física, um incentivo do governo para financiar o setor imobiliário e o agronegócio. As emitidas a partir de 1º/01/2027 pagam 5% sobre o rendimento, na fonte (Lei 15.588/2026), menos que os 22,5% a 15% do CDB.',
+        a: 'Depende da data de emissão. As emitidas e pagas até 31/12/2026 são isentas para a pessoa física, um incentivo do governo para financiar o setor imobiliário e o agronegócio. A partir de 1º/01/2027, pagam 5% sobre o rendimento, na fonte (Lei 15.588/2026), menos que os 22,5% a 15% do CDB.',
       },
       {
         q: 'Qual a diferença entre LCI e LCA?',
@@ -643,7 +643,7 @@ export const GRUPO_3: GlossaryTerm[] = [
       },
       {
         q: 'CRI é isento de Imposto de Renda?',
-        a: 'Depende da data de emissão. Para a pessoa física, o rendimento do CRI emitido até 31/12/2026 é isento de IR, e o do emitido a partir de 1º/01/2027 paga 5%, na fonte (Lei 15.588/2026). A regra é a mesma de LCI e LCA. O imposto menor ajuda a compensar a ausência de garantia do FGC e a menor liquidez do título.',
+        a: 'Depende da data de emissão. Para a pessoa física, o rendimento do CRI emitido e pago até 31/12/2026 é isento de IR; a partir de 1º/01/2027, paga 5%, na fonte (Lei 15.588/2026). A regra é a mesma de LCI e LCA. O imposto menor ajuda a compensar a ausência de garantia do FGC e a menor liquidez do título.',
       },
     ],
   },
