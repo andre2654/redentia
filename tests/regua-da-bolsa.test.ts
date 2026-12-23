@@ -237,7 +237,7 @@ test('véspera de feriado e o feriado: a próxima abertura pula a Consciência N
   assert.equal(pregaoAnterior('2026-11-03'), '2026-10-30')
   // com a bolsa aberta não há contagem; sem o calendário do ano seguinte, também não
   assert.equal(janelaDaAbertura(sp('2026-11-12T14:00')), null)
-  assert.equal(janelaDaAbertura(sp('2026-12-31T12:00')), null)
+  assert.equal(janelaDaAbertura(sp('2027-12-31T12:00')), null)
 })
 
 test('o ponteiro e o toque acham o pedaço pela posição na barra', () => {

@@ -564,9 +564,9 @@ function contagensDe(dias: DiaAgenda[]): Record<ClasseAgenda, number> {
 function notaFonte(temDiaEx: boolean): string {
   const base = 'Fonte: avisos de proventos da B3. A lista reúne os proventos com data de pagamento neste mês. Um anúncio novo entra quando o aviso chega.'
   if (temDiaEx) {
-    return `${base} A data ex, quando aparece como dia, é o pregão seguinte à data com no calendário de negociação da B3 (Ofício Circular 003/2026-VNC). O aviso informa a data com e não manda a data ex como campo.`
+    return `${base} A data ex, quando aparece como dia, é o pregão seguinte à data com no calendário de negociação da B3 (Ofício Circular 003/2026-VNC para 2026 e Ofício Circular 057/2026-VNC para 2027). O aviso informa a data com e não manda a data ex como campo.`
   }
-  return `${base} A data ex é o pregão seguinte à data com. O aviso informa a data com e não manda a data ex como campo. Fora de 2026 o calendário de negociação ainda não foi publicado pela B3, então a célula não chuta o dia.`
+  return `${base} A data ex é o pregão seguinte à data com. O aviso informa a data com e não manda a data ex como campo. O dia só aparece quando o calendário de negociação da B3 daquele ano já está no site.`
 }
 
 function faqDoMes(alvo: MesAlvo, exemplo: EventoAgenda | null): FaqAgenda[] {
