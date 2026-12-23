@@ -208,8 +208,8 @@ function buildAllocation(rows: PosRow[]): CarteiraAllocationVM[] {
 /** CTAs por classe — copy verbatim do design; destinos = rotas Nu reais. */
 const GROUP_CTA: Record<string, { cta: string; href: string }> = {
   'Ações': { cta: 'Analisar ações com a IA', href: '/busca' },
-  // o antigo hub '/mercado' morreu (301 → '/'); o filtro de FIIs do hub de
-  // rankings é o destino honesto.
+  // o antigo hub '/mercado' morreu (301 → '/hoje'); o filtro de FIIs do hub
+  // de rankings é o destino honesto.
   'FIIs': { cta: 'Explorar mais FIIs', href: '/rankings?classe=fiis' },
   'Renda Fixa': { cta: 'Simular renda fixa', href: '/calculadoras' },
   'Cripto': { cta: 'Ver análise de risco', href: '/busca' },

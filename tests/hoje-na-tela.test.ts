@@ -381,3 +381,18 @@ test('a aba escondida não relê; ao voltar no dia seguinte, a página é a do d
   assert.match(p.texto(), /Hoje não tem pregão: véspera de Natal\./)
   p.fechar()
 })
+
+/* ————— os endereços antigos ————— */
+
+test('/mercado e /mercado-completo chegam em /hoje num salto só, com e sem barra e com a query', () => {
+  const regras = new Map([...ler('nuxt.config.ts').matchAll(/'([^']+)': \{ redirect: \{ to: '([^']+)', statusCode: 301 \} \}/g)].map((m) => [m[1], m[2]]))
+  for (const de of ['/mercado', '/mercado-completo']) {
+    assert.equal(regras.get(de), '/hoje', de)
+    assert.equal(destinoSemBarra(`${de}/`), '/hoje', de)
+    assert.equal(destinoSemBarra(`${de}/?utm_source=x`), '/hoje?utm_source=x', de)
+  }
+  // o destino é página, não outro salto
+  assert.equal(regras.has('/hoje'), false)
+  assert.equal(destinoSemBarra('/hoje'), null)
+  assert.equal(destinoSemBarra('/hoje/'), '/hoje')
+})
